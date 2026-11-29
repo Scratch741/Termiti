@@ -1,0 +1,92 @@
+[
+ {
+  "art": "a_vlk",
+  "title": "Vlk",
+  "prompt": "Front view of a black dire wolf head with bared fangs and glowing ice-blue eyes, its fur dissolving into drifting black smoke. Palette: ice blue glow, charcoal black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_drak",
+  "title": "Drak",
+  "prompt": "Side profile of a black horned dragon head with jaws slightly open, molten orange fire glowing in its throat and lighting its scales from below. Palette: lava orange, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_kralovna",
+  "title": "Královna",
+  "prompt": "Close-up of a pale stern dark queen with a tall jagged black iron crown and glowing crimson eyes, black hair dissolving into shadow. Palette: crimson, black iron, pale ash. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_morovy",
+  "title": "Morový doktor",
+  "prompt": "Close-up of a plague doctor in a long beaked leather mask with round glowing green lenses and a wide black hat, sickly green mist. Palette: sickly green, black leather. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_carodejnice",
+  "title": "Čarodějnice",
+  "prompt": "Close-up of an old crooked-nosed witch under a ragged pointed hat, her face lit from below by green cauldron fire. Palette: poison green, charcoal. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_trpaslik",
+  "title": "Trpaslík",
+  "prompt": "Close-up of a grim dwarf in a heavy iron helmet with a huge braided red beard, one side of his face lit by forge fire, sparks flying. Palette: forge orange, iron, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_havran",
+  "title": "Havran",
+  "prompt": "Front view of a huge raven with spread black wings and glowing violet eyes, feathers turning into violet smoke. Palette: violet glow, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_strom",
+  "title": "Strážce lesa",
+  "prompt": "Front view of an ancient evil tree spirit, gnarled bark face with glowing yellow-green eyes and antler-like branches. Palette: toxic yellow-green, dark bark brown, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_upir",
+  "title": "Upír",
+  "prompt": "Close-up of a gaunt vampire lord with swept-back white hair, pointed ears, blood on his lips and glowing red eyes, high black collar with red lining. Palette: blood red, bone white, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "a_rytir",
+  "title": "Rytíř",
+  "prompt": "Close-up of a battered closed steel knight helmet with a cold blue ghostly light burning behind the visor slit, torn dark plume. Palette: ghost blue, dark steel, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ }
+]

@@ -1510,6 +1510,11 @@ fun castleSkinDrawable(skinId: String): Int = when (skinId) {
     "castle_player_11" -> R.drawable.castle_player_11
     "castle_player_12" -> R.drawable.castle_player_12
     "castle_player_13" -> R.drawable.castle_player_13
+    "castle_player_14" -> R.drawable.castle_player_14
+    "castle_player_15" -> R.drawable.castle_player_15
+    "castle_player_16" -> R.drawable.castle_player_16
+    "castle_player_17" -> R.drawable.castle_player_17
+    "castle_player_18" -> R.drawable.castle_player_18
     "castle_baziny"     -> R.drawable.castle_baziny
     "castle_hory"       -> R.drawable.castle_hory
     "castle_citadela"   -> R.drawable.castle_citadela
@@ -1525,6 +1530,11 @@ fun wallSkinDrawable(skinId: String): Int = when (skinId) {
     "wall_player4" -> R.drawable.wall_player4
     "wall_player5" -> R.drawable.wall_player5
     "wall_player6" -> R.drawable.wall_player6
+    "wall_player7" -> R.drawable.wall_player7
+    "wall_player8" -> R.drawable.wall_player8
+    "wall_player9" -> R.drawable.wall_player9
+    "wall_player10" -> R.drawable.wall_player10
+    "wall_player11" -> R.drawable.wall_player11
     "wall_goblin"  -> R.drawable.wall_goblin
     "wall_baziny"   -> R.drawable.wall_baziny
     "wall_hory"     -> R.drawable.wall_hory

@@ -56,7 +56,17 @@ private val AVATARS = listOf(
     "player_icon_17" to 1,
     "player_icon_18" to 1,
     "player_icon_19" to 1,
-    "player_icon_20" to 1
+    "player_icon_20" to 1,
+    "player_icon_21" to 1,
+    "player_icon_22" to 1,
+    "player_icon_23" to 1,
+    "player_icon_24" to 1,
+    "player_icon_25" to 1,
+    "player_icon_26" to 1,
+    "player_icon_27" to 1,
+    "player_icon_28" to 1,
+    "player_icon_29" to 1,
+    "player_icon_30" to 1
 )
 
 private val ENEMY_AVATARS = listOf("enemy_icon_1", "enemy_icon_2", "enemy_icon_3")
@@ -86,6 +96,16 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
     "player_icon_18" -> R.drawable.player_icon_18
     "player_icon_19" -> R.drawable.player_icon_19
     "player_icon_20" -> R.drawable.player_icon_20
+    "player_icon_21" -> R.drawable.player_icon_21
+    "player_icon_22" -> R.drawable.player_icon_22
+    "player_icon_23" -> R.drawable.player_icon_23
+    "player_icon_24" -> R.drawable.player_icon_24
+    "player_icon_25" -> R.drawable.player_icon_25
+    "player_icon_26" -> R.drawable.player_icon_26
+    "player_icon_27" -> R.drawable.player_icon_27
+    "player_icon_28" -> R.drawable.player_icon_28
+    "player_icon_29" -> R.drawable.player_icon_29
+    "player_icon_30" -> R.drawable.player_icon_30
     "enemy_icon_1"   -> R.drawable.enemy_icon_1
     "enemy_icon_2"   -> R.drawable.enemy_icon_2
     "enemy_icon_3"   -> R.drawable.enemy_icon_3
@@ -449,9 +469,12 @@ private fun Reward(@DrawableRes iconRes: Int, text: String, color: Color) {
 private val CASTLE_SKINS = listOf(
     "castle_player", "castle_player_2", "castle_player_3", "castle_player_5",
     "castle_player_6", "castle_player_7", "castle_player_8", "castle_player_9", "castle_player_10",
-    "castle_player_11", "castle_player_12", "castle_player_13"
+    "castle_player_11", "castle_player_12", "castle_player_13",
+    // obsidián, kosti, trpasličí, severský, krystal (zdi wall_player7–11)
+    "castle_player_14", "castle_player_15", "castle_player_16", "castle_player_17", "castle_player_18"
 )
-private val WALL_SKINS = listOf("wall_player2", "wall_player3", "wall_player4", "wall_player5", "wall_player6")
+private val WALL_SKINS = listOf("wall_player2", "wall_player3", "wall_player4", "wall_player5", "wall_player6",
+    "wall_player7", "wall_player8", "wall_player9", "wall_player10", "wall_player11")
 private val CARD_BACK_SKINS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3",
     "card_back_frame_4", "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
@@ -624,6 +647,14 @@ private fun bannerLabel(id: String): String {
         "banner_white"  -> s.bannerWhite
         "banner_orange" -> s.bannerOrange
         "banner_wolf"   -> s.bannerWolf
+        "banner_lion" -> s.bannerLion
+        "banner_serpent" -> s.bannerSerpent
+        "banner_sun" -> s.bannerSun
+        "banner_raven" -> s.bannerRaven
+        "banner_stag" -> s.bannerStag
+        "banner_kraken" -> s.bannerKraken
+        "banner_rose" -> s.bannerRose
+        "banner_eye" -> s.bannerEye
         "banner_goblins" -> s.bannerGoblins
         "banner_swamp"   -> s.bannerSwamp
         "banner_dwarves" -> s.bannerDwarves
@@ -640,6 +671,11 @@ private fun castleSkinLabel(id: String): String {
         "castle_player"   -> s.castleClassic
         "castle_player_2" -> s.castleStone
         "castle_player_3" -> s.castleDark
+        "castle_player_14" -> s.skinObsidian
+        "castle_player_15" -> s.skinBone
+        "castle_player_16" -> s.skinDwarven
+        "castle_player_17" -> s.skinViking
+        "castle_player_18" -> s.skinCrystal
         else              -> s.castleVariant.format(id.substringAfterLast('_').toIntOrNull() ?: 0)
     }
 }
@@ -648,7 +684,14 @@ private fun castleSkinLabel(id: String): String {
 private fun wallSkinLabel(id: String): String {
     val s = LocalStrings.current
     // soubory jsou wall_player2..6, hráč vidí Hradba 1..5
-    return s.wallVariant.format((id.removePrefix("wall_player").toIntOrNull() ?: 2) - 1)
+    return when (id) {
+        "wall_player7" -> s.skinObsidian
+        "wall_player8" -> s.skinBone
+        "wall_player9" -> s.skinDwarven
+        "wall_player10" -> s.skinViking
+        "wall_player11" -> s.skinCrystal
+        else -> s.wallVariant.format((id.removePrefix("wall_player").toIntOrNull() ?: 2) - 1)
+    }
 }
 
 @Composable

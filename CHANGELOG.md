@@ -17,6 +17,16 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.7.9] – 2026-11-29
+
+### Nové
+- **5 hradů a 5 hradeb:** Obsidián, Kosti, Trpasličí, Severský a Krystal (Profil → Vzhled).
+- **8 praporů:** Lev, Had, Slunce, Havran, Jelen, Kraken, Růže a Oko.
+- **10 avatarů:** vlk, drak, královna, morový doktor, čarodějnice, trpaslík, havran, strážce lesa, upír a rytíř.
+
+### Změněno
+- **Aréna:** lišta s rukou a pasivkami je u portrétu, balíček na vnitřní straně.
+
 ## [0.7.8] – 2026-11-29
 
 ### Nové

@@ -224,6 +224,19 @@ class AppStrings(
     val bannerWhite: String by values
     val bannerOrange: String by values
     val bannerWolf: String by values
+    val skinObsidian: String by values
+    val skinBone: String by values
+    val skinDwarven: String by values
+    val skinViking: String by values
+    val skinCrystal: String by values
+    val bannerLion: String by values
+    val bannerSerpent: String by values
+    val bannerSun: String by values
+    val bannerRaven: String by values
+    val bannerStag: String by values
+    val bannerKraken: String by values
+    val bannerRose: String by values
+    val bannerEye: String by values
     val bannerGoblins: String by values
     val bannerSwamp: String by values
     val bannerDwarves: String by values

@@ -121,7 +121,9 @@ private fun arenaText(size: TextUnit, color: Color, weight: FontWeight = FontWei
 /** Základní prapory (z nich se losuje prapor soupeře mimo kampaň). */
 private val BANNER_BASE = listOf(
     "banner_blue", "banner_red", "banner_green", "banner_purple", "banner_black",
-    "banner_gold", "banner_white", "banner_orange", "banner_wolf"
+    "banner_gold", "banner_white", "banner_orange", "banner_wolf",
+    "banner_lion", "banner_serpent", "banner_sun", "banner_raven",
+    "banner_stag", "banner_kraken", "banner_rose", "banner_eye"
 )
 
 /** Prapory lokací kampaně (soupeři v lokaci, viz CampaignOpponent.aiBannerSkin). */
@@ -146,6 +148,14 @@ fun bannerSkinDrawable(id: String): Int = when (id) {
     "banner_white"  -> R.drawable.arena_banner_white
     "banner_orange" -> R.drawable.arena_banner_orange
     "banner_wolf"   -> R.drawable.arena_banner_wolf
+    "banner_lion" -> R.drawable.arena_banner_lion
+    "banner_serpent" -> R.drawable.arena_banner_serpent
+    "banner_sun" -> R.drawable.arena_banner_sun
+    "banner_raven" -> R.drawable.arena_banner_raven
+    "banner_stag" -> R.drawable.arena_banner_stag
+    "banner_kraken" -> R.drawable.arena_banner_kraken
+    "banner_rose" -> R.drawable.arena_banner_rose
+    "banner_eye" -> R.drawable.arena_banner_eye
     "banner_goblins" -> R.drawable.arena_banner_goblins
     "banner_swamp"   -> R.drawable.arena_banner_swamp
     "banner_dwarves" -> R.drawable.arena_banner_dwarves
@@ -479,7 +489,7 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
     }
 }
 
-/** Řada pod deskou surovin: balíček na straně portrétu, lišta s rukou a pasivkami na vnitřní straně. */
+/** Řada pod deskou surovin: lišta s rukou a pasivkami na straně portrétu, balíček na vnitřní straně. */
 @Composable
 private fun ArenaUnderPanel(
     deckSize: Int, @DrawableRes cardBackResId: Int,
@@ -493,11 +503,11 @@ private fun ArenaUnderPanel(
         val plate = Modifier.padding(top = STAT_PLATE_GAP - 12.dp, start = 10.dp, end = 10.dp)
         val deck  = Modifier.padding(horizontal = 6.dp)
         if (isPlayer) {
-            ArenaDeck(deckSize, cardBackResId, true, deck)
             ArenaStatLine(handSize, maxHand, passives, alignEnd = false, modifier = plate)
+            ArenaDeck(deckSize, cardBackResId, true, deck)
         } else {
-            ArenaStatLine(handSize, maxHand, passives, alignEnd = true, modifier = plate)
             ArenaDeck(deckSize, cardBackResId, false, deck)
+            ArenaStatLine(handSize, maxHand, passives, alignEnd = true, modifier = plate)
         }
     }
 }

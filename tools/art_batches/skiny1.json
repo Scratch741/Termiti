@@ -1,0 +1,318 @@
+[
+ {
+  "id": "banner_lion",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, vivid scarlet red cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, golden braided trim, in the upper half of the cloth one large bold simple emblem: a rampant golden lion seen from the side. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_serpent",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, bright emerald green cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, dark bronze trim, in the upper half of the cloth one large bold simple emblem: a coiled silver serpent with open jaws. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_sun",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, warm golden yellow cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, black trim, in the upper half of the cloth one large bold simple emblem: a black radiant sun with wavy rays and a calm face. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_raven",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, pale ash grey and bone white cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, tattered black trim, in the upper half of the cloth one large bold simple emblem: a black raven with spread wings. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_stag",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, chestnut brown heavy cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, forest green trim, in the upper half of the cloth one large bold simple emblem: a cream coloured stag head with large antlers. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_kraken",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, bright turquoise sea cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, rope trim with small shells, in the upper half of the cloth one large bold simple emblem: a dark navy kraken with curling tentacles. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_rose",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, deep magenta pink cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, black lace trim, in the upper half of the cloth one large bold simple emblem: a white rose with long black thorns. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_eye",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, dark indigo night cloth with tiny stars, swallowtail bottom edge with a deep V notch and small tassels on both tips, silver trim, in the upper half of the cloth one large bold simple emblem: a glowing cyan all-seeing arcane eye inside a ring of runes. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_wolf",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Close-up head of a snarling frost-white dire wolf with ice blue eyes, snow in the fur, cold blue light. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_dragon",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Extreme close-up of an emerald green dragon eye and scaly snout in profile, golden slit pupil, warm light. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_queen",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Portrait of a middle-aged dark skinned queen with short braided hair and a heavy golden crown, purple cloak, golden light. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_knight",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Bust of a paladin in polished silver plate armour with a closed visor helmet and a tall white plume, bright golden dawn light from behind. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_witch",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Portrait of an old hunched swamp witch with a crooked nose, wild grey hair, green glowing potion bottle lighting her face from below. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_dwarf",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Portrait of a stout dwarf blacksmith with a huge braided copper red beard, soot on the cheeks, hammer on the shoulder, orange forge light. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_owl",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Great horned owl facing the viewer with huge amber eyes, a tiny silver key hanging from its beak, moonlit violet background. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_treant",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Face of an ancient treant, bark skin, moss beard, glowing yellow eyes, sunlit forest green background. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_archeress",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Portrait of a young freckled elven archer woman with auburn hair aiming a longbow at the viewer, teal forest mist, sharp rim light. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar_orb",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A crystal ball on a golden claw stand with a swirling crimson and orange storm inside, macro still life. Square portrait icon, the subject fills the frame, readable at tiny size, uncluttered dark background. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_ice",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle carved from translucent blue ice and frozen white stone, icicles, cold cyan inner glow. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_ice",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall carved from translucent blue ice and frozen white stone, icicles, cold cyan inner glow, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_desert",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle of warm yellow sandstone with onion domes, azure tiles, arabesque windows and golden finials. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_desert",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall of warm yellow sandstone with onion domes, azure tiles, arabesque windows and golden finials, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_elven",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle of slender white marble and living silver trees, arched windows with soft green light, leaf shaped roofs. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_elven",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall of slender white marble and living silver trees, arched windows with soft green light, leaf shaped roofs, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_obsidian",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle of black volcanic obsidian with glowing orange lava cracks and jagged spires. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_obsidian",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall of black volcanic obsidian with glowing orange lava cracks and jagged spires, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_bone",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle built from giant beast bones, ribs and skulls bound with leather, pale ivory, green candle light. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_bone",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall built from giant beast bones, ribs and skulls bound with leather, pale ivory, green candle light, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_dwarven",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle of massive square granite blocks with bronze plates, gears, chimneys and glowing furnace mouths. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_dwarven",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall of massive square granite blocks with bronze plates, gears, chimneys and glowing furnace mouths, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_viking",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle of dark timber logs with carved dragon heads, steep shingled roofs, round painted shields and torches. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_viking",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall of dark timber logs with carved dragon heads, steep shingled roofs, round painted shields and torches, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "castle_crystal",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fantasy castle grown from violet amethyst crystals over dark slate, bright magenta glow in the windows. dark fantasy strategy game building, hand-painted, three-quarter front view slightly from above, the whole building visible standing on its base, tall and narrow, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "wall_crystal",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 2,
+  "prompt": "A fortified castle wall grown from violet amethyst crystals over dark slate, bright magenta glow in the windows, with battlements on top. short straight free-standing segment of a defensive wall, dark fantasy strategy game building, hand-painted, three-quarter front view, taller than wide, the whole piece visible, clean readable silhouette, plain flat light grey background, isolated object, no ground scenery. No text, no letters, no frame, no border."
+ }
+]
