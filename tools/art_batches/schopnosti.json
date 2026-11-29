@@ -1,0 +1,86 @@
+[
+ {
+  "art": "ability_extra_castle",
+  "title": "Pevný hrad",
+  "count": 3,
+  "prompt": "A sturdy pale stone castle keep with three towers and warm lit windows, golden light. Palette: warm gold, pale stone. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_extra_wall",
+  "title": "Silné hradby",
+  "count": 3,
+  "prompt": "Front view of a thick battlement wall made of big pale blocks with three merlons and iron bands, lit from the front. Palette: light sandstone, steel blue. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_extra_magic",
+  "title": "Magický talent",
+  "count": 3,
+  "prompt": "An open hand with a brilliant blue magic flame hovering above the palm. Palette: electric blue, white. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_extra_attack",
+  "title": "Bojový výcvik",
+  "count": 3,
+  "prompt": "An armoured red steel gauntlet fist raised upward gripping the hilt of a very wide short broadsword, extreme close-up, chunky shapes, bright red glow behind. Palette: bright steel, blood red. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_extra_stones",
+  "title": "Kamenný základ",
+  "count": 3,
+  "prompt": "Three stacked rough pale grey boulders with bright edges and glowing golden cracks. Palette: light grey, amber. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_extra_chaos",
+  "title": "Chaotická mysl",
+  "count": 3,
+  "prompt": "A human skull silhouette in profile with a swirling orange fire vortex bursting out of the top. Palette: orange, magenta. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_extra_hand_card",
+  "title": "Velká ruka",
+  "count": 3,
+  "prompt": "A fan of five ornate fantasy playing cards with plain glowing golden faces, held in a spread. Palette: gold, deep green. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_iron_bastion",
+  "title": "Nedobytná pevnost",
+  "count": 3,
+  "prompt": "A massive round iron shield with a silver fortress tower emblem embossed in the middle and rivets around, cold light. Palette: silver, cyan. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_quick_draw",
+  "title": "Rychlý tah",
+  "count": 3,
+  "prompt": "A single ornate playing card flying diagonally with bright yellow speed streaks and sparks behind it. Palette: bright yellow, teal. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_boost_attack",
+  "title": "Útočná posila",
+  "count": 3,
+  "prompt": "Two crossed battle axes with gleaming blades in front of a burst of crimson light. Palette: crimson, bright steel. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_boost_build",
+  "title": "Stavební posila",
+  "count": 3,
+  "prompt": "A heavy mason hammer crossed with a trowel over a pale brick. Palette: copper, pale brick, warm light. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_boost_magic",
+  "title": "Magická posila",
+  "count": 3,
+  "prompt": "A glowing open spell book with violet runic light and star sparks rising from its pages. Palette: violet, white. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_boost_chaos",
+  "title": "Chaotická posila",
+  "count": 3,
+  "prompt": "A clawed demon hand gripping a burning red and orange crystal. Palette: hot red, orange. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ },
+ {
+  "art": "ability_boost_random",
+  "title": "Náhodná posila",
+  "count": 3,
+  "prompt": "A large ivory six-sided die tumbling, its pips glowing emerald green. Palette: ivory, emerald green. Game skill icon, painterly brush strokes, one single object, centered, filling most of the frame, bold simple silhouette readable when tiny, bright saturated object, strong contrast, plain very dark background with a soft coloured glow, no text, no border, no frame."
+ }
+]

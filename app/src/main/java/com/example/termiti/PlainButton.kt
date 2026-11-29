@@ -219,7 +219,7 @@ internal fun DialogTitle(
     val bmp = ImageBitmap.imageResource(R.drawable.dialog_title_plaque)
     Box(
         modifier = modifier
-            .widthIn(min = 200.dp)
+            .widthIn(min = 228.dp)
             .height(52.dp)
             .drawBehind {
                 // Vržený stín pod deskou (desku „nese“ rám, ne pergamen pod ní)
@@ -252,7 +252,7 @@ internal fun DialogTitle(
                     )
                 }
             }
-            .padding(horizontal = 50.dp),
+            .padding(horizontal = 36.dp),
         contentAlignment = Alignment.Center
     ) {
         CampaignTitle(text, fontSize = fontSize, gradient = gradient, modifier = Modifier.padding(top = 2.dp))

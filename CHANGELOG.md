@@ -17,6 +17,26 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.8.0] – 2026-11-29
+
+### Nové
+- **Rozehraná hra se ukládá:** rychlá hra, super náhodný mód, kampaň i aréna přežijí uspání telefonu i vypnutí systémem.
+- **10 rubů karet:** Temný mág, Kosti, Havran, Růže, Kraken, Slunce, Přesýpací hodiny, Fénix, Severský štít a Had.
+- **14 ikon pasivních schopností**, každá má vlastní.
+- **Zrcadlo a Klon** mají na kartě značku kopie.
+
+### Změněno
+- **Profil a žebříček** leží v plném panelu, staré tlačítko nahrazeno v multiplayeru, dialogu opuštění hry i ve výsledku zápasu.
+- **Online výběr balíčku** používá stejné okno jako Tvorba balíčku.
+- **Aréna:** větší lišta s počtem karet a pasivkami, rozevřené zahrané karty jsou nad panely.
+
+### Opraveno
+- Karta vrácená Vzpomínkou (nebo líznutá znovu) už není v ruce neviditelná.
+- Tažená karta drží přesně pod prstem.
+- Tlačítko Zpět nezavře rozehranou hru, otevře dialog opuštění.
+- Hra se po odemčení telefonu neprobudí v menu.
+- Znaky praporů nejsou schované pod portrétem; text o zahození karty se vejde celý; odpočet v žebříčku nehýbe řádkem.
+
 ## [0.7.9] – 2026-11-29
 
 ### Nové

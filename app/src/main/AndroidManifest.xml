@@ -19,6 +19,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|layoutDirection|locale|colorMode"
             android:label="@string/app_name"
             android:theme="@style/Theme.Termiti">
             <intent-filter>

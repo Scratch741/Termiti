@@ -169,10 +169,12 @@ fun playerBannerSkin(): String =
     PlayerProfileManager.profile?.bannerSkin?.takeIf { it in BANNER_SKINS } ?: BANNER_SKINS.first()
 
 /**
- * Prapor soupeře mimo kampaň: náhodný ze základních, vždy jiný než hráčův, aby šly strany
- * rozeznat. Volat jednou za hru (remember). V kampani má prapor lokace (aiBannerSkin).
+ * Prapor soupeře mimo kampaň: ze základních podle [seed] (vzhled soupeře vylosovaný na začátku hry,
+ * takže po obnově hry zůstane stejný), vždy jiný než hráčův, aby šly strany
+ * rozeznat. V kampani má prapor lokace (aiBannerSkin).
  */
-fun randomOpponentBannerSkin(): String = (BANNER_BASE - playerBannerSkin()).random()
+fun opponentBannerSkin(seed: String): String =
+    (BANNER_BASE - playerBannerSkin()).let { it[Math.floorMod(seed.hashCode(), it.size)] }
 
 /**
  * Kamenná deska jen za surovinami (arena_res_tablet; kreslí se přes okraje obsahu,
@@ -352,9 +354,10 @@ private fun ArenaResources(
 /** Ikonka ruky: tři karty ve vějíři (kreslená – žádný vhodný obrázek ani znak písma). */
 @Composable
 private fun HandFanIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier.size(14.dp)) {
+    Canvas(modifier.then(Modifier.size(14.dp))) {
         val w = size.width * 0.42f; val h = size.height * 0.62f
-        val pivot = Offset(size.width / 2, size.height * 0.98f)
+        // vějíř sahá od pivotu 0,70 výšky nahoru a 0,03 dolů → tady je opticky uprostřed
+        val pivot = Offset(size.width / 2, size.height * 0.84f)
         for (a in listOf(-22f, 0f, 22f)) {
             rotate(a, pivot) {
                 val tl = Offset(pivot.x - w / 2, pivot.y - h - 1.dp.toPx())
@@ -387,21 +390,21 @@ private fun ArenaStatLine(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        modifier = modifier.height(15.dp).widthIn(min = 84.dp).arenaStatPlate().padding(horizontal = 3.dp)
+        modifier = modifier.height(20.dp).widthIn(min = 108.dp).arenaStatPlate().padding(horizontal = 3.dp)
     ) {
         @Composable fun Passives() = passives.forEach { p ->
             Box(
-                Modifier.size(15.dp).drawBehind {
+                Modifier.size(21.dp).drawBehind {
                     val r = size.minDimension / 2
                     drawCircle(Color.Black.copy(alpha = 0.8f), r)
                     drawCircle(Brush.verticalGradient(listOf(Color(0xFFF0D29A), BronzeLight, Bronze)), r - 1f)
                 },
                 contentAlignment = Alignment.Center
-            ) { Image(painterResource(p.iconRes), contentDescription = null, modifier = Modifier.size(10.dp)) }
+            ) { Image(painterResource(p.iconRes), contentDescription = null, modifier = Modifier.size(19.dp)) }
         }
         @Composable fun Hand() {
-            HandFanIcon()
-            Text("$handSize/$maxHand", style = arenaText(10.sp, if (handSize >= maxHand) Color(0xFFE0A050) else ObsText))
+            HandFanIcon(Modifier.size(18.dp))
+            Text("$handSize/$maxHand", style = arenaText(13.sp, if (handSize >= maxHand) Color(0xFFE0A050) else ObsText))
         }
         if (alignEnd) { Passives(); Spacer(Modifier.width(1.dp)); Hand() }
         else { Hand(); Spacer(Modifier.width(1.dp)); Passives() }
@@ -946,8 +949,8 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
             val yDp = if (topDp > 40.dp) topDp - 34.dp else with(density) { (g.rect.bottom - origin.y).toDp() } + 8.dp
             Box(
                 Modifier
-                    .offset { IntOffset((cxDp - 90.dp).roundToPx(), yDp.roundToPx()) }
-                    .width(180.dp),
+                    .offset { IntOffset((cxDp - 150.dp).roundToPx(), yDp.roundToPx()) }
+                    .width(300.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -958,7 +961,7 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
                         .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(label.first, maxLines = 1, style = obsLabelStyle(11.sp, label.second, 0.8.sp))
+                    Text(label.first, maxLines = 1, softWrap = false, style = obsLabelStyle(11.sp, label.second, 0.8.sp))
                 }
             }
         }

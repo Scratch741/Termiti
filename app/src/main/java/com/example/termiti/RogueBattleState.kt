@@ -30,7 +30,9 @@ data class RogueBattleSave(
     val lastCardAction   : CardAction,
     val lastCardByPlayer : Boolean,
     val enemyName        : String,       // jen pro top bar (deck/staty jsou v game.aiState)
-    val enemyAvatar      : String
+    val enemyAvatar      : String,
+    val comboTurn        : Boolean = false,   // uprostřed tahu (uložení při uspání)
+    val discardUsed      : Boolean = false
 )
 
 object RogueBattleCodec {
@@ -73,6 +75,7 @@ object RogueBattleCodec {
     private fun playerToJson(p: PlayerState) = JSONObject().apply {
         put("castle", p.castleHP)
         put("wall",   p.wallHP)
+        if (p.maxWall != MAX_WALL) put("maxWall", p.maxWall)
         put("res",    resMapToJson(p.resources))
         put("mines",  resMapToJson(p.mines))
         put("blocked", resMapToJson(p.mineBlockedTurns))
@@ -104,6 +107,7 @@ object RogueBattleCodec {
         val ps = PlayerState(
             castleHP = o.getInt("castle"),
             wallHP   = o.getInt("wall"),
+            maxWall  = o.optInt("maxWall", MAX_WALL),
             resources        = resMapFromJson(o.optJSONObject("res")),
             mines            = resMapFromJson(o.optJSONObject("mines")),
             mineBlockedTurns = resMapFromJson(o.optJSONObject("blocked"))
@@ -187,6 +191,8 @@ object RogueBattleCodec {
         put("lastCardByPlayer", save.lastCardByPlayer)
         put("enemyName",      save.enemyName)
         put("enemyAvatar",    save.enemyAvatar)
+        if (save.comboTurn)   put("comboTurn", true)
+        if (save.discardUsed) put("discardUsed", true)
     }.toString()
 
     fun fromJson(raw: String, all: List<Card>): RogueBattleSave? = runCatching {
@@ -202,7 +208,9 @@ object RogueBattleCodec {
             lastCardAction   = runCatching { CardAction.valueOf(o.getString("lastCardAction")) }.getOrDefault(CardAction.PLAYED),
             lastCardByPlayer = o.optBoolean("lastCardByPlayer", true),
             enemyName        = o.optString("enemyName", "Soupeř"),
-            enemyAvatar      = o.optString("enemyAvatar", "enemy_icon_1")
+            enemyAvatar      = o.optString("enemyAvatar", "enemy_icon_1"),
+            comboTurn        = o.optBoolean("comboTurn", false),
+            discardUsed      = o.optBoolean("discardUsed", false)
         )
     }.getOrNull()
 }

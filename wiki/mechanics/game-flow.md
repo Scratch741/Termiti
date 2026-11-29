@@ -82,6 +82,9 @@ This matches the general pattern already guarded against elsewhere in `finishTur
 After reaching **round 99** (`currentTurn >= 99`) the game ends: the player with the taller castle wins.
 Implemented in `GameState.checkWinCondition()` and `GameSession.js` (server).
 
+## Saving an unfinished offline game
+Quick game, super random, campaign and arena are saved by `MatchSaveManager` (battle state via `RogueBattleCodec`; roguelike has its own `RogueSaveManager`). Snapshots are taken at clean points: mulligan dealt / done, start of the player's turn, start of the AI turn, plus `GameViewModel.snapshotOnPause()` when the app goes to background during an idle player turn. `endMatch()` (leaving) and `scheduleGameEnd()` clear it. After process death `MainActivity` restores it automatically (`rememberSaveable` screen); after a cold start the menu offers Continue / Discard. The tutorial is not saved.
+
 ## Related pages
 - [[mechanics/win-conditions]] — win conditions
 - [[mechanics/combo]] — Combo cards

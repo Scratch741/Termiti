@@ -144,20 +144,20 @@ enum class PassiveAbility(
     /** Drawable resource pro ikonu schopnosti. */
     @get:DrawableRes
     val iconRes: Int get() = when (this) {
-        EXTRA_CASTLE    -> R.drawable.castle_icon
-        EXTRA_WALL      -> R.drawable.wall_icon
-        EXTRA_MAGIC     -> R.drawable.magie_icon
-        EXTRA_ATTACK    -> R.drawable.utok_icon
-        EXTRA_STONES    -> R.drawable.kamen_icon2
-        EXTRA_CHAOS     -> R.drawable.chaos_icon
-        EXTRA_HAND_CARD -> R.drawable.card_icon
-        IRON_BASTION    -> R.drawable.shield_icon
-        QUICK_DRAW      -> R.drawable.card_icon
-        BOOST_ATTACK    -> R.drawable.utok_icon
-        BOOST_BUILD     -> R.drawable.stavba_icon
-        BOOST_MAGIC     -> R.drawable.magie_icon
-        BOOST_CHAOS     -> R.drawable.chaos_icon
-        BOOST_RANDOM    -> R.drawable.star_icon
+        EXTRA_CASTLE    -> R.drawable.ability_extra_castle
+        EXTRA_WALL      -> R.drawable.ability_extra_wall
+        EXTRA_MAGIC     -> R.drawable.ability_extra_magic
+        EXTRA_ATTACK    -> R.drawable.ability_extra_attack
+        EXTRA_STONES    -> R.drawable.ability_extra_stones
+        EXTRA_CHAOS     -> R.drawable.ability_extra_chaos
+        EXTRA_HAND_CARD -> R.drawable.ability_extra_hand_card
+        IRON_BASTION    -> R.drawable.ability_iron_bastion
+        QUICK_DRAW      -> R.drawable.ability_quick_draw
+        BOOST_ATTACK    -> R.drawable.ability_boost_attack
+        BOOST_BUILD     -> R.drawable.ability_boost_build
+        BOOST_MAGIC     -> R.drawable.ability_boost_magic
+        BOOST_CHAOS     -> R.drawable.ability_boost_chaos
+        BOOST_RANDOM    -> R.drawable.ability_boost_random
     }
 
     companion object {

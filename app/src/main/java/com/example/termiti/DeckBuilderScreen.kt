@@ -1003,12 +1003,14 @@ private fun MagnifierIcon(color: Color, modifier: Modifier = Modifier) {
 
 // ─── Výběr balíčku ────────────────────────────────────────────────────────────
 @Composable
-private fun DeckPickerOverlay(
+internal fun DeckPickerOverlay(
     decks: List<Deck>,
     allCards: List<Card>,
     editingIdx: Int,
     activeIdx: Int,
     deckSize: Int = 30,
+    /** true = jde vybrat jen úplný balíček (online lobby), ostatní jsou ztlumené. */
+    onlyValid: Boolean = false,
     onPick: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -1041,6 +1043,7 @@ private fun DeckPickerOverlay(
                             deckSize  = deckSize,
                             editing   = i == editingIdx,
                             active    = i == activeIdx,
+                            enabled   = !onlyValid || deck.isValid,
                             onClick   = { SoundManager.playMenuTap(); onPick(i) }
                         )
                     }
@@ -1069,6 +1072,7 @@ private fun DeckSlotTile(
     deckSize: Int,
     editing: Boolean,
     active: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     val s       = LocalStrings.current
@@ -1091,6 +1095,7 @@ private fun DeckSlotTile(
     Box(
         Modifier
             .size(width = 196.dp, height = 100.dp)
+            .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
             // Textura obsidiánové desky (deck_slot_bg, ComfyUI) – prázdný slot ztmavený víc
             .paint(painterResource(R.drawable.deck_slot_bg), contentScale = ContentScale.Crop)
@@ -1100,7 +1105,11 @@ private fun DeckSlotTile(
                 drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.07f), 0.45f to Color.Transparent))
             }
             .border(if (editing) 2.dp else 1.dp, border, shape)
-            .clickable(onClick = onClick)
+            // nedostupný balíček klik spolkne, aby se překryv nezavřel
+            .then(
+                if (enabled) Modifier.clickable(onClick = onClick)
+                else Modifier.clickable(remember { MutableInteractionSource() }, null) {}
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         if (active) {
@@ -1118,7 +1127,7 @@ private fun DeckSlotTile(
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.align(Alignment.TopStart)
             )
-            Box(
+            if (enabled) Box(
                 Modifier.align(Alignment.Center).padding(top = 8.dp).size(36.dp)
                     .clip(RoundedCornerShape(50))
                     .border(1.dp, Color(0xFF8A6A3A).copy(alpha = 0.5f), RoundedCornerShape(50)),

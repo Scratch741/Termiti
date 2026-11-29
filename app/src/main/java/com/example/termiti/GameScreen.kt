@@ -119,6 +119,20 @@ fun GameScreen(
     // Resetuj pohled na soupeřovu ruku při zavření review módu
     LaunchedEffect(reviewMode) { if (!reviewMode) showOppHand = false }
 
+    // Systémové Zpět nikdy nezavře rozehranou hru: zavře otevřený panel, jinak otevře dialog odchodu
+    androidx.activity.compose.BackHandler {
+        when {
+            showSettings                       -> showSettings = false
+            cardPreview != null                -> cardPreview = null
+            showLostCards                      -> showLostCards = false
+            showLog                            -> showLog = false
+            reviewMode && onExitReview != null -> onExitReview()
+            reviewMode                         -> reviewMode = false
+            gameOver != null                   -> {}
+            else                               -> showMenuConfirm = !showMenuConfirm
+        }
+    }
+
     // ── Flight overlay: animace "karta letí z ruky hráče do discard slotu" ───
     val flight = remember { FlightOverlayState() }
     // Spusť let, když hráč zahraje kartu (nová lastCard, isPlayer, máme source i target)
@@ -187,7 +201,8 @@ fun GameScreen(
             val handOwner = if (viewingOppHand) state.aiState else state.playerState
             val handOpp   = if (viewingOppHand) state.playerState else state.aiState
             val oppCardBack = campaignOpponent?.let { cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value
-            val oppBanner = remember(campaignOpponent) { campaignOpponent?.aiBannerSkin ?: randomOpponentBannerSkin() }
+            val bannerSeed = with(viewModel) { "${randomOpponentAvatar.value}${battleBackgroundResId.value}${opponentCastleResId.value}${opponentWallResId.value}${opponentCardBackResId.value}" }
+            val oppBanner = remember(campaignOpponent, bannerSeed) { campaignOpponent?.aiBannerSkin ?: opponentBannerSkin(bannerSeed) }
             // Přiblížení ruky jako v HS: klepnutí na kartu ruku rozprostře a zvětší a klepnutou
             // kartu zaměří (vyjede, narovná se, zvětší se – jde přečíst celý popis). Dotyk jiné
             // karty přepne zaměření, klepnutí jinam ruku vrátí, tažení karty ji vrátí hned.
@@ -616,13 +631,14 @@ fun GameScreen(
         if (showMenuConfirm) {
             GameDialog(onDismissRequest = { showMenuConfirm = false }) {
                 DialogPanel(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DialogTitle(LocalStrings.current.leaveGameQ, fontSize = 22.sp)
+                    DialogTitle(LocalStrings.current.leaveGameQ, fontSize = 17.sp)
                     Spacer(Modifier.height(2.dp))
                     Text(LocalStrings.current.leaveGameMsg, color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
-                    MenuButton(
-                        label    = LocalStrings.current.settings,
-                        imageRes = R.drawable.button_5,
-                        accent   = TextPrimary,
+                    ForgedButton(
+                        text     = LocalStrings.current.settings.uppercase(),
+                        modifier = Modifier.width(240.dp).height(40.dp),
+                        fontSize = 15.sp,
+                        iron     = true,
                         onClick  = { showMenuConfirm = false; showSettings = true }
                     )
                     HorizontalDivider(color = TextMuted.copy(alpha = 0.2f))

@@ -10,14 +10,17 @@ import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
@@ -89,7 +92,11 @@ internal fun Modifier.cardDragToPlay(
         }
     }
 
-    this.pointerInput(card.id) {
+    // Prst se počítá v souřadnicích kořene, ne karty: karta v ruce je natočená a zmenšená (vějíř
+    // Arény), její místní posun měl jiný směr i délku a tažená karta prstu ujížděla.
+    val node = remember { arrayOfNulls<LayoutCoordinates>(1) }
+
+    this.onGloballyPositioned { node[0] = it }.pointerInput(card.id) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             val slop = awaitTouchSlopOrCancellation(down.id) { change, over ->
@@ -98,16 +105,26 @@ internal fun Modifier.cardDragToPlay(
             val src  = flight.sources[card.id] ?: return@awaitEachGesture
             val base = Rect(src.center.x - natW / 2f, src.center.y - natH / 2f, src.center.x + natW / 2f, src.center.y + natH / 2f)
 
-            var off = slop.position - down.position
-            flight.dragGhost = DragGhost(card, base.translate(off), zoneOf(base.translate(off)), playOk, rotation())
+            fun root(p: Offset): Offset? = node[0]?.takeIf { it.isAttached }?.localToRoot(p)
+            // Místo na kartě, za které ji prst drží (podíl šířky a výšky) – pod prstem zůstane celé tažení
+            val grab = Offset(
+                (slop.position.x / size.width).coerceIn(0f, 1f),
+                (slop.position.y / size.height).coerceIn(0f, 1f)
+            )
+            val rot0 = rotation()
+            var rect = base
+            fun follow(p: Offset) {
+                val f = root(p) ?: return
+                rect = Rect(Offset(f.x - grab.x * natW, f.y - grab.y * natH), Size(natW, natH))
+                flight.dragGhost = DragGhost(card, rect, zoneOf(rect), playOk, rot0, grab)
+            }
+            follow(slop.position)
             val finished = drag(slop.id) { ch ->
-                off += ch.positionChange()
                 ch.consume()
-                val r = base.translate(off)
-                flight.dragGhost = DragGhost(card, r, zoneOf(r), playOk)
+                follow(ch.position)
             }
 
-            val rect = base.translate(off)
+            val off  = rect.topLeft - base.topLeft
             val zone = if (finished) zoneOf(rect) else DragZone.NONE
             when {
                 zone == DragZone.PLAY && playOk -> release(rect) { play() }
@@ -115,7 +132,7 @@ internal fun Modifier.cardDragToPlay(
                     // Karta dojede dolů za okraj, pak se zahodí
                     val a = Animatable(off, Offset.VectorConverter)
                     a.animateTo(off + Offset(0f, rect.height), tween(140, easing = FastOutSlowInEasing)) {
-                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.DISCARD)
+                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.DISCARD, rot0 = rot0, grab = grab)
                     }
                     release(base.translate(a.value)) { discard() }
                 }
@@ -123,7 +140,7 @@ internal fun Modifier.cardDragToPlay(
                     // Návrat do ruky
                     val a = Animatable(off, Offset.VectorConverter)
                     a.animateTo(Offset.Zero, tween(200, easing = FastOutSlowInEasing)) {
-                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.NONE, playOk)
+                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.NONE, playOk, rot0, grab)
                     }
                     if (flight.dragGhost?.card?.id == card.id) flight.dragGhost = null
                 }

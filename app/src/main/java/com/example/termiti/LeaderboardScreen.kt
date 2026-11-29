@@ -58,6 +58,7 @@ data class LeaderboardPlayer(
  */
 @Composable
 fun LeaderboardScreen(onBack: () -> Unit) {
+    androidx.activity.compose.BackHandler { onBack() }
     val s = LocalStrings.current
     var selectedMode  by remember { mutableStateOf("normal") }
     var refreshTick   by remember { mutableIntStateOf(0) }
@@ -125,75 +126,81 @@ fun LeaderboardScreen(onBack: () -> Unit) {
         },
         right = { _, iconSize -> BackOnly(iconSize, s.mpBackPlain, onBack) }
     ) { centerW, H ->
-        CampaignTitle(s.lbTitle, fontSize = (centerW.value * 0.085f).sp)
-        Spacer(Modifier.height(H * 0.008f))
-        Image(
-            painter            = painterResource(R.drawable.bg_separator),
-            contentDescription = null,
-            modifier           = Modifier.width(centerW * 0.82f),
-            contentScale       = ContentScale.FillWidth
-        )
-        Spacer(Modifier.height(H * 0.022f))
+        CampaignTitle(s.lbTitle, fontSize = 28.sp)
+        Spacer(Modifier.height(7.dp))
+        BronzeDivider(Modifier.fillMaxWidth(0.85f))
+        Spacer(Modifier.height(7.dp))
 
-        // ── Přepínač módů + obnovení ─────────────────────────────────────────
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            ModeChip("Constructed",       "normal",       selectedMode) { selectedMode = it }
-            ModeChip(s.lbModeSuperRandom, "super_random", selectedMode) { selectedMode = it }
-            Spacer(Modifier.weight(1f))
-            if (totalPlayers > 0) {
-                Text(s.lbTotalPlayers.format(totalPlayers), color = TextMuted, fontSize = 9.sp)
+        // Plný panel jako v Profilu – tabulka jinak splývala s mágem na pozadí
+        Column(Modifier.weight(1f).fillMaxWidth().obsidianPanel(10.dp).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            // ── Přepínač módů + obnovení ─────────────────────────────────────────
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment     = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ModeChip("Constructed",       "normal",       selectedMode) { selectedMode = it }
+                ModeChip(s.lbModeSuperRandom, "super_random", selectedMode) { selectedMode = it }
+                Spacer(Modifier.weight(1f))
+                if (totalPlayers > 0) {
+                    Text(s.lbTotalPlayers.format(totalPlayers), style = obsLabelStyle(9.sp, ObsTextMuted))
+                }
+                // Odpočet má vlastní pevné místo vedle tlačítka – v textu tlačítka s každou vteřinou
+                // měnil jeho šířku a celý řádek poskakoval
+                Text(
+                    if (!canRefresh && !isLoading && cooldownLeft > 0) "$cooldownLeft s" else "",
+                    style    = obsLabelStyle(9.sp, ObsTextMuted).copy(textAlign = TextAlign.End, fontFamily = null),
+                    maxLines = 1,
+                    modifier = Modifier.width(28.dp)
+                )
+                ObsButton(
+                    text      = s.lbRefresh.uppercase(),
+                    fontSize  = 10.sp,
+                    modifier  = Modifier.height(30.dp).width(84.dp),
+                    paddingH  = 4.dp,
+                    enabled   = canRefresh,
+                    onClick   = { refreshTick++ }
+                )
             }
-            PlainButton(
-                text      = if (canRefresh || isLoading) s.lbRefresh else "${s.lbRefresh} ($cooldownLeft)",
-                textColor = TextMuted,
-                fontSize  = 9.sp,
-                modifier  = Modifier.height(27.dp).widthIn(min = 76.dp),
-                paddingH  = 10.dp,
-                paddingV  = 0.dp,
-                enabled   = canRefresh,
-                onClick   = { refreshTick++ }
-            )
-        }
-        Spacer(Modifier.height(H * 0.018f))
+            Spacer(Modifier.height(8.dp))
 
-        // ── Obsah ────────────────────────────────────────────────────────────
-        when {
-            isLoading -> CenterNote(s.lbLoading, TextMuted)
-            errorMsg != null -> {
-                Column(
-                    Modifier.weight(1f).fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
-                ) {
-                    Text(errorMsg!!, color = LbRed, fontSize = 11.sp, textAlign = TextAlign.Center)
-                    PlainButton(
-                        text      = s.lbRetry,
-                        textColor = TextPrimary,
-                        fontSize  = 11.sp,
-                        paddingH  = 20.dp,
-                        paddingV  = 8.dp,
-                        onClick   = { refreshTick++ }
-                    )
+            // ── Obsah ────────────────────────────────────────────────────────────
+            when {
+                isLoading -> CenterNote(s.lbLoading, ObsTextMuted)
+                errorMsg != null -> {
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
+                    ) {
+                        Text(errorMsg!!, color = LbRed, fontSize = 11.sp, textAlign = TextAlign.Center)
+                        ObsButton(
+                            text     = s.lbRetry.uppercase(),
+                            modifier = Modifier.height(30.dp).widthIn(min = 120.dp),
+                            primary  = true,
+                            fontSize = 11.sp,
+                            onClick  = { refreshTick++ }
+                        )
+                    }
                 }
-            }
-            players.isEmpty() -> CenterNote(s.lbEmpty, TextMuted)
-            else -> {
-                TableRow(underline = LbBronze.copy(alpha = 0.55f)) {
-                    HeadCell("#",        Modifier.width(COL_RANK))
-                    HeadCell(s.lbPlayer, Modifier.weight(1f))
-                    HeadCell("Rating",   Modifier.width(COL_RATING), TextAlign.End)
-                    HeadCell("W",        Modifier.width(COL_NUM),    TextAlign.End)
-                    HeadCell("L",        Modifier.width(COL_NUM),    TextAlign.End)
-                    HeadCell("W%",       Modifier.width(COL_PCT),    TextAlign.End)
-                }
-                val listState = rememberLazyListState()
-                LazyColumn(Modifier.weight(1f).fillMaxWidth().scrollRail(listState), state = listState) {
-                    itemsIndexed(players) { _, player ->
-                        PlayerRow(player, isMe = player.name == myName)
+                players.isEmpty() -> CenterNote(s.lbEmpty, ObsTextMuted)
+                else -> {
+                    // stejná šířka jako řádky pod ní (místo pro rolovací lištu)
+                    Box(Modifier.padding(end = SCROLL_RAIL_RESERVE)) {
+                        TableRow(underline = LbBronze.copy(alpha = 0.55f)) {
+                            HeadCell("#",        Modifier.width(COL_RANK))
+                            HeadCell(s.lbPlayer, Modifier.weight(1f))
+                            HeadCell("Rating",   Modifier.width(COL_RATING), TextAlign.End)
+                            HeadCell("W",        Modifier.width(COL_NUM),    TextAlign.End)
+                            HeadCell("L",        Modifier.width(COL_NUM),    TextAlign.End)
+                            HeadCell("W%",       Modifier.width(COL_PCT),    TextAlign.End)
+                        }
+                    }
+                    val listState = rememberLazyListState()
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth().scrollRail(listState), state = listState) {
+                        itemsIndexed(players) { _, player ->
+                            PlayerRow(player, isMe = player.name == myName)
+                        }
                     }
                 }
             }
@@ -238,8 +245,7 @@ private fun TableRow(
 private fun HeadCell(text: String, modifier: Modifier, align: TextAlign = TextAlign.Start) {
     Text(
         text.uppercase(),
-        color = TextMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
-        textAlign = align, modifier = modifier
+        style = obsLabelStyle(9.sp, BronzeText, 1.sp).copy(textAlign = align), modifier = modifier, maxLines = 1
     )
 }
 
@@ -250,7 +256,7 @@ private fun PlayerRow(player: LeaderboardPlayer, isMe: Boolean) {
         1 -> Color(0xFFFFD700)
         2 -> LbSilver
         3 -> LbCopper
-        else -> TextMuted
+        else -> ObsTextMuted
     }
     val top = player.rank <= 3
     TableRow(
@@ -298,16 +304,13 @@ private fun PlayerRow(player: LeaderboardPlayer, isMe: Boolean) {
 @Composable
 private fun ModeChip(label: String, mode: String, selected: String, onClick: (String) -> Unit) {
     val active = mode == selected
-    PlainButton(
-        text       = label,
-        textColor  = if (active) Gold else TextMuted,
-        fontSize   = 10.sp,
-        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-        selected   = active,
-        modifier   = Modifier.height(27.dp).widthIn(min = 92.dp),
-        paddingH   = 12.dp,
-        paddingV   = 0.dp,
-        onClick    = { onClick(mode) }
+    ObsButton(
+        text     = label.uppercase(),
+        modifier = Modifier.height(30.dp).widthIn(min = 110.dp),
+        primary  = active,
+        fontSize = 11.sp,
+        paddingH = 12.dp,
+        onClick  = { if (!active) onClick(mode) }
     )
 }
 

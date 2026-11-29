@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -77,11 +78,18 @@ data class LossGhost(
  * Kreslí se ve vrstvě letu, aby ji neořízla ruka (clipToBounds, LazyRow).
  * [rect] = aktuální pozice v okenních souřadnicích, [zone] = kam by puštění vedlo.
  */
-data class DragGhost(val card: Card, val rect: Rect, val zone: DragZone, val playable: Boolean = true, val rot0: Float = 0f)
+data class DragGhost(val card: Card, val rect: Rect, val zone: DragZone, val playable: Boolean = true, val rot0: Float = 0f,
+    /** Místo držení (podíl šířky a výšky karty) – kolem něj se karta naklání. */
+    val grab: Offset = Offset(0.5f, 0.35f))
 
 enum class DragZone { NONE, PLAY, DISCARD }
 
 class FlightOverlayState {
+    /** Rozevřený vějíř zahraných karet: kreslí se v této vrstvě, nad rohovými panely (viz NewBattlefield). */
+    var pileOpen: Boolean by mutableStateOf(false)
+    var pileContent: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? by mutableStateOf(null)
+    var pileSize: androidx.compose.ui.unit.DpSize = androidx.compose.ui.unit.DpSize.Zero
+
     /** Tažená karta (null = nic se netáhne). */
     var dragGhost: DragGhost? by mutableStateOf(null)
     /**
@@ -139,6 +147,13 @@ val LocalFlightOverlay = compositionLocalOf<FlightOverlayState?> { null }
 /** Sleduje pozici karty v ruce – registruje její bounds do FlightOverlayState. */
 fun Modifier.trackFlightSource(cardId: String): Modifier = composed {
     val flight = LocalFlightOverlay.current ?: return@composed this
+    // Karta (znovu) přišla do ruky, např. Vzpomínkou z odhazovacího balíčku. Připíchnutí z jejího
+    // minulého zahrání tažením tu mohlo zůstat (časovač v cardDragToPlay končí s odchodem karty
+    // z ruky) a karta by zůstala neviditelná.
+    DisposableEffect(flight, cardId) {
+        flight.pinnedSources.remove(cardId)
+        onDispose { }
+    }
     this.onGloballyPositioned { coords ->
         if (cardId !in flight.pinnedSources) flight.sources[cardId] = coords.boundsInRoot()
     }
@@ -158,6 +173,16 @@ fun Modifier.trackFlightTarget(): Modifier = composed {
 fun FlightOverlayBox(flight: FlightOverlayState) {
     // Kde tahle vrstva leží v okně – viz FlightOverlayState.origin
     Spacer(Modifier.onGloballyPositioned { flight.origin = it.positionInRoot() })
+    val pile = if (flight.pileOpen) flight.pileContent else null
+    val pileAt = flight.target
+    if (pile != null && pileAt != null) Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .offset { IntOffset((pileAt.left - flight.origin.x).roundToInt(), (pileAt.top - flight.origin.y).roundToInt()) }
+                .requiredSize(flight.pileSize),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) { pile() }
+    }
     // Ghost efekty ztracených karet (spálení / krádež) – nezávislé na letu
     flight.lossGhosts.forEach { ghost ->
         key(ghost.id) { LossGhostView(flight, ghost) }
@@ -294,7 +319,7 @@ private fun DragGhostView(flight: FlightOverlayState, ghost: DragGhost) {
                         rotationZ = tiltZ
                         rotationY = tiltZ * 0.8f
                         rotationX = tiltX
-                        transformOrigin = TransformOrigin(0.5f, 0.35f)   // „drží" se za horní část jako za prst
+                        transformOrigin = TransformOrigin(ghost.grab.x, ghost.grab.y)   // otáčí se kolem prstu
                     } else {
                         rotationY = tiltZ * 1.4f                          // jen otočení kolem svislé osy
                     }

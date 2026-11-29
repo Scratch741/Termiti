@@ -68,6 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -716,27 +717,15 @@ fun NewBattlefield(
                 animate(pullPx, 0f, animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)) { v, _ -> pullPx = v }
             }
             fanOpen = false
+            flight?.pileOpen = false
         }
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = cardTopY)
-                .trackFlightTarget()
-                // Tažením do strany se zpod vrchní karty vysouvají starší; puštěním se vrátí
-                .pointerInput(pileStepPx, pileMaxUnder) {
-                    detectDragGestures(
-                        onDragStart  = { if (pileUnder.isNotEmpty()) { fanOpen = true; dragging = true } },
-                        onDragEnd    = { dragging = false },
-                        onDragCancel = { dragging = false }
-                    ) { change, drag ->
-                        if (pileUnder.isEmpty()) return@detectDragGestures
-                        change.consume()
-                        val limit = pileStepPx * minOf(pileUnder.size, pileMaxUnder)
-                        pullPx = (pullPx + drag.x).coerceIn(-limit, limit)
-                    }
-                },
-            contentAlignment = Alignment.Center
-        ) {
+        // Přílet vrchní karty – mimo obsah balíčku, ten se při nahlížení stěhuje do vrstvy letu
+        val flyKey = "${displayCard?.id}|${displayIsPlayer}"
+        val flyProgress = remember(flyKey) { Animatable(if (displayIsPlayer) 1f else 0f) }
+        LaunchedEffect(flyKey) {
+            if (!displayIsPlayer) flyProgress.animateTo(1f, tween(220))
+        }
+        val pileContent: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
             // Vrchní karta jede s prstem (hráč ji zná, může ležet pod ním) a starší se za ní
             // táhnou jako rozložený vějíř: k-tá (1 = hned pod vrchní) je o k kroků pozadu.
             // Čím delší tah, tím víc karet se odlepí od balíčku; ty nejstarší zůstávají na místě.
@@ -778,11 +767,6 @@ fun NewBattlefield(
                 }
                 // Soupeřova karta: klasická fly-in animace (scale + translate shora).
                 // Hráčova karta: statika se mění až po dopadu → není potřeba fade.
-                val flyKey = "${shown.id}|${displayIsPlayer}"
-                val flyProgress = remember(flyKey) { Animatable(if (displayIsPlayer) 1f else 0f) }
-                LaunchedEffect(flyKey) {
-                    if (!displayIsPlayer) flyProgress.animateTo(1f, tween(220))
-                }
                 // Outer box určuje fyzické místo (scaled)
                 Box(
                     Modifier
@@ -866,7 +850,34 @@ fun NewBattlefield(
                 }
             }
         }
-
+        // Rozevřený vějíř se kreslí až ve vrstvě letu (FlightOverlayBox) – v bojišti by ho
+        // překrývaly rohové panely (lišta s rukou a pasivkami, balíček).
+        if (flight != null) {
+            SideEffect { flight.pileContent = pileContent; flight.pileSize = DpSize(scaledW, scaledH) }
+            DisposableEffect(flight) { onDispose { flight.pileOpen = false; flight.pileContent = null } }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = cardTopY)
+                .trackFlightTarget()
+                // Tažením do strany se zpod vrchní karty vysouvají starší; puštěním se vrátí
+                .pointerInput(pileStepPx, pileMaxUnder) {
+                    detectDragGestures(
+                        onDragStart  = { if (pileUnder.isNotEmpty()) { fanOpen = true; flight?.pileOpen = true; dragging = true } },
+                        onDragEnd    = { dragging = false },
+                        onDragCancel = { dragging = false }
+                    ) { change, drag ->
+                        if (pileUnder.isEmpty()) return@detectDragGestures
+                        change.consume()
+                        val limit = pileStepPx * minOf(pileUnder.size, pileMaxUnder)
+                        pullPx = (pullPx + drag.x).coerceIn(-limit, limit)
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            if (flight != null && fanOpen) Spacer(Modifier.size(scaledW, scaledH)) else pileContent()
+        }
     }
 }
 
@@ -1478,7 +1489,9 @@ private val RANDOM_OPPONENT_WALL_SKIN_IDS = listOf(
 private val RANDOM_OPPONENT_CARD_BACK_SKIN_IDS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3", "card_back_frame_4",
     "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
-    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak"
+    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak",
+    "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
+    "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had"
 )
 
 /** Náhodně vybere rub karet soupeře mimo kampaň. Volat JEDNOU na začátku hry a uložit. */

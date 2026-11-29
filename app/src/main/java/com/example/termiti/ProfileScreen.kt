@@ -29,7 +29,10 @@ import androidx.compose.ui.unit.sp
 
 private val PrGold   = Color(0xFFD4A843)
 private val PrText   = Color(0xFFEDE0C4)
-private val PrMuted  = Color(0xFF7A6E5F)
+private val PrMuted  = Color(0xFFA89A86)
+/** Dlaždice a řádky leží na obsidiánovém panelu – o stupeň světlejší, ať se od něj odliší. */
+private val PrTileTop    = Color(0xFF2B252A)
+private val PrTileBottom = Color(0xFF19151A)
 private val PrGems   = Color(0xFF7EC8E3)
 private val PrGreen  = Color(0xFF3DBFAD)
 private val PrDust   = Color(0xFFB39DDB)
@@ -217,36 +220,42 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                         .fillMaxHeight()
                         .width(centerW)
                         .offset(x = 12.dp)
-                        .padding(top = H * 0.05f, bottom = H * 0.085f),
+                        .padding(top = H * 0.05f, bottom = H * 0.026f),
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     CampaignTitle(s.profileTitle, fontSize = 28.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                     BronzeDivider(Modifier.fillMaxWidth(0.85f).align(Alignment.CenterHorizontally))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ProfileTab.entries.forEach { t ->
-                            val selected = t == tab
-                            // Záložky jako desky v Nastavení: vybraná bronzová, ostatní obsidiánové
-                            ObsButton(
-                                text = when (t) {
-                                    ProfileTab.OVERVIEW  -> s.profileTabOverview
-                                    ProfileTab.LOOK      -> s.profileTabLook
-                                    ProfileTab.ABILITIES -> s.profileTabAbilities
-                                    ProfileTab.DEBUG     -> s.profileTabDebug
-                                }.uppercase(),
-                                modifier  = Modifier.weight(1f).height(30.dp),
-                                primary   = selected,
-                                textColor = if (t == ProfileTab.DEBUG && !selected) PrDebug else null,
-                                fontSize  = 11.sp,
-                                onClick   = { if (!selected) tab = t }
-                            )
+                    // Plný panel jako v Nastavení – obsah jinak splýval s mágem na pozadí
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f).obsidianPanel(10.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ProfileTab.entries.forEach { t ->
+                                val selected = t == tab
+                                // Záložky jako desky v Nastavení: vybraná bronzová, ostatní obsidiánové
+                                ObsButton(
+                                    text = when (t) {
+                                        ProfileTab.OVERVIEW  -> s.profileTabOverview
+                                        ProfileTab.LOOK      -> s.profileTabLook
+                                        ProfileTab.ABILITIES -> s.profileTabAbilities
+                                        ProfileTab.DEBUG     -> s.profileTabDebug
+                                    }.uppercase(),
+                                    modifier  = Modifier.weight(1f).height(30.dp),
+                                    primary   = selected,
+                                    textColor = if (t == ProfileTab.DEBUG && !selected) PrDebug else null,
+                                    fontSize  = 11.sp,
+                                    onClick   = { if (!selected) tab = t }
+                                )
+                            }
                         }
-                    }
-                    Box(Modifier.fillMaxWidth().weight(1f)) {
-                        when (tab) {
-                            ProfileTab.OVERVIEW  -> OverviewTab(p) { profile = PlayerProfileManager.profile }
-                            ProfileTab.LOOK      -> LookTabContent(p) { profile = it }
-                            ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
-                            ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial) { profile = PlayerProfileManager.profile }
+                        Box(Modifier.fillMaxWidth().weight(1f)) {
+                            when (tab) {
+                                ProfileTab.OVERVIEW  -> OverviewTab(p) { profile = PlayerProfileManager.profile }
+                                ProfileTab.LOOK      -> LookTabContent(p) { profile = it }
+                                ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
+                                ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial) { profile = PlayerProfileManager.profile }
+                            }
                         }
                     }
                 }
@@ -285,7 +294,7 @@ private fun TexturedPanel(
 ) {
     // Obsidián s bronzovou hranou (styl Tvorby balíčku a Nastavení); textureRes zůstává kvůli volajícím
     Box(modifier, contentAlignment = contentAlignment) {
-        Box(Modifier.matchParentSize().obsidianSurface(6.dp).bronzeRim(6.dp))
+        Box(Modifier.matchParentSize().obsidianSurface(6.dp, PrTileTop, PrTileBottom, 1f).bronzeRim(6.dp, level = 0.85f))
         content()
     }
 }
@@ -365,9 +374,9 @@ private fun OverviewTab(profile: PlayerProfile, onProfileChanged: () -> Unit) {
 private fun StatTile(@DrawableRes iconRes: Int, value: String, label: String, modifier: Modifier = Modifier) {
     TexturedPanel(R.drawable.plain_button, modifier.height(50.dp)) {
         Row(
-            modifier              = Modifier.padding(horizontal = 10.dp),
+            modifier              = Modifier.padding(horizontal = 4.dp),
             verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(20.dp), contentScale = ContentScale.Fit)
             Column {
@@ -478,7 +487,9 @@ private val WALL_SKINS = listOf("wall_player2", "wall_player3", "wall_player4", 
 private val CARD_BACK_SKINS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3",
     "card_back_frame_4", "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
-    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak"
+    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak",
+    "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
+    "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had"
 )
 
 /**
@@ -706,6 +717,16 @@ private fun cardBackLabel(id: String): String {
         "card_back_trpaslik" -> s.cardBackDwarf
         "card_back_citadela" -> s.cardBackCitadel
         "card_back_drak"     -> s.cardBackDragon
+        "card_back_mag"      -> s.cardBackMage
+        "card_back_kosti"    -> s.cardBackBones
+        "card_back_havran"   -> s.cardBackRaven
+        "card_back_ruze"     -> s.cardBackRose
+        "card_back_kraken"   -> s.cardBackKraken
+        "card_back_slunce"   -> s.cardBackSun
+        "card_back_hodiny"   -> s.cardBackHourglass
+        "card_back_fenix"    -> s.cardBackPhoenix
+        "card_back_sever"    -> s.cardBackShield
+        "card_back_had"      -> s.cardBackSerpent
         else                 -> s.cardBackStyle.format(id.substringAfterLast('_').toIntOrNull() ?: 0)
     }
 }
@@ -756,7 +777,7 @@ private fun AbilityRow(ability: PassiveAbility, profile: PlayerProfile, onChange
             Image(
                 painter            = painterResource(ability.iconRes),
                 contentDescription = null,
-                modifier           = Modifier.size(22.dp).alpha(if (canUnlock) 1f else 0.35f),
+                modifier           = Modifier.size(36.dp).alpha(if (canUnlock) 1f else 0.35f),
                 contentScale       = ContentScale.Fit
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {

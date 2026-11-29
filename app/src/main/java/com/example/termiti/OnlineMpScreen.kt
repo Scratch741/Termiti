@@ -196,7 +196,7 @@ internal fun MenuFrame(
                         modifier            = Modifier
                             .requiredWidth(centerW * 1.16f)
                             .fillMaxHeight()
-                            .padding(top = H * 0.045f, bottom = H * 0.055f),
+                            .padding(top = H * 0.045f, bottom = H * 0.026f),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) { center(centerW, H) }
                 } else {
@@ -500,10 +500,12 @@ private fun LobbyPanel(
         right   = { _, iconSize -> LobbyStatus(vm, iconSize, backLabel, onBack) },
         overlay = {
             if (pickingDeck) {
-                OnlineDeckPicker(
+                DeckPickerOverlay(
                     decks       = decks,
                     allCards    = allCards,
-                    selectedIdx = selectedDeckIdx,
+                    editingIdx  = selectedDeckIdx,
+                    activeIdx   = -1,
+                    onlyValid   = true,
                     onPick      = { idx -> vm.setDeckChoice(idx, decks[idx].cardIdList()); pickingDeck = false },
                     onDismiss   = { pickingDeck = false }
                 )
@@ -531,90 +533,6 @@ private fun LobbyPanel(
                 MenuOptionDivider(centerW * 0.55f)
                 MenuTextOption(s.mpLeaderboard, H, optW, onClick = onLeaderboard)
             }
-        }
-    }
-}
-
-// ─── Výběr balíčku pro rychlý zápas ───────────────────────────────────────────
-@Composable
-private fun OnlineDeckPicker(
-    decks: List<Deck>,
-    allCards: List<Card>,
-    selectedIdx: Int,
-    onPick: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val s = LocalStrings.current
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.82f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onDismiss
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            CampaignTitle(s.dbPickDeck, fontSize = 24.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                decks.forEachIndexed { i, deck ->
-                    val iconRes = remember(deck.cardCounts) {
-                        deck.dominantResource(allCards)?.let { resourceIconRes(it) } ?: R.drawable.card_icon
-                    }
-                    val shape = RoundedCornerShape(8.dp)
-                    Box(
-                        Modifier
-                            .size(width = 184.dp, height = 124.dp)
-                            .alpha(if (deck.isValid) 1f else 0.45f)
-                            .then(if (i == selectedIdx) Modifier.border(2.dp, Gold, shape) else Modifier)
-                            .clip(shape)
-                            .then(
-                                if (deck.isValid) Modifier.clickable { SoundManager.playMenuTap(); onPick(i) }
-                                // neúplný balíček klik spolkne, aby se překryv nezavřel
-                                else Modifier.clickable(remember { MutableInteractionSource() }, null) {}
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter            = painterResource(R.drawable.mulligan_background),
-                            contentDescription = null,
-                            modifier           = Modifier.matchParentSize(),
-                            contentScale       = ContentScale.FillBounds
-                        )
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(22.dp), contentScale = ContentScale.Fit)
-                            Text(
-                                deckTitle(localizedDeckName(deck.name)),
-                                color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.widthIn(max = 130.dp)
-                            )
-                            Text(
-                                "${deck.totalCards} / 30",
-                                color = if (deck.isValid) HpGreen else OnRed,
-                                fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-            PlainButton(
-                text      = s.back2,
-                modifier  = Modifier.width(110.dp).height(32.dp),
-                textColor = TextMuted,
-                fontSize  = 10.sp,
-                paddingH  = 6.dp,
-                paddingV  = 0.dp,
-                onClick   = onDismiss
-            )
         }
     }
 }
@@ -650,7 +568,15 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
                     cursorColor          = Gold
                 )
             )
-            MenuButton(s.mpConnect, imageRes = R.drawable.button_8, accent = TealLight, enabled = name.isNotBlank(), onClick = { vm.connect() })
+            Spacer(Modifier.height(H * 0.02f))
+            ForgedButton(
+                text     = s.mpConnect.uppercase(),
+                modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
+                fontSize = 19.sp,
+                glow     = true,
+                enabled  = name.isNotBlank(),
+                onClick  = { vm.connect() }
+            )
         }
     }
 }
@@ -780,17 +706,28 @@ private fun ErrorPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
     ) { centerW, H ->
         MenuHeader(centerW, H, s.mpConnectionError, titleSize = (centerW.value * 0.078f).sp, gradient = TitleBlood)
         MenuBody(centerW, H) {
-            Box(
-                Modifier.fillMaxWidth(0.9f).height(menuButtonHeight(centerW) * 2 + menuGap(H)),
-                contentAlignment = Alignment.Center
+            Spacer(Modifier.weight(1f))
+            Column(
+                Modifier.fillMaxWidth(0.94f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(H * 0.04f)
             ) {
                 Text(
                     error,
-                    color = TextPrimary.copy(alpha = 0.8f), fontSize = (H.value * 0.034f).sp,
-                    textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis
+                    color = ObsText, fontSize = (H.value * 0.036f).sp, lineHeight = (H.value * 0.048f).sp,
+                    textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
+                    // bez panelu: tmavý obrys, ať hláška vynikne na mágovi
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 10f))
+                )
+                ForgedButton(
+                    text     = s.mpRetry.uppercase(),
+                    modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
+                    fontSize = 19.sp,
+                    glow     = true,
+                    onClick  = { vm.retryConnect() }
                 )
             }
-            MenuButton(s.mpRetry, imageRes = R.drawable.button_8, accent = TealLight, onClick = { vm.retryConnect() })
+            Spacer(Modifier.weight(1f))
         }
     }
 }

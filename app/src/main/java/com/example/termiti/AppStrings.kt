@@ -162,6 +162,10 @@ class AppStrings(
     val dbIncompleteStay: String by values
     val deckIncompletePlayMsg: String by values
     val deckIncompleteEdit: String by values
+    val matchResumeTitle: String by values
+    val matchResumeMsg: String by values
+    val matchResumeYes: String by values
+    val matchResumeNo: String by values
     val rulesTitle: String by values
     val rulesConstructed: String by values
     val rulesSuperRandom: String by values
@@ -316,6 +320,16 @@ class AppStrings(
     val cardBackDwarf: String by values
     val cardBackCitadel: String by values
     val cardBackDragon: String by values
+    val cardBackMage: String by values
+    val cardBackBones: String by values
+    val cardBackRaven: String by values
+    val cardBackRose: String by values
+    val cardBackKraken: String by values
+    val cardBackSun: String by values
+    val cardBackHourglass: String by values
+    val cardBackPhoenix: String by values
+    val cardBackShield: String by values
+    val cardBackSerpent: String by values
     val questsTitle: String by values
     val questsReset: String by values
     val questClaim: String by values

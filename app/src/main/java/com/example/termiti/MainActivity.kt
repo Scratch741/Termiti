@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -53,6 +54,10 @@ class MainActivity : ComponentActivity() {
         QuestManager.init(this)
         LanguageManager.init(this)
         RogueSaveManager.init(this)
+        MatchSaveManager.init(this)
+        // Proces zabitý na pozadí: systém vrací uložený stav → hra se obnoví sama. Bez něj
+        // (studený start) se v menu nabídne pokračování.
+        val restored = savedInstanceState != null
 
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         enableEdgeToEdge()
@@ -69,9 +74,9 @@ class MainActivity : ComponentActivity() {
                   DesignFrame {
                     val initialScreen = if (PlayerProfileManager.isFirstLaunch())
                         Screen.PROFILE_SETUP else Screen.MENU
-                    var screen      by remember { mutableStateOf(initialScreen) }
-                    var gameRandom  by remember { mutableStateOf(false) }
-                    var gameSuperRandom by remember { mutableStateOf(false) }
+                    var screen      by rememberSaveable { mutableStateOf(initialScreen) }
+                    var gameRandom  by rememberSaveable { mutableStateOf(false) }
+                    var gameSuperRandom by rememberSaveable { mutableStateOf(false) }
                     val arenaPhase by viewModel.arenaPhase
                     val arenaWins  by viewModel.arenaWins
                     val roguePhase by viewModel.roguePhase
@@ -81,7 +86,8 @@ class MainActivity : ComponentActivity() {
                     // hráč ho uvidí přesně tam, kde s kartami pracuje.
 
                     // ── Kampaň ────────────────────────────────────────────────
-                    var campaignLocation by remember { mutableStateOf<CampaignLocation?>(null) }
+                    var campaignLocationId by rememberSaveable { mutableStateOf<String?>(null) }
+                    val campaignLocation = campaignLocationId?.let { id -> CampaignData.locations.firstOrNull { it.id == id } }
                     val campaignOpponent by viewModel.activeCampaignOpponent
                     var campaignPlayerWon by remember { mutableStateOf(false) }
                     // Odměna se vyplácí JEDNOU tady, ne v CampaignResultScreen: z výsledku
@@ -96,6 +102,53 @@ class MainActivity : ComponentActivity() {
                         viewModel.trimAllDecksToOwned()   // rozebrané karty ven, pak teprve kontrola 30/30
                         val deck = viewModel.decks[viewModel.activeDeckIndex.value]
                         if (deck.isValid) start() else incompleteDeck = deck
+                    }
+
+                    // ── Obnova po zabití procesu ─────────────────────────────
+                    /** Otevře hru obnovenou z disku; false = není co obnovit. */
+                    fun resumeMatch(): Boolean {
+                        val mode = viewModel.restoreMatch() ?: return false
+                        gameRandom      = mode == MatchMode.GAME_RANDOM
+                        gameSuperRandom = mode == MatchMode.GAME_SUPER
+                        if (mode == MatchMode.CAMPAIGN) campaignLocationId = viewModel.activeCampaignLocation()?.id
+                        screen = when (mode) {
+                            MatchMode.CAMPAIGN -> Screen.CAMPAIGN_GAME
+                            MatchMode.ARENA    -> Screen.ARENA
+                            else               -> Screen.GAME
+                        }
+                        return true
+                    }
+                    // Musí proběhnout před prvním vykreslením obrazovky – ta by jinak kreslila prázdnou hru
+                    var offerResume by remember { mutableStateOf(false) }
+                    remember {
+                        when (screen) {
+                            Screen.GAME, Screen.CAMPAIGN_GAME, Screen.ARENA, Screen.CAMPAIGN_RESULT, Screen.CAMPAIGN_REVIEW ->
+                                if (!viewModel.matchInMemory && viewModel.arenaPhase.value == null && !resumeMatch()) screen = Screen.MENU
+                            Screen.ROGUELIKE -> if (viewModel.roguePhase.value == null) {
+                                if (viewModel.hasRogueSave()) viewModel.resumeRoguelike() else screen = Screen.MENU
+                            }
+                            else -> {}
+                        }
+                        if (!restored && !viewModel.matchInMemory && screen == Screen.MENU) offerResume = MatchSaveManager.load() != null
+                        true
+                    }
+
+                    // Systémové Zpět: o úroveň výš. Obrazovky s vlastním BackHandlerem (hra, obchod,
+                    // profil, nastavení) mají přednost. V menu platí systémové chování (odchod z aplikace).
+                    androidx.activity.compose.BackHandler(enabled = screen != Screen.MENU && screen != Screen.PROFILE_SETUP) {
+                        screen = when (screen) {
+                            Screen.CAMPAIGN_MAP      -> Screen.PLAY_MENU
+                            Screen.CAMPAIGN_LOCATION -> Screen.CAMPAIGN_MAP
+                            Screen.CAMPAIGN_RESULT   -> Screen.CAMPAIGN_LOCATION
+                            // rozestavěný výběr arény ani běžící run se tlačítkem Zpět nezahodí
+                            Screen.ARENA -> if (arenaPhase == ArenaPhase.ENDED) { viewModel.exitArena(); Screen.PLAY_MENU } else Screen.ARENA
+                            Screen.ROGUELIKE -> when (roguePhase) {
+                                RoguePhase.REWARD -> Screen.PLAY_MENU
+                                RoguePhase.BATTLE -> Screen.ROGUELIKE
+                                else -> { viewModel.exitRoguelike(); Screen.PLAY_MENU }
+                            }
+                            else -> Screen.MENU
+                        }
                     }
 
                     // Sleduj aktuální obrazovku pro crash reporting
@@ -123,7 +176,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { screen = Screen.MENU },
                             onStartTutorial = {
                                 // Lokace je potřeba pro návrat ze hry a výsledkovou obrazovku kampaně
-                                campaignLocation = CampaignData.locations.first()
+                                campaignLocationId = CampaignData.locations.first().id
                                 viewModel.startTutorial()
                                 screen = Screen.CAMPAIGN_GAME
                             }
@@ -160,7 +213,7 @@ class MainActivity : ComponentActivity() {
                         // ── Offline hra ───────────────────────────────────────
                         Screen.GAME -> GameScreen(
                             viewModel    = viewModel,
-                            onBackToMenu = { screen = Screen.MENU },
+                            onBackToMenu = { viewModel.endMatch(); screen = Screen.MENU },
                             onGameEnd    = { win ->
                                 PlayerProfileManager.recordGameResult(win = win, online = false)
                             },
@@ -190,7 +243,7 @@ class MainActivity : ComponentActivity() {
                         // ── Kampaň ───────────────────────────────────────────
                         Screen.CAMPAIGN_MAP -> CampaignMapScreen(
                             onLocationSelected = { loc ->
-                                campaignLocation = loc
+                                campaignLocationId = loc.id
                                 screen = Screen.CAMPAIGN_LOCATION
                             },
                             onBack = { screen = Screen.PLAY_MENU }
@@ -214,7 +267,7 @@ class MainActivity : ComponentActivity() {
 
                         Screen.CAMPAIGN_GAME -> GameScreen(
                             viewModel    = viewModel,
-                            onBackToMenu = { screen = Screen.CAMPAIGN_LOCATION },
+                            onBackToMenu = { viewModel.endMatch(); screen = Screen.CAMPAIGN_LOCATION },
                             onGameEnd    = { win ->
                                 // campaign = true → žádná obecná herní odměna, jen statistiky + questy
                                 PlayerProfileManager.recordGameResult(win = win, online = false, campaign = true)
@@ -306,7 +359,7 @@ class MainActivity : ComponentActivity() {
                             )
                             RoguePhase.BATTLE -> GameScreen(
                                 viewModel    = viewModel,
-                                onBackToMenu = { viewModel.exitRoguelike(); screen = Screen.PLAY_MENU },
+                                onBackToMenu = { viewModel.endMatch(); viewModel.exitRoguelike(); screen = Screen.PLAY_MENU },
                                 onGameEnd    = { win ->
                                     PlayerProfileManager.recordGameResult(win = win, online = false)
                                     viewModel.onRogueBattleEnd(win)
@@ -339,6 +392,18 @@ class MainActivity : ComponentActivity() {
                             )
                         )
                     }
+                    if (offerResume && screen == Screen.MENU) {
+                        val s = LocalStrings.current
+                        ChoiceOverlay(
+                            title     = s.matchResumeTitle,
+                            message   = s.matchResumeMsg,
+                            onDismiss = { offerResume = false },
+                            choices   = listOf(
+                                Choice(s.matchResumeNo, TextMuted) { offerResume = false; MatchSaveManager.clear() },
+                                Choice(s.matchResumeYes, Gold) { offerResume = false; resumeMatch() }
+                            )
+                        )
+                    }
                     // Toast overlay – musí být poslední, aby byl nad vším ostatním
                     RewardToastOverlay()
                   } // konec DesignFrame
@@ -349,7 +414,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onResume()  { super.onResume();  SoundManager.resumeBackgroundMusic() }
-    override fun onPause()   { super.onPause();   SoundManager.pauseBackgroundMusic() }
+    override fun onPause()   { super.onPause();   viewModel.snapshotOnPause(); SoundManager.pauseBackgroundMusic() }
     override fun onDestroy() { super.onDestroy(); SoundManager.stopBackgroundMusic(); SoundManager.releaseSounds() }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

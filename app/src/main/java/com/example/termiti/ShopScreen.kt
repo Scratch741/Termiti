@@ -437,7 +437,7 @@ private val ForgedSilver = listOf(Color(0xFFF6EBD0), Color(0xFFDCC69C), Color(0x
  * Stisk zmáčkne tlačítko na 96 %.
  */
 @Composable
-private fun ForgedButton(
+internal fun ForgedButton(
     text: String,
     modifier: Modifier = Modifier,
     fontSize: androidx.compose.ui.unit.TextUnit = 16.sp,

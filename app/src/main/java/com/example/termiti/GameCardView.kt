@@ -178,6 +178,16 @@ fun cardBackSkinDrawable(skinId: String): Int = when (skinId) {
     "card_back_trpaslik" -> R.drawable.card_back_trpaslik
     "card_back_citadela" -> R.drawable.card_back_citadela
     "card_back_drak"     -> R.drawable.card_back_drak
+    "card_back_mag"      -> R.drawable.card_back_mag
+    "card_back_kosti"    -> R.drawable.card_back_kosti
+    "card_back_havran"   -> R.drawable.card_back_havran
+    "card_back_ruze"     -> R.drawable.card_back_ruze
+    "card_back_kraken"   -> R.drawable.card_back_kraken
+    "card_back_slunce"   -> R.drawable.card_back_slunce
+    "card_back_hodiny"   -> R.drawable.card_back_hodiny
+    "card_back_fenix"    -> R.drawable.card_back_fenix
+    "card_back_sever"    -> R.drawable.card_back_sever
+    "card_back_had"      -> R.drawable.card_back_had
     else                -> R.drawable.card_back_frame
 }
 
@@ -597,6 +607,42 @@ fun CardView(
     )
 }
 
+// ── Značka kopie (Zrcadlo / Klon) ────────────────────────────────────────────
+private enum class CopyKind { MIRROR, CLONE }
+
+private fun copyKind(card: Card): CopyKind? = when {
+    card.localizationId == "__mirror__" || card.effects.any { it is CardEffect.Mirror } -> CopyKind.MIRROR
+    card.localizationId == "__clone__"  || card.effects.any { it is CardEffect.Clone }  -> CopyKind.CLONE
+    else -> null
+}
+
+/** Fialový odznak kopie: Zrcadlo = ruční zrcátko, Klon = dvě překryté karty (kreslené). */
+@Composable
+private fun CopyBadge(kind: CopyKind) {
+    val line = Color(0xFFE3C4FF)
+    Canvas(
+        Modifier
+            .size(16.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color(0xFF2A1040).copy(alpha = 0.9f))
+            .border(1.dp, Color(0xFFBB66FF), RoundedCornerShape(4.dp))
+    ) {
+        val u = size.width / 16f
+        val st = Stroke(1.2f * u)
+        if (kind == CopyKind.MIRROR) {
+            drawOval(Color(0xFF7A4FB0), Offset(4.6f * u, 2.4f * u), Size(6.8f * u, 8f * u))
+            drawOval(line, Offset(4.6f * u, 2.4f * u), Size(6.8f * u, 8f * u), style = st)
+            drawLine(Color.White, Offset(6.6f * u, 7f * u), Offset(8.8f * u, 4.4f * u), 1f * u)
+            drawLine(line, Offset(8f * u, 10.4f * u), Offset(8f * u, 13.8f * u), 1.8f * u)
+        } else {
+            val cr = CornerRadius(1.2f * u)
+            drawRoundRect(line.copy(alpha = 0.75f), Offset(3.4f * u, 3f * u), Size(6f * u, 8f * u), cr, style = st)
+            drawRoundRect(Color(0xFF7A4FB0), Offset(6.6f * u, 5f * u), Size(6f * u, 8f * u), cr)
+            drawRoundRect(line, Offset(6.6f * u, 5f * u), Size(6f * u, 8f * u), cr, style = st)
+        }
+    }
+}
+
 // ── Textured card view ────────────────────────────────────────────────────────
 @Composable
 private fun CardViewTextured(
@@ -633,7 +679,7 @@ private fun CardViewTextured(
     val effectivePurpleAlpha: () -> Float = when {
         !showPurpleGlow        -> { { 0f } }
         canPlay                -> purpleGlowAlpha          // 0.5–1.0 breathing
-        else                   -> { { 0.30f } }            // statická, ztlumená
+        else                   -> { { 0.60f } }            // statická, ztlumená
     }
 
     val borderColor = when {
@@ -855,6 +901,9 @@ private fun CardViewTextured(
             horizontalAlignment = if (badgesLeft) Alignment.Start else Alignment.End,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+            // Kopie: rám má barvu podle ceny (Zrcadlo magií, Klon surovinou originálu),
+            // značka proto říká, že karta kopíruje jinou
+            copyKind(card)?.let { CopyBadge(it) }
             if (card.isGenerated) {
                 Box(
                     modifier = Modifier

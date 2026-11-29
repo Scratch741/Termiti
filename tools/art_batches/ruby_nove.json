@@ -1,0 +1,112 @@
+[
+ {
+  "art": "card_back_mag",
+  "title": "Temný mág",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: black charred iron with glowing orange rune cracks and a jagged black crystal frame, in the centre a hooded faceless dark mage bust with two glowing red eyes inside a burning orange rune circle. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_kosti",
+  "title": "Kosti",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: charcoal black cloth with a frame built of old ivory bones and ribs, small skulls in the corners, in the centre a large horned ivory skull with pale icy blue light burning in its eye sockets. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_havran",
+  "title": "Havran",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: dark slate grey night sky with a frame of overlapping black raven feathers and tarnished silver, in the centre a black raven with spread wings in front of a large glowing pale white full moon. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_ruze",
+  "title": "Růže",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: deep black lacquer with a frame of twisted thorny brambles in blackened silver, in the centre a large glowing crimson pink rose in full bloom, small rose buds in the corners, drifting pink petals. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_kraken",
+  "title": "Kraken",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: deep abyssal ocean blue with a frame of barnacled brass and coiling octopus tentacles, in the centre a glowing white pearl held by four symmetrical curling turquoise tentacles, small shells in the corners. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_slunce",
+  "title": "Slunce",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: warm burnt orange and ochre enamel with a hammered gold frame, in the centre a large radiant golden sun disc with a calm human face and wavy flame rays, small sun discs in the corners. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_hodiny",
+  "title": "Přesýpací hodiny",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: dark umber brown with aged brass frame of gears and cogs, in the centre an ornate brass hourglass with glowing amber sand, small cog wheels in the corners. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_fenix",
+  "title": "Fénix",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: dark maroon smoke with a copper frame of flame shaped feathers, in the centre a phoenix with symmetrical raised wings made of bright yellow and orange fire, seen from the front. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_sever",
+  "title": "Severský štít",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: weathered dark oak planks with wrought iron bands and a carved nordic knotwork frame, in the centre a round red and white painted viking shield with an iron boss and two crossed battle axes behind it, faint pale blue runes glowing around the shield. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "art": "card_back_had",
+  "title": "Had",
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "prompt": "A playing card back design: deep black green snakeskin with a frame of two entwined bright jade serpents in antique gold, in the centre a coiled golden serpent biting its own tail forming a ring around a glowing toxic green vertical slit eye. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ }
+]

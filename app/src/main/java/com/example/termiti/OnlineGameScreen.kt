@@ -123,6 +123,8 @@ fun OnlineGameScreen(
     val gameResult by vm.gameResult
 
     // Review mód: hráč si prohlíží zamrzlou hru po jejím skončení
+    // Zpět v mulliganu ani na výsledku nesmí odpojit (bojiště má vlastní BackHandler níž)
+    androidx.activity.compose.BackHandler {}
     var reviewMode by remember { mutableStateOf(false) }
     // Reset review módu při přechodu z GAME_OVER do jiné fáze
     LaunchedEffect(phase) { if (phase != OnlinePhase.GAME_OVER) reviewMode = false }
@@ -329,6 +331,19 @@ private fun OnlineGameplay(
     var showSettings   by remember { mutableStateOf(false) }
     var showOppHand by remember { mutableStateOf(false) }
     var cardPreview by remember { mutableStateOf<Card?>(null) }
+    // Systémové Zpět: zavře otevřený panel, jinak otevře menu zápasu – nikdy neukončí spojení
+    androidx.activity.compose.BackHandler {
+        when {
+            showSettings        -> showSettings = false
+            cardPreview != null -> cardPreview = null
+            statsForMe != null  -> statsForMe = null
+            showLostCards       -> showLostCards = false
+            showLog             -> showLog = false
+            reviewMode          -> onShowResult()
+            vm.phase.value == OnlinePhase.GAME_OVER -> {}
+            else                -> showMenu = !showMenu
+        }
+    }
     val playerPassives = remember {
         PlayerProfileManager.profile?.activeAbilities
             ?.mapNotNull { PassiveAbility.fromId(it) }
@@ -696,11 +711,12 @@ private fun OnlineGameplay(
                     color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center
                 )
                 HorizontalDivider(color = TextMuted.copy(alpha = 0.3f))
-                MenuButton(
-                    label    = LocalStrings.current.settings,
-                    imageRes = R.drawable.button_5,
-                    accent   = TextPrimary,
-                    onClick  = { SoundManager.playMenuTap(); showMenu = false; showSettings = true }
+                ForgedButton(
+                    text     = LocalStrings.current.settings.uppercase(),
+                    modifier = Modifier.width(240.dp).height(40.dp),
+                    fontSize = 15.sp,
+                    iron     = true,
+                    onClick  = { showMenu = false; showSettings = true }
                 )
                 HorizontalDivider(color = TextMuted.copy(alpha = 0.2f))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -898,38 +914,38 @@ private fun OnlineGameOverOverlay(
                 }
             }
 
-            MenuButton(
-                label    = LocalStrings.current.resultPlayAgain,
-                imageRes = R.drawable.button_2,
-                accent   = TealLight,
+            Spacer(Modifier.height(4.dp))
+            ForgedButton(
+                text     = LocalStrings.current.resultPlayAgain.uppercase(),
+                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
+                fontSize = 16.sp,
+                glow     = true,
                 onClick  = {
-                    SoundManager.playMenuTap()
                     vm.returnToLobby()
                     vm.joinQueue(superRandom = wasSuperRandom)
                 }
             )
-
-            MenuButton(
-                label    = LocalStrings.current.onlineBackToLobby,
-                imageRes = R.drawable.button_6,
-                accent   = OgGold,
-                onClick  = { SoundManager.playMenuTap(); vm.returnToLobby() }
+            Spacer(Modifier.height(2.dp))
+            ForgedButton(
+                text     = LocalStrings.current.onlineBackToLobby.uppercase(),
+                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
+                fontSize = 14.sp,
+                iron     = true,
+                onClick  = { vm.returnToLobby() }
             )
-
-            MenuButton(
-                label    = LocalStrings.current.inspectGame,
-                imageRes = R.drawable.button_12,
-                accent   = OgTextMuted,
-                onClick  = { SoundManager.playMenuTap(); onReview() }
+            ForgedButton(
+                text     = LocalStrings.current.inspectGame.uppercase(),
+                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
+                fontSize = 14.sp,
+                iron     = true,
+                onClick  = { onReview() }
             )
-
-            PlainButton(
-                text      = LocalStrings.current.leave,
-                textColor = OgTextMuted,
-                fontSize  = 12.sp,
-                paddingH  = 20.dp,
-                paddingV  = 8.dp,
-                onClick   = { SoundManager.playMenuTap(); vm.disconnect(); onBack() }
+            ForgedButton(
+                text     = LocalStrings.current.leave.uppercase(),
+                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
+                fontSize = 14.sp,
+                iron     = true,
+                onClick  = { vm.disconnect(); onBack() }
             )
         }
     }

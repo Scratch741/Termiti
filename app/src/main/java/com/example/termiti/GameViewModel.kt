@@ -2060,6 +2060,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      * Během prodlevy je [gameEndPending] = true → UI blokuje veškerý vstup.
      */
     private fun scheduleGameEnd(result: GameResult, snapshot: GameState) {
+        if (matchMode != null) MatchSaveManager.clear()   // dohráno, není co obnovovat
+        matchMode = null
         // Ulož replay před koncem hry
         val profile = PlayerProfileManager.profile
         val opp     = activeCampaignOpponent.value
@@ -2236,6 +2238,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun restartGame(randomDeck: Boolean = false, superRandom: Boolean = false) {
         cancelGameJobs()   // i odchod do menu volá restartGame – stará hra nesmí dohrát na pozadí
+        matchMode = when { superRandom -> MatchMode.GAME_SUPER; randomDeck -> MatchMode.GAME_RANDOM; else -> MatchMode.GAME }
+        matchInMemory = true
         gameEndJob?.cancel()
         gameEndPending.value    = false
         activeCampaignOpponent.value = null
@@ -2275,6 +2279,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         isMulligan.value        = true
         mulliganSelected.value  = emptySet()
         logStartAbilities()
+        snapshotRogueBattle("MULLIGAN")
     }
 
     /**
@@ -2350,6 +2355,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Spustí bitvu v kampani proti danému soupeři. */
     fun startCampaignBattle(opponent: CampaignOpponent, tutorial: Boolean = false) {
         cancelGameJobs()
+        matchMode = if (tutorial) null else MatchMode.CAMPAIGN   // tutoriál se neukládá (běží podle skriptu)
+        matchInMemory = true
         tutorialActive.value = tutorial   // běžná bitva (i „Zkusit znovu") tutoriál vypne
         tutorialStep.value   = 0
         tutorialAiQueue.clear()
@@ -2395,6 +2402,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         isMulligan.value        = true
         mulliganSelected.value  = emptySet()
         logStartAbilities()
+        snapshotRogueBattle("MULLIGAN")
     }
 
     /** Sestaví GameState pro kampaňovou bitvu s konkrétním soupeřem. */
@@ -2543,6 +2551,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startArenaBattle() {
         cancelGameJobs()
+        matchMode = MatchMode.ARENA
+        matchInMemory = true
         arenaPhase.value = ArenaPhase.BATTLE
         activeCampaignOpponent.value = null
         randomOpponentAvatar.value   = randomEnemyAvatar()
@@ -2582,6 +2592,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         isMulligan.value        = true
         mulliganSelected.value  = emptySet()
         log.value               = emptyList()
+        snapshotRogueBattle("MULLIGAN")
     }
 
     fun onArenaWin() {
@@ -2595,6 +2606,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun exitArena() {
         cancelGameJobs()
+        endMatch()
         arenaPhase.value = null
         arenaDraft.clear()
         arenaWins.value  = 0
@@ -2749,6 +2761,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Připraví a spustí bitvu proti generovanému soupeři pro aktuální battleIndex. */
     private fun startRogueBattle() {
         cancelGameJobs()
+        matchMode = null
         val run   = rogueRun.value ?: return
         val (enemy, archetype) = generateRogueEnemy(run)
         rogueRun.value   = run.copy(enemy = enemy, lastArchetype = archetype)
@@ -2836,8 +2849,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Uloží přesný stav rozehrané bitvy (jen ve fázi BATTLE, v čistém bodě tahu). */
     private fun snapshotRogueBattle(turnPhase: String, aiDraws: Boolean = true, playerDraws: Boolean = true, playerWaited: Boolean = false) {
-        if (roguePhase.value != RoguePhase.BATTLE) return
-        val enemy = rogueRun.value?.enemy
+        val rogue = roguePhase.value == RoguePhase.BATTLE
+        if (!rogue && matchMode == null) return
+        val enemy = if (rogue) rogueRun.value?.enemy else null
         val save = RogueBattleSave(
             turnPhase        = turnPhase,
             game             = gameState.value,
@@ -2849,10 +2863,101 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             lastCardAction   = lastCardAction.value,
             lastCardByPlayer = lastCardIsPlayer.value,
             enemyName        = enemy?.name   ?: "Soupeř",
-            enemyAvatar      = enemy?.avatar ?: "enemy_icon_1"
+            enemyAvatar      = enemy?.avatar ?: "enemy_icon_1",
+            comboTurn        = isPlayerComboTurn.value,
+            discardUsed      = playerDiscardUsed.value
         )
-        RogueSaveManager.saveBattle(RogueBattleCodec.toJson(save))
+        val json = RogueBattleCodec.toJson(save)
+        if (rogue) RogueSaveManager.saveBattle(json) else saveMatch(json)
     }
+
+    // ── Rozehraná offline hra (přežije zabití procesu) ─────────────────────────
+    /** Co se právě hraje mimo roguelike; null = nic, tutoriál nebo dohráno. */
+    private var matchMode: MatchMode? = null
+    /** Je v paměti rozehraná nebo dohraná hra, kterou má GameScreen ukazovat? */
+    var matchInMemory = false
+        private set
+
+    private fun resName(id: Int) = runCatching { getApplication<Application>().resources.getResourceEntryName(id) }.getOrDefault("")
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private fun resId(name: String, fallback: Int): Int {
+        if (name.isEmpty()) return fallback
+        val app = getApplication<Application>()
+        return app.resources.getIdentifier(name, "drawable", app.packageName).takeIf { it != 0 } ?: fallback
+    }
+
+    private fun saveMatch(battle: String) {
+        val mode = matchMode ?: return
+        MatchSaveManager.save(MatchSave(
+            mode       = mode,
+            battle     = battle,
+            opponentId = if (mode == MatchMode.CAMPAIGN) activeCampaignOpponent.value?.id else null,
+            arenaDraft = if (mode == MatchMode.ARENA) arenaDraft.map { it.baseId } else emptyList(),
+            arenaWins  = arenaWins.value,
+            avatar     = randomOpponentAvatar.value,
+            passives   = aiPassiveAbilities.value.map { it.id },
+            background = resName(battleBackgroundResId.value),
+            castle     = resName(opponentCastleResId.value),
+            wall       = resName(opponentWallResId.value),
+            cardBack   = resName(opponentCardBackResId.value)
+        ))
+    }
+
+    /** Hráč hru opustil (menu) – nic k obnově. */
+    fun endMatch() {
+        matchMode = null
+        matchInMemory = false
+        MatchSaveManager.clear()
+    }
+
+    /**
+     * Uspání / odchod z aplikace uprostřed mého tahu: ulož i to, co jsem v tahu už zahrál.
+     * Jen v klidu (žádné rozhodnutí, lízání ani konec hry) – jinak platí poslední čistý bod.
+     */
+    fun snapshotOnPause() {
+        if (matchMode == null && roguePhase.value != RoguePhase.BATTLE) return
+        val g = gameState.value
+        val idle = g.activePlayer == ActivePlayer.PLAYER && !isMulligan.value &&
+            pendingDecision.value == null && !awaitingDecisionOverlay &&
+            gameOver.value == null && !gameEndPending.value &&
+            g.playerState.castleHP > 0 && g.aiState.castleHP > 0
+        if (idle) snapshotRogueBattle("PLAYER_IDLE")
+    }
+
+    /** Obnoví hru z disku. Vrací její druh, nebo null, když není co obnovit. */
+    fun restoreMatch(): MatchMode? {
+        val m = MatchSaveManager.load() ?: return null
+        val b = RogueBattleCodec.fromJson(m.battle, allCards)
+        val opp = m.opponentId?.let { id -> CampaignData.locations.flatMap { it.opponents }.firstOrNull { it.id == id } }
+        if (b == null || b.game.playerState.castleHP <= 0 || b.game.aiState.castleHP <= 0 ||
+            (m.mode == MatchMode.CAMPAIGN && opp == null)) {
+            MatchSaveManager.clear()
+            return null
+        }
+        cancelGameJobs()
+        tutorialActive.value = false
+        matchMode     = m.mode
+        matchInMemory = true
+        activeCampaignOpponent.value = opp
+        randomOpponentAvatar.value   = m.avatar
+        battleBackgroundResId.value  = resId(m.background, R.drawable.castle_background)
+        opponentCastleResId.value    = resId(m.castle, R.drawable.castle_player)
+        opponentWallResId.value      = resId(m.wall, R.drawable.wall_player2)
+        opponentCardBackResId.value  = resId(m.cardBack, R.drawable.card_back_frame)
+        aiPassiveAbilities.value     = m.passives.mapNotNull { PassiveAbility.fromId(it) }
+        if (m.mode == MatchMode.ARENA) {
+            arenaDraft.clear()
+            arenaDraft.addAll(m.arenaDraft.mapNotNull { id -> allCards.find { it.baseId == id } })
+            arenaWins.value  = m.arenaWins
+            arenaPhase.value = ArenaPhase.BATTLE
+        }
+        applyBattleSave(b)
+        return m.mode
+    }
+
+    /** Lokace kampaně, do které patří právě hraný soupeř (návrat z obnovené bitvy). */
+    fun activeCampaignLocation(): CampaignLocation? =
+        activeCampaignOpponent.value?.let { o -> CampaignData.locations.firstOrNull { l -> l.opponents.any { it.id == o.id } } }
 
     /** Obnoví bitvu ze snapshotu – přesně tam, kde skončila. */
     private fun restoreRogueBattle(b: RogueBattleSave) {
@@ -2867,13 +2972,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         rogueRun.value   = run.copy(enemy = enemyShell)
         aiPassiveAbilities.value = emptyList()
         roguePhase.value = RoguePhase.BATTLE
+        applyBattleSave(b)
+    }
 
+    /** Nastaví herní stav ze snapshotu a pokračuje tam, kde skončil (roguelike i běžná hra). */
+    private fun applyBattleSave(b: RogueBattleSave) {
         gameEndJob?.cancel(); gameEndPending.value = false
         gameOver.value          = null
         isMulligan.value        = false
         mulliganSelected.value  = emptySet()
-        isPlayerComboTurn.value = false
-        playerDiscardUsed.value = false
+        isPlayerComboTurn.value = b.comboTurn
+        playerDiscardUsed.value = b.discardUsed
         awaitingDecisionOverlay = false
         quickDrawUsed           = b.quickDrawUsed
         cancelDecisionTimer()
