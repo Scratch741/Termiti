@@ -17,6 +17,20 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.7.8] – 2026-11-29
+
+### Nové
+- **Aréna – suroviny ve čtyřech sloupcích** s názvem, zásobou a přírůstkem dolu na nové desce.
+- **Aréna – balíček:** pod surovinami stojí hromádka rubů s počtem karet, u soupeře zrcadlově. Líznuté karty přilétají z ní.
+- **Aréna – prapory se vlní ve větru.**
+- **Aréna – nová tlačítka** Menu, Log a Konec tahu.
+
+### Změněno
+- **Plynulost:** karty v ruce a pulzující rámečky karet se vykreslují úsporněji, Aréna s plnou rukou drží 120 Hz.
+- **Aréna:** lišta s rukou a pasivkami je menší, desky jsou blíž ke středu, zeď už nezakrývá medailony.
+- **Zvuky:** Špión a Posila hradu bez vrzání dveří.
+- **Sestavení:** vydaná verze se optimalizuje přes R8.
+
 ## [0.7.7] – 2026-11-27
 
 ### Nové

@@ -282,7 +282,9 @@ fun GameScreen(
                 Image(
                     painter            = painterResource(R.drawable.arena_stone_edge),
                     contentDescription = null,
-                    modifier           = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                    // o 14 dp níž (spodek zeď stejně tmavne do ztracena) – horní hrana nesmí
+                    // zakrývat ikonu na spodku medailonů hradu a hradby
+                    modifier           = Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = 14.dp),
                     contentScale       = ContentScale.FillWidth
                 )
                 ArenaPlayerCorner(

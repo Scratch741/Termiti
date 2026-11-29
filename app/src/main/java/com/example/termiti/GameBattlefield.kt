@@ -409,6 +409,7 @@ fun NewBattlefield(
                         }
                         val flyIn = remember(slotKey) { Animatable(if (appearIdx >= 0) 1f else 0f) }
                         var flyStartPx by remember(slotKey) { mutableFloatStateOf(0f) }
+                        var backPos by remember(slotKey) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                         if (appearIdx >= 0) LaunchedEffect(slotKey) {
                             delay(200L * appearIdx)
                             flyIn.animateTo(0f, tween(400, easing = FastOutSlowInEasing))
@@ -421,13 +422,24 @@ fun NewBattlefield(
                                 .size(backW, backH)
                                 .onGloballyPositioned { c ->
                                     flyStartPx = c.findRootCoordinates().size.width - c.positionInRoot().x
+                                    backPos = c.positionInRoot()
                                     aiSlotRects[slotKey] = c.boundsInRoot()
                                 }
                                 .graphicsLayer {
                                     val p = flyIn.value
-                                    val startX = if (flyStartPx > 0f) flyStartPx else 600.dp.toPx()
-                                    translationX = p * startX
-                                    rotationZ    = ar + p * 10f
+                                    val deck = ArenaDecks.opponent
+                                    if (p > 0f && deck != null) {
+                                        // Líznutý rub vyletí ze soupeřova balíčku
+                                        translationX = p * (deck.center.x - (backPos.x + size.width / 2f))
+                                        translationY = p * (deck.center.y - (backPos.y + size.height / 2f))
+                                        rotationZ    = ar * (1f - p)
+                                        val sc = 1f + (deck.width / size.width - 1f) * p
+                                        scaleX = sc; scaleY = sc
+                                    } else {
+                                        val startX = if (flyStartPx > 0f) flyStartPx else 600.dp.toPx()
+                                        translationX = p * startX
+                                        rotationZ    = ar + p * 10f
+                                    }
                                 }
                         )
                     }
@@ -1040,7 +1052,7 @@ private fun BackgroundAmbience(@DrawableRes bgRes: Int, modifier: Modifier, scen
  * Slabé zařízení: 32bitový systém, málo paměti, nebo ho tak označil sám Android.
  * (Tablet SM-T515: 32bitový systém a 1,8 GB RAM; telefon SM-S911B: 64bit, 8 GB.)
  */
-private fun isLowEndDevice(context: android.content.Context): Boolean {
+internal fun isLowEndDevice(context: android.content.Context): Boolean {
     val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
     val mem = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
     return am.isLowRamDevice ||

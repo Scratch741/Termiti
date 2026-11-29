@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
@@ -525,7 +526,9 @@ fun CardView(
     // zobrazují. Bezpodmínečná infinite transition na každé kartě v ruce
     // znamenala rekompozici všech karet každý frame → trvalý drop FPS.
     val showGreenGlow = showGlow && canPlay && conditionMet == true
-    val glowAlpha = if (showGreenGlow) {
+    // Hodnota se čte až při kreslení (lambda) – čtení v kompozici překomponovalo celou kartu
+    // (art, texty) každý snímek; ke konci hry svítí víc karet → zasekávání.
+    val glowState = if (showGreenGlow) {
         rememberInfiniteTransition(label = "cardGlow").animateFloat(
             initialValue = 0.35f,
             targetValue  = 0.75f,
@@ -534,8 +537,8 @@ fun CardView(
                 repeatMode = RepeatMode.Reverse
             ),
             label = "glowAlpha"
-        ).value
-    } else 0f
+        )
+    } else null
     val GlowGreen = Color(0xFF4DB86E)
 
     // ── Fialový glow: Shapeshifter karta (i po transformaci – trackovano přes ID prefix) ──
@@ -544,7 +547,7 @@ fun CardView(
     val isShapeShifter = card.isShapeShifterInstance()
         || card.effects.any { it is CardEffect.Mirror || it is CardEffect.Clone }
         || card.localizationId == "__mirror__" || card.localizationId == "__clone__"
-    val purpleGlowAlpha = if (isShapeShifter) {
+    val purpleGlowState = if (isShapeShifter) {
         rememberInfiniteTransition(label = "morphGlow").animateFloat(
             initialValue = 0.5f,
             targetValue  = 1.0f,
@@ -553,8 +556,8 @@ fun CardView(
                 repeatMode = RepeatMode.Reverse
             ),
             label = "purpleGlowAlpha"
-        ).value
-    } else 0f
+        )
+    } else null
 
     val dragModifier = if (onDiscard != null) Modifier.pointerInput(card.id) {
         detectVerticalDragGestures(
@@ -585,9 +588,9 @@ fun CardView(
         dragModifier   = dragModifier,
         showFade       = showFade,
         showGreenGlow  = showGreenGlow,
-        glowAlpha      = glowAlpha,
+        glowAlpha      = { glowState?.value ?: 0f },
         showPurpleGlow = isShapeShifter,
-        purpleGlowAlpha = purpleGlowAlpha,
+        purpleGlowAlpha = { purpleGlowState?.value ?: 0f },
         onClick        = onClick,
         onLongPress    = onLongPress,
         xPreview       = xPreview
@@ -609,9 +612,9 @@ private fun CardViewTextured(
     dragModifier: Modifier,
     showFade: Boolean = true,
     showGreenGlow: Boolean = false,
-    glowAlpha: Float = 0f,
+    glowAlpha: () -> Float = { 0f },
     showPurpleGlow: Boolean = false,
-    purpleGlowAlpha: Float = 0f,
+    purpleGlowAlpha: () -> Float = { 0f },
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
     xPreview: Int? = null
@@ -627,18 +630,18 @@ private fun CardViewTextured(
     val GlowPurple = Color(0xFFBB66FF)
 
     // Zahratelná Shapeshifter: breathing animace; nezahratelná: statická ztlumená fialová
-    val effectivePurpleAlpha = when {
-        !showPurpleGlow        -> 0f
+    val effectivePurpleAlpha: () -> Float = when {
+        !showPurpleGlow        -> { { 0f } }
         canPlay                -> purpleGlowAlpha          // 0.5–1.0 breathing
-        else                   -> 0.30f                    // statická, ztlumená
+        else                   -> { { 0.30f } }            // statická, ztlumená
     }
 
     val borderColor = when {
         isDragging             -> DiscardRed.copy(alpha = 0.35f + progress * 0.6f)
         discardMode            -> DiscardRed.copy(alpha = 0.8f)
-        showPurpleGlow         -> GlowPurple.copy(alpha = effectivePurpleAlpha)
+        showPurpleGlow         -> Color.Transparent        // pulzující – kreslí se v drawWithContent
         canPlay && isComboCard -> ComboYellow
-        showGreenGlow          -> GlowGreen.copy(alpha = glowAlpha)
+        showGreenGlow          -> Color.Transparent        // pulzující – kreslí se v drawWithContent
         canPlay                -> Gold
         else                   -> Color.Transparent
     }
@@ -663,7 +666,7 @@ private fun CardViewTextured(
                     repeat(4) { i ->
                         val spread = (i + 1) * 4f
                         drawRoundRect(
-                            color = GlowPurple.copy(alpha = effectivePurpleAlpha * 0.18f / (i + 1)),
+                            color = GlowPurple.copy(alpha = effectivePurpleAlpha() * 0.18f / (i + 1)),
                             topLeft = Offset(-spread, -spread),
                             size = Size(size.width + spread * 2, size.height + spread * 2),
                             cornerRadius = cr
@@ -675,6 +678,18 @@ private fun CardViewTextured(
             .background(bgColor)
             .then(if (borderColor != Color.Transparent)
                 Modifier.border(borderWidth, borderColor, RoundedCornerShape(6.dp)) else Modifier)
+            // Pulzující rámeček (fialový / zelený): barva se čte až při kreslení → jen překreslení
+            .then(if (!isDragging && !discardMode && (showPurpleGlow || (showGreenGlow && !(canPlay && isComboCard))))
+                Modifier.drawWithContent {
+                    drawContent()
+                    val c = if (showPurpleGlow) GlowPurple.copy(alpha = effectivePurpleAlpha())
+                            else GlowGreen.copy(alpha = glowAlpha())
+                    val w = borderWidth.toPx()
+                    drawRoundRect(
+                        c, topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w),
+                        cornerRadius = CornerRadius(6.dp.toPx() - w / 2), style = Stroke(w)
+                    )
+                } else Modifier)
             .then(when {
                 // Zahratelná / odhazovatelná: klik + long press (s ripple efektem)
                 canPlay || discardMode -> Modifier.combinedClickable(
@@ -931,8 +946,14 @@ private fun CardViewTextured(
 
         // Vrstva 7: zelený glow overlay (na vrchu — ale průhledný, nepřekáží čtení)
         if (showGreenGlow) {
-            Box(Modifier.fillMaxSize()
-                .border(3.dp, GlowGreen.copy(alpha = glowAlpha * 0.35f), RoundedCornerShape(6.dp)))
+            Box(Modifier.fillMaxSize().drawBehind {
+                val w = 3.dp.toPx()
+                drawRoundRect(
+                    GlowGreen.copy(alpha = glowAlpha() * 0.35f), topLeft = Offset(w / 2, w / 2),
+                    size = Size(size.width - w, size.height - w),
+                    cornerRadius = CornerRadius(6.dp.toPx() - w / 2), style = Stroke(w)
+                )
+            })
         }
 
         // Vrstva 8: overlay při tažení / discard

@@ -20,8 +20,8 @@ android {
         targetSdk = 36
         // Verzování: versionName = SemVer (MAJOR.MINOR.PATCH), hra je v beta fázi (0.x).
         // versionCode MUSÍ růst o 1 při každém vydaném buildu (požadavek Androidu pro update).
-        versionCode = 26
-        versionName = "0.7.7"
+        versionCode = 27
+        versionName = "0.7.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,7 +44,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: zmenšení a optimalizace kódu (pravidla v proguard-rules.pro – výčty se čtou
+            // podle názvu). Zdroje se NEzmenšují: obrázky se hledají přes getIdentifier podle jména.
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -53,6 +55,17 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+        }
+        // Měření plynulosti: stejná aplikace jako debug (balíček .debug, ladicí klíč, data
+        // zůstanou), ale bez ladicího režimu – Compose v debuggable buildu běží výrazně pomaleji
+        // a lag v něm neodpovídá tomu, co uvidí hráč. ./gradlew installPerf
+        create("perf") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            // stejně jako release – měří se to, co dostanou hráči
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            matchingFallbacks += listOf("debug")
         }
     }
     compileOptions {

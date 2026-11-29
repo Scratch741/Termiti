@@ -1,5 +1,9 @@
 package com.example.termiti
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,8 +76,8 @@ internal fun fanSlot(i: Int, n: Int, step: Float, radius: Float, centerX: Float,
 }
 
 /** Stín karet v ruce (výška nad stolem) a jeho tvar. */
-private val CARD_SHADOW       = 10.dp
-private val CARD_SHADOW_SHAPE = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+/** Přesah předkresleného stínu karty (arena_card_shadow.png je karta + 16 dp z každé strany). */
+private val CARD_SHADOW = 16.dp
 
 // Velikosti karty v ruce (násobek přirozených 100 × 140 dp)
 private const val HAND_SCALE      = 0.95f   // v klidu
@@ -121,6 +125,9 @@ fun ArenaHand(
     val pressCard by rememberUpdatedState(onPressCard)
     val tapCard   by rememberUpdatedState(onTapCard)
     // Jen „táhne se / netáhne“ – samotný dragGhost se mění každý snímek tažení
+    // Předkreslený rozmazaný stín karty (bitmapa) – shadowElevation u 8 natočených karet
+    // se přepočítával každý snímek a ke konci hry srážel plynulost (měřeno: 40 % zaseknutých snímků)
+    val cardShadow = androidx.compose.ui.res.painterResource(R.drawable.arena_card_shadow)
     val dragging by remember(flight) { androidx.compose.runtime.derivedStateOf { flight?.dragGhost != null } }
     var pressedKey by remember { mutableStateOf<String?>(null) }
     val zoom     = zoomed && !dragging
@@ -209,6 +216,7 @@ fun ArenaHand(
                 val appearIdx = remember(card.id) { newIds.indexOf(card.id) }
                 val flyIn     = remember(card.id) { Animatable(if (appearIdx >= 0) 1f else 0f) }
                 var flyStartPx by remember(card.id) { mutableFloatStateOf(0f) }
+                var cardPos by remember(card.id) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                 if (appearIdx >= 0) LaunchedEffect(card.id) {
                     kotlinx.coroutines.delay(DRAW_STAGGER_MS * appearIdx)
                     SoundManager.playCardDraw()
@@ -225,25 +233,41 @@ fun ArenaHand(
                         .trackFlightSource(card.id)
                         .onGloballyPositioned { c ->
                             flyStartPx = c.findRootCoordinates().size.width - c.positionInRoot().x
+                            cardPos = c.positionInRoot()
                         }
                         // Natočení, zvětšení a přílet líznuté karty. Gesta jsou až ZA touto
                         // vrstvou → dotyková plocha je natočená a zvětšená stejně jako karta.
                         .graphicsLayer {
                             val p = flyIn.value
-                            val startX = if (flyStartPx > 0f) flyStartPx else 700.dp.toPx()
-                            translationX = p * startX
-                            translationY = -p * 30.dp.toPx()
-                            rotationZ    = ar + p * 8f
-                            scaleX = asc; scaleY = asc
+                            val deck = ArenaDecks.mine
+                            if (p > 0f && deck != null) {
+                                // Líznutá karta vyletí z balíčku a cestou doroste do velikosti v ruce
+                                translationX = p * (deck.center.x - (cardPos.x + size.width / 2f))
+                                translationY = p * (deck.center.y - (cardPos.y + size.height / 2f))
+                                rotationZ    = ar * (1f - p) - 40f * p * (1f - p)
+                                val k = asc + (deck.width / size.width - asc) * p
+                                scaleX = k; scaleY = k
+                            } else {
+                                val startX = if (flyStartPx > 0f) flyStartPx else 700.dp.toPx()
+                                translationX = p * startX
+                                translationY = -p * 30.dp.toPx()
+                                rotationZ    = ar + p * 8f
+                                scaleX = asc; scaleY = asc
+                            }
                             alpha = when {
                                 p > 0.98f -> 0f                                   // čeká na svůj delay
                                 flight?.isHiddenByDrag(card.id) == true -> 0f     // táhne se kopie
                                 else -> 1f
                             }
-                            // Stín pod kartou – karta pak leží nad okrajem stolu, ne ve vzduchu
-                            shadowElevation = if (alpha > 0f) CARD_SHADOW.toPx() else 0f
-                            shape = CARD_SHADOW_SHAPE
                             clip  = false
+                        }
+                        // Stín pod kartou – karta pak leží nad okrajem stolu, ne ve vzduchu.
+                        // Bitmapa 16 dp přes okraje karty, posunutá o 5 dp dolů.
+                        .drawBehind {
+                            val pad = CARD_SHADOW.toPx()
+                            translate(left = -pad, top = -pad + 5.dp.toPx()) {
+                                with(cardShadow) { draw(Size(size.width + 2 * pad, size.height + 2 * pad)) }
+                            }
                         }
                         // Dotyk = zaměřit (v přiblížené ruce), klepnutí = přiblížit a zaměřit.
                         // Jen sleduje (Initial), nic nekonzumuje – tažení a dlouhý stisk běží dál.
@@ -280,6 +304,19 @@ fun ArenaHand(
                             rotation     = { ar }
                         ) else Modifier)
                 ) {
+                  // Karta v klidu = hotová textura: zaoblený ořez v natočené vrstvě je pro RenderThread
+                  // drahý (~0,4 ms na kartu každý snímek, s 8 kartami nestíhal 120 Hz). Přesah 10 dp
+                  // kvůli záři rámečku. Přiblížená ruka se kreslí přímo, jinak by byl text rozmazaný.
+                  Box(
+                    Modifier
+                        .requiredSize(120.dp, 160.dp)
+                        .graphicsLayer {
+                            compositingStrategy =
+                                if (zoom) androidx.compose.ui.graphics.CompositingStrategy.Auto
+                                else androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                        },
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                  ) {
                     CardView(
                         card         = card,
                         canPlay      = playable,
@@ -291,6 +328,7 @@ fun ArenaHand(
                         xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null,
                         conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType)
                     )
+                  }
                 }
             }
         }

@@ -55,6 +55,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -66,6 +70,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
@@ -159,45 +164,15 @@ fun playerBannerSkin(): String =
  */
 fun randomOpponentBannerSkin(): String = (BANNER_BASE - playerBannerSkin()).random()
 
-/** Šířka a výška praporu pod portrétem (obrázky 256 × 512, tyč nahoře). */
-private val BANNER_W = 62.dp
-private val BANNER_H = 124.dp
-/** Horní okraj praporu od vrchu rohu: tyč je schovaná za spodkem prstence a jmenovkou. */
-private val BANNER_TOP = 50.dp
-
 /**
- * Prapor visící zpod portrétu (tyč za jmenovkou, znak je vidět pod ní – shora ho zakrýval
- * avatar). Kreslí se mimo rozměry rohu (wrapContentSize bez omezení), rozložení rohu se tím
- * nemění. Soupeřův je zrcadlený.
- */
-@Composable
-private fun ArenaBanner(@DrawableRes resId: Int, mirrored: Boolean, modifier: Modifier = Modifier) {
-    val painter = painterResource(resId)
-    Box(
-        modifier
-            .wrapContentSize(Alignment.TopCenter, unbounded = true)
-            .offset(y = BANNER_TOP)
-            .size(BANNER_W, BANNER_H)
-            .graphicsLayer { if (mirrored) scaleX = -1f }
-            .drawBehind {
-                // měkký stín: tmavá kopie posunutá dolů
-                translate(top = 4.dp.toPx(), left = 2.dp.toPx()) {
-                    with(painter) { draw(size, alpha = 0.5f, colorFilter = ColorFilter.tint(Color.Black)) }
-                }
-                with(painter) { draw(size) }
-            }
-    )
-}
-
-/**
- * Kamenná deska za surovinami a řádkem pod nimi (kreslí se přes okraje obsahu,
+ * Kamenná deska jen za surovinami (arena_res_tablet; kreslí se přes okraje obsahu,
  * rozložení se nemění) a pod ní měkký stín.
  */
 @Composable
-private fun Modifier.arenaPlaque(): Modifier {
-    val plaque = painterResource(R.drawable.arena_res_plaque)
+private fun Modifier.arenaTablet(): Modifier {
+    val plaque = painterResource(R.drawable.arena_res_tablet)
     return drawBehind {
-        val mx = 12.dp.toPx(); val mt = 10.dp.toPx(); val mb = 9.dp.toPx()
+        val mx = 9.5.dp.toPx(); val mt = 7.dp.toPx(); val mb = 8.dp.toPx()   // tloušťka rámu v textuře
         val w = size.width + 2 * mx; val h = size.height + mt + mb
         scale(scaleX = 1f, scaleY = (h * 0.62f) / (w / 2f), pivot = Offset(size.width / 2f, size.height / 2f + 4.dp.toPx())) {
             drawCircle(
@@ -209,6 +184,26 @@ private fun Modifier.arenaPlaque(): Modifier {
             )
         }
         translate(left = -mx, top = -mt) { with(plaque) { draw(Size(w, h)) } }
+    }
+}
+
+/** Podíl výšky arena_stat_plate.png, který zabírají železné pásky nad lištou. */
+private const val STAT_PLATE_STRAPS = 0.147f
+
+/**
+ * Menší kamenná lišta pod deskou surovin (ruka, balíček, pasivky). Železné pásky na jejím
+ * horním okraji sahají nahoru přes spodní okraj desky – lišta vypadá přišroubovaná.
+ * Kreslí se přes okraje obsahu (8 dp do stran, 5 dp nahoru i dolů).
+ */
+@Composable
+private fun Modifier.arenaStatPlate(): Modifier {
+    val plate = painterResource(R.drawable.arena_stat_plate)
+    return drawBehind {
+        val mx = 8.dp.toPx(); val my = 5.dp.toPx()
+        val w = size.width + 2 * mx
+        val bodyH = size.height + 2 * my
+        val imgH = bodyH / (1f - STAT_PLATE_STRAPS)
+        translate(left = -mx, top = -my - imgH * STAT_PLATE_STRAPS) { with(plate) { draw(Size(w, imgH)) } }
     }
 }
 
@@ -271,71 +266,74 @@ private fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, activ
 
 // ─── Suroviny ─────────────────────────────────────────────────────────────────
 
+/** Barvy surovin na tmavé desce: číslo (světlejší) a název – MagicBlue a spol. jsou na černé málo čitelné. */
+private fun arenaResNumber(t: ResourceType) = when (t) {
+    ResourceType.MAGIC  -> Color(0xFFBFE3FF)
+    ResourceType.ATTACK -> Color(0xFFF4736B)
+    ResourceType.STONES -> Color(0xFFEDE2DA)
+    ResourceType.CHAOS  -> Color(0xFFFFC06A)
+}
+private fun arenaResLabel(t: ResourceType) = when (t) {
+    ResourceType.MAGIC  -> Color(0xFF55B8F5)
+    ResourceType.ATTACK -> Color(0xFFF0615A)
+    ResourceType.STONES -> Color(0xFFD9CCC2)
+    ResourceType.CHAOS  -> Color(0xFFFFA83A)
+}
+
 /**
- * Suroviny 2 × 2 na kamenné desce (arenaPlaque): ikona, zásoba (velké číslo v barvě suroviny)
- * a přírůstek dolu (+N, zablokovaný důl rudě). Buňky odděluje bronzový kříž s kosočtvercem.
+ * Suroviny ve čtyřech sloupcích na kamenné desce (arenaTablet, předěly jsou v textuře):
+ * ikona, zásoba, přírůstek dolu (+N, zablokovaný důl rudě) a název suroviny.
  */
 @Composable
 private fun ArenaResources(
     state: PlayerState,
     /** Surovina, kterou stojí zaměřená / tažená karta (zvýrazní se), a jestli na ni stačí. */
     highlight: ResourceType? = null,
-    affordable: Boolean = true
+    affordable: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
-    Box(
-        Modifier
-            // Bez vlastního rámu – podkladem je kamenná deska (arenaPlaque); zůstává jen
-            // bronzový kříž mezi buňkami
-            .drawBehind {
-                // bronzový kříž mezi buňkami
-                val cx = size.width / 2; val cy = size.height / 2
-                val m = 7.dp.toPx()
-                drawLine(Brush.verticalGradient(listOf(Color.Transparent, Bronze.copy(alpha = 0.55f), Color.Transparent)),
-                    Offset(cx, m), Offset(cx, size.height - m), 1f)
-                drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Bronze.copy(alpha = 0.55f), Color.Transparent)),
-                    Offset(m, cy), Offset(size.width - m, cy), 1f)
+    val s = LocalStrings.current
+    Row(modifier) {
+        ResourceType.entries.forEach { t ->
+            val amount  = state.resources[t] ?: 0
+            val mine    = state.mines[t] ?: 0
+            val blocked = (state.mineBlockedTurns[t] ?: 0) > 0
+            val hl = highlight == t
+            val hlA by androidx.compose.animation.core.animateFloatAsState(if (hl) 1f else 0f, tween(180), label = "resHl")
+            val hlCol = if (affordable) BronzeLight else Color(0xFFFF6A5E)
+            val name = when (t) {
+                ResourceType.MAGIC  -> s.resMagic
+                ResourceType.ATTACK -> s.resAttack
+                ResourceType.STONES -> s.resStone
+                ResourceType.CHAOS  -> s.resChaos
             }
-            .padding(horizontal = 4.dp, vertical = 3.dp)
-    ) {
-        Column {
-            ResourceType.entries.chunked(2).forEach { pair ->
-                Row {
-                    pair.forEach { t ->
-                        val amount  = state.resources[t] ?: 0
-                        val mine    = state.mines[t] ?: 0
-                        val blocked = (state.mineBlockedTurns[t] ?: 0) > 0
-                        val hl = highlight == t
-                        val hlA by androidx.compose.animation.core.animateFloatAsState(if (hl) 1f else 0f, tween(180), label = "resHl")
-                        val hlCol = if (affordable) BronzeLight else Color(0xFFFF6A5E)
-                        Row(
-                            Modifier
-                                .width(ARENA_RES_CELL_W).height(30.dp)
-                                .drawBehind {
-                                    if (hlA > 0.01f) {
-                                        val r = CornerRadius(6.dp.toPx())
-                                        drawRoundRect(hlCol.copy(alpha = 0.16f * hlA), cornerRadius = r)
-                                        drawRoundRect(hlCol.copy(alpha = 0.85f * hlA), cornerRadius = r, style = Stroke(1.5.dp.toPx()))
-                                    }
-                                }
-                                .padding(horizontal = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(5.dp))
-                            ValueWithDelta(amount, arenaText(19.sp, resourceColor(t)))
-                            Spacer(Modifier.weight(1f))
-                            // Přírůstek dolu za kolo: zeleně (příjem), zablokovaný důl rudě, nulový tlumeně
-                            Text(
-                                "+$mine", maxLines = 1,
-                                style = arenaText(
-                                    12.sp,
-                                    when { blocked -> HpRed; mine > 0 -> MineIncome; else -> ObsTextMuted },
-                                    FontWeight.ExtraBold
-                                )
-                            )
+            Column(
+                Modifier
+                    .width(ARENA_RES_CELL_W).height(ARENA_RES_CELL_H)
+                    .drawBehind {
+                        if (hlA > 0.01f) {
+                            val m = 2.dp.toPx()
+                            val r = CornerRadius(5.dp.toPx())
+                            val sz = Size(size.width - 2 * m, size.height - 2 * m)
+                            drawRoundRect(hlCol.copy(alpha = 0.18f * hlA), Offset(m, m), sz, r)
+                            drawRoundRect(hlCol.copy(alpha = 0.85f * hlA), Offset(m, m), sz, r, style = Stroke(1.5.dp.toPx()))
                         }
-                    }
-                }
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(19.dp))
+                ValueWithDelta(amount, arenaText(19.sp, arenaResNumber(t)), centered = true)
+                // Přírůstek dolu za kolo: zeleně (příjem), zablokovaný důl rudě, nulový tlumeně
+                Text(
+                    "+$mine", maxLines = 1,
+                    style = arenaText(
+                        11.sp,
+                        when { blocked -> HpRed; mine > 0 -> MineIncome; else -> ObsTextMuted },
+                        FontWeight.ExtraBold
+                    )
+                )
+                Text(name.uppercase(), maxLines = 1, softWrap = false, style = arenaText(9.sp, arenaResLabel(t)))
             }
         }
     }
@@ -357,48 +355,149 @@ private fun HandFanIcon(modifier: Modifier = Modifier) {
     }
 }
 
+/** Mezera mezi deskou surovin a lištou pod ní (okraj desky 8 + okraj lišty 6 + 1 dp spára). */
+private val STAT_PLATE_GAP = 15.dp
+
 /** Šířka buňky suroviny (2 buňky vedle sebe + okraje = šířka panelu i řádku pod ním). */
-private val ARENA_RES_CELL_W = 80.dp
+private val ARENA_RES_CELL_W = 51.dp
+/** Výška sloupce suroviny (vnitřek desky). */
+private val ARENA_RES_CELL_H = 70.dp
 
 /**
- * Řádek pod surovinami: ruka (počet / maximum), balíček a pasivní schopnosti.
- * Zrcadlově u obou hráčů – od portrétu ven: ruka, balíček, pasivky.
+ * Malá lišta pod surovinami: ruka (počet / maximum) a pasivní schopnosti. Balíček stojí vedle ní
+ * ([ArenaDeck]). Zrcadlově u obou hráčů – ruka je blíž k portrétu.
  */
 @Composable
 private fun ArenaStatLine(
-    deckSize: Int, handSize: Int, maxHand: Int,
-    @DrawableRes cardBackResId: Int,
+    handSize: Int, maxHand: Int,
     passives: List<PassiveAbility>,
-    alignEnd: Boolean
+    alignEnd: Boolean,
+    modifier: Modifier = Modifier
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp, if (alignEnd) Alignment.End else Alignment.Start),
-        modifier = Modifier.width(ARENA_RES_CELL_W * 2 + 8.dp).padding(horizontal = 4.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        modifier = modifier.height(15.dp).widthIn(min = 84.dp).arenaStatPlate().padding(horizontal = 3.dp)
     ) {
         @Composable fun Passives() = passives.forEach { p ->
             Box(
-                Modifier.size(18.dp).drawBehind {
+                Modifier.size(15.dp).drawBehind {
                     val r = size.minDimension / 2
                     drawCircle(Color.Black.copy(alpha = 0.8f), r)
                     drawCircle(Brush.verticalGradient(listOf(Color(0xFFF0D29A), BronzeLight, Bronze)), r - 1f)
                 },
                 contentAlignment = Alignment.Center
-            ) { Image(painterResource(p.iconRes), contentDescription = null, modifier = Modifier.size(12.dp)) }
+            ) { Image(painterResource(p.iconRes), contentDescription = null, modifier = Modifier.size(10.dp)) }
         }
         @Composable fun Hand() {
             HandFanIcon()
-            Text("$handSize/$maxHand", style = arenaText(11.sp, if (handSize >= maxHand) Color(0xFFE0A050) else ObsText))
+            Text("$handSize/$maxHand", style = arenaText(10.sp, if (handSize >= maxHand) Color(0xFFE0A050) else ObsText))
         }
-        @Composable fun Deck() {
-            CardBackMini(cardBackResId, Modifier.size(width = 10.dp, height = 14.dp))
-            Text("$deckSize", style = arenaText(11.sp, ObsText))
+        if (alignEnd) { Passives(); Spacer(Modifier.width(1.dp)); Hand() }
+        else { Hand(); Spacer(Modifier.width(1.dp)); Passives() }
+    }
+}
+
+/**
+ * Poloha balíčků na obrazovce (souřadnice kořene) – odtud přilétají líznuté karty do ruky.
+ * Obyčejné proměnné: čtou se jen při kreslení letu, žádná rekompozice.
+ */
+internal object ArenaDecks {
+    var mine: androidx.compose.ui.geometry.Rect? = null
+    var opponent: androidx.compose.ui.geometry.Rect? = null
+}
+
+private val ARENA_DECK_W = 28.dp
+private val ARENA_DECK_H = 45.dp
+
+/**
+ * Balíček pod surovinami: hromádka rubů (tloušťka podle počtu karet) s počtem v bronzovém kroužku.
+ * Při líznutí poskočí. Prázdný balíček = přerušovaný obrys.
+ */
+@Composable
+private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean, modifier: Modifier = Modifier) {
+    val painter = painterResource(backResId)
+    val bump = remember { Animatable(1f) }
+    var prev by remember { mutableIntStateOf(count) }
+    LaunchedEffect(count) {
+        if (count != prev) {
+            prev = count
+            bump.snapTo(1.12f)
+            bump.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 500f))
         }
-        // Soupeř (vpravo, portrét vpravo): pasivky · balíček · ruka │ já (vlevo): ruka · balíček · pasivky
-        if (alignEnd) {
-            Passives(); Deck(); Spacer(Modifier.width(2.dp)); Hand()
+    }
+    Box(
+        modifier
+            .size(ARENA_DECK_W, ARENA_DECK_H)
+            .onGloballyPositioned { c ->
+                if (isPlayer) ArenaDecks.mine = c.boundsInRoot() else ArenaDecks.opponent = c.boundsInRoot()
+            }
+            .graphicsLayer { scaleX = bump.value; scaleY = bump.value }
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            val r = CornerRadius(2.5.dp.toPx())
+            if (count <= 0) {
+                drawRoundRect(Color.Black.copy(alpha = 0.35f), cornerRadius = r)
+                drawRoundRect(
+                    BronzeLight.copy(alpha = 0.5f), cornerRadius = r,
+                    style = Stroke(1.2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+                )
+                return@Canvas
+            }
+            // 1 karta = žádná vrstva navíc, plný balíček = 6 vrstev; hromádka se rozšiřuje dolů a ke kraji
+            val layers = ((count - 1 + 7) / 8).coerceIn(0, 6)
+            val step = 1.1.dp.toPx(); val side = (if (isPlayer) -0.55f else 0.55f).dp.toPx()
+            for (k in 3 downTo 1) drawRoundRect(
+                Color.Black.copy(alpha = 0.16f),
+                topLeft = Offset(side * layers - k.dp.toPx(), step * layers + 2.dp.toPx() - k.dp.toPx()),
+                size = Size(size.width + 2 * k.dp.toPx(), size.height + 2 * k.dp.toPx()),
+                cornerRadius = CornerRadius(r.x + k.dp.toPx())
+            )
+            for (l in layers downTo 1) {
+                val o = Offset(side * l, step * l)
+                drawRoundRect(if (l % 2 == 0) Color(0xFF1E1A17) else Color(0xFF574F46), o, size, r)
+                drawRoundRect(Color.Black.copy(alpha = 0.8f), o, size, r, style = Stroke(0.6.dp.toPx()))
+            }
+            with(painter) { draw(size) }
+        }
+        // Počet karet – kroužek na spodním rohu směrem ke středu bojiště
+        Box(
+            Modifier
+                .align(if (isPlayer) Alignment.BottomEnd else Alignment.BottomStart)
+                .offset(x = if (isPlayer) 10.dp else (-10).dp, y = 6.dp)
+                .size(20.dp)
+                .drawBehind {
+                    val rr = size.minDimension / 2
+                    drawCircle(Color.Black.copy(alpha = 0.6f), rr + 1.dp.toPx(), center + Offset(0f, 1.dp.toPx()))
+                    bronzeRing(center, rr, 1.8.dp.toPx())
+                    drawCircle(Color(0xFF14100F), rr - 1.8.dp.toPx(), center)
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Text("$count", maxLines = 1, softWrap = false, style = arenaText(10.sp, ObsText, FontWeight.ExtraBold))
+        }
+    }
+}
+
+/** Řada pod deskou surovin: balíček na straně portrétu, lišta s rukou a pasivkami na vnitřní straně. */
+@Composable
+private fun ArenaUnderPanel(
+    deckSize: Int, @DrawableRes cardBackResId: Int,
+    handSize: Int, maxHand: Int, passives: List<PassiveAbility>, isPlayer: Boolean
+) {
+    Row(
+        Modifier.width(ARENA_RES_CELL_W * 4).padding(top = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
+    ) {
+        val plate = Modifier.padding(top = STAT_PLATE_GAP - 12.dp, start = 10.dp, end = 10.dp)
+        val deck  = Modifier.padding(horizontal = 6.dp)
+        if (isPlayer) {
+            ArenaDeck(deckSize, cardBackResId, true, deck)
+            ArenaStatLine(handSize, maxHand, passives, alignEnd = false, modifier = plate)
         } else {
-            Hand(); Spacer(Modifier.width(2.dp)); Deck(); Passives()
+            ArenaStatLine(handSize, maxHand, passives, alignEnd = true, modifier = plate)
+            ArenaDeck(deckSize, cardBackResId, false, deck)
         }
     }
 }
@@ -414,19 +513,20 @@ fun ArenaPlayerCorner(
     /** Prapor za portrétem (Profil → Vzhled → Prapor). */
     bannerSkin: String = playerBannerSkin()
 ) {
-    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box {
             ArenaBanner(bannerSkinDrawable(bannerSkin), mirrored = false, modifier = Modifier.align(Alignment.TopCenter))
             ArenaPortrait(avatar, name, isPlayer = true, active = active)
         }
-        Column(Modifier.arenaPlaque(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ArenaResources(
                 state,
                 highlight  = inspected?.costType,
                 affordable = inspected == null || inspected.isXCost ||
-                             (state.resources[inspected.costType] ?: 0) >= inspected.effectiveCost
+                             (state.resources[inspected.costType] ?: 0) >= inspected.effectiveCost,
+                modifier   = Modifier.arenaTablet(),
             )
-            ArenaStatLine(deckSize, state.hand.size, maxHand, playerCardBackResId(), passives, alignEnd = false)
+            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true)
         }
     }
 }
@@ -440,10 +540,10 @@ fun ArenaOpponentCorner(
     /** Prapor soupeře za portrétem (zrcadlený). */
     bannerSkin: String = "banner_red"
 ) {
-    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Column(Modifier.arenaPlaque(), verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.End) {
-            ArenaResources(state)
-            ArenaStatLine(deckSize, state.hand.size, maxHand, cardBackResId, passives, alignEnd = true)
+    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ArenaResources(state, modifier = Modifier.arenaTablet())
+            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false)
         }
         Box {
             ArenaBanner(bannerSkinDrawable(bannerSkin), mirrored = true, modifier = Modifier.align(Alignment.TopCenter))
@@ -522,19 +622,80 @@ internal fun ArenaCardBack(@DrawableRes resId: Int, modifier: Modifier = Modifie
 
 // ─── Ovládání ─────────────────────────────────────────────────────────────────
 
-/** Menu a log (vlevo dole): kulatá obsidiánová tlačítka s bronzovou hranou. */
+/**
+ * Tlačítko z textury (kámen v bronzovém rámu, ComfyUI): při stisku se zmáčkne a ztmavne,
+ * vypnuté / neaktivní je ztlumené. Obsah (text, ikona) se kreslí doprostřed.
+ */
+@Composable
+private fun ArenaTexturedButton(
+    @DrawableRes res: Int,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    dim: Boolean = false,
+    overlay: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val painter = painterResource(res)
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by androidx.compose.animation.core.animateFloatAsState(
+        if (pressed) 0.94f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 900f), label = "texPress"
+    )
+    Box(
+        modifier
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+            .drawBehind {
+                // měkký stín pod tlačítkem
+                translate(top = 3.dp.toPx()) {
+                    with(painter) { draw(size, alpha = 0.55f, colorFilter = ColorFilter.tint(Color.Black)) }
+                }
+                with(painter) {
+                    draw(size, colorFilter = if (dim) ColorFilter.tint(Color(0xFF8A8A8A), androidx.compose.ui.graphics.BlendMode.Modulate) else null)
+                }
+                overlay?.invoke(this)
+                if (pressed) with(painter) { draw(size, alpha = 0.25f, colorFilter = ColorFilter.tint(Color.Black)) }
+            }
+            .then(
+                if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                else Modifier
+            ),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
+}
+
+/** Ikona menu: tři bronzové čárky (kreslené, ne znak písma). */
+@Composable
+private fun MenuBarsIcon(color: Color) {
+    Canvas(Modifier.size(width = 18.dp, height = 14.dp)) {
+        val t = 2.2.dp.toPx()
+        for (i in 0..2) {
+            val y = t / 2 + i * (size.height - t) / 2
+            drawLine(Color.Black.copy(alpha = 0.6f), Offset(0f, y + 1.dp.toPx()), Offset(size.width, y + 1.dp.toPx()), t, cap = StrokeCap.Round)
+            drawLine(color, Offset(0f, y), Offset(size.width, y), t, cap = StrokeCap.Round)
+        }
+    }
+}
+
+/** Menu a log (vlevo dole): kulatá kamenná tlačítka v bronzovém prstenci. */
 @Composable
 fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        ObsButton(text = "☰", modifier = Modifier.size(40.dp), fontSize = 15.sp, paddingH = 0.dp, radius = 20.dp, onClick = onMenu)
-        ObsButton(text = "Log", modifier = Modifier.height(40.dp).width(64.dp), fontSize = 12.sp, paddingH = 0.dp, radius = 20.dp, onClick = onLog)
+        ArenaTexturedButton(R.drawable.arena_btn_round, onMenu, Modifier.size(50.dp)) {
+            MenuBarsIcon(BronzeLight)
+        }
+        ArenaTexturedButton(R.drawable.arena_btn_round, onLog, Modifier.size(50.dp)) {
+            Text("LOG", style = obsLabelStyle(11.sp, BronzeLight, 0.6.sp))
+        }
     }
 }
 
 /**
- * Konec tahu (vpravo dole) – zároveň ukazatel, kdo je na tahu (jako v HS): na mém tahu
- * kovaný bronz s pulzující září, na tahu soupeře tlumený obsidián s „Tah soupeře“.
- * Nad tlačítkem číslo kola.
+ * Konec tahu (vpravo dole) – zároveň ukazatel, kdo je na tahu (jako v HS): kamenná deska
+ * v bronzovém rámu (arena_btn_end). Na mém tahu střed zevnitř žhne jantarem (pulzuje, bez
+ * hratelné karty výrazněji) a nápis je zlatý; na tahu soupeře ztmavlá deska a tlumený nápis.
+ * Pod nápisem číslo kola.
  */
 @Composable
 fun ArenaEndTurnButton(
@@ -543,46 +704,72 @@ fun ArenaEndTurnButton(
     /** Hráč už nemá co zahrát → tlačítko výrazněji pulzuje (napověda jako v HS). */
     hint: Boolean = false
 ) {
-    // Pulz jen na mém tahu – na tahu soupeře je záře 0 a nekonečná animace by jen pálila snímky
+    // Pulz jen na mém tahu – na tahu soupeře by nekonečná animace jen pálila snímky
     val pulseSt = if (active) rememberInfiniteTransition(label = "endTurnGlow").animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(if (hint) 700 else 1400), RepeatMode.Reverse), label = "pulse"
     ) else null
     val glowA by androidx.compose.animation.core.animateFloatAsState(
-        if (!active) 0f else if (hint) 1f else 0.45f, tween(300), label = "glowA"
+        if (!active) 0f else if (hint) 1f else 0.8f, tween(300), label = "glowA"
     )
+    val btnW = 172.dp; val btnH = 52.dp
     // Pevný rozměr v obou stavech – tlačítko se při střídání tahů neposouvá
     Box(modifier.size(width = 196.dp, height = 78.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.matchParentSize().graphicsLayer()) {
-                if (glowA <= 0.01f) return@Canvas
-                val pulse = pulseSt?.value ?: 0f
-                // Měkká záře kolem pilulky: soustředné obrysy s klesající sytostí (bez ořezu, bez zubů)
-                val bw = 164.dp.toPx(); val bh = 48.dp.toPx()
-                val steps = 12
-                val reach = 14.dp.toPx() * (0.75f + 0.25f * pulse)
-                for (i in steps downTo 1) {
-                    val k = i / steps.toFloat()
-                    val g = reach * k
-                    val a = glowA * (0.30f + 0.25f * pulse) * (1f - k) * (1f - k)
-                    drawRoundRect(
-                        glow.copy(alpha = a),
-                        topLeft = Offset(center.x - bw / 2 - g, center.y - bh / 2 - g),
-                        size = Size(bw + 2 * g, bh + 2 * g),
-                        cornerRadius = CornerRadius(bh / 2 + g),
-                        style = Stroke(reach / steps * 1.6f)
-                    )
+        // Vnější záře: měkká elipsa za deskou (vlastní vrstva – pulz nepřekresluje okolí)
+        Canvas(Modifier.matchParentSize().graphicsLayer()) {
+            if (glowA <= 0.01f) return@Canvas
+            val pulse = pulseSt?.value ?: 0f
+            val rx = size.width / 2f; val ry = size.height / 2f
+            scale(scaleX = 1f, scaleY = ry / rx, pivot = center) {
+                drawCircle(
+                    Brush.radialGradient(
+                        0f to glow.copy(alpha = glowA * (0.60f + 0.30f * pulse)),
+                        0.62f to glow.copy(alpha = glowA * (0.30f + 0.20f * pulse)),
+                        1f to Color.Transparent,
+                        center = center, radius = rx
+                    ),
+                    radius = rx, center = center
+                )
+            }
+        }
+        ArenaTexturedButton(
+            R.drawable.arena_btn_end,
+            onClick = onClick,
+            modifier = Modifier.size(btnW, btnH),
+            dim = !active,
+            overlay = {
+                if (glowA > 0.01f) {
+                    // jantarové žhnutí uvnitř kamenného pole (rám zůstává tmavý)
+                    val pulse = pulseSt?.value ?: 0f
+                    val c = center
+                    val rx = size.width * 0.44f
+                    scale(scaleX = 1f, scaleY = (size.height * 0.36f) / rx, pivot = c) {
+                        drawCircle(
+                            Brush.radialGradient(
+                                0f to Color(0xFFFFB04A).copy(alpha = glowA * (0.85f + 0.15f * pulse)),
+                                0.55f to Color(0xFFE07A20).copy(alpha = glowA * (0.50f + 0.25f * pulse)),
+                                1f to Color.Transparent,
+                                center = c, radius = rx
+                            ),
+                            radius = rx, center = c,
+                            blendMode = androidx.compose.ui.graphics.BlendMode.Screen
+                        )
+                    }
                 }
             }
-            ObsButton(
-                text      = label.uppercase(),
-                modifier  = Modifier.width(164.dp).height(48.dp),
-                primary   = active,
-                fontSize  = 12.sp,
-                textColor = if (active) null else ObsTextMuted,
-                radius    = 24.dp,
-                subText   = round?.uppercase(),
-                onClick   = { onClick?.invoke() }
-            )
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    label.uppercase(), maxLines = 1,
+                    style = obsLabelStyle(13.sp, if (active) Color(0xFFFFE2A8) else ObsTextMuted, 0.8.sp)
+                        .copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 2f), 6f))
+                )
+                if (round != null) Text(
+                    round.uppercase(), maxLines = 1,
+                    style = obsLabelStyle(8.sp, if (active) BronzeLight else ObsTextMuted.copy(alpha = 0.8f), 1.sp)
+                )
+            }
+        }
     }
 }
 
@@ -596,7 +783,7 @@ private val MineIncome = Color(0xFF8EDC6A)
  * vidí, co mu karta nebo soupeř vzal a přidal (jako v Arcomage).
  */
 @Composable
-private fun ValueWithDelta(value: Int, style: TextStyle) {
+private fun ValueWithDelta(value: Int, style: TextStyle, centered: Boolean = false) {
     var prev by remember { mutableIntStateOf(value) }
     val floats = remember { mutableStateListOf<Pair<Long, Int>>() }
     val bump = remember { Animatable(1f) }
@@ -611,24 +798,27 @@ private fun ValueWithDelta(value: Int, style: TextStyle) {
     }
     // Pevná šířka (dvě číslice) a číslice stejné šířky – hodnota ani při změně (9 → 10) ani
     // při letícím rozdílu neuhne do strany. Rozdíl je ve vrstvě nulové velikosti, rozměry nemění.
-    Box(Modifier.width(26.dp), contentAlignment = Alignment.CenterStart) {
+    Box(
+        Modifier.width(if (centered) ARENA_RES_CELL_W else 26.dp),
+        contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart
+    ) {
         Text(
             "$value", style = style.copy(fontFeatureSettings = "tnum"), maxLines = 1, softWrap = false,
             modifier = Modifier.graphicsLayer {
                 scaleX = bump.value; scaleY = bump.value
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (centered) 0.5f else 0f, 0.5f)
             }
         )
-        Box(Modifier.size(0.dp).align(Alignment.CenterStart)) {
+        Box(Modifier.size(0.dp).align(if (centered) Alignment.Center else Alignment.CenterStart)) {
             floats.forEach { (id, d) ->
-                key(id) { DeltaFloat(d) { floats.removeAll { it.first == id } } }
+                key(id) { DeltaFloat(d, if (centered) 15.dp else 24.dp) { floats.removeAll { it.first == id } } }
             }
         }
     }
 }
 
 @Composable
-private fun DeltaFloat(delta: Int, onDone: () -> Unit) {
+private fun DeltaFloat(delta: Int, shift: Dp, onDone: () -> Unit) {
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         p.animateTo(1f, tween(1300, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
@@ -641,7 +831,7 @@ private fun DeltaFloat(delta: Int, onDone: () -> Unit) {
         modifier = Modifier
             .wrapContentSize(unbounded = true)
             .graphicsLayer {
-                translationX = 24.dp.toPx()   // od levého okraje hodnoty (vrstva nulové velikosti)
+                translationX = shift.toPx()   // vedle hodnoty (vrstva nulové velikosti)
                 translationY = -(6.dp.toPx() + 20.dp.toPx() * p.value)
                 alpha = if (p.value < 0.7f) 1f else 1f - (p.value - 0.7f) / 0.3f
             }

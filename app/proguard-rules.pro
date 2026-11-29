@@ -19,3 +19,21 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# ── Termiti ───────────────────────────────────────────────────────────────────
+# Názvy výčtů se ukládají a čtou jako text (karty z JSON, uložené hry, server):
+# ResourceType.valueOf("MAGIC"), RoguePhase.valueOf(...), entries.find { it.name == … }.
+# R8 je nesmí přejmenovat ani odstranit.
+-keep enum com.example.termiti.** { *; }
+
+# kotlinx.serialization (@Serializable PlayerProfile, DailyQuest…): serializéry a companion.
+-keepattributes *Annotation*, InnerClasses
+-keepclassmembers @kotlinx.serialization.Serializable class com.example.termiti.** {
+    *** Companion;
+    *** INSTANCE;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class com.example.termiti.**$$serializer { *; }
+
+# Čitelné výpisy pádů (číslo řádku), soubor přejmenovaný
+-keepattributes SourceFile, LineNumberTable
+-renamesourcefileattribute SourceFile
