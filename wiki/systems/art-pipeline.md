@@ -96,3 +96,10 @@ gamma 0.80 → S-curve around 0.45 (×1.18) → saturation ×1.15 → elliptical
 - 2026-11-18: Effects the generator cannot draw → add with `comfy_edit` (Plamenomet).
 - 2026-11-18: Layered art for golden cards (Upír T48).
 - 2026-11-18: Styles split: `darkmage` = look only, `herolight` = light on the character; buildings without `card`.
+
+## Castle sets and damage stages
+A castle and its wall form one set (`CastleSets.kt`). Every building has five stages on the same square canvas (intact, cracked, broken, ruin, rubble).
+1. Put the intact building to `res/drawable/<id>.png` (460 px high; castle gate towards the right, wall nearer end on the left) and add the pair to `SETS` in `tools/castle_damage.py`.
+2. `python tools/castle_damage.py gen <id>` (two variants per stage, about 15 s each), then `sheet` and pick variants in `tools/art_batches/castle_damage_pick.json` (default 1). Run one process at a time; background removal alternating with generation swaps big models and is slow.
+3. `python tools/castle_damage.py build` writes `drawable-nodpi/<id>_dmg0-4.webp` and `CastleDamageData.kt` (do not edit by hand).
+4. Add the set to `CastleSets.kt`, texts and the server whitelists.

@@ -966,12 +966,14 @@ wss.on('connection', (ws, req) => {
           'castle_player', 'castle_player_2', 'castle_player_3', 'castle_player_5',
           'castle_player_6', 'castle_player_7', 'castle_player_8', 'castle_player_9', 'castle_player_10',
           'castle_player_11', 'castle_player_12', 'castle_player_13',
-          'castle_player_14', 'castle_player_15', 'castle_player_16', 'castle_player_17', 'castle_player_18'
+          'castle_player_14', 'castle_player_15', 'castle_player_16', 'castle_player_17', 'castle_player_18',
+          'castle_player_19', 'castle_player_20', 'castle_player_21'
         ]);
         const castleSkin = KNOWN_CASTLE_SKINS.has(msg.castleSkin) ? msg.castleSkin : 'castle_player';
         // Skin hradby – přijmi jen povolené hodnoty
         const KNOWN_WALL_SKINS = new Set(['wall_player', 'wall_player2', 'wall_player3', 'wall_player4', 'wall_player5', 'wall_player6',
-          'wall_player7', 'wall_player8', 'wall_player9', 'wall_player10', 'wall_player11']);
+          'wall_player7', 'wall_player8', 'wall_player9', 'wall_player10', 'wall_player11',
+          'wall_player12', 'wall_player13', 'wall_player14']);
         const wallSkin = KNOWN_WALL_SKINS.has(msg.wallSkin) ? msg.wallSkin : 'wall_player';
         // Pasivní schopnosti – přijmi max 2 známá ID, ignoruj neznámá (anti-cheat)
         const KNOWN_ABILITIES = new Set([

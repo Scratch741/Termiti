@@ -2247,8 +2247,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         battleBackgroundResId.value  = randomBattleBackground()
         // Náhodný vzhled soupeřova hradu/hradby – "Vlastní balíček" i "Super-random"
         // volají restartGame() (nikoli campaign), takže sem spadá vždy mimo kampaň.
-        opponentCastleResId.value = randomOpponentCastleResId()
-        opponentWallResId.value   = randomOpponentWallResId()
+        val castleSet = randomCastleSet()
+        opponentCastleResId.value = castleSet.castleRes
+        opponentWallResId.value   = castleSet.wallRes
         opponentCardBackResId.value = randomOpponentCardBackResId()
         gameOver.value          = null
         log.value               = emptyList()
@@ -3227,6 +3228,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val st        = RogueEnemyGen.stats(battleIndex, diff)
         val baseName  = archetype.enemyName(act)
 
+        val castleSet = randomCastleSet()
         return CampaignOpponent(
             id             = "rogue_$battleIndex",
             name           = if (isBoss) "$baseName ★" else baseName,
@@ -3238,8 +3240,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             aiWall         = st.wall,
             // Roguelike soupeři jsou procedurální, ne vázaní na konkrétní lokaci → náhodný skin
             // (bez toho by defaultovali na castle_player/wall_player, viz aiCastleSkin výchozí hodnota).
-            aiCastleSkin   = randomOpponentCastleSkinId(),
-            aiWallSkin     = randomOpponentWallSkinId(),
+            aiCastleSkin   = castleSet.castle,
+            aiWallSkin     = castleSet.wall,
             aiStartMagic   = st.startMagic,
             aiStartAttack  = st.startAttack,
             aiStartStones  = st.startStones,

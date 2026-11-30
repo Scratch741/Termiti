@@ -902,7 +902,9 @@ fun HandPanel(
                             canDiscard = discardOk,
                             handBounds = { handRect },
                             onPlay     = { onPlayCard(card) },
-                            onDiscard  = { onDiscardCard(card) }
+                            onDiscard  = { onDiscardCard(card) },
+                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType),
+                            xPreview   = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
                         ) else Modifier)
                         .graphicsLayer { if (flightState?.isHiddenByDrag(card.id) == true) alpha = 0f }
                         .onGloballyPositioned { c ->

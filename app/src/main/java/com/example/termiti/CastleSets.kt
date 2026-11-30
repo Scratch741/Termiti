@@ -1,0 +1,83 @@
+package com.example.termiti
+
+import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Composable
+
+/**
+ * Set hradu a hradby – vždy patří k sobě, hráč vybírá set. [castle] (ID hradu) je zároveň ID setu;
+ * ukládá se do profilu jako castleSkin, hradba se z něj odvozuje. Všechny sety mají stavy
+ * poškození (CastleDamageData.kt).
+ */
+class CastleSet(val castle: String, @DrawableRes val castleRes: Int, val wall: String, @DrawableRes val wallRes: Int)
+
+/** Sety, které si může vybrat hráč; losují se i soupeřům mimo kampaň. */
+val CASTLE_SETS = listOf(
+    CastleSet("castle_player",    R.drawable.castle_player,    "wall_player5",  R.drawable.wall_player5),
+    CastleSet("castle_player_3",  R.drawable.castle_player_3,  "wall_player2",  R.drawable.wall_player2),
+    CastleSet("castle_player_10", R.drawable.castle_player_10, "wall_player3",  R.drawable.wall_player3),
+    CastleSet("castle_player_12", R.drawable.castle_player_12, "wall_player6",  R.drawable.wall_player6),
+    CastleSet("castle_player_13", R.drawable.castle_player_13, "wall_player4",  R.drawable.wall_player4),
+    CastleSet("castle_player_14", R.drawable.castle_player_14, "wall_player7",  R.drawable.wall_player7),
+    CastleSet("castle_player_15", R.drawable.castle_player_15, "wall_player8",  R.drawable.wall_player8),
+    CastleSet("castle_player_16", R.drawable.castle_player_16, "wall_player9",  R.drawable.wall_player9),
+    CastleSet("castle_player_17", R.drawable.castle_player_17, "wall_player10", R.drawable.wall_player10),
+    CastleSet("castle_player_18", R.drawable.castle_player_18, "wall_player11", R.drawable.wall_player11),
+    CastleSet("castle_player_19", R.drawable.castle_player_19, "wall_player12", R.drawable.wall_player12),
+    CastleSet("castle_player_20", R.drawable.castle_player_20, "wall_player13", R.drawable.wall_player13),
+    CastleSet("castle_player_21", R.drawable.castle_player_21, "wall_player14", R.drawable.wall_player14)
+)
+
+/** Sety lokací kampaně (hráč si je nevybírá). */
+private val CAMPAIGN_SETS = listOf(
+    CastleSet("castle_player_4", R.drawable.castle_player_4, "wall_goblin",   R.drawable.wall_goblin),
+    CastleSet("castle_baziny",   R.drawable.castle_baziny,   "wall_baziny",   R.drawable.wall_baziny),
+    CastleSet("castle_hory",     R.drawable.castle_hory,     "wall_hory",     R.drawable.wall_hory),
+    CastleSet("castle_citadela", R.drawable.castle_citadela, "wall_citadela", R.drawable.wall_citadela),
+    CastleSet("castle_drak",     R.drawable.castle_drak,     "wall_drak",     R.drawable.wall_drak)
+)
+
+/** Zrušené hrady → nejpodobnější set (staré profily, starší klienti online). */
+private val RETIRED_CASTLES = mapOf(
+    "castle_player_2" to "castle_player_3", "castle_player_5" to "castle_player_12", "castle_player_6" to "castle_player_12",
+    "castle_player_7" to "castle_player_13", "castle_player_8" to "castle_player_13", "castle_player_9" to "castle_player_12",
+    "castle_player_11" to "castle_player_10"
+)
+
+private val SETS_BY_CASTLE = (CASTLE_SETS + CAMPAIGN_SETS).associateBy { it.castle }
+private val SETS_BY_WALL   = (CASTLE_SETS + CAMPAIGN_SETS).associateBy { it.wall }
+
+/** Set podle ID hradu; neznámý nebo zrušený hrad → nejbližší náhrada. */
+fun castleSetOf(castleId: String?): CastleSet =
+    SETS_BY_CASTLE[RETIRED_CASTLES[castleId] ?: castleId] ?: CASTLE_SETS.first()
+
+/** Set hráče z profilu. */
+fun playerCastleSet(): CastleSet =
+    castleSetOf(PlayerProfileManager.profile?.castleSkin).takeIf { it in CASTLE_SETS } ?: CASTLE_SETS.first()
+
+/** Náhodný set soupeře mimo kampaň. Volat JEDNOU na začátku hry a uložit. */
+fun randomCastleSet(): CastleSet = CASTLE_SETS.random()
+
+fun castleSkinDrawable(skinId: String): Int = castleSetOf(skinId).castleRes
+
+/** Hradba podle ID (kampaň). Výchozí „wall_player" ze starších dat = hradba prvního setu. */
+fun wallSkinDrawable(skinId: String): Int = (SETS_BY_WALL[skinId] ?: CASTLE_SETS.first()).wallRes
+
+@Composable
+internal fun castleSetLabel(id: String): String {
+    val s = LocalStrings.current
+    return when (id) {
+        "castle_player_3"  -> s.setMage
+        "castle_player_10" -> s.setBorder
+        "castle_player_12" -> s.setFortress
+        "castle_player_13" -> s.setRoyal
+        "castle_player_14" -> s.skinObsidian
+        "castle_player_15" -> s.skinBone
+        "castle_player_16" -> s.skinDwarven
+        "castle_player_17" -> s.skinViking
+        "castle_player_18" -> s.skinCrystal
+        "castle_player_19" -> s.setDesert
+        "castle_player_20" -> s.setFrozen
+        "castle_player_21" -> s.setElven
+        else               -> s.castleClassic
+    }
+}

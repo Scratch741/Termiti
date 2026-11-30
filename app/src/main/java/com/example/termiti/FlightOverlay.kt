@@ -80,7 +80,9 @@ data class LossGhost(
  */
 data class DragGhost(val card: Card, val rect: Rect, val zone: DragZone, val playable: Boolean = true, val rot0: Float = 0f,
     /** Místo držení (podíl šířky a výšky karty) – kolem něj se karta naklání. */
-    val grab: Offset = Offset(0.5f, 0.35f))
+    val grab: Offset = Offset(0.5f, 0.35f),
+    /** Splněná podmínka (fajfka / křížek) a hodnota X – stejně jako na kartě v ruce. */
+    val conditionMet: Boolean? = null, val xPreview: Int? = null)
 
 enum class DragZone { NONE, PLAY, DISCARD }
 
@@ -332,6 +334,8 @@ private fun DragGhostView(flight: FlightOverlayState, ghost: DragGhost) {
                 discardMode = ghost.zone == DragZone.DISCARD,
                 showFade    = false,
                 showGlow    = false,
+                conditionMet = ghost.conditionMet,
+                xPreview    = ghost.xPreview,
                 onClick     = {}
             )
         }

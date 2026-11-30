@@ -301,7 +301,9 @@ fun ArenaHand(
                             onPlay       = { onPlayCard(card) },
                             onDiscard    = { onDiscardCard(card) },
                             anyDirection = true,
-                            rotation     = { ar }
+                            rotation     = { ar },
+                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType),
+                            xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
                         ) else Modifier)
                 ) {
                   // Karta v klidu = hotová textura: zaoblený ořez v natočené vrstvě je pro RenderThread

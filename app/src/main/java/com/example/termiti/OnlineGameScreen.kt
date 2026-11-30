@@ -561,18 +561,11 @@ private fun OnlineGameplay(
                     opponentCardBackResId = cardBackSkinDrawable(
                         matchInfo?.opponentCardBackSkin ?: "card_back_frame"
                     ),
-                    playerCastleResId     = castleSkinDrawable(
-                        PlayerProfileManager.profile?.castleSkin ?: "castle_player"
-                    ),
-                    opponentCastleResId   = castleSkinDrawable(
-                        matchInfo?.opponentCastleSkin ?: "castle_player"
-                    ),
-                    playerWallResId       = wallSkinDrawable(
-                        PlayerProfileManager.profile?.wallSkin ?: "wall_player"
-                    ),
-                    opponentWallResId     = wallSkinDrawable(
-                        matchInfo?.opponentWallSkin ?: "wall_player"
-                    ),
+                    playerCastleResId     = playerCastleSet().castleRes,
+                    opponentCastleResId   = castleSetOf(matchInfo?.opponentCastleSkin).castleRes,
+                    playerWallResId       = playerCastleSet().wallRes,
+                    // Hradba patří k hradu (set) – starší klient může poslat jinou kombinaci
+                    opponentWallResId     = castleSetOf(matchInfo?.opponentCastleSkin).wallRes,
                     backgroundResId       = vm.battleBackgroundResId.value
                 )
 

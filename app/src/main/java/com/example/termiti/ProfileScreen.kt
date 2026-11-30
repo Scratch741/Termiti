@@ -147,7 +147,7 @@ fun AvatarDisplay(avatar: String, sizeDp: Float, modifier: Modifier = Modifier) 
 //   DEBUG       – testovací tlačítka
 
 private enum class ProfileTab { OVERVIEW, LOOK, ABILITIES, DEBUG }
-private enum class LookTab { AVATAR, CASTLE, WALL, CARD_BACK, BANNER }
+private enum class LookTab { AVATAR, CASTLE, CARD_BACK, BANNER }
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
@@ -473,17 +473,6 @@ private fun Reward(@DrawableRes iconRes: Int, text: String, color: Color) {
 
 // ── Záložka VZHLED ────────────────────────────────────────────────────────────
 
-// castle_player_4 (Tábor psanců) tu záměrně chybí – je to hrad goblinské lokace
-// v kampani (CampaignData.kt: loc_goblins), ne skin volitelný hráčem.
-private val CASTLE_SKINS = listOf(
-    "castle_player", "castle_player_2", "castle_player_3", "castle_player_5",
-    "castle_player_6", "castle_player_7", "castle_player_8", "castle_player_9", "castle_player_10",
-    "castle_player_11", "castle_player_12", "castle_player_13",
-    // obsidián, kosti, trpasličí, severský, krystal (zdi wall_player7–11)
-    "castle_player_14", "castle_player_15", "castle_player_16", "castle_player_17", "castle_player_18"
-)
-private val WALL_SKINS = listOf("wall_player2", "wall_player3", "wall_player4", "wall_player5", "wall_player6",
-    "wall_player7", "wall_player8", "wall_player9", "wall_player10", "wall_player11")
 private val CARD_BACK_SKINS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3",
     "card_back_frame_4", "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
@@ -507,6 +496,8 @@ internal val CARD_BACK_BOSS_REWARDS = mapOf(
 
 /** Kolik dlaždic se vejde na řádek mřížky vzhledu. */
 private const val LOOK_COLUMNS = 6
+/** Sety hradů: hrad a hradba vedle sebe potřebují širší dlaždici. */
+private const val SET_COLUMNS = 5
 
 @Composable
 private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) -> Unit) {
@@ -525,7 +516,6 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
                     text = when (t) {
                         LookTab.AVATAR    -> s.profileLookAvatar
                         LookTab.CASTLE    -> s.profileLookCastle
-                        LookTab.WALL      -> s.profileLookWall
                         LookTab.CARD_BACK -> s.profileLookCardBack
                         LookTab.BANNER    -> s.profileLookBanner
                     }.uppercase(),
@@ -540,6 +530,7 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
 
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val gap   = 6.dp
+            val setW  = (maxWidth - SCROLL_RAIL_RESERVE - gap * (SET_COLUMNS - 1)) / SET_COLUMNS
             val tileW = (maxWidth - SCROLL_RAIL_RESERVE - gap * (LOOK_COLUMNS - 1)) / LOOK_COLUMNS
             val lookScroll = rememberScrollState()
             Column(
@@ -553,19 +544,12 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
                     ) { id -> AvatarDisplay(id, sizeDp = (tileW - 12.dp).value, modifier = Modifier.clip(RoundedCornerShape(4.dp))) }
 
                     LookTab.CASTLE -> {
-                        LookGrid(CASTLE_SKINS, profile.castleSkin, tileW, tileW * 1.25f, gap,
-                            onPick = { save(profile.copy(castleSkin = it)) }
-                        ) { id -> SkinImage(castleSkinDrawable(id)) }
-                        SelectedLabel(castleSkinLabel(profile.castleSkin))
-                    }
-
-                    LookTab.WALL -> {
-                        // zrušená „Klasická" (wall_player) se kreslí i vybírá jako první hradba
-                        val wallSkin = profile.wallSkin.takeIf { it in WALL_SKINS } ?: WALL_SKINS.first()
-                        LookGrid(WALL_SKINS, wallSkin, tileW, tileW * 1.25f, gap,
-                            onPick = { save(profile.copy(wallSkin = it)) }
-                        ) { id -> SkinImage(wallSkinDrawable(id)) }
-                        SelectedLabel(wallSkinLabel(wallSkin))
+                        // Hrad a hradba patří k sobě – vybírá se celý set
+                        val set = playerCastleSet()
+                        LookGrid(CASTLE_SETS.map { it.castle }, set.castle, setW, setW * 1.02f, gap, columns = SET_COLUMNS,
+                            onPick = { save(profile.copy(castleSkin = it, wallSkin = castleSetOf(it).wall)) }
+                        ) { id -> CastleSetImage(castleSetOf(id)) }
+                        SelectedLabel(castleSetLabel(set.castle))
                     }
 
                     LookTab.CARD_BACK -> {
@@ -603,10 +587,11 @@ private fun LookGrid(
     tileW: Dp,
     tileH: Dp,
     gap: Dp,
+    columns: Int = LOOK_COLUMNS,
     onPick: (String) -> Unit,
     preview: @Composable BoxScope.(String) -> Unit
 ) {
-    ids.chunked(LOOK_COLUMNS).forEach { row ->
+    ids.chunked(columns).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             row.forEach { id ->
                 val selected = id == current
@@ -641,6 +626,21 @@ private fun SkinImage(@DrawableRes resId: Int) {
     )
 }
 
+/** Náhled setu: hrad a vpravo dole jeho hradba, jako stojí na bojišti. */
+@Composable
+private fun BoxScope.CastleSetImage(set: CastleSet) {
+    Image(
+        painter = painterResource(set.castleRes), contentDescription = null,
+        modifier = Modifier.align(Alignment.BottomStart).fillMaxHeight().fillMaxWidth(0.72f).padding(start = 6.dp, top = 7.dp, bottom = 8.dp),
+        contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter
+    )
+    Image(
+        painter = painterResource(set.wallRes), contentDescription = null,
+        modifier = Modifier.align(Alignment.BottomEnd).fillMaxHeight(0.46f).fillMaxWidth(0.34f).padding(end = 6.dp, bottom = 8.dp),
+        contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter
+    )
+}
+
 @Composable
 private fun SelectedLabel(label: String) {
     Text(label.uppercase(), style = obsLabelStyle(11.sp, BronzeText, letterSpacing = 1.5.sp).copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)))
@@ -672,36 +672,6 @@ private fun bannerLabel(id: String): String {
         "banner_citadel" -> s.bannerCitadel
         "banner_dragon"  -> s.bannerDragon
         else            -> s.bannerBlue
-    }
-}
-
-@Composable
-private fun castleSkinLabel(id: String): String {
-    val s = LocalStrings.current
-    return when (id) {
-        "castle_player"   -> s.castleClassic
-        "castle_player_2" -> s.castleStone
-        "castle_player_3" -> s.castleDark
-        "castle_player_14" -> s.skinObsidian
-        "castle_player_15" -> s.skinBone
-        "castle_player_16" -> s.skinDwarven
-        "castle_player_17" -> s.skinViking
-        "castle_player_18" -> s.skinCrystal
-        else              -> s.castleVariant.format(id.substringAfterLast('_').toIntOrNull() ?: 0)
-    }
-}
-
-@Composable
-private fun wallSkinLabel(id: String): String {
-    val s = LocalStrings.current
-    // soubory jsou wall_player2..6, hráč vidí Hradba 1..5
-    return when (id) {
-        "wall_player7" -> s.skinObsidian
-        "wall_player8" -> s.skinBone
-        "wall_player9" -> s.skinDwarven
-        "wall_player10" -> s.skinViking
-        "wall_player11" -> s.skinCrystal
-        else -> s.wallVariant.format((id.removePrefix("wall_player").toIntOrNull() ?: 2) - 1)
     }
 }
 

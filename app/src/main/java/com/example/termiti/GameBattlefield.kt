@@ -1467,22 +1467,6 @@ fun battleBackgroundDrawable(id: String): Int = when (id) {
 }
 
 /**
- * Pool "obyčejných" (nekampaňových) hradů/hradeb – stejné skiny, jaké si hráč
- * může vybrat v Profilu. Kampaňové skiny (castle_hory, wall_goblin, ...) tu
- * záměrně nejsou – ty patří jen dané lokaci. String ID (ne rovnou drawable),
- * aby šly použít i tam, kde se soupeř nese jako CampaignOpponent.aiCastleSkin/
- * aiWallSkin (roguelike – viz generateRogueEnemy()), ne přímo jako resource ID.
- */
-private val RANDOM_OPPONENT_CASTLE_SKIN_IDS = listOf(
-    "castle_player", "castle_player_2", "castle_player_3", "castle_player_5",
-    "castle_player_6", "castle_player_7", "castle_player_8", "castle_player_9", "castle_player_10",
-    "castle_player_11", "castle_player_12", "castle_player_13"
-)
-private val RANDOM_OPPONENT_WALL_SKIN_IDS = listOf(
-    "wall_player2", "wall_player3", "wall_player4", "wall_player5", "wall_player6"
-)
-
-/**
  * Ruby karet pro AI soupeře mimo kampaň (supernáhodný a vlastní balíček): obecné rámy
  * i ruby lokací kampaně (goblin, bažiny, trpaslík, citadela, drak) – přání uživatele 2026-11-23.
  */
@@ -1497,64 +1481,7 @@ private val RANDOM_OPPONENT_CARD_BACK_SKIN_IDS = listOf(
 /** Náhodně vybere rub karet soupeře mimo kampaň. Volat JEDNOU na začátku hry a uložit. */
 fun randomOpponentCardBackResId(): Int = cardBackSkinDrawable(RANDOM_OPPONENT_CARD_BACK_SKIN_IDS.random())
 
-/** Náhodně vybere ID vzhledu soupeřova hradu mimo kampaň. */
-fun randomOpponentCastleSkinId(): String = RANDOM_OPPONENT_CASTLE_SKIN_IDS.random()
-/** Náhodně vybere ID vzhledu soupeřovy hradby mimo kampaň. */
-fun randomOpponentWallSkinId(): String = RANDOM_OPPONENT_WALL_SKIN_IDS.random()
-
-/** Náhodně vybere vzhled soupeřova hradu mimo kampaň. Volat JEDNOU na začátku hry a uložit. */
-fun randomOpponentCastleResId(): Int = castleSkinDrawable(randomOpponentCastleSkinId())
-/** Náhodně vybere vzhled soupeřovy hradby mimo kampaň. Volat JEDNOU na začátku hry a uložit. */
-fun randomOpponentWallResId(): Int = wallSkinDrawable(randomOpponentWallSkinId())
-
 // ─── Castle Structure ─────────────────────────────────────────────────────────
-
-/** Mapuje ID skinu hradu na drawable resource. */
-fun castleSkinDrawable(skinId: String): Int = when (skinId) {
-    "castle_player_2"  -> R.drawable.castle_player_2
-    "castle_player_3"  -> R.drawable.castle_player_3
-    "castle_player_4"  -> R.drawable.castle_player_4
-    "castle_player_5"  -> R.drawable.castle_player_5
-    "castle_player_6"  -> R.drawable.castle_player_6
-    "castle_player_7"  -> R.drawable.castle_player_7
-    "castle_player_8"  -> R.drawable.castle_player_8
-    "castle_player_9"  -> R.drawable.castle_player_9
-    "castle_player_10" -> R.drawable.castle_player_10
-    "castle_player_11" -> R.drawable.castle_player_11
-    "castle_player_12" -> R.drawable.castle_player_12
-    "castle_player_13" -> R.drawable.castle_player_13
-    "castle_player_14" -> R.drawable.castle_player_14
-    "castle_player_15" -> R.drawable.castle_player_15
-    "castle_player_16" -> R.drawable.castle_player_16
-    "castle_player_17" -> R.drawable.castle_player_17
-    "castle_player_18" -> R.drawable.castle_player_18
-    "castle_baziny"     -> R.drawable.castle_baziny
-    "castle_hory"       -> R.drawable.castle_hory
-    "castle_citadela"   -> R.drawable.castle_citadela
-    "castle_drak"       -> R.drawable.castle_drak
-    else                -> R.drawable.castle_player
-}
-
-/** Mapuje ID skinu hradby na drawable resource. Původní výchozí „wall_player" (Klasická) už
- *  neexistuje – starší profily, kampaň i server ji dál posílají a kreslí se jako wall_player2. */
-fun wallSkinDrawable(skinId: String): Int = when (skinId) {
-    "wall_player2" -> R.drawable.wall_player2
-    "wall_player3" -> R.drawable.wall_player3
-    "wall_player4" -> R.drawable.wall_player4
-    "wall_player5" -> R.drawable.wall_player5
-    "wall_player6" -> R.drawable.wall_player6
-    "wall_player7" -> R.drawable.wall_player7
-    "wall_player8" -> R.drawable.wall_player8
-    "wall_player9" -> R.drawable.wall_player9
-    "wall_player10" -> R.drawable.wall_player10
-    "wall_player11" -> R.drawable.wall_player11
-    "wall_goblin"  -> R.drawable.wall_goblin
-    "wall_baziny"   -> R.drawable.wall_baziny
-    "wall_hory"     -> R.drawable.wall_hory
-    "wall_citadela" -> R.drawable.wall_citadela
-    "wall_drak"     -> R.drawable.wall_drak
-    else           -> R.drawable.wall_player2
-}
 
 @Composable
 private fun NewCastleStructure(
@@ -1614,7 +1541,7 @@ private fun NewCastleStructure(
                 WallBlock(wallHp, wallBlocks, accentColor, isPlayer = false, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac)
                 if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, R.drawable.wall_icon, 38.dp)
             }
-            Box(Modifier.tutorialGlow(glowCastle)) {
+            Box(Modifier.zIndex(-1f).tutorialGlow(glowCastle)) {
                 CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = false, winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac)
                 if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
             }
@@ -1658,6 +1585,19 @@ private fun CastleTowerBlock(
         label         = "castle_emerge"
     )
 
+    // Skin se stavy poškození (zkouška): stojí celý a rozpadá se, nezajíždí do země
+    val spec = remember(castleResId) { damageSpec(castleResId) }
+    if (spec != null) {
+        Box(modifier = Modifier.size(castleFullW, castleFullH).hitShake(castleHp, enabled = scale != 1f)) {
+            CrumblingBuilding(spec, castleHp, visualMaxHp, isPlayer, Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().zIndex(1f)) {
+                HpFloats(castleHp, sizeSp = 17f * scale,
+                    startOffsetY = (castleFullH - castleFullW * spec.heightPerWidth(castleHp, visualMaxHp)).coerceAtLeast(0.dp))
+            }
+        }
+        return
+    }
+
     // Vnější Box: bez clipu → plovoucí čísla mohou přesahovat nahoru
     Box(modifier = Modifier.size(castleFullW, castleFullH).hitShake(castleHp, enabled = scale != 1f)) {
         // Clip box – pouze obrázek hradu bez badge (badge je nahoře v rohu)
@@ -1700,6 +1640,19 @@ private fun WallBlock(
         animationSpec = tween(600, easing = EaseOutCubic),
         label         = "wall_emerge"
     )
+
+    // Skin se stavy poškození (zkouška) – viz CastleDamage.kt
+    val spec = remember(wallResId) { damageSpec(wallResId) }
+    if (spec != null) {
+        Box(modifier = Modifier.size(wallFullW, wallFullH).hitShake(wallHp, enabled = scale != 1f)) {
+            CrumblingBuilding(spec, wallHp, maxWall.toFloat(), isPlayer, Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().zIndex(1f)) {
+                HpFloats(wallHp, sizeSp = 13f * scale,
+                    startOffsetY = (wallFullH - wallFullW * spec.heightPerWidth(wallHp, maxWall.toFloat())).coerceAtLeast(0.dp))
+            }
+        }
+        return
+    }
 
     // Vnější Box: bez clipu → plovoucí čísla mohou přesahovat nahoru
     Box(modifier = Modifier.size(wallFullW, wallFullH).hitShake(wallHp, enabled = scale != 1f)) {

@@ -51,7 +51,10 @@ internal fun Modifier.cardDragToPlay(
     /** true = gesto začne pohybem libovolným směrem (ruka, která nejde posouvat – Aréna). */
     anyDirection: Boolean = false,
     /** Natočení karty v ruce (vějíř Arény) – tažená kopie se z něj narovná. */
-    rotation: () -> Float = { 0f }
+    rotation: () -> Float = { 0f },
+    /** Fajfka / křížek podmínky a hodnota X na tažené kopii. */
+    conditionMet: Boolean? = null,
+    xPreview: Int? = null
 ): Modifier = composed {
     val flight = LocalFlightOverlay.current ?: return@composed this
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -62,6 +65,8 @@ internal fun Modifier.cardDragToPlay(
     val scope  = rememberCoroutineScope()
     val play     by rememberUpdatedState(onPlay)
     val discard  by rememberUpdatedState(onDiscard)
+    val cond     by rememberUpdatedState(conditionMet)
+    val xVal     by rememberUpdatedState(xPreview)
     val playOk   by rememberUpdatedState(canPlay)
     val discOk   by rememberUpdatedState(canDiscard)
     // Konec tahu, konec hry nebo odchod z obrazovky uprostřed tažení zruší gesto –
@@ -116,7 +121,7 @@ internal fun Modifier.cardDragToPlay(
             fun follow(p: Offset) {
                 val f = root(p) ?: return
                 rect = Rect(Offset(f.x - grab.x * natW, f.y - grab.y * natH), Size(natW, natH))
-                flight.dragGhost = DragGhost(card, rect, zoneOf(rect), playOk, rot0, grab)
+                flight.dragGhost = DragGhost(card, rect, zoneOf(rect), playOk, rot0, grab, cond, xVal)
             }
             follow(slop.position)
             val finished = drag(slop.id) { ch ->
@@ -132,7 +137,7 @@ internal fun Modifier.cardDragToPlay(
                     // Karta dojede dolů za okraj, pak se zahodí
                     val a = Animatable(off, Offset.VectorConverter)
                     a.animateTo(off + Offset(0f, rect.height), tween(140, easing = FastOutSlowInEasing)) {
-                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.DISCARD, rot0 = rot0, grab = grab)
+                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.DISCARD, rot0 = rot0, grab = grab, conditionMet = cond, xPreview = xVal)
                     }
                     release(base.translate(a.value)) { discard() }
                 }
@@ -140,7 +145,7 @@ internal fun Modifier.cardDragToPlay(
                     // Návrat do ruky
                     val a = Animatable(off, Offset.VectorConverter)
                     a.animateTo(Offset.Zero, tween(200, easing = FastOutSlowInEasing)) {
-                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.NONE, playOk, rot0, grab)
+                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.NONE, playOk, rot0, grab, cond, xVal)
                     }
                     if (flight.dragGhost?.card?.id == card.id) flight.dragGhost = null
                 }

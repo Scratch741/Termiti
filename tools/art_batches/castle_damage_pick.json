@@ -1,0 +1,218 @@
+{
+"castle_player": [
+1,
+2,
+2,
+2
+],
+"wall_player5": [
+2,
+1,
+1,
+1
+],
+"castle_player_3": [
+1,
+2,
+2,
+2
+],
+"wall_player2": [
+1,
+2,
+1,
+1
+],
+"castle_player_10": [
+2,
+1,
+2,
+1
+],
+"wall_player3": [
+2,
+2,
+1,
+2
+],
+"castle_player_12": [
+1,
+2,
+2,
+2
+],
+"wall_player6": [
+1,
+1,
+2,
+1
+],
+"castle_player_13": [
+3,
+3,
+3,
+3
+],
+"wall_player4": [
+1,
+1,
+2,
+1
+],
+"castle_player_14": [
+1,
+1,
+2,
+2
+],
+"wall_player7": [
+1,
+1,
+1,
+1
+],
+"castle_player_15": [
+2,
+1,
+2,
+2
+],
+"wall_player8": [
+2,
+1,
+1,
+2
+],
+"castle_player_16": [
+1,
+2,
+2,
+1
+],
+"wall_player9": [
+2,
+2,
+1,
+2
+],
+"castle_player_17": [
+1,
+2,
+1,
+2
+],
+"wall_player10": [
+2,
+1,
+1,
+1
+],
+"castle_player_18": [
+1,
+2,
+2,
+2
+],
+"wall_player11": [
+2,
+1,
+2,
+1
+],
+"castle_player_19": [
+2,
+2,
+2,
+1
+],
+"castle_player_4": [
+2,
+2,
+1,
+2
+],
+"wall_goblin": [
+1,
+2,
+2,
+1
+],
+"castle_baziny": [
+1,
+2,
+2,
+1
+],
+"wall_baziny": [
+2,
+2,
+2,
+2
+],
+"castle_hory": [
+2,
+2,
+1,
+1
+],
+"wall_hory": [
+1,
+2,
+2,
+2
+],
+"castle_citadela": [
+2,
+1,
+2,
+1
+],
+"wall_citadela": [
+2,
+1,
+1,
+1
+],
+"castle_drak": [
+1,
+2,
+2,
+1
+],
+"wall_drak": [
+2,
+1,
+2,
+1
+],
+"wall_player12": [
+1,
+1,
+1,
+1
+],
+"castle_player_20": [
+1,
+1,
+2,
+2
+],
+"wall_player13": [
+1,
+1,
+2,
+1
+],
+"castle_player_21": [
+1,
+1,
+2,
+2
+],
+"wall_player14": [
+2,
+1,
+2,
+1
+]
+}

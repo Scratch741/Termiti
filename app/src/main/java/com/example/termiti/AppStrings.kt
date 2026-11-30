@@ -216,7 +216,6 @@ class AppStrings(
     val profileTabDebug: String by values
     val profileLookAvatar: String by values
     val profileLookCastle: String by values
-    val profileLookWall: String by values
     val profileLookCardBack: String by values
     val profileLookBanner: String by values
     val bannerBlue: String by values
@@ -229,6 +228,13 @@ class AppStrings(
     val bannerOrange: String by values
     val bannerWolf: String by values
     val skinObsidian: String by values
+    val setMage: String by values
+    val setBorder: String by values
+    val setFortress: String by values
+    val setRoyal: String by values
+    val setDesert: String by values
+    val setFrozen: String by values
+    val setElven: String by values
     val skinBone: String by values
     val skinDwarven: String by values
     val skinViking: String by values
@@ -306,11 +312,7 @@ class AppStrings(
     val toggleOff: String by values
     val slotFull: String by values
     val castleClassic: String by values
-    val castleStone: String by values
-    val castleDark: String by values
-    val castleVariant: String by values
     val wallClassic: String by values
-    val wallVariant: String by values
     val cardBackBasic: String by values
     val cardBackStyle2: String by values
     val cardBackStyle3: String by values

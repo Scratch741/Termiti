@@ -17,6 +17,21 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.9.0] – 2026-11-30
+
+### Nové
+- **Hrady a hradby se rozpadají:** pět stavů od celé stavby po sutiny, padající kusy, prach, oheň a kouř.
+- **Oprava a stavění** mají tři efekty: žhavé runy, magie a lešení.
+- **Světla v oknech** hradů se mihotají.
+- **Nové sety:** Pouštní, Ledový a Elfí.
+
+### Změněno
+- **Hrad a hradba tvoří set** (Profil → Vzhled → Hrad), 13 setů. Podobné hrady byly vyřazeny, uložený výběr se převede na nejbližší set.
+- Soupeři mimo kampaň dostávají náhodný celý set.
+
+### Opraveno
+- Tažená karta ukazuje splněnou podmínku a hodnotu X.
+
 ## [0.8.0] – 2026-11-29
 
 ### Nové
