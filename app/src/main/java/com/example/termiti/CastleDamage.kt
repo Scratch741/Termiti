@@ -75,7 +75,7 @@ internal class DamageSpec(
     /** Výška paty a výška celé stavby na plátně. */
     val groundV: Float,
     val heightV: Float,
-    /** Podíl životů k maximu, od kterého platí stav 0, 1, 2 a 3 (níž jsou sutiny). */
+    /** Podíl životů k maximu, od kterého platí stav 0, 1, 2 a 3 (níž a při 0 životech jsou sutiny). 0,428 = „43 %“ tak, aby start 30 / 70 byl ještě celý; hradba má 0,37 kvůli startu 15 / 40. */
     private val limits: List<Float>,
     /** Velikost při málo životech a podíl životů, od kterého stavba roste na 100 %. */
     private val minSize: Float,
