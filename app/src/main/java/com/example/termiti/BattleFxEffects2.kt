@@ -688,11 +688,13 @@ internal fun BattleFx.mineHit(i: Int, kind: String) {
 // ── Přiřazení ke kartám ──────────────────────────────────────────────────────
 /** Na co efekt míří: životy stavby (čeká se na změnu životů), nebo jen suroviny a karty. */
 internal enum class FxAim { HP, WALL, NONE }
-internal class CardFx(val aim: FxAim, val run: BattleFx.() -> Unit)
+/** [build] = stavba hrajícího: přírůstek životů se ukáže až s [BattleFx.onHeal]. */
+internal class CardFx(val aim: FxAim, val build: Boolean = false, val run: BattleFx.() -> Unit)
 
-private fun hp(run: BattleFx.() -> Unit) = CardFx(FxAim.HP, run)
-private fun wall(run: BattleFx.() -> Unit) = CardFx(FxAim.WALL, run)
-private fun res(run: BattleFx.() -> Unit) = CardFx(FxAim.NONE, run)
+private fun hp(run: BattleFx.() -> Unit) = CardFx(FxAim.HP, run = run)
+private fun wall(run: BattleFx.() -> Unit) = CardFx(FxAim.WALL, run = run)
+private fun res(run: BattleFx.() -> Unit) = CardFx(FxAim.NONE, run = run)
+private fun build(run: BattleFx.() -> Unit) = CardFx(FxAim.NONE, true, run)
 
 private val CARD_FX: Map<String, CardFx> = mapOf(
     "001" to hp { slash(dir, .86, 0.0) }, "003" to hp { ball(.62, false) }, "006" to hp { slash(dir, 1.05, 0.0, 4) }, "007" to hp { slash(dir, .84, 0.0, 4) }, "008" to hp { volley(16, false) },
@@ -711,7 +713,16 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     // rozhodnutí
     "109" to res { horn() }, "110" to res { memory() }, "111" to res { riffle() }, "112" to res { blueprint() }, "113" to res { shaman() }, "114" to res { sage() }, "117" to res { lantern() }, "118" to res { joker() },
     // toto kolo, ruce, doly, X
-    "116" to res { replicate() }, "126" to res { current() }, "128" to res { archmage() }, "120" to res { discount() }, "C33" to res { swapHands() }, "C39" to res { turmoil() }, "C35" to res { convertMine() }, "061" to res { caveIn(1) }, "103" to res { split() }
+    "116" to res { replicate() }, "126" to res { current() }, "128" to res { archmage() }, "120" to res { discount() }, "C33" to res { swapHands() }, "C39" to res { turmoil() }, "C35" to res { convertMine() }, "103" to res { split() },
+    // stavby
+    "002" to build { blocks(true, 6) }, "010" to build { stakes(9) }, "005" to build { bands(false, 2) }, "009" to build { cornerstone(false) }, "018" to build { monolith(true) }, "028" to build { mason(false, 2) },
+    "029" to build { bands(true, 2) }, "030" to build { earthwork() }, "031" to build { bricks(false, 10) }, "032" to build { aegis(false) }, "033" to build { earthwork() }, "034" to build { mason(false, 4) },
+    "035" to build { cornerstone(true) }, "036" to build { moat() }, "057" to build { watch(false, true) }, "058" to build { stakes(5) }, "059" to build { aegis(true) }, "060" to build { temple() },
+    "061" to build { tunnel() }, "062" to build { alliance() }, "063" to build { watch(true) }, "064" to build { crates(false, 5) }, "129" to build { plansBoth() }, "081" to build { bricks(true, 10) },
+    "082" to build { monolith(true) }, "083" to build { alarm() }, "084" to build { mason(false, 5) }, "085" to build { crown(false) }, "086" to build { craneBoth() }, "087" to build { aegis(true, 0x8CC8FF) },
+    "088" to build { bands(true, 3) }, "089" to build { craneWall() }, "091" to build { stakes(8) }, "092" to build { plansWall() }, "093" to build { brickByBrick() }, "094" to build { crates(true, 4) },
+    "096" to build { monolith(true); at(.95) { aegis(true) } }, "097" to build { crown(true) }, "C07" to build { chaosWard() }, "C08" to build { miracle() }, "C11" to build { balance() }, "D05" to build { plansWall() },
+    "122" to build { plansCastle() }, "138" to build { earthwork() }, "139" to build { absorb() }, "140" to build { titan() }, "102" to build { avalanche() }
 )
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]
 internal val FX_CARD_IDS get() = CARD_FX.keys

@@ -552,10 +552,8 @@ fun NewBattlefield(
             data class Flame(val x: Float, val y: Float, val seed: Float, val size: Float = 20f)
             val flames = remember {
                 listOf(
-                    Flame(x = 30f, y = 65f, seed = 0.0f),            // ①
                     Flame(x = 34f, y = 57f, seed = 1.7f),            // ②
                     Flame(x = 71f, y = 55.2f, seed = 2.5f),            // ③
-                    Flame(x = 78.5f, y = 65f, seed = 3.7f),            // ④
                     Flame(x = 83.3f, y = 55f, seed = 0.9f, size = 25f),            // ⑤
                     Flame(x = 97f, y = 51.5f, seed = 2.1f, size = 42f) // ⑥
                 )
@@ -1117,7 +1115,7 @@ private val SAVANNA_GRASS: List<List<Pair<Float, Float>>> = listOf(
     listOf(350f to 200f, 600f to 195f, 655f to 205f, 665f to 225f, 600f to 238f, 500f to 245f, 400f to 250f, 350f to 250f),
     listOf(400f to 300f, 445f to 300f, 455f to 325f, 400f to 330f),
     listOf(720f to 320f, 800f to 300f, 800f to 400f, 690f to 400f, 700f to 350f),
-    listOf(870f to 285f, 950f to 275f, 1005f to 262f, 1005f to 290f, 985f to 300f, 960f to 330f, 900f to 335f, 840f to 325f, 830f to 290f),
+    listOf(985f to 305f, 960f to 330f, 900f to 335f, 840f to 325f, 850f to 310f),
     listOf(985f to 200f, 1040f to 197f, 1040f to 215f, 1025f to 250f, 990f to 245f)
 )
 
@@ -1257,7 +1255,7 @@ private val WINTER_FLAKES = Random(20261009).let { rnd -> List(120) { Flake(rnd)
 
 /** Ledové krystaly namalované v obrázku: x, y, velikost. */
 private val WINTER_CRYSTALS = listOf(
-    Triple(215f, 208f, 16f), Triple(140f, 230f, 8f),  Triple(380f, 172f, 12f), Triple(445f, 243f, 6f),
+    Triple(215f, 208f, 16f), Triple(140f, 230f, 8f),  Triple(380f, 172f, 12f),
     Triple(822f, 182f, 12f), Triple(828f, 236f, 8f),  Triple(975f, 205f, 11f), Triple(1100f, 190f, 7f)
 )
 
@@ -1296,7 +1294,6 @@ private fun AmbienceScope.winterScene() {
 
 /** Místa, kde láva v obrázku září nejvíc: x, y, poloměr záře. */
 private val VOLCANO_LAVA = listOf(
-    Triple(320f, 255f, 34f),  Triple(388f, 262f, 22f),  Triple(245f, 283f, 22f),
     Triple(890f, 218f, 26f),  Triple(1015f, 292f, 30f), Triple(1080f, 345f, 46f),
     Triple(690f, 255f, 60f),  Triple(600f, 300f, 60f),  Triple(470f, 350f, 62f),
     Triple(300f, 330f, 55f),  Triple(770f, 345f, 55f),  Triple(640f, 205f, 40f)
@@ -1416,12 +1413,12 @@ private fun AmbienceScope.citadelScene() {
 }
 
 // ── Pustina (castle_background, výchozí) ──────────────────────────────────────
-// Slunce za mraky, doutnající ohniště s jiskrami, světlo pochodní na zemi, prach.
+// Slunce za mraky, světlo pochodní na zemi, prach.
 // Plameny pochodní (TorchFlame) se kreslí zvlášť v NewBattlefield a zůstávají navrchu.
 
 /** Paty pochodní v obrázku (stejná místa jako plameny v NewBattlefield) – světlo na zemi pod nimi. */
 private val WASTELAND_TORCHES =
-    listOf(360f to 268f, 408f to 236f, 852f to 230f, 942f to 268f, 1000f to 228f, 1164f to 216f)
+    listOf(408f to 236f, 852f to 230f, 1000f to 228f, 1164f to 216f)
 
 private val WASTELAND_DUST = Random(2718).let { rnd -> List(16) { Dust(rnd, 225f, 385f) } }
 
@@ -1435,17 +1432,6 @@ private fun AmbienceScope.wastelandScene() {
     WASTELAND_TORCHES.forEachIndexed { i, (x, y) ->
         val f = 0.5f + 0.25f * sin(time * (6.1f + 0.7f * i) + i) + 0.15f * sin(time * (11.3f + i) + 2f * i)
         glow(x, y, 34f, Color(0xFFFF8A2B), 0.07f + 0.10f * f)
-    }
-
-    // Doutnající ohniště vlevo a vpravo: žár a jiskry
-    listOf(350f to 262f, 940f to 262f).forEachIndexed { n, (x, y) ->
-        val f = 0.5f + 0.25f * sin(time * 6.3f + n * 2f) + 0.15f * sin(time * 13.1f + n) + 0.10f * sin(time * 19.7f)
-        glow(x, y, 20f + 5f * f, Color(0xFFFF7A22), 0.25f + 0.30f * f)
-        glow(x, y, 6f,           Color(0xFFFFD890), 0.25f + 0.35f * f)
-        for (i in 0 until 5) {
-            val p = ((time / 2.1f) + i * 0.2f + n * 0.37f) % 1f
-            dot(x + sin(i * 2.4f + p * 5f + n) * (2f + 7f * p), y - 26f * p, 1.0f, Color(0xFFFFC56A), 0.9f * (1f - p))
-        }
     }
 
     // Prach hnaný přes rozpukanou pláň
@@ -1544,8 +1530,20 @@ private fun NewCastleStructure(
                 val c = Offset(size.width / 2f, size.height - 2.dp.toPx())
                 val r = size.width * 0.62f
                 withTransform({ scale(1f, 0.13f, c) }) {
-                    drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent), c, r), r, c)
+                    drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent), c, r), r, c)
                 }
+                // Těsný stín pod patou každé stavby – dotyk se zemí
+                val gap = 3.dp.toPx() * scale; val cw = 110.dp.toPx() * scale; val ww = 42.dp.toPx() * scale
+                fun contact(x: Float, w: Float, a: Float) {
+                    val o = Offset(x, size.height - 3.dp.toPx())
+                    withTransform({ scale(1f, 0.16f, o) }) {
+                        drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = a), 0.62f to Color.Black.copy(alpha = a * 0.75f), 1f to Color.Transparent, center = o, radius = w), w, o)
+                    }
+                }
+                val cx = if (isPlayer) cw / 2f else size.width - cw / 2f
+                val wx = if (isPlayer) cw + gap + ww / 2f else ww / 2f
+                contact(cx, cw * 0.5f, 0.8f)
+                if (wallHp > 0) contact(wx, ww * 0.62f, 0.7f)
             } else Modifier
         ),
         verticalAlignment     = Alignment.Bottom,

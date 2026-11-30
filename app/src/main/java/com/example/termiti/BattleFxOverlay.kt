@@ -130,7 +130,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private class Hold(val cf: CardFx, val card: Card, val action: CardAction?, val byPlayer: Boolean, val from: IntArray, val avail: IntArray) {
         var to: IntArray? = null
         var frac = 0.0
-        val healLate = card.fxId in HEAL_LATE
+        val healLate = cf.build || card.fxId in HEAL_LATE
         var healed = false
         var run: FxRun? = null
         val bomb = card.baseId in BOMBS
@@ -364,6 +364,13 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 val onWall = h.cf.aim == FxAim.WALL || (if (hitOpp) loss(h, 3) > loss(h, 2) else loss(h, 1) > loss(h, 0))
                 target = bld(!hitOpp, onWall).takeIf { it.ready } ?: bld(!hitOpp, false)
                 dir = if (hitOpp) 1 else -1
+            }
+            if (h.cf.build) {
+                // Stavba: počkej, až životy přibudou; nesplněná podmínka = nic se nestaví
+                val own = if (h.byPlayer) 0 else 2
+                var waited = 0L
+                while (change(h, own) <= 0 && change(h, own + 1) <= 0 && h.to == null && waited < FX_HP_WAIT_MS) { delay(30); waited += 30; if (waited >= 300 && !h.own) clip?.fire() }
+                if (change(h, own) <= 0 && change(h, own + 1) <= 0 && h.card.fxSource().effects.any { it is CardEffect.ConditionalEffect }) return
             }
             if (!sync()) return
             if (holds.size > 10) holds.first().let { old -> if (old !== h) { old.run?.let { fx.kill(it) }; release(old) } }

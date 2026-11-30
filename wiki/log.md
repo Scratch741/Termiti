@@ -2119,3 +2119,9 @@ Zkouška přes Qwen Image Edit (2048×688 místo 1200×400, vyklizená rovná m�
 ## [2026-11-30] feature | Efekty karet: lízání, rozhodnutí, „toto kolo“, ruce, doly
 
 24 karet (`BattleFxEffects3.kt`): D01, D02, D03, D07, D08, D09, 115, 109–114, 117, 118, 116, 126, 128, 120, C33, C39, C35, 061, 103. Nové sprity `fx_dalekohled, kristal, kniha, oko, pero, studna, roh, hodiny, svitek, saman, lucerna, zolik, hul` (dávka `fx6.json`). Hromadná sleva se kreslí nad rukou jako Kletba cen (`HAND_FX`). Magické rozdělení navíc ukáže získané suroviny. Bez vlastního efektu zbývají stavby.
+
+## [2026-11-30] feature | Efekty stavitelských karet a místa pod hrady
+
+47 stavitelských karet má vlastní efekt (`BattleFxEffects4.kt`, `CardFx.build`): kvádry, kůly, zedníci, zemní val, příkop, jeřáb, cihly, strážní věž, štít, chrám se zvonem, koruna, základní kámen, bedny, aliance, plány, obruče, poplach, chaos, pohlcení hradeb, lavina, kolos. Životy naskočí až s dopadem (`onHeal`); nesplněná podmínka = efekt se nekoná. Vzhled opravy určuje karta (`CastleFx.forced`). Sprity fx7.json. Magické rozdělení ukazuje získané suroviny.
+
+Pozadí (pustina, zima, sopka, bažiny, savana): upraveno jen místo pod hrady, původní obrázky v `design/hrady_pozadi/puvodni/`. Z oživení pozadí odebrána místa, která zmizela (ohniště v pustině, láva vlevo u hradu, jeden krystal, tráva pod pravým hradem). Těsný stín pod patou hradu a hradby.

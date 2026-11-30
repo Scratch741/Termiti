@@ -200,6 +200,8 @@ internal class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Colo
     var w = 0f; var h = 0f; var side = 0f
     var stage = -1; var prev = 0; var tr = 1f; var up = false
     var kind = RepairKind.MAGIC
+    /** Vzhled příští opravy podle zahrané karty (BattleFxEffects4); null = náhodný. */
+    var forced: RepairKind? = null
     var vis = 0.8f; var visTo = 0.8f
     var flash = 0f; var flashX = 0f; var flashY = 0f
     /** Doznívající záře po opravě (i malé, beze změny stavu). */
@@ -259,7 +261,8 @@ internal class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Colo
                 repeat(7) { puff(w / 2f + rnd(-1f, 1f) * halfWidth * 0.9f, groundY - 8f * q, 3, 34f, 30f, DustKind.STONE) }
             }
         } else if (delta > 0) {
-            kind = randomRepair()
+            kind = forced ?: randomRepair()
+            forced = null
             if (ns < stage) startRepair(stage, ns) else { pulse = 1f; smallRepair() }
         }
     }

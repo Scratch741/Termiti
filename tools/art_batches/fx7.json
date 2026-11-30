@@ -1,0 +1,92 @@
+[
+ {
+  "id": "fx_kvadr",
+  "size": [
+   896,
+   768
+  ],
+  "count": 2,
+  "prompt": "Single large rough cut grey stone block, rectangular, chiseled edges, slightly seen from above, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_kul",
+  "size": [
+   384,
+   1152
+  ],
+  "count": 2,
+  "prompt": "Single vertical sharpened wooden log stake with pointed top, bark and rope binding, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_palicka",
+  "size": [
+   768,
+   896
+  ],
+  "count": 2,
+  "prompt": "Single old stone mason hammer, short thick wooden handle pointing down, heavy square iron head on top, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_jerab",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "prompt": "Single medieval wooden treadwheel construction crane, tall wooden mast on the left with long beam reaching right, rope and iron hook hanging from the right end, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_vezicka",
+  "size": [
+   640,
+   1152
+  ],
+  "count": 2,
+  "prompt": "Single slender stone watchtower with conical slate roof and a burning brazier, battlements, seen slightly from above, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_stit",
+  "size": [
+   768,
+   960
+  ],
+  "count": 2,
+  "prompt": "Single massive heraldic iron shield with bronze rim, rivets and an embossed castle tower emblem, battle worn, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_koruna",
+  "size": [
+   1024,
+   768
+  ],
+  "count": 2,
+  "prompt": "Single ornate golden royal crown with red gems, old gold, front view slightly from below, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_zaklad",
+  "size": [
+   896,
+   768
+  ],
+  "count": 2,
+  "prompt": "Single massive square foundation cornerstone, dark granite with a big carved rune glowing warm orange on its front face, front view slightly from above, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_bedna",
+  "size": [
+   768,
+   768
+  ],
+  "count": 2,
+  "prompt": "Single sturdy wooden supply crate with iron corners, slightly seen from above, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "fx_zvon",
+  "size": [
+   768,
+   960
+  ],
+  "count": 2,
+  "prompt": "Single old bronze church bell hanging from a wooden beam yoke, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no people, no text"
+ }
+]
