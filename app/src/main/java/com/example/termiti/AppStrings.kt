@@ -235,6 +235,12 @@ class AppStrings(
     val setDesert: String by values
     val setFrozen: String by values
     val setElven: String by values
+    val setVampire: String by values
+    val setPirate: String by values
+    val setFungal: String by values
+    val setSun: String by values
+    val setEastern: String by values
+    val setCelestial: String by values
     val skinBone: String by values
     val skinDwarven: String by values
     val skinViking: String by values

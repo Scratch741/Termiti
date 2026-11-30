@@ -23,6 +23,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Animace surovin a dolů (získání, ničení, krádeže v přesném počtu), zamíchání karet do balíčku, zjevení vytvořených karet, hořící karty, Kletba cen, Chaotický výměník, Zamořené krysy, Invaze.
 - Zvuky karet sladěné s úderem a zvuky dopadů.
 - Rozložení „Aréna“ i v online hře.
+- Vlastní animace pro 71 dalších karet: lízání, rozhodnutí, „toto kolo“, výměny rukou, doly a všechny stavitelské karty (každá rodina staví jinak).
+- Šest nových setů hradu a hradby: Upíří, Pirátský, Houbový, Chrám slunce, Východní, Nebeský.
+- Nové zvuky efektů (zvon, roh, dřevo, zedník, voda, vichr, záře, listy, jeřáb).
+- Upravená místa pod hrady v pěti pozadích a stín přímo pod stavbami.
+
+### Opravy
+- Líznutí soupeře při zahrání karty (Inspirace) se znovu animuje.
 
 ### Změněno
 - Animace jdou po sobě (moje s pauzou 0,25 s), soupeř a výsledek hry na ně čekají; online se karty soupeře přehrávají frontou.

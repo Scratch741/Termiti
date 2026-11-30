@@ -2125,3 +2125,9 @@ Zkouška přes Qwen Image Edit (2048×688 místo 1200×400, vyklizená rovná m�
 47 stavitelských karet má vlastní efekt (`BattleFxEffects4.kt`, `CardFx.build`): kvádry, kůly, zedníci, zemní val, příkop, jeřáb, cihly, strážní věž, štít, chrám se zvonem, koruna, základní kámen, bedny, aliance, plány, obruče, poplach, chaos, pohlcení hradeb, lavina, kolos. Životy naskočí až s dopadem (`onHeal`); nesplněná podmínka = efekt se nekoná. Vzhled opravy určuje karta (`CastleFx.forced`). Sprity fx7.json. Magické rozdělení ukazuje získané suroviny.
 
 Pozadí (pustina, zima, sopka, bažiny, savana): upraveno jen místo pod hrady, původní obrázky v `design/hrady_pozadi/puvodni/`. Z oživení pozadí odebrána místa, která zmizela (ohniště v pustině, láva vlevo u hradu, jeden krystal, tráva pod pravým hradem). Těsný stín pod patou hradu a hradby.
+
+## [2026-12-01] feature | Šest nových setů hradu a hradby, zvuky efektů
+
+Sety `castle_player_22–27` + `wall_player15–20` (upíří, pirátský, houbový, chrám slunce, východní, nebeský): návrhy `tools/art_batches/sety2.json`, poškození `tools/castle_damage.py` (přehled `design/hrad_poskozeni/arch_7.png`), texty `set*`, whitelist v `server.js` (nutné nasadit server, jinak je soupeř online uvidí jako výchozí set). Nové hradby jsou široké, proto v `castle_damage.py` větší měřítko.
+
+Zvuky `fxs_zvon, roh, drevo, zednik, voda, vichr, zare, list, jerab` (Stable Audio, `tools/fx_sounds_ai.py`; vybrané podle tvaru vlny, neposlechnuté).

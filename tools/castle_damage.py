@@ -29,6 +29,12 @@ SETS = [
     ('castle_player_19', 'wall_player12', ('sandstone', 'sandstone blocks and blue roof tiles', 'orange fire')),
     ('castle_player_20', 'wall_player13', ('ice and frosted stone', 'broken ice blocks and snow', 'pale blue magical')),
     ('castle_player_21', 'wall_player14', ('white stone and tree roots', 'white stone blocks and broken branches', 'orange fire')),
+    ('castle_player_22', 'wall_player15', ('dark grey gothic stone', 'dark stone blocks and broken red roof tiles', 'orange fire')),
+    ('castle_player_23', 'wall_player16', ('ship planks and stone', 'splintered ship planks, ropes and stone blocks', 'orange fire')),
+    ('castle_player_24', 'wall_player17', ('mossy stone and mushrooms', 'mossy stones and torn mushroom caps', 'green magical')),
+    ('castle_player_25', 'wall_player18', ('ochre sandstone', 'ochre stone blocks', 'orange fire')),
+    ('castle_player_26', 'wall_player19', ('stone, white plaster and dark wood', 'broken roof tiles, beams and stones', 'orange fire')),
+    ('castle_player_27', 'wall_player20', ('white marble and gold', 'white marble blocks and bent gold pieces', 'orange fire')),
     ('castle_player_4', 'wall_goblin', ('wood', 'splintered planks and logs', 'orange fire')),
     ('castle_baziny', 'wall_baziny', ('mossy stone and twisted roots', 'mossy stones and broken roots', 'green magical')),
     ('castle_hory', 'wall_hory', ST), ('castle_citadela', 'wall_citadela', ('dark gothic stone', 'dark stone blocks', 'orange fire')),
@@ -200,6 +206,7 @@ def build():
         w0, h0 = Image.open(f'{D}/{i}.png').size
         # velikost na bojišti: hrad 110 × nejvýš 150 dp, hradba 42 × 58 dp
         f = min(42 / w0, 58 / h0) if wall else min(110 / w0, 150 / h0)
+        if i in {f'wall_player{n}' for n in range(15, 21)}: f *= 1.32            # široké zdi smí přesáhnout políčko, jinak by byly nízké
         box = 42 if wall else 110
         side = 768 * f / s / box
         def top(im): return im.getchannel('A').point(lambda a: 255 if a > 60 else 0).getbbox()[1]
@@ -213,7 +220,7 @@ def build():
             if not fl[4]: fl[4] = [(.5, round((bb0[3] - .1 * (bb0[3] - bb0[1])) / 768, 2), .6)]
             if glow != 'orange fire': fl = [[]] * 5
         ls = [lights(im) for im in ims[:3]] + [[], []]
-        if i in ('wall_goblin', 'wall_player2', 'wall_drak'): ls = [[]] * 5      # odlesky dřeva a kamene, ne světla
+        if i in ('wall_goblin', 'wall_player2', 'wall_drak', 'wall_player18', 'wall_player20', 'castle_player_27'): ls = [[]] * 5      # odlesky dřeva a kamene, ne světla
         rows.append((i, wall, side, bb0[3] / 768, H / 768, hs, fl, ls))
         print(i, round(side, 2), hs, fl, [len(x) for x in ls], flush=True)
     fmt = lambda x: f'{x:.3f}f'

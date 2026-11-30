@@ -24,7 +24,13 @@ val CASTLE_SETS = listOf(
     CastleSet("castle_player_18", R.drawable.castle_player_18, "wall_player11", R.drawable.wall_player11),
     CastleSet("castle_player_19", R.drawable.castle_player_19, "wall_player12", R.drawable.wall_player12),
     CastleSet("castle_player_20", R.drawable.castle_player_20, "wall_player13", R.drawable.wall_player13),
-    CastleSet("castle_player_21", R.drawable.castle_player_21, "wall_player14", R.drawable.wall_player14)
+    CastleSet("castle_player_21", R.drawable.castle_player_21, "wall_player14", R.drawable.wall_player14),
+    CastleSet("castle_player_22", R.drawable.castle_player_22, "wall_player15", R.drawable.wall_player15),
+    CastleSet("castle_player_23", R.drawable.castle_player_23, "wall_player16", R.drawable.wall_player16),
+    CastleSet("castle_player_24", R.drawable.castle_player_24, "wall_player17", R.drawable.wall_player17),
+    CastleSet("castle_player_25", R.drawable.castle_player_25, "wall_player18", R.drawable.wall_player18),
+    CastleSet("castle_player_26", R.drawable.castle_player_26, "wall_player19", R.drawable.wall_player19),
+    CastleSet("castle_player_27", R.drawable.castle_player_27, "wall_player20", R.drawable.wall_player20)
 )
 
 /** Sety lokací kampaně (hráč si je nevybírá). */
@@ -78,6 +84,12 @@ internal fun castleSetLabel(id: String): String {
         "castle_player_19" -> s.setDesert
         "castle_player_20" -> s.setFrozen
         "castle_player_21" -> s.setElven
+        "castle_player_22" -> s.setVampire
+        "castle_player_23" -> s.setPirate
+        "castle_player_24" -> s.setFungal
+        "castle_player_25" -> s.setSun
+        "castle_player_26" -> s.setEastern
+        "castle_player_27" -> s.setCelestial
         else               -> s.castleClassic
     }
 }
