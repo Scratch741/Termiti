@@ -17,6 +17,16 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.10.0] – 2026-11-30
+
+### Nové
+- **Efekty karet na bojišti:** 66 karet má vlastní animaci (útoky, krádeže a sabotáže). Životy se ubírají až při dopadu, soupeř na dopad počká.
+- **Nastavení → Efekty karet** je zapíná a vypíná. Na slabých zařízeních jsou vypnuté vždy.
+
+### Změněno
+- **Rozpad staveb:** hrad je celý od 43 % životů, hradba od 37 %, další stavy od 30 a 15 %, sutiny jen při 0.
+- **Nové ikony hradu a hradby**, v Aréně větší.
+
 ## [0.9.0] – 2026-11-30
 
 ### Nové
