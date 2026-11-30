@@ -1,0 +1,42 @@
+[
+ {
+  "id": "hradba_pula_kamen",
+  "size": [
+   1024,
+   768
+  ],
+  "count": 3,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, one quarter circle of a castle curtain wall, curved like a quarter of a ring. It begins at the front left with a fortified gatehouse with closed portcullis nearest to the viewer, sweeps in a smooth convex curve to the right and then back, and ends at the right rear with one tall round bastion tower. Only a single tower and a single gatehouse, crenellated walkway seen slightly from above, made of weathered grey gothic castle stone, mossy blocks, iron fittings, warm torches on the battlements, small blue slate turret roof. Only the wall, no keep, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, no text"
+ },
+ {
+  "id": "hradba_pulb_kamen",
+  "size": [
+   1024,
+   768
+  ],
+  "count": 3,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, one quarter circle of a castle curtain wall, curved like a quarter of a ring. The low crenellated wall begins at the front left, sweeps in a smooth convex curve to the right, with a massive round bastion tower with banner in the middle of the bend at the front right, and then continues back to a small tower at the right rear. Crenellated walkway seen slightly from above, made of weathered grey gothic castle stone, mossy blocks, iron fittings, warm torches on the battlements, small blue slate turret roof. Only the wall, no keep, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, no text"
+ },
+ {
+  "id": "hradba_pula_trn",
+  "size": [
+   1024,
+   768
+  ],
+  "count": 3,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, one quarter circle of a castle curtain wall, curved like a quarter of a ring. It begins at the front left with a fortified gatehouse with closed portcullis nearest to the viewer, sweeps in a smooth convex curve to the right and then back, and ends at the right rear with one tall round bastion tower. Only a single tower and a single gatehouse, crenellated walkway seen slightly from above, made of black volcanic obsidian blocks with thorn-like spikes, neutral black grey color, jagged dark fantasy fortress, small ember orange glow in arrow slits. Only the wall, no keep, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, no text"
+ },
+ {
+  "id": "hradba_pulb_trn",
+  "size": [
+   1024,
+   768
+  ],
+  "count": 3,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, one quarter circle of a castle curtain wall, curved like a quarter of a ring. The low crenellated wall begins at the front left, sweeps in a smooth convex curve to the right, with a massive round bastion tower with banner in the middle of the bend at the front right, and then continues back to a small tower at the right rear. Crenellated walkway seen slightly from above, made of black volcanic obsidian blocks with thorn-like spikes, neutral black grey color, jagged dark fantasy fortress, small ember orange glow in arrow slits. Only the wall, no keep, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, no text"
+ }
+]

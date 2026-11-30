@@ -2095,3 +2095,27 @@ Podle pravidel Variety: každá karta jiný záběr a jiná barva světla, žád
 - [2026-11-30] ui | Suroviny „toto kolo za každou zahranou kartu“ (Válečné bubny, Válečný zápal, Magický proud, Archmág) mají také přílet na políčko.
 - [2026-11-30] ui | Animace mých karet jdou po sobě s pauzou 0,25 s (`Ticket` v `BattleFxOverlay.kt`; herní logika nečeká, životy ubývají s animací). Pauza mezi animacemi soupeře online a před předáním tahu 0,5 s (dřív 0,75).
 - [2026-11-30] online | Rozložení „Aréna“ i v online hře (`OnlineArena` v `OnlineGameScreen.kt`; dřív jen offline): odpočty pod jmény, klepnutí na portrét = statistiky. Úvodní ruka se online nezjevuje kouzlem. Vyzkoušeno proti robotovi na místní kopii serveru v emulátoru: rozložení, fronta animací soupeře, předání tahu, konec hry. Odpočet běží od skutečného konce tahu soupeře – po třech animacích ubylo z 15 s až 9,5 s.
+
+## [2026-11-30] design | Usazení hradů do pozadí – rozbor a návrhy
+
+Srovnávací listy `design/hrady_pozadi/zima.png` a `savana.png` (teď / jen úprava hradů / nová pozadí), simulace `blend.py`, zkušební pozadí `tools/art_batches/bg_test.json`, `bg_test2.json`. Ve hře zatím nic.
+
+## [2026-11-30] design | Hradba – návrhy
+
+`design/hrady_pozadi/hradba_zima.png`, `hradba_savana.png` (teď / větší / oblouková s bránou / šikmá), simulace `walls.py`, zkušební hradby `tools/art_batches/hradby_test.json`. Ve hře zatím nic.
+
+## [2026-11-30] design | Hradba – půloblouk
+
+`design/hrady_pozadi/puloblouk_zima.png`, `puloblouk_savana.png` (A brána + věž, B menší, C bašta v ohybu), simulace `pul.py`, dávka `tools/art_batches/hradby_pul.json`. Ve hře zatím nic.
+
+## [2026-11-30] fix | Animace líznutí v ruce soupeře
+
+Když soupeř kartu zahrál a v témže stavu si lízl (Inspirace), velikost ruky se nezměnila a přílet se neukázal; se 2 líznutými se ukázal jen jeden. `OppHandTrack` v `GameBattlefield.kt` počítá, kolik karet odešlo a kolik přibylo (offline podle id, online podle balíčku a zahrané karty). Test `OppHandTrackTest`.
+
+## [2026-11-30] design | Úprava stávajících pozadí pod hrady
+
+Zkouška přes Qwen Image Edit (2048×688 místo 1200×400, vyklizená rovná místa pro hrady): `design/hrady_pozadi/uprava_pozadi_zima.png`, `uprava_pozadi_savana.png`. Návrhy nových hradeb zamítnuty. Ve hře zatím nic.
+
+## [2026-11-30] feature | Efekty karet: lízání, rozhodnutí, „toto kolo“, ruce, doly
+
+24 karet (`BattleFxEffects3.kt`): D01, D02, D03, D07, D08, D09, 115, 109–114, 117, 118, 116, 126, 128, 120, C33, C39, C35, 061, 103. Nové sprity `fx_dalekohled, kristal, kniha, oko, pero, studna, roh, hodiny, svitek, saman, lucerna, zolik, hul` (dávka `fx6.json`). Hromadná sleva se kreslí nad rukou jako Kletba cen (`HAND_FX`). Magické rozdělení navíc ukáže získané suroviny. Bez vlastního efektu zbývají stavby.

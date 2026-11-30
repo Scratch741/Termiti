@@ -102,7 +102,7 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
 
 /** Prázdná karta jako placeholder pro skryté soupeřovy karty. */
 private val dummyCard = Card(
-    id          = "__dummy__",
+    id          = DUMMY_CARD_ID,
     name        = "?",
     description = "",
     cost        = 0,

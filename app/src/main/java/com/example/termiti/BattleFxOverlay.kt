@@ -182,6 +182,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             is CardEffect.AddCardsToDeck    -> mine += e.count
             is CardEffect.AddToOpponentDeck -> his += e.count
             is CardEffect.AddResource   -> if (e.amount > 0) plus[resIdx(e.type)] += e.amount else lost[resIdx(e.type)] -= e.amount
+            is CardEffect.XScaledDualResource -> { val n = resPrev[me + resIdx(card.costType)] / e.divisor; plus[resIdx(e.typeA)] += n; plus[resIdx(e.typeB)] += n }
             is CardEffect.DrainResource -> { val i = resIdx(e.type); minus[i] += minOf(e.amount, resPrev[opp + i]) }
             else -> {}
         }
@@ -283,7 +284,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (cf != null || card == null || action == CardAction.PLAYED) for (h in holds) if (h.to == null) h.to = actual.copyOf()
             if (cf != null) {
                 val h = Hold(cf, card!!, action, isPlayer, actual.copyOf(), resPrev.copyOfRange(if (isPlayer) 4 else 0, if (isPlayer) 8 else 4))
-                h.victimHand = if (isPlayer) oppHand else myHand
+                h.victimHand = if (isPlayer == (h.card.fxId != "120")) oppHand else myHand
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
@@ -400,8 +401,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         run.onHeal = { if (!h.healed) { h.healed = true; hpTick++ } }
         fx.slot = slotPos()
-        // Kletba cen míří na karty v ruce oběti → kreslí se nad rukou
-        val eng = if (h.card.fxId == "121") hi else fx
+        // Kletba cen a Hromadná sleva míří na karty v ruce → kreslí se nad ní
+        val eng = if (h.card.fxId in HAND_FX) hi else fx
         if (eng === hi) {
             hi.onSnd = fx.onSnd; hi.slot = fx.slot
             hi.hexRects = h.victimHand().map { r -> android.graphics.RectF((r.left - origin.x) / fx.scale, (r.top - origin.y) / fx.scale, (r.right - origin.x) / fx.scale, (r.bottom - origin.y) / fx.scale) }
@@ -463,6 +464,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         tick++
     }
 }
+
+/** Efekty mířící na karty v ruce (oběti / hrajícího). */
+private val HAND_FX = setOf("121", "120")
 
 /** Bomba a Explodovaná bomba: vybuchují při líznutí (nezahrávají se). */
 private val BOMBS = setOf("C37", "C38")

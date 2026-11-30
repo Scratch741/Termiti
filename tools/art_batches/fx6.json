@@ -1,0 +1,119 @@
+[
+ {
+  "id": "fx_dalekohled",
+  "size": [
+   1024,
+   512
+  ],
+  "count": 2,
+  "prompt": "Single old brass telescoping spyglass lying horizontally, big lens on the right end, leather wrapped barrel, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_kristal",
+  "size": [
+   768,
+   896
+  ],
+  "count": 2,
+  "prompt": "Single glowing violet crystal ball with swirling mist inside, resting on an ornate dark bronze claw stand, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_kniha",
+  "size": [
+   1024,
+   768
+  ],
+  "count": 2,
+  "prompt": "Single huge ancient open grimoire seen from the front slightly above, blank aged parchment pages with faint glowing runes, dark leather cover with bronze corners, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_oko",
+  "size": [
+   1024,
+   640
+  ],
+  "count": 2,
+  "prompt": "Single mystical open eye, golden iris glowing, ornate dark bronze eyelid frame like an amulet, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_pero",
+  "size": [
+   640,
+   1024
+  ],
+  "count": 2,
+  "prompt": "Single long elegant raven feather quill pen with a bronze nib pointing down, feather curving up, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_studna",
+  "size": [
+   896,
+   896
+  ],
+  "count": 2,
+  "prompt": "Single round old stone well with mossy stones and glowing blue water surface, seen from the front slightly above, no roof, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_roh",
+  "size": [
+   1024,
+   640
+  ],
+  "count": 2,
+  "prompt": "Single large viking war horn with bronze bands and rune carvings, mouthpiece on the left, wide open end on the right, side view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_hodiny",
+  "size": [
+   640,
+   1024
+  ],
+  "count": 2,
+  "prompt": "Single ornate dark bronze hourglass with glowing golden sand, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_svitek",
+  "size": [
+   1024,
+   640
+  ],
+  "count": 2,
+  "prompt": "Single unrolled old parchment architect scroll with ink drawing of a castle tower plan, wooden rollers on the left and right ends, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_saman",
+  "size": [
+   512,
+   1152
+  ],
+  "count": 2,
+  "prompt": "Single goblin shaman staff standing vertical, gnarled wood with a small horned skull on top, feathers, bone charms, green glowing eye sockets, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_lucerna",
+  "size": [
+   640,
+   896
+  ],
+  "count": 2,
+  "prompt": "Single old iron miner lantern with handle ring on top and warm glowing flame behind glass, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_zolik",
+  "size": [
+   640,
+   896
+  ],
+  "count": 2,
+  "prompt": "Single ornate fantasy playing card showing a sinister grinning jester mask with bells, dark purple and gold, bronze frame, front view, straight upright, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ },
+ {
+  "id": "fx_hul",
+  "size": [
+   512,
+   1152
+  ],
+  "count": 2,
+  "prompt": "Single archmage staff standing vertical, dark twisted wood with silver bands, big glowing blue crystal held by silver claws on top, front view, painterly dark fantasy oil painting, whole object inside the frame, isolated on plain flat light grey background, no ground, no shadow, no text"
+ }
+]

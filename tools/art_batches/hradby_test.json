@@ -1,0 +1,42 @@
+[
+ {
+  "id": "hradba_oblouk_kamen",
+  "size": [
+   1344,
+   640
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, a single wide low castle curtain wall ring front, gently curved outward toward the viewer like a crescent, two round bastion towers at both ends and a fortified gatehouse in the middle with closed portcullis, crenellated walkway seen slightly from above, made of weathered dark grey gothic castle stone, mossy blocks, iron fittings, faint warm torch glow in arrow slits, small blue slate turret roofs. Only the wall, no keep behind it, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, flat straight base, no text"
+ },
+ {
+  "id": "hradba_sikmo_kamen",
+  "size": [
+   1152,
+   768
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, a single wide castle rampart in three quarter view, a long crenellated wall with buttresses and wooden hoardings running from the left to a massive round bastion tower with banner on the right, crenellated walkway seen slightly from above, made of weathered dark grey gothic castle stone, mossy blocks, iron fittings, faint warm torch glow in arrow slits, small blue slate turret roofs. Only the wall, no keep behind it, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, flat straight base, no text"
+ },
+ {
+  "id": "hradba_oblouk_trn",
+  "size": [
+   1344,
+   640
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, a single wide low castle curtain wall ring front, gently curved outward toward the viewer like a crescent, two round bastion towers at both ends and a fortified gatehouse in the middle with closed portcullis, crenellated walkway seen slightly from above, made of black volcanic obsidian and thorn-like spikes, jagged dark fantasy fortress stone, ember orange glow in cracks and arrow slits. Only the wall, no keep behind it, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, flat straight base, no text"
+ },
+ {
+  "id": "hradba_sikmo_trn",
+  "size": [
+   1152,
+   768
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "Game asset, dark fantasy, a single wide castle rampart in three quarter view, a long crenellated wall with buttresses and wooden hoardings running from the left to a massive round bastion tower with banner on the right, crenellated walkway seen slightly from above, made of black volcanic obsidian and thorn-like spikes, jagged dark fantasy fortress stone, ember orange glow in cracks and arrow slits. Only the wall, no keep behind it, no ground, isolated whole object fully in frame on a plain flat light grey background, painterly detailed, soft light from above, flat straight base, no text"
+ }
+]

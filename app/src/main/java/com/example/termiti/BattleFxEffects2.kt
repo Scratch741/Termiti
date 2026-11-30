@@ -705,7 +705,13 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "C05" to hp { chaosBlast() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { slash(dir, 1.05, .5) }, "C44" to hp { dart(2.0) }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
     "065" to res { steal(listOf(1 to 4), .12, "thief") }, "066" to res { steal(listOf(2 to 4), .14, "path") }, "069" to res { steal(listOf(0 to 3, 1 to 3), .1, "agent") }, "071" to res { steal(listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), .2, "spy") },
     "C04" to res { steal(listOf(3 to 3), .16, "net") }, "C28" to res { steal(listOf(1 to 2), .2, "chain") }, "135" to res { coin() }, "C12" to res { steal(listOf(0 to 5, 1 to 5, 2 to 5, 3 to 5), .045, "fire") },
-    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C16" to res { mineHit(0, "fire"); at(.6) { mineHit(2, "fire") } }
+    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C16" to res { mineHit(0, "fire"); at(.6) { mineHit(2, "fire") } },
+    // lízání
+    "D01" to res { scout() }, "D02" to res { oracle() }, "D03" to res { tome(3, 0xFFD28C, false) }, "D07" to res { tome(2, 0x64B4FF, true) }, "D08" to res { vision() }, "D09" to res { muse() }, "115" to res { well() },
+    // rozhodnutí
+    "109" to res { horn() }, "110" to res { memory() }, "111" to res { riffle() }, "112" to res { blueprint() }, "113" to res { shaman() }, "114" to res { sage() }, "117" to res { lantern() }, "118" to res { joker() },
+    // toto kolo, ruce, doly, X
+    "116" to res { replicate() }, "126" to res { current() }, "128" to res { archmage() }, "120" to res { discount() }, "C33" to res { swapHands() }, "C39" to res { turmoil() }, "C35" to res { convertMine() }, "061" to res { caveIn(1) }, "103" to res { split() }
 )
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]
 internal val FX_CARD_IDS get() = CARD_FX.keys

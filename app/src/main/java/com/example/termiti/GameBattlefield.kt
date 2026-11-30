@@ -207,7 +207,10 @@ fun NewBattlefield(
         // Ruby karet, které si soupeř nelízl, ale vytvořil (víc nových karet, než ubylo v balíčku)
         var aiConjuredIds by remember { mutableStateOf(emptySet<Int>()) }
         val aiDeckSize = aiState.deck.size
-        val aiDeckPrev = remember { intArrayOf(aiDeckSize, 0) }   // minulý počet, kolik ubylo a ještě se neukázalo v ruce
+        // Karty soupeře s identitou (offline); online jsou to zástupné karty bez ní
+        val aiIds     = aiState.hand.map { it.id }.takeIf { l -> l.none { it == DUMMY_CARD_ID } }
+        val aiTrack   = remember { OppHandTrack(aiHandSize, aiDeckSize, aiIds, aiState.deck.mapTo(HashSet()) { it.id }, oppLossQueue.size) }
+        val aiPlayKey = if (showReveal) revealedAiCard?.id else null
         // Poslední známé pozice rubů + overlay pro ghost efekt spálené/ukradené karty
         val aiSlotRects = remember { mutableMapOf<Int, Rect>() }
         val lossFx      = LocalFlightOverlay.current
@@ -271,36 +274,26 @@ fun NewBattlefield(
             }
         }
 
-        LaunchedEffect(aiHandSize, aiDeckSize) {
-            aiDeckPrev[1] += (aiDeckPrev[0] - aiDeckSize).coerceAtLeast(0)
-            if (aiSlotIds.size < aiHandSize) {
-                // Líznutí: přidej nové klíče na konec a označ je pro fly-in animaci
-                val added = mutableSetOf<Int>()
-                // Ruka rostla → čekající odebrání z dřívější ztráty už nepřijde (soupeř
-                // si v témže stavu dolízl a velikost vyšla nastejno); nedrž je dál.
-                lossSlotKeys.clear()
-                while (aiSlotIds.size < aiHandSize) {
-                    aiSlotIds.add(aiNextSlotId)
-                    added.add(aiNextSlotId)
-                    aiNextSlotId++
-                }
-                aiNewSlotIds = added
-                val drawn = aiDeckPrev[1]
-                aiDeckPrev[1] = 0
-                if (aiSlotIds.size == added.size && drawn == 0 && aiConjuredIds.isEmpty() && lastCard == null) aiConjuredIds = emptySet()   // úvodní ruka
-                else aiConjuredIds = added.sorted().takeLast((added.size - drawn).coerceAtLeast(0)).toSet()
-            } else if (aiSlotIds.size > aiHandSize) {
+        LaunchedEffect(aiHandSize, aiDeckSize, aiPlayKey, aiIds) {
+            // Zahraná karta odejde a líznutá přijde často v témže stavu (Inspirace) – velikost ruky
+            // se nezmění. Proto se počítá, kolik karet odešlo a kolik přibylo, ne jen rozdíl.
+            val ch = aiTrack.update(aiHandSize, aiDeckSize, aiIds, aiState.deck.mapTo(HashSet()) { it.id }, aiPlayKey, oppLossQueue.size)
+            val added = ch.added
+            val keep  = (aiHandSize - added).coerceAtLeast(0)
+            if (aiSlotIds.size > keep) {
                 // Zahrání/zahození/spálení: odeber klíč na pozici zahrané karty
                 // (zbytek se přes animateItem plynule sesune), jinak z konce
-                while (aiSlotIds.size > aiHandSize) {
+                var played = ch.played
+                while (aiSlotIds.size > keep) {
                     // Zahraná karta (reveal) mizí ze své ZNÁMÉ pozice. Spálení/krádež/
                     // zahození nemá známou pozici (herní logika vybírá kartu náhodně
                     // podle identity, ne podle slotu ve stripu) → NÁHODNÝ slot, jinak
                     // by vizuálně vždy mizela ta úplně poslední (nejvíc vpravo) karta.
                     // Ztráta z fronty má svůj slot už přidělený (ghost nad ním hořel).
-                    val removeAt = revealedAiCardIdx?.takeIf { it < aiSlotIds.size }
+                    val removeAt = revealedAiCardIdx?.takeIf { played && it < aiSlotIds.size }
                         ?: lossSlotKeys.firstNotNullOfOrNull { k -> aiSlotIds.indexOf(k).takeIf { it >= 0 } }
                         ?: aiSlotIds.indices.random()
+                    played = false
                     val removedKey = aiSlotIds[removeAt]
                     aiSlotIds.removeAt(removeAt)
                     lossSlotKeys.remove(removedKey)
@@ -338,7 +331,16 @@ fun NewBattlefield(
                     aiSlotRects.remove(removedKey)
                 }
             }
-            aiDeckPrev[0] = aiDeckSize
+            if (aiSlotIds.size < aiHandSize) {
+                // Líznutí: přidej nové klíče na konec a označ je pro fly-in animaci
+                val new = mutableSetOf<Int>()
+                // Čekající odebrání z dřívější ztráty už nepřijde – nedrž je dál
+                lossSlotKeys.clear()
+                while (aiSlotIds.size < aiHandSize) { aiSlotIds.add(aiNextSlotId); new.add(aiNextSlotId); aiNextSlotId++ }
+                aiNewSlotIds = new
+                aiConjuredIds = if (lastCard == null && ch.conjured >= new.size) emptySet()   // úvodní ruka
+                                else new.sorted().takeLast(ch.conjured.coerceIn(0, new.size)).toSet()
+            }
         }
 
         // Položky stripu: ruby + odhalená zahraná karta na své původní pozici.
@@ -1869,6 +1871,55 @@ private fun OfflineMiniHistoryCard(
                 )
             }
         }
+    }
+}
+
+// ─── Změny v ruce soupeře ────────────────────────────────────────────────────
+
+/** Id zástupných karet, kterými online režim plní skrytou ruku soupeře. */
+internal const val DUMMY_CARD_ID = "__dummy__"
+
+internal class OppHandChange(val added: Int, val conjured: Int, val played: Boolean)
+
+/**
+ * Kolik karet soupeři mezi dvěma stavy přibylo (líznutých / vytvořených), i když jich stejně ubylo.
+ * Offline to jde přesně podle id karet. Online se zná jen velikost ruky a balíčku, jestli soupeř
+ * zahrál kartu a kolik jich z ruky ztratil (ztráty se započítají jen do výše úbytku balíčku).
+ */
+internal class OppHandTrack(private var size: Int, private var deck: Int, private var ids: List<String>?, private var deckIds: Set<String>, private var losses: Int) {
+    private var playKey: String? = null
+    private var pendingPlay = false
+
+    fun update(newSize: Int, newDeck: Int, newIds: List<String>?, newDeckIds: Set<String>, key: String?, lossCount: Int): OppHandChange {
+        // Táž karta se po odhalení spálené karty hlásí znovu – podruhé už se nepočítá
+        if (key != null && key != playKey) { playKey = key; pendingPlay = true }
+        val old = ids
+        val added: Int
+        val conjured: Int
+        if (old != null && newIds != null) {
+            // Offline se odhalená karta nastaví dřív než nový stav hry → počkej na skutečnou změnu
+            if (old == newIds && deck == newDeck) return OppHandChange(0, 0, false)
+            val fresh = newIds.filter { it !in old }
+            val drawn = fresh.count { it in deckIds && it !in newDeckIds }
+            // Co nepřišlo z balíčku, se bere jako vytvořené jen do výše toho, co odůvodní velikost ruky
+            // (výměna celých rukou se neanimuje)
+            val gone  = old.count { it !in newIds }
+            val rest  = (fresh.size - drawn).coerceAtLeast(0)
+            val swap  = rest > 1 && gone > 2 && rest >= newSize - drawn
+            conjured  = if (swap) (newSize - size - drawn).coerceAtLeast(0) else rest
+            added     = drawn + conjured
+        } else {
+            val grow  = newSize - size
+            val drawn = (deck - newDeck).coerceAtLeast(0)
+            val base  = (grow + if (pendingPlay) 1 else 0).coerceAtLeast(0)
+            val lost  = (lossCount - losses).coerceAtLeast(0)
+            added     = base + minOf(lost, (drawn - base).coerceAtLeast(0))
+            conjured  = (added - drawn).coerceAtLeast(0)
+        }
+        val played = pendingPlay
+        pendingPlay = false
+        size = newSize; deck = newDeck; ids = newIds; deckIds = newDeckIds; losses = lossCount
+        return OppHandChange(added.coerceAtMost(newSize), conjured.coerceAtMost(newSize), played)
     }
 }
 
