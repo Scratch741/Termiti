@@ -102,7 +102,7 @@ internal val NO_POINTS: List<List<Triple<Float, Float, Float>>> = List(5) { empt
 internal fun damageSpec(@DrawableRes resId: Int): DamageSpec? = DAMAGE_SPECS[resId]
 
 /** Efekt opravy. Pořadí oblíbenosti podle uživatele: runy > magie > stavění. */
-private enum class RepairKind { RUNES, MAGIC, SCAFFOLD }
+internal enum class RepairKind { RUNES, MAGIC, SCAFFOLD }
 private fun randomRepair(): RepairKind {
     val r = Random.nextFloat()
     return if (r < 0.45f) RepairKind.RUNES else if (r < 0.80f) RepairKind.MAGIC else RepairKind.SCAFFOLD
@@ -131,7 +131,7 @@ private fun smooth(x: Float): Float { val c = x.coerceIn(0f, 1f); return c * c *
 private fun ease(x: Float): Float = if (x < 0.5f) 4f * x * x * x else 1f - (-2f * x + 2f).let { it * it * it } / 2f
 
 /** Načtené obrázky stavů jedné stavby; [px] = zmenšeniny [Q]×[Q] pro porovnávání stavů. */
-private class StageArt(val images: List<ImageBitmap>, val px: List<IntArray>, val brushes: List<ShaderBrush>)
+internal class StageArt(val images: List<ImageBitmap>, val px: List<IntArray>, val brushes: List<ShaderBrush>, val bmps: List<Bitmap>)
 
 private fun loadStages(res: Resources, spec: DamageSpec): StageArt {
     val bmps = spec.stages.map { BitmapFactory.decodeResource(res, it, BitmapFactory.Options().apply { inScaled = false }) }
@@ -142,19 +142,19 @@ private fun loadStages(res: Resources, spec: DamageSpec): StageArt {
         IntArray(Q * Q).also { s.getPixels(it, 0, Q, 0, 0, Q, Q) }
     }
     val imgs = bmps.map { it.asImageBitmap() }
-    return StageArt(imgs, px, imgs.map { ShaderBrush(ImageShader(it)) })
+    return StageArt(imgs, px, imgs.map { ShaderBrush(ImageShader(it)) }, bmps)
 }
 
-private enum class DustKind { STONE, GOLD, SMOKE }
-private class DustPuff(var x: Float, var y: Float, var vx: Float, var vy: Float, val r: Float, val life: Float, val kind: DustKind, var t: Float = 0f)
-private enum class RubbleKind { STONE, EMBER, GLINT }
-private class RubbleSpark(var x: Float, var y: Float, var vx: Float, var vy: Float, val s: Float, val spin: Float, val life: Float, val kind: RubbleKind, var a: Float = 0f, var t: Float = 0f)
+internal enum class DustKind { STONE, GOLD, SMOKE }
+internal class DustPuff(var x: Float, var y: Float, var vx: Float, var vy: Float, val r: Float, val life: Float, val kind: DustKind, var t: Float = 0f)
+internal enum class RubbleKind { STONE, EMBER, GLINT }
+internal class RubbleSpark(var x: Float, var y: Float, var vx: Float, var vy: Float, val s: Float, val spin: Float, val life: Float, val kind: RubbleKind, var a: Float = 0f, var t: Float = 0f)
 /** Svítící smítko magie / run. */
-private class Mote(var x: Float, var y: Float, var vx: Float, var vy: Float, val s: Float, val life: Float, val color: Color, var t: Float = 0f)
+internal class Mote(var x: Float, var y: Float, var vx: Float, var vy: Float, val s: Float, val life: Float, val color: Color, var t: Float = 0f)
 /** Padající kus kresby. */
-private class CastleChunk(val stage: Int, val cell: Int, val path: Path, var x: Float, var y: Float, var vx: Float, var vy: Float, val spin: Float, val delay: Float, val k: Float, var a: Float = 0f, var t: Float = 0f, var hitAt: Float = -1f)
+internal class CastleChunk(val stage: Int, val cell: Int, val path: Path, var x: Float, var y: Float, var vx: Float, var vy: Float, val spin: Float, val delay: Float, val k: Float, var a: Float = 0f, var t: Float = 0f, var hitAt: Float = -1f)
 /** Kámen vracející se na své místo. */
-private class RepairStone(val cell: Int, val path: Path, val at: Float, val flight: Float, val sx: Float, val sw: Float, val spin: Float)
+internal class RepairStone(val cell: Int, val path: Path, val at: Float, val flight: Float, val sx: Float, val sw: Float, val spin: Float)
 
 /** Jemný kruh pro prach, kouř a světla (přebarvuje se filtrem) – přechody pro každý obláček by byly drahé. */
 private val softDot: ImageBitmap by lazy {
@@ -196,7 +196,7 @@ private fun stonePath(cellPx: Float): Path = Path().apply {
 }
 
 /** Stav animace jedné stavby. Souřadnice v px plochy; mění se jen v kreslicí smyčce. */
-private class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Color) {
+internal class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Color) {
     var w = 0f; var h = 0f; var side = 0f
     var stage = -1; var prev = 0; var tr = 1f; var up = false
     var kind = RepairKind.MAGIC
@@ -403,7 +403,7 @@ private class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Color
 }
 
 @Composable
-internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer: Boolean, modifier: Modifier = Modifier) {
+internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer: Boolean, modifier: Modifier = Modifier, wall: Boolean = false) {
     val context = LocalContext.current
     val still   = remember { isLowEndDevice(context) }     // slabé zařízení: jen obrázky stavů bez částic
     val art by produceState<StageArt?>(null, spec) { value = withContext(Dispatchers.Default) { loadStages(context.resources, spec) } }
@@ -417,6 +417,11 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
     val fx = remember(a) { CastleFx(spec, a, if (isPlayer) TealLight else Color(0xFFFF5A5A)).also { it.init(frac, hp) } }
     val lastHp = remember(a) { intArrayOf(hp) }
     var tick by remember { mutableLongStateOf(0L) }
+    val battleFx = LocalBattleFx.current
+    androidx.compose.runtime.DisposableEffect(battleFx, fx) {
+        battleFx?.setBuilding(isPlayer, wall, fx)
+        onDispose { battleFx?.setBuilding(isPlayer, wall, null, fx) }
+    }
 
     LaunchedEffect(a, hp, maxHp) {
         val delta = hp - lastHp[0]
@@ -435,7 +440,7 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
         }
     }
 
-    Box(modifier) {
+    Box(modifier.battleFxBuilding(isPlayer, wall)) {
         Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
             tick                                                // překreslit při každém kroku
             fx.w = size.width; fx.h = size.height

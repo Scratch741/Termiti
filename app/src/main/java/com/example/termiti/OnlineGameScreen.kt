@@ -465,7 +465,8 @@ private fun OnlineGameplay(
         }
     }
 
-    CompositionLocalProvider(LocalFlightOverlay provides flight) {
+    val battleFx = rememberBattleFx()
+    CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
 
         // ── Pozadí – stejné jako offline hra ─────────────────────────────────
@@ -662,6 +663,9 @@ private fun OnlineGameplay(
                                            )
             )
         }
+
+        // Efekty karet nad bojištěm, panely a rukou
+        BattleFxLayer(battleFx)
 
         // ── Game-end delay (1s): blokuje veškerý vstup hráče ─────────────────
         val gameEndPending by vm.gameEndPending

@@ -337,10 +337,10 @@ fun NewResourcePanel(
                 )
         )
         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 5.dp)) {
-            NewResourceSection(R.drawable.magie_icon,  s.resMagic,  mineMagic, magic,  MagicBlue,   isAi = isAi, blockedTurns = blkMagic, glowMine = glowMines, glowAmount = glowAmounts)
-            NewResourceSection(R.drawable.utok_icon,   s.resAttack, mineAtk,   attack, AttackRed,   isAi = isAi, blockedTurns = blkAtk, glowMine = glowMines, glowAmount = glowAmounts)
-            NewResourceSection(R.drawable.kamen_icon2, s.resStone,  mineSto,   stones, StoneColor,  isAi = isAi, blockedTurns = blkSto, glowMine = glowMines, glowAmount = glowAmounts)
-            NewResourceSection(R.drawable.chaos_icon,  s.resChaos,  mineChaos, chaos,  ChaosOrange, isAi = isAi, blockedTurns = blkChaos, isLast = true, glowMine = glowMines, glowAmount = glowAmounts)
+            NewResourceSection(ResourceType.MAGIC, R.drawable.magie_icon,  s.resMagic,  mineMagic, magic,  MagicBlue,   isAi = isAi, blockedTurns = blkMagic, glowMine = glowMines, glowAmount = glowAmounts)
+            NewResourceSection(ResourceType.ATTACK, R.drawable.utok_icon,   s.resAttack, mineAtk,   attack, AttackRed,   isAi = isAi, blockedTurns = blkAtk, glowMine = glowMines, glowAmount = glowAmounts)
+            NewResourceSection(ResourceType.STONES, R.drawable.kamen_icon2, s.resStone,  mineSto,   stones, StoneColor,  isAi = isAi, blockedTurns = blkSto, glowMine = glowMines, glowAmount = glowAmounts)
+            NewResourceSection(ResourceType.CHAOS, R.drawable.chaos_icon,  s.resChaos,  mineChaos, chaos,  ChaosOrange, isAi = isAi, blockedTurns = blkChaos, isLast = true, glowMine = glowMines, glowAmount = glowAmounts)
             Spacer(Modifier.weight(1f))
             bottomSlot()
         }
@@ -374,6 +374,7 @@ fun rememberChangeFlashColor(value: Int, baseColor: Color): Color {
 
 @Composable
 fun NewResourceSection(
+    type: ResourceType,
     @DrawableRes iconRes: Int,
     name: String,
     mine: Int,
@@ -411,6 +412,7 @@ fun NewResourceSection(
     Row(
         Modifier
             .fillMaxWidth()
+            .battleFxTile(!isAi, type)
             .then(
                 if (!isLast) Modifier.drawBehind {
                     val y = size.height - 0.5f

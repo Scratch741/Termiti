@@ -165,9 +165,12 @@ fun NewBattlefield(
      */
     arena: Boolean = false
 ) {
+    // Životy na bojišti: během efektu karty drží hodnotu z doby před zásahem (viz BattleFxOverlay)
+    val fxHp = battleFxHp(playerState, aiState, lastCard, lastCardAction, lastCardIsPlayer)
     BoxWithConstraints(
         modifier = modifier
             .clipToBounds()
+            .battleFxShake()
             .paint(
                 painterResource(backgroundResId),
                 contentScale = ContentScale.Crop
@@ -575,10 +578,12 @@ fun NewBattlefield(
             }
         }
 
+        BattleFxBack(Modifier.matchParentSize())
+
         // ── Hrady – vlevo/vpravo dole (renderovány PO plamenech → překrývají je) ──
         NewCastleStructure(
-            castleHp    = playerState.castleHP,
-            wallHp      = playerState.wallHP,
+            castleHp    = fxHp[0],
+            wallHp      = fxHp[1],
             isPlayer    = true,
             winTarget   = playerWinTarget,
             maxWall     = playerState.maxWall,
@@ -593,8 +598,8 @@ fun NewBattlefield(
                 .padding(start = if (arena) 18.dp else 8.dp, bottom = if (arena) ARENA_GROUND else 0.dp)
         )
         NewCastleStructure(
-            castleHp    = aiState.castleHP,
-            wallHp      = aiState.wallHP,
+            castleHp    = fxHp[2],
+            wallHp      = fxHp[3],
             isPlayer    = false,
             winTarget   = aiWinTarget,
             maxWall     = aiState.maxWall,
@@ -610,8 +615,8 @@ fun NewBattlefield(
 
         // ── HP badge hráče – vlevo nahoře (Aréna: medailony u hradu, viz NewCastleStructure) ──
         if (!arena) CastleHpBadge(
-            castleHp    = playerState.castleHP,
-            wallHp      = playerState.wallHP,
+            castleHp    = fxHp[0],
+            wallHp      = fxHp[1],
             isPlayer    = true,
             winTarget   = playerWinTarget,
             maxWall     = playerState.maxWall,
@@ -625,8 +630,8 @@ fun NewBattlefield(
 
         // ── HP badge AI – vpravo nahoře ──────────────────────────────────────────
         if (!arena) CastleHpBadge(
-            castleHp    = aiState.castleHP,
-            wallHp      = aiState.wallHP,
+            castleHp    = fxHp[2],
+            wallHp      = fxHp[3],
             isPlayer    = false,
             winTarget   = aiWinTarget,
             maxWall     = aiState.maxWall,
@@ -1645,7 +1650,7 @@ private fun WallBlock(
     val spec = remember(wallResId) { damageSpec(wallResId) }
     if (spec != null) {
         Box(modifier = Modifier.size(wallFullW, wallFullH).hitShake(wallHp, enabled = scale != 1f)) {
-            CrumblingBuilding(spec, wallHp, maxWall.toFloat(), isPlayer, Modifier.fillMaxSize())
+            CrumblingBuilding(spec, wallHp, maxWall.toFloat(), isPlayer, Modifier.fillMaxSize(), wall = true)
             Box(Modifier.fillMaxSize().zIndex(1f)) {
                 HpFloats(wallHp, sizeSp = 13f * scale,
                     startOffsetY = (wallFullH - wallFullW * spec.heightPerWidth(wallHp, maxWall.toFloat())).coerceAtLeast(0.dp))

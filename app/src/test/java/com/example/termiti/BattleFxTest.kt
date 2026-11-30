@@ -1,0 +1,67 @@
+package com.example.termiti
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.lang.reflect.Field
+import kotlin.math.abs
+
+/** Projede každý efekt na všechny cíle: nesmí spadnout, musí skončit a uvolnit podržené životy. */
+class BattleFxTest {
+    private val unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+    private fun <X> raw(c: Class<X>): X = c.cast(unsafe.javaClass.getMethod("allocateInstance", Class::class.java).invoke(unsafe, c))!!
+    private fun put(o: Any, f: Field, v: Any) {
+        val off = unsafe.javaClass.getMethod("objectFieldOffset", Field::class.java).invoke(unsafe, f)
+        unsafe.javaClass.getMethod("putObject", Any::class.java, Long::class.java, Any::class.java).invoke(unsafe, o, off, v)
+    }
+    private class Img(b: Bitmap) : Spr(b) { override val w get() = 200.0; override val h get() = 160.0 }
+    private val bmp = raw(Bitmap::class.java)
+    private fun art(): FxArt {
+        val a = raw(FxArt::class.java)
+        for (f in FxArt::class.java.declaredFields) {
+            if (java.lang.reflect.Modifier.isStatic(f.modifiers)) continue
+            f.isAccessible = true
+            when (f.type) {
+                Spr::class.java            -> put(a, f, Img(bmp))
+                Array<Spr>::class.java     -> put(a, f, Array<Spr>(4) { Img(bmp) })
+                Bitmap::class.java         -> put(a, f, bmp)
+                HashMap::class.java        -> put(a, f, HashMap<Int, Spr>())
+            }
+        }
+        return a
+    }
+    private fun castle(): CastleFx {
+        val c = raw(CastleFx::class.java)
+        fun set(n: String, v: Any) = put(c, CastleFx::class.java.getDeclaredField(n), v)
+        set("spec", damageSpec(R.drawable.castle_player)!!)
+        set("art", StageArt(emptyList(), List(5) { IntArray(10000) { -1 } }, emptyList(), List(5) { bmp }))
+        c.side = 440f; c.vis = 1f; c.stage = 0
+        return c
+    }
+    private fun engine() = BattleFx().apply {
+        art = art(); scale = 1.4f
+        listOf(pc to 60f, pw to 520f, ew to 1500f, ec to 1700f).forEach { (b, x) -> b.fx = castle(); b.left = x; b.width = if (b.wall) 170f else 446f }
+    }
+
+    @Test fun everyEffectEndsAndReleases() {
+        val c = Canvas(); val bad = ArrayList<String>()
+        for (id in FX_CARD_IDS) for (d in listOf(1, -1)) for (wall in listOf(false, true)) {
+            val e = engine(); val cf = fxOf(id)!!; val tag = "$id d=$d wall=$wall"
+            e.dir = d; e.target = if (d > 0) { if (wall) e.ew else e.ec } else { if (wall) e.pw else e.pc }
+            var f = 0.0; var t = 0.0
+            e.onHit = { if (it > f) f = it }
+            cf.run(e)
+            while (e.acting && t < 8) { e.step(1 / 60.0); e.drawBack(c); e.drawFront(c); t += 1 / 60.0 }
+            if (t >= 4.5) bad += "$tag trvá $t"
+            if (cf.aim != FxAim.NONE && abs(f - 1) > 1e-6) bad += "$tag zásah $f"
+            while (e.busy && t < 20) { e.step(1 / 60.0); e.drawFront(c); t += 1 / 60.0 }
+            if (t >= 14) bad += "$tag nedohasl"
+        }
+        assertTrue(bad.joinToString("; "), bad.isEmpty())
+    }
+
+    @Test fun abortLeavesNothingActing() {
+        for (id in FX_CARD_IDS) { val e = engine(); fxOf(id)!!.run(e); repeat(30) { e.step(1 / 60.0) }; e.abort(); assertTrue(id, !e.acting) }
+    }
+}

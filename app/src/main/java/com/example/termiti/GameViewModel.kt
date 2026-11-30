@@ -1574,6 +1574,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // (konec comba), NENÍ to přeskočení kola – viz větev AiAction.Wait níže.
             var aiPlayedThisTurn = false
             while (aiContinues) {
+                // Nech dopadnout efekt předchozí karty (hráčovy nebo vlastního comba)
+                BattleFxClock.await()
                 // Transformuj Shapeshiftery líznuté uprostřed tahu (DrawCard, Decision apod.)
                 // onlyNew = true → nemění formu již transformovaných instancí
                 transformShapeShifters(ai.hand, allCards, onlyNew = true)
@@ -2081,6 +2083,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         gameEndJob?.cancel()
         gameEndJob = gameScope.launch(crashHandler) {
             kotlinx.coroutines.delay(1750L)
+            BattleFxClock.await()   // výsledek až po dopadu poslední karty
             gameOver.value = result
             gameEndPending.value = false
         }

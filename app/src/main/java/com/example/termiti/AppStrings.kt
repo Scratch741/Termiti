@@ -262,6 +262,10 @@ class AppStrings(
     val cardBadgesRight: String by values
     val cardBadgesLeft: String by values
     val cardBadgesHint: String by values
+    val cardEffectsLabel: String by values
+    val cardEffectsOn: String by values
+    val cardEffectsOff: String by values
+    val cardEffectsHint: String by values
     val questsAllDone: String by values
     val profileLosses: String by values
     val profileGames: String by values

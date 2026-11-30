@@ -299,6 +299,7 @@ private fun arenaResLabel(t: ResourceType) = when (t) {
 @Composable
 private fun ArenaResources(
     state: PlayerState,
+    isPlayer: Boolean,
     /** Surovina, kterou stojí zaměřená / tažená karta (zvýrazní se), a jestli na ni stačí. */
     highlight: ResourceType? = null,
     affordable: Boolean = true,
@@ -322,6 +323,7 @@ private fun ArenaResources(
             Column(
                 Modifier
                     .width(ARENA_RES_CELL_W).height(ARENA_RES_CELL_H)
+                    .battleFxTile(isPlayer, t)
                     .drawBehind {
                         if (hlA > 0.01f) {
                             val m = 2.dp.toPx()
@@ -534,6 +536,7 @@ fun ArenaPlayerCorner(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ArenaResources(
                 state,
+                isPlayer   = true,
                 highlight  = inspected?.costType,
                 affordable = inspected == null || inspected.isXCost ||
                              (state.resources[inspected.costType] ?: 0) >= inspected.effectiveCost,
@@ -555,7 +558,7 @@ fun ArenaOpponentCorner(
 ) {
     Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            ArenaResources(state, modifier = Modifier.arenaTablet())
+            ArenaResources(state, isPlayer = false, modifier = Modifier.arenaTablet())
             ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false)
         }
         Box {

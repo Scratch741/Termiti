@@ -175,7 +175,8 @@ fun GameScreen(
         }
     }
 
-    CompositionLocalProvider(LocalFlightOverlay provides flight) {
+    val battleFx = rememberBattleFx()
+    CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
 
         // ── Pozadí ───────────────────────────────────────────────────────────
@@ -598,6 +599,9 @@ fun GameScreen(
                                            )
             )
         }
+
+        // Efekty karet nad bojištěm, panely a rukou
+        BattleFxLayer(battleFx)
 
         // ── Dialogy a overlay ─────────────────────────────────────────────────
         gameOver?.let { result ->

@@ -14,6 +14,7 @@ object GameSettings {
     private const val KEY_DRAG_TO_PLAY = "drag_to_play"
     private const val KEY_ARENA_LAYOUT = "arena_layout"
     private const val KEY_BADGES_LEFT  = "card_badges_left"
+    private const val KEY_CARD_EFFECTS = "card_effects"
     private var prefs: SharedPreferences? = null
 
     /**
@@ -38,10 +39,15 @@ object GameSettings {
     var cardBadgesLeft by mutableStateOf(false)
         private set
 
+    /** Efekty karet na bojišti (viz BattleFxOverlay). Slabá zařízení je nemají nikdy. */
+    var cardEffects by mutableStateOf(true)
+        private set
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences("termiti_settings", Context.MODE_PRIVATE)
         dragToPlay = prefs!!.getBoolean(KEY_DRAG_TO_PLAY, false)
         arenaLayout = prefs!!.getBoolean(KEY_ARENA_LAYOUT, false)
+        cardEffects = prefs!!.getBoolean(KEY_CARD_EFFECTS, true)
         cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, false)
     }
 
@@ -53,6 +59,11 @@ object GameSettings {
     fun updateCardBadgesLeft(value: Boolean) {
         cardBadgesLeft = value
         prefs?.edit()?.putBoolean(KEY_BADGES_LEFT, value)?.apply()
+    }
+
+    fun updateCardEffects(value: Boolean) {
+        cardEffects = value
+        prefs?.edit()?.putBoolean(KEY_CARD_EFFECTS, value)?.apply()
     }
 
     fun updateDragToPlay(value: Boolean) {

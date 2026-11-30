@@ -1068,6 +1068,7 @@ class OnlineLobbyViewModel(
                     gameEndPending.value = true
                     viewModelScope.launch {
                         kotlinx.coroutines.delay(1750L)
+                        BattleFxClock.await()   // výsledek až po dopadu poslední karty
                         gameResult.value = result
                         phase.value = OnlinePhase.GAME_OVER
                         gameEndPending.value = false

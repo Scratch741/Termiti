@@ -160,6 +160,10 @@ fun SettingsScreen(onBack: () -> Unit) {
                             left     = GameSettings.cardBadgesLeft,
                             onSelect = { GameSettings.updateCardBadgesLeft(it) }
                         )
+                        CardEffectsToggle(
+                            on       = GameSettings.cardEffects,
+                            onSelect = { GameSettings.updateCardEffects(it) }
+                        )
                         // TEST: rozložení bojiště (texty natvrdo česky – jen na vyzkoušení návrhu)
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             SectionLabel("Bojiště (test)")
@@ -250,6 +254,17 @@ private fun PlayStyleToggle(dragToPlay: Boolean, onSelect: (Boolean) -> Unit) {
             if (dragToPlay) s.playStyleDragHint else s.playStyleTapHint,
             color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp
         )
+    }
+}
+
+/** Efekty karet na bojišti (viz [GameSettings.cardEffects]). */
+@Composable
+private fun CardEffectsToggle(on: Boolean, onSelect: (Boolean) -> Unit) {
+    val s = LocalStrings.current
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        SectionLabel(s.cardEffectsLabel)
+        Segmented(listOf(true to s.cardEffectsOn, false to s.cardEffectsOff), on, onSelect)
+        Text(s.cardEffectsHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 
