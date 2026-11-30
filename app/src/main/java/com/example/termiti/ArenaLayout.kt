@@ -607,7 +607,7 @@ internal fun ArenaHpMedallion(
         }
         Image(
             painterResource(iconRes), contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomCenter).offset(y = size * 0.2f).size(size * 0.34f)
+            modifier = Modifier.align(Alignment.BottomCenter).offset(y = size * 0.28f).size(size * 0.46f)
         )
     }
 }
