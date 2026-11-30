@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug build (com.example.termiti.debug) se instaluje vedle vydané hry – jiný název ikony,
+         ať jdou rozeznat. Má vlastní data (progress), vydanou hru nijak neovlivní. -->
+    <string name="app_name">Darkmage TEST</string>
+</resources>
