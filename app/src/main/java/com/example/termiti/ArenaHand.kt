@@ -116,7 +116,9 @@ fun ArenaHand(
     focusKey: String?,
     onPressCard: (String) -> Unit,
     onTapCard: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Balíček majitele ruky – podle něj se pozná líznutá karta od vytvořené. */
+    deck: List<Card>? = null
 ) {
     val flight   = LocalFlightOverlay.current
     val dragMode = GameSettings.dragToPlay && flight != null
@@ -145,6 +147,7 @@ fun ArenaHand(
     // Animace lízání: nové karty přilétají zprava (od balíčku), úvodní ruka ne
     val dealtIds = remember { mutableStateOf(hand.map { it.id }.toSet()) }
     val newIds   = if (animateDraws) hand.map { it.id }.filter { it !in dealtIds.value } else emptyList()
+    val conjured = conjuredIds(hand, newIds, deck)
     LaunchedEffect(handKeys) { dealtIds.value = hand.map { it.id }.toSet() }
 
     // Ztmavení za přiblíženou rukou – světlé pozadí bojiště pak neruší čtení karet
@@ -213,10 +216,16 @@ fun ArenaHand(
                 val playable   = isPlayerTurn && affordable
                 val discardOk  = isPlayerTurn && canDiscard
 
-                val appearIdx = remember(card.id) { newIds.indexOf(card.id) }
+                val conjureIdx = remember(card.id) { newIds.filter { it in conjured }.indexOf(card.id) }
+                val appearIdx = remember(card.id) { newIds.filter { it !in conjured }.indexOf(card.id) }
                 val flyIn     = remember(card.id) { Animatable(if (appearIdx >= 0) 1f else 0f) }
                 var flyStartPx by remember(card.id) { mutableFloatStateOf(0f) }
                 var cardPos by remember(card.id) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+                // Vytvořená karta se zhmotní rovnou na svém místě
+                val conj = conjureProgress(card.id, conjureIdx >= 0, conjureIdx, Size(cardW * HAND_SCALE, cardH * HAND_SCALE)) {
+                    androidx.compose.ui.geometry.Offset(cardPos.x + cardW / 2f, cardPos.y + cardH / 2f)
+                }
+                val conjMask = remember(card.id) { if (conjureIdx >= 0) BurnMask(magic = true) else null }
                 if (appearIdx >= 0) LaunchedEffect(card.id) {
                     kotlinx.coroutines.delay(DRAW_STAGGER_MS * appearIdx)
                     SoundManager.playCardDraw()
@@ -255,7 +264,7 @@ fun ArenaHand(
                                 scaleX = asc; scaleY = asc
                             }
                             alpha = when {
-                                p > 0.98f -> 0f                                   // čeká na svůj delay
+                                p > 0.98f || conj.value > 0.99f -> 0f             // čeká na svůj delay
                                 flight?.isHiddenByDrag(card.id) == true -> 0f     // táhne se kopie
                                 else -> 1f
                             }
@@ -311,6 +320,7 @@ fun ArenaHand(
                   // kvůli záři rámečku. Přiblížená ruka se kreslí přímo, jinak by byl text rozmazaný.
                   Box(
                     Modifier
+                        .then(if (conjMask != null) Modifier.conjured(conj, conjMask) else Modifier)
                         .requiredSize(120.dp, 160.dp)
                         .graphicsLayer {
                             compositingStrategy =

@@ -1,0 +1,88 @@
+package com.example.termiti
+
+import android.os.Handler
+import android.os.Looper
+
+// ============================================================
+// BattleFxSound.kt – zvuky karet sladěné s efekty na bojišti
+//
+// Zvuk karty s efektem se nepouští při zahrání, ale tak, aby jeho hlavní úder zazněl ve chvíli
+// výstřelu / dopadu. Kde dopad v nahrávce není, pouští ho efekt sám ([FxSnd], BattleFx.snd).
+// Postup a měření: wiki/systems/card-sounds.md.
+// ============================================================
+
+/** Krátké zvuky dopadů (tools/fx_sounds.py). [gapMs] = nejmenší rozestup dvou stejných. */
+internal enum class FxSnd(val res: Int, val gapMs: Long) {
+    SIP(R.raw.fxs_sip, 55), OHEN(R.raw.fxs_ohen, 170), VYBUCH(R.raw.fxs_vybuch, 120), KAMEN(R.raw.fxs_kamen, 90), TEZKY(R.raw.fxs_tezky, 150),
+    KOV(R.raw.fxs_kov, 90), KREV(R.raw.fxs_krev, 150), BLESK(R.raw.fxs_blesk, 90), KRYSTAL(R.raw.fxs_krystal, 70), SVIST(R.raw.fxs_svist, 110), KRYSY(R.raw.fxs_krysy, 900), KOUZLO(R.raw.fxs_kouzlo, 200), ZISK(R.raw.fxs_zisk, 80), KARTA(R.raw.pack_flip_1, 60), MICHANI(R.raw.pack_flip_3, 200)
+}
+
+/** Zpoždění přehrávače (zvuk se pouští o tolik dřív), v sekundách. */
+private const val AUDIO_LATENCY = .06
+
+/** [start] = kdy pustit zvuk od začátku efektu (záporné = ještě před ním); [more] = další přehrání po [start]. */
+internal class CardCue(val start: Double, val more: List<Double>)
+/** [fx] = okamžik v efektu (s), [snd] = okamžik v nahrávce (s), který k němu patří. */
+private fun cue(fx: Double, snd: Double, vararg more: Double) = CardCue(fx - snd - AUDIO_LATENCY, more.toList())
+
+internal val CARD_CUES: Map<String, CardCue> = mapOf(
+    "001" to cue(0.60, 0.16), "003" to cue(0.36, 0.26), "006" to cue(0.60, 0.15), "007" to cue(0.60, 0.24),
+    "008" to cue(0.78, 0.13), "017" to cue(0.60, 0.11), "019" to cue(0.78, 0.13), "020" to cue(1.08, 0.02),
+    "021" to cue(0.42, 0.09, 0.50, 1.00), "022" to cue(0.90, 0.04), "023" to cue(0.60, 0.02), "024" to cue(0.60, 0.55),
+    "025" to cue(0.60, 0.46), "026" to cue(0.75, 0.06), "027" to cue(0.35, 0.31), "046" to cue(0.06, 0.00),
+    "047" to cue(0.15, 0.00), "048" to cue(0.15, 0.00), "T48" to cue(0.15, 0.00), "049" to cue(0.75, 0.05),
+    "050" to cue(0.90, 0.64), "051" to cue(1.20, 0.14), "052" to cue(0.42, 0.00), "053" to cue(0.50, 0.12),
+    "054" to cue(1.00, 0.80), "055" to cue(0.64, 0.05), "056" to cue(0.50, 0.18), "078" to cue(1.20, 0.14),
+    "079" to cue(0.13, 0.06, 0.36, 0.72), "098" to cue(0.78, 0.21), "099" to cue(0.15, 0.00), "100" to cue(0.60, 0.17),
+    "101" to cue(1.10, 0.83), "104" to cue(0.60, 0.37), "107" to cue(1.20, 0.75), "119" to cue(0.50, 0.25),
+    "123" to cue(1.10, 1.04), "125" to cue(0.60, 0.73), "127" to cue(1.46, 0.07), "131" to cue(1.60, 0.12),
+    "132" to cue(0.15, 0.00), "136" to cue(0.60, 0.42), "142" to cue(0.88, 0.86), "143" to cue(0.06, 0.00),
+    "C05" to cue(0.70, 0.44), "C06" to cue(0.55, 0.19), "C10" to cue(1.20, 0.14), "C32" to cue(1.72, 0.23),
+    "121" to cue(0.06, 0.00), "C31" to cue(0.06, 0.00), "C37" to cue(1.82, 0.09), "C38" to cue(1.82, 0.09), "133" to cue(0.06, 0.00), "134" to cue(0.30, 0.00), "C43" to cue(1.10, 0.97), "C44" to cue(0.50, 0.73), "C45" to cue(0.50, 0.35),
+    "D04" to cue(0.60, 0.40), "D06" to cue(0.50, 0.26), "L01" to cue(0.06, 0.00), "065" to cue(0.25, 0.00),
+    "066" to cue(0.06, 0.00), "069" to cue(0.40, 0.36), "071" to cue(0.06, 0.00), "C04" to cue(0.06, 0.00),
+    "C28" to cue(0.40, 0.03), "135" to cue(0.95, 0.95), "C12" to cue(0.06, 0.30), "C17" to cue(1.10, 0.86),
+    "C18" to cue(0.15, 0.00), "C40" to cue(1.10, 0.47), "C13" to cue(0.25, 0.00), "C14" to cue(0.45, 0.13),
+    "C15" to cue(0.06, 0.00), "C16" to cue(0.45, 0.01)
+)
+
+/** Karty, které se tváří jako jiná: Shapeshifter, Zrcadlo, Klon. */
+private val MORPHS = setOf("C34", "C41", "C42")
+/**
+ * Karta, kterou [this] ve skutečnosti hraje (proměněný Shapeshifter, Zrcadlo, Klon). Id mají všechny svoje,
+ * podobu zdrojové karty nese obrázek – offline i online.
+ */
+internal fun Card.fxSource(): Card =
+    if (baseId !in MORPHS || artResId == null) this
+    else CardRepository.allCards.firstOrNull { it.artResId == artResId && !it.isPlaceholder } ?: this
+/** Id karty pro efekty a zvuky. */
+internal val Card.fxId: String get() = fxSource().baseId
+
+/** Předání zvuku karty z herní logiky na bojiště. Vše na hlavním vlákně. */
+internal object CardSoundSync {
+    /** Bojiště s efekty je na obrazovce. */
+    var active = false
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private var id: String? = null
+    private var clip: SoundManager.Clip? = null
+    /** Nikdo si zvuk nevyzvedl (karta efekt nespustila) – pustit hned. */
+    private val late = Runnable { flush() }
+
+    /** Převezme zvuk karty; false = přehraj ho běžně. */
+    fun take(card: Card): Boolean {
+        val res = card.soundResId ?: return false
+        if (!active || card.fxId !in CARD_CUES) return false
+        flush()
+        id = card.id; clip = SoundManager.prepare(res)
+        main.postDelayed(late, 250L)
+        return true
+    }
+    /** Zvuk právě zahrané karty pro efekt; null = už hraje sám. */
+    fun claim(card: Card): SoundManager.Clip? {
+        if (id != card.id) return null
+        main.removeCallbacks(late)
+        return clip.also { id = null; clip = null }
+    }
+    private fun flush() { main.removeCallbacks(late); clip?.fire(); id = null; clip = null }
+    fun drop() { main.removeCallbacks(late); clip?.release(); id = null; clip = null }
+}

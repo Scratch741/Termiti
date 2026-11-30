@@ -9,6 +9,12 @@
 - Od 2026-11-22 má `soundResId` **všech 197 karet**, takže obecné zvuky (`card_attack*.mp3`, `build.mp3`, `card_resource.wav`, `card_play.mp3`) už pro karty slouží jen jako záloha.
 - Pozor na tempo AI: soupeř hraje další kartu zhruba po 1 s (`delay(1000L)`). Zvuky delší než 1 s se proto při rychlém sledu karet krátce překryjí. Uživatel chtěl 1–1,5 s vědomě.
 
+## Sladění s efekty karet
+- Karta s efektem na bojišti (`CARD_FX`) má řádek v `CARD_CUES` (`BattleFxSound.kt`): `cue(okamžik v efektu, okamžik v nahrávce)`. Zvuk se pustí o rozdíl později (nebo dřív, nejvýš o 0,3 s před začátkem efektu), navíc o `AUDIO_LATENCY` dřív kvůli zpoždění přehrávače. Třetí a další čísla = opakované přehrání (další rána).
+- Dopady, které v nahrávce nejsou, pouští efekt sám přes `snd(FxSnd.…)`. Soubory `fxs_*.wav` sestaví `python tools/fx_sounds.py <knihovny>`.
+- Po změně nahrávky nebo tempa efektu uprav `CARD_CUES`; časy zásahů vypíše test `BattleFxTest.printFirstHits`.
+- Když efekt neproběhne (útok nic neubral), zvuk se pustí sám nejpozději zhruba 0,6 s po zahrání.
+
 ## Formát a úroveň
 
 | Vlastnost | Hodnota |

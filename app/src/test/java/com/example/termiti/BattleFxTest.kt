@@ -64,4 +64,21 @@ class BattleFxTest {
     @Test fun abortLeavesNothingActing() {
         for (id in FX_CARD_IDS) { val e = engine(); fxOf(id)!!.run(e); repeat(30) { e.step(1 / 60.0) }; e.abort(); assertTrue(id, !e.acting) }
     }
+
+    /** Každý efekt má načasovaný zvuk; předstih se vejde do náběhu a zvuk nezačne až po konci. */
+    @Test fun everyEffectHasSoundCue() {
+        assertTrue((FX_CARD_IDS - CARD_CUES.keys).toString(), CARD_CUES.keys == FX_CARD_IDS)
+        for ((id, c) in CARD_CUES) assertTrue(id, c.start > -.31 && c.start < 2.0)
+    }
+
+    /** Okamžik prvního zásahu každého efektu (podklad pro CARD_CUES). */
+    @Test fun printFirstHits() {
+        for (id in FX_CARD_IDS) {
+            val e = engine(); var t = 0.0; val hits = ArrayList<String>()
+            e.dir = 1; e.target = e.ec; e.onHit = { if (hits.size < 6) hits += "%.2f".format(t) }
+            fxOf(id)!!.run(e)
+            while (e.acting && t < 5) { t += 1 / 60.0; e.step(1 / 60.0) }
+            println("FXHIT $id ${hits.distinct()}")
+        }
+    }
 }

@@ -46,6 +46,11 @@ const val PROTOCOL_VERSION = 1
 /** Jak dlouho drží jedna ztracená karta střed bojiště, než smí nastoupit další. */
 private const val CARD_LOST_HOLD_MS = 700L
 
+/** Pauza mezi animacemi soupeřových karet a před předáním tahu. */
+private const val ANIM_GAP_MS = 500L
+/** Zprávy, které musí počkat na animace a zachovat pořadí. */
+private val GAME_MESSAGES = setOf("GAME_STATE", "CARD_LOST", "DECISION_REQUEST", "GAME_OVER")
+
 /**
  * Jak dlouho je vidět ZAHRANÁ karta, než ji ve slotu vystřídá karta, kterou
  * spálila/ukradla. Server posílá CARD_LOST dřív než GAME_STATE se zahranou
@@ -237,6 +242,22 @@ class OnlineLobbyViewModel(
      * Plní se jen z CARD_LOST s `fromHand` = ztráty z BALÍČKU
      * (DecisionBurnOpponent) sem nesmí, jinak by kurzor ujel o položku.
      */
+    /** Karty spálené přímo v balíčku (Likvidace); isMine = z mého. */
+    var deckBurns = mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
+    /**
+     * Výbuchy bomb, které se teprve ukážou: životy přijdou se stavem hned a za všechny naráz, proto se
+     * ve zobrazení zatím vrací a ubydou až se svým výbuchem. [bombShown] = kolik jich už je ve stavu
+     * započteno (já, soupeř), [bombQueued] = oznámené, stav ještě nepřišel.
+     */
+    var bombShown = mutableStateOf(0 to 0); private set
+    private var bombQueued = 0 to 0
+    val bombDamage: Int by lazy { (allCards.find { it.id == "C37" }?.effects?.filterIsInstance<CardEffect.TrapOnDraw>()?.firstOrNull()?.effect as? CardEffect.AttackCastle)?.amount ?: 5 }
+    private fun bombAnnounced(mine: Boolean) { bombQueued = if (mine) bombQueued.first + 1 to bombQueued.second else bombQueued.first to bombQueued.second + 1 }
+    private fun bombExploded(mine: Boolean) {
+        val (m, o) = bombShown.value; val (qm, qo) = bombQueued
+        if (mine) { if (m > 0) bombShown.value = m - 1 to o else bombQueued = (qm - 1).coerceAtLeast(0) to qo }
+        else      { if (o > 0) bombShown.value = m to o - 1 else bombQueued = qm to (qo - 1).coerceAtLeast(0) }
+    }
     var opponentHandLoss = mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
     var lastPlayedCard   = mutableStateOf<Card?>(null); private set
     var lastPlayedByMe   = mutableStateOf(false); private set
@@ -669,9 +690,67 @@ class OnlineLobbyViewModel(
 
     // ── Zpracování zpráv ──────────────────────────────────────────────────────
 
+    /**
+     * Herní zprávy se zpracovávají po jedné: karta soupeře se ukáže, až doběhne animace té předchozí
+     * a uplyne [ANIM_GAP_MS]; tah se předá až po poslední. Ostatní zprávy jdou rovnou.
+     */
+    private val gameQueue = kotlinx.coroutines.channels.Channel<JSONObject>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+    private val queued = java.util.concurrent.atomic.AtomicInteger(0)
+    /** Poslední zpracovaná karta byla soupeřova – další zpráva počká na její animaci. */
+    private var holdForOpp = false
+    private var lastGateCardId: String? = null
+    /** Plný stav s předáním tahu mně; do konce animací se ukazuje stav bez něj. */
+    private var handover: OnlineGameState? = null
+
+    private fun clearGameQueue() {
+        while (gameQueue.tryReceive().isSuccess) queued.decrementAndGet()
+        holdForOpp = false; lastGateCardId = null; handover = null
+    }
+
+    /** Konec animací + pauza; při nahromaděné frontě se zkracuje, ať hra nezůstane pozadu. */
+    private suspend fun waitAnimations() {
+        val behind = queued.get() > 4
+        if (cardLostRevealJob?.isActive == true) kotlinx.coroutines.withTimeoutOrNull(4000L) { cardLostRevealJob?.join() }
+        BattleFxClock.awaitIdle(if (behind) 1500L else 9000L)
+        delay(if (behind) 200L else ANIM_GAP_MS)
+    }
+
+    private suspend fun processGameMessage(json: JSONObject) {
+        val isState = json.optString("type") == "GAME_STATE"
+        val lpc  = if (isState) json.optJSONObject("lastPlayedCard")?.optString("id") else null
+        val new  = lpc != null && lpc != lastGateCardId
+        val mine = json.optBoolean("lastPlayedByMe", false)
+        val oppCard = new && !mine
+        // Moje vlastní další karta nikdy nečeká
+        if (holdForOpp && !(new && mine) || oppCard) waitAnimations()
+        holdForOpp = false
+        if (new) lastGateCardId = lpc
+        val wasMine = gameState.value.isMyTurn
+        json.put("_hold", isState && oppCard && !wasMine && json.optBoolean("isMyTurn", false))
+        dispatch(json).join()
+        if (oppCard) holdForOpp = true
+        handover?.let { full ->
+            waitAnimations()
+            if (handover === full) { handover = null; gameState.value = full }
+            holdForOpp = false
+        }
+    }
+    private val gameQueueJob = viewModelScope.launch {
+        for (m in gameQueue) {
+            queued.decrementAndGet()
+            try { processGameMessage(m) } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        }
+    }
+
     private fun handleMessage(raw: String) {
         val json = try { JSONObject(raw) } catch (e: Exception) { return }
-        viewModelScope.launch {
+        json.put("_at", System.currentTimeMillis())
+        if (json.optString("type") in GAME_MESSAGES) { queued.incrementAndGet(); gameQueue.trySend(json) }
+        else dispatch(json)
+    }
+
+    private fun dispatch(json: JSONObject): Job {
+        return viewModelScope.launch {
             when (json.optString("type")) {
 
                 "WELCOME" -> {
@@ -729,6 +808,7 @@ class OnlineLobbyViewModel(
                 }
 
                 "MATCH_FOUND" -> {
+                    clearGameQueue()
                     val oppAbilitiesArr = json.optJSONArray("opponentActiveAbilities")
                     val oppAbilities = buildList {
                         if (oppAbilitiesArr != null) {
@@ -821,7 +901,19 @@ class OnlineLobbyViewModel(
                 }
 
                 "GAME_STATE" -> {
-                    gameState.value = parseGameState(json)
+                    if (bombQueued != 0 to 0) {
+                        bombShown.value = (bombShown.value.first + bombQueued.first) to (bombShown.value.second + bombQueued.second)
+                        bombQueued = 0 to 0
+                    }
+                    val parsed = parseGameState(json)
+                    if (json.optBoolean("_hold")) {
+                        // Soupeř kartou ukončil tah: nejdřív ať doběhne její animace – bez mého tahu a nově líznutých karet
+                        val before = gameState.value.myState
+                        val known = before.hand.map { it.id }.toSet()
+                        val rest = parsed.myState.hand.filter { it.id in known }
+                        handover = parsed
+                        gameState.value = parsed.copy(isMyTurn = false, myState = parsed.myState.copy(hand = rest, deckSize = if (rest.size < parsed.myState.hand.size) before.deckSize else parsed.myState.deckSize))
+                    } else { handover = null; gameState.value = parsed }
                     // Nepřepisuj fázi pokud hra právě končí nebo skončila –
                     // zabrání zaseknutí způsobenému GAME_STATE dorazivším po GAME_OVER
                     if (!gameEndPending.value && gameResult.value == null) {
@@ -956,6 +1048,10 @@ class OnlineLobbyViewModel(
                     val oppName     = matchInfo.value?.opponentName ?: LanguageManager.currentStrings.opponentDefault
 
                     val isBomb = baseId == "C37" || baseId == "C38"
+                    // Komu bomba vybuchla. Vlastní líz má ownCard; po Studni vědomostí chodí oběti zpráva jen
+                    // s fromHand a útočníkovi s causedByMe; vlastní past druhého hráče má obojí.
+                    val bombMine = if (ownCard) !causedByMe else !causedByMe && json.has("fromHand")
+                    if (isBomb) bombAnnounced(bombMine)
                     // V logu „přelíznul" místo „spálil". Nový server posílá fromOverdraw u všech
                     // ztrát; starší ho u vlastní karty neposílal – tam se přelíznutí pozná podle
                     // toho, že vlastní karta shořela a není to výbuch pasti.
@@ -963,6 +1059,13 @@ class OnlineLobbyViewModel(
                                    else causedBySelf || (ownCard && action == CardAction.BURNED && !isBomb)
                     val applyCardLost: suspend () -> Unit = {
                         when {
+                            isBomb -> {
+                                bombExploded(bombMine)
+                                lastPlayedCard.value   = card
+                                lastPlayedAction.value = action
+                                lastPlayedByMe.value   = bombMine
+                                gameLog.value = (gameLog.value + LogEntry.CardEvent(if (bombMine) myName else oppName, card, action, isMe = bombMine, turn)).takeLast(50)
+                            }
                             ownCard -> {
                                 // Moje karta shořela kvůli plné ruce / DrawPerCardPlayed / past
                                 lastPlayedCard.value   = card
@@ -983,6 +1086,8 @@ class OnlineLobbyViewModel(
                                 if (fromHand) {
                                     opponentHandLoss.value =
                                         opponentHandLoss.value + CardHistoryEntry(card, action, isMine = false)
+                                } else if (action == CardAction.BURNED && !fromOverdraw) {
+                                    deckBurns.value = deckBurns.value + CardHistoryEntry(card, action, isMine = false)
                                 }
                                 lastPlayedCard.value   = card
                                 lastPlayedAction.value = action
@@ -998,6 +1103,7 @@ class OnlineLobbyViewModel(
                                 lastPlayedAction.value = action
                                 lastPlayedByMe.value   = false  // soupeřova karta
                                 // Bomby nejsou "moje ztracené karty" – nepřidávat do lostToOpponent
+                                if (action == CardAction.BURNED && !json.has("fromHand")) deckBurns.value = deckBurns.value + CardHistoryEntry(card, action, isMine = true)
                                 if (!isBomb) {
                                     lostToOpponent.value = listOf(CardHistoryEntry(card, action, isMine = true)) + lostToOpponent.value
                                 }
@@ -1026,7 +1132,8 @@ class OnlineLobbyViewModel(
                     cardLostRevealJob = viewModelScope.launch {
                         prev?.join()
                         val firstLeadIn = PLAYED_BEFORE_LOSS_MS + if (byMyPlay) PLAYED_FLIGHT_MS else 0L
-                        val leadIn = if (chained) (if (isBomb) 800L else 0L)
+                        val leadIn = if (chained) (if (isBomb) 900L else 0L)   // i s podržením 1,6 s mezi výbuchy
+                                    
                                      else maxOf(firstLeadIn, if (isBomb) 800L else 0L)
                         if (leadIn > 0L) delay(leadIn)
                         applyCardLost()
@@ -1068,7 +1175,7 @@ class OnlineLobbyViewModel(
                     gameEndPending.value = true
                     viewModelScope.launch {
                         kotlinx.coroutines.delay(1750L)
-                        BattleFxClock.await()   // výsledek až po dopadu poslední karty
+                        BattleFxClock.awaitEnd()   // výsledek až po dopadu poslední karty
                         gameResult.value = result
                         phase.value = OnlinePhase.GAME_OVER
                         gameEndPending.value = false
@@ -1378,7 +1485,7 @@ class OnlineLobbyViewModel(
             turnRemainingMs = json.optLong("turnRemainingMs", 15_000L),
             timebankMeMs    = json.optLong("timebankMeMs",    120_000L),
             timebankOppMs   = json.optLong("timebankOppMs",   120_000L),
-            receivedAt      = System.currentTimeMillis()
+            receivedAt      = json.optLong("_at", System.currentTimeMillis())
         )
     }
 
@@ -1391,6 +1498,7 @@ class OnlineLobbyViewModel(
      *                           false při normálním odchodu ze hry – kompletní reset.
      */
     private fun resetGameState(preserveMatchInfo: Boolean = false) {
+        clearGameQueue()
         cancelMulliganTimer()
         cancelMulliganWatchdog()
         cancelOnlineDecisionTimer()
@@ -1405,6 +1513,9 @@ class OnlineLobbyViewModel(
         gameLog.value              = emptyList()
         lostToOpponent.value       = emptyList()
         opponentHandLoss.value     = emptyList()
+        deckBurns.value            = emptyList()
+        bombShown.value            = 0 to 0
+        bombQueued                 = 0 to 0
         lastPlayedCard.value       = null
         lastPlayedByMe.value       = false
         lastPlayedAction.value     = null

@@ -25,7 +25,11 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -49,9 +53,13 @@ private const val FX_LEAD_MS = 330L
 private const val FX_HP_WAIT_MS = 700L
 /** Pojistka: déle životy nikdy nedržet (efekty trvají nejvýš ~4 s). */
 private const val FX_HOLD_MAX_MS = 4500L
+/** Pauza mezi animacemi mých vlastních karet. */
+private const val MY_GAP_MS = 250L
 
 internal class BattleFxHost(private val lowEnd: Boolean) {
     val fx = BattleFx()
+    /** Efekty karet v ruce (hoření, zjevení) – kreslí se nad rukou, bojové efekty [fx] jsou pod ní. */
+    val hi = BattleFx()
     var tick by mutableLongStateOf(0L)
     private var hpTick by mutableIntStateOf(0)
     var running by mutableStateOf(false)
@@ -89,6 +97,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         fx.scale = c.width / 319f
         fx.W = size.width.toDouble() / fx.scale; fx.H = size.height.toDouble() / fx.scale
         fx.GY = (c.top + c.fx!!.groundY).toDouble() / fx.scale
+        hi.scale = fx.scale; hi.W = fx.W; hi.H = fx.H; hi.GY = fx.GY
         tilePos.forEachIndexed { i, t ->
             val (p, s) = t ?: return@forEachIndexed
             val x = (p.x - origin.x).toDouble() / fx.scale; val y = (p.y - origin.y).toDouble() / fx.scale
@@ -100,94 +109,342 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     }
 
     // ── Podržené životy: [hrad hráče, hradba hráče, hrad soupeře, hradba soupeře] ──
+    /**
+     * Jedna karta s efektem. Dokud nedopadne, ukazuje bojiště životy bez její změny ([from] → [to]).
+     * [to] se uzavře s další zahranou kartou, do té doby platí aktuální stav – efekty tak běží souběžně
+     * a každý ubírá jen svoje.
+     */
+    /** Místo ve frontě mých animací: karta čeká, až skončí [prev]. */
+    private class Ticket { var prev: Ticket? = null; val done = kotlinx.coroutines.CompletableDeferred<Unit>() }
+    private var tail: Ticket? = null
+    private fun enqueue(t: Ticket) { t.prev = tail?.takeIf { !it.done.isCompleted }; tail = t }
+    /** true = muselo se čekat. */
+    private suspend fun awaitTurn(t: Ticket): Boolean {
+        val p = t.prev ?: return false
+        t.prev = null
+        if (p.done.isCompleted) return false
+        kotlinx.coroutines.withTimeoutOrNull(9000L) { p.done.await() }
+        delay(MY_GAP_MS)
+        return true
+    }
+    private class Hold(val cf: CardFx, val card: Card, val action: CardAction?, val byPlayer: Boolean, val from: IntArray, val avail: IntArray) {
+        var to: IntArray? = null
+        var frac = 0.0
+        val healLate = card.fxId in HEAL_LATE
+        var healed = false
+        var run: FxRun? = null
+        val bomb = card.baseId in BOMBS
+        /** Past a efekt zahození zvuk karty jinak nespouštějí – hraje jen s efektem. */
+        val own = action != CardAction.PLAYED || bomb
+        val clips = ArrayList<SoundManager.Clip>()
+        val ticket = Ticket()
+        /** Efekt začal (nebo se konat nebude) – čekají na něj suroviny téže karty. */
+        val began = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var victimHand: () -> List<androidx.compose.ui.geometry.Rect> = { emptyList() }
+    }
+    /** Zahraná karta a ruce na obrazovce (kořen okna) – nastavuje bojiště. */
+    var flight: FlightOverlayState? = null
+    var myHand: () -> List<androidx.compose.ui.geometry.Rect> = { emptyList() }
+    var oppHand: () -> List<androidx.compose.ui.geometry.Rect> = { emptyList() }
+    /** Suroviny a stav z minulého složení (před právě zahranou kartou): hráč 0–3, soupeř 4–7. */
+    private val resPrev = IntArray(8)
+    /** Kolik kopií příští karty se zamíchá do balíčku (Chaotická replikace): hráč, soupeř. */
+    private val clonePrev = IntArray(2)
+    private val resQueue = ArrayList<ResChange>()
+    private class ResChange(val byPlayer: Boolean, val delayMs: Long, val toMine: Int, val toOpp: Int, val gain: Pair<Boolean, List<Pair<Int, Int>>>?, val drainOpp: Pair<Boolean, List<Pair<Int, Int>>>?, val drainSelf: Pair<Boolean, List<Pair<Int, Int>>>?, val mines: List<Pair<Int, Int>>? = null) {
+        /** Karta s vlastním efektem (suroviny až po něm); jinak vlastní místo ve frontě. */
+        var hold: Hold? = null
+        val ticket = Ticket()
+    }
+    private fun resIdx(t: ResourceType) = when (t) { ResourceType.MAGIC -> 0; ResourceType.ATTACK -> 1; ResourceType.STONES -> 2; ResourceType.CHAOS -> 3 }
+
+    /** Suroviny, které karta dává a ničí (podmíněné jen při splněné podmínce; krádeže mají svůj efekt). */
+    private fun resourceChange(card: Card, byPlayer: Boolean, cf: CardFx?, discarded: Boolean): ResChange? {
+        if (card.fxId == "C31") return null                      // vlastní animace
+        val me = if (byPlayer) 0 else 4; val opp = 4 - me; val hpMe = if (byPlayer) 0 else 2
+        fun map(o: Int) = ResourceType.entries.associateWith { resPrev[o + resIdx(it)] }
+        val fxs = (if (discarded) card.discardEffects else card.fxSource().effects).flatMap { e ->
+            if (e is CardEffect.ConditionalEffect) {
+                val ok = cardConditionMet(card.copy(effects = listOf(e)), map(me), actual[hpMe + 1], actual[hpMe], map(opp))
+                if (ok == true) listOf(e.effect) else emptyList()
+            } else listOf(e)
+        }
+        val mp = IntArray(4); val plus = IntArray(4); val minus = IntArray(4); val lost = IntArray(4)
+        // Karty zamíchané do balíčku (můj = hrajícího); Chaotická replikace klonuje až tuhle kartu
+        var mine = if (discarded) 0 else clonePrev[if (byPlayer) 0 else 1]; var his = 0
+        if (!discarded) {
+            val side = if (byPlayer) 0 else 1
+            val act = if (turnGains != null) gainPrev[side] else gainSeen[side]
+            for (g in act) if (g.cardType == null || g.cardType == card.type) plus[resIdx(g.type)] += g.amount
+        }
+        for (e in fxs) when (e) {
+            is CardEffect.AddMine           -> mp[resIdx(e.type)] += e.amount
+            is CardEffect.AddCardsToDeck    -> mine += e.count
+            is CardEffect.AddToOpponentDeck -> his += e.count
+            is CardEffect.AddResource   -> if (e.amount > 0) plus[resIdx(e.type)] += e.amount else lost[resIdx(e.type)] -= e.amount
+            is CardEffect.DrainResource -> { val i = resIdx(e.type); minus[i] += minOf(e.amount, resPrev[opp + i]) }
+            else -> {}
+        }
+        fun lst(a: IntArray) = a.withIndex().filter { it.value > 0 }.map { it.index to it.value }.ifEmpty { null }
+        val g = lst(plus)?.let { byPlayer to it }; val d = lst(minus)?.let { !byPlayer to it }; val s = lst(lost)?.let { byPlayer to it }
+        val mi = lst(mp)
+        if (g == null && d == null && s == null && mi == null && mine + his == 0) return null
+        // Přírůstek dolu se na políčku ukáže až s posledním seknutím
+        mi?.forEach { (i, _) -> mineHold[me + i] = minePrev[me + i] }
+        if (mi != null) mineTick++
+        // Karta s vlastním efektem: suroviny až po úderu
+        val extra = if (cf == null || discarded) 0L else if (cf.aim == FxAim.NONE) 900L else 1100L
+        return ResChange(byPlayer, FX_LEAD_MS + extra, if (byPlayer) mine else his, if (byPlayer) his else mine, g, d, s, mi)
+    }
+    /** Čeká se na vybranou surovinu: [base] = moje suroviny po zaplacení, [options] = (surovina, počet). */
+    private class Choice(val byPlayer: Boolean, val base: IntArray, val options: List<Pair<Int, Int>>)
+    private var choice: Choice? = null
+    /**
+     * „Toto kolo“: suroviny za každou další zahranou kartu (Válečné bubny, Archmág…): hráč, soupeř.
+     * Offline přímo ze stavu před kartou; online ho server neposílá, tak se počítají ze zahraných karet.
+     */
+    var turnGains: List<List<CardEffect.GainResourcePerCardPlayed>>? = null
+    private var gainPrev: List<List<CardEffect.GainResourcePerCardPlayed>> = listOf(emptyList(), emptyList())
+    private val gainSeen = arrayOf(ArrayList<CardEffect.GainResourcePerCardPlayed>(), ArrayList())
+    /** Doly: minulý stav a hodnota, která se drží do konce ražby (−1 = nedrží se). Hráč 0–3, soupeř 4–7. */
+    private val minePrev = IntArray(8)
+    private val mineHold = IntArray(8) { -1 }
+    private var mineTick by mutableIntStateOf(0)
+    private fun releaseMine(byPlayer: Boolean, i: Int) { val k = (if (byPlayer) 0 else 4) + i; if (mineHold[k] >= 0) { mineHold[k] = -1; mineTick++ } }
+    /** Přírůstek dolu k zobrazení. */
+    fun shownMine(isPlayer: Boolean, t: ResourceType, actual: Int): Int { mineTick; val h = mineHold[(if (isPlayer) 0 else 4) + resIdx(t)]; return if (h in 0 until actual) h else actual }
+    private fun watchChoice(card: Card, byPlayer: Boolean) {
+        val opts = card.fxSource().effects.filterIsInstance<CardEffect.DecisionChooseResource>().firstOrNull()?.options ?: return
+        val me = if (byPlayer) 0 else 4
+        val base = IntArray(4) { resPrev[me + it] }
+        if (!card.isXCost) base[resIdx(card.costType)] -= card.effectiveCost
+        choice = Choice(byPlayer, base, opts.map { resIdx(it.type) to it.amount })
+    }
+    private fun checkChoice(res: IntArray) {
+        val c = choice ?: return
+        val me = if (c.byPlayer) 0 else 4
+        val got = c.options.filter { (i, n) -> res[me + i] - c.base[i] >= n }.maxByOrNull { (i, _) -> res[me + i] - c.base[i] } ?: return
+        choice = null
+        resQueue.add(ResChange(c.byPlayer, if (c.byPlayer) 60L else FX_LEAD_MS, 0, 0, c.byPlayer to listOf(got), null, null)); seq++
+    }
+    private suspend fun play(r: ResChange) {
+        BattleFxClock.pending++
+        try {
+            val h = r.hold
+            if (h != null) { kotlinx.coroutines.withTimeoutOrNull(20_000L) { h.began.await() }; delay((r.delayMs - FX_LEAD_MS).coerceAtLeast(0L)) }
+            else { delay(if (awaitTurn(r.ticket)) 0L else r.delayMs) }
+            val run = start(r)
+            if (run != null) { var w = 0L; while (fx.acting(run) && w < 3000L) { delay(40); w += 40 } }
+        } finally {
+            r.ticket.done.complete(Unit)
+            BattleFxClock.pending--
+            r.mines?.forEach { (i, _) -> releaseMine(r.byPlayer, i) }
+        }
+    }
+    private fun start(r: ResChange): FxRun? {
+        if (!enabled || fx.art == null || !sync()) return null
+        val run = FxRun(fx.ec, 1)
+        fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
+        fx.slot = slotPos()
+        fx.start(run) {
+            for ((n, rc) in listOf(r.toMine to ArenaDecks.mine, r.toOpp to ArenaDecks.opponent)) if (n > 0 && rc != null)
+                shuffleIn(n, back(r.byPlayer), (rc.center.x - origin.x).toDouble() / scale, (rc.center.y - origin.y).toDouble() / scale, (rc.height / scale).toDouble().coerceAtLeast(40.0))
+            r.mines?.let { m -> val go = { mineGain(r.byPlayer, m) { i -> releaseMine(r.byPlayer, i) } }; if (r.gain != null) at(.5, go) else go() }
+            r.drainOpp?.let { drain(it.first, it.second) }
+            r.drainSelf?.let { drain(it.first, it.second) }
+            r.gain?.let { g -> if (r.drainOpp != null) at(.25) { gain(g.first, g.second) } else gain(g.first, g.second) }
+        }
+        BattleFxClock.acting = true
+        running = true
+        return run
+    }
+    private fun slotPos(): V? = flight?.target?.center?.let { V((it.x - origin.x).toDouble() / fx.scale, (it.y - origin.y).toDouble() / fx.scale) }
+
+    private val holds = ArrayList<Hold>()
+    private val fresh = ArrayList<Hold>()
     private var lastKey: String? = null
     private val actual = IntArray(4)
-    private val shown = IntArray(4)
-    private val from = IntArray(4)
-    private var held = false
-    private var heldFx: CardFx? = null
-    private var healLate = false
-    private var frac = 0.0
-    private var healed = false
-    /** Pořadí karty s efektem – spouští přehrání. Odhalení ztracených karet ho nemění. */
+    /** Pořadí karty s efektem – spouští přehrání. */
     var seq = 0
         private set
-    private var byPlayer = true
+
+    private fun change(h: Hold, i: Int) = (h.to ?: actual)[i] - h.from[i]
+    private fun loss(h: Hold, i: Int) = (-change(h, i)).coerceAtLeast(0)
 
     /** Volá bojiště při každém složení: zachytí novou kartu a vrátí životy k zobrazení. */
-    fun observe(values: IntArray, card: Card?, action: CardAction?, isPlayer: Boolean): IntArray {
+    fun observe(values: IntArray, res: IntArray, card: Card?, action: CardAction?, isPlayer: Boolean): IntArray {
         hpTick
         val key = if (card == null) "-" else "${card.id}|$action|$isPlayer"
         val first = lastKey == null
         if (key != lastKey) {
             lastKey = key
-            if (card == null || action == CardAction.PLAYED) { fx.onHit = {}; fx.onHeal = {} }   // dobíhající efekt už nesmí hýbat s životy
             val cf = if (first || !enabled || card == null || fx.art == null) null else cardFx(card, action)
+            // Další karta: změny životů odteď patří jí, ne předchozím (odhalení ztracených karet to nemění)
+            if (cf != null || card == null || action == CardAction.PLAYED) for (h in holds) if (h.to == null) h.to = actual.copyOf()
             if (cf != null) {
-                actual.copyInto(from); held = true; heldFx = cf; frac = 0.0; healed = false
-                healLate = card!!.baseId in HEAL_LATE; byPlayer = isPlayer
-                seq++
+                val h = Hold(cf, card!!, action, isPlayer, actual.copyOf(), resPrev.copyOfRange(if (isPlayer) 4 else 0, if (isPlayer) 8 else 4))
+                h.victimHand = if (isPlayer) oppHand else myHand
+                holds.add(h); fresh.add(h); seq++
+                if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
-            } else if (card == null || action == CardAction.PLAYED) { held = false; heldFx = null; seq++ }
+            } else if (card == null) { holds.clear(); fresh.clear(); seq++ }
+            if (card == null || action == CardAction.PLAYED) choice = null
+            if (card == null) gainSeen.forEach { it.clear() } else gainSeen[if (isPlayer) 1 else 0].clear()
+            if (!first && enabled && fx.art != null && card != null && action == CardAction.PLAYED) watchChoice(card, isPlayer)
+            if (!first && enabled && fx.art != null && card != null && (action == CardAction.PLAYED || action == CardAction.DISCARDED)) resourceChange(card, isPlayer, cf, action == CardAction.DISCARDED)?.let { r ->
+                r.hold = if (cf != null) holds.lastOrNull() else null
+                if (r.hold == null && isPlayer) enqueue(r.ticket)
+                resQueue.add(r); seq++
+            }
+            if (card != null && action == CardAction.PLAYED) gainSeen[if (isPlayer) 0 else 1].addAll(card.fxSource().effects.filterIsInstance<CardEffect.GainResourcePerCardPlayed>())
         }
         values.copyInto(actual)
-        for (i in 0..3) shown[i] = when {
-            !held                                      -> actual[i]
-            actual[i] < from[i]                        -> (from[i] + (actual[i] - from[i]) * frac).roundToInt()
-            healLate && !healed && actual[i] > from[i] -> from[i]
-            else                                       -> actual[i]
-        }
-        return shown.copyOf()
-    }
-
-    private fun release() { held = false; heldFx = null; BattleFxClock.clear(); hpTick++ }
-
-    /** Přehraje efekt poslední karty; každá nová karta (změna [seq]) předchozí běh zruší. */
-    suspend fun play(noCard: Boolean) {
-        val mine = seq
-        if (noCard) { fx.clear(); BattleFxClock.clear(); return }
-        val cf = heldFx ?: run { fx.abort(); return }
-        try {
-            delay(FX_LEAD_MS)
-            if (cf.aim == FxAim.NONE) {
-                if (!sync()) return
-                fx.abort(); fx.dir = if (byPlayer) 1 else -1
-            } else {
-                var waited = 0L
-                while (loss(0) + loss(1) + loss(2) + loss(3) == 0 && waited < FX_HP_WAIT_MS) { delay(30); waited += 30 }
-                val me = loss(0) + loss(1); val opp = loss(2) + loss(3)
-                if (me + opp == 0 || !sync()) return
-                // Cíl = strana, která přišla o víc; při shodě soupeř hrajícího
-                val hitOpp = if (me == opp) byPlayer else opp > me
-                val onWall = cf.aim == FxAim.WALL || (if (hitOpp) loss(3) > loss(2) else loss(1) > loss(0))
-                val t = bld(!hitOpp, onWall).takeIf { it.ready } ?: bld(!hitOpp, false)
-                fx.abort(); fx.dir = if (hitOpp) 1 else -1; fx.target = t
+        checkChoice(res)
+        turnGains?.let { gainPrev = it }
+        res.copyInto(resPrev, 0, 0, 8)
+        clonePrev[0] = res[8]; clonePrev[1] = res[9]
+        res.copyInto(minePrev, 0, 10, 18)
+        return IntArray(4) { i ->
+            var v = actual[i].toDouble()
+            for (h in holds) {
+                v += loss(h, i) * (1 - h.frac)
+                if (h.healLate && !h.healed) v -= change(h, i).coerceAtLeast(0)
             }
-            begin(cf)
-            var waited = 0L
-            while (fx.acting && waited < FX_HOLD_MAX_MS) { delay(40); waited += 40 }
-        } finally { if (seq == mine) release() }
-    }
-    private fun loss(i: Int) = (from[i] - actual[i]).coerceAtLeast(0)
-
-    private fun begin(cf: CardFx) {
-        BattleFxClock.busyFor(3000)
-        fx.onHit = { f ->
-            if (f > frac) { frac = f.coerceAtMost(1.0); hpTick++ }
-            // Po plném dopadu už soupeř čekat nemusí, dohasínání mu nevadí
-            if (f >= 1.0) { BattleFxClock.clear(); BattleFxClock.busyFor(350) }
+            v.roundToInt()
         }
-        fx.onHeal = { if (!healed) { healed = true; hpTick++ } }
-        cf.run(fx)
-        if (cf.aim == FxAim.NONE) BattleFxClock.busyFor(1600)
+    }
+
+    /** Efekty, které se mají spustit; prázdný slot (nová hra) všechno uklidí. */
+    fun takeFresh(noCard: Boolean): List<suspend () -> Unit> {
+        if (noCard) { tail = null; fx.clear(); hi.clear(); BattleFxClock.clear() }
+        val new = fresh.toList()
+        fresh.clear()
+        val rs = if (noCard) emptyList() else resQueue.toList()
+        resQueue.clear()
+        return new.map { h -> suspend { play(h) } } + rs.map { r -> suspend { play(r) } }
+    }
+
+    private fun release(h: Hold) {
+        holds.remove(h); h.frac = 1.0; h.healed = true; hpTick++
+        syncClock(0)
+    }
+    /** Soupeř čeká, dokud některý efekt ještě nedopadl. */
+    private fun syncClock(after: Long) {
+        BattleFxClock.clear()
+        if (holds.any { it.frac < 1.0 }) BattleFxClock.busyFor(2500) else if (after > 0) BattleFxClock.busyFor(after)
+    }
+
+    /** Přehraje efekt jedné karty vedle už běžících. */
+    private suspend fun play(h: Hold) {
+        val cue = CARD_CUES[h.card.fxId]
+        val res = h.card.soundResId
+        var clip: SoundManager.Clip? = null
+        var dir = if (h.byPlayer) 1 else -1
+        var target = if (h.byPlayer) fx.ec else fx.pc
+        BattleFxClock.pending++
+        try {
+            delay(30)
+            if (cue != null) clip = if (h.own) res?.let { SoundManager.prepare(it) } else CardSoundSync.claim(h.card)
+            // Moje karty jdou po sobě; karta, která čekala, je už dávno ve slotu – bez náběhu
+            val waitedTurn = awaitTurn(h.ticket)
+            if (waitedTurn && h !in holds) return
+            val early = ((cue?.start ?: 0.0) * 1000).toLong()
+            if (waitedTurn) { if (early < 0) { if (!h.own) clip?.fire(); delay(-early) } }
+            else if (early < 0) { delay((FX_LEAD_MS - 30 + early).coerceAtLeast(0)); if (!h.own) clip?.fire(); delay(-early) } else delay(FX_LEAD_MS - 30)
+            if (h.cf.aim != FxAim.NONE) {
+                var waited = 0L
+                val limit = if (h.bomb) 240L else FX_HP_WAIT_MS
+                while ((0..3).all { loss(h, it) == 0 } && h.to == null && waited < limit) { delay(30); waited += 30; if (waited >= 300 && !h.own) clip?.fire() }
+                val me = loss(h, 0) + loss(h, 1); val opp = loss(h, 2) + loss(h, 3)
+                // Bomba vybuchne vždy u toho, kdo ji lízl (online životy ubydou dřív, než se výbuch ukáže)
+                if (me + opp == 0 && !h.bomb) return
+                // Cíl = strana, která přišla o víc; při shodě soupeř hrajícího
+                val hitOpp = if (h.bomb) !h.byPlayer else if (me == opp) h.byPlayer else opp > me
+                val onWall = h.cf.aim == FxAim.WALL || (if (hitOpp) loss(h, 3) > loss(h, 2) else loss(h, 1) > loss(h, 0))
+                target = bld(!hitOpp, onWall).takeIf { it.ready } ?: bld(!hitOpp, false)
+                dir = if (hitOpp) 1 else -1
+            }
+            if (!sync()) return
+            if (holds.size > 10) holds.first().let { old -> if (old !== h) { old.run?.let { fx.kill(it) }; release(old) } }
+            val run = FxRun(target, dir)
+            h.run = run
+            run.avail = h.avail
+            begin(h, run, clip, cue, res)
+            h.began.complete(Unit)
+            var waited = 0L
+            while ((fx.acting(run) || hi.acting(run)) && waited < FX_HOLD_MAX_MS) {
+                // Další moje karta nečeká na dohasínání (plamínky), jen na konec hlavního děje
+                if (h.frac >= 1.0 && fx.custom.none { it.run === run } && hi.custom.none { it.run === run } && (h.cf.aim != FxAim.NONE || waited > 900)) h.ticket.done.complete(Unit)
+                delay(40); waited += 40
+            }
+        } finally {
+            // Efekt se nekonal: zvuk aspoň hned; odchod z bojiště: nic
+            h.began.complete(Unit); h.ticket.done.complete(Unit)
+            val alive = currentCoroutineContext().isActive
+            if (!h.own && alive) clip?.fire() else clip?.release()
+            h.clips.forEach { it.release() }
+            release(h)
+            BattleFxClock.pending--
+        }
+    }
+
+    private fun begin(h: Hold, run: FxRun, clip: SoundManager.Clip?, cue: CardCue?, resId: Int?) {
+        fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
+        syncClock(0)
+        run.onHit = { f ->
+            if (f > h.frac) {
+                h.frac = f.coerceAtMost(1.0); hpTick++
+                // Po plném dopadu už soupeř čekat nemusí, dohasínání mu nevadí
+                if (f >= 1.0) syncClock(350)
+            }
+        }
+        run.onHeal = { if (!h.healed) { h.healed = true; hpTick++ } }
+        fx.slot = slotPos()
+        // Kletba cen míří na karty v ruce oběti → kreslí se nad rukou
+        val eng = if (h.card.fxId == "121") hi else fx
+        if (eng === hi) {
+            hi.onSnd = fx.onSnd; hi.slot = fx.slot
+            hi.hexRects = h.victimHand().map { r -> android.graphics.RectF((r.left - origin.x) / fx.scale, (r.top - origin.y) / fx.scale, (r.right - origin.x) / fx.scale, (r.bottom - origin.y) / fx.scale) }
+        }
+        eng.start(run) {
+            h.cf.run(this)
+            if (clip != null && cue != null) {
+                at(cue.start) { clip.fire() }
+                if (resId != null) cue.more.forEach { d -> val c = SoundManager.prepare(resId); h.clips.add(c); at(cue.start + d) { c.fire() } }
+            }
+        }
+        BattleFxClock.acting = true
+        if (h.cf.aim == FxAim.NONE) { h.frac = 1.0; BattleFxClock.busyFor(1600) }
         running = true
+    }
+
+    /** Karta hořící v ruce: plameny na hraně, která po ní postupuje odspodu ([rect] v souřadnicích kořene okna). */
+    fun burnCard(rect: androidx.compose.ui.geometry.Rect, delayS: Double, dur: Double) {
+        if (!enabled || fx.art == null || !sync()) return
+        hi.onSnd = { s, v -> SoundManager.playFx(s, v) }
+        val k = fx.scale.toDouble()
+        val x0 = (rect.left - origin.x) / k; val w = rect.width / k; val y1 = (rect.bottom - origin.y) / k; val hh = rect.height / k
+        hi.start(FxRun(hi.ec, 1)) { burn(x0, y1, w, hh, delayS, dur) }
+        running = true
+    }
+
+    /** Vytvořená karta: světlo od zahrané karty ([from]) a zjevení na místě [to]. false = efekty nejsou k dispozici. */
+    fun conjure(from: Offset?, to: () -> Offset?, size: Size, fly: Double, dur: Double, opp: Boolean): Boolean {
+        if (!enabled || fx.art == null || !sync()) return false
+        hi.onSnd = { s, v -> SoundManager.playFx(s, v) }
+        val k = fx.scale.toDouble(); val f = from ?: to() ?: return false
+        hi.start(FxRun(hi.ec, if (opp) -1 else 1)) {
+            conjure((f.x - origin.x) / k, (f.y - origin.y) / k, { to()?.let { V((it.x - origin.x) / k, (it.y - origin.y) / k) } }, size.width / k, size.height / k, fly, dur)
+        }
+        running = true
+        return true
     }
 
     private var slow = 0.016
     /** Smyčka po snímcích; běží jen, dokud se něco děje. */
     suspend fun loop() {
         var last = withFrameNanos { it }
-        while (fx.busy) {
+        while (fx.busy || hi.busy) {
             val now = withFrameNanos { it }
             val raw = (now - last) / 1e9
             last = now
@@ -196,19 +453,25 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (slow > .024) fx.ql = (fx.ql - .012).coerceAtLeast(.35) else if (slow < .0185) fx.ql = (fx.ql + .004).coerceAtMost(1.0)
             sync()
             fx.step(raw.coerceIn(.001, .034))
+            hi.ql = fx.ql; hi.step(raw.coerceIn(.001, .034))
+            BattleFxClock.acting = fx.acting || hi.acting
             tick++
         }
-        fx.clear()
+        BattleFxClock.acting = false
+        fx.clear(); hi.clear()
         running = false
         tick++
     }
 }
 
+/** Bomba a Explodovaná bomba: vybuchují při líznutí (nezahrávají se). */
+private val BOMBS = setOf("C37", "C38")
+
 /** Efekt karty: zahraná, zahozená s efektem zahození, nebo vybuchlá past (Bomba). */
 private fun cardFx(card: Card, action: CardAction?): CardFx? = when {
-    card.baseId == "C37"                                               -> fxOf("C37")
-    action == CardAction.PLAYED                                        -> fxOf(card.baseId)
-    action == CardAction.DISCARDED && card.discardEffects.isNotEmpty() -> fxOf(card.baseId)
+    card.baseId in BOMBS                                               -> fxOf(card.baseId)
+    action == CardAction.PLAYED                                        -> fxOf(card.fxId)
+    action == CardAction.DISCARDED && card.discardEffects.isNotEmpty() -> fxOf(card.fxId)?.takeIf { it.aim != FxAim.NONE }
     else                                                               -> null
 }
 
@@ -217,19 +480,47 @@ internal fun rememberBattleFx(): BattleFxHost {
     val context = LocalContext.current
     val host = remember { BattleFxHost(isLowEndDevice(context)) }
     LaunchedEffect(host, host.enabled) {
-        if (host.enabled && host.fx.art == null) host.fx.art = withContext(Dispatchers.Default) { FxArt.load(context.resources) }
+        if (host.enabled && host.fx.art == null) {
+            host.fx.art = withContext(Dispatchers.Default) { FxArt.load(context.resources) }
+            host.hi.art = host.fx.art
+        }
     }
-    DisposableEffect(host) { onDispose { BattleFxClock.clear() } }
+    DisposableEffect(host, host.enabled) {
+        if (host.enabled) SoundManager.loadFx()
+        CardSoundSync.active = host.enabled
+        onDispose { BattleFxClock.clear(); BattleFxClock.acting = false; BattleFxClock.pending = 0; CardSoundSync.active = false; CardSoundSync.drop() }
+    }
     return host
 }
 
+/** Pořadí surovin v polích efektů. */
+private val FX_RES = listOf(ResourceType.MAGIC, ResourceType.ATTACK, ResourceType.STONES, ResourceType.CHAOS)
+
 /** Životy k zobrazení na bojišti (viz [BattleFxHost.observe]); bez hostitele rovnou skutečné. */
 @Composable
-internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, action: CardAction?, byPlayer: Boolean): IntArray {
+internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, action: CardAction?, byPlayer: Boolean, oppBack: Int): IntArray {
     val v = intArrayOf(player.castleHP, player.wallHP, ai.castleHP, ai.wallHP)
     val host = LocalBattleFx.current ?: return v
-    val shown = host.observe(v, card, action, byPlayer)
-    LaunchedEffect(host, host.seq) { host.play(card == null) }
+    val flight = LocalFlightOverlay.current
+    host.flight = flight
+    val myBack = playerCardBackResId()
+    val appRes = LocalContext.current.resources
+    LaunchedEffect(host, myBack, oppBack) {
+        val (a, b) = withContext(Dispatchers.Default) { FxArt.cardBack(appRes, myBack) to FxArt.cardBack(appRes, oppBack) }
+        host.fx.cardBacks[0] = a; host.fx.cardBacks[1] = b
+    }
+    val hand = player.hand.map { it.id }
+    host.myHand = { hand.mapNotNull { flight?.sources?.get(it) } }
+    fun r(p: PlayerState, t: ResourceType) = p.resources[t] ?: 0
+    val res = intArrayOf(r(player, ResourceType.MAGIC), r(player, ResourceType.ATTACK), r(player, ResourceType.STONES), r(player, ResourceType.CHAOS),
+        r(ai, ResourceType.MAGIC), r(ai, ResourceType.ATTACK), r(ai, ResourceType.STONES), r(ai, ResourceType.CHAOS),
+        player.cloneNextPlayed ?: 0, ai.cloneNextPlayed ?: 0,
+        *IntArray(8) { k -> (if (k < 4) player else ai).mines[FX_RES[k % 4]] ?: 0 })
+    host.turnGains = if (player.deck.any { it.id == "__dummy__" } || ai.deck.any { it.id == "__dummy__" }) null
+                     else listOf(player.gainResourcePerCardPlayed.toList(), ai.gainResourcePerCardPlayed.toList())
+    val shown = host.observe(v, res, card, action, byPlayer)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }
     return shown
 }
 
@@ -249,13 +540,38 @@ internal fun BattleFxBack(modifier: Modifier = Modifier) {
     }
 }
 
-/** Vrstva nad bojištěm, panely a rukou. Nesmí být ve vrstvě Offscreen (míchá se přičítáním). */
+/**
+ * Vrstva nad bojištěm a panely, ale POD kartami v ruce (karty mají přednost). V klasickém rozložení
+ * je ruka v pruhu dole – tam se efekty ořežou ([handBand]). Nesmí být ve vrstvě Offscreen (míchá se přičítáním).
+ */
 @Composable
-internal fun BattleFxLayer(host: BattleFxHost) {
-    LaunchedEffect(host.running) { if (host.running) host.loop() }
+internal fun BattleFxLayer(host: BattleFxHost, handBand: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)) {
     Canvas(Modifier.fillMaxSize().onGloballyPositioned { host.origin = it.positionInRoot(); host.size = it.size.toSize() }) {
         host.tick
-        if (host.running) drawIntoCanvas { host.fx.drawFront(it.nativeCanvas) }
+        if (host.running) drawIntoCanvas { c ->
+            val n = c.nativeCanvas
+            n.save()
+            if (handBand.value > 0f) n.clipRect(0f, 0f, size.width, size.height - handBand.toPx())
+            host.fx.drawFront(n)
+            n.restore()
+        }
+    }
+}
+
+/** Vrstva nad rukou: hoření a zjevení karet. Pohání i smyčku obou vrstev. */
+@Composable
+internal fun BattleFxTopLayer(host: BattleFxHost) {
+    // Jeden trvalý běh, který čeká na [running]. LaunchedEffect(host.running) smyčku nerozjel, když další efekt
+    // začal ve stejném snímku, kdy předchozí doběhl (true → false → true bez rekompozice), a animace pak stály.
+    LaunchedEffect(host) {
+        while (true) {
+            androidx.compose.runtime.snapshotFlow { host.running }.first { it }
+            host.loop()
+        }
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        host.tick
+        if (host.running && host.hi.busy) drawIntoCanvas { host.hi.drawFront(it.nativeCanvas) }
     }
 }
 

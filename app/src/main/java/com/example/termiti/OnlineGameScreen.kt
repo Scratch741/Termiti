@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -313,8 +314,10 @@ private fun OnlineGameplay(
     val lastCard       by vm.lastPlayedCard
     val lastCardByMe   by vm.lastPlayedByMe
     val lastCardAction by vm.lastPlayedAction
-    val myPs  = gs.myState.toPlayerState()
-    val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize)
+    // Bomby, které ještě nevybuchly na obrazovce, zatím hrad neubírají
+    val bombs by vm.bombShown
+    val myPs  = gs.myState.toPlayerState().also { it.castleHP += bombs.first * vm.bombDamage }
+    val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize).also { it.castleHP += bombs.second * vm.bombDamage }
     // Server nechává tah aktivní (isMyTurn zůstane true po MÉM zahrání) jen pro
     // combo karty / NextCardIsCombo boost - nekombo karta vždy rovnou ukončí tah
     // (viz GameSession.js _advanceTurn). Takže pokud jsem po svém zahrání pořád
@@ -417,7 +420,7 @@ private fun OnlineGameplay(
         when (lastCardAction) {
             CardAction.PLAYED    -> playSoundForCardGlobal(c)
             CardAction.DISCARDED -> SoundManager.playDiscard()
-            CardAction.BURNED    -> SoundManager.playAttack()   // soupeř spálil naši kartu
+            CardAction.BURNED    -> if (!(CardSoundSync.active && (c.baseId == "C37" || c.baseId == "C38"))) SoundManager.playAttack()   // soupeř spálil naši kartu
             CardAction.STOLEN    -> SoundManager.playAttack()
             null                 -> Unit
         }
@@ -465,6 +468,10 @@ private fun OnlineGameplay(
         }
     }
 
+    // ── Likvidace: karta shoří u balíčku, ze kterého byla spálena ──
+    val deckBurns by vm.deckBurns
+    BurnFromDeck(deckBurns, flight)
+
     val battleFx = rememberBattleFx()
     CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -478,6 +485,57 @@ private fun OnlineGameplay(
         )
         Box(Modifier.fillMaxSize().background(Color(0x88000000)))
 
+        // Rozložení „Aréna“ (Nastavení → Bojiště) – stejné jako offline, navíc odpočty u portrétů
+        val arenaUi = GameSettings.arenaLayout
+        if (arenaUi) {
+            val viewingOppHand = isGameOver && showOppHand
+            val myTurn         = gs.isMyTurn && !isGameOver
+            OnlineArena(
+                gs = gs, myPs = myPs, oppPs = oppPs, flight = flight, battleFx = battleFx,
+                displayHand = if (viewingOppHand) oppPs.hand else myPs.hand,
+                handOwner   = if (viewingOppHand) oppPs else myPs,
+                handOpp     = if (viewingOppHand) myPs else oppPs,
+                viewingOppHand = viewingOppHand, myTurn = myTurn, isGameOver = isGameOver,
+                isComboTurn = isComboTurn && !isGameOver,
+                opponentName = opponentName, opponentAvatar = matchInfo?.opponentAvatar ?: "enemy_icon_1",
+                opponentBanner = remember(opponentName) { opponentBannerSkin(opponentName) },
+                oppCardBack = cardBackSkinDrawable(matchInfo?.opponentCardBackSkin ?: "card_back_frame"),
+                playerPassives = playerPassives, opponentPassives = opponentPassives,
+                myTimer = timerText(isMe = true) to timerColor(isMe = true), oppTimer = timerText(isMe = false) to timerColor(isMe = false),
+                showOppHand = showOppHand,
+                onToggleHand = { showOppHand = !showOppHand },
+                onMenu = { if (reviewMode) onShowResult() else showMenu = true },
+                onLog  = { showLog = !showLog },
+                onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
+                onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) },
+                onEndTurn = { if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
+                onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
+            ) {
+                NewBattlefield(
+                    animateDraws          = !isGameOver,
+                    playerState           = myPs,
+                    aiState               = oppPs,
+                    lastCard              = lastCard,
+                    lastCardAction        = lastCardAction,
+                    lastCardIsPlayer      = lastCardByMe,
+                    modifier              = Modifier.fillMaxSize(),
+                    revealedAiCard        = if (oppPlayedFromHand) lastCard else null,
+                    revealedAiCardIdx     = if (oppPlayedFromHand) gs.oppState.lastPlayedIdx else null,
+                    oppLossQueue          = oppHandLoss,
+                    playerWinTarget       = gs.myWinTarget,
+                    aiWinTarget           = gs.oppWinTarget,
+                    playerMaxHand         = gs.myState.maxHandSize,
+                    aiMaxHand             = gs.oppState.maxHandSize,
+                    opponentCardBackResId = cardBackSkinDrawable(matchInfo?.opponentCardBackSkin ?: "card_back_frame"),
+                    playerCastleResId     = playerCastleSet().castleRes,
+                    opponentCastleResId   = castleSetOf(matchInfo?.opponentCastleSkin).castleRes,
+                    playerWallResId       = playerCastleSet().wallRes,
+                    opponentWallResId     = castleSetOf(matchInfo?.opponentCastleSkin).wallRes,
+                    backgroundResId       = vm.battleBackgroundResId.value,
+                    arena                 = true
+                )
+            }
+        } else
         Column(modifier = Modifier.fillMaxSize()) {
 
             // ── Separátor – horní okraj obrazovky (oddělení od letterbox pruhu) ──
@@ -653,6 +711,7 @@ private fun OnlineGameplay(
                 playerCastleHp   = handOwner.castleHP,
                 oppResources     = handOpp.resources,
                 onLongPressCard  = { card -> if (card.id != "__dummy__") cardPreview = card },
+                deck             = handOwner.deck,
                 animateDraws     = !isGameOver,   // review mód: přepínání rukou bez příletu
                 canDiscard       = !gs.myState.discardUsed,   // zahození jen 1× za kolo (server autoritativní)
                 // Pevná výška ruky – zabrání posunu lišty, když je ruka prázdná
@@ -664,8 +723,9 @@ private fun OnlineGameplay(
             )
         }
 
-        // Efekty karet nad bojištěm, panely a rukou
-        BattleFxLayer(battleFx)
+        // Efekty karet nad bojištěm a panely, pruh ruky dole zůstává volný
+        if (!arenaUi) BattleFxLayer(battleFx, handBand = 152.dp)
+        BattleFxTopLayer(battleFx)
 
         // ── Game-end delay (1s): blokuje veškerý vstup hráče ─────────────────
         val gameEndPending by vm.gameEndPending
@@ -945,5 +1005,156 @@ private fun OnlineGameOverOverlay(
                 onClick  = { vm.disconnect(); onBack() }
             )
         }
+    }
+}
+
+// ─── Rozložení „Aréna“ online ─────────────────────────────────────────────────
+
+/** Bojiště v rozložení Aréna (viz GameScreen). [field] = NewBattlefield přes celou obrazovku. */
+@Composable
+private fun OnlineArena(
+    gs: OnlineGameState, myPs: PlayerState, oppPs: PlayerState, flight: FlightOverlayState, battleFx: BattleFxHost,
+    displayHand: List<Card>, handOwner: PlayerState, handOpp: PlayerState,
+    viewingOppHand: Boolean, myTurn: Boolean, isGameOver: Boolean, isComboTurn: Boolean,
+    opponentName: String, opponentAvatar: String, opponentBanner: String, oppCardBack: Int,
+    playerPassives: List<PassiveAbility>, opponentPassives: List<PassiveAbility>,
+    myTimer: Pair<String, Color>, oppTimer: Pair<String, Color>,
+    showOppHand: Boolean,
+    onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit,
+    onMyStats: () -> Unit, onOppStats: () -> Unit,
+    onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
+    field: @Composable () -> Unit
+) {
+    val s = LocalStrings.current
+    var handZoom by remember { mutableStateOf(false) }
+    var handFocus by remember { mutableStateOf<String?>(null) }
+    var cardTouched by remember { mutableStateOf(false) }
+    val dragging by remember(flight) { androidx.compose.runtime.derivedStateOf { flight.dragGhost != null } }
+    val dragCard by remember(flight) { androidx.compose.runtime.derivedStateOf { flight.dragGhost?.card } }
+    LaunchedEffect(dragging) { if (dragging) { handZoom = false; handFocus = null } }
+    // „Váš tah“ jednou za kolo
+    var turnBanner by remember { mutableStateOf(0) }
+    var bannerTurn by remember { mutableStateOf(-1) }
+    LaunchedEffect(myTurn, gs.turnNumber) {
+        if (myTurn && gs.turnNumber != bannerTurn) { bannerTurn = gs.turnNumber; turnBanner++ }
+    }
+    val noMoves = myTurn && myPs.hand.none { c -> c.isXCost || (myPs.resources[c.costType] ?: 0) >= c.effectiveCost }
+    Box(
+        Modifier
+            .fillMaxSize()
+            // Klepnutí mimo ruku = oddálit (jen sleduje, nic nekonzumuje – viz GameScreen)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        var ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val down = ev.changes.firstOrNull { it.pressed && !it.previousPressed } ?: continue
+                        cardTouched = false
+                        var moved = false
+                        while (true) {
+                            ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                            if (!ch.pressed) {
+                                if (!moved && !cardTouched && ch.uptimeMillis - down.uptimeMillis < 350) { handZoom = false; handFocus = null }
+                                break
+                            }
+                        }
+                    }
+                }
+            }
+    ) {
+        field()
+        Box(
+            Modifier.fillMaxSize().background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.5f), 0.24f to Color.Transparent,
+                    0.66f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f)
+                )
+            )
+        )
+        Image(
+            painter            = painterResource(R.drawable.arena_stone_edge),
+            contentDescription = null,
+            modifier           = Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = 14.dp),
+            contentScale       = ContentScale.FillWidth
+        )
+        ArenaPlayerCorner(
+            state = myPs,
+            avatar = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
+            name = PlayerProfileManager.profile?.name ?: s.lbPlayer,
+            active = myTurn,
+            deckSize = myPs.deck.size, maxHand = gs.myState.maxHandSize, passives = playerPassives,
+            inspected = if (viewingOppHand) null
+                        else dragCard ?: handFocus?.takeIf { handZoom }?.let { k -> displayHand.firstOrNull { it.id == k.substringBefore("#dup") } },
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 10.dp)
+        )
+        ArenaOpponentCorner(
+            state = oppPs, avatar = opponentAvatar, name = opponentName,
+            active = !isGameOver && !gs.isMyTurn,
+            deckSize = oppPs.deck.size, maxHand = gs.oppState.maxHandSize, cardBackResId = oppCardBack,
+            passives = opponentPassives, bannerSkin = opponentBanner,
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 10.dp)
+        )
+        // Klepnutí na portrét = statistiky hráče; pod jménem odpočet
+        for (me in listOf(true, false)) {
+            val at = if (me) Alignment.TopStart else Alignment.TopEnd
+            val timer = if (me) myTimer else oppTimer
+            Column(
+                Modifier.align(at).padding(top = 8.dp).width(94.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    Modifier.size(76.dp).clickable(
+                        remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null
+                    ) { SoundManager.playMenuTap(); if (me) onMyStats() else onOppStats() }
+                )
+                if (!isGameOver) Text(
+                    timer.first,
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = timer.second, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum",
+                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
+                    ),
+                    modifier = Modifier
+                        .background(Color.Black.copy(alpha = 0.62f), androidx.compose.foundation.shape.RoundedCornerShape(5.dp))
+                        .padding(horizontal = 8.dp, vertical = 1.dp)
+                )
+            }
+        }
+        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 14.dp))
+        if (isGameOver) ArenaEndTurnButton(
+            label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, round = null, active = true, glow = OgGold,
+            onClick = onToggleHand,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp)
+        ) else {
+            val ending = myTurn && gs.myState.deckSize == 0 && gs.oppState.deckSize == 0
+            ArenaEndTurnButton(
+                label = when {
+                    ending      -> s.endGame
+                    isComboTurn -> s.endCombo
+                    myTurn      -> s.endTurn
+                    else        -> s.opponentTurn
+                },
+                round = "${s.round} ${gs.turnNumber}", active = myTurn,
+                glow = if (isComboTurn) OgChaosOrange else OgGold, hint = noMoves,
+                onClick = if (myTurn) onEndTurn else null,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp)
+            )
+        }
+        ArenaTurnBanner(trigger = turnBanner, text = s.yourTurn, modifier = Modifier.align(Alignment.TopCenter).offset(y = 132.dp))
+        BattleFxLayer(battleFx)
+        ArenaHand(
+            hand = displayHand, isPlayerTurn = myTurn, playerResources = handOwner.resources,
+            onPlayCard = onPlay, onDiscardCard = onDiscard,
+            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources,
+            lastPlayedType = handOwner.lastPlayedType,
+            onLongPressCard = onPreview,
+            animateDraws = !isGameOver, deck = handOwner.deck,
+            canDiscard = !gs.myState.discardUsed,
+            zoomed = handZoom, focusKey = handFocus,
+            onPressCard = { cardTouched = true; if (handZoom) handFocus = it },
+            onTapCard = { if (!handZoom) { handZoom = true; handFocus = null } else handFocus = it },
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ARENA_HAND_BOX)
+        )
+        ArenaDragHints(canDiscard = !gs.myState.discardUsed)
     }
 }

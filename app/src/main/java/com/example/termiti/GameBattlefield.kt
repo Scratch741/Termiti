@@ -166,7 +166,7 @@ fun NewBattlefield(
     arena: Boolean = false
 ) {
     // Životy na bojišti: během efektu karty drží hodnotu z doby před zásahem (viz BattleFxOverlay)
-    val fxHp = battleFxHp(playerState, aiState, lastCard, lastCardAction, lastCardIsPlayer)
+    val fxHp = battleFxHp(playerState, aiState, lastCard, lastCardAction, lastCardIsPlayer, opponentCardBackResId)
     BoxWithConstraints(
         modifier = modifier
             .clipToBounds()
@@ -204,9 +204,14 @@ fun NewBattlefield(
         val aiSlotIds    = remember { mutableStateListOf<Int>().apply { repeat(aiHandSize) { add(it) } } }
         var aiNextSlotId by remember { mutableIntStateOf(aiHandSize) }
         var aiNewSlotIds by remember { mutableStateOf(emptySet<Int>()) }
+        // Ruby karet, které si soupeř nelízl, ale vytvořil (víc nových karet, než ubylo v balíčku)
+        var aiConjuredIds by remember { mutableStateOf(emptySet<Int>()) }
+        val aiDeckSize = aiState.deck.size
+        val aiDeckPrev = remember { intArrayOf(aiDeckSize, 0) }   // minulý počet, kolik ubylo a ještě se neukázalo v ruce
         // Poslední známé pozice rubů + overlay pro ghost efekt spálené/ukradené karty
         val aiSlotRects = remember { mutableMapOf<Int, Rect>() }
         val lossFx      = LocalFlightOverlay.current
+        LocalBattleFx.current?.let { h -> androidx.compose.runtime.SideEffect { h.oppHand = { aiSlotRects.values.toList() } } }
         // Kurzor do oppLossQueue – konzumováno FIFO, jedna položka na jeden odebraný slot.
         var oppLossCursor by remember { mutableIntStateOf(0) }
         // Index ve frontě → (slot, pozice rubu), odkud ghost té ztráty odletí. Přiděluje
@@ -266,7 +271,8 @@ fun NewBattlefield(
             }
         }
 
-        LaunchedEffect(aiHandSize) {
+        LaunchedEffect(aiHandSize, aiDeckSize) {
+            aiDeckPrev[1] += (aiDeckPrev[0] - aiDeckSize).coerceAtLeast(0)
             if (aiSlotIds.size < aiHandSize) {
                 // Líznutí: přidej nové klíče na konec a označ je pro fly-in animaci
                 val added = mutableSetOf<Int>()
@@ -279,6 +285,10 @@ fun NewBattlefield(
                     aiNextSlotId++
                 }
                 aiNewSlotIds = added
+                val drawn = aiDeckPrev[1]
+                aiDeckPrev[1] = 0
+                if (aiSlotIds.size == added.size && drawn == 0 && aiConjuredIds.isEmpty() && lastCard == null) aiConjuredIds = emptySet()   // úvodní ruka
+                else aiConjuredIds = added.sorted().takeLast((added.size - drawn).coerceAtLeast(0)).toSet()
             } else if (aiSlotIds.size > aiHandSize) {
                 // Zahrání/zahození/spálení: odeber klíč na pozici zahrané karty
                 // (zbytek se přes animateItem plynule sesune), jinak z konce
@@ -328,6 +338,7 @@ fun NewBattlefield(
                     aiSlotRects.remove(removedKey)
                 }
             }
+            aiDeckPrev[0] = aiDeckSize
         }
 
         // Položky stripu: ruby + odhalená zahraná karta na své původní pozici.
@@ -409,8 +420,9 @@ fun NewBattlefield(
                     } else {
                         val slotKey   = item.first as Int
                         val appearIdx = remember(slotKey) {
-                            if (animateDraws && slotKey in aiNewSlotIds) aiNewSlotIds.sorted().indexOf(slotKey) else -1
+                            if (animateDraws && slotKey in aiNewSlotIds && slotKey !in aiConjuredIds) aiNewSlotIds.sorted().indexOf(slotKey) else -1
                         }
+                        val conjureIdx = remember(slotKey) { if (animateDraws) aiConjuredIds.sorted().indexOf(slotKey) else -1 }
                         val flyIn = remember(slotKey) { Animatable(if (appearIdx >= 0) 1f else 0f) }
                         var flyStartPx by remember(slotKey) { mutableFloatStateOf(0f) }
                         var backPos by remember(slotKey) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
@@ -419,6 +431,10 @@ fun NewBattlefield(
                             flyIn.animateTo(0f, tween(400, easing = FastOutSlowInEasing))
                         }
                         LaunchedEffect(animateDraws) { if (!animateDraws) flyIn.snapTo(0f) }
+                        val conj = conjureProgress(slotKey, conjureIdx >= 0, conjureIdx, androidx.compose.ui.geometry.Size(oHalfW * 2, oHalfH * 2), fromOpp = true) {
+                            androidx.compose.ui.geometry.Offset(backPos.x + oHalfW, backPos.y + oHalfH)
+                        }
+                        val conjMask = remember(slotKey) { if (conjureIdx >= 0) BurnMask(magic = true) else null }
                         ArenaCardBack(
                             resId    = opponentCardBackResId,
                             modifier = Modifier
@@ -445,6 +461,7 @@ fun NewBattlefield(
                                         rotationZ    = ar + p * 10f
                                     }
                                 }
+                                .then(if (conjMask != null) Modifier.conjured(conj, conjMask) else Modifier)
                         )
                     }
                 }

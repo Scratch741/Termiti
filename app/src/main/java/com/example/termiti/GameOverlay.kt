@@ -122,7 +122,13 @@ internal fun HpFloats(hp: Int, sizeSp: Float = 15f, startOffsetY: Dp = 0.dp) {
         val d = hp - prev.intValue
         prev.intValue = hp
         if (d == 0) return@LaunchedEffect
-        val evt = DeltaEvt(System.nanoTime(), d)
+        // Zásah po částech (dvě rány po 2): číslo naskočí znovu s celkovým součtem, ne jako druhé −2.
+        // Časovač odstranění běží v tomto efektu a další změna ho zruší – staré záznamy uklidit tady.
+        val now = System.nanoTime()
+        events.removeAll { now - it.id > 3_000_000_000L }
+        val old = events.lastOrNull()?.takeIf { (it.delta < 0) == (d < 0) && now - it.id < 1_200_000_000L }
+        if (old != null) events -= old
+        val evt = DeltaEvt(now, d + (old?.delta ?: 0))
         events += evt
         delay(3000)
         events -= evt

@@ -496,6 +496,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      * jedinou proměnnou `lastCard`, kterou dvě synchronní volání přepsaly dřív, než proběhla
      * rekompozice mezi nimi.
      */
+    /** Karty spálené přímo v balíčku (Likvidace) – bojiště je nechá shořet u balíčku; isMine = z mého. */
+    var deckBurnLog        = androidx.compose.runtime.mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
     var aiHandLossLog      = androidx.compose.runtime.mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
     /** Snímky pro replay aktuální hry. */
     private val replayFrames = mutableListOf<ReplayFrame>()
@@ -730,6 +732,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // a rozjela by kurzor pro všechny další ztráty.
                 cardHistory.appendHistory(chosen, CardAction.BURNED, isMine = false)
                 addCardLog("Hráč", chosen, CardAction.BURNED, isMe = false)
+                deckBurnLog.value = deckBurnLog.value + CardHistoryEntry(chosen, CardAction.BURNED, isMine = false)
                 revealOpponentLosses(listOf(chosen to CardAction.BURNED))
             }
             is CardEffect.DecisionChooseType -> {
@@ -834,16 +837,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         addCardLog("Hráč", b, CardAction.BURNED, isMe = true, overdraw = true)
                         recordCard(b, CardAction.BURNED, isPlayer = true)
                     }
-                    gameState.value = old.copy(
+                    if (drawResult.traps.isNotEmpty()) revealTraps(drawResult.traps.map { it to true }, player, ai, old)
+                    else gameState.value = old.copy(
                         playerState  = player.deepCopy(),
                         aiState      = ai,
                         activePlayer = ActivePlayer.AI
                     )
-                    for (trap in drawResult.traps) {
-                        reportTrap(trap, player, isPlayer = true)
-                        gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.AI)
-                        delay(1000L)
-                    }
                 }
                 // Pauza: Compose musí stihnout rekomponovat s deepCopy stavem (líznutá karta
                 // je vidět) DŘÍVE, než finishTurn přepíše gameState mutable player referencí.
@@ -1245,6 +1244,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // jen u skutečné ztráty z ruky, což se pozná až podle overdrawIds.
         val oppLosses   = mutableListOf<Pair<Card, CardAction>>()
         val overdrawIds = mutableSetOf<String>()
+        val traps       = mutableListOf<Pair<Card, Boolean>>()
         applyEffects(card.effects, player, ai, allCards, xValue = xValue,
             onOpponentCardLost = { lostCard, action ->
                 cardHistory.appendHistory(lostCard, action, isMine = false)
@@ -1263,7 +1263,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             onOverdrawBurn = { burned, isSelf ->
                 if (isSelf) showOverdrawBurn(burned, isPlayer = true)
                 else        overdrawIds.add(burned.id)   // zobrazí revealOpponentLosses
-            })
+            },
+            onTrap = { trap, isSelf -> traps.add(trap to isSelf) })
         // Log: kartu, kterou soupeř PŘELÍZL (plná ruka při Studni vědomostí apod.), si spálil
         // on sám – i když se to stalo v mém tahu. Skutečné spálení/krádež je moje akce.
         // (Přelíznutí se pozná až teď: onOverdrawBurn chodí až po onOpponentCardLost.)
@@ -1323,6 +1324,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (decisionFx != null) {
             val options = buildDecisionOptions(decisionFx, player, ai, excludeId = card.id)
             if (options.isNotEmpty() || decisionFx is CardEffect.DecisionChooseResource) {
+                traps.forEach { (t, mine) -> reportTrap(t, if (mine) player else ai, mine) }
                 decisionPlayer       = player
                 decisionAi           = ai
                 decisionOld          = old
@@ -1353,17 +1355,23 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         val s1 = old.copy(playerState = player, aiState = ai)
         addReplayFrame(s1, card, isPlayer = true, action = CardAction.PLAYED)
-        s1.checkWinCondition()?.let { result ->
+        if (traps.isEmpty()) s1.checkWinCondition()?.let { result ->
             isPlayerComboTurn.value = false
             scheduleGameEnd(result, s1); return
         }
 
-        if (pendingDrawCount > 0) {
+        if (pendingDrawCount > 0 || traps.isNotEmpty()) {
             // Postupný líz: každá karta dolízne zvlášť se zvukem + animací
             val isComboCard = card.isCombo || nextComboBoost
             gameScope.launch(crashHandler) {
                 // Zamkni hráče během lízání
-                gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
+                if (traps.isEmpty()) gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
+                else {
+                    // Soupeř si po mé kartě lízl past: nejdřív ať je vidět karta, pak výbuchy
+                    revealTraps(traps, player, ai, old, lead = 900L)
+                    val s = old.copy(playerState = player, aiState = ai)
+                    s.checkWinCondition()?.let { result -> isPlayerComboTurn.value = false; scheduleGameEnd(result, s); return@launch }
+                }
                 repeat(pendingDrawCount) {
                     // Odstup mezi líznutími; zvuk hraje animace příletu karty (HandPanel)
                     delay(500L)
@@ -1374,16 +1382,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         addCardLog("Hráč", b, CardAction.BURNED, isMe = true, overdraw = true)
                         recordCard(b, CardAction.BURNED, isPlayer = true)
                     }
-                    gameState.value = old.copy(
+                    if (drawResult.traps.isNotEmpty()) revealTraps(drawResult.traps.map { it to true }, player, ai, old)
+                    else gameState.value = old.copy(
                         playerState  = player.deepCopy(),
                         aiState      = ai,
                         activePlayer = ActivePlayer.AI
                     )
-                    for (trap in drawResult.traps) {
-                        reportTrap(trap, player, isPlayer = true)
-                        gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.AI)
-                        delay(1000L)
-                    }
                 }
                 // Pauza: Compose musí stihnout rekomponovat s deepCopy stavem (líznutá karta
                 // je vidět) DŘÍVE, než finishTurn přepíše gameState mutable player referencí.
@@ -1413,6 +1417,19 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             isPlayerComboTurn.value = false
             finishTurn(old, player, ai)
         }
+    }
+
+    /** Pauza soupeře: po konci hráčova tahu a mezi jeho kartami. */
+    private val AI_PAUSE_MS = 1500L
+    /** Po konci poslední animace: než soupeř zahraje další kartu / než předá tah. */
+    private val AI_AFTER_FX_MS = 1000L
+    private val HANDOVER_MS = 500L
+    /** Počká na konec všech animací a pak [pause]; když žádná neběžela, aspoň [min] od teď. */
+    private suspend fun afterEffects(pause: Long, min: Long) {
+        val t0 = System.currentTimeMillis()
+        val any = BattleFxClock.awaitIdle()
+        val rest = min - (System.currentTimeMillis() - t0)
+        delay((if (any) maxOf(pause, rest) else rest).coerceAtLeast(0L))
     }
 
     /** Hráč explicitně ukončí tah (po sehrání combo karet). */
@@ -1526,7 +1543,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // (StealCard/BurnCard). Bez toho AI zahraje dřív, než hráč uvidí,
             // co ukradl – a její karta odhalení okamžitě přebije.
             oppLossRevealJob?.join()
-            delay((500L..1000L).random())
+            afterEffects(AI_AFTER_FX_MS, AI_PAUSE_MS)
 
             // ── Tah AI ────────────────────────────────────────────────────────
             // AI dostane zdroje a líže 1 kartu na ZAČÁTKU svého tahu
@@ -1543,11 +1560,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
                     delay(750L)
                 }
-                for (trap in drawResult.traps) {
-                    reportTrap(trap, ai, isPlayer = false)
-                    gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
-                    delay(1000L)
-                }
+                if (drawResult.traps.isNotEmpty()) revealTraps(drawResult.traps.map { it to false }, player, ai, old)
                 // Zkontroluj výhru ihned po výbuchu — AI mohla zemřít před prvním tahem
                 if (drawResult.traps.isNotEmpty()) {
                     val afterTrap = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
@@ -1612,8 +1625,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             ai.deck.shuffle()
                             ai.cloneNextPlayed = null
                         }
+                        // Líznuté pasti: vybuchnou až po zobrazení zahrané karty (revealTraps)
+                        val aiTraps = mutableListOf<Pair<Card, Boolean>>()
                         // DrawPerCardPlayed: efekty nastavené předchozími kartami AI → líz 1 za každý odpovídající filtr
-                        repeat(ai.drawCardOnPlay.count { it.isEmpty() || it == aiCard.type }) { ai.drawCards(1); SoundManager.playCardDraw() }
+                        repeat(ai.drawCardOnPlay.count { it.isEmpty() || it == aiCard.type }) { 
+                            val r = ai.drawCards(1, old.aiMaxHand); SoundManager.playCardDraw()
+                            r.traps.forEach { aiTraps.add(it to false) }
+                            r.burned.forEach { b -> cardHistory.appendHistory(b, CardAction.BURNED, isMine = false); addCardLog("AI", b, CardAction.BURNED, isMe = false, overdraw = true) }
+                        }
                         // GainResourcePerCardPlayed: přidej zdroje nastavené předchozí kartou AI (s filtrem typu)
                         for (grp in ai.gainResourcePerCardPlayed) {
                             if (grp.cardType == null || grp.cardType == aiCard.type) {
@@ -1638,6 +1657,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         // by ji odhalení okamžitě přebilo a hráč by nevěděl, CO ho
                         // to stálo. Boolean = karta patřila hráči.
                         val aiPendingReveals = mutableListOf<Pair<Card, Boolean>>()
+                        val aiDeckBurns = mutableSetOf<String>()   // z nich ty spálené v balíčku (Likvidace)
                         // Karty, o které hráč přišel při této AI kartě; zapíšou se až po
                         // applyEffects, kdy je jasné, které z nich si hráč přelízl sám.
                         val aiCausedLosses = mutableListOf<Pair<Card, CardAction>>()
@@ -1652,9 +1672,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                         cardHistory.appendHistory(b, CardAction.BURNED, isMine = false)
                                         addCardLog("AI", b, CardAction.BURNED, isMe = false, overdraw = true)
                                     }
-                                    r.traps.forEach { trap ->
-                                        reportTrap(trap, state, isPlayer = false)
-                                    }
+                                    r.traps.forEach { trap -> aiTraps.add(trap to (state === player)) }
                                 }
                             },
                             maxHandSize = old.aiMaxHand,
@@ -1667,7 +1685,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             // isSelf = true → přeteklo AI; false → přeteklo hráči
                             onOverdrawBurn = { burned, isSelf ->
                                 aiPendingReveals.add(burned to !isSelf)
-                            }
+                            },
+                            onTrap = { trap, isSelf -> aiTraps.add(trap to !isSelf) }
                         )
                         aiCausedLosses.forEach { (card, action) ->
                             recordOpponentLoss(card, action,
@@ -1709,6 +1728,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                         cardHistory.appendHistory(chosen, CardAction.BURNED, isMine = true)
                                         addCardLog("AI", chosen, CardAction.BURNED, isMe = false)
                                         aiPendingReveals.add(chosen to true)
+                                        aiDeckBurns.add(chosen.id)
                                     }
                                 }
                                 is CardEffect.DecisionChooseType -> {
@@ -1828,8 +1848,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         for ((lost, isPlayerCard) in aiPendingReveals) {
                             delay(650L)
                             showLostCard(lost, CardAction.BURNED, isPlayer = isPlayerCard)
-                            SoundManager.playCardDraw()
+                            if (lost.id in aiDeckBurns) deckBurnLog.value = deckBurnLog.value + CardHistoryEntry(lost, CardAction.BURNED, isMine = true)
+                            else SoundManager.playCardDraw()
                         }
+                        if (aiTraps.isNotEmpty()) revealTraps(aiTraps, player, ai, old, lead = 1000L)
 
                         if (aiCard.isCombo || aiNextComboBoost) {
                             // Combo: pauza + mezistate + pokračuj.
@@ -1852,9 +1874,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                 ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
                                                             canDiscard = !aiDiscardUsed, playerWaited = false)
                             pendingAiChoice = nextChoice
-                            // Další karta comba přijde → 1s, aby ji hráč stihl přečíst.
+                            // Další karta comba přijde → 1,5 s, aby ji hráč stihl přečíst.
                             // Tahle byla poslední → jen 0,5s, není na co čekat.
-                            delay(if (nextChoice is AiAction.Play) 1000L else 500L)
+                            if (nextChoice is AiAction.Play) afterEffects(AI_AFTER_FX_MS, AI_PAUSE_MS) else delay(500L)
                         } else {
                             aiContinues = false     // normální karta → konec tahu AI
                         }
@@ -1918,7 +1940,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             aiState      = ai.deepCopy(),
                             activePlayer = ActivePlayer.AI
                         )
-                        delay(1000L)
+                        afterEffects(AI_AFTER_FX_MS, AI_PAUSE_MS)
                     }
                 }
             }
@@ -1942,7 +1964,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
             // ── Mezistav: hráč chvíli vidí AI s méně kartami (po sehrání, před lízem) ──
             gameState.value = s2
-            delay(350L)
+            afterEffects(HANDOVER_MS, 350L)   // předání tahu až po poslední animaci
 
             // ── Konec kola: příprava hráčova tahu ────────────────────────────
             player.generateResources()
@@ -1955,19 +1977,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     // Overdraw: ukaž spálenou kartu v discard slotu (oranžový prstenec)
                     recordCard(b, CardAction.BURNED, isPlayer = true)
                 }
-                for (trap in drawResult.traps) {
-                    reportTrap(trap, player, isPlayer = true)
-                    // activePlayer = AI i tady: `old` je stav z HRÁČOVA tahu, takže bez
-                    // něj by se na tu vteřinu odemklo ovládání. Hráč by stihl zahrát
-                    // kartu do stavu, který zbytek finishTurn vzápětí přepíše svou
-                    // (starší) kopií – zahraná karta by na okamžik skočila zpět do ruky.
-                    gameState.value = old.copy(
-                        playerState  = player.deepCopy(),
-                        aiState      = ai.deepCopy(),
-                        activePlayer = ActivePlayer.AI
-                    )
-                    delay(1000L)
-                }
+                // activePlayer = AI (viz revealTraps): `old` je stav z HRÁČOVA tahu, jinak by se na tu
+                // chvíli odemklo ovládání a hráč by zahrál kartu do stavu, který se vzápětí přepíše.
+                if (drawResult.traps.isNotEmpty()) revealTraps(drawResult.traps.map { it to true }, player, ai, old)
             }
             // Quick draw: extra karta na hráčově prvním tahu (pokud AI šla první)
             if (!quickDrawUsed) {
@@ -2058,7 +2070,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Nastaví finální stav hry, přehraje zvuk a po 1s odhalí game-over overlay.
+     * Nastaví finální stav hry; až doběhne poslední animace, přehraje zvuk a odhalí game-over overlay.
      * Během prodlevy je [gameEndPending] = true → UI blokuje veškerý vstup.
      */
     private fun scheduleGameEnd(result: GameResult, snapshot: GameState) {
@@ -2079,11 +2091,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         )
         gameState.value = snapshot
         gameEndPending.value = true
-        if (result.isPlayerWin()) SoundManager.playWin() else SoundManager.playLose()
         gameEndJob?.cancel()
         gameEndJob = gameScope.launch(crashHandler) {
             kotlinx.coroutines.delay(1750L)
-            BattleFxClock.await()   // výsledek až po dopadu poslední karty
+            BattleFxClock.awaitEnd()   // výsledek až po dopadu poslední karty
+            if (result.isPlayerWin()) SoundManager.playWin() else SoundManager.playLose()
             gameOver.value = result
             gameEndPending.value = false
         }
@@ -2122,6 +2134,34 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      * Skutečnou příčinu i dopad vysvětlí systémová hláška [trapLogMsg], která
      * pastí pojmenuje ("Lízl jsi Bombu — hrad −5").
      */
+    /**
+     * Odpálí líznuté pasti JEDNU PO DRUHÉ. [PlayerState.drawCards] ubere životy za všechny naráz,
+     * proto se ve zobrazeném stavu zatím přičítají zpět a ubydou až s výbuchem té své.
+     * Boolean u pasti = lízl ji hráč.
+     */
+    private suspend fun revealTraps(traps: List<Pair<Card, Boolean>>, player: PlayerState, ai: PlayerState, old: GameState, lead: Long = 0L) {
+        fun dmg(t: Card) = (t.effects.filterIsInstance<CardEffect.TrapOnDraw>().firstOrNull()?.effect as? CardEffect.AttackCastle)?.amount ?: 0
+        var mine = traps.filter { it.second }.sumOf { dmg(it.first) }
+        var his  = traps.filter { !it.second }.sumOf { dmg(it.first) }
+        fun emit() {
+            gameState.value = old.copy(
+                playerState  = player.deepCopy().also { it.castleHP += mine },
+                aiState      = ai.deepCopy().also { it.castleHP += his },
+                activePlayer = ActivePlayer.AI
+            )
+        }
+        emit()
+        if (lead > 0L) delay(lead)
+        for ((trap, isPlayer) in traps) {
+            if (isPlayer) mine -= dmg(trap) else his -= dmg(trap)
+            reportTrap(trap, if (isPlayer) player else ai, isPlayer)
+            emit()
+            delay(TRAP_GAP_MS)
+        }
+    }
+    /** Rozestup výbuchů – každý má svou animaci i číslo. */
+    private val TRAP_GAP_MS = 1600L
+
     private fun reportTrap(trap: Card, state: PlayerState, isPlayer: Boolean) {
         val explosion = injectExplosionPlaceholder(state)
         if (explosion != null) {
@@ -3304,6 +3344,7 @@ fun detectCardSound(card: Card): CardSound {
  * Priorita: soundResId > card.sound > auto-detekce z efektů.
  */
 fun playSoundForCardGlobal(card: Card) {
+    if (CardSoundSync.take(card)) return   // pustí bojiště ve chvíli výstřelu / úderu
     if (card.soundResId != null) {
         SoundManager.playCustom(card.soundResId)
         return

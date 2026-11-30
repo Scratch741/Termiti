@@ -175,6 +175,10 @@ fun GameScreen(
         }
     }
 
+    // ── Likvidace: karta shoří u balíčku, ze kterého byla spálena ──
+    val deckBurns by viewModel.deckBurnLog
+    BurnFromDeck(deckBurns, flight)
+
     val battleFx = rememberBattleFx()
     CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -374,6 +378,8 @@ fun GameScreen(
                     text     = s.yourTurn,
                     modifier = Modifier.align(Alignment.TopCenter).offset(y = 132.dp)
                 )
+                // Efekty karet: nad bojištěm a panely, pod mou rukou
+                BattleFxLayer(battleFx)
                 // Moje ruka: vějíř dole uprostřed, zmenšený/přiblížený od spodní hrany
                 ArenaHand(
                     hand            = displayHand,
@@ -387,6 +393,7 @@ fun GameScreen(
                     lastPlayedType  = handOwner.lastPlayedType,
                     onLongPressCard = { cardPreview = it },
                     animateDraws    = gameOver == null && !skipHandDeal,
+                    deck            = handOwner.deck,
                     canDiscard      = !viewModel.playerDiscardUsed.value,
                     zoomed          = handZoom,
                     focusKey        = handFocus,
@@ -588,6 +595,7 @@ fun GameScreen(
                 // review mód: přepínání rukou bez příletu; skipHandDeal: karty právě
                 // doletěly z mulliganu, nesmí se rozdat podruhé
                 animateDraws     = gameOver == null && !skipHandDeal,
+                deck             = handOwner.deck,
                 canDiscard       = !viewModel.playerDiscardUsed.value,
                 // "" = krok tutoriálu žádnou kartu nečeká → žádná nevypadá hratelně
                 tutorialCardBaseId = if (tutorialStep == null || isMulligan || gameOver != null) null
@@ -600,8 +608,9 @@ fun GameScreen(
             )
         }
 
-        // Efekty karet nad bojištěm, panely a rukou
-        BattleFxLayer(battleFx)
+        // Klasické rozložení: efekty nad bojištěm a panely, pruh ruky dole zůstává volný
+        if (!arenaUi) BattleFxLayer(battleFx, handBand = 152.dp)
+        BattleFxTopLayer(battleFx)
 
         // ── Dialogy a overlay ─────────────────────────────────────────────────
         gameOver?.let { result ->

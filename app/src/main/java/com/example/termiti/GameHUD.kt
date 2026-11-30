@@ -189,7 +189,7 @@ fun NewTopBar(
                 )
             }
 
-            DeckCountChip(playerCardBackResId(), playerDeckSize)
+            Box(Modifier.onGloballyPositioned { ArenaDecks.mine = it.boundsInRoot() }) { DeckCountChip(playerCardBackResId(), playerDeckSize) }
             if (playerPassives.isNotEmpty()) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -265,7 +265,7 @@ fun NewTopBar(
                     }
                 }
             }
-            DeckCountChip(opponentCardBackResId, aiDeckSize)
+            Box(Modifier.onGloballyPositioned { ArenaDecks.opponent = it.boundsInRoot() }) { DeckCountChip(opponentCardBackResId, aiDeckSize) }
 
             if (opponentLevel >= 0) {
                 PlainButton(
@@ -812,7 +812,9 @@ fun HandPanel(
      * vypadá jako hratelná. Prázdný řetězec = krok žádnou kartu nečeká (nehratelné jsou všechny).
      * null = tutoriál neběží.
      */
-    tutorialCardBaseId: String? = null
+    tutorialCardBaseId: String? = null,
+    /** Balíček majitele ruky – podle něj se pozná líznutá karta od vytvořené (null = nerozlišovat). */
+    deck: List<Card>? = null
 ) {
     // clipToBounds: karta tažená nahoru k zahození (a přilétající líznutá karta) mizí
     // pod dělicí čárou nad rukou, nekreslí se přes herní plán. LazyRow ořezává jen
@@ -869,6 +871,7 @@ fun HandPanel(
         val dealtIds = remember { mutableStateOf(hand.map { it.id }.toSet()) }
         val newIds   = if (animateDraws) hand.map { it.id }.filter { it !in dealtIds.value }
                        else emptyList()
+        val conjured = conjuredIds(hand, newIds, deck)
         LaunchedEffect(handKeys) { dealtIds.value = hand.map { it.id }.toSet() }
         LazyRow(
             modifier              = Modifier.fillMaxWidth(),
@@ -881,7 +884,12 @@ fun HandPanel(
                                  (tutorialCardBaseId == null || card.baseId == tutorialCardBaseId)
                 val discardOk  = isPlayerTurn && canDiscard
                 // Pořadí mezi nově líznutými (latch při vstupu do kompozice); -1 = stará karta
-                val appearIdx = remember(card.id) { newIds.indexOf(card.id) }
+                val conjureIdx = remember(card.id) { newIds.filter { it in conjured }.indexOf(card.id) }
+                val appearIdx = remember(card.id) { newIds.filter { it !in conjured }.indexOf(card.id) }
+                var cardCenter by remember(card.id) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+                val cardSize = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.geometry.Size(100.dp.toPx(), 140.dp.toPx()) }
+                val conj = conjureProgress(card.id, conjureIdx >= 0, conjureIdx, cardSize) { cardCenter }
+                val conjMask = remember(card.id) { if (conjureIdx >= 0) BurnMask(magic = true) else null }
                 val flyIn     = remember(card.id) { Animatable(if (appearIdx >= 0) 1f else 0f) }
                 // Vzdálenost karty od PRAVÉHO okraje obrazovky → let vždy startuje
                 // za krajem („z voidu"), nezávisle na počtu karet v ruce.
@@ -911,7 +919,10 @@ fun HandPanel(
                         .graphicsLayer { if (flightState?.isHiddenByDrag(card.id) == true) alpha = 0f }
                         .onGloballyPositioned { c ->
                             flyStartPx = c.findRootCoordinates().size.width - c.positionInRoot().x
+                            val o = c.positionInRoot()
+                            cardCenter = androidx.compose.ui.geometry.Offset(o.x + c.size.width / 2f, o.y + c.size.height / 2f)
                         }
+                        .then(if (conjMask != null) Modifier.conjured(conj, conjMask) else Modifier)
                         .graphicsLayer {
                             val p = flyIn.value
                             val startX = if (flyStartPx > 0f) flyStartPx else 700.dp.toPx()

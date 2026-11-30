@@ -17,6 +17,21 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [Nevydáno]
+
+### Nové
+- Animace surovin a dolů (získání, ničení, krádeže v přesném počtu), zamíchání karet do balíčku, zjevení vytvořených karet, hořící karty, Kletba cen, Chaotický výměník, Zamořené krysy, Invaze.
+- Zvuky karet sladěné s úderem a zvuky dopadů.
+- Rozložení „Aréna“ i v online hře.
+
+### Změněno
+- Animace jdou po sobě (moje s pauzou 0,25 s), soupeř a výsledek hry na ně čekají; online se karty soupeře přehrávají frontou.
+- Přepracované animace řady karet (Berserk, Momentum, Vzájemná zkáza, Démon…), nové zvuky Prokletí a Válečného pokřiku. Efekty jsou pod kartami v ruce.
+
+### Opraveno
+- Bomby vybuchují jedna po druhé a nezmizí, když je líznutí vyvolala jiná karta. Shapeshifter, Zrcadlo a Klon mají animaci zdrojové karty.
+- Animace se už během hry nezaseknou; zvuk výhry hraje až s výsledkem.
+
 ## [0.10.0] – 2026-11-30
 
 ### Nové

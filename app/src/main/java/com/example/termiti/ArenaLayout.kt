@@ -309,7 +309,10 @@ private fun ArenaResources(
     Row(modifier) {
         ResourceType.entries.forEach { t ->
             val amount  = state.resources[t] ?: 0
-            val mine    = state.mines[t] ?: 0
+            val mine    = (state.mines[t] ?: 0).let { LocalBattleFx.current?.shownMine(isPlayer, t, it) ?: it }
+            val mineBump = remember { Animatable(1f) }
+            var mineWas by remember { mutableIntStateOf(mine) }
+            LaunchedEffect(mine) { if (mine != mineWas) { mineWas = mine; mineBump.snapTo(1.9f); mineBump.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 380f)) } }
             val blocked = (state.mineBlockedTurns[t] ?: 0) > 0
             val hl = highlight == t
             val hlA by androidx.compose.animation.core.animateFloatAsState(if (hl) 1f else 0f, tween(180), label = "resHl")
@@ -341,6 +344,7 @@ private fun ArenaResources(
                 // Přírůstek dolu za kolo: zeleně (příjem), zablokovaný důl rudě, nulový tlumeně
                 Text(
                     "+$mine", maxLines = 1,
+                    modifier = Modifier.graphicsLayer { scaleX = mineBump.value; scaleY = mineBump.value },
                     style = arenaText(
                         11.sp,
                         when { blocked -> HpRed; mine > 0 -> MineIncome; else -> ObsTextMuted },

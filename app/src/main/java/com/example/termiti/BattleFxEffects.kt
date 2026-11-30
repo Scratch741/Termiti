@@ -73,6 +73,7 @@ internal fun BattleFx.ball(K: Double, big: Boolean) {
     val cx = (x0 + x1) / 2 - d * 60; val cy = min(y0, y1) - 190
     val TC = if (big) .8 else .36; val TF = if (big) .66 else .58; dimTo = if (big) .55 else .3
     var age = 0.0; var x = x0; var y = y0; var a0 = 0.0
+    if (big) at(TC) { snd(FxSnd.OHEN) }   // výstřel; výbuch při dopadu je ve zvuku karty
     val l = light(x0, y0, 10, 0, 0xFF8C37)
     cust({ g ->
         val k = if (age < TC) eo(age / TC) else 1.0; val r = (if (age < TC) .75 * k else 1.0) * (1 + .07 * sin(T * 47)) * (if (big) 1.3 else .82)
@@ -100,7 +101,7 @@ internal fun BattleFx.ball(K: Double, big: Boolean) {
             if (R() < dt * 70) spark(x, y, vx * .25 + rnd(-90, 90), vy * .25 + rnd(-90, 60), life = rnd(.4, .9), gv = 300)
             if (u >= 1) {
                 l.dead = true; stop = if (big) .1 else .05; shake = if (big) 24.0 else 11.0; b.shake = if (big) 15.0 else 9.0; dimTo = 0.0
-                explosion(x1, y1, K * (if (b.wall) .75 else 1.0)); scorch(b, x1, y1, (if (b.wall) .5 else .34) * (.7 + .5 * K)); onHit(1.0)
+                if (!big) { snd(FxSnd.VYBUCH, .7); snd(FxSnd.OHEN, .8) }; explosion(x1, y1, K * (if (b.wall) .75 else 1.0)); scorch(b, x1, y1, (if (b.wall) .5 else .34) * (.7 + .5 * K)); onHit(1.0)
                 if (big) { at(.12) { explosion(x1 + rnd(-40, 40), y1 + rnd(-50, -20), .5) }; at(.24) { explosion(x1 + rnd(-50, 50), y1 + rnd(10, 50), .42) } }
                 spr(glow(0xFF9650), x1, GY, 200 * K, 640 * K, .5, sx = .13, wide = true, add = true, al = .5, rot = 0.0, layer = 1, ease = 1)
                 repeat(6) { dust(b.cx + rnd(-160, 160), GY - 5, 1, 1.1) }
@@ -127,7 +128,7 @@ internal fun BattleFx.flamer() {
         if (on) {
             val m = dt * 58; var i = 0.0; while (i < m) { if (R() < m - i) jet(mx, my, tx + rnd(-18, 18), ty + rnd(-26, 26), 980.0, if (b.wall) .8 else 1.0); i += 1 }
             b.shake = max(b.shake, 2.0); shake = max(shake, 2.4); hitT += dt
-            if (age > J0 + .25 && hitT > .25) { hitT = 0.0; n++; val (sx, sy) = b.spot(hu - .14, hu + .14, hv - .16, hv + .12); scorch(b, sx, sy, if (b.wall) .42 else .2); onHit(min(.9, n * .25)) }
+            if (age > J0 + .25 && hitT > .25) { hitT = 0.0; n++; val (sx, sy) = b.spot(hu - .14, hu + .14, hv - .16, hv + .12); scorch(b, sx, sy, if (b.wall) .42 else .2); snd(FxSnd.OHEN, .5); onHit(min(.9, n * .25)) }
             if (R() < dt * 20) { val (fx, fy) = b.spot(hu - .16, hu + .16, hv - .2, hv + .12); flame(fx, fy, rnd(56, 92)) }
         }
         if (age > J1) { dimTo = 0.0; onHit(1.0); if (age < J1 + 1 && R() < dt * 16) { val (fx, fy) = b.spot(hu - .16, hu + .16, hv - .2, hv + .12); flame(fx, fy, rnd(50, 84)) } }
@@ -176,21 +177,22 @@ internal fun BattleFx.bomb() {
     at(boom + 1.4) { on = false }
 }
 
-// ── Zbraně: 0 meč, 1 krvavý meč, 2 sekera, 3 kyj, 4 kladivo, 5 ohnivá sekera ──
+// ── Zbraně: 0 meč, 1 krvavý meč, 2 sekera, 3 kyj, 4 kladivo, 5 ohnivá sekera, 6 drápy ──
 internal fun BattleFx.slash(d: Int, kk: Double, t0: Double, kd: Int = 0, frac: Double = 1.0) = if (t0 <= 0) slash0(d, kk, kd, frac) else at(t0) { slash0(d, kk, kd, frac) }
 private fun BattleFx.slash0(d: Int, kk: Double, kd: Int, frac: Double) {
-    val bl = kd == 1; val im = arrayOf(I.mec, I.mecK, I.sekera, I.kyj, I.kladivo, I.sekera)[kd]; val blunt = kd == 3 || kd == 4; val hot = kd == 5
+    val bl = kd == 1; val im = arrayOf(I.mec, I.mecK, I.sekera, I.kyj, I.kladivo, I.sekera, I.drapy)[kd]; val claw = kd == 6; val fast = kd == 2 || claw; val blunt = kd == 3 || kd == 4; val hot = kd == 5
     val b = target; val s0 = src(); val (cx, cy) = b.P(.5, b.gv - b.hv * .46); val k = (if (b.wall) .62 else 1.0) * kk; val ln = 385 * k; val px = (cx - d * 212 * k).coerceIn(90.0, max(91.0, W - 90)); val py = cy + 74 * k
     val up = -70 * D; val back = -118 * D; val end = 20 * D; var age = 0.0; var a = up; var al = 0.0; var hit = false
     val hist = ArrayList<V>(); dimTo = .4
-    val T1 = .24; val T2 = .46; val T3 = .52; val T4 = .665; val T5 = if (kd == 2) .75 else .95; val T6 = if (kd == 2) .98 else 1.32
+    val T1 = .24; val T2 = .46; val T3 = .52; val T4 = .665; val T5 = if (fast) .75 else .95; val T6 = if (fast) .98 else 1.32
     val l = light(px, py - 200, 260, 0, if (bl) 0xFF3C32 else if (hot) 0xFF8C3C else 0xAAC8FF)
     fun tip(r: Double, an: Double = a) = V(px + d * cos(an) * r, py + sin(an) * r)
     cust({ g ->
         if (hist.isNotEmpty()) {
             val f = if (age < T4) 1.0 else clamp(1 - (age - T4) / .34); val lead = hist.last().x
             if (f > .02) {
-                g.crescent(if (bl) I.svihK else if (hot) I.svihF else I.svih, px, py, lead, ln * .97, (if (blunt) .4 else .85) * f * f, d < 0, true)
+                if (claw) for (i in 0..2) g.crescent(I.svihK, px, py, lead - i * .05, ln * (1.0 - i * .13), .9 * f * f, d < 0, false)   // tři čepele
+                else g.crescent(if (bl) I.svihK else if (hot) I.svihF else I.svih, px, py, lead, ln * .97, (if (blunt) .4 else .85) * f * f, d < 0, true)
                 g.add { g.at(px, py, 0.0, d < 0) { g.rot(lead); g.alpha = .4 * f; g.img(glow(if (bl) 0xFF281E else if (hot) 0xFF8C32 else 0xBED2FF), ln * .2, -ln * .16, ln * .95, ln * .32) } }
             }
         }
@@ -222,7 +224,8 @@ private fun BattleFx.slash0(d: Int, kk: Double, kd: Int, frac: Double) {
                 repeat(12) { smoke(mx + rnd(-30, 30), my + rnd(-40, 40), rnd(-150, 150), rnd(-120, 30), 44, rnd(140, 200), rnd(.9, 1.6), .85, I.dustS) }
                 repeat(30) { stone(mx + rnd(-30, 30), my + rnd(-40, 40), d * rnd(-200, 360), rnd(-460, 20), rnd(4, 14)) }; repeat(5) { dust(b.cx + rnd(-.4, .4) * b.side, GY - 4, 1, 1) }
             } else {
-                val p0 = q(rr, a1); val pm = q(rr, (a1 + a2) / 2); val p1 = q(rr, a2); gash(b, p0, p1, pm.x - (p0.x + p1.x) / 2, pm.y - (p0.y + p1.y) / 2, if (bl) 3.2 else 1.9, bl)
+                if (claw) for (r in listOf(.53, .71)) { val c0 = q(ln * r, a1); val cm = q(ln * r, (a1 + a2) / 2); val c1 = q(ln * r, a2); gash(b, c0, c1, cm.x - (c0.x + c1.x) / 2, cm.y - (c0.y + c1.y) / 2, 2.6, true) }
+                val p0 = q(rr, a1); val pm = q(rr, (a1 + a2) / 2); val p1 = q(rr, a2); gash(b, p0, p1, pm.x - (p0.x + p1.x) / 2, pm.y - (p0.y + p1.y) / 2, if (bl) 3.2 else if (claw) 2.6 else 1.9, bl || claw)
             }
             if (bl) {
                 repeat(40) { val (x, y) = tip(rr, lerp(a1, a2, R())); spark(x, y, -d * rnd(-200, 420) + rnd(-80, 80), rnd(-420, 60), pickC(0xBE0808, 0x960406, 0xE61E18), rnd(.5, 1.1), 900, rnd(2, 4.5)) }
@@ -246,6 +249,7 @@ private fun BattleFx.slash0(d: Int, kk: Double, kd: Int, frac: Double) {
 internal fun BattleFx.volley(n: Int, fire: Boolean) {
     val b = target; val s = src(); val d = dir; dimTo = if (fire) .34 else .06; var hits = 0
     for (i in 0 until n) at(.05 + i * .038 + rnd(0, .05)) {
+        if (i % 3 == 0) snd(FxSnd.SVIST, .8)
         val x0 = s.cx + d * rnd(-60, 140); val y0 = GY - s.s * rnd(.5, .72); val miss = i % 8 == 5; val (u, v) = b.surf(.22, .78, .2, .86); var (x1, y1) = b.P(u, v)
         if (miss) { x1 = b.cx - d * b.side * rnd(.36, .6); y1 = GY + rnd(2, 20) }
         val TF = rnd(.68, .82); val ap = rnd(60, 125); var t = 0.0; var x = x0; var y = y0; var r = 0.0; val len = rnd(88, 100); val l = if (fire) light(x, y, 130, .5, 0xFF8C37) else null
@@ -261,6 +265,7 @@ internal fun BattleFx.volley(n: Int, fire: Boolean) {
             if (fire) { for (j in 0..1) spr(pick(I.fire), lerp(px, x, j / 2.0) + rnd(-2, 2), lerp(py, y, j / 2.0) + rnd(-2, 2), rnd(22, 34), 3, rnd(.12, .32), rnd(-12, 12), rnd(-30, -4), add = R() < .4, al = .9, vr = rnd(-6, 6)); if (R() < dt * 20) spark(x, y, rnd(-50, 50), rnd(-50, 30), life = rnd(.3, .6), gv = 260, w = 1.4) }
             if (e >= 1) {
                 l?.dead = true; hits++
+                snd(FxSnd.SIP, if (miss) .4 else rnd(.6, .95)); if (fire && !miss) snd(FxSnd.OHEN, .75)
                 if (miss) { ground.add(FxGround(x1, y1, r, len, rnd(2.4, 3.2), fire)); dust(x1, y1, 1, .6) }
                 else {
                     val uv = b.inv(x1, y1); b.stuck.add(FxStuck(uv.x, uv.y, r, len, rnd(2.6, 3.6), fire)); b.shake = max(b.shake, 3.2); shake = max(shake, 3.4)
@@ -287,7 +292,7 @@ internal fun BattleFx.snipe() {
     }) { dt ->
         age += dt; if (fired) tr += dt
         if (!fired && age > A) {
-            fired = true; val (x, y) = mz(w * .68); flash = .05; flashC = 0xFFDCAA; stop = .06; shake = 13.0; b.shake = 11.0; dimTo = 0.0; light(x, y, 360, 1.2, 0xFFBE6E, 7)
+            fired = true; at(.04) { snd(FxSnd.KAMEN, .6) }; val (x, y) = mz(w * .68); flash = .05; flashC = 0xFFDCAA; stop = .06; shake = 13.0; b.shake = 11.0; dimTo = 0.0; light(x, y, 360, 1.2, 0xFFBE6E, 7)
             spr(I.boom[1], x + d * 16, y, 30, 120, .16, ease = 2, fo = .5, layer = 2, key = true); spr(glow(0xFFEBBE), x, y, 60, 190, .12, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
             repeat(9) { smoke(x + d * rnd(0, 30), y + rnd(-8, 8), d * rnd(30, 190), rnd(-40, 8), 24, rnd(90, 150), rnd(.9, 1.7), .8, I.smoke) }; repeat(16) { spark(x, y, d * rnd(120, 560), rnd(-130, 110), life = rnd(.2, .5)) }
             light(x1, y1, 260, 1, 0xFFD7A0, 6); spr(glow(0xFFF5DC), x1, y1, 40, 170, .13, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
@@ -302,7 +307,8 @@ internal fun BattleFx.snipe() {
 /** Přímý zásah (terč a těžký šíp) / Elitní zvěd (tichý šíp ze tmy). */
 internal fun BattleFx.bullseye(big: Boolean) {
     val b = target; val s = src(); val d = dir; val x0 = s.cx + d * 60; val y0 = GY - s.s * (if (big) .55 else .4); val (u, v) = b.surf(.45, .56, .36, .5); val (x1, y1) = b.P(u, v); val an = atan2(y1 - y0, x1 - x0); val len = if (big) 150.0 else 104.0
-    var age = 0.0; var x = x0; var y = y0; val A = if (big) .7 else .5; val F = if (big) .2 else .26; dimTo = if (big) .34 else .6
+    var age = 0.0; var x = x0; var y = y0; val A = if (big) .7 else .5; val F = if (big) .2 else .4; dimTo = if (big) .34 else .6
+    at(A) { snd(FxSnd.SVIST) }
     cust({ g ->
         if (big && age < A + F) { val k = eo(clamp(age / .5)); val r = lerp(150, 52, k); g.add { for (i in 0..2) { g.alpha = k * (.75 - .15 * i); g.arc(x1, y1, r * (1 - .32 * i), T * 2, T * 2 + FX_TAU * (.35 + .65 * k), intArrayOf(0xFFD25A, 0xEB3C28, 0xFFF0DC)[i], 4.0 - i) }; for (i in 0..3) { val a = i * PI / 2 + T * .6; g.line(x1 + cos(a) * r * 1.05, y1 + sin(a) * r * 1.05, x1 + cos(a) * r * 1.4, y1 + sin(a) * r * 1.4, 0xFFF0DC, 2.0) } } }
         if (age < A) { val pl = eo(age / A); g.alpha = clamp(age * 5); g.at(x0 - cos(an) * 26 * pl, y0 - sin(an) * 26 * pl, an) { g.img(I.sip, -len * .9, -len * .07, len * .94, len * .14) } }
@@ -330,7 +336,7 @@ internal fun BattleFx.hurl(t0: Double, k: Double, off: Double, frac: Double, im:
             t += dt; val e = clamp(t / TF); val px = x; val py = y; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - ap * 4 * e * (1 - e) * (1 - .2 * e); r += d * dt * 7
             if (R() < dt * 26) smoke(lerp(px, x, R()), lerp(py, y, R()), rnd(-10, 10), rnd(-10, 10), z * .4, z * .9, rnd(.4, .7), .28, I.dustS)
             if (e < 1) true else {
-                stop = .05 * k; shake = max(shake, 15 * k); b.shake = 13 * k; light(x1, y1, 200 * k, .5, 0xFFDCAA, 7)
+                snd(FxSnd.KAMEN, if (brick) .5 else 1.0); stop = .05 * k; shake = max(shake, 15 * k); b.shake = 13 * k; light(x1, y1, 200 * k, .5, 0xFFDCAA, 7)
                 repeat((12 * k).toInt()) { smoke(x1 + rnd(-20, 20), y1 + rnd(-20, 20), -d * rnd(-40, 130) * k + rnd(-50, 50), rnd(-90, 30) * k, rnd(34, 56) * k, rnd(120, 180) * k, rnd(.8, 1.5), .75, I.dustS) }
                 repeat((28 * k).toInt()) { stone(x1 + rnd(-16, 16), y1 + rnd(-16, 16), -d * rnd(-120, 360) + rnd(-60, 60), rnd(-430, 40), rnd(3, 11) * k) }; repeat((20 * k).toInt()) { spark(x1, y1, -d * rnd(-100, 420), rnd(-320, 60), 0xFFE1B4, rnd(.2, .5)) }
                 repeat(4) { stone(x1, y1, -d * rnd(40, 200), rnd(-240, -60), rnd(13, 19) * k, if (brick) 0xB0482C else 0x5A544E) }
@@ -357,7 +363,7 @@ private fun BattleFx.cannonBall(x0: Double, y0: Double, b: Bld, d: Int, frac: Do
     val (u, v) = b.surf(.3, .7, .25, .68); val (x1, y1) = b.P(u, v); val F = .34; val z = 36.0; var t = 0.0; var x = x0; var y = y0
     cust({ g -> g.img(I.koule, x - z / 2, y - z / 2, z, z); g.add { g.alpha = .28; g.blit(glow(0xFF9646), x, y, z * 2.2) } }) { dt ->
         t += dt; val e = clamp(t / F); val px = x; val py = y; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - 58 * 4 * e * (1 - e); smoke(lerp(px, x, R()), lerp(py, y, R()), rnd(-8, 8), rnd(-12, 4), 14, rnd(34, 48), rnd(.35, .6), .45, I.smoke)
-        if (e < 1) true else { stop = .04; shake = max(shake, 13.0); b.shake = 12.0; explosion(x1, y1, if (b.wall) .34 else .42); scorch(b, x1, y1, if (b.wall) .4 else .2); repeat(14) { stone(x1, y1, -d * rnd(-100, 340), rnd(-400, 20), rnd(4, 12)) }; repeat(5) { smoke(x1, y1, -d * rnd(-20, 120), rnd(-70, 20), 36, rnd(120, 170), rnd(.9, 1.4), .75, I.dustS) }; onHit(frac); false }
+        if (e < 1) true else { snd(FxSnd.VYBUCH, .65); snd(FxSnd.KAMEN, .7); stop = .04; shake = max(shake, 13.0); b.shake = 12.0; explosion(x1, y1, if (b.wall) .34 else .42); scorch(b, x1, y1, if (b.wall) .4 else .2); repeat(14) { stone(x1, y1, -d * rnd(-100, 340), rnd(-400, 20), rnd(4, 12)) }; repeat(5) { smoke(x1, y1, -d * rnd(-20, 120), rnd(-70, 20), 36, rnd(120, 170), rnd(.9, 1.4), .75, I.dustS) }; onHit(frac); false }
     }
 }
 
@@ -428,7 +434,7 @@ internal fun BattleFx.dragon(kd: Int) {
         if (on) {
             val (tx, ty) = b.P(hu, hv); val m = dt * 95 * (.5 + .5 * ql); var i = 0.0; while (i < m) { if (R() < m - i) jet(mx + rnd(-14, 14), my + rnd(-14, 14), tx + rnd(-34, 34), ty + rnd(-46, 56), 1500.0, 1.35, 2.3, set); i += 1 }
             shake = max(shake, 7.0)
-            if (age > T3 + .45) { b.shake = max(b.shake, 6.0); last += dt; if (last > .18) { last = 0.0; n++; val (u, v) = b.surf(.3, .7, .22, .78); if (kd == 1) crack(b, u, v, if (b.wall) .7 else .4, 3.0) else { val (sx, sy) = b.P(u, v); scorch(b, sx, sy, if (b.wall) .45 else .24) }; onHit(min(.9, n * .3)) } }
+            if (age > T3 + .45) { b.shake = max(b.shake, 6.0); last += dt; if (last > .18) { last = 0.0; n++; val (u, v) = b.surf(.3, .7, .22, .78); if (kd == 1) crack(b, u, v, if (b.wall) .7 else .4, 3.0) else { val (sx, sy) = b.P(u, v); scorch(b, sx, sy, if (b.wall) .45 else .24) }; snd(FxSnd.OHEN, .5); onHit(min(.9, n * .3)) } }
             if (kd == 1 && R() < dt * 16) { val (q, r) = b.spot(); bolt(mx, my, q, r, rnd(170, 260), .2) }
             if (R() < dt * 30) spark(mx, my, d * rnd(200, 900), rnd(-160, 160), life = rnd(.4, .9))
         }
@@ -447,7 +453,7 @@ internal fun BattleFx.chaosBlast() {
         if (age > END + .4) { l.dead = true; false } else true
     }
     listOf(0.0, .15, .3, .42, .56).forEachIndexed { i, q -> at(TC + q) {
-        val (u, v) = b.surf(.28, .72, .22, .8); val (x, y) = b.P(u, v); val big = i == 4; bolt(ox, oy, x, y, if (big) 300.0 else 230.0, if (big) .34 else .26); if (big) repeat(2) { val (p, r) = b.spot(.25, .75, .3, .85); bolt(ox, oy, p, r, 240.0, .3) }
+        val (u, v) = b.surf(.28, .72, .22, .8); val (x, y) = b.P(u, v); val big = i == 4; snd(FxSnd.BLESK, if (big) .9 else .6); bolt(ox, oy, x, y, if (big) 300.0 else 230.0, if (big) .34 else .26); if (big) repeat(2) { val (p, r) = b.spot(.25, .75, .3, .85); bolt(ox, oy, p, r, 240.0, .3) }
         shake = max(shake, if (big) 16.0 else 7.0); b.shake = if (big) 13.0 else 7.0; light(x, y, if (big) 460 else 280, if (big) 1.4 else .9, 0xFF8C32, 4); stop = if (big) .06 else .02; if (big) { flash = .07; flashC = 0xFF963C }
         spr(glow(0xFFC882), x, y, 60, if (big) 300 else 170, .16, add = true, rot = 0.0, layer = 2, ease = 1); repeat(if (big) 36 else 14) { val a = rnd(0, FX_TAU); val w = rnd(80, 460); spark(x, y, cos(a) * w, sin(a) * w - 80, pickC(0xFF8C28, 0xFFBE5A)) }; repeat(if (big) 14 else 5) { stone(x, y, rnd(-220, 220), rnd(-320, -30), rnd(3, 9)) }
         crack(b, u, v, if (b.wall) .8 else if (big) .5 else .36, 3.4); if (big) explosion(x, y, .45); onHit(if (big) 1.0 else (i + 1) * .18)
@@ -466,7 +472,7 @@ internal fun BattleFx.storm() {
     }
     for (i in 0 until 8) at(.55 + i * .17 + rnd(0, .05)) {
         val b = es[if (i % 3 == 2) 1 else 0]; if (!b.ready) return@at
-        val (u, v) = b.surf(.25, .75, .12, .6); val (x, y) = b.P(u, v); val c = cl.random(); bolt((x + rnd(-120, 120)).coerceIn(40.0, W - 40), c.y, x, y, rnd(230, 300), .28); stop = max(stop, .015); shake = max(shake, 9.0); b.shake = 9.0; flash = max(flash, .045); flashC = 0xFF963C; light(x, y, 320, 1.1, 0xFF8C32, 4.5)
+        val (u, v) = b.surf(.25, .75, .12, .6); val (x, y) = b.P(u, v); val c = cl.random(); snd(FxSnd.BLESK, .75); bolt((x + rnd(-120, 120)).coerceIn(40.0, W - 40), c.y, x, y, rnd(230, 300), .28); stop = max(stop, .015); shake = max(shake, 9.0); b.shake = 9.0; flash = max(flash, .045); flashC = 0xFF963C; light(x, y, 320, 1.1, 0xFF8C32, 4.5)
         spr(glow(0xFFC882), x, y, 50, 190, .15, add = true, rot = 0.0, layer = 2, ease = 1); repeat(16) { val a = rnd(0, FX_TAU); val q = rnd(80, 430); spark(x, y, cos(a) * q, sin(a) * q - 90, pickC(0xFF8C28, 0xFFC86E)) }; repeat(6) { stone(x, y, rnd(-220, 220), rnd(-320, -30), rnd(3, 9)) }; crack(b, u, v, if (b.wall) .7 else .34, 3.0); onHit((i + 1) / 8.0)
     }
 }
@@ -477,7 +483,7 @@ internal fun BattleFx.dart(k: Double) {
         t += dt
         if (t < F) { val e = (t / F).pow(1.4); x = lerp(x0, x1, e); y = lerp(y0, y1, e) + sin(t * 40) * 7; l.x = x; l.y = y; if (R() < dt * 80) spark(x, y, rnd(-90, 90), rnd(-90, 90), 0xFF9632, .35, 0); true }
         else {
-            l.dead = true; dimTo = 0.0; stop = .04; shake = max(shake, 8.0); b.shake = 8.0; light(x1, y1, 300, 1.1, 0xFF8C32, 4); repeat(3) { val a = rnd(0, FX_TAU); bolt(x1, y1, x1 + cos(a) * rnd(60, 110), y1 + sin(a) * rnd(60, 110), 80.0, .2) }
+            snd(FxSnd.BLESK, .7); l.dead = true; dimTo = 0.0; stop = .04; shake = max(shake, 8.0); b.shake = 8.0; light(x1, y1, 300, 1.1, 0xFF8C32, 4); repeat(3) { val a = rnd(0, FX_TAU); bolt(x1, y1, x1 + cos(a) * rnd(60, 110), y1 + sin(a) * rnd(60, 110), 80.0, .2) }
             repeat(24) { val a = rnd(0, FX_TAU); val q = rnd(80, 430); spark(x1, y1, cos(a) * q, sin(a) * q - 60, pickC(0xFF8C28, 0xFFC86E)) }; repeat(9) { stone(x1, y1, rnd(-200, 120) * d, rnd(-300, -20), rnd(3, 9)) }; crack(b, u, v, if (b.wall) .7 else .36, 3.2); if (k > 1) explosion(x1, y1, .45); onHit(1.0)
             repeat((8 * k).toInt()) { val z = rnd(5, 10) * (if (k > 1) 1.25 else 1.0); val hi = rnd(-150, -60); var q = -rnd(0, .25); val (ex, ey) = s.spot(.35, .65, .35, .8); cust({ g -> if (q > 0) { val e = q * q * (3 - 2 * q); val px = lerp(x1, ex, e); val py = lerp(y1, ey, e) + hi * 4 * e * (1 - e); g.add { g.alpha = .6; g.blit(glow(0xFF8228), px, py, z * 6) }; g.alpha = 1.0; g.blit(I.balvan, px, py, z * 2.2, z * 2.2, q * 9) } }) { d2 -> q += d2 / .8; q < 1 } }
             at(1) { onHeal(); light(s.cx, GY - s.s * .4, 280, .6, 0xFF8C32, 2) }; false
@@ -485,17 +491,67 @@ internal fun BattleFx.dart(k: Double) {
     }
 }
 
+/** Vzájemná zkáza: z obou hradů vytrhne chaos, uprostřed se srazí do víru a ten udeří do obou naráz. */
 internal fun BattleFx.mutual() {
-    dimTo = .6
-    for (b in listOf(pc, ec)) {
-        if (!b.ready) continue
-        val (cx, cy) = b.P(.5, b.gv - b.hv * .45); var a = 0.0; val l = light(cx, cy, 420, 0, 0xFF781E)
-        cust({ g -> val k = clamp(a); g.add { g.alpha = .55 * k; g.blit(glow(0xFF6414), cx, cy, 300 * k + 40 * sin(T * 22) * k); g.alpha = .8 * k; g.blit(glow(0xFFDC96), cx, cy, 90 * k) }; g.alpha = k * .9; g.blit(I.swirl[if (b.flip) 1 else 3], cx, cy, 140 * k, 140 * k, T * (if (b.flip) -7 else 7)) }) { dt ->
-            a += dt; l.i = clamp(a) * .9; b.shake = max(b.shake, a * 3); if (a < .9 && R() < dt * 8) { val q = rnd(0, FX_TAU); bolt(cx, cy, cx + cos(q) * rnd(80, 150), cy + sin(q) * rnd(80, 150), 90.0, .13) }
-            if (a > 1) { l.dead = true; stop = .08; shake = 20.0; b.shake = 15.0; dimTo = 0.0; explosion(cx, cy, .72); scorch(b, cx, cy, .5); repeat(3) { val (u, v) = b.surf(); crack(b, u, v, .4, 3.0) }; onHit(1.0); onHeal(); repeat(5) { dust(b.cx + rnd(-140, 140), GY - 4, 1, .9) }; false } else true
-        }
+    val bs = listOf(pc, ec).filter { it.ready }; val mx = if (bs.size == 2) (pc.cx + ec.cx) / 2 else W / 2; val my = max(90.0, GY - 250)
+    val T1 = .45; val T2 = 1.05; val T3 = 1.5; val T4 = 1.72; var age = 0.0; var met = false; var burst = false; dimTo = .62
+    val lm = light(mx, my, 520, 0, 0xFF8228)
+    class S(val b: Bld) { val p = b.P(.5, b.gv - b.hv * .55); val l = light(p.x, p.y, 420, 0, 0xFF781E); val w = b.windows(); var x = p.x; var y = p.y; var hit = false; val s = if (p.x < mx) 1 else -1 }
+    val sides = bs.map { S(it) }
+    /** Vír: snímky malovaného ohně se prolínají, každá vrstva se točí jinak rychle. */
+    fun vortex(g: G, x: Double, y: Double, z: Double, al: Double, sg: Int) {
+        val f = T * 14; val i = f.toInt(); val m = f - i
+        g.add { g.alpha = .5 * al; g.blit(glow(0xFF6414), x, y, z * 2.5) }
+        for (q in 0..2) { val zz = z * (1.15 - q * .27) * (1 + .05 * sin(T * 13 + q * 2)); val r = sg * T * (4.5 + q * 3.2) + q * 2
+            g.plus = q > 0; g.alpha = al * (1 - m) * .95; g.blit(I.swirl[(i + q) % 4], x, y, zz, zz, r); g.alpha = al * m * .95; g.blit(I.swirl[(i + q + 1) % 4], x, y, zz, zz, r + .25); g.plus = false }
+        g.add { g.alpha = .9 * al; g.blit(glow(0xFFDCA0), x, y, z * .75 * (1 + .08 * sin(T * 31))); g.alpha = al; g.blit(glow(0xFFFAEB), x, y, z * .3) }
     }
-    at(.25) { bolt(pc.cx, GY - 190, ec.cx, GY - 190, 190.0, .3) }; at(.6) { bolt(ec.cx, GY - 210, pc.cx, GY - 160, 220.0, .3) }; at(.88) { bolt(pc.cx, GY - 180, ec.cx, GY - 200, 260.0, .35) }
+    /** Živý výboj: lomená čára z malovaných blesků, každých pár setin jiná. */
+    fun arc(g: G, x0: Double, y0: Double, x1: Double, y1: Double, wd: Double, al: Double, seed: Int) {
+        val n = 4; val tk = (T * 22).toInt() + seed; val m = T * 22 + seed - tk; val dx = x1 - x0; val dy = y1 - y0; val len = hypot(dx, dy).coerceAtLeast(1.0)
+        fun off(i: Int, t: Int) = if (i == 0 || i == n) 0.0 else sin(i * 12.9 + t * 78.2).let { (it * 43758.5) % 1.0 } * len * .07
+        fun pt(i: Int): V { val o = lerp(off(i, tk), off(i, tk + 1), m); return V(x0 + dx * i / n - dy / len * o, y0 + dy * i / n + dx / len * o) }
+        g.add { var a = pt(0); for (i in 1..n) { val z = pt(i); val l = hypot(z.x - a.x, z.y - a.y); g.at(a.x, a.y, atan2(z.y - a.y, z.x - a.x)) { g.alpha = al * (1 - m * .5); g.img(I.bolt[(tk + i) and 3], -l * .06, -wd / 2, l * 1.12, wd); g.alpha = al * m * .7; g.img(I.bolt[(tk + i + 1) and 3], -l * .06, -wd / 2, l * 1.12, wd) }; a = z } }
+    }
+    // záře v oknech a pod hradem
+    cust({ g -> val k = clamp(age / T2) * clamp((T4 - age) / .2); if (k > 0) g.add { for (s in sides) { g.alpha = .5 * k; g.blit(glow(0xFF6414), s.b.cx, GY + 8, s.b.s * 1.1, 70); for (w in s.w) { val (x, y) = s.b.P(w.x, w.y); g.alpha = k * rnd(.8, 1); g.blit(glow(0xFF5A14), x, y, 76 * k); g.blit(glow(0xFFE6B4), x, y, 24 * k) } } } }, back = true) { age < T4 }
+    cust({ g ->
+        for (s in sides) {
+            if (age < T2 + .02) { val z = if (age < T1) 150 * eo(age / T1) else 150.0 - 40 * clamp((age - T1) / (T2 - T1)); vortex(g, s.x, s.y, z, clamp(age * 4), s.s); arc(g, s.p.x, s.p.y, s.x, s.y, 90.0, clamp((age - T1) * 6), s.s * 7) }
+            else if (age < T3 + .05) { val k = clamp((age - T2) * 5); arc(g, s.p.x, s.p.y, mx, my, 120 + 60 * clamp((age - T2) / (T3 - T2)), k, s.s * 5); arc(g, s.p.x, s.p.y - 40, mx, my, 80.0, k * .7, s.s * 11) }
+            else if (age < T4) vortex(g, s.x, s.y, 130.0, 1.0, s.s)
+        }
+        if (age > T2 && age < T3 + .12) { val q = (age - T2) / (T3 - T2); val z = if (q < 1) 120 + 190 * eo(clamp(q)) * (1 - .55 * clamp((q - .72) / .28)) else 140 * (1 - clamp((age - T3) / .12)); vortex(g, mx, my, z, clamp((T3 + .12 - age) / .12), 1) }
+    }) { dt ->
+        age += dt
+        lm.i = if (age > T2 && age < T3) rnd(.8, 1.2) else max(0.0, lm.i - dt * 4)
+        for (s in sides) {
+            s.l.i = if (age < T4) clamp(age / T1) * rnd(.6, .9) else max(0.0, s.l.i - dt * 3)
+            if (age < T4) s.b.shake = max(s.b.shake, 1 + age * 2.5)
+            val px = s.x; val py = s.y
+            if (age < T1) { repeat(2) { val a = rnd(0, FX_TAU); val q = rnd(90, 210); spark(s.p.x + cos(a) * q, s.p.y + sin(a) * q, -cos(a) * q * 3, -sin(a) * q * 3, pickC(0xFFAA46, 0xFF7828), .32, 0, drag = 0) }; if (R() < dt * 14) { val (x, y) = s.b.spot(); stone(x, y, (s.p.x - x) * 2, -rnd(120, 320), rnd(3, 8)) } }
+            else if (age < T2) {
+                val e = ((age - T1) / (T2 - T1)).let { it * it * (3 - 2 * it) }; s.x = lerp(s.p.x, mx, e); s.y = lerp(s.p.y, my, e) - sin(e * PI) * 90 * s.s * .6
+                for (i in 0..2) spr(pick(I.fire), lerp(px, s.x, i / 3.0) + rnd(-14, 14), lerp(py, s.y, i / 3.0) + rnd(-14, 14), rnd(54, 92), 6, rnd(.22, .5), rnd(-30, 30), rnd(-50, 10), add = R() < .5, al = .85, vr = rnd(-5, 5), fi = .1)
+                if (R() < dt * 60) spark(s.x, s.y, rnd(-140, 140), rnd(-140, 140), 0xFFB45A, rnd(.3, .6), 120)
+            } else if (age < T3) { if (R() < dt * 40) { val q = R(); spr(pick(I.fire), lerp(s.p.x, mx, q) + rnd(-20, 20), lerp(s.p.y, my, q) + rnd(-20, 20), rnd(26, 46), 4, .35, (mx - s.p.x) * .5, (my - s.p.y) * .5, add = true, al = .7, vr = rnd(-6, 6)) } }
+            else if (age < T4) {
+                val e = ((age - T3) / (T4 - T3)).pow(1.5); s.x = lerp(mx, s.p.x, e); s.y = lerp(my, s.p.y, e)
+                for (i in 0..5) spr(pick(I.fire), lerp(px, s.x, i / 6.0) + rnd(-16, 16), lerp(py, s.y, i / 6.0) + rnd(-16, 16), rnd(80, 130), 8, rnd(.2, .45), add = R() < .4, al = .9, vr = rnd(-5, 5), fi = .05, key = true)
+            } else if (!s.hit) {
+                s.hit = true; val (cx, cy) = s.p; stop = .09; shake = 26.0; s.b.shake = 17.0; dimTo = 0.0; snd(FxSnd.VYBUCH); flash = .1; flashC = 0xFFB46E
+                explosion(cx, cy, .8); scorch(s.b, cx, cy, .4); spr(glow(0xFF9650), cx, GY, 200, 760, .5, sx = .13, wide = true, add = true, al = .6, rot = 0.0, layer = 1, ease = 1)
+                for (q in listOf(.14, .27, .4)) at(q) { val (x, y) = s.b.spot(); explosion(x, y, rnd(.3, .42)); snd(FxSnd.OHEN, .5); s.b.shake = max(s.b.shake, 8.0) }
+                repeat(4) { val (u, v) = s.b.surf(); crack(s.b, u, v, .42, 3.4) }; repeat(6) { dust(s.b.cx + rnd(-150, 150), GY - 4, 1, 1) }
+                repeat(36) { at(rnd(.1, 1.3)) { val (x, y) = s.b.spot(); flame(x, y, rnd(56, 96)) } }
+                onHit(1.0); onHeal()
+            }
+        }
+        if (!met && age > T2) { met = true; shake = 14.0; snd(FxSnd.BLESK); flash = .06; flashC = 0xFF963C; spr(glow(0xFFEBC8), mx, my, 80, 420, .2, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(40) { val a = rnd(0, FX_TAU); val v = rnd(120, 620); spark(mx, my, cos(a) * v, sin(a) * v, pickC(0xFFB45A, 0xFF8228, 0xFFE6B4), rnd(.4, .9), 200) } }
+        if (age > T2 && age < T3) { shake = max(shake, 4 + 6 * (age - T2)); repeat(2) { val a = rnd(0, FX_TAU); val q = rnd(120, 300); spark(mx + cos(a) * q, my + sin(a) * q, -cos(a) * q * 2.6 - sin(a) * q * 2, -sin(a) * q * 2.6 + cos(a) * q * 2, pickC(0xFF9632, 0xFFC86E), .34, 0, drag = 0) } }
+        if (!burst && age > T3) { burst = true; stop = .06; shake = 16.0; snd(FxSnd.OHEN); spr(I.boom[2], mx, my, 60, 260, .3, ease = 2, fo = .5, layer = 2, key = true); spr(glow(0xFFF5DC), mx, my, 260, 40, .14, add = true, rot = 0.0, layer = 2, key = true) }
+        if (age > T4 + .5) { lm.dead = true; sides.forEach { it.l.dead = true }; false } else true
+    }
 }
 
 // ── Krev a temnota ───────────────────────────────────────────────────────────
@@ -504,7 +560,7 @@ internal fun BattleFx.transfer() {
     cust({ g -> val hd = clamp((age - .3) / .95); val tl = clamp((age - 1.8) / 1.0); if (hd > 0 && tl < 1) g.add { for (i in 0 until 40) { val q = (i + .5) / 40; if (q > hd || q < tl) continue; val f = min(1.0, min((hd - q) * 9, (q - tl) * 9 + (if (tl > 0) 0 else 1))); val x = lerp(ax, bx, q); val y = lerp(ay, by, q) - sin(q * FX_TAU) * 88 * min(1.0, q * 4) + sin(q * 16 - T * 9) * 7; val z = 104 + 22 * sin(q * 23 - T * 12); g.alpha = .1 * f; g.blit(glow(0x4618AA), x, y, z * 1.35); g.alpha = .22 * f; g.blit(glow(0xBE080E), x, y, z * .72) } } }, back = true) { age < 3 }
     cust({ g -> val k = clamp(age / .4) * clamp((2.6 - age) / .5); g.add { g.alpha = .4 * k * (.8 + .2 * sin(T * 9)); g.blit(glow(0xBE1428), ax, ay, 520); g.alpha = .4 * clamp((age - 1) / .4) * clamp((2.8 - age) / .5); g.blit(glow(0x6E28E6), bx, by, 520) } }, back = true) { dt ->
         age += dt; val on = age > .35 && age < 1.8; l.i = if (age < .35) age / .35 * .9 else if (on) .75 + .25 * sin(age * 18) else max(0.0, l.i - dt * 2); l2.i = if (age > 1 && age < 2.6) .55 + .35 * sin(age * 13) else max(0.0, l2.i - dt * 2)
-        if (on) { b.shake = max(b.shake, 2.6); shake = max(shake, 2.0); if (age > .5 + n * .28 && n < 5) { n++; onHit(n / 5.0); val (x, y) = b.spot(); repeat(9) { spark(x, y, rnd(-160, 160), rnd(-220, 40), 0xFF3C32, rnd(.3, .7)) }; repeat(5) { stone(x, y, rnd(-90, 90), rnd(-120, 10), rnd(2, 6)) } } }
+        if (on) { b.shake = max(b.shake, 2.6); shake = max(shake, 2.0); if (age > .5 + n * .28 && n < 5) { n++; snd(FxSnd.KREV, .5); onHit(n / 5.0); val (x, y) = b.spot(); repeat(9) { spark(x, y, rnd(-160, 160), rnd(-220, 40), 0xFF3C32, rnd(.3, .7)) }; repeat(5) { stone(x, y, rnd(-90, 90), rnd(-120, 10), rnd(2, 6)) } } }
         if (age > 1.5) onHeal(); if (age > 1.1 && age < 2.6 && R() < dt * 50) spark(bx + rnd(-100, 100), GY - rnd(0, 40), 0, rnd(-180, -60), pickC(0xAA5AFF, 0xFF465A), rnd(.6, 1.1), 0, 1.8)
         if (age > 1.9) dimTo = 0.0; if (age > 3) { l.dead = true; l2.dead = true; false } else true
     }

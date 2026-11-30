@@ -84,9 +84,10 @@ internal class FxArt private constructor(res: Resources) {
     val kosa = one(res, R.drawable.fx_kosa); val smrtka = one(res, R.drawable.fx_smrtka).tint(0x7C8488)
     val pest = one(res, R.drawable.fx_pest); val sparn = one(res, R.drawable.fx_sparn).tint(0x9A7058)
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
-    val armada = one(res, R.drawable.fx_armada); val jezdec = one(res, R.drawable.fx_jezdec); val mamut = one(res, R.drawable.fx_mamut)
+    val armada = one(res, R.drawable.fx_armada)
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)
     val karta = one(res, R.drawable.fx_karta)
+    val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
     val icons = arrayOf(one(res, R.drawable.fx_magie), one(res, R.drawable.fx_utok), one(res, R.drawable.fx_kamen), one(res, R.drawable.fx_chaos))
 
     /** Měkká bílá tečka – záře, světla. */
@@ -108,7 +109,17 @@ internal class FxArt private constructor(res: Resources) {
         ((a * 255).toInt() shl 24) or (255 shl 16) or (g shl 8) or b
     }, 128, 64, Bitmap.Config.ARGB_8888))
 
-    companion object { fun load(res: Resources) = FxArt(res) }
+    companion object {
+        fun load(res: Resources) = FxArt(res)
+        /** Rub karty ve velikosti pro efekty, se zaoblenými rohy. */
+        fun cardBack(res: Resources, id: Int): Spr? {
+            val src = BitmapFactory.decodeResource(res, id, BitmapFactory.Options().apply { inScaled = false; inSampleSize = 4 }) ?: return null
+            val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+            val r = src.width * .07f
+            Canvas(out).drawRoundRect(RectF(0f, 0f, src.width.toFloat(), src.height.toFloat()), r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.BitmapShader(src, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP) })
+            return Spr(out.also { it.prepareToDraw() })
+        }
+    }
 }
 
 /** Kreslení podobné 2D plátnu z ukázky: průhlednost, přičítání, posun, natočení (radiány). */
@@ -175,6 +186,12 @@ internal class G {
     private val sweepCols = intArrayOf(0, 0x33000000, 0xFF000000.toInt(), 0, 0)
     private val sweepPos = floatArrayOf(0f, .12f, .262f, .266f, 1f)
     private val sweep = SweepGradient(0f, 0f, sweepCols, sweepPos)
+    /** Obrázek ohnutý sítí bodů ([verts] = x, y po řádcích, (nx+1)·(ny+1) bodů). */
+    fun mesh(s: Spr, nx: Int, ny: Int, verts: FloatArray) {
+        val al = a(); if (al == 0) return
+        p.alpha = al; p.colorFilter = s.f; p.xfermode = if (plus) addMode else null
+        c.drawBitmapMesh(s.bmp, nx, ny, verts, 0, null, 0, p)
+    }
     /** Malovaný srpek za čepelí: ocas se ztrácí od [lead] zpět. */
     fun crescent(s: Spr, x: Double, y: Double, lead: Double, r: Double, al: Double, flip: Boolean, inner: Boolean) {
         if (al <= 0.01) return
@@ -199,10 +216,20 @@ internal class FxPart(val im: Spr, var x: Double, var y: Double, val s0: Double,
     val drag: Double, val ay: Double, val vr: Double, var rot: Double, val fi: Double, val fo: Double, val ease: Int, val sx: Double, val wide: Boolean, val sm: Boolean) { var t = 0.0 }
 internal class FxSpark(var x: Double, var y: Double, var vx: Double, var vy: Double, val c: Int, val life: Double, val gv: Double, val w: Double, val drag: Double) { var t = 0.0 }
 internal class FxStone(var x: Double, var y: Double, var vx: Double, var vy: Double, val s: Double, val im: Spr, var w: Double, val life: Double) { var t = 0.0; var a = Random.nextDouble() * 6 }
-internal class FxLight(var x: Double, var y: Double, var r: Double, var i: Double, val c: Int, val dec: Double, val keep: Boolean) { var dead = false }
+internal class FxLight(var x: Double, var y: Double, var r: Double, var i: Double, val c: Int, val dec: Double, val keep: Boolean, val run: FxRun) { var dead = false }
 internal class FxBeam(val x: Double, val y: Double, val a: Double, val len: Double, val w: Double, val life: Double) { var t = 0.0 }
-internal class FxCust(val back: Boolean, val draw: (G) -> Unit, val step: (Double) -> Boolean)
-internal class FxQ(val t: Double, val f: () -> Unit)
+internal class FxCust(val run: FxRun, val back: Boolean, val draw: (G) -> Unit, val step: (Double) -> Boolean)
+internal class FxQ(val run: FxRun, val t: Double, val f: () -> Unit)
+/** Jeden běžící efekt: cíl, směr a napojení na životy. Víc efektů běží v jednom jádře současně. */
+internal class FxRun(var target: Bld, var dir: Int) {
+    /** Dopad: podíl zásahu 0–1 (1 = životy oběti se ukážou celé). */
+    var onHit: (Double) -> Unit = {}
+    var onHeal: () -> Unit = {}
+    var dimTo = 0.0
+    var mark = 0L
+    /** Kolik surovin měla oběť před zahráním karty – víc jí ukrást nejde (null = neznámo). */
+    var avail: IntArray? = null
+}
 internal enum class DecalKind { SCORCH, GASH, CRACK }
 internal class FxDecal(val k: DecalKind, val u: Double, val v: Double, val s: Double, val r: Double, val life: Double, val cool: Double, val im: Spr? = null, val blood: Boolean = false, val shape: Path? = null, val thin: Path? = null) { var t = 0.0 }
 internal class FxStuck(val u: Double, val v: Double, val r: Double, val len: Double, val life: Double, val fire: Boolean) { var t = 0.0; var fall = -1.0 }
@@ -248,6 +275,24 @@ internal object BattleFxClock {
     @Volatile private var until = 0L
     fun busyFor(ms: Long) { until = max(until, System.currentTimeMillis() + ms) }
     fun clear() { until = 0L }
+    /** Nějaký efekt se ještě hraje (nastavuje kreslicí smyčka bojiště). */
+    @Volatile var acting = false
+    /** Efekty, které čekají na svůj začátek nebo právě běží (karta, suroviny). */
+    @Volatile var pending = 0
+    /** Počká, až doběhnou VŠECHNY animace. true = nějaká opravdu běžela. */
+    suspend fun awaitIdle(max: Long = 14_000L): Boolean {
+        kotlinx.coroutines.delay(120L)      // bojiště musí kartu nejdřív uvidět
+        var left = max; var any = false
+        while ((busy || acting || pending > 0) && left > 0) { any = true; kotlinx.coroutines.delay(40L); left -= 40L }
+        return any
+    }
+    /** Konec hry: počká, až poslední efekt CELÝ doběhne a stavba dopadne (výsledek ho nesmí překrýt). */
+    suspend fun awaitEnd() {
+        await()
+        var left = 14_000L      // i fronta mých karet; jinak se skončí hned po doběhnutí
+        while ((acting || pending > 0) && left > 0) { kotlinx.coroutines.delay(50L); left -= 50L }
+        kotlinx.coroutines.delay(700L)
+    }
     private val busy get() = until > System.currentTimeMillis()
     /** Počká na dopad, nejvýš ~3,5 s. Krátký náběh = bojiště musí novou kartu nejdřív uvidět. */
     suspend fun await() {
@@ -262,19 +307,41 @@ internal class BattleFx {
     var art: FxArt? = null
     var scale = 1f
     var W = 1600.0; var H = 720.0; var GY = 470.0
-    var dir = 1
     /** Úroveň detailu 0,35–1: při pomalých snímcích sama klesá. */
     var ql = 1.0
     val pc = Bld(this, false, false); val pw = Bld(this, true, false); val ec = Bld(this, false, true); val ew = Bld(this, true, true)
     val all = listOf(pc, ec, pw, ew)
-    var target: Bld = ec
+    private val root = FxRun(ec, 1)
+    /** Efekt, který se právě počítá – díky němu nové částice a odložené kroky patří správnému efektu. */
+    var cur = root
+    var target: Bld get() = cur.target
+        set(v) { cur.target = v }
+    var dir: Int get() = cur.dir
+        set(v) { cur.dir = v }
+    var dimTo: Double get() = cur.dimTo
+        set(v) { cur.dimTo = v }
+    var onHit: (Double) -> Unit get() = cur.onHit
+        set(v) { cur.onHit = v }
+    var onHeal: () -> Unit get() = cur.onHeal
+        set(v) { cur.onHeal = v }
+    /** Spustí efekt vedle už běžících. */
+    fun start(run: FxRun, f: BattleFx.() -> Unit) { cur = run; f(); cur = root }
+    fun acting(run: FxRun) = custom.any { it.run === run } || queue.any { it.run === run }
+    fun kill(run: FxRun) { custom.removeAll { it.run === run }; queue.removeAll { it.run === run }; lights.removeAll { it.keep && it.run === run } }
+    private var frame = 0L
+    /** Střed zahrané karty a místa karet v ruce oběti (Kletba cen), v jednotkách efektů. */
+    var slot: V? = null
+    var hexRects: List<RectF> = emptyList()
+    /** Ruby karet: můj, soupeřův (null = výchozí obrázek). */
+    val cardBacks = arrayOfNulls<Spr>(2)
+    fun back(me: Boolean) = cardBacks[if (me) 0 else 1] ?: I.karta
     val I get() = art!!
     val g = G()
-    /** Dopad: podíl zásahu 0–1 (1 = životy oběti se ukážou celé). */
-    var onHit: (Double) -> Unit = {}
-    var onHeal: () -> Unit = {}
+    /** Zvuk dopadu uvnitř efektu (zvuk karty samotné řídí [CardSoundSync]). */
+    var onSnd: (FxSnd, Float) -> Unit = { _, _ -> }
+    fun snd(s: FxSnd, vol: Double = 1.0) = onSnd(s, vol.toFloat())
 
-    var T = 0.0; var shake = 0.0; var flash = 0.0; var flashC = 0xFFEBC8; var dim = 0.0; var dimTo = 0.0; var stop = 0.0
+    var T = 0.0; var shake = 0.0; var flash = 0.0; var flashC = 0xFFEBC8; var dim = 0.0; var stop = 0.0
     val parts = ArrayList<FxPart>(); val backs = ArrayList<FxPart>(); val fronts = ArrayList<FxPart>()
     val sparks = ArrayList<FxSpark>(); val stones = ArrayList<FxStone>(); val lights = ArrayList<FxLight>(); val beams = ArrayList<FxBeam>()
     var custom = ArrayList<FxCust>(); val queue = ArrayList<FxQ>(); val ground = ArrayList<FxGround>()
@@ -307,8 +374,8 @@ internal class BattleFx {
     fun glow(c: Int) = I.glow(c)
     fun src() = if (dir > 0) pc else ec
     fun wallT() = if (dir > 0) ew else pw
-    fun at(d: Number, f: () -> Unit) { queue.add(FxQ(T + d.toDouble(), f)) }
-    fun cust(draw: (G) -> Unit = {}, back: Boolean = false, step: (Double) -> Boolean) { custom.add(FxCust(back, draw, step)) }
+    fun at(d: Number, f: () -> Unit) { queue.add(FxQ(cur, T + d.toDouble(), f)) }
+    fun cust(draw: (G) -> Unit = {}, back: Boolean = false, step: (Double) -> Boolean) { custom.add(FxCust(cur, back, draw, step)) }
     fun maybe(p: Double) = R() < p
 
     fun spr(im: Spr, x: Number, y: Number, s0: Number, s1: Number, life: Number, vx: Number = 0, vy: Number = 0, add: Boolean = false, al: Number = 1, drag: Number = 0, ay: Number = 0,
@@ -323,7 +390,7 @@ internal class BattleFx {
     fun dust(x: Number, y: Number, n: Int, k: Number) { val q = k.toDouble(); repeat(n) { smoke(x.toDouble() + rnd(-20, 20) * q, y.toDouble() + rnd(-4, 4), rnd(-70, 70) * q, rnd(-34, -4) * q, rnd(26, 42) * q, rnd(80, 130) * q, rnd(.9, 1.7), .42, I.dustS) } }
     fun flame(x: Double, y: Double, s: Double) = spr(pick(I.tongue), x, y - s * .3, s * .8, s * .4, rnd(.22, .42), rnd(-6, 6), rnd(-46, -22), add = R() < .35, al = .95, rot = rnd(-.25, .25), vr = rnd(-.5, .5), fi = .2, sx = rnd(1.5, 2.2) * (if (R() < .5) -1 else 1))
     fun light(x: Number, y: Number, r: Number, i: Number, c: Int, dec: Number = 0): FxLight {
-        val d = dec.toDouble(); return FxLight(x.toDouble(), y.toDouble(), r.toDouble(), i.toDouble(), c, d, d == 0.0).also { lights.add(it) }
+        val d = dec.toDouble(); return FxLight(x.toDouble(), y.toDouble(), r.toDouble(), i.toDouble(), c, d, d == 0.0, cur).also { lights.add(it) }
     }
     fun spark(x: Number, y: Number, vx: Number, vy: Number, c: Int = 0xFFAA46, life: Number? = null, gv: Number = 620, w: Number? = null, drag: Number = .6) {
         if (ql < 1 && R() > ql) return
@@ -368,7 +435,7 @@ internal class BattleFx {
         if (stop > 0) { stop -= dt; dt *= .04 }
         T += dt
         var i = 0
-        while (i < queue.size) { if (queue[i].t <= T) { val q = queue.removeAt(i); q.f() } else i++ }
+        while (i < queue.size) { if (queue[i].t <= T) { val q = queue.removeAt(i); cur = q.run; q.f() } else i++ }
         for (b in all) {
             b.shake *= exp(-dt * 7)
             b.decals.removeAll { it.t += dt; it.t >= it.life }
@@ -376,7 +443,8 @@ internal class BattleFx {
         }
         val now = custom; custom = ArrayList()
         val keep = ArrayList<FxCust>(now.size)
-        for (c in now) if (c.step(dt)) keep.add(c)
+        for (c in now) { cur = c.run; if (c.step(dt)) keep.add(c) }
+        cur = root
         keep.addAll(custom); custom = keep
         for (arr in arrayOf(parts, backs, fronts)) {
             for (p in arr) { p.t += dt; val d = if (p.drag > 0) exp(-p.drag * dt) else 1.0; p.vx *= d; p.vy = p.vy * d + p.ay * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt }
@@ -393,9 +461,14 @@ internal class BattleFx {
         for (a in ground) a.t += dt
         ground.removeAll { it.t >= it.life }
         for (t in tiles) t?.apply { sh *= exp(-dt * 6); gl *= exp(-dt * 2.5); crack *= exp(-dt * .9) }
-        shake *= exp(-dt * 7.5); dim += (dimTo - dim) * min(1.0, dt * 5)
-        // pojistka: po doběhnutí efektů nesmí zůstat viset světlo ani ztmavení
-        if (!acting) { dimTo = 0.0; lights.removeAll { it.keep } }
+        shake *= exp(-dt * 7.5); 
+        // Ztmavení podle běžících efektů; světlo doběhlého efektu nesmí zůstat viset
+        frame++
+        var d = 0.0
+        for (c in custom) { c.run.mark = frame; d = max(d, c.run.dimTo) }
+        for (q in queue) { q.run.mark = frame; d = max(d, q.run.dimTo) }
+        dim += (d - dim) * min(1.0, dt * 5)
+        lights.removeAll { it.keep && it.run.mark != frame }
     }
     val shakeX get() = sin(T * 83) * shake * .55
     val shakeY get() = cos(T * 67) * shake * .32
@@ -442,12 +515,16 @@ internal class BattleFx {
         c.save(); c.translate((b.cx + sx).toFloat(), GY.toFloat()); if (b.flip) c.scale(-1f, 1f)
         val x0 = -s / 2; val y0 = -s * b.gv
         rf.set(x0.toFloat(), y0.toFloat(), (x0 + s).toFloat(), (y0 + s).toFloat())
+        // Vrstvy se zaokrouhlí na celé body a maska by jejich krajní řadu zakryla jen napůl – zbyl by
+        // z ní viditelný čtverec. Ořez o dva body dovnitř, stavba k okraji políčka nesahá.
+        val inset = 2f / scale
+        c.save(); c.clipRect(rf.left + inset, rf.top + inset, rf.right - inset, rf.bottom - inset)
         if (b.decals.isNotEmpty()) {
             val n = c.saveLayer(rf, null)
             for (d in b.decals) {
                 val k = clamp((d.life - d.t) / 1.2)
                 when (d.k) {
-                    DecalKind.SCORCH -> { val z = d.s * s; g.alpha = k * (if (d.im != null) .85 else .9)
+                    DecalKind.SCORCH -> { val z = d.s * s; g.alpha = k * (if (d.im != null) .85 else .55)
                         g.at(x0 + d.u * s, y0 + d.v * s, d.r) { val im = d.im ?: I.smoke[0]; if (d.im == null) { g.raw(sootA, -z / 2, -z / 2, z, z); g.rot(1.7); g.raw(sootB, -z * .46, -z * .46, z * .92, z * .92) } else { g.raw(im, -z / 2, -z / 2, z, z) } } }
                     DecalKind.CRACK -> { val z = d.s * s; g.alpha = k * .9; g.at(x0 + d.u * s, y0 + d.v * s, d.r) { g.raw(I.crackD, -z * .5, -z * .16, z, z * .32) } }
                     DecalKind.GASH -> { g.alpha = k * .95; c.save(); c.translate(x0.toFloat(), y0.toFloat()); c.scale(s.toFloat(), s.toFloat()); g.path(d.shape!!, 0x060404); c.restore() }
@@ -468,6 +545,8 @@ internal class BattleFx {
             g.plus = false; g.alpha = 1.0
         }
         if (layer >= 0) { c.drawBitmap(bmp, null, rf, mulPaint); c.restoreToCount(layer) }
+        // Žhavé stopy jen na zdivu: vrstva s maskou stavby, přičtená celá
+        val hotLayer = if (b.decals.any { it.t < it.cool }) c.saveLayer(rf, lightLayer) else -1
         g.plus = true
         for (d in b.decals) {
             val h = clamp(1 - d.t / d.cool); if (h <= 0) continue
@@ -478,7 +557,8 @@ internal class BattleFx {
             }
         }
         g.plus = false; g.alpha = 1.0
-        c.restore()
+        if (hotLayer >= 0) { c.drawBitmap(bmp, null, rf, maskIn); c.restoreToCount(hotLayer) }
+        c.restore(); c.restore()
         for (a in b.stuck) {
             val (x, y) = b.P(a.u, a.v); val wob = sin(a.t * 48) * exp(-a.t * 9) * .16; val fl = max(0.0, a.fall)
             g.alpha = clamp((a.life - a.t) / .5)
@@ -505,9 +585,10 @@ internal class BattleFx {
         }
         for (s in stones) { g.alpha = clamp((s.life - s.t) * 2); val z = s.s * 1.7; g.at(s.x, s.y, s.a) { g.raw(s.im, -z / 2, -z / 2, z, z) } }
         g.alpha = 1.0
-        for (k in custom) if (k.back) { k.draw(g); g.alpha = 1.0; g.plus = false }
+        for (k in custom) if (k.back) { cur = k.run; k.draw(g); g.alpha = 1.0; g.plus = false }
         drawParts(parts)
-        for (k in custom) if (!k.back) { k.draw(g); g.alpha = 1.0; g.plus = false }
+        for (k in custom) if (!k.back) { cur = k.run; k.draw(g); g.alpha = 1.0; g.plus = false }
+        cur = root
         g.add { for (b in beams) { val k = b.t / b.life; val a = sin(min(1.0, k * 1.15 + .12) * PI); val l = b.len * eo(min(1.0, k * 3)); g.at(b.x, b.y, b.a) { g.alpha = clamp(a * .8); g.raw(I.beam, -6.0, -b.w * 1.3, l, b.w * 2.6); g.alpha = clamp(a * .7); g.raw(I.beam, -6.0, -b.w * .45, l * .8, b.w * .9) } } }
         drawParts(fronts)
         g.plus = true

@@ -40,7 +40,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -342,6 +346,219 @@ private fun DragGhostView(flight: FlightOverlayState, ghost: DragGhost) {
     }
 }
 
+// ─── Spálená karta: shoří na svém místě ──────────────────────────────────────
+
+/** Hoření karty: nepravidelná hrana postupuje odspodu nahoru, za ní zůstává zuhelnatělý a žhavý okraj. */
+internal class BurnMask(private val magic: Boolean = false) {
+    private val w = 50; private val h = 70
+    private val thr = FloatArray(w * h)
+    private val cut = IntArray(w * h)
+    private val hot = IntArray(w * h)
+    private val cutB = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    private val hotB = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val cutI = cutB.asImageBitmap(); val hotI = hotB.asImageBitmap()
+    init {
+        // Měkký šum: součet několika náhodných vln, aby hrana nebyla rovná
+        val r = kotlin.random.Random
+        val waves = List(7) { floatArrayOf(r.nextFloat() * 0.5f - 0.25f, r.nextFloat() * 0.4f - 0.2f, r.nextFloat() * 6.28f) }
+        for (y in 0 until h) for (x in 0 until w) {
+            var n = 0f
+            for (v in waves) n += kotlin.math.sin(x * v[0] * 2f + y * v[1] * 2f + v[2])
+            thr[y * w + x] = 0.78f * (1f - y / (h - 1f)) + 0.22f * (n / 14f + 0.5f) + r.nextFloat() * 0.035f
+        }
+    }
+    /** [p] 0 = celá karta, 1 = shořela. */
+    fun set(p: Float) {
+        val e = p * 1.2f - 0.1f
+        for (i in thr.indices) {
+            val d = thr[i] - e                                    // > 0 ještě neshořelo
+            cut[i] = ((d / 0.02f).coerceIn(0f, 1f) * 255).toInt() shl 24
+            val glow = (1f - kotlin.math.abs(d - 0.012f) / 0.03f).coerceIn(0f, 1f)
+            val char = ((0.16f - d) / 0.14f).coerceIn(0f, 1f) * (if (d > 0f) 1f else 0f)
+            hot[i] = if (magic) {
+                val m = ((0.2f - d) / 0.2f).coerceIn(0f, 1f) * (if (d > 0f) 1f else 0f)
+                if (glow > 0.05f) ((255 * glow).toInt() shl 24) or ((150 + 100 * glow * glow).toInt() shl 16) or ((190 + 60 * glow).toInt() shl 8) or 0xFF
+                else ((m * 150).toInt() shl 24) or 0x7A6CFF
+            } else if (glow > 0.05f) {
+                val a = (255 * glow).toInt(); val g = (90 + 150 * glow * glow).toInt(); val b = (20 + 130 * glow * glow * glow).toInt()
+                (a shl 24) or (0xFF shl 16) or (g shl 8) or b
+            } else ((char * 215).toInt() shl 24) or 0x140803
+        }
+        cutB.setPixels(cut, 0, w, 0, 0, w, h)
+        hotB.setPixels(hot, 0, w, 0, 0, w, h)
+    }
+}
+
+/** Nové záznamy [log] (karty spálené v balíčku) nechá shořet u balíčku jejich majitele. */
+@Composable
+internal fun BurnFromDeck(log: List<CardHistoryEntry>, flight: FlightOverlayState) {
+    var seen by remember { mutableStateOf(log.size) }
+    LaunchedEffect(log) {
+        val new = if (log.size > seen) log.subList(seen, log.size) else emptyList()
+        seen = log.size
+        for (e in new) (if (e.isMine) ArenaDecks.mine else ArenaDecks.opponent)?.let { flight.spawnLoss(e.card, null, CardAction.BURNED, it) }
+    }
+}
+
+// ─── Vytvořená karta (nelízla se z balíčku) ──────────────────────────────────
+
+/**
+ * Které z nových karet ([newIds]) nepřišly z balíčku: vytvořené, vzaté z odhozených, ukradené.
+ * Offline se pozná podle obsahu balíčku před změnou; online je znám jen jeho počet – karet navíc
+ * oproti tomu, o kolik se zmenšil, je tolik vytvořených.
+ */
+@Composable
+internal fun conjuredIds(hand: List<Card>, newIds: List<String>, deck: List<Card>?): Set<String> {
+    val before = remember { arrayOfNulls<Any>(3) }      // [množina id, počet, byla ruka prázdná na začátku hry]
+    val out: Set<String> = if (deck == null || newIds.isEmpty() || before[0] == null || (newIds.size == hand.size && before[2] == true)) emptySet() else {   // úvodní ruka
+        @Suppress("UNCHECKED_CAST") val ids = before[0] as Set<String>
+        if ("__dummy__" !in ids && deck.none { it.id == "__dummy__" }) newIds.filter { it !in ids }.toSet()
+        else {
+            val drawn = ((before[1] as Int) - deck.size).coerceAtLeast(0)
+            hand.filter { it.id in newIds && it.isGenerated }.map { it.id }.takeLast((newIds.size - drawn).coerceAtLeast(0)).toSet()
+        }
+    }
+    val sig = hand.map { it.id }
+    LaunchedEffect(sig, deck?.size) { if (deck != null) { before[0] = deck.map { it.id }.toSet(); before[1] = deck.size; before[2] = deck.isEmpty() } }
+    return out
+}
+
+/** Časy zjevení: let zahrané karty do středu, let světla na místo, zhmotnění. */
+private const val CONJURE_LEAD_MS = 320L
+private const val CONJURE_FLY_MS  = 380L
+private const val CONJURE_MS      = 650
+
+/**
+ * Průběh zjevení karty: 1 = ještě tu není, 0 = hotová. [center] = střed místa karty (kořen okna),
+ * světlo k němu letí od zahrané karty uprostřed.
+ */
+@Composable
+internal fun conjureProgress(key: Any, active: Boolean, order: Int, size: androidx.compose.ui.geometry.Size, fromOpp: Boolean = false, center: () -> Offset): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    val p = remember(key) { Animatable(if (active) 1f else 0f) }
+    val fx = LocalBattleFx.current
+    val flight = LocalFlightOverlay.current
+    // Karta se smí v ruce posunout (další líznutí) i odejít – světlo a kruh se drží jejího místa
+    val here = remember(key) { booleanArrayOf(true) }
+    val at by androidx.compose.runtime.rememberUpdatedState(center)
+    if (active) DisposableEffect(key) { here[0] = true; onDispose { here[0] = false } }
+    if (active) LaunchedEffect(key) {
+        kotlinx.coroutines.delay(CONJURE_LEAD_MS + 260L * order)
+        if (fx?.conjure(flight?.target?.center, { if (here[0]) at() else null }, size, CONJURE_FLY_MS / 1000.0, CONJURE_MS / 1000.0, fromOpp) != true) SoundManager.playCardDraw()
+        kotlinx.coroutines.delay(CONJURE_FLY_MS)
+        p.animateTo(0f, tween(CONJURE_MS, easing = androidx.compose.animation.core.LinearEasing))
+    }
+    return p
+}
+
+/** Kreslí kartu podle [p] z [conjureProgress]; hotová karta nemá žádnou vrstvu navíc. */
+internal fun Modifier.conjured(p: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>, mask: BurnMask): Modifier =
+    this.graphicsLayer {
+        compositingStrategy = if (p.value > 0f) androidx.compose.ui.graphics.CompositingStrategy.Offscreen else androidx.compose.ui.graphics.CompositingStrategy.Auto
+        alpha = if (p.value > 0.99f) 0f else 1f
+        val s = 1f + 0.06f * kotlin.math.sin(p.value * Math.PI).toFloat()
+        scaleX = s; scaleY = s
+    }.drawWithContent {
+        drawContent()
+        val v = p.value
+        if (v > 0f) {
+            mask.set(v)
+            val dst = androidx.compose.ui.unit.IntSize(size.width.roundToInt(), size.height.roundToInt())
+            drawImage(mask.cutI, dstSize = dst, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            drawImage(mask.hotI, dstSize = dst, blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop)
+        }
+    }
+
+private const val BURN_HOLD_MS = 650
+private const val BURN_MS = 1500
+
+@Composable
+private fun BurningCard(flight: FlightOverlayState, ghost: LossGhost) {
+    val card = ghost.card ?: return
+    val fx = LocalBattleFx.current
+    val p = remember(ghost.id) { Animatable(0f) }
+    val pop = remember(ghost.id) { Animatable(0f) }
+    val mask = remember(ghost.id) { BurnMask().also { it.set(0f) } }
+    val density = LocalDensity.current
+    val natW = with(density) { 100.dp.toPx() }
+    val natH = with(density) { 140.dp.toPx() }
+    val base = (ghost.rect.width / natW).coerceAtLeast(0.1f)
+    // Karta soupeře je ve vějíři malá – povyskočí, aby šlo přečíst, která hoří
+    val grow = if (base < 0.6f) 0.72f / base - 1f else 0.08f
+    val s = base * (1f + grow * pop.value)
+    val down = if (base < 0.6f) with(density) { 34.dp.toPx() } else 0f
+    LaunchedEffect(ghost.id) {
+        val w = natW * base * (1f + grow); val h = natH * base * (1f + grow)
+        val c = ghost.rect.center
+        fx?.burnCard(
+            Rect(c.x - w / 2f, c.y + down - h / 2f, c.x + w / 2f, c.y + down + h / 2f),
+            BURN_HOLD_MS / 1000.0, BURN_MS / 1000.0
+        )
+        pop.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+        kotlinx.coroutines.delay((BURN_HOLD_MS - 220).toLong())
+        p.animateTo(1f, tween(BURN_MS, easing = androidx.compose.animation.core.LinearEasing))
+        flight.lossGhosts.remove(ghost)
+    }
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .offset {
+                    IntOffset(
+                        x = (ghost.rect.center.x - natW / 2f - flight.origin.x).roundToInt(),
+                        y = (ghost.rect.center.y + down * pop.value - natH / 2f - flight.origin.y).roundToInt()
+                    )
+                }
+                .requiredSize(100.dp, 140.dp)
+                .graphicsLayer {
+                    scaleX = s; scaleY = s
+                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                }
+                .drawWithContent {
+                    drawContent()
+                    val v = p.value
+                    if (v > 0f) {
+                        mask.set(v)
+                        val dst = androidx.compose.ui.unit.IntSize(size.width.roundToInt(), size.height.roundToInt())
+                        drawImage(mask.cutI, dstSize = dst, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                        drawImage(mask.hotI, dstSize = dst, blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop)
+                    }
+                }
+        ) { CardView(card = card, canPlay = false, discardMode = false, showFade = false, showGlow = false, onClick = {}) }
+        // Jazyky ohně na hraně (nad kartou, proto tady a ne ve vrstvě efektů)
+        val art = fx?.fx?.art
+        if (art != null) {
+            val g = remember { G() }
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val v = p.value
+                if (v <= 0f || v >= 1f) return@Canvas
+                val w = natW * s; val h = natH * s
+                val cx = ghost.rect.center.x - flight.origin.x
+                val top = ghost.rect.center.y + down - h / 2f - flight.origin.y
+                val burnt = ((v * 1.2f - 0.21f) / 0.78f).coerceIn(0f, 1f)
+                val y = top + h * (1f - burnt)
+                val t = v * BURN_MS / 1000.0
+                val k = minOf(1f, v * 8f, (1f - v) * 6f).toDouble()
+                drawIntoCanvas { c ->
+                    g.c = c.nativeCanvas
+                    for (i in 0 until 13) {
+                        val u = (i + 0.5) / 13 - 0.5
+                        val f = 0.65 + 0.35 * kotlin.math.sin(t * 17 + i * 2.3) * kotlin.math.cos(t * 11 + i * 1.1)
+                        val z = w * (0.34 + 0.16 * kotlin.math.sin(i * 4.1)) * f
+                        val fx0 = cx + u * w * 0.96 + kotlin.math.sin(t * 9 + i) * w * 0.02
+                        val fy = y + kotlin.math.sin(i * 2.7) * h * 0.03 - z * 0.35
+                        g.plus = i % 3 == 0
+                        g.alpha = k * 0.95
+                        g.blit(art.tongue[(i + (t * 12).toInt()) % 4], fx0, fy, z, z * 1.5, 0.12 * kotlin.math.sin(t * 8 + i))
+                    }
+                    g.plus = true
+                    g.alpha = 0.35 * k
+                    g.blit(art.glow(0xFF8228), cx, y, w * 1.7, h * 0.5)
+                    g.plus = false; g.alpha = 1.0
+                }
+            }
+        }
+    }
+}
+
 // ─── Ghost efekt ztracené karty (spálená / ukradená) ─────────────────────────
 
 @Composable
@@ -356,6 +573,7 @@ private fun LossGhostView(flight: FlightOverlayState, ghost: LossGhost) {
     //   fade (900 ms)  – stoupá a rozplývá se
     val popAnim  = remember(ghost.id) { Animatable(0f) }
     val fadeAnim = remember(ghost.id) { Animatable(0f) }
+    if (!stolen && ghost.card != null) { BurningCard(flight, ghost); return }
     LaunchedEffect(ghost.id) {
         popAnim.animateTo(1f, tween(200, easing = FastOutSlowInEasing))
         kotlinx.coroutines.delay(1600L)

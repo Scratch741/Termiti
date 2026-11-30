@@ -28,7 +28,9 @@ fun applyEffects(
      * spálená karta se má ukázat uprostřed bojiště s plamenem. Cílené pálení
      * (BurnCard, Spálená knihovna) sem nepatří, tam si střed drží zahraná karta.
      */
-    onOverdrawBurn: ((Card, Boolean) -> Unit)? = null   // Boolean = shořelo hráči „self"
+    onOverdrawBurn: ((Card, Boolean) -> Unit)? = null,   // Boolean = shořelo hráči „self"
+    /** Líznutá past (Bomba). Boolean = lízl ji „self". Bez něj se past hlásí jako běžná ztráta. */
+    onTrap: ((Card, Boolean) -> Unit)? = null
 ) {
     for (effect in effects) when (effect) {
         is CardEffect.AddResource   ->
@@ -156,7 +158,8 @@ fun applyEffects(
                 // Reportuj spálené overdraw karty a pasti – jinak se neukážou
                 // v odhazovacím balíčku ani v logu
                 val r = self.drawCards(effect.count, maxHandSize ?: 7)
-                (r.burned + r.traps).forEach { onSelfCardLost?.invoke(it, CardAction.BURNED) }
+                (if (onTrap != null) r.burned else r.burned + r.traps).forEach { onSelfCardLost?.invoke(it, CardAction.BURNED) }
+                if (onTrap != null) r.traps.forEach { onTrap(it, true) }
                 r.burned.forEach { onOverdrawBurn?.invoke(it, true) }
             }
 
@@ -164,13 +167,15 @@ fun applyEffects(
             if (onDrawCard != null) onDrawCard(self, effect.count)
             else {
                 val r = self.drawCards(effect.count, maxHandSize ?: 7)
-                (r.burned + r.traps).forEach { onSelfCardLost?.invoke(it, CardAction.BURNED) }
+                (if (onTrap != null) r.burned else r.burned + r.traps).forEach { onSelfCardLost?.invoke(it, CardAction.BURNED) }
+                if (onTrap != null) r.traps.forEach { onTrap(it, true) }
                 r.burned.forEach { onOverdrawBurn?.invoke(it, true) }
             }
             // Studna vědomostí apod.: líže i SOUPEŘ – jeho spálené overdraw karty
             // a pasti se musí reportovat (odhazovací balíček + log)
             val oppResult = opponent.drawCards(effect.count, opponentMaxHandSize ?: 7)
-            (oppResult.burned + oppResult.traps).forEach {
+            if (onTrap != null) oppResult.traps.forEach { onTrap(it, false) }
+            (if (onTrap != null) oppResult.burned else oppResult.burned + oppResult.traps).forEach {
                 onOpponentCardLost?.invoke(it, CardAction.BURNED)
             }
             // …a navíc se přelíznutá karta ukáže uprostřed bojiště s plamenem.
@@ -265,8 +270,8 @@ fun applyEffects(
             opponent.hand.clear()
             oppSnapshot.forEach { onOpponentCardLost?.invoke(it, CardAction.BURNED) }
             if (onDrawCard != null) onDrawCard(self, selfCount)
-            else self.drawCards(selfCount)
-            opponent.drawCards(oppCount)
+            else self.drawCards(selfCount).traps.forEach { onTrap?.invoke(it, true) }
+            opponent.drawCards(oppCount).traps.forEach { onTrap?.invoke(it, false) }
         }
 
         // ── X-kost efekty ─────────────────────────────────────────────────────

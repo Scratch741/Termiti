@@ -124,7 +124,67 @@ object SoundManager {
         }
     }
 
+    // ── Zvuky dopadů v efektech karet (tools/fx_sounds.py) ───────────────────
+    private var fxIds: IntArray? = null
+    private val fxLast = LongArray(FxSnd.entries.size)
+    private val fxNext = IntArray(FxSnd.entries.size)
+
+    /** Nahraje zvuky dopadů (volá bojiště, když má efekty zapnuté). */
+    internal fun loadFx() {
+        val pool = soundPool ?: return
+        val ctx = appContext ?: return
+        if (fxIds == null) fxIds = IntArray(FxSnd.entries.size) { pool.load(ctx, FxSnd.entries[it].res, 1) }
+    }
+
+    /** Stejný dopad hned po sobě (déšť šípů) se vynechá, výška se střídá, ať to nezní jako kulomet. */
+    internal fun playFx(s: FxSnd, vol: Float) {
+        if (!enabled) return
+        val id = fxIds?.get(s.ordinal) ?: return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - fxLast[s.ordinal] < s.gapMs) return
+        fxLast[s.ordinal] = now
+        val n = fxNext[s.ordinal]++
+        soundPool?.play(id, sfx(0.75f * vol), sfx(0.75f * vol), 1, 0, floatArrayOf(1f, .93f, 1.07f, .97f, 1.11f)[n % 5])
+    }
+
+    /** Připravený zvuk karty: nahraje se předem, spustí se až [fire] (nástup pak nezdrží načítání). */
+    class Clip internal constructor(private val resId: Int) {
+        private var mp: MediaPlayer? = null
+        private var fired = false
+        private var dead = false
+        init {
+            val ctx = appContext
+            if (enabled && ctx != null) Thread {
+                val p = runCatching { MediaPlayer.create(ctx, resId) }.getOrNull()
+                if (p != null) synchronized(this) {
+                    if (dead) p.release() else { mp = p; if (fired) begin(p) }
+                }
+            }.start()
+        }
+        fun fire() {
+            synchronized(this) {
+                if (fired || dead) return
+                fired = true
+                mp?.let { begin(it) }
+            }
+        }
+        /** Zahodí zvuk, který ještě nezačal. */
+        fun release() {
+            synchronized(this) { if (!fired) { dead = true; mp?.release(); mp = null } }
+        }
+        private fun begin(p: MediaPlayer) {
+            runCatching {
+                p.setVolume(sfx(0.75f), sfx(0.75f))
+                synchronized(activePlayers) { activePlayers.add(p) }
+                p.setOnCompletionListener { synchronized(activePlayers) { activePlayers.remove(it) }; it.release() }
+                p.start()
+            }
+        }
+    }
+    fun prepare(resId: Int) = Clip(resId)
+
     fun releaseSounds() {
+        fxIds = null
         soundPool?.release()
         soundPool = null
         synchronized(activePlayers) {
