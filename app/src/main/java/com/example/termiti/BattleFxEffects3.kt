@@ -93,7 +93,7 @@ internal fun BattleFx.tome(n: Int, c: Int, runes: Boolean) {
         if (runes) g.add { for (i in 0 until 8) { val a = i / 8.0 * FX_TAU + T * 1.4; g.alpha = .8 * k; g.at(p.x + cos(a) * w * .62, p.y + sin(a) * zh * .55, a) { g.rect(-2, -9, 4, 18, c); g.rect(-7, -3, 14, 3, c) } }; g.alpha = .6 * k; g.arc(p.x, p.y, w * .62, T, T + 4.6, c, 2.0, zh / w * .9) }
         g.add { g.alpha = .5 * k * clamp(t * 2); g.blit(glow(c), p.x, p.y - 10, w * 1.1, zh * 1.2) }
     })
-    for (i in 0 until 4) at(.25 + i * .14) { snd(FxSnd.KARTA, .5) }
+    for (i in 0 until 4) at(.2 + i * .14) { snd(FxSnd.LIST, .7) }
     for (i in 0 until n) at(.85 + i * .17) {
         var t = 0.0; val h = hand3(true); val hx = h.x + (i - (n - 1) / 2.0) * 70; val F = .55; val sd = if (i % 2 == 0) 1 else -1; var x = p.x; var y = p.y
         cust({ g -> val e = clamp(t / F); g.add { g.alpha = .5; g.blit(glow(c), x, y, 100) }; g.at(x, y, t * 5 * sd, sx = .8, sy = .8) { g.at(-pw / 2, 0.0) { page(g, clamp((1 - e) * 5), cos(t * 9).let { if (abs(it) < .1) .1 else it }) } } }) { dt -> t += dt; val e = clamp(t / F); val q = e * e * (3 - 2 * e); x = lerp(p.x, hx, q) + sin(q * PI) * 70 * sd; y = lerp(p.y, h.y, q) - sin(q * PI) * 50; if (R() < .6) spark(x, y, rnd(-30, 30), rnd(-30, 30), c, .4, 0, rnd(1, 2)); e < 1 }
@@ -135,7 +135,7 @@ internal fun BattleFx.well() {
     val p = spot3(0.0, 150.0).let { V(it.x, min(it.y, GY - 10)) }; val zh = 190.0; dimTo = .4
     relic(I.studna, p, zh, 1.9, 0x46B4FF, rot = { 0.0 }, more = { g, t, k -> g.add { g.alpha = (.5 + .2 * sin(T * 7)) * k; g.blit(glow(0x64C8FF), p.x, p.y - zh * .18, zh * .8, zh * .34); for (i in 0..2) { val q = (t * 1.2 + i / 3.0) % 1.0; g.alpha = .5 * (1 - q) * k; g.arc(p.x, p.y - zh * .18, zh * .36 * q, 0.0, FX_TAU, 0xB4E6FF, 2.0, .4) } } })
     at(.4) {
-        snd(FxSnd.KOUZLO, .7)
+        snd(FxSnd.VODA, .9); snd(FxSnd.KOUZLO, .4)
         for (s in listOf(true, false)) { val h = hand3(s); repeat(14) { i -> at(i * .035) { val ph = rnd(-30, 30); wisp(p.x + rnd(-14, 14), p.y - zh * .2, h.x + (if (i % 2 == 0) -45 else 45) + ph * .5, h.y, rnd(.5, .65), pickC(0x50BEFF, 0x8CDCFF), 26.0, (if (s) 120.0 else -120.0) + ph) } } }
         repeat(30) { spark(p.x + rnd(-20, 20), p.y - zh * .2, rnd(-120, 120), rnd(-420, -120), 0x8CDCFF, rnd(.5, 1), 620) }
     }
@@ -150,7 +150,7 @@ internal fun BattleFx.horn() {
     relic(I.roh, p, zh, 1.5, 0xFFB45A, d < 0, { -.18 - .06 * sin(it * 22) * (if (it > .25 && it < 1.1) 1 else 0) }, more = { g, t, k ->
         g.add { for (i in 0..3) { val q = ((t - .25) * 1.3 - i * .25); if (q > 0 && q < 1 && t < 1.3) { g.alpha = (1 - q) * .8 * k; g.at(p.x + d * w * .44, p.y - zh * .1, 0.0, d < 0) { g.arc(0, 0, 20 + 170 * q, -.75, .45, 0xFFD296, 7 * (1 - q) + 1) } } } }
     }, step = { t, dt -> if (t > .25 && t < 1.1) { blow += dt; if (R() < dt * 20) smoke(p.x + d * w * .46, p.y - zh * .12, d * rnd(80, 220), rnd(-50, 20), 20, rnd(60, 90), .7, .4, I.dustS) } })
-    at(.3) { shake = max(shake, 3.0) }
+    at(.22) { snd(FxSnd.ROH, .9) }; at(.3) { shake = max(shake, 3.0) }
     for (i in 0..5) at(.4 + i * .11) { dust(src().cx + d * (90 + i * 46), GY, 2, .6); shake = max(shake, 2.0) }
 }
 /** Vzpomínka: přesýpací hodiny se otočí a písek teče zpátky vzhůru. */
@@ -184,7 +184,7 @@ internal fun BattleFx.blueprint() {
         g.alpha = clamp(t * 8) * k; g.at(p.x, p.y, -.03) { val u = o / 2; g.part(I.svitek, .5 - u, 0.0, .5 + u, 1.0, -w * u, -zh / 2, w * o, zh); g.part(I.svitek, 0.0, 0.0, .1, 1.0, -w * u - w * .05, -zh / 2, w * .1, zh); g.part(I.svitek, .9, 0.0, 1.0, 1.0, w * u - w * .05, -zh / 2, w * .1, zh) }
         val q = clamp((t - .45) / .6) * (pts.size - 1); g.add { val up = 26 * clamp((t - 1.0) / .5); for (i in 0 until pts.size - 1) if (q > i) { val u = min(1.0, q - i); val a = pts[i]; val b = pts[i + 1]; val x1 = p.x + a.x; val y1 = p.y + 46 + a.y - up; val x2 = p.x + lerp(a.x, b.x, u); val y2 = p.y + 46 + lerp(a.y, b.y, u) - up; g.alpha = .35 * k; g.line(x1, y1, x2, y2, 0x50B4FF, 8.0); g.alpha = k; g.line(x1, y1, x2, y2, 0xD2F0FF, 2.2) } }
     }) { dt -> t += dt; t < E }
-    at(.05) { snd(FxSnd.KARTA, .8) }; at(.45) { snd(FxSnd.KOV, .3) }; at(.75) { snd(FxSnd.KOV, .3) }; at(1.05) { snd(FxSnd.KOUZLO, .5); repeat(20) { spark(p.x + rnd(-50, 50), p.y + rnd(-50, 40), rnd(-40, 40), rnd(-110, -20), 0x8CD2FF, rnd(.4, .8), 0) } }
+    at(.05) { snd(FxSnd.LIST, .9) }; at(.45) { snd(FxSnd.ZEDNIK, .5) }; at(.75) { snd(FxSnd.ZEDNIK, .5) }; at(1.05) { snd(FxSnd.KOUZLO, .5); repeat(20) { spark(p.x + rnd(-50, 50), p.y + rnd(-50, 40), rnd(-40, 40), rnd(-110, -20), 0x8CD2FF, rnd(.4, .8), 0) } }
 }
 /** Goblin šaman: hůl bouchne o zem, zelený dým a svítící oči. */
 internal fun BattleFx.shaman() {
@@ -304,7 +304,7 @@ internal fun BattleFx.turmoil() {
         for (i in 0 until n) { val im = back(i % 2 == 0); val go = clamp((t - .15 - i * .04) / .5); val out = clamp((t - 1.65 - i * .03) / .45).let { it * it }; if (go <= 0) continue; val a = a0[i] + t * 6.5; val s = if (i % 2 == 0) me else op; val e = eo(go); val x1 = cx + cos(a) * r0[i]; val y1 = cy + h0[i] + sin(a) * r0[i] * .32
             val x = lerp(lerp(s.x + (i - n / 2) * 26, x1, e), s.x + (n / 2 - i) * 26, out); val y = lerp(lerp(s.y, y1, e), s.y, out); val w = z0[i]; val h = w * im.h / im.w; g.alpha = clamp((1 - out) * 4) * (.7 + .3 * sin(a)); g.at(x, y, a * .7, sx = cos(t * 7 + i).let { if (abs(it) < .12) .12 else it }) { g.img(im, -w / 2, -h / 2, w, h) } }
     }) { dt -> t += dt; if (t < 1.8) { shake = max(shake, 2.5); if (R() < dt * 50) { val a = rnd(0, FX_TAU); spark(cx + cos(a) * 240, cy + rnd(-150, 150), -sin(a) * 420, rnd(-80, 40), pickC(0xFF9632, 0xDCDCC8), .5, 0) } }; t < E }
-    for (i in 0..4) at(.15 + i * .3) { snd(FxSnd.SVIST, .6) }; at(.2) { snd(FxSnd.MICHANI, .8) }; at(1.65) { snd(FxSnd.MICHANI, .8); dimTo = 0.0 }
+    at(.1) { snd(FxSnd.VICHR, 1.0) }; at(1.0) { snd(FxSnd.VICHR, .8) }; at(.2) { snd(FxSnd.MICHANI, .8) }; at(1.65) { snd(FxSnd.MICHANI, .8); dimTo = 0.0 }
 }
 
 // ── Doly a suroviny ──────────────────────────────────────────────────────────

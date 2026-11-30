@@ -65,7 +65,7 @@ internal fun BattleFx.stakes(n: Int, wall: Boolean = true) {
     val b = if (wall) ownW() else ownC(); val im = I.kul; val gap = .075; val end = n * gap + .3; val sp = b.hw * 2.5 / n
     for (i in 0 until n) at(i * gap) {
         var t = 0.0; val x = b.cx + (i - (n - 1) / 2.0) * sp; val zh = b.ht * rnd(.62, .78); val w = zh * im.w / im.h; val tilt = (i - (n - 1) / 2.0) * .05; val stay = end - i * gap + .3
-        snd(FxSnd.KAMEN, .4); dust(x, GY - 2, 2, .5); repeat(4) { stone(x, GY, rnd(-110, 110), rnd(-260, -80), rnd(2, 5), 0x6A5038) }
+        snd(FxSnd.DREVO, .7); dust(x, GY - 2, 2, .5); repeat(4) { stone(x, GY, rnd(-110, 110), rnd(-260, -80), rnd(2, 5), 0x6A5038) }
         cust({ g -> val e = clamp(t / .16); val o = if (e < 1) eo(e) * 1.08 else 1 + .08 * (1 - clamp((t - .16) / .12)); val k = clamp((stay + .25 - t) / .25); val vis = zh * o; g.alpha = k; g.at(x, GY + 4, tilt) { val f = clamp(vis / zh); g.part(im, 0.0, 0.0, 1.0, f.coerceAtLeast(.02), -w / 2, -zh * min(1.0, o), w, zh * f) } }) { dt -> t += dt; t < stay + .25 }
     }
     at(end) { snd(FxSnd.TEZKY, .5); shake = max(shake, 5.0); poof(b, 6); built(RepairKind.SCAFFOLD, b) }
@@ -75,7 +75,7 @@ internal fun BattleFx.mason(wall: Boolean, hits: Int) {
     val b = if (wall) ownW() else ownC(); val im = I.palicka; val zh = if (wall) 74.0 else 92.0; val w = zh * im.w / im.h; val gap = .27; var n = 0; var t = 0.0; val d = dir; val pts = List(hits) { b.spot(.32, .68, .3, .85) }; val E = hits * gap + .25
     cust({ g -> val k = clamp(t * 8) * clamp((E + .15 - t) / .2); val i = min(hits - 1, (t / gap).toInt()); val q = (t - i * gap) / gap; val p = pts[i]; val prev = pts[max(0, i - 1)]; val mv = eo(clamp(q / .45)); val rot = if (q < .62) lerp(.1, -1.1, eo(clamp(q / .5))) else lerp(-1.1, .25, clamp((q - .62) / .2).pow(2))
         val x = lerp(prev.x, p.x, mv); val y = lerp(prev.y, p.y, mv); g.alpha = k; g.at(x + d * zh * .62, y + zh * .5, 0.0, d > 0) { g.rot(rot); g.img(im, -w * .5, -zh, w, zh) } }) { dt ->
-        t += dt; if (n < hits && t >= n * gap + gap * .82) { val p = pts[n]; n++; snd(FxSnd.KOV, .5); snd(FxSnd.KAMEN, .4); b.shake = max(b.shake, 4.0); spr(glow(0xFFE6B4), p.x, p.y, 16, 70, .14, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(12) { val a = rnd(0, FX_TAU); spark(p.x, p.y, cos(a) * rnd(60, 260), sin(a) * rnd(60, 220), 0xFFC878, rnd(.25, .5), 420) }; repeat(4) { stone(p.x, p.y, rnd(-120, 120), rnd(-160, 0), rnd(2, 4.5)) }; if (n == hits) built(RepairKind.SCAFFOLD, b) }
+        t += dt; if (n < hits && t >= n * gap + gap * .82) { val p = pts[n]; n++; snd(FxSnd.ZEDNIK, .9); b.shake = max(b.shake, 4.0); spr(glow(0xFFE6B4), p.x, p.y, 16, 70, .14, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(12) { val a = rnd(0, FX_TAU); spark(p.x, p.y, cos(a) * rnd(60, 260), sin(a) * rnd(60, 220), 0xFFC878, rnd(.25, .5), 420) }; repeat(4) { stone(p.x, p.y, rnd(-120, 120), rnd(-160, 0), rnd(2, 4.5)) }; if (n == hits) built(RepairKind.SCAFFOLD, b) }
         t < E + .15
     }
 }
@@ -90,12 +90,12 @@ internal fun BattleFx.earthwork(wall: Boolean = true) {
 }
 /** Hradní příkop: kolem hradeb se rozlije voda a vystříkne. */
 internal fun BattleFx.moat() {
-    val b = ownW(); var t = 0.0; val E = 1.6; val r = b.hw * 2.2; var done = false; snd(FxSnd.SVIST, .5)
+    val b = ownW(); var t = 0.0; val E = 1.6; val r = b.hw * 2.2; var done = false; snd(FxSnd.VODA, .7)
     fun water(g: G, from: Double, to: Double) { val k = eo(clamp(t / .6)); val a = clamp((E - t) / .5); g.at(b.cx, GY + 2, sy = .26) { g.alpha = .7 * a; g.arc(0, 0, r, from, from + (to - from) * k, 0x16384E, 30.0); g.add { for (i in 0 until 16) { val an = from + (to - from) * k * ((i / 16.0 + T * .18) % 1.0); g.alpha = .5 * a; g.blit(glow(0x5AB4E6), cos(an) * r, sin(an) * r, 62, 40) }; g.alpha = .6 * a; g.arc(0, 0, r * 1.05, from, from + (to - from) * k, 0x9BDCFF, 2.0); g.arc(0, 0, r * .93, from, from + (to - from) * k, 0x6EBEE6, 1.6) } } }
     cust({ g -> water(g, PI, 2 * PI) }, back = true) { t < E }
     cust({ g -> water(g, PI, 0.0) }) { dt ->
         t += dt; if (t < .7 && R() < dt * 70) { val an = PI - PI * clamp(t / .6); val x = b.cx + cos(an) * r; spark(x, GY + 2 + sin(an) * r * .26, rnd(-70, 70), rnd(-260, -80), pickC(0x8CD2FF, 0xD2F0FF), rnd(.4, .8), 640, rnd(1.4, 3)) }
-        if (t > .65 && !done) { done = true; snd(FxSnd.KOUZLO, .4); repeat(40) { val an = rnd(0, FX_TAU); spark(b.cx + cos(an) * r, GY + sin(an) * r * .26, rnd(-60, 60), rnd(-380, -140), pickC(0x8CD2FF, 0xD2F0FF), rnd(.5, 1), 680, rnd(1.4, 3)) }; built(RepairKind.SCAFFOLD, b) }
+        if (t > .65 && !done) { done = true; snd(FxSnd.VODA, 1.0); repeat(40) { val an = rnd(0, FX_TAU); spark(b.cx + cos(an) * r, GY + sin(an) * r * .26, rnd(-60, 60), rnd(-380, -140), pickC(0x8CD2FF, 0xD2F0FF), rnd(.5, 1), 680, rnd(1.4, 3)) }; built(RepairKind.SCAFFOLD, b) }
         t < E
     }
 }
@@ -104,7 +104,7 @@ internal fun BattleFx.crane(vararg bs: Bld) {
     val b = bs.first(); val d = dir; val im = I.jerab; val zh = max(b.ht * 1.25, 230.0); val w = zh * im.w / im.h; val x = b.cx + d * (w * .46); var t = 0.0; val E = 1.75; val F = .95; val top = GY - zh * .84; val bw = b.hw * 1.1; val bh = bw * I.kvadr.h / I.kvadr.w; val rest = GY - b.ht * .45; var done = false
     cust({ g -> val k = clamp(t / .25) * clamp((E - t) / .3); val e = clamp((t - .2) / (F - .2)); val y = lerp(top + 30, rest, e * e * (3 - 2 * e)); val sw = sin(t * 5) * .05 * (1 - e); g.alpha = k; g.at(x, GY + 6, 0.0, d > 0) { g.img(im, -w / 2, -zh, w, zh) }
         val hx = b.cx + sin(sw) * (y - top); if (t < F + .1) { g.alpha = k; g.line(b.cx, top, hx, y - bh / 2, 0x2A2018, 3.0); g.line(hx, y - bh * .9, hx - bw * .4, y - bh * .4, 0x2A2018, 2.0); g.line(hx, y - bh * .9, hx + bw * .4, y - bh * .4, 0x2A2018, 2.0); g.at(hx, y, sw) { g.img(I.kvadr, -bw / 2, -bh / 2, bw, bh) } } }) { dt ->
-        t += dt; if (t < F && R() < dt * 8) snd(FxSnd.KOV, .18)
+        t += dt; if (t < .7) snd(FxSnd.JERAB, .8)
         if (t >= F && !done) { done = true; shake = max(shake, 6.0); snd(FxSnd.KAMEN, .9); snd(FxSnd.TEZKY, .4); repeat(10) { smoke(b.cx + rnd(-bw, bw) * .5, rest + bh * .4, rnd(-110, 110), rnd(-40, 10), 26, 90, rnd(.7, 1.1), .55, I.dustS) }; built(RepairKind.SCAFFOLD, *bs) }
         t < E
     }
@@ -147,7 +147,7 @@ internal fun BattleFx.temple() {
     cust({ g -> val k = eo(clamp(t / .5)) * clamp((E - t) / .5); g.add { for (i in 0..4) { val o = (i - 2) * 34.0 + sin(T * .7 + i) * 10; g.alpha = .13 * k; g.at(b.cx + o * .3, -20.0, -o * .0012) { g.img(glow(0xFFE6A0), -60 - abs(o) * .3, -260, 120 + abs(o) * .6, GY + 420) } }; g.alpha = .5 * k; g.blit(glow(0xFFF5D2), b.cx, GY - 10, b.hw * 3.4, 70) } }, back = true) { t < E }
     cust({ g -> val k = eo(clamp(t / .4)) * clamp((E - t) / .5); val a = .34 * sin((t - .35) * FX_TAU / 1.2) * clamp(t * 2); g.add { g.alpha = .6 * k; g.blit(glow(0xFFDC96), b.cx, y, 220) }; g.alpha = k; g.at(b.cx, y - zh * .5, a) { g.img(im, -w / 2, 0, w, zh) }
         g.add { for (q in toll) { val r = (t - q) / .8; if (r > 0 && r < 1) { g.alpha = (1 - r) * .8 * k; g.arc(b.cx, y + 10, 50 + 210 * r, 0.0, FX_TAU, 0xFFE6B4, 3 * (1 - r) + 1) } } } }) { dt ->
-        t += dt; l.i = clamp(t / .5) * clamp((E - t) / .5) * .9; while (n < 3 && t >= toll[n]) { n++; snd(FxSnd.KOV, .7); snd(FxSnd.KOUZLO, .3); if (n == 3) { built(RepairKind.MAGIC, b); riseWave(b, 0xFFE6A0, .9) } }
+        t += dt; l.i = clamp(t / .5) * clamp((E - t) / .5) * .9; while (n < 3 && t >= toll[n]) { n++; snd(FxSnd.ZVON, 1.0); if (n == 3) snd(FxSnd.ZARE, .8); if (n == 3) { built(RepairKind.MAGIC, b); riseWave(b, 0xFFE6A0, .9) } }
         if (R() < dt * 40) spark(b.cx + rnd(-b.hw, b.hw) * 1.4, rnd(40, GY), rnd(-6, 6), rnd(20, 70), 0xFFF0C8, rnd(.6, 1.2), 0, rnd(1, 2.2)); if (t > E - .6) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
     }
 }
@@ -155,7 +155,7 @@ internal fun BattleFx.temple() {
 internal fun BattleFx.crown(big: Boolean) {
     val b = ownC(); val im = I.koruna; val w = if (big) 190.0 else 150.0; val h = w * im.h / im.w; val y1 = max(h * .6, b.topY(this) - h * .35); var t = 0.0; val F = .75; val E = if (big) 2.4 else 2.0; dimTo = if (big) .55 else .4; var done = false; val l = light(b.cx, y1, 520, 0, 0xFFC850)
     cust({ g -> val e = eo(clamp(t / F)); val k = clamp(t * 4) * clamp((E - t) / .45); val y = lerp(y1 - 160, y1, e) + sin(t * 2.4) * 4; val f = clamp((t - F) / .3); g.add { for (i in 0 until 12) { val a = i / 12.0 * FX_TAU + T * .35; val len = (150 + 60 * sin(i * 1.9)) * f * (if (big) 1.35 else 1.0); g.alpha = .22 * k * f; g.at(b.cx, y, a) { g.img(glow(0xFFDC78), 30, -10, len, 20) } }; g.alpha = .6 * k; g.blit(glow(0xFFC850), b.cx, y, w * 1.8) }; g.alpha = k; g.img(im, b.cx - w / 2, y - h / 2, w, h); g.add { val s = clamp((t - F) / .6); g.alpha = .7 * sin(s * PI) * k; g.img(glow(0xFFFFFF), b.cx - w * .6 + s * w, y - h * .6, 26, h * 1.2) } }) { dt ->
-        t += dt; l.i = clamp(t / F) * clamp((E - t) / .5); if (!done && t >= F) { done = true; snd(FxSnd.KOUZLO, .9); snd(FxSnd.ZISK, .9); flash = max(flash, .08); flashC = 0xFFE6A0; built(RepairKind.RUNES, b); riseWave(b, 0xFFD25A, .9); ring(b, 0xFFD278, 1.1) }
+        t += dt; l.i = clamp(t / F) * clamp((E - t) / .5); if (!done && t >= F) { done = true; snd(FxSnd.ZARE, 1.0); snd(FxSnd.ZISK, .7); flash = max(flash, .08); flashC = 0xFFE6A0; built(RepairKind.RUNES, b); riseWave(b, 0xFFD25A, .9); ring(b, 0xFFD278, 1.1) }
         if (t > F - .1 && t < E - .4) repeat(if (big) 3 else 2) { spark(b.cx + rnd(-1.5, 1.5) * b.hw, y1 + rnd(-10, 30), rnd(-30, 30), rnd(20, 120), pickC(0xFFD25A, 0xFFF0B4, 0xFFB43C), rnd(.7, 1.4), 240, rnd(1.4, 3)) }
         if (t > E - .6) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
     }
@@ -187,7 +187,7 @@ internal fun BattleFx.alliance() {
         t += dt; if (!done && t >= F) { done = true; stop = .05; shake = max(shake, 10.0); snd(FxSnd.KOV, 1.0); snd(FxSnd.TEZKY, .5); repeat(30) { val a = rnd(0, FX_TAU); val v = rnd(100, 420); spark(cx, cy, cos(a) * v, sin(a) * v, pickC(0xFFE6B4, 0x8CC8FF), rnd(.3, .7), 300) } }
         if (t > E - .5) dimTo = 0.0; t < E
     }
-    at(F + .2) { built(RepairKind.RUNES, bc, bw); riseWave(bc, 0xFFD278); riseWave(bw, 0x8CC8FF) }
+    at(F + .2) { snd(FxSnd.ZARE, .6); built(RepairKind.RUNES, bc, bw); riseWave(bc, 0xFFD278); riseWave(bw, 0x8CC8FF) }
 }
 /** Plány: svitek a po stavbě se rozsvítí modrá síť výkresu. */
 internal fun BattleFx.plans(vararg bs: Bld) {
@@ -212,7 +212,7 @@ internal fun BattleFx.bands(wall: Boolean, n: Int) {
 /** Poplach: zvon zuřivě zvoní a za ním vyrážejí kůly. */
 internal fun BattleFx.alarm() {
     val b = ownW(); val im = I.zvon; val zh = 84.0; val w = zh * im.w / im.h; val y = max(60.0, b.topY(this) - 70); var t = 0.0; val E = 1.3; var n = 0
-    cust({ g -> val k = clamp(t * 6) * clamp((E - t) / .3); g.alpha = k; g.at(b.cx, y - zh * .5, .5 * sin(t * 17)) { g.img(im, -w / 2, 0, w, zh) }; g.add { for (i in 0..2) { val r = (t * 2.2 - i * .33) % 1.0; if (r > 0) { g.alpha = (1 - r) * .6 * k; g.arc(b.cx, y, 40 + 110 * r, 0.0, FX_TAU, 0xFF6446, 2.4) } } } }) { dt -> t += dt; if (t > n * .185 && n < 6) { n++; snd(FxSnd.KOV, .45) }; t < E }
+    cust({ g -> val k = clamp(t * 6) * clamp((E - t) / .3); g.alpha = k; g.at(b.cx, y - zh * .5, .5 * sin(t * 17)) { g.img(im, -w / 2, 0, w, zh) }; g.add { for (i in 0..2) { val r = (t * 2.2 - i * .33) % 1.0; if (r > 0) { g.alpha = (1 - r) * .6 * k; g.arc(b.cx, y, 40 + 110 * r, 0.0, FX_TAU, 0xFF6446, 2.4) } } } }) { dt -> t += dt; if (t > n * .185 && n < 6) { n++; snd(FxSnd.ZVON, .7) }; t < E }
     at(.25) { stakes(7) }
 }
 

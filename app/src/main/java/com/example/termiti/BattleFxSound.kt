@@ -14,7 +14,8 @@ import android.os.Looper
 /** Krátké zvuky dopadů (tools/fx_sounds.py). [gapMs] = nejmenší rozestup dvou stejných. */
 internal enum class FxSnd(val res: Int, val gapMs: Long) {
     SIP(R.raw.fxs_sip, 55), OHEN(R.raw.fxs_ohen, 170), VYBUCH(R.raw.fxs_vybuch, 120), KAMEN(R.raw.fxs_kamen, 90), TEZKY(R.raw.fxs_tezky, 150),
-    KOV(R.raw.fxs_kov, 90), KREV(R.raw.fxs_krev, 150), BLESK(R.raw.fxs_blesk, 90), KRYSTAL(R.raw.fxs_krystal, 70), SVIST(R.raw.fxs_svist, 110), KRYSY(R.raw.fxs_krysy, 900), KOUZLO(R.raw.fxs_kouzlo, 200), ZISK(R.raw.fxs_zisk, 80), KARTA(R.raw.pack_flip_1, 60), MICHANI(R.raw.pack_flip_3, 200)
+    KOV(R.raw.fxs_kov, 90), KREV(R.raw.fxs_krev, 150), BLESK(R.raw.fxs_blesk, 90), KRYSTAL(R.raw.fxs_krystal, 70), SVIST(R.raw.fxs_svist, 110), KRYSY(R.raw.fxs_krysy, 900), KOUZLO(R.raw.fxs_kouzlo, 200), ZISK(R.raw.fxs_zisk, 80), KARTA(R.raw.pack_flip_1, 60), MICHANI(R.raw.pack_flip_3, 200),
+    ZVON(R.raw.fxs_zvon, 150), ROH(R.raw.fxs_roh, 600), DREVO(R.raw.fxs_drevo, 60), ZEDNIK(R.raw.fxs_zednik, 80), VODA(R.raw.fxs_voda, 400), VICHR(R.raw.fxs_vichr, 500), ZARE(R.raw.fxs_zare, 400), LIST(R.raw.fxs_list, 90), JERAB(R.raw.fxs_jerab, 500)
 }
 
 /** Zpoždění přehrávače (zvuk se pouští o tolik dřív), v sekundách. */
