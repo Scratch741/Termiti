@@ -17,7 +17,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
-## [Nevydáno]
+## [0.10.1] – 2026-12-01
 
 ### Nové
 - Animace surovin a dolů (získání, ničení, krádeže v přesném počtu), zamíchání karet do balíčku, zjevení vytvořených karet, hořící karty, Kletba cen, Chaotický výměník, Zamořené krysy, Invaze.

@@ -2131,3 +2131,4 @@ Pozadí (pustina, zima, sopka, bažiny, savana): upraveno jen místo pod hrady, 
 Sety `castle_player_22–27` + `wall_player15–20` (upíří, pirátský, houbový, chrám slunce, východní, nebeský): návrhy `tools/art_batches/sety2.json`, poškození `tools/castle_damage.py` (přehled `design/hrad_poskozeni/arch_7.png`), texty `set*`, whitelist v `server.js` (nutné nasadit server, jinak je soupeř online uvidí jako výchozí set). Nové hradby jsou široké, proto v `castle_damage.py` větší měřítko.
 
 Zvuky `fxs_zvon, roh, drevo, zednik, voda, vichr, zare, list, jerab` (Stable Audio, `tools/fx_sounds_ai.py`; vybrané podle tvaru vlny, neposlechnuté).
+- [2026-12-01] Vydání 0.10.1 (versionCode 32): animace 71 karet, šest setů hradu a hradby, zvuky, upravená pozadí. CHANGELOG uzavřen, PROTOCOL_VERSION beze změny. Pro nové sety online nasadit server. Release APK nesestaveno.
