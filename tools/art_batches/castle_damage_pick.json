@@ -6,9 +6,9 @@
 2
 ],
 "wall_player5": [
-2,
 1,
-1,
+3,
+3,
 1
 ],
 "castle_player_3": [
@@ -19,8 +19,8 @@
 ],
 "wall_player2": [
 1,
-2,
-1,
+3,
+3,
 1
 ],
 "castle_player_10": [
@@ -30,10 +30,10 @@
 1
 ],
 "wall_player3": [
-2,
-2,
 1,
-2
+3,
+3,
+1
 ],
 "castle_player_12": [
 1,
@@ -43,8 +43,8 @@
 ],
 "wall_player6": [
 1,
-1,
-2,
+3,
+3,
 1
 ],
 "castle_player_13": [
@@ -55,9 +55,9 @@
 ],
 "wall_player4": [
 1,
-1,
-2,
-1
+3,
+3,
+2
 ],
 "castle_player_14": [
 1,
@@ -67,8 +67,8 @@
 ],
 "wall_player7": [
 1,
-1,
-1,
+3,
+3,
 1
 ],
 "castle_player_15": [
@@ -78,9 +78,9 @@
 2
 ],
 "wall_player8": [
-2,
 1,
-1,
+3,
+3,
 2
 ],
 "castle_player_16": [
@@ -90,9 +90,9 @@
 1
 ],
 "wall_player9": [
-2,
-2,
 1,
+3,
+3,
 2
 ],
 "castle_player_17": [
@@ -102,9 +102,9 @@
 2
 ],
 "wall_player10": [
-2,
 1,
-1,
+3,
+3,
 1
 ],
 "castle_player_18": [
@@ -114,9 +114,9 @@
 2
 ],
 "wall_player11": [
-2,
 1,
-2,
+3,
+3,
 1
 ],
 "castle_player_19": [
@@ -134,8 +134,8 @@
 "wall_goblin": [
 1,
 2,
-2,
-1
+3,
+2
 ],
 "castle_baziny": [
 1,
@@ -144,9 +144,9 @@
 1
 ],
 "wall_baziny": [
-2,
-2,
-2,
+1,
+3,
+3,
 2
 ],
 "castle_hory": [
@@ -156,10 +156,10 @@
 1
 ],
 "wall_hory": [
-1,
 2,
-2,
-2
+3,
+3,
+1
 ],
 "castle_citadela": [
 2,
@@ -168,9 +168,9 @@
 1
 ],
 "wall_citadela": [
-2,
 1,
-1,
+3,
+3,
 1
 ],
 "castle_drak": [
@@ -180,16 +180,16 @@
 1
 ],
 "wall_drak": [
-2,
 1,
-2,
-1
+3,
+3,
+2
 ],
 "wall_player12": [
 1,
-1,
-1,
-1
+3,
+3,
+2
 ],
 "castle_player_20": [
 1,
@@ -199,9 +199,9 @@
 ],
 "wall_player13": [
 1,
-1,
-2,
-1
+3,
+3,
+2
 ],
 "castle_player_21": [
 1,
@@ -210,9 +210,9 @@
 2
 ],
 "wall_player14": [
-2,
 1,
-2,
+3,
+3,
 1
 ],
 "castle_player_22": [
@@ -223,8 +223,8 @@
 ],
 "wall_player15": [
 1,
-2,
-2,
+3,
+3,
 1
 ],
 "castle_player_23": [
@@ -235,8 +235,8 @@
 ],
 "wall_player16": [
 1,
-2,
-2,
+3,
+3,
 1
 ],
 "castle_player_24": [
@@ -247,8 +247,8 @@
 ],
 "wall_player17": [
 1,
-1,
-2,
+3,
+3,
 1
 ],
 "castle_player_25": [
@@ -259,8 +259,8 @@
 ],
 "wall_player18": [
 1,
-1,
-2,
+4,
+3,
 1
 ],
 "castle_player_26": [
@@ -271,8 +271,8 @@
 ],
 "wall_player19": [
 1,
-1,
-2,
+3,
+3,
 1
 ],
 "castle_player_27": [
@@ -283,8 +283,8 @@
 ],
 "wall_player20": [
 1,
-1,
-2,
+3,
+3,
 1
 ]
 }

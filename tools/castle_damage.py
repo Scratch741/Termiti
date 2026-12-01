@@ -40,6 +40,7 @@ SETS = [
     ('castle_hory', 'wall_hory', ST), ('castle_citadela', 'wall_citadela', ('dark gothic stone', 'dark stone blocks', 'orange fire')),
     ('castle_drak', 'wall_drak', ('dark stone', 'dark stone blocks and iron', 'orange fire')),
 ]
+VARS = int(os.environ.get('DMG_VARS', 2))     # kolik variant každého stavu
 KEEP = 'position, scale, camera angle, lighting, colours and the plain flat grey background'
 CP = [
     'Show this exact same building after light siege damage. Keep the same building, ' + KEEP + '. Deep cracks in the {m}, a few broken off pieces at the top, one small tower top or roof damaged, some scorch marks and a few small loose {d} at the base. Nothing else changes. No smoke, no people.',
@@ -53,6 +54,13 @@ WP = [
     'Show this exact same defensive wall after heavy siege damage. Same position and width of the base, scale, camera angle, lighting, colours and the plain flat grey background. The middle of the wall has collapsed into a large jagged breach down to a third of its height, both ends are broken into uneven jagged stumps of different heights, about half of the original height is gone, piles of {d} at the base. No smoke, no fire, no people.',
     'This wall has been completely destroyed and reduced to a low heap of rubble. Same colours and material, same base position and width, same camera angle and lighting, same plain flat grey background. Only a low pile of broken {d} with two very short jagged stumps remains, no higher than the bottom fifth of the original wall. Everything above is empty plain grey background. No smoke, no fire, no people.',
 ]
+# stavy 2 a 3 pro zdi s nárožní věží (v3, příkaz tower) – WP věž nechával celou
+TP = {
+    2: 'Show this exact same defensive wall after moderate siege damage. Keep the same wall, same position of the base, scale, camera angle, lighting, colours and the plain flat grey background. The top of the big corner tower on the left is smashed: its roof or crown is broken open with jagged edges, pieces are missing and there is a large hole in the upper part of the tower. The wall behind it has a ragged breach, cracks everywhere, the far tower has lost its top, fallen {d} at the base. Still mostly standing. No smoke, no people.',
+    3: 'Show this exact same defensive wall after heavy siege damage. Same position and width of the base, scale, camera angle, lighting, colours and the plain flat grey background. The big corner tower on the left has collapsed: its roof, crown and whole upper half are completely gone, only a broken hollow jagged {m} stump of less than half of the original tower height remains. The wall behind it has a large jagged breach, the far tower is a short stump, piles of {d} at the base. Everything above the stumps is empty plain grey background. No smoke, no fire, no people.',
+}
+
+
 # vybrané varianty: (id, stav 1–4) → číslo; výchozí 1
 PICK = json.load(open('tools/art_batches/castle_damage_pick.json', encoding='utf-8')) if os.path.exists('tools/art_batches/castle_damage_pick.json') else {}
 
@@ -98,10 +106,19 @@ def gen(only):
         src = f'{G}/{i}/s0.png'
         grey(canvas(f'{D}/{i}.png')[0], src)
         for k, p in enumerate((WP if wall else CP), 1):
-            for v in (1, 2):
+            for v in range(1, VARS + 1):
                 dest = f'{G}/{i}/s{k}_v{v}.png'
                 if not os.path.exists(dest):
                     qwen(src, p.format(m=m, d=d, g=g), dest)
+        print(i, flush=True)
+
+
+def tower(only):
+    for i, wall, (m, d, g) in ids():
+        if not wall or i not in only: continue
+        for k, p in TP.items():
+            dest = f'{G}/{i}/s{k}_v3.png'
+            if not os.path.exists(dest): qwen(f'{G}/{i}/s0.png', p.format(m=m, d=d, g=g), dest)
         print(i, flush=True)
 
 
@@ -184,9 +201,12 @@ def lights(im):
 def build():
     os.makedirs(ND, exist_ok=True)
     rows = []
+    # stavby bez podkladů na tomhle PC: obrázky i řádek zůstanou, jak jsou
+    KT = 'app/src/main/java/com/example/termiti/CastleDamageData.kt'
+    old = {l.split('R.drawable.')[1].split(' ')[0]: l.rstrip() for l in open(KT, encoding='utf-8') if l.startswith('    R.drawable.')}
     for i, wall, (m, d, glow) in ids():
-        if not all(os.path.exists(f'{G}/{i}/s{k}_v{v}.png') for k in range(1, 5) for v in (1, 2)):
-            print('CHYBÍ', i); continue
+        if not all(os.path.exists(f'{G}/{i}/s{k}_v{PICK.get(i, [1, 1, 1, 1])[k - 1]}.png') for k in range(1, 5)):
+            print('beze změny', i); rows.append(old[i]); continue
         im0, s = canvas(f'{D}/{i}.png')
         ims = [im0]
         bb0 = im0.getchannel('A').point(lambda a: 255 if a > 60 else 0).getbbox()
@@ -206,7 +226,7 @@ def build():
         w0, h0 = Image.open(f'{D}/{i}.png').size
         # velikost na bojišti: hrad 110 × nejvýš 150 dp, hradba 42 × 58 dp
         f = min(42 / w0, 58 / h0) if wall else min(110 / w0, 150 / h0)
-        if i in {f'wall_player{n}' for n in range(15, 21)}: f *= 1.32            # široké zdi smí přesáhnout políčko, jinak by byly nízké
+        if wall: f *= 1.32            # široké zdi smí přesáhnout políčko, jinak by byly nízké
         box = 42 if wall else 110
         side = 768 * f / s / box
         def top(im): return im.getchannel('A').point(lambda a: 255 if a > 60 else 0).getbbox()[1]
@@ -220,19 +240,21 @@ def build():
             if not fl[4]: fl[4] = [(.5, round((bb0[3] - .1 * (bb0[3] - bb0[1])) / 768, 2), .6)]
             if glow != 'orange fire': fl = [[]] * 5
         ls = [lights(im) for im in ims[:3]] + [[], []]
-        if i in ('wall_goblin', 'wall_player2', 'wall_drak', 'wall_player18', 'wall_player20', 'castle_player_27'): ls = [[]] * 5      # odlesky dřeva a kamene, ne světla
+        if i in ('wall_goblin', 'wall_player2', 'wall_drak', 'wall_player18', 'wall_player20', 'wall_player9', 'wall_player12', 'castle_player_27'): ls = [[]] * 5      # odlesky dřeva a kamene, ne světla
         rows.append((i, wall, side, bb0[3] / 768, H / 768, hs, fl, ls))
         print(i, round(side, 2), hs, fl, [len(x) for x in ls], flush=True)
     fmt = lambda x: f'{x:.3f}f'
     k = ['package com.example.termiti', '', '// Generuje tools/castle_damage.py build – neupravovat ručně.', '', 'internal val DAMAGE_SPECS: Map<Int, DamageSpec> = mapOf(']
-    for i, wall, side, gv, hv, hs, fl, ls in rows:
+    for row in rows:
+        if isinstance(row, str): k.append(row); continue
+        i, wall, side, gv, hv, hs, fl, ls = row
         st = ', '.join(f'R.drawable.{i}_dmg{n}' for n in range(5))
         lim, mn, gr = ('listOf(0.37f, 0.30f, 0.15f, 0f)', '0.7f', '0.3f') if wall else ('listOf(0.428f, 0.30f, 0.15f, 0f)', '0.8f', '0.42f')
         pts = lambda L: 'NO_POINTS' if not any(L) else 'listOf(' + ', '.join('emptyList()' if not f else 'listOf(' + ', '.join(f'Triple({fmt(a)}, {fmt(b)}, {fmt(c)})' for a, b, c in f) + ')' for f in L) + ')'
         k.append(f'    R.drawable.{i} to DamageSpec(listOf({st}), {fmt(side)}, {fmt(gv)}, {fmt(hv)}, {lim}, {mn}, {gr}, listOf({", ".join(f"{h}f" for h in hs)}), {pts(fl)}, {pts(ls)}),')
     k.append(')')
-    open('app/src/main/java/com/example/termiti/CastleDamageData.kt', 'w', encoding='utf-8').write('\n'.join(k) + '\n')
+    open(KT, 'w', encoding='utf-8', newline='\n').write('\n'.join(k) + '\n')
 
 
 if __name__ == '__main__':
-    {'base': base, 'gen': lambda: gen(sys.argv[2:]), 'sheet': sheet, 'build': build}[sys.argv[1]]()
+    {'base': base, 'tower': lambda: tower(sys.argv[2:]), 'gen': lambda: gen(sys.argv[2:]), 'sheet': sheet, 'build': build}[sys.argv[1]]()
