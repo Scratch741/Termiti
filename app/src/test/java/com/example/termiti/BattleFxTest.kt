@@ -61,6 +61,22 @@ class BattleFxTest {
         assertTrue(bad.joinToString("; "), bad.isEmpty())
     }
 
+    /** Zásah do hradby i hradu: první střely jdou na hradbu, zbytek na hrad, a zásah skončí celý. */
+    @Test fun shotsSplitBetweenWallAndCastle() {
+        for (id in listOf("008", "021", "023", "079", "C06")) {
+            val e = engine(); val run = FxRun(e.ec, 1); var f = 0.0; var t = 0.0
+            run.lossWall = 4; run.lossCastle = 8; run.wallB = e.ew; run.castleB = e.ec; run.onHit = { if (it > f) f = it }
+            val marks = HashSet<Boolean>()
+            e.start(run) { fxOf(id)!!.run(this) }
+            while (e.acting && t < 8) { e.step(1 / 60.0); t += 1 / 60.0; for (b in listOf(e.ew, e.ec)) if (b.shake > 2) marks.add(b.wall) }
+            assertTrue("$id podíl ${run.share}", run.share > 0.0 && run.share < 1.0)
+            assertTrue("$id zásah $f", abs(f - 1) < 1e-6)
+            assertTrue("$id cíle $marks", marks.size == 2)
+        }
+        val e = engine(); val r = FxRun(e.ec, 1); r.lossWall = 4; r.lossCastle = 8; r.wallB = e.ew; r.castleB = e.ec
+        e.start(r) { assertTrue((0 until 3).map { shot(it, 3).wall } == listOf(true, false, false)) }
+    }
+
     @Test fun abortLeavesNothingActing() {
         for (id in FX_CARD_IDS) { val e = engine(); fxOf(id)!!.run(e); repeat(30) { e.step(1 / 60.0) }; e.abort(); assertTrue(id, !e.acting) }
     }

@@ -711,8 +711,8 @@ class OnlineLobbyViewModel(
     private suspend fun waitAnimations() {
         val behind = queued.get() > 4
         if (cardLostRevealJob?.isActive == true) kotlinx.coroutines.withTimeoutOrNull(4000L) { cardLostRevealJob?.join() }
-        BattleFxClock.awaitIdle(if (behind) 1500L else 9000L)
-        delay(if (behind) 200L else ANIM_GAP_MS)
+        val any = BattleFxClock.awaitIdle(if (behind) 1500L else 9000L)
+        delay(if (behind) 200L else if (any && BattleFxClock.shortGap) BattleFxClock.SHORT_GAP_MS else ANIM_GAP_MS)
     }
 
     private suspend fun processGameMessage(json: JSONObject) {

@@ -1429,7 +1429,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val t0 = System.currentTimeMillis()
         val any = BattleFxClock.awaitIdle()
         val rest = min - (System.currentTimeMillis() - t0)
-        delay((if (any) maxOf(pause, rest) else rest).coerceAtLeast(0L))
+        val gap = if (BattleFxClock.shortGap) BattleFxClock.SHORT_GAP_MS else pause   // po získaném dolu jen krátce
+        delay((if (any) maxOf(gap, rest) else rest).coerceAtLeast(0L))
     }
 
     /** Hráč explicitně ukončí tah (po sehrání combo karet). */

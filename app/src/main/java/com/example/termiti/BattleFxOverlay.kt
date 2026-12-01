@@ -130,6 +130,17 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private class Hold(val cf: CardFx, val card: Card, val action: CardAction?, val byPlayer: Boolean, val from: IntArray, val avail: IntArray) {
         var to: IntArray? = null
         var frac = 0.0
+        /** Oběť efektu: index jejího hradu v životech (0 hráč, 2 soupeř). */
+        var victim = -1
+        /** Podíl zásahu pro životy [i]; dělené střely ubírají nejdřív hradbě, pak hradu. */
+        fun fracOf(i: Int): Double {
+            val w = run?.share ?: 0.0
+            if (i / 2 * 2 != victim && run?.selfHit == true) return 1.0
+            if (w <= 0.0 || i / 2 * 2 != victim) return frac
+            return (if (i % 2 == 1) frac / w else (frac - w) / (1 - w)).coerceIn(0.0, 1.0)
+        }
+        /** Velikost ruky oběti před kartou (Zákeřný špeh čeká, až si hráč kartu vybere). */
+        var victimCards = 0
         val healLate = cf.build || card.fxId in HEAL_LATE
         var healed = false
         var run: FxRun? = null
@@ -209,6 +220,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private val gainSeen = arrayOf(ArrayList<CardEffect.GainResourcePerCardPlayed>(), ArrayList())
     /** Doly: minulý stav a hodnota, která se drží do konce ražby (−1 = nedrží se). Hráč 0–3, soupeř 4–7. */
     private val minePrev = IntArray(8)
+    /** Počet karet v ruce: hráč, soupeř (minulé složení). */
+    private val handPrev = IntArray(2)
     private val mineHold = IntArray(8) { -1 }
     private var mineTick by mutableIntStateOf(0)
     private fun releaseMine(byPlayer: Boolean, i: Int) { val k = (if (byPlayer) 0 else 4) + i; if (mineHold[k] >= 0) { mineHold[k] = -1; mineTick++ } }
@@ -238,6 +251,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (run != null) { var w = 0L; while (fx.acting(run) && w < 3000L) { delay(40); w += 40 } }
         } finally {
             r.ticket.done.complete(Unit)
+            BattleFxClock.shortGap = r.mines != null
             BattleFxClock.pending--
             r.mines?.forEach { (i, _) -> releaseMine(r.byPlayer, i) }
         }
@@ -245,12 +259,13 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private fun start(r: ResChange): FxRun? {
         if (!enabled || fx.art == null || !sync()) return null
         val run = FxRun(fx.ec, 1)
+        var minesLeft = r.mines?.size ?: 0
         fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
         fx.slot = slotPos()
         fx.start(run) {
             for ((n, rc) in listOf(r.toMine to ArenaDecks.mine, r.toOpp to ArenaDecks.opponent)) if (n > 0 && rc != null)
-                shuffleIn(n, back(r.byPlayer), (rc.center.x - origin.x).toDouble() / scale, (rc.center.y - origin.y).toDouble() / scale, (rc.height / scale).toDouble().coerceAtLeast(40.0))
-            r.mines?.let { m -> val go = { mineGain(r.byPlayer, m) { i -> releaseMine(r.byPlayer, i) } }; if (r.gain != null) at(.5, go) else go() }
+                shuffleIn(n, back(rc === ArenaDecks.mine), (rc.center.x - origin.x).toDouble() / scale, (rc.center.y - origin.y).toDouble() / scale, (rc.height / scale).toDouble().coerceAtLeast(40.0))
+            r.mines?.let { m -> val go = { mineGain(r.byPlayer, m) { i -> releaseMine(r.byPlayer, i); if (--minesLeft <= 0) run.tail = true } }; if (r.gain != null) at(.5, go) else go() }
             r.drainOpp?.let { drain(it.first, it.second) }
             r.drainSelf?.let { drain(it.first, it.second) }
             r.gain?.let { g -> if (r.drainOpp != null) at(.25) { gain(g.first, g.second) } else gain(g.first, g.second) }
@@ -285,6 +300,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (cf != null) {
                 val h = Hold(cf, card!!, action, isPlayer, actual.copyOf(), resPrev.copyOfRange(if (isPlayer) 4 else 0, if (isPlayer) 8 else 4))
                 h.victimHand = if (isPlayer == (h.card.fxId != "120")) oppHand else myHand
+                h.victimCards = handPrev[if (isPlayer) 1 else 0]
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
@@ -305,10 +321,11 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         res.copyInto(resPrev, 0, 0, 8)
         clonePrev[0] = res[8]; clonePrev[1] = res[9]
         res.copyInto(minePrev, 0, 10, 18)
+        res.copyInto(handPrev, 0, 18, 20)
         return IntArray(4) { i ->
             var v = actual[i].toDouble()
             for (h in holds) {
-                v += loss(h, i) * (1 - h.frac)
+                v += loss(h, i) * (1 - h.fracOf(i))
                 if (h.healLate && !h.healed) v -= change(h, i).coerceAtLeast(0)
             }
             v.roundToInt()
@@ -347,6 +364,15 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             delay(30)
             if (cue != null) clip = if (h.own) res?.let { SoundManager.prepare(it) } else CardSoundSync.claim(h.card)
             // Moje karty jdou po sobě; karta, která čekala, je už dávno ve slotu – bez náběhu
+            if (h.card.fxId == "C40" && h.victimCards > 0) {
+                // Zákeřný špeh: krade se až po výběru karty. Mezitím na něj nikdo nečeká.
+                val v = if (h.byPlayer) 1 else 0
+                BattleFxClock.pending--
+                val ok = try { kotlinx.coroutines.withTimeoutOrNull(60_000L) { while (handPrev[v] >= h.victimCards && h.to == null) delay(40); handPrev[v] < h.victimCards } ?: false }
+                         finally { BattleFxClock.pending++ }
+                if (!ok) return
+                if (h.byPlayer) delay(150)
+            }
             val waitedTurn = awaitTurn(h.ticket)
             if (waitedTurn && h !in holds) return
             val early = ((cue?.start ?: 0.0) * 1000).toLong()
@@ -362,6 +388,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 // Cíl = strana, která přišla o víc; při shodě soupeř hrajícího
                 val hitOpp = if (h.bomb) !h.byPlayer else if (me == opp) h.byPlayer else opp > me
                 val onWall = h.cf.aim == FxAim.WALL || (if (hitOpp) loss(h, 3) > loss(h, 2) else loss(h, 1) > loss(h, 0))
+                sync()      // bez poloh není hradba „ready“ – první úder ve hře pak mířil na hrad
                 target = bld(!hitOpp, onWall).takeIf { it.ready } ?: bld(!hitOpp, false)
                 dir = if (hitOpp) 1 else -1
             }
@@ -375,6 +402,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (!sync()) return
             if (holds.size > 10) holds.first().let { old -> if (old !== h) { old.run?.let { fx.kill(it) }; release(old) } }
             val run = FxRun(target, dir)
+            h.victim = if (dir > 0) 2 else 0
+            if (h.cf.aim == FxAim.HP) { run.lossCastle = loss(h, h.victim); run.lossWall = loss(h, h.victim + 1); run.castleB = bld(dir < 0, false); run.wallB = bld(dir < 0, true) }
             h.run = run
             run.avail = h.avail
             begin(h, run, clip, cue, res)
@@ -392,6 +421,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (!h.own && alive) clip?.fire() else clip?.release()
             h.clips.forEach { it.release() }
             release(h)
+            BattleFxClock.shortGap = false
             BattleFxClock.pending--
         }
     }
@@ -526,7 +556,7 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
     val res = intArrayOf(r(player, ResourceType.MAGIC), r(player, ResourceType.ATTACK), r(player, ResourceType.STONES), r(player, ResourceType.CHAOS),
         r(ai, ResourceType.MAGIC), r(ai, ResourceType.ATTACK), r(ai, ResourceType.STONES), r(ai, ResourceType.CHAOS),
         player.cloneNextPlayed ?: 0, ai.cloneNextPlayed ?: 0,
-        *IntArray(8) { k -> (if (k < 4) player else ai).mines[FX_RES[k % 4]] ?: 0 })
+        *IntArray(8) { k -> (if (k < 4) player else ai).mines[FX_RES[k % 4]] ?: 0 }, player.hand.size, ai.hand.size)
     host.turnGains = if (player.deck.any { it.id == "__dummy__" } || ai.deck.any { it.id == "__dummy__" }) null
                      else listOf(player.gainResourcePerCardPlayed.toList(), ai.gainResourcePerCardPlayed.toList())
     val shown = host.observe(v, res, card, action, byPlayer)

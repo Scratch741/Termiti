@@ -70,12 +70,12 @@ internal fun BattleFx.stakes(n: Int, wall: Boolean = true) {
     }
     at(end) { snd(FxSnd.TEZKY, .5); shake = max(shake, 5.0); poof(b, 6); built(RepairKind.SCAFFOLD, b) }
 }
-/** Zedníci: palička klepe do zdiva, od každé rány jiskry a úlomky. */
-internal fun BattleFx.mason(wall: Boolean, hits: Int) {
-    val b = if (wall) ownW() else ownC(); val im = I.palicka; val zh = if (wall) 74.0 else 92.0; val w = zh * im.w / im.h; val gap = .27; var n = 0; var t = 0.0; val d = dir; val pts = List(hits) { b.spot(.32, .68, .3, .85) }; val E = hits * gap + .25
+/** Zedníci: palička klepe do zdiva, od každé rány jiskry a úlomky. [both] = půlka ran do hradby, půlka do hradu. */
+internal fun BattleFx.mason(wall: Boolean, hits: Int, both: Boolean = false) {
+    val b = if (wall) ownW() else ownC(); val im = I.palicka; val zh = if (wall) 74.0 else 92.0; val w = zh * im.w / im.h; val gap = .27; var n = 0; var t = 0.0; val d = dir; val bs = List(hits) { i -> if (!both) b else if (i < hits / 2) ownW() else ownC() }; val pts = bs.map { it.spot(.32, .68, .3, .85) }; val E = hits * gap + .25
     cust({ g -> val k = clamp(t * 8) * clamp((E + .15 - t) / .2); val i = min(hits - 1, (t / gap).toInt()); val q = (t - i * gap) / gap; val p = pts[i]; val prev = pts[max(0, i - 1)]; val mv = eo(clamp(q / .45)); val rot = if (q < .62) lerp(.1, -1.1, eo(clamp(q / .5))) else lerp(-1.1, .25, clamp((q - .62) / .2).pow(2))
         val x = lerp(prev.x, p.x, mv); val y = lerp(prev.y, p.y, mv); g.alpha = k; g.at(x + d * zh * .62, y + zh * .5, 0.0, d > 0) { g.rot(rot); g.img(im, -w * .5, -zh, w, zh) } }) { dt ->
-        t += dt; if (n < hits && t >= n * gap + gap * .82) { val p = pts[n]; n++; snd(FxSnd.ZEDNIK, .9); b.shake = max(b.shake, 4.0); spr(glow(0xFFE6B4), p.x, p.y, 16, 70, .14, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(12) { val a = rnd(0, FX_TAU); spark(p.x, p.y, cos(a) * rnd(60, 260), sin(a) * rnd(60, 220), 0xFFC878, rnd(.25, .5), 420) }; repeat(4) { stone(p.x, p.y, rnd(-120, 120), rnd(-160, 0), rnd(2, 4.5)) }; if (n == hits) built(RepairKind.SCAFFOLD, b) }
+        t += dt; if (n < hits && t >= n * gap + gap * .82) { val p = pts[n]; val hb = bs[n]; n++; snd(FxSnd.ZEDNIK, .9); hb.shake = max(hb.shake, 4.0); spr(glow(0xFFE6B4), p.x, p.y, 16, 70, .14, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(12) { val a = rnd(0, FX_TAU); spark(p.x, p.y, cos(a) * rnd(60, 260), sin(a) * rnd(60, 220), 0xFFC878, rnd(.25, .5), 420) }; repeat(4) { stone(p.x, p.y, rnd(-120, 120), rnd(-160, 0), rnd(2, 4.5)) }; if (n == hits) { if (both) built(RepairKind.SCAFFOLD, ownC(), ownW()) else built(RepairKind.SCAFFOLD, b) } }
         t < E + .15
     }
 }
@@ -101,15 +101,14 @@ internal fun BattleFx.moat() {
 }
 /** Jeřáb spustí na laně kvádr na místo. */
 internal fun BattleFx.crane(vararg bs: Bld) {
-    val b = bs.first(); val d = dir; val im = I.jerab; val zh = max(b.ht * 1.25, 230.0); val w = zh * im.w / im.h; val x = b.cx + d * (w * .46); var t = 0.0; val E = 1.75; val F = .95; val top = GY - zh * .84; val bw = b.hw * 1.1; val bh = bw * I.kvadr.h / I.kvadr.w; val rest = GY - b.ht * .45; var done = false
-    cust({ g -> val k = clamp(t / .25) * clamp((E - t) / .3); val e = clamp((t - .2) / (F - .2)); val y = lerp(top + 30, rest, e * e * (3 - 2 * e)); val sw = sin(t * 5) * .05 * (1 - e); g.alpha = k; g.at(x, GY + 6, 0.0, d > 0) { g.img(im, -w / 2, -zh, w, zh) }
+    val b = bs.first(); val d = dir; val im = I.jerab; val zh = max(b.ht * .8, 130.0); val w = zh * im.w / im.h; val x = b.cx + d * (w * .46); var t = 0.0; val E = 1.75; val F = .95; val top = GY - zh * .84; val bw = b.hw * .62; val bh = bw * I.kvadr.h / I.kvadr.w; val rest = GY - b.ht * .24; var done = false
+    cust({ g -> val k = clamp(t / .25) * clamp((E - t) / .3); val e = clamp((t - .2) / (F - .2)); val y = lerp(top + bh * 1.1, rest, e * e * (3 - 2 * e)); val sw = sin(t * 5) * .05 * (1 - e); g.alpha = k; g.at(x, GY + 6, 0.0, d > 0) { g.img(im, -w / 2, -zh, w, zh) }
         val hx = b.cx + sin(sw) * (y - top); if (t < F + .1) { g.alpha = k; g.line(b.cx, top, hx, y - bh / 2, 0x2A2018, 3.0); g.line(hx, y - bh * .9, hx - bw * .4, y - bh * .4, 0x2A2018, 2.0); g.line(hx, y - bh * .9, hx + bw * .4, y - bh * .4, 0x2A2018, 2.0); g.at(hx, y, sw) { g.img(I.kvadr, -bw / 2, -bh / 2, bw, bh) } } }) { dt ->
         t += dt; if (t < .7) snd(FxSnd.JERAB, .8)
         if (t >= F && !done) { done = true; shake = max(shake, 6.0); snd(FxSnd.KAMEN, .9); snd(FxSnd.TEZKY, .4); repeat(10) { smoke(b.cx + rnd(-bw, bw) * .5, rest + bh * .4, rnd(-110, 110), rnd(-40, 10), 26, 90, rnd(.7, 1.1), .55, I.dustS) }; built(RepairKind.SCAFFOLD, *bs) }
         t < E
     }
 }
-internal fun BattleFx.craneWall() = crane(ownW())
 internal fun BattleFx.craneBoth() = crane(ownC(), ownW())
 
 /** Cihly vylétnou z karty a jedna po druhé zaklapnou do zdi. */
@@ -122,12 +121,24 @@ internal fun BattleFx.bricks(wall: Boolean, n: Int) {
         }
     }
 }
-/** Strážní věž: snese se shora, usadí se na stavbu a rozhoří se na ní oheň. */
-internal fun BattleFx.watch(wall: Boolean, two: Boolean = false) {
-    val b = if (wall) ownW() else ownC(); val im = I.vezicka; val zh = b.ht * (if (wall) 1.25 else .62); val w = zh * im.w / im.h; var t = 0.0; val F = .55; val E = 1.55; val low = GY - b.ht * (if (wall) .05 else .42); var done = false; val l = light(b.cx, low - zh * .8, 260, 0, 0xFFAA50)
-    cust({ g -> val e = clamp(t / F); val k = clamp(t * 7) * clamp((E - t) / .45); val y = lerp(low - 260, low, e * e); val f = clamp((t - F) / .25); g.alpha = k; g.img(im, b.cx - w / 2, y - zh, w, zh); g.add { g.alpha = .8 * f * k * (.8 + .2 * sin(T * 21)); g.blit(glow(0xFFA03C), b.cx, y - zh * .84, 110); g.alpha = f * k; g.blit(glow(0xFFEBB4), b.cx, y - zh * .84, 34) } }) { dt ->
-        t += dt; l.i = clamp((t - F) / .2) * clamp((E - t) / .4) * .7; if (!done && t >= F) { done = true; stop = .03; shake = max(shake, 7.0); snd(FxSnd.TEZKY, .7); snd(FxSnd.OHEN, .4); repeat(12) { smoke(b.cx + rnd(-w, w) * .7, low, rnd(-140, 140), rnd(-40, 0), 26, 90, rnd(.6, 1.1), .6, I.dustS) }; if (two) built(RepairKind.SCAFFOLD, ownC(), ownW()) else built(RepairKind.SCAFFOLD, b) }
-        if (t > F && t < E - .4 && R() < dt * 24) spark(b.cx + rnd(-8, 8), low - zh * .86, rnd(-20, 20), rnd(-120, -50), 0xFFB45A, rnd(.4, .8), 0, rnd(1, 2))
+/** Strážní věž: mezi hradem a hradbou se vrstvu po vrstvě vyzdí ze země a nahoře se rozhoří oheň. */
+internal fun BattleFx.watch() {
+    val b = ownW(); val c = ownC(); val im = I.vezicka; val zh = if (b.wall) b.ht * 1.25 else b.ht * .6; val w = zh * im.w / im.h; val n = 6; val gap = .15; val F = n * gap + .1; val E = F + 1.15; val low = GY + 4
+    val cx = if (b.wall) (c.cx + dir * c.hw + b.cx - dir * b.hw) / 2 else c.cx + dir * (c.hw + w * .5); var t = 0.0; var done = false; var laid = 0; val l = light(cx, low - zh * .8, 260, 0, 0xFFAA50)
+    cust({ g ->
+        val k = clamp((E - t) / .45); val m = min(n, (t / gap).toInt()); val f = clamp((t - F) / .25); val v = m / n.toDouble()
+        g.alpha = k; if (m > 0) g.part(im, 0.0, 1 - v, 1.0, 1.0, cx - w / 2, low - zh * v, w, zh * v)
+        // právě kladená vrstva dosedá shora na hotové zdivo
+        if (m < n) { val q = clamp((t - m * gap) / gap); val z = (1 - q * q) * 16; g.alpha = k * clamp(q * 3); g.part(im, 0.0, 1 - (m + 1.0) / n, 1.0, 1 - v, cx - w / 2, low - zh * (m + 1) / n - z, w, zh / n) }
+        g.add { g.alpha = .8 * f * k * (.8 + .2 * sin(T * 21)); g.blit(glow(0xFFA03C), cx, low - zh * .84, 110); g.alpha = f * k; g.blit(glow(0xFFEBB4), cx, low - zh * .84, 34) }
+    }) { dt ->
+        t += dt; l.i = clamp((t - F) / .2) * clamp((E - t) / .4) * .7
+        if (laid < n && t >= (laid + 1) * gap) {
+            laid++; val y = low - zh * laid / n; snd(FxSnd.ZEDNIK, .7)
+            repeat(5) { spark(cx + rnd(-w, w) * .4, y, rnd(-120, 120), rnd(-150, -20), 0xFFC878, rnd(.2, .45), 420) }; repeat(3) { stone(cx + rnd(-w, w) * .45, y, rnd(-90, 90), rnd(-110, 0), rnd(2, 4)) }; smoke(cx + rnd(-w, w) * .4, y, rnd(-50, 50), rnd(-24, 0), 16, 60, rnd(.5, .9), .5, I.dustS)
+        }
+        if (!done && t >= F) { done = true; snd(FxSnd.OHEN, .5); built(RepairKind.SCAFFOLD, b) }
+        if (t > F && t < E - .4 && R() < dt * 24) spark(cx + rnd(-8, 8), low - zh * .86, rnd(-20, 20), rnd(-120, -50), 0xFFB45A, rnd(.4, .8), 0, rnd(1, 2))
         if (t < E) true else { l.dead = true; false }
     }
 }
@@ -196,23 +207,14 @@ internal fun BattleFx.plans(vararg bs: Bld) {
     at(1.05) { snd(FxSnd.KAMEN, .5); built(RepairKind.SCAFFOLD, *bs); bs.forEach { poof(it, 5) } }
 }
 internal fun BattleFx.plansWall() = plans(ownW())
-internal fun BattleFx.plansCastle() = plans(ownC())
+/** Jen svitek vedle karty; hrad povyroste výchozí opravou. */
+internal fun BattleFx.plansOnly() { blueprint(); at(1.05) { built(null, ownC()) } }
 internal fun BattleFx.plansBoth() = plans(ownC(), ownW())
 
-/** Železné obruče: rozžhavené pásy se stáhnou kolem stavby a zchladnou. */
-internal fun BattleFx.bands(wall: Boolean, n: Int) {
-    val b = if (wall) ownW() else ownC(); var t = 0.0; val gap = .22; val E = n * gap + 1.0; val hit = BooleanArray(n)
-    fun band(g: G, i: Int, front: Boolean) { val q = t - i * gap; if (q < 0) return; val e = clamp(q / .26).pow(2); val k = clamp((E - t) / .35); val r = b.hw * lerp(2.6, 1.1, e); val y = GY - b.ht * (.16 + .62 * i / n); val hot = clamp(1 - (q - .26) / .7); g.at(b.cx, y, sy = .24) { g.alpha = k; g.arc(0, 0, r, if (front) 0.0 else PI, if (front) PI else FX_TAU, 0x26221F, 46.0); g.alpha = k * .8; g.arc(0, -14, r, if (front) 0.0 else PI, if (front) PI else FX_TAU, 0x5A5048, 8.0); g.add { g.alpha = k * hot * .9; g.arc(0, 0, r, if (front) 0.0 else PI, if (front) PI else FX_TAU, 0xFF6E1E, 34.0) } } }
-    cust({ g -> for (i in 0 until n) band(g, i, false) }, back = true) { t < E }
-    cust({ g -> for (i in 0 until n) band(g, i, true) }) { dt ->
-        t += dt; for (i in 0 until n) if (!hit[i] && t >= i * gap + .26) { hit[i] = true; snd(FxSnd.KOV, .7); shake = max(shake, 4.0); b.shake = max(b.shake, 5.0); val y = GY - b.ht * (.16 + .62 * i / n); repeat(14) { val a = rnd(0, PI); spark(b.cx + cos(a) * b.hw, y + sin(a) * b.hw * .24, cos(a) * rnd(60, 220), rnd(-160, 40), 0xFFAA50, rnd(.3, .6), 420) }; if (i == n - 1) built(RepairKind.SCAFFOLD, b) }
-        t < E
-    }
-}
 /** Poplach: zvon zuřivě zvoní a za ním vyrážejí kůly. */
 internal fun BattleFx.alarm() {
     val b = ownW(); val im = I.zvon; val zh = 84.0; val w = zh * im.w / im.h; val y = max(60.0, b.topY(this) - 70); var t = 0.0; val E = 1.3; var n = 0
-    cust({ g -> val k = clamp(t * 6) * clamp((E - t) / .3); g.alpha = k; g.at(b.cx, y - zh * .5, .5 * sin(t * 17)) { g.img(im, -w / 2, 0, w, zh) }; g.add { for (i in 0..2) { val r = (t * 2.2 - i * .33) % 1.0; if (r > 0) { g.alpha = (1 - r) * .6 * k; g.arc(b.cx, y, 40 + 110 * r, 0.0, FX_TAU, 0xFF6446, 2.4) } } } }) { dt -> t += dt; if (t > n * .185 && n < 6) { n++; snd(FxSnd.ZVON, .7) }; t < E }
+    cust({ g -> val k = clamp(t * 6) * clamp((E - t) / .3); g.alpha = k; g.at(b.cx, y - zh * .5, .5 * sin(t * 17)) { g.img(im, -w / 2, 0, w, zh) }; g.add { for (i in 0..2) { val r = (t * 2.2 - i * .33) % 1.0; if (r > 0) { g.alpha = (1 - r) * .6 * k; g.arc(b.cx, y, 40 + 110 * r, 0.0, FX_TAU, 0xFF6446, 2.4) } } } }) { dt -> t += dt; if (t > n * .6 && n < 2) { n++; snd(FxSnd.ZVON, .35) }; t < E }
     at(.25) { stakes(7) }
 }
 
@@ -267,16 +269,39 @@ internal fun BattleFx.avalanche() {
     }
     at(end) { shake = max(shake, 10.0); snd(FxSnd.TEZKY, .9); poof(b, 12); built(RepairKind.SCAFFOLD, b) }
 }
-/** Prastarý kolos: země se třese, z hlubin vystoupí kamenná pěst s runami a hrad i hradba vyrostou. */
+/** Prastarý kolos: země se dlouze chvěje, po stavbách přeběhnou runy a obě povyrostou. */
 internal fun BattleFx.titan() {
-    val bc = ownC(); val bw = ownW(); val im = I.pest; val cx = (bc.cx + bw.cx) / 2; val w = 250.0; val h = w * im.h / im.w; var t = 0.0; val E = 2.5; val F = .9; dimTo = .55; val l = light(cx, GY - 60, 620, 0, 0x5AF0E1); var done = false
-    cust({ g -> val k = clamp(t / .5) * clamp((E - t) / .5); g.add { for (f in listOf(false, true)) g.at(cx, GY + 14, 0.0, f) { g.alpha = .95 * k; g.part(I.cyan, 0.0, 0.0, max(.02, eo(clamp(t / .7))), 1.0, -60, -46, 460 * eo(clamp(t / .7)), 92) } } }, back = true) { t < E }
-    cust({ g -> val e = eo(clamp((t - .25) / (F - .25))); val dn = clamp((t - 1.5) / .7); val a = clamp((E - t) / .4); val vis = e * (1 - dn * dn); if (vis > .02) { g.alpha = a; g.at(cx, GY + 8, 0.0, dir < 0, sy = -1.0) { g.part(im, 0.0, 1 - vis, 1.0, 1.0, -w / 2, 0, w, h * vis) }; g.add { g.alpha = .45 * vis * a * (.8 + .2 * sin(T * 11)); g.blit(glow(0x46EBDC), cx, GY - h * vis * .6, w * 1.3) } } }) { dt ->
-        t += dt; l.i = clamp(t) * clamp((E - t) / .5); if (t < 1.1) { shake = max(shake, 6.0); if (R() < dt * 60) stone(cx + rnd(-180, 180), GY, rnd(-160, 160), rnd(-460, -120), rnd(4, 12)); if (R() < dt * 24) dust(cx + rnd(-170, 170), GY - 2, 1, 1.0) }
-        if (!done && t > F) { done = true; stop = .08; shake = max(shake, 22.0); snd(FxSnd.TEZKY, 1.0); snd(FxSnd.KAMEN, 1.0); flash = max(flash, .08); flashC = 0xBEFFF5; ring(bc, 0x6EFFEB, 1.3); ring(bw, 0x6EFFEB, 1.3); poof(bc, 12); poof(bw, 8) }
-        if (t > E - .6) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
+    val bs = listOf(ownC(), ownW()); var t = 0.0; val E = 2.0; val F = 1.15; dimTo = .35; var done = false; val l = light((bs[0].cx + bs[1].cx) / 2, GY - 40, 560, 0, 0x5AF0E1); snd(FxSnd.TEZKY, .6)
+    for (b in bs) ring(b, 0x6EFFEB, 1.9, 1.15)
+    cust({ g -> val k = clamp(t / .7) * clamp((E - t) / .6); g.add { for (b in bs) { g.alpha = .5 * k * (.85 + .15 * sin(T * 7)); g.blit(glow(0x46EBDC), b.cx, GY - 4, b.hw * 4.2, 74) } } }, back = true) { t < E }
+    cust { dt ->
+        t += dt; val q = sin(clamp(t / 1.6) * PI); l.i = .8 * q
+        if (t < 1.6) { shake = max(shake, 4.5 * q); for (b in bs) { b.shake = max(b.shake, 4.0 * q); if (R() < dt * 10) dust(b.cx + rnd(-b.hw, b.hw) * 1.3, GY - 2, 1, .5); if (R() < dt * 14) stone(b.cx + rnd(-b.hw, b.hw) * 1.4, GY, rnd(-20, 20), rnd(-120, -40), rnd(2, 4.5)); if (R() < dt * 22) spark(b.cx + rnd(-b.hw, b.hw) * 1.2, GY - 4, rnd(-12, 12), rnd(-130, -50), 0x6EFFEB, rnd(.6, 1.1), 0, rnd(1, 2.2)) } }
+        if (!done && t > F) { done = true; dimTo = 0.0; snd(FxSnd.ZARE, .7); built(RepairKind.RUNES, *bs.distinct().toTypedArray()); for (b in bs) riseWave(b, 0x6EFFEB, .9) }
+        if (t < E) true else { l.dead = true; false }
     }
-    at(F + .3) { built(RepairKind.RUNES, bc, bw); riseWave(bc, 0x6EFFEB, .9); riseWave(bw, 0x6EFFEB, .9) }
+}
+/** Probuzení kolosu: od karty se rozlije modrá záře, po zemi přeběhne světlo a zhasne. */
+internal fun BattleFx.awaken() {
+    val c = slot ?: V(W / 2, GY - 190); var t = 0.0; val E = 1.5; dimTo = .3; val l = light(c.x, GY - 30, 700, 0, 0x50AAFF); snd(FxSnd.ZARE, .6)
+    cust({ g -> val k = sin(clamp(t / E) * PI); val e = eo(clamp(t / .9)); g.add { g.alpha = .5 * k; g.blit(glow(0x3C96FF), c.x, c.y, 260 + 220 * e); g.alpha = .45 * k; g.blit(glow(0x8CD2FF), c.x, c.y, 150 + 60 * e); g.alpha = .5 * k; g.blit(glow(0x3C96FF), W / 2, GY, W * (.3 + .6 * e), 90); g.alpha = .55 * k * (1 - e * .5); g.at(c.x, c.y, sy = .8) { g.arc(0, 0, 60 + 190 * e, 0.0, FX_TAU, 0x96D7FF, 3.0) } } }) { dt ->
+        t += dt; l.i = .8 * sin(clamp(t / E) * PI); if (t < 1.1 && R() < dt * 50) { val a = rnd(0, FX_TAU); spark(c.x + cos(a) * rnd(30, 110), c.y + sin(a) * rnd(30, 110), rnd(-12, 12), rnd(-70, -15), pickC(0x8CD2FF, 0x5AAAFF), rnd(.5, 1.1), 0, rnd(1, 2.2)) }
+        if (t > E - .5) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
+    }
+}
+/** Mohutná věž: z vrstev zdiva, které se střídavě zasouvají zleva a zprava, vyroste kamenná věž. */
+internal fun BattleFx.bigTower() {
+    val b = ownW(); val im = I.vezicka; val zh = ownC().ht * .95; val w = zh * im.w / im.h * 1.15; val n = 7; val gap = .13; val F = .24; val end = n * gap + F; var t = 0.0; val E = end + .75; var landed = 0; var done = false; val l = light(b.cx, GY - zh * .55, 320, 0, 0xFFAA50)
+    cust({ g ->
+        val k = clamp((E - t) / .4)
+        for (i in 0 until n) { val q = clamp((t - i * gap) / F); if (q <= 0) continue; val e = eo(q); val s = if (i % 2 == 0) -1 else 1; val v0 = 1 - (i + 1) / n.toDouble(); val v1 = 1 - i / n.toDouble(); g.alpha = clamp(q * 2) * k; g.part(im, 0.0, v0, 1.0, v1, b.cx - w / 2 + s * (1 - e) * 150, GY + 4 - zh * (1 - v0) - (1 - e) * 26, w, zh / n + .6) }
+        val f = clamp((t - end) / .25) * k; if (f > 0) g.add { g.alpha = .7 * f * (.85 + .15 * sin(T * 19)); g.blit(glow(0xFFA03C), b.cx, GY - zh * .58, 120) }
+    }) { dt ->
+        t += dt; l.i = .6 * clamp((t - end) / .2) * clamp((E - t) / .4)
+        while (landed < n && t >= landed * gap + F) { val y = GY - zh * (landed + .5) / n; landed++; snd(FxSnd.KAMEN, .6); b.shake = max(b.shake, 2.5); for (s in listOf(-1, 1)) { smoke(b.cx + s * w * .45, y, s * rnd(30, 90), rnd(-30, 5), 16, 56, rnd(.5, .9), .5, I.dustS); repeat(3) { stone(b.cx + s * w * .4, y, s * rnd(20, 120), rnd(-140, -10), rnd(2, 4.5)) } } }
+        if (!done && t >= end) { done = true; shake = max(shake, 4.0); snd(FxSnd.TEZKY, .5); snd(FxSnd.ZEDNIK, .6); poof(b, 8); built(RepairKind.SCAFFOLD, b) }
+        if (t < E) true else { l.dead = true; false }
+    }
 }
 /** Obrana s útokem na zásoby (Barikády, Pevnostní hrad, Podkopané valy) – jen stavba, úbytek surovin má vlastní efekt. */
 internal fun BattleFx.tunnel() { caveIn(1); mason(false, 3) }

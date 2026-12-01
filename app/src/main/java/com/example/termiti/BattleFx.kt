@@ -88,7 +88,7 @@ internal class FxArt private constructor(res: Resources) {
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)
     val karta = one(res, R.drawable.fx_karta)
     val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
-    val dalekohled = one(res, R.drawable.fx_dalekohled); val kristal = one(res, R.drawable.fx_kristal); val kniha = one(res, R.drawable.fx_kniha); val oko = one(res, R.drawable.fx_oko); val pero = one(res, R.drawable.fx_pero); val studna = one(res, R.drawable.fx_studna); val roh = one(res, R.drawable.fx_roh); val hodiny = one(res, R.drawable.fx_hodiny); val svitek = one(res, R.drawable.fx_svitek); val saman = one(res, R.drawable.fx_saman); val lucerna = one(res, R.drawable.fx_lucerna); val zolik = one(res, R.drawable.fx_zolik); val hul = one(res, R.drawable.fx_hul)
+    val dalekohled = one(res, R.drawable.fx_dalekohled); val kristal = one(res, R.drawable.fx_kristal); val kniha = one(res, R.drawable.fx_kniha); val oko = one(res, R.drawable.fx_oko); val pero = one(res, R.drawable.fx_pero); val studna = one(res, R.drawable.fx_studna); val roh = one(res, R.drawable.fx_roh); val hodiny = one(res, R.drawable.fx_hodiny); val svitek = one(res, R.drawable.fx_svitek); val saman = one(res, R.drawable.fx_saman); val lucerna = one(res, R.drawable.fx_lucerna); val zolik = one(res, R.drawable.fx_zolik); val hul = one(res, R.drawable.fx_hul); val maska = one(res, R.drawable.fx_maska)
     val kvadr = one(res, R.drawable.fx_kvadr); val kul = one(res, R.drawable.fx_kul); val palicka = one(res, R.drawable.fx_palicka); val jerab = one(res, R.drawable.fx_jerab); val vezicka = one(res, R.drawable.fx_vezicka); val stit = one(res, R.drawable.fx_stit); val koruna = one(res, R.drawable.fx_koruna); val zaklad = one(res, R.drawable.fx_zaklad); val bedna = one(res, R.drawable.fx_bedna); val zvon = one(res, R.drawable.fx_zvon)
     val icons = arrayOf(one(res, R.drawable.fx_magie), one(res, R.drawable.fx_utok), one(res, R.drawable.fx_kamen), one(res, R.drawable.fx_chaos))
 
@@ -229,6 +229,15 @@ internal class FxRun(var target: Bld, var dir: Int) {
     var onHeal: () -> Unit = {}
     var dimTo = 0.0
     var mark = 0L
+    /** Vlastní ztráta hrajícího se už ukázala (Hod cihlou: cihla vytržená z jeho zdi). */
+    var selfHit = false
+    /** Zbytek děje už je jen dohasínání – nikdo na něj nečeká. */
+    var tail = false
+    /** Zásah do hradby i hradu zároveň: kolik ubude čemu a na co se střílí ([shot]). */
+    var lossWall = 0; var lossCastle = 0
+    var wallB: Bld? = null; var castleB: Bld? = null
+    /** Podíl střel, které jdou na hradbu (0 = efekt míří jen na jeden cíl). */
+    var share = 0.0
     /** Kolik surovin měla oběť před zahráním karty – víc jí ukrást nejde (null = neznámo). */
     var avail: IntArray? = null
 }
@@ -281,6 +290,9 @@ internal object BattleFxClock {
     @Volatile var acting = false
     /** Efekty, které čekají na svůj začátek nebo právě běží (karta, suroviny). */
     @Volatile var pending = 0
+    /** Poslední doběhla animace získaného dolu – po ní stačí krátká pauza [SHORT_GAP_MS]. */
+    @Volatile var shortGap = false
+    const val SHORT_GAP_MS = 250L
     /** Počká, až doběhnou VŠECHNY animace. true = nějaká opravdu běžela. */
     suspend fun awaitIdle(max: Long = 14_000L): Boolean {
         kotlinx.coroutines.delay(120L)      // bojiště musí kartu nejdřív uvidět
@@ -328,7 +340,17 @@ internal class BattleFx {
         set(v) { cur.onHeal = v }
     /** Spustí efekt vedle už běžících. */
     fun start(run: FxRun, f: BattleFx.() -> Unit) { cur = run; f(); cur = root }
-    fun acting(run: FxRun) = custom.any { it.run === run } || queue.any { it.run === run }
+    fun acting(run: FxRun) = !run.tail && (custom.any { it.run === run } || queue.any { it.run === run })
+    /** Kolik z [n] střel padne na hradbu, než padne celá; 0 = všechny na [target]. */
+    private fun wallShots(n: Int): Int {
+        val w = cur.wallB; val c = cur.castleB
+        if (n < 2 || w == null || c == null || !w.ready || !c.ready || cur.lossWall <= 0 || cur.lossCastle <= 0) return 0
+        val k = kotlin.math.ceil(n * cur.lossWall / (cur.lossWall + cur.lossCastle).toDouble()).toInt().coerceIn(1, n - 1)
+        cur.share = k / n.toDouble()
+        return k
+    }
+    /** Cíl [i]-té z [n] střel: první zboří hradbu, zbytek letí na hrad. */
+    fun shot(i: Int, n: Int): Bld { val k = wallShots(n); return if (k == 0) target else if (i < k) cur.wallB!! else cur.castleB!! }
     fun kill(run: FxRun) { custom.removeAll { it.run === run }; queue.removeAll { it.run === run }; lights.removeAll { it.keep && it.run === run } }
     private var frame = 0L
     /** Střed zahrané karty a místa karet v ruce oběti (Kletba cen), v jednotkách efektů. */
@@ -351,8 +373,8 @@ internal class BattleFx {
     val tiles = arrayOfNulls<FxTile>(8)
 
     /** Efekt se ještě děje (stopy na zdivu a dohasínání se nepočítají). */
-    val acting get() = custom.isNotEmpty() || queue.isNotEmpty()
-    val busy get() = acting || parts.isNotEmpty() || backs.isNotEmpty() || fronts.isNotEmpty() || sparks.isNotEmpty() || stones.isNotEmpty() || lights.isNotEmpty() || beams.isNotEmpty() ||
+    val acting get() = custom.any { !it.run.tail } || queue.any { !it.run.tail }
+    val busy get() = custom.isNotEmpty() || queue.isNotEmpty() || parts.isNotEmpty() || backs.isNotEmpty() || fronts.isNotEmpty() || sparks.isNotEmpty() || stones.isNotEmpty() || lights.isNotEmpty() || beams.isNotEmpty() ||
         ground.isNotEmpty() || shake > .2 || flash > .01 || dim > .01 || all.any { it.decals.isNotEmpty() || it.stuck.isNotEmpty() || it.shake > .2 } || tiles.any { it != null && (it.gl > .02 || it.sh > .2 || it.crack > .02) }
 
     /** Zruší běžící děj (nová karta přišla dřív); částice a stopy dohasnou samy. */
