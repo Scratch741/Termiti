@@ -1,0 +1,40 @@
+{
+ "from": 21,
+ "w": 2688,
+ "tail": "Seen from a hilltop from very far away, elevated high vantage point looking slightly down on a huge land, monumental scale: every tree is a tiny dot, forests look like dark moss, roads are thin thread-like ribbons, boulders are tiny specks. The entire bottom half is this distant flat land with very fine small texture, all the way to the bottom edge. There is no close foreground at all: no grass blades, no flowers, no plants, no large rocks near the camera. Broad level open ground at left and right. Horizon in the middle of the picture. Dramatic towering stormy clouds in deep blue and amber, warm golden sunset light glowing in the centre, deep rich shadows, saturated colours, dark edges, volumetric light. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. One continuous seamless wide panorama. No castle, no city, no people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "Vast dark mossy green and brown plain, a thin old pale stone road running straight from the bottom centre to the horizon, tiny ruined arches far away in the centre.",
+   "seed": 7001
+  },
+  {
+   "prompt": "Vast rolling dark moorland, a thin winding road and tiny scattered ruins of an ancient aqueduct far in the centre, small patches of dark forest, wet ground reflecting gold.",
+   "seed": 7038
+  },
+  {
+   "prompt": "Vast dark green lowland with tiny hedges, small patches of forest and a thin shining river winding to the horizon in the centre, distant jagged mountains.",
+   "seed": 7075
+  },
+  {
+   "prompt": "Huge old battlefield plateau, dark green and ochre ground with faint trenches and thin paths crossing, tiny ruined towers on the horizon in the centre, long evening shadows.",
+   "seed": 7112
+  },
+  {
+   "prompt": "Vast highland plain between far mountain ranges, dark olive ground with tiny rocks and thin streams glittering gold, an ancient thin road leading to a tiny broken gateway in the centre.",
+   "seed": 7149
+  },
+  {
+   "prompt": "Wide dark river delta seen from above, flat olive islands of firm land on the left and right, thin golden water channels in the centre reflecting the sunset, tiny ruins on the horizon.",
+   "seed": 7186
+  },
+  {
+   "prompt": "Vast brown-green steppe with a thin straight imperial road of pale stone lined by tiny broken pillars, distant low hills in blue haze, dark forest dots.",
+   "seed": 7223
+  },
+  {
+   "prompt": "Endless dark plain with tiny lakes mirroring the golden sky, small copses like dots, a thin road to a tiny ring of ruined arches in the centre far away, mist in the hollows.",
+   "seed": 7260
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "from": 61,
+ "w": 2688,
+ "tail": "Moonlit teal night, dark turquoise storm clouds with the moon behind them, luminous mist, tiny cyan will-o'-wisps. Camera stands on a low rise, a little above the ground, like a theatre stage for a battle: the whole bottom half from left edge to right edge is one wide level island of firm solid dry ground, dark earth with short moss and peat, smooth fine texture, absolutely no water on it. Water appears only far away behind this island, near the horizon. Twisted bare dead trees, broken stone ruins and thick low fog only in the middle distance behind the island. No close foreground objects near the camera. Horizon a little above the middle of the picture. Deep rich shadows, saturated colours, dark edges, volumetric light. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. One continuous seamless wide panorama. No people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "A haunted swamp seen from a wide dry mossy island, distant still black lagoon with mist, gnarled dead trees, sunken ruined stone towers, cyan will-o'-wisps floating in the fog far away.",
+   "seed": 18001
+  },
+  {
+   "prompt": "A gloomy moonlit swamp, firm dark peat clearing with a worn path leading to an old wooden causeway in the distance, misty mere and crooked dead willows behind, small cyan lights.",
+   "seed": 18054
+  },
+  {
+   "prompt": "A dark enchanted bog at night, broad mossy clearing of solid earth, far ring of dead twisted trees hung with moss, distant glowing teal pond, broken stone circle, fog banks.",
+   "seed": 18107
+  },
+  {
+   "prompt": "An eerie marsh valley, flat trodden dark green clearing, distant narrow river glinting in the moonlight far at the horizon, ruined stone bridge, black spruce forest, cyan will-o'-wisps.",
+   "seed": 18160
+  }
+ ]
+}

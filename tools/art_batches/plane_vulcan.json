@@ -1,0 +1,20 @@
+{
+ "from": 51,
+ "w": 2688,
+ "tail": "Dark smoky red-grey sky, glowing orange haze around a volcano, embers in the air. Camera stands on a low rise, a little above the ground, like a theatre stage for a battle: the whole bottom half is a wide level field of black volcanic basalt and ash with a net of narrow glowing orange lava cracks in the centre, solid dark rock on the left and right. Charred bare dead trees and broken stone pillars only small in the middle distance. No close foreground objects near the camera. Horizon a little above the middle of the picture. Deep rich shadows, saturated colours, dark edges, volumetric light. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. One continuous seamless wide panorama. No grass, no meadow, no people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "A wide black basalt plain with a network of narrow glowing lava streams in the centre, firm dark rock on the left and right, an erupting volcano far away exactly in the centre of the horizon, jagged black mountains.",
+   "seed": 15001
+  },
+  {
+   "prompt": "A wide ashen volcanic land, narrow orange lava rivers winding from a huge distant volcano in the centre, small ruined pillars, smoking vents, dark ash fields left and right.",
+   "seed": 15048
+  },
+  {
+   "prompt": "A wide obsidian plateau with fine glowing cracks, distant lava falls and a volcano cone glowing in the centre under smoke clouds, jagged ridges on the horizon.",
+   "seed": 15095
+  }
+ ]
+}

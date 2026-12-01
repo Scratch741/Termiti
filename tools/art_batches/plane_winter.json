@@ -1,0 +1,20 @@
+{
+ "from": 51,
+ "w": 2688,
+ "tail": "Cold steel-blue winter sky with heavy snow clouds and a pale sun in the centre, crisp icy light, deep blue shadows. Camera stands on a low rise, a little above the ground, like a theatre stage for a battle: the whole bottom half is a wide level field of wind packed snow with patches of dark frozen earth and blue ice, smooth snow drifts, footprints and cart ruts. Small snow covered spruces only in the middle distance at the far left and right. No close foreground objects near the camera. Horizon a little above the middle of the picture. Deep rich shadows, saturated colours, dark edges, volumetric light. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. One continuous seamless wide panorama. No grass, no meadow, no people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "A wide snow covered valley plain, a narrow dark winding road to a small ruined dwarven fortress in the centre far away, huge jagged snowy mountains around, small dark pines in small groups, small glowing blue ice crystals.",
+   "seed": 15001
+  },
+  {
+   "prompt": "A wide frozen tundra with wind swept snow and dark frozen earth patches, narrow frozen river, small dwarf watch towers on distant ridges, colossal icy peaks on the horizon, faint blue crystal glow.",
+   "seed": 15048
+  },
+  {
+   "prompt": "A wide glacier plain with fine blue cracks and snow drifts, distant mountain gate carved by dwarves small in the centre, dark spruce forests in small groups, pale sun through clouds.",
+   "seed": 15095
+  }
+ ]
+}

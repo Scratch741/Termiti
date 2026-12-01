@@ -1,0 +1,20 @@
+{
+ "from": 41,
+ "w": 2688,
+ "tail": "Dramatic black and deep brown storm clouds with a bright golden opening in the centre, god rays pouring down, warm amber light on the land. Camera stands on a low rise, a little above the ground, like a theatre stage for a battle: wide open level field of short trampled turf and bare earth fills the bottom half, texture fine and smooth, individual grass blades are not visible. Trees stand only in the middle distance and at the far left and right edges, they are small, waist-high to a house sized castle tower. Road is a narrow cart track. Small scattered stones. No close foreground objects, no plants or rocks near the camera. Horizon a little above the middle of the picture. Deep rich shadows, saturated colours, dark edges, volumetric light. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. One continuous seamless wide panorama. No people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "A wide desolate war plain of dark brown earth with sparse moss and dry heath, narrow cracks and old trenches, small burning campfires like sparks far away, dark bare forest belt on the horizon.",
+   "seed": 12001
+  },
+  {
+   "prompt": "A wide dark umber wasteland with patches of olive heath, scorched war roads narrow, small broken siege engines and pyres glowing far away, dark dead forest on the horizon.",
+   "seed": 12044
+  },
+  {
+   "prompt": "A wide bleak battlefield plateau of dark soil and wet mud glinting gold, narrow muddy tracks, small ragged banners and small torches far away, black treeline on the horizon.",
+   "seed": 12087
+  }
+ ]
+}

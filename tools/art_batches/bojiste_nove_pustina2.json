@@ -1,0 +1,40 @@
+{
+ "from": 11,
+ "w": 2688,
+ "tail": "One continuous seamless wide panorama, eye level view, horizon in the middle of the picture. Open flat ground on the left third and right third, nothing tall there. Deep rich shadows, saturated rich colours, strong contrast between dark foreground and glowing light in the centre, atmospheric depth, volumetric light, lush detail. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. No castle, no people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "Dark stormy moorland after rain, lush wet grass and purple heather, shallow puddles mirroring the golden sky, mossy dark boulders in the corners, heavy black clouds torn open in the centre by golden sun rays, distant misty forest.",
+   "seed": 5001
+  },
+  {
+   "prompt": "Wide green valley battlefield at golden hour before a storm, rich dark grass meadow with wild flowers, winding shimmering river in the centre far away, majestic snowy mountains on the horizon, dramatic dark clouds with bright god rays.",
+   "seed": 5032
+  },
+  {
+   "prompt": "Ancient overgrown battlefield at dusk, thick dark green grass, mossy half sunken shields and old swords in the bottom corners, tattered red banner far away, low glowing mist, golden rays breaking through deep blue storm clouds, dark forest edge.",
+   "seed": 5063
+  },
+  {
+   "prompt": "Old worn cobblestone road leading straight to the horizon through a dark mossy plain, ruined stone arches tiny in the distance, warm golden sunset light in the centre, towering stormy clouds in deep blue and amber, wet stones glistening.",
+   "seed": 5094
+  },
+  {
+   "prompt": "Misty marshland heath at sunrise, dark still water pools reflecting fiery golden clouds, reeds and grass tufts, black silhouettes of a distant forest, huge dramatic clouds, sun rays.",
+   "seed": 5125
+  },
+  {
+   "prompt": "Autumn plain under a thunderstorm, tall golden and rust coloured grass swaying, scattered red leaves, mossy rocks, distant dark pine forest and blue mountains, bright opening in black clouds with rays of light.",
+   "seed": 5156
+  },
+  {
+   "prompt": "Ancient green plain with a tiny circle of standing stones far on the horizon in the centre, dark mossy turf, stones with moss and ferns in the corners, emerald shadows, golden sunbeams through stormy teal and charcoal clouds, fine mist.",
+   "seed": 5187
+  },
+  {
+   "prompt": "Dark fantasy highland plain at blue hour, deep green grass and slate rocks, far silver lake and jagged mountains, warm golden light pouring from the cloud break in the centre, drifting fog, rich teal and gold palette.",
+   "seed": 5218
+  }
+ ]
+}

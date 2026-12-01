@@ -1,0 +1,42 @@
+{
+ "tail": "One continuous seamless wide panorama, eye level view from slightly above the ground, horizon line slightly below the middle. The left third and the right third are wide empty flat level ground with nothing standing on it. Symmetrical composition, dark vignette edges. Masterful painterly dark fantasy oil painting, epic game background art, rich fine detail, crisp texture, sharp focus everywhere, dramatic lighting. No buildings, no castle, no people, no animals, no text, no border.",
+ "fine": "Keep the composition exactly. Flat plain of dry cracked earth in warm brown light, heavy dark storm clouds, golden rays, dark tree line on the horizon. Nothing new added.",
+ "items": [
+  {
+   "prompt": "A vast flat plain of dry cracked earth, warm brown, stretching to a thin dark treeline on the horizon, heavy black storm clouds above with one bright golden opening exactly in the centre and sun rays falling down to the plain, golden light reflecting on the ground in the centre, a few dark rocks in the bottom left and bottom right corners.",
+   "seed": 1101
+  },
+  {
+   "prompt": "A desolate cracked wasteland battlefield at dusk, polygonal dried mud plates with deep dark fissures in the foreground, golden god rays breaking through massive dark storm clouds in the centre, low bare dead forest far away on the horizon, half buried old shields and broken spears in the bottom corners.",
+   "seed": 1118
+  },
+  {
+   "prompt": "A barren battlefield plain of parched cracked soil with scattered pebbles, amber sunlight breaking through towering dark clouds in the centre, hazy distant dead forest and low misty hills on the horizon, weathered boulders in the bottom corners, a long deep fissure crossing the foreground.",
+   "seed": 1135
+  },
+  {
+   "prompt": "Ancient war plain, dry cracked clay ground lit by golden light from the centre of the sky, dramatic swirling dark brown and charcoal clouds, rim of orange glow above the distant black forest line, sparse dry grass tufts and stones at the bottom edge.",
+   "seed": 1152
+  },
+  {
+   "prompt": "A vast flat plain of dry cracked earth, warm brown, stretching to a thin dark treeline on the horizon, heavy black storm clouds above with one bright golden opening exactly in the centre and sun rays falling down to the plain, golden light reflecting on the ground in the centre, a few dark rocks in the bottom left and bottom right corners.",
+   "seed": 2203,
+   "denoise": 0.86
+  },
+  {
+   "prompt": "A desolate cracked wasteland battlefield at dusk, polygonal dried mud plates with deep dark fissures in the foreground, golden god rays breaking through massive dark storm clouds in the centre, low bare dead forest far away on the horizon, half buried old shields and broken spears in the bottom corners.",
+   "seed": 2220,
+   "denoise": 0.8
+  },
+  {
+   "prompt": "A barren battlefield plain of parched cracked soil with scattered pebbles, amber sunlight breaking through towering dark clouds in the centre, hazy distant dead forest and low misty hills on the horizon, weathered boulders in the bottom corners, a long deep fissure crossing the foreground.",
+   "seed": 2237,
+   "denoise": 0.9
+  },
+  {
+   "prompt": "Ancient war plain, dry cracked clay ground lit by golden light from the centre of the sky, dramatic swirling dark brown and charcoal clouds, rim of orange glow above the distant black forest line, sparse dry grass tufts and stones at the bottom edge.",
+   "seed": 2254,
+   "denoise": 0.84
+  }
+ ]
+}

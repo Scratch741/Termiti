@@ -1228,7 +1228,7 @@ private fun AmbienceScope.swampScene() {
 }
 
 // ── Zima (castle_background_winter) ───────────────────────────────────────────
-// Sněžení ve větru, sníh hnaný při zemi, zářící ledové krystaly, měsíc za mraky.
+// Sněžení ve větru, sníh hnaný při zemi, zářící ledové krystaly, slunce za mraky.
 
 /**
  * Jedna vločka: výchozí místo, rychlost pádu a snosu větrem, kolébání, velikost a průhlednost.
@@ -1255,15 +1255,14 @@ private val WINTER_FLAKES = Random(20261009).let { rnd -> List(120) { Flake(rnd)
 
 /** Ledové krystaly namalované v obrázku: x, y, velikost. */
 private val WINTER_CRYSTALS = listOf(
-    Triple(215f, 208f, 16f), Triple(140f, 230f, 8f),  Triple(380f, 172f, 12f),
-    Triple(822f, 182f, 12f), Triple(828f, 236f, 8f),  Triple(975f, 205f, 11f), Triple(1100f, 190f, 7f)
+    Triple(120f, 263f, 12f), Triple(1169f, 305f, 18f), Triple(285f, 230f, 5f)
 )
 
 private fun AmbienceScope.winterScene() {
-    // Měsíc za mraky: pomalu sílí a slábne, s ním i svit na mracích
+    // Slunce za mraky: pomalu sílí a slábne, s ním i svit na mracích
     val moon = 0.5f + 0.35f * sin(time * 0.6f) + 0.15f * sin(time * 1.7f + 0.8f)
-    glow(655f, 88f, 30f,  Color(0xFFFFFFFF), 0.25f + 0.30f * moon)
-    glow(655f, 92f, 180f, Color(0xFFD8E6F5), 0.05f + 0.07f * moon)
+    glow(527f, 38f, 24f,  Color(0xFFFFFFFF), 0.25f + 0.30f * moon)
+    glow(527f, 42f, 170f, Color(0xFFD8E6F5), 0.05f + 0.07f * moon)
 
     // Ledové krystaly: studená záře, každý vlastním rytmem, občas ostrý záblesk
     WINTER_CRYSTALS.forEachIndexed { i, (x, y, r) ->
@@ -1294,9 +1293,10 @@ private fun AmbienceScope.winterScene() {
 
 /** Místa, kde láva v obrázku září nejvíc: x, y, poloměr záře. */
 private val VOLCANO_LAVA = listOf(
-    Triple(890f, 218f, 26f),  Triple(1015f, 292f, 30f), Triple(1080f, 345f, 46f),
-    Triple(690f, 255f, 60f),  Triple(600f, 300f, 60f),  Triple(470f, 350f, 62f),
-    Triple(300f, 330f, 55f),  Triple(770f, 345f, 55f),  Triple(640f, 205f, 40f)
+    Triple(775f, 190f, 22f),  Triple(970f, 222f, 26f),  Triple(330f, 232f, 18f),
+    Triple(590f, 204f, 26f),  Triple(600f, 258f, 42f),  Triple(540f, 237f, 32f),
+    Triple(500f, 306f, 58f),  Triple(370f, 315f, 42f),  Triple(205f, 328f, 46f),
+    Triple(745f, 304f, 40f),  Triple(840f, 350f, 48f),  Triple(1105f, 338f, 44f)
 )
 
 /** Jiskra z lávy: kde vzniká, jak rychle a vysoko stoupá, jak se cestou kolébá. */
@@ -1317,22 +1317,22 @@ private val VOLCANO_EMBERS = Random(1883).let { rnd -> List(60) { Ember(rnd) } }
 private fun AmbienceScope.volcanoScene() {
     // Záře za sopkou a žhnoucí kráter
     val heat = 0.5f + 0.3f * sin(time * 0.8f) + 0.2f * sin(time * 2.1f + 0.7f)
-    glow(750f, 105f, 210f, Color(0xFFFF6A2A), 0.05f + 0.07f * heat)
+    glow(545f, 100f, 210f, Color(0xFFFF6A2A), 0.05f + 0.07f * heat)
     val crater = 0.5f + 0.25f * sin(time * 5.1f) + 0.15f * sin(time * 9.7f + 1.1f) + 0.10f * sin(time * 15.3f)
-    glow(748f, 80f, 26f + 8f * crater, Color(0xFFFF7A2B), 0.35f + 0.40f * crater)
-    glow(748f, 78f, 8f,                Color(0xFFFFE2A0), 0.40f + 0.50f * crater)
+    glow(545f, 72f, 26f + 8f * crater, Color(0xFFFF7A2B), 0.35f + 0.40f * crater)
+    glow(545f, 70f, 8f,                Color(0xFFFFE2A0), 0.40f + 0.50f * crater)
 
-    // Kouř z kráteru: valí se vzhůru a vítr ho stáčí doleva jako v obrázku
+    // Kouř z kráteru: valí se vzhůru a vítr ho stáčí doprava
     for (i in 0 until 6) {
         val p    = ((time / 9f) + i / 6f) % 1f
         val fade = (p / 0.15f).coerceAtMost(1f) * (1f - p)
-        glow(746f - 120f * p * p - sin(p * 4f + i) * 6f, 74f - 62f * p, 16f + 46f * p, Color(0xFF2E2826), 0.55f * fade)
+        glow(545f + 60f * p * p - sin(p * 4f + i) * 6f, 66f - 62f * p, 16f + 46f * p, Color(0xFF2E2826), 0.55f * fade)
     }
-    // Menší dým v dálce vlevo
+    // Dým z ohně vpravo
     for (i in 0 until 4) {
         val p    = ((time / 7f) + i / 4f + 0.3f) % 1f
         val fade = (p / 0.15f).coerceAtMost(1f) * (1f - p)
-        glow(522f - 40f * p * p, 132f - 44f * p, 9f + 22f * p, Color(0xFF332C29), 0.45f * fade)
+        glow(800f + 40f * p * p, 172f - 60f * p, 9f + 22f * p, Color(0xFF332C29), 0.45f * fade)
     }
 
     // Láva: záře nad puklinami dýchá, každé místo vlastním rytmem
@@ -1354,19 +1354,20 @@ private fun AmbienceScope.volcanoScene() {
 }
 
 // ── Temná citadela (castle_background_citadela) ───────────────────────────────
-// Světlo za citadelou, fialová okna, ptáci kroužící kolem věží, mlha na obzoru, tráva, pyl.
+// Měsíc za citadelou, fialová okna, ptáci kroužící kolem věží, mlha na obzoru, tráva, pyl.
 
-/** Tráva v popředí vlevo a vpravo a pruh louky před citadelou. */
+/** Pruhy louky před citadelou a tráva v popředí, mimo cestu, kameny a vyšlapanou zem. */
 private val CITADEL_GRASS: List<List<Pair<Float, Float>>> = listOf(
-    listOf(0f to 296f, 190f to 290f, 295f to 312f, 285f to 346f, 110f to 352f, 0f to 348f),
-    listOf(735f to 300f, 900f to 296f, 1200f to 292f, 1200f to 348f, 1010f to 350f, 800f to 340f),
-    listOf(120f to 212f, 480f to 206f, 760f to 210f, 1010f to 218f, 900f to 246f, 420f to 244f, 150f to 240f)
+    listOf(0f to 192f, 500f to 192f, 480f to 236f, 0f to 244f),
+    listOf(712f to 212f, 1200f to 192f, 1200f to 244f, 720f to 240f),
+    listOf(0f to 312f, 150f to 308f, 340f to 306f, 280f to 336f, 150f to 332f, 0f to 340f),
+    listOf(880f to 328f, 1040f to 312f, 1200f to 308f, 1200f to 340f, 1040f to 340f, 890f to 350f)
 )
 
 /** Okna citadely: x, y, velikost záře. */
 private val CITADEL_WINDOWS = listOf(
-    Triple(566f, 118f, 7f), Triple(590f, 126f, 8f), Triple(613f, 118f, 7f),
-    Triple(578f, 150f, 6f), Triple(603f, 152f, 6f)
+    Triple(551f, 119f, 8f), Triple(531f, 115f, 6f), Triple(572f, 115f, 6f),
+    Triple(551f, 92f, 5f),  Triple(529f, 147f, 5f), Triple(575f, 146f, 5f)
 )
 
 private val CITADEL_MOTES = Random(1313).let { rnd -> List(14) { Dust(rnd, 215f, 380f) } }
@@ -1374,10 +1375,10 @@ private val CITADEL_MOTES = Random(1313).let { rnd -> List(14) { Dust(rnd, 215f,
 private fun AmbienceScope.citadelScene() {
     sway(CITADEL_GRASS, strength = 0.7f)
 
-    // Světlo prodírající se mraky za citadelou: dva pomalu se přelévající zdroje
+    // Měsíc za citadelou: dva pomalu se přelévající zdroje světla
     val light = 0.5f + 0.3f * sin(time * 0.5f) + 0.2f * sin(time * 1.3f + 1.0f)
-    glow(590f + 30f * sin(time * 0.23f), 62f, 210f, Color(0xFFE8F0FF), 0.06f + 0.08f * light)
-    glow(600f - 40f * sin(time * 0.17f + 2f), 95f, 130f, Color(0xFFFFFFFF), 0.04f + 0.06f * (1f - light))
+    glow(554f + 24f * sin(time * 0.23f), 40f, 200f, Color(0xFFE8F0FF), 0.06f + 0.08f * light)
+    glow(554f - 34f * sin(time * 0.17f + 2f), 70f, 120f, Color(0xFFFFFFFF), 0.04f + 0.06f * (1f - light))
 
     // Fialová okna: neklidná magická záře
     CITADEL_WINDOWS.forEachIndexed { i, (x, y, r) ->
@@ -1395,13 +1396,13 @@ private fun AmbienceScope.citadelScene() {
     // …krouží kolem věží
     for (i in 0 until 6) {
         val a = time * (0.35f + 0.06f * i) + i * 1.05f
-        bird(590f + cos(a) * (55f + 14f * i), 78f + sin(a) * (14f + 4f * i) + sin(a * 2.3f) * 3f, 1f, i.toFloat())
+        bird(551f + cos(a) * (55f + 14f * i), 78f + sin(a) * (14f + 4f * i) + sin(a * 2.3f) * 3f, 1f, i.toFloat())
     }
     // Mlha na obzoru: pásy táhnoucí před hradbami citadely
     for (i in 0 until 6) {
         val p    = (time * (0.01f + 0.004f * (i % 3)) + i * 0.1667f) % 1f
         val edge = (p / 0.15f).coerceAtMost(1f) * ((1f - p) / 0.15f).coerceAtMost(1f)
-        glow(-150f + 1500f * p, 180f + (i * 17) % 34 + sin(time * 0.3f + i) * 3f, 85f + 25f * (i % 2), Color(0xFFC9D2DE), 0.13f * edge)
+        glow(-150f + 1500f * p, 156f + (i * 17) % 30 + sin(time * 0.3f + i) * 3f, 85f + 25f * (i % 2), Color(0xFFC9D2DE), 0.13f * edge)
     }
 
     // Pyl a prach nad loukou

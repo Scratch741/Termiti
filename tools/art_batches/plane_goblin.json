@@ -1,0 +1,20 @@
+{
+ "from": 41,
+ "w": 2688,
+ "tail": "Hazy golden yellow evening sky with glowing clouds, warm ochre light, dust haze. Camera stands on a low rise, a little above the ground, like a theatre stage for a battle: wide open level field of short trampled turf and bare earth fills the bottom half, texture fine and smooth, individual grass blades are not visible. Trees stand only in the middle distance and at the far left and right edges, they are small, waist-high to a house sized castle tower. Road is a narrow cart track. Small scattered stones. No close foreground objects, no plants or rocks near the camera. Horizon a little above the middle of the picture. Deep rich shadows, saturated colours, dark edges, volumetric light. Breathtaking masterpiece fantasy landscape oil painting, AAA game key art, sharp focus. One continuous seamless wide panorama. No people, no animals, no text, no border.",
+ "fine": "",
+ "items": [
+  {
+   "prompt": "A wide golden savanna, small acacia trees in small groups, a narrow winding dirt road and a narrow stream, small goblin camps of huts and palisades with smoke streams far away, flat topped mesas on the horizon.",
+   "seed": 12001
+  },
+  {
+   "prompt": "A wide ochre and olive steppe with small scattered acacias, narrow crossing trails, small wooden watch towers and camp fires far away in the centre, red rock mesas.",
+   "seed": 12044
+  },
+  {
+   "prompt": "A wide amber grassland plain with dark green thickets in small groups, shallow dry riverbed narrow as a ribbon, small totem poles and tents far away, mesa mountains in haze.",
+   "seed": 12087
+  }
+ ]
+}
