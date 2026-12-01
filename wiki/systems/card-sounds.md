@@ -148,7 +148,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"089"` | Architekt | `architekt.wav` | GDC2024 Mechanical Wave - Cardboard and Paper – PAPRHndl_Large Book Squeak Page Turn_ 01_MWSFX_CDAP<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041 | 0,7 s |
 | `"090"` | Rozšíření těžby | `rozsireni_tezby.wav` | GDC2024 The Soundcatcher - Seismic Activities – Metal_Rails_Pack_Rumble_Rattle_Shake_Vibrate_Debris_Mkh8040_<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_hammer_015 | 1,4 s |
 | `"091"` | Barikády | `barikady.wav` | GDC2026 344 Audio - Historical Weapons Vol. 2 – WEAPBlnt_Spear And Stick Impact, Wooden MKH 2_344 Audio_Medi<br>GDC2026 344 Audio - Historical Weapons Vol. 2 – WEAPBlnt_Spear And Stick Impact, Wooden MKH 2_344 Audio_Medi<br>GDC2024 Jake Fielding - Squeaky Gates – DOORGate_Wooden Metal Hinge Creaks_Jake Fielding_Squeaky Gat | 1,0 s |
-| `"092"` | Strategická výstavba | `strategicka_vystavba.wav` | GDC2026 Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games – GAMEBoard_Event Board Reset Organic Multiple Pieces Wood Sma<br>GDC2026 CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX – UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds | 0,85 s |
+| `"092"` | Strategická výstavba | `strategicka_vystavba.wav` | složeno z fxs_drevo, fxs_kamen, fxs_tezky (`tools/zvuk_vystavba.py`) | 1,5 s |
 | `"093"` | Cihla na cihlu | `cihla_na_cihlu.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_hammer_015 | 1,01 s |
 | `"094"` | Sklad materiálu | `sklad_materialu.wav` | GDC2024 InMotionAudio - Wood – WOODImpt_Drops20_InMotionAudio_Wood<br>GDC2024 Sonic Bat - Videogame Foley Essentials Vol. II – SBvfe2_Dry Tree Branches Contact 024<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_015 | 0,9 s |
 | `"095"` | Obchod s kamenem | `obchod_s_kamenem.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_015<br>GDC2026 Cinematic Sound Design - Hybrid Game & UI Elements – Foley Coin Flip Single Fast | 0,66 s |
@@ -225,7 +225,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"D07"` | Tajná knihovna | `tajna_knihovna.wav` | GDC2024 Mechanical Wave - Cardboard and Paper – OBJPack_Big Cardboard Box Slide_ 04_MWSFX_CDAP<br>GDC2026 Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms – MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Br | 1,4 s |
 | `"D08"` | Vize | `vize.wav` | Stable Audio 3 (ComfyUI), varianta 3, rychlost 0,85 | 1,9 s |
 | `"D09"` | Inspirace | `inspirace.wav` | GDC2024 Orbital Emitter - Cinematic Transitions for Editors Volume 2 – 112,StringsSectionRiser<br>GDC2026 Cinematic Sound Design - Paper Foley – A4 Printing Paper Rattle Page Turn Tail | 1,4 s |
-| `"113"` | Goblin šaman | `goblin_saman.wav` | RPG Sound Pack (CC0) – mnstr14<br>GDC2026 InMotionAudio - Arc – ELECArc_ArcDesign15_InMotionAudio_Arc | 1,42 s |
+| `"113"` | Goblin šaman | `goblin_saman.wav` | RPG Sound Pack (CC0) mnstr14 + chrastítko a buben ze Stable Audio (`tools/zvuk_saman.py`) | 1,5 s |
 | `"114"` | Chaotický mudrc | `chaoticky_mudrc.wav` | GDC2026 344 Audio - Antique Books – PAPRMisc_Pile Of Antique Books Falling Over 8_344 Audio_Anti<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – FIREBurn_Loop Elements Fire Crackling Crunchy Flame Burn 03_ | 1,5 s |
 | `"115"` | Studna vědomostí | `studna_vedomosti.wav` | GDC2024 BluezoneCorp - Designed Water – Bluezone_BC0298_designed_water_impact_006<br>GDC2026 344 Audio - Antique Books – PAPRMisc_Antique Books Slow Page Turns 6_344 Audio_Antiques  | 1,04 s |
 | `"116"` | Chaotická replikace | `chaoticka_replikace.wav` | GDC2024 UberDuo - Game Night Audio Props – GAMEBoard_Scrabble, Shotgun, Tiles, Drop_UberDuo_Game<br>GDC2026 CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX – UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds | 0,75 s |
@@ -245,7 +245,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"C40"` | Zákeřný špeh | `zakerny_speh.wav` | GDC2026 Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms – CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide L<br>RPG Sound Pack (CC0) – sword-unsheathe | 0,84 s |
 | `"119"` | Válečný pokřik | `valecny_pokrik.wav` | GDC2026 Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets – CREAHmn_Designed Orc Male Attack Long Heavy Hit Charged Up 0 | 1,4 s |
 | `"122"` | Stavební posila | `stavebni_posila.wav` | GDC2024 UberDuo - Horsin’ Around – Character Play Set – ANMLHors_Horse, Quarter Horse, Mare, Trot_Uberduo_HORS_Stere<br>GDC2024 UberDuo - Horsin’ Around – Character Play Set – ANMLHors_Horse, Quarter Horse, Mare, Snort_Uberduo_HORS_Ster | 1,4 s |
-| `"L01"` | Temný mág | `temny_mag.wav` | GDC2026 Alexander Kopeikin - Emotion and Magic – magic, action gesture, evil presence, onslaught-004<br>GDC2026 Federico Soler - Effective Trailer Booms Vol. 2 – EffectiveTrailer_Booms_Vol2_075 | 1,5 s |
+| `"L01"` | Temný mág | `temny_mag.wav` + rána `fxs_temny.wav` | Stable Audio, skládá `tools/zvuk_temny_mag.py` | 3,3 s |
 | `"T48"` | Upír (zlatý) | `upir.wav` | stejný jako Upír | |
 
 ## Poslech a hodnocení v deckbuilder.html

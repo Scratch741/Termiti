@@ -17,6 +17,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [Nevydáno]
+
+### Změněno
+- Zvuky: slyšitelný výbuch Pyroblastu při dopadu, nový zvuk Temného mága, Strategické výstavby, Goblin šamana a zásahu Zoufalého žoldu.
+- Masivní zeď a Nedobytná pevnost: místo padajícího balvanu vyroste ze země stěna z kvádrů.
+- Průzkum dolů nabízí i Chaotickou přeměnu a výrazně častěji doly, které nestojí magii.
+
 ## [0.10.1] – 2026-12-01
 
 ### Nové

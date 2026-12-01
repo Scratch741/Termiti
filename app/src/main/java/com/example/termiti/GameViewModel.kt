@@ -1768,10 +1768,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                 is CardEffect.DecisionMine -> {
                                     // AI si vybere důl, který mu nejvíce chybí
                                     val opts = buildDecisionOptions(fx, ai, player)
-                                    val best = opts.minByOrNull { card ->
-                                        val mineEffect = card.effects.filterIsInstance<CardEffect.AddMine>().firstOrNull()
-                                        ai.mines[mineEffect?.type] ?: 0
-                                    }
+                                    val best = opts.minByOrNull { card -> ai.mines[card.firstMineType] ?: 0 }
                                     best?.let { chosen ->
                                         val newCard = chosen.copy(
                                             id          = "${chosen.id}_${java.util.UUID.randomUUID()}",

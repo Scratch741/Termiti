@@ -1041,10 +1041,15 @@ class GameSession {
           .map(resType => {
             const pool = ALL_CARDS.filter(c =>
               !seen.has(c.id) && !c.isPlaceholder &&
-              c.effects.some(e => e.type === 'AddMine' && e.resType === resType)
+              c.effects.some(e => (e.type === 'AddMine' && e.resType === resType) ||
+                                  (e.type === 'ConvertMine' && e.to === resType))
             );
             if (pool.length === 0) return null;
-            const tmpl = pool[Math.floor(Math.random() * pool.length)];
+            // Nejdřív se losuje surovina ceny, pak karta (většina dolů stojí magii).
+            const costs = [...new Set(pool.map(c => c.costType))];
+            const cost  = costs[Math.floor(Math.random() * costs.length)];
+            const group = pool.filter(c => c.costType === cost);
+            const tmpl  = group[Math.floor(Math.random() * group.length)];
             seen.add(tmpl.id);
             return { ...tmpl, id: tmpl.id, baseId: tmpl.id };
           })

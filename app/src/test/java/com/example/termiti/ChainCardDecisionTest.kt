@@ -41,6 +41,22 @@ class ChainCardDecisionTest {
     }
 
     @Test
+    fun mineDecisionOffersConversionAndOtherCosts() {
+        val n = 3000
+        val offers = List(n) { options(CardEffect.DecisionMine, PlayerState()) }
+        for (o in offers) {
+            assertTrue("nabídka ${o.map { it.id }}", o.size == 4 && o.map { it.baseId }.toSet().size == 4)
+        }
+        val share = offers.count { o -> o.any { it.id == "C35" } } / n.toDouble()
+        assertTrue("Chaotická přeměna v $share nabídek", share in 0.44..0.56)
+        val magic = offers.sumOf { o -> o.count { it.costType == ResourceType.MAGIC } } / n.toDouble()
+        assertTrue("karet za magii v nabídce: $magic", magic in 2.35..2.65)
+        val seen = offers.flatten().map { it.baseId }.toSet()
+        val all = allCards.filter { !it.isPlaceholder && it.firstMineType != null }.map { it.baseId }.toSet()
+        assertTrue("nikdy nenabídnuto: ${all - seen}", seen == all)
+    }
+
+    @Test
     fun drawFromDeckOffersChainStepOnTop() {
         val self = PlayerState().also {
             it.deck.add(card("141"))

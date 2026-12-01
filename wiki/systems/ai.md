@@ -95,8 +95,7 @@ AI auto-picks the first option for most Decision effects. Exception:
 **`DecisionMine`** — AI picks the mine type it currently has the least of:
 ```kotlin
 val best = opts.minByOrNull { card ->
-    val mineEffect = card.effects.filterIsInstance<CardEffect.AddMine>().firstOrNull()
-    ai.mines[mineEffect?.type] ?: 0
+    ai.mines[card.firstMineType] ?: 0
 }
 ```
 

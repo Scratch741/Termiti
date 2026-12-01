@@ -2198,3 +2198,21 @@ Sopka, zima a bažiny znovu (51–53, vlastní povrch země; `design/bojiste_ost
 ## [2026-12-01] feature | Nové pláně: citadela, sopka, zima
 
 `drawable-nodpi/castle_background_citadela|vulcan|winter.webp` (2688×896, návrhy 43p, 52p, 51p s ušlapanou zemí kolem hradů); původní v `design/hrady_pozadi/puvodni_plane/`. Oživení (`citadelScene`, `volcanoScene`, `winterScene`) posazené na nové obrázky. Pustina a savana zatím zůstávají, bažiny čekají na výběr (61–64, voda jen v dálce). Na telefonu neviděno.
+
+## [2026-12-01] balance | Průzkum dolů (117)
+
+Hlášení: nikdy nenabídl Chaotickou přeměnu (C35) a skoro jen karty za magii. Příčina: výběr bral jen `AddMine` (C35 má `ConvertMine`) a losoval z karet, kde většina stojí magii (průměr asi 3,5 ze 4). Teď se počítá i přeměna a nejdřív se losuje surovina ceny (průměr 2,5 ze 4; přeměna v polovině nabídek). `decisionOptions`, `GameSession.js` (nasadit server), výběr AI přes `firstMineType`, test `mineDecisionOffersConversionAndOtherCosts`. PROTOCOL_VERSION beze změny.
+
+## [2026-12-01] audio | Pyroblast, Temný mág
+
+Pyroblast: výbuch v nahrávce leží v okamžiku dopadu z 60–90 % pod 100 Hz a telefon ho nezahraje. Dopad teď pouští `VYBUCH`, `OHEN` a `TEZKY`, dva menší výbuchy po něm taky. Temný mág: nový `temny_mag.wav` (sbor, vrčení, šepot, 3,3 s) a nová rána `fxs_temny.wav` (`FxSnd.TEMNY`, poslední obsidián), skládá `tools/zvuk_temny_mag.py`; vrstvy a původní zvuk v `design/zvuky_dalsi/temny_mag_*`. Poslechem neověřeno.
+
+Strategická výstavba: místo zvuku deskové hry (zněl jako odměna) pokládání trámů a kvádrů, `tools/zvuk_vystavba.py`; původní v `design/zvuky_dalsi/`.
+
+Goblin šaman: elektrický oblouk z nahrávky odstraněn, místo něj kostěné chrastítko a buben (`tools/zvuk_saman.py`); hlas zůstal. Poslechem neověřeno.
+
+## [2026-12-01] ui | Masivní zeď, Nedobytná pevnost
+
+Místo padajícího balvanu (`monolith`) se ze země na tři záběry vytlačí stěna z kvádrů a splyne se stavbou.
+
+Zoufalý žold: zásah už nezní jako krumpáč při přidání dolu (`KOV`), má vlastní sek čepelí do kamene (`FxSnd.SEK`, `fxs_sek.wav`, Stable Audio) a drcení kamene. Poslechem neověřeno.

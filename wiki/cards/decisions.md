@@ -56,7 +56,7 @@ Shows `picks` cards from own **deck**. A **copy** arrives in hand — original s
 | Intuice | 111 | 2 MAGIC |
 
 ### `DecisionMine`
-Shows exactly **4 options**: 1 random mine of each type (MAGIC, ATTACK, STONES, CHAOS). Player adds the chosen mine to hand.
+Shows exactly **4 options**: 1 random mine of each type (MAGIC, ATTACK, STONES, CHAOS). For each type the **cost resource** is rolled first, then a card of that cost, because most mine cards cost magic. A conversion (`ConvertMine`, Chaotická přeměna C35) counts as a mine of its target type. Player adds the chosen mine to hand.
 
 | Card | ID | Cost |
 |------|----|------|
@@ -107,3 +107,4 @@ Server handles Decision via:
 - 2026-05-29: `DecisionChooseResource` now renders options as placeholder cards (not buttons); localized titles
 - 2026-09-25: Documented `scoreCardForSituation` after fixing it — conditional effects were scored as a flat 2.0 and lethality was judged per effect, so Magický žolík could withhold the card that wins the game.
 - 2026-10-02: Pile decisions offer chain steps (Probuzení/Úder kolosu) via `isPileJunk`; Průzkum dolů (`DecisionMine`) no longer offers non-collectible cards.
+- 2026-12-01: `DecisionMine` offers conversions (C35) and rolls the cost resource first.

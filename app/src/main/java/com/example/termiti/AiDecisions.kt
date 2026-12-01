@@ -153,6 +153,15 @@ internal fun scoreCardForSituation(
     return score
 }
 
+/** Dává karta hráči důl daného typu? Počítá se i přeměna dolu (Chaotická přeměna). */
+internal fun Card.givesMine(type: ResourceType): Boolean = effects.any {
+    (it is CardEffect.AddMine && it.type == type) || (it is CardEffect.ConvertMine && it.to == type)
+}
+
+/** Typ prvního dolu, který karta dává (null = žádný). */
+internal val Card.firstMineType: ResourceType?
+    get() = effects.firstNotNullOfOrNull { (it as? CardEffect.AddMine)?.type ?: (it as? CardEffect.ConvertMine)?.to }
+
 internal fun decisionOptions(
     fx: CardEffect,
     self: PlayerState,
@@ -177,10 +186,11 @@ internal fun decisionOptions(
         listOf(
             ResourceType.MAGIC, ResourceType.ATTACK, ResourceType.STONES, ResourceType.CHAOS
         ).mapNotNull { resType ->
-            allCards.filter { card ->
-                card.baseId !in seen && !card.isPlaceholder &&
-                    card.effects.any { e -> e is CardEffect.AddMine && e.type == resType }
-            }.shuffled().firstOrNull()?.also { seen.add(it.baseId) }
+            // Nejdřív se losuje surovina ceny, pak karta: většina dolů stojí magii
+            // a při losu přímo z karet by ty ostatní skoro nepadaly.
+            allCards.filter { it.baseId !in seen && !it.isPlaceholder && it.givesMine(resType) }
+                .groupBy { it.costType }.values.randomOrNull()
+                ?.random()?.also { seen.add(it.baseId) }
         }
     }
     is CardEffect.SmartJoker           -> listOf("Magie", "Útok", "Stavba", "Chaos").mapNotNull { typeName ->

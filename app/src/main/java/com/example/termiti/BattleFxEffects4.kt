@@ -54,11 +54,36 @@ internal fun BattleFx.blocks(wall: Boolean, n: Int, big: Double = 1.0) {
     for (i in 0 until n) at(i * gap) { val row = i / per; val cnt = min(per, n - row * per); fallBlock(I.kvadr, b.cx + (i % per - (cnt - 1) / 2.0) * w * .96 + (if (row % 2 == 1) w * .12 else 0.0), GY - h * .5 - row * h * .86, w, F, end - i * gap + .12, vol = .4 + .2 * big) }
     at(end) { shake = max(shake, 5 + 3 * big); snd(FxSnd.TEZKY, .5 * big.coerceAtMost(1.4)); poof(b, 10); built(RepairKind.SCAFFOLD, b) }
 }
-/** Mohutné zdi: jediný obří kvádr dosedne a otřese vším. */
+/** Mohutné zdi: ze země se na tři záběry vytlačí stěna z kvádrů, splyne se stavbou a přejede ji vlna. */
 internal fun BattleFx.monolith(wall: Boolean) {
-    val b = if (wall) ownW() else ownC(); val w = b.hw * 2.5; val h = w * I.kvadr.h / I.kvadr.w; dimTo = .3
-    fallBlock(I.kvadr, b.cx, GY - h * .46, w, .62, 1.05, vol = 1.0) { stop = .07; shake = max(shake, 18.0); snd(FxSnd.TEZKY, 1.0); poof(b, 16); repeat(26) { stone(b.cx + rnd(-w, w) * .5, GY - 6, rnd(-340, 340), rnd(-420, -60), rnd(3, 9)) }; dimTo = 0.0 }
-    at(.8) { built(RepairKind.RUNES, b); riseWave(b, 0xFFD2A0) }
+    val b = if (wall) ownW() else ownC(); val im = I.kvadr; val cols = 3; val rows = 3; val n = 3
+    val w = b.hw * 2.5 / cols; val h = w * im.h / im.w * .85; val step = h * .8; val zh = step * (rows - 1) + h; val low = GY + 8
+    val gap = .3; val F = .22; val end = (n - 1) * gap + F; val E = end + .75; var t = 0.0; var hit = 0; dimTo = .3
+    fun up(): Double { val i = min(n - 1, (t / gap).toInt()); return (i + eo(clamp((t - i * gap) / F))) / n }
+    cust({ g ->
+        val top = low - zh * up(); val k = clamp((E - t) / .5)
+        g.alpha = .45 * k; g.oval(b.cx, GY + 5, w * cols * .56, w * .2, 0)
+        for (r in rows - 1 downTo 0) {
+            val y = top + r * step; val v = clamp((low - y) / h); if (v <= .02) continue
+            val off = if (r % 2 == 1) w * .22 else -w * .1   // kvádry ve vazbě
+            for (c in 0 until cols) { g.alpha = k; g.part(im, 0.0, 0.0, 1.0, v, b.cx + (c - cols / 2.0) * w * .95 + off, y, w, h * v) }
+        }
+    }) { dt ->
+        t += dt; val i = min(n - 1, (t / gap).toInt()); val moving = t < end && t - i * gap < F; val ww = w * cols * .5
+        if (moving) {
+            shake = max(shake, 3.0)
+            if (R() < dt * 70) stone(b.cx + rnd(-ww, ww), GY, rnd(-110, 110), rnd(-300, -90), rnd(2.5, 7))
+            if (R() < dt * 34) dust(b.cx + rnd(-ww, ww) * 1.1, GY - 2, 1, .8)
+        }
+        if (hit < n && t >= hit * gap + F * .7) {   // každý záběr dosedne
+            hit++; val last = hit == n; snd(FxSnd.KAMEN, .6 + .12 * hit); snd(FxSnd.TEZKY, if (last) 1.0 else .5)
+            shake = max(shake, if (last) 14.0 else 7.0); b.shake = max(b.shake, 4.0 + hit)
+            for (s in listOf(-1, 1)) { smoke(b.cx + s * ww, GY - 10, s * rnd(60, 140), rnd(-40, -5), 30, rnd(90, 140), rnd(.7, 1.1), .55, I.dustS); repeat(4) { stone(b.cx + s * ww, GY - 8, s * rnd(40, 220), rnd(-260, -40), rnd(3, 7)) } }
+            if (last) { stop = max(stop, .04); poof(b, 12); dimTo = 0.0 }
+        }
+        t < E
+    }
+    at(end + .08) { built(RepairKind.RUNES, b); riseWave(b, 0xFFD2A0) }
 }
 /** Palisáda: naostřené kůly vyrážejí ze země v řadě. */
 internal fun BattleFx.stakes(n: Int, wall: Boolean = true) {

@@ -1,10 +1,11 @@
 """Zvuky efektů z ComfyUI (Stable Audio) → res/raw/fxs_*.wav: ořez nástupu, hlasitost podle nejhlasitějších 100 ms.
-Použití: python tools/fx_sounds_ai.py  (zdroje v ~/Pictures/Generated/zvuky/fx)"""
-import os, wave, numpy as np
+Použití: python tools/fx_sounds_ai.py [název…]  (zdroje v ~/Pictures/Generated/zvuky/fx)"""
+import os, sys, wave, numpy as np
 G = os.path.expanduser('~/Pictures/Generated/zvuky/fx/')
 # název: (varianta, ořez od s, cílová hlasitost dBFS[, rychlost – nižší = hlubší a delší])
-S = {'zvon': (1, 0, -17, .42), 'roh': (2, 0, -16, .62), 'drevo': (2, .03, -17), 'zednik': (1, 0, -19), 'voda': (3, .1, -17), 'vichr': (2, .12, -17), 'zare': (2, 0, -18), 'list': (2, .16, -19), 'jerab': (2, 0, -19)}
+S = {'zvon': (1, 0, -17, .42), 'roh': (2, 0, -16, .62), 'drevo': (2, .03, -17), 'zednik': (1, 0, -19), 'voda': (3, .1, -17), 'vichr': (2, .12, -17), 'zare': (2, 0, -18), 'list': (2, .16, -19), 'jerab': (2, 0, -19), 'sek': (2, 0, -17, .6)}
 for n, (v, t, db, *q) in S.items():
+    if sys.argv[1:] and n not in sys.argv[1:]: continue
     w = wave.open(G + f'fxs_{n}_v{v}.wav'); sr = w.getframerate(); ch = w.getnchannels()
     a = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, ch).mean(1) / 32768
     a = a[int(t * sr):]

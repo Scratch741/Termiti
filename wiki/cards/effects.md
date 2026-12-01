@@ -75,7 +75,7 @@ Card costs 0 but consumes ALL available resources of the given type on play (X =
 | `DecisionChooseType` | N random cards of given type; player adds one to hand (with optional discount) |
 | `DecisionFromDiscard` | N cards from own discard pile; player adds one to hand |
 | `DecisionFromDeck` | N cards from own deck; a copy arrives in hand (original stays) |
-| `DecisionMine` | Exactly 4 options: 1 random mine of each type (MAGIC/ATTACK/STONES/CHAOS) |
+| `DecisionMine` | Exactly 4 options: 1 random mine of each type (MAGIC/ATTACK/STONES/CHAOS), cost resource rolled first; `ConvertMine` counts |
 | `DecisionChooseResource` | Options (`ResourceOption(type, amount)`) shown as placeholder cards; player gains the chosen resource |
 | `SmartJoker` | 4 situationally-best cards (one per type); player adds one to hand |
 | `PeekAndStealHand` | Shows opponent's full hand; player steals one card |

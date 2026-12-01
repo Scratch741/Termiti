@@ -73,7 +73,7 @@ internal fun BattleFx.ball(K: Double, big: Boolean) {
     val cx = (x0 + x1) / 2 - d * 60; val cy = min(y0, y1) - 190
     val TC = if (big) .8 else .36; val TF = if (big) .66 else .58; dimTo = if (big) .55 else .3
     var age = 0.0; var x = x0; var y = y0; var a0 = 0.0
-    if (big) at(TC) { snd(FxSnd.OHEN) }   // výstřel; výbuch při dopadu je ve zvuku karty
+    if (big) at(TC) { snd(FxSnd.OHEN) }   // výstřel
     val l = light(x0, y0, 10, 0, 0xFF8C37)
     cust({ g ->
         val k = if (age < TC) eo(age / TC) else 1.0; val r = (if (age < TC) .75 * k else 1.0) * (1 + .07 * sin(T * 47)) * (if (big) 1.3 else .82)
@@ -101,8 +101,8 @@ internal fun BattleFx.ball(K: Double, big: Boolean) {
             if (R() < dt * 70) spark(x, y, vx * .25 + rnd(-90, 90), vy * .25 + rnd(-90, 60), life = rnd(.4, .9), gv = 300)
             if (u >= 1) {
                 l.dead = true; stop = if (big) .1 else .05; shake = if (big) 24.0 else 11.0; b.shake = if (big) 15.0 else 9.0; dimTo = 0.0
-                if (!big) { snd(FxSnd.VYBUCH, .7); snd(FxSnd.OHEN, .8) }; explosion(x1, y1, K * (if (b.wall) .75 else 1.0)); scorch(b, x1, y1, (if (b.wall) .5 else .34) * (.7 + .5 * K)); onHit(1.0)
-                if (big) { at(.12) { explosion(x1 + rnd(-40, 40), y1 + rnd(-50, -20), .5) }; at(.24) { explosion(x1 + rnd(-50, 50), y1 + rnd(10, 50), .42) } }
+                snd(FxSnd.VYBUCH, if (big) 1.33 else .7); snd(FxSnd.OHEN, if (big) 1.1 else .8); if (big) snd(FxSnd.TEZKY, 1.0); explosion(x1, y1, K * (if (b.wall) .75 else 1.0)); scorch(b, x1, y1, (if (b.wall) .5 else .34) * (.7 + .5 * K)); onHit(1.0)
+                if (big) { at(.13) { snd(FxSnd.VYBUCH, .6); explosion(x1 + rnd(-40, 40), y1 + rnd(-50, -20), .5) }; at(.3) { snd(FxSnd.VYBUCH, .45); explosion(x1 + rnd(-50, 50), y1 + rnd(10, 50), .42) } }
                 spr(glow(0xFF9650), x1, GY, 200 * K, 640 * K, .5, sx = .13, wide = true, add = true, al = .5, rot = 0.0, layer = 1, ease = 1)
                 repeat(6) { dust(b.cx + rnd(-160, 160), GY - 5, 1, 1.1) }
                 repeat(if (big) 50 else 20) { at(rnd(.1, if (big) 1.8 else 1.0)) { val (fx, fy) = b.spot(hu - .14, hu + .14, hv - .14, hv + .14); flame(fx, fy, rnd(60, 100)) } }

@@ -322,7 +322,7 @@ class EngineSimulation {
                 me.deck.remove(it); if (me.hand.size < maxHand) me.hand.add(it)
             }
             is CardEffect.DecisionMine -> options(fx).minByOrNull { c ->
-                me.mines[c.effects.filterIsInstance<CardEffect.AddMine>().firstOrNull()?.type] ?: 0
+                me.mines[c.firstMineType] ?: 0
             }?.let { if (me.hand.size < maxHand) me.hand.add(it.copy(id = "${it.id}_${java.util.UUID.randomUUID()}", isGenerated = true)) }
             is CardEffect.SmartJoker -> options(fx).maxByOrNull { scoreCardForSituation(it, me, opp, target) }?.let {
                 if (me.hand.size < maxHand) me.hand.add(it.copy(id = "${it.id}_${java.util.UUID.randomUUID()}", isGenerated = true))
