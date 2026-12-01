@@ -119,7 +119,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"062"` | Obranná aliance | `obranna_aliance.wav` | GDC2024 Justsoundeffects - Melee Weapons – WEAPArmr_Metal Shield Block Hits_JSE_MW<br>GDC2024 Justsoundeffects - Melee Weapons – WEAPArmr_Metal Shield Block Hits_JSE_MW | 1,08 s |
 | `"063"` | Věž strážní | `vez_strazni.wav` | GDC2024 Mechanical Wave - Sound Effects Collection – BELLHand_Metallic Bell_ 22_MWSFX_SEC<br>GDC2024 Rescopic Sound - Distinct Whooshes – WHSH_Airy-Whoosh Wind Gust 11_RSCPC_DW | 1,5 s |
 | `"064"` | Zásobník | `zasobnik.wav` | GDC2024 Mechanical Wave - Cardboard and Paper – OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP<br>GDC2024 Jake Fielding - Squeaky Gates – DOORGate_Wooden Metal Hinge Creaks_Jake Fielding_Squeaky Gat<br>GDC2024 Sonic Bat - Videogame Foley Essentials Vol. II – SBvfe2_Shaking Small Wooden Box 030 | 1,05 s |
-| `"065"` | Lupič | `lupic.wav` | GDC2026 Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms – CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide L<br>RPG Sound Pack (CC0) – coin2 | 0,85 s |
+| `"065"` | Zloděj | `lupic.wav` | GDC2026 Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms – CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide L<br>RPG Sound Pack (CC0) – coin2 | 0,85 s |
 | `"066"` | Kamenná daň | `kamenna_dan.wav` | GDC2024 Rescopic Sound - Distinct Whooshes – WHSH_Deviant-Whoosh Flabby Slow 09_RSCPC_DW<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_015 | 1,5 s |
 | `"067"` | Sabotér | `saboter.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_steel_bar_01_010<br>GDC2024 Mechanical Wave - Sound Effects Collection – ICEMisc_Ice Sizzle_05_MWSFX_SEC | 1,5 s |
 | `"068"` | Demoralizace | `demoralizace.wav` | RPG Sound Pack (CC0) – shade9<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – WINDInt_Loop Weather Wind Whipping Constricted Flow Turbulen | 1,46 s |
@@ -171,7 +171,16 @@ Z knihoven (2026-11-22, 176 karet):
 | `"140"` | Prastarý kolos | `prastary_kolos.wav` | GDC2026 Federico Soler - Effective Trailer Booms Vol. 2 – EffectiveTrailer_Booms_Vol2_214<br>GDC2024 The Soundcatcher - Seismic Activities – Staircase_Metal_Rumble_Rattling_Vibrate_Debris_D100_Seismic_ | 1,4 s |
 | `"141"` | Probuzení kolosu | `probuzeni_kolosu.wav` | GDC2026 Alexander Kopeikin - 100 kHz Designed Ice – ice, crack, ice block snapping-001<br>GDC2024 Jake Fielding - Haunted Metal Vol.2 - Cinematic Creaks & Risers – DSGNRise_Cinematic Metallic Riser, Trailer, Designed Eerie W | 1,4 s |
 | `"142"` | Úder kolosu | `uder_kolosu.wav` | GDC2026 Federico Soler - Effective Trailer Booms Vol. 2 – EffectiveTrailer_Booms_Vol2_075<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041 | 1,4 s |
-| `"143"` | Velké zemětřesení | `velke_zemetreseni.wav` | GDC2026 Federico Soler - Effective Trailer Booms Vol. 2 – EffectiveTrailer_Booms_Vol2_011<br>GDC2024 The Soundcatcher - Seismic Activities – Kitchen_Cupboard_Impact_Rattle_Vibrate_Rumble_Mkh8040Seismic | 1,4 s |
+| `"143"` | Velké zemětřesení | `velke_zemetreseni.wav` | Stable Audio (dunění, praskání, zřícení) + původní nahrávka, `tools/zvuk_zemetreseni.py` | 2,7 s |
+| `"144"` | Průlom | `prulom.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,2 s |
+| `"145"` | Žoldnéřská kumpanie | `zoldnerska_kumpanie.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 2,2 s |
+| `"146"` | Lámač bran | `lamac_bran.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,5 s |
+| `"147"` | Meteor | `meteor.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,3 s |
+| `"148"` | Obléhací věž | `oblehaci_vez.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,8 s |
+| `"149"` | Katedrála | `katedrala.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 2,7 s |
+| `"150"` | Tajná zásoba | `tajna_zasoba.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,1 s |
+| `"C46"` | Entropická vlna | `entropicka_vlna.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,8 s |
+| `"C47"` | Temná trhlina | `temna_trhlina.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 2,5 s |
 | `"108"` | Likvidace | `likvidace.wav` | GDC2024 Mechanical Wave - Cardboard and Paper – PAPRHndl_Paper Sheet Crumple_ 04_MWSFX_CDAP<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – FIREBurn_Loop Elements Fire Crackling Crunchy Flame Burn 03_ | 1,5 s |
 | `"109"` | Rekrut | `rekrut.wav` | RPG Sound Pack (CC0) – coin<br>RPG Sound Pack (CC0) – chainmail1 | 0,88 s |
 | `"112"` | Stavitel | `stavitel.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_hammer_015<br>GDC2024 Rogue Waves - Creaking Door – DOORCreak_Wooden Door, Opening and Closing 09_RogueWaves_Cre | 1,43 s |

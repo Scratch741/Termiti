@@ -138,6 +138,10 @@ function _scoreCardForSituation(card, self, opp, winTarget = 70) {
       }
       case 'StealResource':  score += amount * 1.5; break;
       case 'DrainResource':  score += amount * 0.8; break;
+      case 'DecisionChooseResource':
+        if (fx.drain) score += Math.max(0, ...(fx.options || []).map(o => Math.min(o.amount, (opp.resources || {})[o.resType] || 0))) * 0.8;
+        break;
+      case 'Breakthrough':   if (castleDmg > 0) score += (fx.draw || 1) * 8 + 4; break;
       case 'DrawCard':       score += (fx.count || 1) * 8; break;
       case 'StealCastle':    score += amount * (dmgPt + buildPt); break;
       case 'DestroyMine':    score += 10; break;
@@ -585,6 +589,7 @@ class GameSession {
         };
         if (effect.type === 'DecisionChooseResource') {
           reconnectMsg.resourceOptions = effect.options || [];
+          reconnectMsg.drain = !!effect.drain;
         }
         this._send(side, reconnectMsg);
       }
@@ -722,8 +727,9 @@ class GameSession {
     self.lastPlayedType = deriveCardType(card);
 
     // NextCardIsCombo: flag nastaven předchozí kartou → tato karta se chová jako combo (neukončí tah)
-    const nextComboBoost = !!self.nextCardIsCombo;
+    let nextComboBoost = !!self.nextCardIsCombo;
     if (nextComboBoost) self.nextCardIsCombo = false;
+    self.brokeThrough = false;
     // CloneNextPlayed: flag nastaven předchozí kartou → přidej kopie právě zahrané karty do balíčku
     const cardType = deriveCardType(card);
     const cloneCount = self.cloneNextPlayed || 0;
@@ -813,6 +819,8 @@ class GameSession {
     );
     // Snapshot už není potřeba – vyčistit, aby neovlivnil další vyhodnocení
     delete self._preCostResources;
+    // Průlom: zásah hradu dělá z karty combo
+    if (self.brokeThrough) { nextComboBoost = true; self.brokeThrough = false; }
     // DrawCard efekt mohl přidat Shapeshifter do ruky – ihned ho transformuj,
     // aby hráč neviděl (a nepřehrál) netransformovanou kartu jako no-op
     transformShapeShifters(self.hand, ALL_CARDS, true);
@@ -950,6 +958,7 @@ class GameSession {
       };
       if (isResourceDecision) {
         decisionMsg.resourceOptions = decisionFx.options || [];
+        decisionMsg.drain = !!decisionFx.drain;
       }
       this._send(side, decisionMsg);
 
@@ -1029,7 +1038,8 @@ class GameSession {
         // Horních N karet z vlastního balíčku (pravý draw – bez shuffle, pořadí balíčku zachováno)
         return self.deck
           .filter(c => !isPileJunk(c))
-          .slice(0, n);
+          .slice(0, n)
+          .map(c => effect.costReduction ? { ...c, costModifier: (c.costModifier || 0) - effect.costReduction } : c);
       }
       case 'DecisionMine': {
         // Přesně 4 možnosti: 1 náhodný důl každého typu (Magie, Útok, Kámen, Chaos).
@@ -1205,7 +1215,8 @@ class GameSession {
         if (chosenId) {
           const idx = self.deck.findIndex(c => c.id === chosenId);
           if (idx !== -1) {
-            const orig = self.deck.splice(idx, 1)[0]; // pravý draw – karta opustí balíček
+            const drawn = self.deck.splice(idx, 1)[0]; // pravý draw – karta opustí balíček
+            const orig  = effect.costReduction ? { ...drawn, costModifier: (drawn.costModifier || 0) - effect.costReduction } : drawn;
             if (self.hand.length < maxH) {
               self.hand.push(orig);
               this._logFor(side, `${this.name[side]} vytáhl z balíčku: ${orig.name}.`);
@@ -1266,7 +1277,11 @@ class GameSession {
       case 'DecisionChooseResource': {
         // chosenId je resType (např. "MAGIC", "ATTACK", "STONES")
         const chosen = (effect.options || []).find(o => o.resType === chosenId);
-        if (chosen) {
+        if (chosen && effect.drain) {
+          // Sabotér: vybranou surovinu ztratí soupeř
+          opp.resources[chosen.resType] = Math.max(0, (opp.resources[chosen.resType] || 0) - chosen.amount);
+          this._logFor(side, `Soupeř ztrácí ${chosen.amount}× ${chosen.resType.toLowerCase()}.`);
+        } else if (chosen) {
           self.resources[chosen.resType] = Math.min(999, (self.resources[chosen.resType] || 0) + chosen.amount);
           this._logFor(side, `${this.name[side]} si vybral ${chosen.amount}× ${chosen.resType.toLowerCase()}.`);
         }

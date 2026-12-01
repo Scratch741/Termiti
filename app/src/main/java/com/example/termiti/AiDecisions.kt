@@ -109,6 +109,7 @@ internal fun scoreCardForSituation(
                 wallNow = (wallNow - absorbed).toInt()
                 (dmg - absorbed) * dmgPt + absorbed * oppWallPt
             }
+            is CardEffect.Breakthrough -> if (castleDmg > 0.0) fx.draw * 8.0 + 4.0 else 0.0
             is CardEffect.XScaledAttackCastle -> xValue / fx.divisor * dmgPt
             is CardEffect.XScaledBuildCastle  -> xValue / fx.divisor * buildPt
             // Jen hradby, které soupeř opravdu má (Velké zemětřesení bez soupeřových hradeb nic neboří)
@@ -136,6 +137,8 @@ internal fun scoreCardForSituation(
             }
             is CardEffect.StealResource -> fx.amount * 1.5
             is CardEffect.DrainResource -> fx.amount * 0.8
+            is CardEffect.DecisionChooseResource ->
+                if (fx.drain) (bestDrain(fx, opp)?.let { minOf(it.amount, opp.resources[it.type] ?: 0) } ?: 0) * 0.8 else 0.0
             is CardEffect.DrawCard      -> fx.count * 8.0
             // Krádež hradu = poškození soupeře + stejně hradu mně
             is CardEffect.StealCastle   -> fx.amount * (dmgPt + buildPt)
@@ -162,6 +165,19 @@ internal fun Card.givesMine(type: ResourceType): Boolean = effects.any {
 internal val Card.firstMineType: ResourceType?
     get() = effects.firstNotNullOfOrNull { (it as? CardEffect.AddMine)?.type ?: (it as? CardEffect.ConvertMine)?.to }
 
+/** Kterou surovinu soupeři vzít ([CardEffect.DecisionChooseResource] s drain): co nejvíc kusů, při shodě tu, které má méně. */
+internal fun bestDrain(fx: CardEffect.DecisionChooseResource, opponent: PlayerState): ResourceOption? =
+    fx.options.maxWithOrNull(compareBy(
+        { minOf(it.amount, opponent.resources[it.type] ?: 0) },
+        { -(opponent.resources[it.type] ?: 0) }
+    ))
+
+/** Soupeř ztratí nejvýš [amount] suroviny [type]. */
+internal fun drainResource(opponent: PlayerState, type: ResourceType, amount: Int) {
+    val have = opponent.resources[type] ?: 0
+    opponent.resources[type] = have - minOf(amount, have)
+}
+
 internal fun decisionOptions(
     fx: CardEffect,
     self: PlayerState,
@@ -169,7 +185,7 @@ internal fun decisionOptions(
     allCards: List<Card>,
     excludeId: String? = null,   // vyloučí právě zahranou kartu z nabídky (Vzpomínka)
     selfWinTarget: Int = 70,
-    /** Karta pro volbu suroviny (DecisionChooseResource) – ve hře s artem a lokalizací. */
+    /** Karta pro volbu suroviny (DecisionChooseResource) – ve hře s artem a lokalizací; záporný počet = ztratí soupeř. */
     resourceCard: (ResourceType, Int) -> Card
 ): List<Card> = when (fx) {
     is CardEffect.DecisionBurnOpponent -> opponent.deck.filter { !it.isPileJunk }.shuffled().take(fx.picks)
@@ -178,6 +194,7 @@ internal fun decisionOptions(
     is CardEffect.DecisionFromDiscard  -> self.discardPile.filter { it.id != excludeId && !it.isPileJunk }.shuffled().take(fx.picks)
     is CardEffect.DecisionFromDeck     -> self.deck.filter { !it.isPileJunk }.shuffled().take(fx.picks)
     is CardEffect.DecisionDrawFromDeck -> self.deck.filter { !it.isPileJunk }.take(fx.picks)
+        .map { if (fx.costReduction > 0) it.copy(costModifier = it.costModifier - fx.costReduction) else it }
     is CardEffect.DecisionMine         -> {
         // Vždy 4 možnosti (1 důl od každého typu). Dedup karet s více AddMine
         // efekty (Trifekta dolů, Velkovýroba…) musí probíhat BĚHEM výběru –
@@ -207,6 +224,6 @@ internal fun decisionOptions(
         candidates.maxByOrNull { scoreCardForSituation(it, self, opponent, selfWinTarget) }
     }
     is CardEffect.PeekAndStealHand      -> opponent.hand.filter { !it.isPileJunk }
-    is CardEffect.DecisionChooseResource -> fx.options.map { opt -> resourceCard(opt.type, opt.amount) }
+    is CardEffect.DecisionChooseResource -> fx.options.map { opt -> resourceCard(opt.type, if (fx.drain) -opt.amount else opt.amount) }
     else -> emptyList()
 }

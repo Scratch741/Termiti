@@ -218,6 +218,7 @@ class EngineSimulation {
                     me.lastPlayedType = card.type
                     val comboBoost = me.nextCardIsCombo
                     if (comboBoost) me.nextCardIsCombo = false
+                    me.brokeThrough = false
                     val cloneCount = me.cloneNextPlayed
                     if (cloneCount != null && cloneCount > 0) {
                         cloneStats.merge(card.name, intArrayOf(1, gs.currentTurn)) { a, b -> intArrayOf(a[0] + b[0], a[1] + b[1]) }
@@ -261,7 +262,7 @@ class EngineSimulation {
                     updateMirrorCards(opp.hand, me.lastPlayedCard, allCards)
 
                     gs.checkWinCondition()?.let { return TurnEnd(result = it, finisher = card.name) }
-                    if (card.isCombo || comboBoost) {
+                    if (card.isCombo || comboBoost || me.brokeThrough) {
                         pending = aiChooseAction(me, opp, gs.playerWinTarget, gs.aiWinTarget,
                                                  canDiscard = !discardUsed, playerWaited = oppWaited)
                     } else {
@@ -319,7 +320,7 @@ class EngineSimulation {
                 if (me.hand.size < maxHand) me.hand.add(it.copy(id = "${it.id}_${java.util.UUID.randomUUID()}", isGenerated = true))
             }
             is CardEffect.DecisionDrawFromDeck -> options(fx).firstOrNull()?.let {
-                me.deck.remove(it); if (me.hand.size < maxHand) me.hand.add(it)
+                me.deck.removeAll { c -> c.id == it.id }; if (me.hand.size < maxHand) me.hand.add(it)
             }
             is CardEffect.DecisionMine -> options(fx).minByOrNull { c ->
                 me.mines[c.firstMineType] ?: 0
@@ -331,7 +332,8 @@ class EngineSimulation {
                 opp.hand.remove(it)
                 if (me.hand.size < maxHand) me.hand.add(it.copy(id = "${it.id}_stolen_${java.util.UUID.randomUUID()}", isGenerated = true))
             }
-            is CardEffect.DecisionChooseResource -> fx.options.minByOrNull { me.resources[it.type] ?: 0 }?.let {
+            is CardEffect.DecisionChooseResource -> if (fx.drain) bestDrain(fx, opp)?.let { drainResource(opp, it.type, it.amount) }
+            else fx.options.minByOrNull { me.resources[it.type] ?: 0 }?.let {
                 me.resources[it.type] = ((me.resources[it.type] ?: 0) + it.amount).coerceAtMost(MAX_RESOURCE)
             }
             else -> {}

@@ -53,7 +53,7 @@ Doly produkují suroviny každé kolo. Výchozí stav: 1 důl každého typu (Ch
 |-----|----------|---------|
 | Útok | ATTACK | Rychlý útok, Ogr, Drak |
 | Stavba | STONES | Kamenná zeď, Citadela |
-| Magie | MAGIC | Mobilizace, Magický pramen, Lupič |
+| Magie | MAGIC | Mobilizace, Magický pramen, Zloděj |
 | Chaos | CHAOS/MAGIC | Chaotický výbuch, Anarchie |
 | Rozhodnutí | různé | Rekrut, Stavitel, Průzkum dolů |
 

@@ -65,7 +65,7 @@
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 11
+        "amount": 12
       }
     ],
     "rarity": "COMMON",
@@ -619,7 +619,7 @@
       },
       {
         "type": "BuildCastle",
-        "amount": 2
+        "amount": 3
       }
     ],
     "rarity": "COMMON",
@@ -747,7 +747,7 @@
     "effects": [
       {
         "type": "BuildWall",
-        "amount": 5
+        "amount": 6
       },
       {
         "type": "BuildCastle",
@@ -758,7 +758,13 @@
     "maxCopies": 3,
     "isXCost": false,
     "isPlaceholder": false,
-    "discardEffects": [],
+    "discardEffects": [
+      {
+        "type": "AddResource",
+        "resType": "STONES",
+        "amount": 1
+      }
+    ],
     "baseId": "035"
   },
   {
@@ -1038,6 +1044,11 @@
       {
         "type": "AttackPlayer",
         "amount": 9
+      },
+      {
+        "type": "AddResource",
+        "resType": "ATTACK",
+        "amount": 1
       }
     ],
     "rarity": "COMMON",
@@ -1429,7 +1440,7 @@
     "effects": [
       {
         "type": "BuildWall",
-        "amount": 6
+        "amount": 7
       },
       {
         "type": "BuildCastle",
@@ -1500,7 +1511,7 @@
   },
   {
     "id": "065",
-    "name": "Lupič",
+    "name": "Zloděj",
     "cost": 2,
     "costType": "MAGIC",
     "isCombo": false,
@@ -1546,9 +1557,26 @@
     "isCombo": false,
     "effects": [
       {
-        "type": "DrainResource",
-        "resType": "STONES",
-        "amount": 5
+        "type": "DecisionChooseResource",
+        "options": [
+          {
+            "resType": "MAGIC",
+            "amount": 4
+          },
+          {
+            "resType": "ATTACK",
+            "amount": 4
+          },
+          {
+            "resType": "STONES",
+            "amount": 4
+          },
+          {
+            "resType": "CHAOS",
+            "amount": 4
+          }
+        ],
+        "drain": true
       }
     ],
     "rarity": "RARE",
@@ -1568,7 +1596,11 @@
       {
         "type": "DrainResource",
         "resType": "ATTACK",
-        "amount": 5
+        "amount": 4
+      },
+      {
+        "type": "DrawCard",
+        "count": 1
       }
     ],
     "rarity": "RARE",
@@ -1874,7 +1906,7 @@
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 12
+        "amount": 13
       },
       {
         "type": "DrainResource",
@@ -1962,7 +1994,7 @@
     "effects": [
       {
         "type": "BuildWall",
-        "amount": 6
+        "amount": 7
       }
     ],
     "rarity": "RARE",
@@ -3373,16 +3405,9 @@
     "isCombo": false,
     "effects": [
       {
-        "type": "ConditionalEffect",
-        "condition": {
-          "type": "ResourceAbove",
-          "resType": "MAGIC",
-          "threshold": 4
-        },
-        "effect": {
-          "type": "DrawCard",
-          "count": 2
-        }
+        "type": "DecisionDrawFromDeck",
+        "picks": 4,
+        "costReduction": 2
       }
     ],
     "rarity": "RARE",
@@ -4027,12 +4052,12 @@
     "isCombo": true,
     "effects": [
       {
-        "type": "DrawPerCardPlayed"
+        "type": "DrawCard",
+        "count": 3
       },
       {
-        "type": "GainResourcePerCardPlayed",
-        "resType": "MAGIC",
-        "amount": 1
+        "type": "ModifyHandCost",
+        "delta": -2
       }
     ],
     "rarity": "LEGENDARY",
@@ -4185,7 +4210,7 @@
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 8
+        "amount": 9
       },
       {
         "type": "DestroyMine",
@@ -4562,5 +4587,231 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "143"
+  },
+  {
+    "id": "144",
+    "name": "Průlom",
+    "cost": 3,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 7
+      },
+      {
+        "type": "Breakthrough",
+        "draw": 1
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "144"
+  },
+  {
+    "id": "145",
+    "name": "Žoldnéřská kumpanie",
+    "cost": 7,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 17
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "AddResource",
+        "resType": "ATTACK",
+        "amount": 4
+      }
+    ],
+    "baseId": "145"
+  },
+  {
+    "id": "146",
+    "name": "Lámač bran",
+    "cost": 6,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackWall",
+        "amount": 18
+      },
+      {
+        "type": "AttackPlayer",
+        "amount": 6
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "146"
+  },
+  {
+    "id": "147",
+    "name": "Meteor",
+    "cost": 7,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackWall",
+        "amount": 14
+      },
+      {
+        "type": "AttackCastle",
+        "amount": 8
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "147"
+  },
+  {
+    "id": "148",
+    "name": "Obléhací věž",
+    "cost": 8,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 12
+      },
+      {
+        "type": "AttackPlayer",
+        "amount": 10
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "148"
+  },
+  {
+    "id": "149",
+    "name": "Katedrála",
+    "cost": 9,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 15
+      },
+      {
+        "type": "DrawCard",
+        "count": 2
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "149"
+  },
+  {
+    "id": "150",
+    "name": "Tajná zásoba",
+    "cost": 2,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 6
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "DrawCard",
+        "count": 1
+      }
+    ],
+    "baseId": "150"
+  },
+  {
+    "id": "C46",
+    "name": "Entropická vlna",
+    "cost": 6,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 7
+      },
+      {
+        "type": "DrainResource",
+        "resType": "MAGIC",
+        "amount": 3
+      },
+      {
+        "type": "DrainResource",
+        "resType": "ATTACK",
+        "amount": 3
+      },
+      {
+        "type": "DrainResource",
+        "resType": "STONES",
+        "amount": 3
+      },
+      {
+        "type": "DrainResource",
+        "resType": "CHAOS",
+        "amount": 3
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "C46"
+  },
+  {
+    "id": "C47",
+    "name": "Temná trhlina",
+    "cost": 9,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 16
+      },
+      {
+        "type": "StealCastle",
+        "amount": 6
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "C47"
   }
 ]

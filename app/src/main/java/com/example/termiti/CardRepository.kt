@@ -159,7 +159,7 @@ object CardRepository {
         )
         "DecisionFromDiscard"   -> CardEffect.DecisionFromDiscard(obj.optInt("picks", 4))
         "DecisionFromDeck"      -> CardEffect.DecisionFromDeck(obj.optInt("picks", 4))
-        "DecisionDrawFromDeck"  -> CardEffect.DecisionDrawFromDeck(obj.optInt("picks", 4))
+        "DecisionDrawFromDeck"  -> CardEffect.DecisionDrawFromDeck(obj.optInt("picks", 4), obj.optInt("costReduction", 0))
         "DecisionMine"          -> CardEffect.DecisionMine
         "SmartJoker"            -> CardEffect.SmartJoker
         "MomentumAttack"        -> CardEffect.MomentumAttack(
@@ -169,6 +169,7 @@ object CardRepository {
         "PeekAndStealHand"      -> CardEffect.PeekAndStealHand
         "Mirror"                -> CardEffect.Mirror
         "Clone"                 -> CardEffect.Clone
+        "Breakthrough"          -> CardEffect.Breakthrough(obj.optInt("draw", 1))
         "NextCardIsCombo"       -> CardEffect.NextCardIsCombo
         "DiscountRandomCard"    -> CardEffect.DiscountRandomCard(
             delta    = obj.optInt("delta", 2),
@@ -183,7 +184,7 @@ object CardRepository {
                 val o = optsArr.getJSONObject(i)
                 ResourceOption(ResourceType.valueOf(o.getString("resType")), o.getInt("amount"))
             }
-            CardEffect.DecisionChooseResource(opts)
+            CardEffect.DecisionChooseResource(opts, drain = obj.optBoolean("drain", false))
         }
         else -> throw IllegalArgumentException("Neznámý typ efektu: $t")
     }

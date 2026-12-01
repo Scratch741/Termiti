@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
                             }
                             else -> {}
                         }
-                        if (!restored && !viewModel.matchInMemory && screen == Screen.MENU) offerResume = MatchSaveManager.load() != null
+                        if (!restored && !viewModel.matchInMemory && screen == Screen.MENU) offerResume = viewModel.canRestoreMatch()
                         true
                     }
 
@@ -397,7 +397,7 @@ class MainActivity : ComponentActivity() {
                         ChoiceOverlay(
                             title     = s.matchResumeTitle,
                             message   = s.matchResumeMsg,
-                            onDismiss = { offerResume = false },
+                            onDismiss = {},   // ťuknutí vedle nabídku nezavře – hráč by přišel o možnost pokračovat
                             choices   = listOf(
                                 Choice(s.matchResumeNo, TextMuted) { offerResume = false; MatchSaveManager.clear() },
                                 Choice(s.matchResumeYes, Gold) { offerResume = false; resumeMatch() }

@@ -136,6 +136,7 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.DrawBoth                  -> "🎴"
     is CardEffect.CloneNextPlayed           -> "🔁"
     is CardEffect.SmartJoker                -> "🃏"
+    is CardEffect.Breakthrough              -> "⚡"
     is CardEffect.MomentumAttack            -> "⚡"
     is CardEffect.PeekAndStealHand          -> "🕵️"
     is CardEffect.DecisionChooseResource    -> "⚗️"
@@ -616,30 +617,21 @@ private fun copyKind(card: Card): CopyKind? = when {
     else -> null
 }
 
-/** Fialový odznak kopie: Zrcadlo = ruční zrcátko, Klon = dvě překryté karty (kreslené). */
+/** Fialový odznak kopie: Zrcadlo = zrcadlo v rámu, Klon = dvě stejné karty. */
 @Composable
 private fun CopyBadge(kind: CopyKind) {
-    val line = Color(0xFFE3C4FF)
-    Canvas(
+    Box(
         Modifier
             .size(16.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(Color(0xFF2A1040).copy(alpha = 0.9f))
-            .border(1.dp, Color(0xFFBB66FF), RoundedCornerShape(4.dp))
+            .background(Color(0xFF1C0A2C).copy(alpha = 0.9f))
+            .border(1.dp, Color(0xFFBB66FF), RoundedCornerShape(4.dp)),
+        contentAlignment = Alignment.Center
     ) {
-        val u = size.width / 16f
-        val st = Stroke(1.2f * u)
-        if (kind == CopyKind.MIRROR) {
-            drawOval(Color(0xFF7A4FB0), Offset(4.6f * u, 2.4f * u), Size(6.8f * u, 8f * u))
-            drawOval(line, Offset(4.6f * u, 2.4f * u), Size(6.8f * u, 8f * u), style = st)
-            drawLine(Color.White, Offset(6.6f * u, 7f * u), Offset(8.8f * u, 4.4f * u), 1f * u)
-            drawLine(line, Offset(8f * u, 10.4f * u), Offset(8f * u, 13.8f * u), 1.8f * u)
-        } else {
-            val cr = CornerRadius(1.2f * u)
-            drawRoundRect(line.copy(alpha = 0.75f), Offset(3.4f * u, 3f * u), Size(6f * u, 8f * u), cr, style = st)
-            drawRoundRect(Color(0xFF7A4FB0), Offset(6.6f * u, 5f * u), Size(6f * u, 8f * u), cr)
-            drawRoundRect(line, Offset(6.6f * u, 5f * u), Size(6f * u, 8f * u), cr, style = st)
-        }
+        Image(
+            painterResource(if (kind == CopyKind.MIRROR) R.drawable.mirror_icon else R.drawable.clone_icon),
+            contentDescription = null, modifier = Modifier.size(13.5.dp)
+        )
     }
 }
 
@@ -925,12 +917,7 @@ private fun CardViewTextured(
                         .border(1.dp, ComboYellow.copy(alpha = 0.7f), RoundedCornerShape(4.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        "⚡",
-                        fontSize = 9.sp,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 9.sp
-                    )
+                    Image(painterResource(R.drawable.combo_icon), contentDescription = null, modifier = Modifier.size(13.dp))
                 }
             }
             if (conditionMet != null) {

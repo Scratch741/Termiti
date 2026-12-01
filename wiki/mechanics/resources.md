@@ -33,10 +33,10 @@ See [[mechanics/mines]] for details.
 ## Resource modification effects
 
 ### Steal (`StealResource`)
-Takes resources from opponent and gives them to self. Example: Lupič `065` steals 4 ATTACK.
+Takes resources from opponent and gives them to self. Example: Zloděj `065` steals 4 ATTACK.
 
 ### Drain (`DrainResource`)
-Destroys opponent's resources with no gain for self. Example: Sabotér `067` drains 5 STONES.
+Destroys opponent's resources with no gain for self. Example: Demoralizace `068` drains 4 ATTACK. Sabotér `067` drains 4 of a chosen resource (`DecisionChooseResource` with `drain`).
 
 ### Convert (`ConvertMine`)
 Chaotická přeměna `C35` — converts 1 MAGIC mine unit to CHAOS.

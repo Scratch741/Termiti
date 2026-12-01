@@ -36,6 +36,8 @@ object MatchSaveManager {
         prefs = context.getSharedPreferences("termiti_match", Context.MODE_PRIVATE)
     }
 
+    fun hasSave(): Boolean = prefs?.contains(KEY) == true
+
     fun clear() { prefs?.edit()?.remove(KEY)?.apply() }
 
     fun save(m: MatchSave) {
@@ -70,6 +72,6 @@ object MatchSaveManager {
                 wall       = o.optString("wall"),
                 cardBack   = o.optString("back")
             )
-        }.getOrNull()
+        }.onFailure { android.util.Log.w("MatchSave", "Nečitelný záznam", it) }.getOrNull()
     }
 }

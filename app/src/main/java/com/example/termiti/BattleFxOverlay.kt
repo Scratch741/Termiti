@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 internal val LocalBattleFx = staticCompositionLocalOf<BattleFxHost?> { null }
 
 /** Karty, jejichž léčení útočníka se ukáže až s koncem efektu ([BattleFx.onHeal]). */
-private val HEAL_LATE = setOf("048", "T48", "099", "100", "L01", "C44", "C45")
+private val HEAL_LATE = setOf("048", "T48", "099", "100", "L01", "C44", "C45", "C47")
 
 /** Jak dlouho po zahrání efekt začne (let karty do středu ~300 ms). */
 private const val FX_LEAD_MS = 330L
@@ -209,7 +209,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         return ResChange(byPlayer, FX_LEAD_MS + extra, if (byPlayer) mine else his, if (byPlayer) his else mine, g, d, s, mi)
     }
     /** Čeká se na vybranou surovinu: [base] = moje suroviny po zaplacení, [options] = (surovina, počet). */
-    private class Choice(val byPlayer: Boolean, val base: IntArray, val options: List<Pair<Int, Int>>)
+    private class Choice(val byPlayer: Boolean, val base: IntArray, val options: List<Pair<Int, Int>>, val drain: Boolean)
     private var choice: Choice? = null
     /**
      * „Toto kolo“: suroviny za každou další zahranou kartu (Válečné bubny, Archmág…): hráč, soupeř.
@@ -228,14 +228,21 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     /** Přírůstek dolu k zobrazení. */
     fun shownMine(isPlayer: Boolean, t: ResourceType, actual: Int): Int { mineTick; val h = mineHold[(if (isPlayer) 0 else 4) + resIdx(t)]; return if (h in 0 until actual) h else actual }
     private fun watchChoice(card: Card, byPlayer: Boolean) {
-        val opts = card.fxSource().effects.filterIsInstance<CardEffect.DecisionChooseResource>().firstOrNull()?.options ?: return
-        val me = if (byPlayer) 0 else 4
+        val e = card.fxSource().effects.filterIsInstance<CardEffect.DecisionChooseResource>().firstOrNull() ?: return
+        val me = if (byPlayer == !e.drain) 0 else 4   // čí suroviny se změní
         val base = IntArray(4) { resPrev[me + it] }
-        if (!card.isXCost) base[resIdx(card.costType)] -= card.effectiveCost
-        choice = Choice(byPlayer, base, opts.map { resIdx(it.type) to it.amount })
+        if (!card.isXCost && !e.drain) base[resIdx(card.costType)] -= card.effectiveCost
+        choice = Choice(byPlayer, base, e.options.map { resIdx(it.type) to it.amount }, e.drain)
     }
     private fun checkChoice(res: IntArray) {
         val c = choice ?: return
+        if (c.drain) {
+            val o = if (c.byPlayer) 4 else 0
+            val lost = c.options.map { (i, n) -> i to minOf(n, c.base[i] - res[o + i]) }.maxByOrNull { it.second }?.takeIf { it.second > 0 } ?: return
+            choice = null
+            resQueue.add(ResChange(c.byPlayer, if (c.byPlayer) 60L else FX_LEAD_MS, 0, 0, null, !c.byPlayer to listOf(lost), null)); seq++
+            return
+        }
         val me = if (c.byPlayer) 0 else 4
         val got = c.options.filter { (i, n) -> res[me + i] - c.base[i] >= n }.maxByOrNull { (i, _) -> res[me + i] - c.base[i] } ?: return
         choice = null

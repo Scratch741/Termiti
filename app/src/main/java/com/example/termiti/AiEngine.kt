@@ -345,7 +345,7 @@ fun aiChooseAction(
         is CardEffect.DecisionChooseType    -> 5
         is CardEffect.DecisionFromDiscard   -> 4
         is CardEffect.DecisionFromDeck      -> 5
-        is CardEffect.DecisionDrawFromDeck  -> 5
+        is CardEffect.DecisionDrawFromDeck  -> 5 + fx.costReduction * 2
         is CardEffect.DecisionMine          -> 6
         // Konverze vlastního dolu: hodnotné pokud AI má chaos strategii
         is CardEffect.ConvertMine -> {
@@ -364,11 +364,16 @@ fun aiChooseAction(
         // Chaotická replikace: základ; cenu kopií dopočítá score() podle nejlepšího cíle (cloneValue)
         is CardEffect.CloneNextPlayed -> 6
         is CardEffect.SmartJoker      -> 8   // Rozhodnutí: silná situační karta
+        is CardEffect.Breakthrough    -> if (opponent.wallHP <= 6) 9 else 0   // hradby útok pohltí → nic
         is CardEffect.MomentumAttack  ->
             fx.base + ai.attackCardsThisTurn * fx.bonusPerAttack
         is CardEffect.PeekAndStealHand ->
             if (opponent.hand.isNotEmpty()) 8 + opponent.hand.size else 2
-        is CardEffect.DecisionChooseResource ->
+        is CardEffect.DecisionChooseResource -> if (fx.drain) {
+            // Soupeř bez surovin = karta by nic neudělala
+            val taken = bestDrain(fx, opponent)?.let { minOf(it.amount, oppResources[it.type] ?: 0) } ?: 0
+            if (taken == 0) -5 else 5 + taken
+        } else
             fx.options.maxOfOrNull { it.amount } ?: 4
         is CardEffect.Mirror -> {
             val src = opponent.lastPlayedCard

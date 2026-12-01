@@ -99,6 +99,7 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.AttackWall,
     is CardEffect.StealResource,
     is CardEffect.DrainResource,
+    is CardEffect.Breakthrough,
     is CardEffect.MomentumAttack    -> "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
     is CardEffect.BuildCastle       -> if (this.amount > 0) "Obrana" else "Útok"

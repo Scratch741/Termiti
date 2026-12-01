@@ -2216,3 +2216,77 @@ Goblin šaman: elektrický oblouk z nahrávky odstraněn, místo něj kostěné 
 Místo padajícího balvanu (`monolith`) se ze země na tři záběry vytlačí stěna z kvádrů a splyne se stavbou.
 
 Zoufalý žold: zásah už nezní jako krumpáč při přidání dolu (`KOV`), má vlastní sek čepelí do kamene (`FxSnd.SEK`, `fxs_sek.wav`, Stable Audio) a drcení kamene. Poslechem neověřeno.
+
+## [2026-12-01] ui | Ikonky combo, Zrcadlo, Klon
+
+Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_icon`, `clone_icon` (96×96, Krea + BiRefNet; uživatel vybral návrhy 5) místo znaku ⚡ a kreslených tvarů. Návrhy `design/odznaky/`.
+
+## [2026-12-01] ui+perf | Aréna: ruka méně citlivá, plynulejší přiblížení
+
+- Karta se utrhne až po 20 dp (`HAND_DRAG_SLOP`, dřív systémových 8 dp), klepnutí snese stejný posun a trvá až do dlouhého stisku. Posun prstu se měří v kořeni: stisknutá karta se zvedá o 16 dp a v jejích souřadnicích to vypadalo jako pohyb, takže klepnutí nevyšlo.
+- Měření na S23 (perf, 120 Hz, 8 karet): přiblížení 9–12 vynechaných snímků, RenderThread 12–15 ms; příčinou je kreslení natočených karet přímo. Karta je teď textura ve velikosti zaměřené karty (`HAND_TEX`), přiblížená i v klidu. Ztmavení se čte až při kreslení. V emulátoru karty ostré, klepnutí se svezením 15 dp i tažení fungují; výsledek na S23 zatím nezměřen.
+
+## [2026-12-01] balanc | Opevnění, Základní kámen, Rychlá hradba, Obranná aliance
+
+- Opevnění: hradby +6, hrad +3 (dřív +2). Základní kámen: hradby +6, hrad +4 (dřív hradby +5), nově **Zahození:** kámen +1. Rychlá hradba: hradby +7 (dřív +6). Obranná aliance: hradby +7 (dřív +6), hrad +5, kámen +2.
+- Upraveno: `cards.json`, `server/game/cards.js`, `CardPresentation.kt`, `cs.json`, `en.json`, přegenerované `card_data.json` a `deckbuilder.html`. Server je potřeba nasadit.
+
+## [2026-12-01] oprava | Pokračování v rozehrané hře
+
+- Nabídka „Rozehraná hra“ se ukáže, jen když jde hra opravdu načíst (`GameViewModel.canRestoreMatch`); dřív stačil jakýkoli záznam a po „Pokračovat“ hráč skončil v menu. Důvod nečitelného záznamu jde do logu (značka `MatchSave`).
+- Ťuknutí vedle tlačítek nabídku nezavře.
+
+## [2026-12-01] zvuk | Velké zemětřesení
+
+- Původní nahrávka měla 91 % energie pod 150 Hz (reproduktor telefonu ji nezahraje). Nový zvuk (`tools/zvuk_zemetreseni.py`, 2,7 s): dunění s kamením, praskání země a tři údery zřícení podle animace; nad 250 Hz o ~12 dB hlasitější. Původní v `design/zvuky_dalsi/velke_zemetreseni_puvodni.wav`.
+
+## [2026-12-01] balanc | Sabotér a Demoralizace
+
+- Sabotér (067): **Rozhodnutí:** soupeř ztratí 4 magie, útoku, kamene nebo chaosu (dřív 5 kamenů). Demoralizace (068): soupeř ztratí 4 útoku, lízni 1 kartu (dřív jen 5 útoku).
+- `DecisionChooseResource` má nově `drain` (cards.json i `server/game/cards.js` `ddr`): vybranou surovinu ztratí soupeř. Nabídka „Sabotáž“, karty „−4 …“ s `DrainResource`; AI bere surovinu, ze které zničí nejvíc (`bestDrain`), při shodě tu, které má hráč méně; animace ztráty po výběru v `BattleFxOverlay` (`Choice.drain`). Server posílá `drain` v `DECISION_REQUEST`.
+- Starší klient s novým serverem ukáže u Sabotéra nabídku „+4“, účinek je správný. PROTOCOL_VERSION beze změny.
+
+## [2026-12-01] balanc | Ogr, Silný úder, Obléhání, Invaze; Lupič → Zloděj
+
+- Ogr: zaútočí za 9, nově útok +1. Silný úder 12 (dřív 11). Obléhání 13 (dřív 12). Invaze 9 (dřív 8). Karta 065 Lupič se jmenuje Zloděj (EN Thief).
+
+## [2026-12-01] balanc | Vize
+
+- D08 Vize (2 magie): **Rozhodnutí:** vyber si 1 kartu z horních 4 karet svého balíčku a zlevni ji o 2 (dřív „pokud máš >4 magie, lízni 2 karty“, moc podobné Věštbě). `DecisionDrawFromDeck` má nově `costReduction` (hra i server); nabídka ukazuje už zlevněnou cenu, karta se z balíčku bere podle id.
+
+## [2026-12-01] ui | Příprava a Stavební plány bez mřížky
+
+- Efekty Přípravy (129) a Stavebních plánů (D05) už nekreslí modrou síť výkresu přes hrad a hradby; svitek a lešení zůstávají.
+
+## [2026-12-01] balanc | Archmág
+
+- 128 Archmág (9 magie, legendární, combo): lízni 3 karty a pak všechny karty v ruce zlevní o 2 (dřív „toto kolo: za každou další kartu lízni 1 a získej 1 magii“ – nekonečný řetěz, v constructed skoro jistá výhra).
+- Hráč líže až po efektech, proto `applyEffects(onHandCostAfterDraw)`: `ModifyHandCost` za `DrawCard` téže karty se provede po dolíznutí, slevu tak mají i líznuté karty. Server a AI lížou hned, pořadí vychází samo.
+
+## [2026-12-01] release | verze 0.10.2 (versionCode 33)
+
+## [2026-12-01] art | dávka nove_0102 (tools/art_batch.py)
+
+- Průlom: Low angle close view of a heavy iron warhammer smashing straight through a castle wall, stone blocks bursting outward towards the viewer, a bright golden gap of… (krea, varianta 2) + reflektor.
+- Žoldnéřská kumpanie: Wide shot from behind of a ragged mercenary company of about ten men marching down a muddy road at a fiery red sunset, long pikes and halberds on shoulders form… (krea, varianta 1) + reflektor.
+- Meteor: Wide shot of one gigantic glowing blue magical meteor plunging diagonally from the upper left towards a tiny castle on the horizon, long blazing tail of bright … (krea, varianta 2) + reflektor.
+- Obléhací věž: Low angle view of one tall wooden and stone siege tower on huge wheels in front of a pale morning sky, its drawbridge just dropping open, hide and shield covere… (krea, varianta 2) + reflektor.
+- Katedrála: Interior view looking up along the nave of a gigantic gothic stone cathedral, tall pillars, ribbed vault, a huge round stained glass rose window pouring red, vi… (krea, varianta 3) + reflektor.
+- Entropická vlna: A colossal breaking wave made of bright orange chaos magic, crackling orange lightning and glowing cracks, curling over like an ocean tsunami, in its path castl… (krea, varianta 1) + reflektor.
+- Temná trhlina: A jagged vertical rift torn in the air above a ruined stone courtyard, black void inside with blazing orange chaos edges and crackling orange lightning, pieces … (krea, varianta 2) + reflektor.
+- Tajná zásoba: Close view of one loose stone block pulled out of an old castle wall, revealing a hidden hollow with a small oil lantern, a rolled parchment, a key, a bread loa… (krea, varianta 4) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-01] art | dávka nove_0102 (tools/art_batch.py)
+
+- Lámač bran: View from inside a castle: a massive battering ram, a thick tree trunk with a blunt black iron head, bursts through the middle of a closed oak double gate towar… (krea, varianta 3, seed 1053074827926) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-01] cards | devět nových karet (144–150, C46, C47)
+
+- 144 Průlom (3 útoku, epická): zaútočí za 7, pokud zasáhne hrad, lízni 1 kartu a [Combo]. Nový efekt `Breakthrough(draw)` (dává se až za útok): porovná soupeřův hrad před kartou a po ní, lízne a nastaví `PlayerState.brokeThrough` → `GameViewModel`, AI, `EngineSimulation` i server kartu berou jako combo. Online odznak comba na kartě není (combo je podmíněné).
+- 145 Žoldnéřská kumpanie (7 útoku, vzácná): zaútočí za 17, zahození útok +4. 146 Lámač bran (6 útoku, vzácná): hradby −18, pak zaútočí za 6. 147 Meteor (7 magie, epická): hradby −14, hrad −8. 148 Obléhací věž (8 kamene, epická): hradby +12, zaútočí za 10. 149 Katedrála (9 kamene, epická): hrad +15, lízni 2. 150 Tajná zásoba (2 kamene, obyčejná): hradby +6, zahození lízni 1. C46 Entropická vlna (6 chaosu, vzácná): hrad −7, soupeř ztratí 3 od každého zdroje. C47 Temná trhlina (9 chaosu, epická): zaútočí za 16, ukradni 6 hradu.
+- Arty: dávka `tools/art_batches/nove_0103.json`, přehled `design/art_review/nove_0103_prehled.png` (Lámač bran přegenerován, `nove_0103_lamac.png`). Zvuky: `tools/zvuk_karty_0103.py` (Stable Audio + `fxs_*`). Animace: `BattleFxEffects5.kt` (breach, gateBreaker, meteor, siegeTower, entropyWave, rift), jinak `charge`, `temple`, `crates`.
+- Síla (super náhodný mód, 4000 her, 2 kopie proti prázdné kartě): Průlom +5,6, Kumpanie +9,4, Lámač +14,0, Meteor +14,2, Věž +9,4, Katedrála +23,5, Zásoba +2,9, Vlna +11,8, Trhlina +18,1 (pro srovnání Ogr +6,9, Válečný pochod +11,9, Pyroblast +17,5, Citadela +25,4, Chaotický výbuch +17,3).
+
+## [2026-12-01] release | verze 0.10.3 (versionCode 34)

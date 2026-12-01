@@ -212,5 +212,5 @@ object RogueBattleCodec {
             comboTurn        = o.optBoolean("comboTurn", false),
             discardUsed      = o.optBoolean("discardUsed", false)
         )
-    }.getOrNull()
+    }.onFailure { android.util.Log.w("MatchSave", "Bitva nejde načíst", it) }.getOrNull()
 }

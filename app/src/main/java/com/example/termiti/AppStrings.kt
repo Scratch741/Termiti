@@ -103,6 +103,9 @@ class AppStrings(
     val decisionPeekSubtitle: String by values
     val decisionAlchemyTitle: String by values
     val decisionAlchemySubtitle: String by values
+    val decisionDrainTitle: String by values
+    val decisionDrainSubtitle: String by values
+    val decisionDrainCardDesc: String by values      // "Soupeř ztratí: %d× %s" (amount, resource)
     val decisionResourceCardDesc: String by values   // "Přidá %d %s do tvých surovin." (amount, resource)
 
     // ── Game results ─────────────────────────────────────────────────────────
@@ -403,6 +406,7 @@ class AppStrings(
     val logJoker: String by values
     val logStoleFromHand: String by values
     val logChoseResource: String by values
+    val logChoseDrain: String by values
     val logPlayerFirst: String by values
     val logAiFirst: String by values
     val logNotEnough: String by values
@@ -416,6 +420,7 @@ class AppStrings(
     val logVerbAbility: String by values
     val logAiStoleFromHand: String by values
     val logAiChoseResource: String by values
+    val logAiChoseDrain: String by values
     val logAiWaited: String by values
     val logBothPassedEmpty: String by values
     val logBothNoCards: String by values

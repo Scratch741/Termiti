@@ -116,7 +116,9 @@ class PlayerState(
      * Nastaví ho efekt [CardEffect.NextCardIsCombo]. Spotřebuje se při sehrání příští karty.
      * Resetuje se také při přechodu na nový tah.
      */
-    var nextCardIsCombo: Boolean = false
+    var nextCardIsCombo: Boolean = false,
+    /** Právě hraná karta zasáhla hrad ([CardEffect.Breakthrough]) → neukončí tah. Platí jen během jejího zahrání. */
+    var brokeThrough: Boolean = false
 ) {
     fun deepCopy(): PlayerState = PlayerState(
         castleHP                 = castleHP,
@@ -137,7 +139,8 @@ class PlayerState(
         cloneNextPlayed                 = cloneNextPlayed,
         attackCardsThisTurn             = attackCardsThisTurn,
         lastPlayedCard                  = lastPlayedCard,
-        nextCardIsCombo                 = nextCardIsCombo
+        nextCardIsCombo                 = nextCardIsCombo,
+        brokeThrough                    = brokeThrough
     )
 
     /**

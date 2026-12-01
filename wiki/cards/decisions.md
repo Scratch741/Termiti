@@ -62,7 +62,9 @@ Shows exactly **4 options**: 1 random mine of each type (MAGIC, ATTACK, STONES, 
 |------|----|------|
 | Průzkum dolů | 117 | 1 MAGIC |
 
-### `DecisionChooseResource(options)`
+### `DecisionChooseResource(options, drain)`
+`drain = true` (Sabotér `067`, 2026-12-01): the chosen resource is lost by the opponent instead of gained; the AI picks `bestDrain`.
+
 Each option is a `ResourceOption(type, amount)`. The overlay renders each option as a **placeholder card** (`resourcePlaceholderCard()` builds a synthetic `Card` carrying an `AddResource` effect + the matching resource art), so it reuses the normal card-picker UI rather than custom buttons. On pick, `resolveDecision` reads the placeholder's `AddResource` effect and grants the resource. Online sends `chosenId = resType.name`.
 
 | Card | ID | Cost | Options |

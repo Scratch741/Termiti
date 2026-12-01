@@ -63,6 +63,9 @@
     "decisionPeekSubtitle": "Vidíš soupeřovu ruku — **ukradni** jednu kartu",
     "decisionAlchemyTitle": "ALCHYMIE",
     "decisionAlchemySubtitle": "Vyber si, kterou surovinu **získáš**",
+    "decisionDrainTitle": "SABOTÁŽ",
+    "decisionDrainSubtitle": "Vyber si, kterou surovinu soupeř **ztratí**",
+    "decisionDrainCardDesc": "Soupeř ztratí: %d× %s.",
     "decisionResourceCardDesc": "Přidá %d %s do tvých surovin.",
     "resultVictory": "VÝHRA!",
     "resultDefeat": "PROHRA",
@@ -252,7 +255,7 @@
     "tutDone": "To je vše důležité. Tenhle goblin moc nevydrží – postav hrad, nebo mu ho zboř. Hodně štěstí!",
     "tutMulligan": "Tohle je tvoje úvodní ruka. %s stojí 11 útoku, na začátku ho nezahraješ. Klepni na něj a dej Vyměnit.",
     "tutPlayMobilize": "Zahraj kartu %s: stojí 1 magii a dá ti 3 útoku. Je to Combo, takže tah nekončí.",
-    "tutPlayStrike": "Teď máš 4 útoku. Zahraj kartu %s: zaútočí za 11. Nejdřív zboří hradby, zbytek jde do hradu.",
+    "tutPlayStrike": "Teď máš 4 útoku. Zahraj kartu %s: zaútočí za 12. Nejdřív zboří hradby, zbytek jde do hradu.",
     "tutOpponentAgain": "Tah je zase u soupeře.",
     "tutWallHit": "Soupeř ti ubral hradby. Dokud stojí, je hrad v bezpečí. Pojď je posílit.",
     "tutPlayPalisade": "Zahraj kartu %s: za 2 kameny přidá 6 hradeb.",
@@ -331,6 +334,7 @@
     "logJoker": "Magický žolík: hráč si zvolil %s",
     "logStoleFromHand": "Hráč ukradl ze soupeřovy ruky: %s",
     "logChoseResource": "Hráč si vybral: %d× %s",
+    "logChoseDrain": "Soupeř ztrácí: %d× %s",
     "logPlayerFirst": "Hráč začíná jako první!",
     "logAiFirst": "AI začíná jako první!",
     "logNotEnough": "Nedostatek %s pro: %s",
@@ -344,6 +348,7 @@
     "logVerbAbility": "pasivní schopnost",
     "logAiStoleFromHand": "AI ukradla z tvé ruky: %s",
     "logAiChoseResource": "AI si vybrala %d× %s",
+    "logAiChoseDrain": "AI ti zničila: %d× %s",
     "logAiWaited": "AI čekala",
     "logBothPassedEmpty": "Oba hráči pasovali s prázdnými balíčky – konec hry!",
     "logBothNoCards": "Obě strany bez karet – konec hry!",
@@ -598,7 +603,7 @@
     },
     "007": {
       "name": "Silný úder",
-      "desc": "Zaútočí za 11."
+      "desc": "Zaútočí za 12."
     },
     "006": {
       "name": "Převaha síly",
@@ -698,7 +703,7 @@
     },
     "029": {
       "name": "Opevnění",
-      "desc": "Hradby +6, hrad +2."
+      "desc": "Hradby +6, hrad +3."
     },
     "030": {
       "name": "Kamenný val",
@@ -722,7 +727,7 @@
     },
     "035": {
       "name": "Základní kámen",
-      "desc": "Hradby +5, hrad +4."
+      "desc": "Hradby +6, hrad +4. | **Zahození:** kámen +1."
     },
     "036": {
       "name": "Hradní příkop",
@@ -770,7 +775,7 @@
     },
     "047": {
       "name": "Ogr",
-      "desc": "Zaútočí za 9."
+      "desc": "Zaútočí za 9, útok +1."
     },
     "T48": {
       "name": "Upír (zlatý)",
@@ -834,7 +839,7 @@
     },
     "062": {
       "name": "Obranná aliance",
-      "desc": "Hradby +6, hrad +5, kámen +2."
+      "desc": "Hradby +7, hrad +5, kámen +2."
     },
     "063": {
       "name": "Věž strážní",
@@ -845,7 +850,7 @@
       "desc": "Pokud máš <40 hradu, hrad +10."
     },
     "065": {
-      "name": "Lupič",
+      "name": "Zloděj",
       "desc": "Ukradni 4 útoku."
     },
     "066": {
@@ -854,11 +859,11 @@
     },
     "067": {
       "name": "Sabotér",
-      "desc": "Soupeř ztratí 5 kamenů."
+      "desc": "**Rozhodnutí:** Soupeř ztratí 4 magie, útoku, kamene nebo chaosu."
     },
     "068": {
       "name": "Demoralizace",
-      "desc": "Soupeř ztratí 5 útoku."
+      "desc": "Soupeř ztratí 4 útoku, lízni 1 kartu."
     },
     "069": {
       "name": "Dvojitý agent",
@@ -902,7 +907,7 @@
     },
     "079": {
       "name": "Obléhání",
-      "desc": "Zaútočí za 12, soupeř ztratí 3 magie, chaos +2."
+      "desc": "Zaútočí za 13, soupeř ztratí 3 magie, chaos +2."
     },
     "080": {
       "name": "Velkovýroba",
@@ -914,7 +919,7 @@
     },
     "131": {
       "name": "Invaze",
-      "desc": "Zaútočí za 8. Znič 1 důl kamene (min. 1)."
+      "desc": "Zaútočí za 9. Znič 1 důl kamene (min. 1)."
     },
     "129": {
       "name": "Příprava",
@@ -922,7 +927,7 @@
     },
     "081": {
       "name": "Rychlá hradba",
-      "desc": "Hradby +6.\n[Combo]"
+      "desc": "Hradby +7.\n[Combo]"
     },
     "082": {
       "name": "Masivní zeď",
@@ -1174,7 +1179,7 @@
     },
     "D08": {
       "name": "Vize",
-      "desc": "Pokud máš >4 magie, lízni 2 karty."
+      "desc": "**Rozhodnutí:** Vyber si 1 kartu z horních 4 karet svého balíčku. Zlevni ji o 2."
     },
     "D09": {
       "name": "Inspirace",
@@ -1306,7 +1311,7 @@
     },
     "128": {
       "name": "Archmág",
-      "desc": "**Toto kolo:** za každou další zahranou kartu lízni 1 a získej 1 magii. [Combo]"
+      "desc": "Lízni 3 karty. Všechny karty v tvé ruce zlevní o 2. [Combo]"
     },
     "101": {
       "name": "Náhlá smrt",
@@ -1371,6 +1376,42 @@
     "143": {
       "name": "Velké zemětřesení",
       "desc": "Zničí všechny hradby – soupeřovy i tvoje. Pak zaútočí za 10."
+    },
+    "144": {
+      "name": "Průlom",
+      "desc": "Zaútočí za 7. Pokud zasáhne hrad, lízni 1 kartu a [Combo]."
+    },
+    "145": {
+      "name": "Žoldnéřská kumpanie",
+      "desc": "Zaútočí za 17. | **Zahození:** útok +4."
+    },
+    "146": {
+      "name": "Lámač bran",
+      "desc": "Poškodí hradby −18, pak zaútočí za 6."
+    },
+    "147": {
+      "name": "Meteor",
+      "desc": "Poškodí hradby −14, poškodí hrad −8."
+    },
+    "148": {
+      "name": "Obléhací věž",
+      "desc": "Hradby +12, zaútočí za 10."
+    },
+    "149": {
+      "name": "Katedrála",
+      "desc": "Hrad +15. Lízni 2 karty."
+    },
+    "150": {
+      "name": "Tajná zásoba",
+      "desc": "Hradby +6. | **Zahození:** lízni 1 kartu."
+    },
+    "C46": {
+      "name": "Entropická vlna",
+      "desc": "Poškodí hrad −7, soupeř ztratí 3 od každého zdroje."
+    },
+    "C47": {
+      "name": "Temná trhlina",
+      "desc": "Zaútočí za 16, ukradni 6 hradu."
     }
   },
   "abilities": {

@@ -50,6 +50,8 @@ internal fun Modifier.cardDragToPlay(
     onDiscard: () -> Unit,
     /** true = gesto začne pohybem libovolným směrem (ruka, která nejde posouvat – Aréna). */
     anyDirection: Boolean = false,
+    /** Posun prstu na obrazovce, po kterém se karta utrhne (jen [anyDirection]); null = systémový. */
+    slopDp: androidx.compose.ui.unit.Dp? = null,
     /** Natočení karty v ruce (vějíř Arény) – tažená kopie se z něj narovná. */
     rotation: () -> Float = { 0f },
     /** Fajfka / křížek podmínky a hodnota X na tažené kopii. */
@@ -104,7 +106,18 @@ internal fun Modifier.cardDragToPlay(
     this.onGloballyPositioned { node[0] = it }.pointerInput(card.id) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
-            val slop = awaitTouchSlopOrCancellation(down.id) { change, over ->
+            val slop = if (anyDirection && slopDp != null) {
+                // Vzdálenost v kořeni – karta se pod prstem zvedá a její místní souřadnice ujíždějí
+                val start = node[0]?.takeIf { it.isAttached }?.localToRoot(down.position) ?: return@awaitEachGesture
+                var hit: androidx.compose.ui.input.pointer.PointerInputChange? = null
+                while (hit == null) {
+                    val ch = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                    if (!ch.pressed || ch.isConsumed) return@awaitEachGesture
+                    val at = node[0]?.takeIf { it.isAttached }?.localToRoot(ch.position) ?: return@awaitEachGesture
+                    if ((at - start).getDistance() > slopDp.toPx()) { ch.consume(); hit = ch }
+                }
+                hit
+            } else awaitTouchSlopOrCancellation(down.id) { change, over ->
                 if (anyDirection || abs(over.y) > abs(over.x)) change.consume()
             } ?: return@awaitEachGesture
             val src  = flight.sources[card.id] ?: return@awaitEachGesture

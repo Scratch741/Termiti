@@ -30,8 +30,14 @@ fun applyEffects(
      */
     onOverdrawBurn: ((Card, Boolean) -> Unit)? = null,   // Boolean = shořelo hráči „self"
     /** Líznutá past (Bomba). Boolean = lízl ji „self". Bez něj se past hlásí jako běžná ztráta. */
-    onTrap: ((Card, Boolean) -> Unit)? = null
+    onTrap: ((Card, Boolean) -> Unit)? = null,
+    /**
+     * Zlevnění ruky po líznutí téže karty (Archmág). Hráč líže až po efektech (postupně, s animací),
+     * takže i zlevnění musí počkat; bez háku se provede hned (AI líže okamžitě).
+     */
+    onHandCostAfterDraw: ((Int) -> Unit)? = null
 ) {
+    val oppCastleBefore = opponent.castleHP
     for (effect in effects) when (effect) {
         is CardEffect.AddResource   ->
             self.resources[effect.type] = ((self.resources[effect.type] ?: 0) + effect.amount).coerceIn(0, MAX_RESOURCE)
@@ -84,7 +90,7 @@ fun applyEffects(
                 applyEffects(
                     listOf(effect.effect), self, opponent, allCards, xValue,
                     onOpponentCardLost, onDrawCard, maxHandSize, onSelfCardLost,
-                    opponentMaxHandSize, onOverdrawBurn
+                    opponentMaxHandSize, onOverdrawBurn, onHandCostAfterDraw = onHandCostAfterDraw
                 )
 
         is CardEffect.DestroyMine   -> {
@@ -226,7 +232,9 @@ fun applyEffects(
             }
         }
 
-        is CardEffect.ModifyHandCost -> {
+        is CardEffect.ModifyHandCost -> if (onHandCostAfterDraw != null && !effect.targetOpponent &&
+            effects.takeWhile { it !== effect }.any { it is CardEffect.DrawCard }) onHandCostAfterDraw(effect.delta)
+        else {
             val target = if (effect.targetOpponent) opponent else self
             val iter = target.hand.listIterator()
             while (iter.hasNext()) {
@@ -298,6 +306,15 @@ fun applyEffects(
         // Pasivní příznak – transformace probíhá v transformShapeShifters() při startu tahu
         is CardEffect.ShapeShift -> { /* no-op */ }
 
+        is CardEffect.Breakthrough -> if (opponent.castleHP < oppCastleBefore) {
+            self.brokeThrough = true
+            applyEffects(
+                listOf(CardEffect.DrawCard(effect.draw)), self, opponent, allCards, xValue,
+                onOpponentCardLost, onDrawCard, maxHandSize, onSelfCardLost,
+                opponentMaxHandSize, onOverdrawBurn, onTrap
+            )
+        }
+
         is CardEffect.MomentumAttack -> {
             val total = effect.base + self.attackCardsThisTurn * effect.bonusPerAttack
             val dmg   = total.coerceAtMost(opponent.wallHP)
@@ -329,7 +346,7 @@ fun applyEffects(
                 applyEffects(
                     src.effects, self, opponent, allCards, mirrorX,
                     onOpponentCardLost, onDrawCard, maxHandSize, onSelfCardLost,
-                    opponentMaxHandSize, onOverdrawBurn
+                    opponentMaxHandSize, onOverdrawBurn, onHandCostAfterDraw = onHandCostAfterDraw
                 )
             }
         }
@@ -346,7 +363,7 @@ fun applyEffects(
                 applyEffects(
                     src.effects, self, opponent, allCards, cloneX,
                     onOpponentCardLost, onDrawCard, maxHandSize, onSelfCardLost,
-                    opponentMaxHandSize, onOverdrawBurn
+                    opponentMaxHandSize, onOverdrawBurn, onHandCostAfterDraw = onHandCostAfterDraw
                 )
             } else {
                 // Fallback: hráč ještě nic nezahrál → +2 magie

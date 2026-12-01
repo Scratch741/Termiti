@@ -19,10 +19,28 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.10.3] – 2026-12-01
+
+### Nové
+- Devět nových karet s vlastním artem, zvukem a animací: Průlom, Žoldnéřská kumpanie, Lámač bran, Meteor, Obléhací věž, Katedrála, Tajná zásoba, Entropická vlna, Temná trhlina.
+- Nová mechanika Průlomu: zásah hradu lízne kartu a karta neukončí tah.
+
+## [0.10.2] – 2026-12-01
+
 ### Změněno
-- Zvuky: slyšitelný výbuch Pyroblastu při dopadu, nový zvuk Temného mága, Strategické výstavby, Goblin šamana a zásahu Zoufalého žoldu.
+- Zvuky: slyšitelný výbuch Pyroblastu při dopadu, nový zvuk Temného mága, Strategické výstavby, Goblin šamana a zásahu Zoufalého žoldu. Velké zemětřesení je pořádně slyšet.
 - Masivní zeď a Nedobytná pevnost: místo padajícího balvanu vyroste ze země stěna z kvádrů.
 - Průzkum dolů nabízí i Chaotickou přeměnu a výrazně častěji doly, které nestojí magii.
+- Balanc: Opevnění hrad +3, Základní kámen hradby +6 a zahození kámen +1, Rychlá hradba hradby +7, Obranná aliance hradby +7.
+- Sabotér: vybereš si, kterou surovinu soupeř ztratí (4). Demoralizace: soupeř ztratí 4 útoku a lízneš 1 kartu.
+- Balanc: Ogr dává navíc útok +1, Silný úder útočí za 12, Obléhání za 13, Invaze za 9. Lupič se jmenuje Zloděj.
+- Vize: vybereš si 1 z horních 4 karet balíčku a zlevní o 2.
+- Archmág: lízni 3 karty a celá ruka zlevní o 2 (místo lízání za každou další kartu).
+- Nové ikonky combo, Zrcadla a Klonu.
+- Aréna: ruka je méně citlivá (klepnutí snese posun prstu) a přiblížení je plynulejší.
+
+### Opravy
+- Nabídka pokračovat v rozehrané hře se ukáže, jen když jde hra načíst, a ťuknutí vedle ji nezavře.
 
 ## [0.10.1] – 2026-12-01
 

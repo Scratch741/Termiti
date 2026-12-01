@@ -335,7 +335,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun grantStarterDeck() {
         val starterCounts = mapOf(
             "012" to 2,  // Mobilizace
-            "065" to 1,  // Lupič
+            "065" to 1,  // Zloděj
             "003" to 2,  // Ohnivá koule
             "D01" to 2,  // Průzkumník
             "013" to 2,  // Magický pramen
@@ -664,13 +664,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             ResourceType.CHAOS  -> R.drawable.art_placeholder_chaos
         }
         val label = resLabel(type)
+        val drain = amount < 0
         return Card(
             id            = "__res_${type.name}",
-            name          = "+$amount $label",
-            description   = ls.decisionResourceCardDesc.format(amount, label),
+            name          = if (drain) "−${-amount} $label" else "+$amount $label",
+            description   = if (drain) ls.decisionDrainCardDesc.format(-amount, label) else ls.decisionResourceCardDesc.format(amount, label),
             cost          = 0,
             costType      = type,
-            effects       = listOf(CardEffect.AddResource(type, amount)),
+            effects       = listOf(if (drain) CardEffect.DrainResource(type, -amount) else CardEffect.AddResource(type, amount)),
             isPlaceholder = true,
             type          = label,
             artResId      = artRes,
@@ -688,7 +689,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         is CardEffect.DecisionMine           -> DecisionState(ls.decisionTitle, ls.decisionMine, options)
         is CardEffect.SmartJoker             -> DecisionState(ls.decisionTitle, ls.decisionSmartJoker, options)
         is CardEffect.PeekAndStealHand       -> DecisionState(ls.decisionPeekTitle, ls.decisionPeekSubtitle, options)
-        is CardEffect.DecisionChooseResource -> DecisionState(ls.decisionAlchemyTitle, ls.decisionAlchemySubtitle, options)
+        is CardEffect.DecisionChooseResource -> if (fx.drain) DecisionState(ls.decisionDrainTitle, ls.decisionDrainSubtitle, options)
+                                                else DecisionState(ls.decisionAlchemyTitle, ls.decisionAlchemySubtitle, options)
         else -> DecisionState("", "", emptyList())
     }
 
@@ -713,7 +715,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Hráč si vybral [chosen] v overlay Rozhodnutí — aplikuje efekt a pokračuje v tahu. */
     fun resolveDecision(chosen: Card) {
         val player     = decisionPlayer  ?: return
-        val ai         = decisionAi      ?: return
+        // Kopie: se stejným objektem by Compose soupeřův panel nepřekreslil (ztráta surovin – Sabotér)
+        val ai         = decisionAi?.deepCopy() ?: return
         val old        = decisionOld     ?: return
         val isComboCard = decisionIsCombo
         val effect     = decisionEffect  ?: return
@@ -758,8 +761,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 log.appendLog(ls.logCopiedFromDeck.format(chosen.displayName))
             }
             is CardEffect.DecisionDrawFromDeck -> {
-                // Pravý draw – karta se odstraní z balíčku a přijde do ruky
-                player.deck.remove(chosen)
+                // Pravý draw – karta se odstraní z balíčku a přijde do ruky (podle id: nabídka může mít slevu)
+                player.deck.removeAll { it.id == chosen.id }
                 if (player.hand.size < old.playerMaxHand) player.hand.add(chosen) else player.discardPile.add(chosen)
                 log.appendLog(ls.logDrewFromDeck.format(chosen.displayName))
             }
@@ -793,6 +796,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 if (addRes != null) {
                     player.resources[addRes.type] = ((player.resources[addRes.type] ?: 0) + addRes.amount).coerceAtMost(MAX_RESOURCE)
                     log.appendLog(ls.logChoseResource.format(addRes.amount, resLabel(addRes.type)))
+                }
+                chosen.effects.filterIsInstance<CardEffect.DrainResource>().firstOrNull()?.let {
+                    drainResource(ai, it.type, it.amount)
+                    log.appendLog(ls.logChoseDrain.format(it.amount, resLabel(it.type)))
                 }
             }
             else -> {}
@@ -1210,9 +1217,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         // DrawCard efekty se zpracují samostatně (postupný líz s animací a zvukem)
         var pendingDrawCount = 0
+        var lateHandCost = 0   // zlevnění ruky až po dolíznutí (Archmág)
+        fun applyLateHandCost() {
+            if (lateHandCost == 0) return
+            player.hand.indices.forEach { i -> player.hand[i] = player.hand[i].let { it.copy(costModifier = it.costModifier + lateHandCost) } }
+            lateHandCost = 0
+        }
         // NextCardIsCombo: flag nastaven předchozí kartou → tato karta se chová jako combo (neukončí tah).
-        val nextComboBoost = player.nextCardIsCombo
-        if (nextComboBoost) player.nextCardIsCombo = false
+        val boostedCombo = player.nextCardIsCombo
+        if (boostedCombo) player.nextCardIsCombo = false
+        player.brokeThrough = false
         // CloneNextPlayed: flag nastaven předchozí kartou → naklonuj tuto kartu do balíčku.
         // Klony se přidají hned (hráč vidí nárůst balíčku), UUID zaručuje unikátní ID každé kopie.
         val cloneCount = player.cloneNextPlayed
@@ -1264,7 +1278,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 if (isSelf) showOverdrawBurn(burned, isPlayer = true)
                 else        overdrawIds.add(burned.id)   // zobrazí revealOpponentLosses
             },
-            onTrap = { trap, isSelf -> traps.add(trap to isSelf) })
+            onTrap = { trap, isSelf -> traps.add(trap to isSelf) },
+            onHandCostAfterDraw = { lateHandCost += it })
+        // Průlom: zásah hradu dělá z karty combo
+        val nextComboBoost = boostedCombo || player.brokeThrough
+        player.brokeThrough = false
         // Log: kartu, kterou soupeř PŘELÍZL (plná ruka při Studni vědomostí apod.), si spálil
         // on sám – i když se to stalo v mém tahu. Skutečné spálení/krádež je moje akce.
         // (Přelíznutí se pozná až teď: onOverdrawBurn chodí až po onOpponentCardLost.)
@@ -1333,6 +1351,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // Uložíme pending lízy (DrawPerCardPlayed, DrawCard efekty) –
                 // provedeme je v resolveDecision po výběru karty hráčem.
                 decisionPendingDraws = pendingDrawCount
+                applyLateHandCost()
                 val decisionState = buildDecisionState(decisionFx, options)
                 gameState.value = old.copy(playerState = player, aiState = ai)
                 // Overlay zobrazíme až po dokončení animace letu karty (300ms).
@@ -1393,6 +1412,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // je vidět) DŘÍVE, než finishTurn přepíše gameState mutable player referencí.
                 // Bez delay Compose batchuje obě změny a líznutá karta se zobrazí až při
                 // prvním deepCopy v finishTurn – tj. při lízání karty na začátku kola.
+                applyLateHandCost()
                 delay(350L)
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
@@ -1615,8 +1635,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         ai.lastPlayedType = aiCard.type
                         // lastPlayedCard se nastavuje AŽ PO applyEffects AI (viz níže)
                         // NextCardIsCombo: flag nastaven předchozí kartou AI
-                        val aiNextComboBoost = ai.nextCardIsCombo
-                        if (aiNextComboBoost) ai.nextCardIsCombo = false
+                        val aiBoostedCombo = ai.nextCardIsCombo
+                        if (aiBoostedCombo) ai.nextCardIsCombo = false
+                        ai.brokeThrough = false
                         // CloneNextPlayed: flag nastaven předchozí kartou AI → naklonuj tuto kartu do balíčku.
                         val aiCloneCount = ai.cloneNextPlayed
                         if (aiCloneCount != null && aiCloneCount > 0) {
@@ -1689,6 +1710,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             },
                             onTrap = { trap, isSelf -> aiTraps.add(trap to !isSelf) }
                         )
+                        // Průlom: zásah hradu dělá z karty combo
+                        val aiNextComboBoost = aiBoostedCombo || ai.brokeThrough
+                        ai.brokeThrough = false
                         aiCausedLosses.forEach { (card, action) ->
                             recordOpponentLoss(card, action,
                                 selfInflicted = aiPendingReveals.any { it.second && it.first.id == card.id })
@@ -1761,7 +1785,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     // Pravý draw – karta opustí balíček
                                     val opts = buildDecisionOptions(fx, ai, player)
                                     opts.firstOrNull()?.let { chosen ->
-                                        ai.deck.remove(chosen)
+                                        ai.deck.removeAll { it.id == chosen.id }
                                         if (ai.hand.size < old.aiMaxHand) ai.hand.add(chosen)
                                     }
                                 }
@@ -1802,7 +1826,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                             recordOpponentLoss(chosen, CardAction.STOLEN)
                                         }
                                 }
-                                is CardEffect.DecisionChooseResource -> {
+                                is CardEffect.DecisionChooseResource -> if (fx.drain) {
+                                    bestDrain(fx, player)?.let {
+                                        drainResource(player, it.type, it.amount)
+                                        log.appendLog(ls.logAiChoseDrain.format(it.amount, resLabel(it.type)))
+                                    }
+                                } else {
                                     // AI si vybere surovinu, které má nejméně
                                     val best = fx.options.minByOrNull { ai.resources[it.type] ?: 0 }
                                     if (best != null) {
@@ -2966,16 +2995,34 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (idle) snapshotRogueBattle("PLAYER_IDLE")
     }
 
+    private class LoadedMatch(val save: MatchSave, val battle: RogueBattleSave, val opponent: CampaignOpponent?)
+
+    /** Uložená hra připravená k obnově; poškozenou zahodí (důvod zapíše do logu) a vrátí null. */
+    private fun loadMatch(): LoadedMatch? {
+        if (!MatchSaveManager.hasSave()) return null
+        val m   = MatchSaveManager.load()
+        val b   = m?.let { RogueBattleCodec.fromJson(it.battle, allCards) }
+        val opp = m?.opponentId?.let { id -> CampaignData.locations.flatMap { it.opponents }.firstOrNull { it.id == id } }
+        val problem = when {
+            m == null                                     -> "nečitelný záznam"
+            b == null                                     -> "nečitelná bitva (${m.mode})"
+            b.game.playerState.castleHP <= 0 ||
+                b.game.aiState.castleHP <= 0              -> "hrad na nule (${m.mode}, ${b.turnPhase})"
+            m.mode == MatchMode.CAMPAIGN && opp == null   -> "neznámý soupeř ${m.opponentId}"
+            else                                          -> return LoadedMatch(m, b, opp)
+        }
+        Log.w("MatchSave", "Rozehraná hra nejde obnovit: $problem")
+        MatchSaveManager.clear()
+        return null
+    }
+
+    /** Má smysl nabízet pokračování? Nabídka, která by pak nic neobnovila, se vůbec neukáže. */
+    fun canRestoreMatch(): Boolean = loadMatch() != null
+
     /** Obnoví hru z disku. Vrací její druh, nebo null, když není co obnovit. */
     fun restoreMatch(): MatchMode? {
-        val m = MatchSaveManager.load() ?: return null
-        val b = RogueBattleCodec.fromJson(m.battle, allCards)
-        val opp = m.opponentId?.let { id -> CampaignData.locations.flatMap { it.opponents }.firstOrNull { it.id == id } }
-        if (b == null || b.game.playerState.castleHP <= 0 || b.game.aiState.castleHP <= 0 ||
-            (m.mode == MatchMode.CAMPAIGN && opp == null)) {
-            MatchSaveManager.clear()
-            return null
-        }
+        val loaded = loadMatch() ?: return null
+        val m = loaded.save; val b = loaded.battle; val opp = loaded.opponent
         cancelGameJobs()
         tutorialActive.value = false
         matchMode     = m.mode

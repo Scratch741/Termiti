@@ -1237,13 +1237,15 @@ class OnlineLobbyViewModel(
                         "DecisionFromDeck"       -> ls.decisionTitle to ls.decisionFromDeck
                         "DecisionDrawFromDeck"   -> ls.decisionTitle to ls.decisionDrawFromDeck
                         "DecisionMine"           -> ls.decisionTitle to ls.decisionMine
-                        "DecisionChooseResource" -> ls.decisionAlchemyTitle to ls.decisionAlchemySubtitle
+                        "DecisionChooseResource" -> if (json.optBoolean("drain", false)) ls.decisionDrainTitle to ls.decisionDrainSubtitle
+                                                    else ls.decisionAlchemyTitle to ls.decisionAlchemySubtitle
                         else                     -> ls.decisionTitle to ls.decisionTitle
                     }
 
                     // DecisionChooseResource: sestavíme placeholder karty ze serveru
                     val resolvedOptions = if (effectType == "DecisionChooseResource") {
                         val resArr = json.optJSONArray("resourceOptions")
+                        val drain  = json.optBoolean("drain", false)   // Sabotér: surovinu ztratí soupeř
                         if (resArr != null) {
                             (0 until resArr.length()).mapNotNull { i ->
                                 runCatching {
@@ -1259,11 +1261,11 @@ class OnlineLobbyViewModel(
                                     val label = resLabel(type)
                                     Card(
                                         id            = "__res_${type.name}",
-                                        name          = "+$amount $label",
-                                        description   = ls.decisionResourceCardDesc.format(amount, label),
+                                        name          = if (drain) "−$amount $label" else "+$amount $label",
+                                        description   = (if (drain) ls.decisionDrainCardDesc else ls.decisionResourceCardDesc).format(amount, label),
                                         cost          = 0,
                                         costType      = type,
-                                        effects       = listOf(CardEffect.AddResource(type, amount)),
+                                        effects       = listOf(if (drain) CardEffect.DrainResource(type, amount) else CardEffect.AddResource(type, amount)),
                                         isPlaceholder = true,
                                         type          = label,
                                         artResId      = artRes,

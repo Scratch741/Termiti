@@ -83,6 +83,12 @@ private val CARD_SHADOW = 16.dp
 private const val HAND_SCALE      = 0.95f   // v klidu
 private const val HAND_ZOOM_SCALE = 1.30f   // přiblížená ruka
 private const val FOCUS_SCALE     = 1.62f   // zaměřená karta – celý text jde v klidu přečíst
+private const val HAND_TEX        = FOCUS_SCALE // rozlišení textury karty
+
+/** O kolik se prst musí posunout, než se karta utrhne z ruky (systémových 8 dp bylo moc málo). */
+private val HAND_DRAG_SLOP = 20.dp
+/** Rychlé ťuknutí se smí svézt až sem a pořád je to klepnutí. */
+private val HAND_TAP_REACH = 28.dp
 
 /**
  * Moje ruka v rozložení Aréna – vějíř jako v Hearthstone.
@@ -151,15 +157,17 @@ fun ArenaHand(
     LaunchedEffect(handKeys) { dealtIds.value = hand.map { it.id }.toSet() }
 
     // Ztmavení za přiblíženou rukou – světlé pozadí bojiště pak neruší čtení karet
-    val dim by animateFloatAsState(if (zoom) 1f else 0f, tween(220), label = "handDim")
+    val dim = animateFloatAsState(if (zoom) 1f else 0f, tween(220), label = "handDim")
 
     BoxWithConstraints(modifier.onGloballyPositioned { handRect = it.boundsInRoot() }) {
-        if (dim > 0.01f) Box(
+        // Hodnota se čte až při kreslení – ruka se kvůli ztmavení nepřekomponovává
+        Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(ARENA_HAND_BOX)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f * dim))))
+                .graphicsLayer { alpha = dim.value }
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f))))
         )
 
         val n      = hand.size
@@ -220,6 +228,7 @@ fun ArenaHand(
                 val appearIdx = remember(card.id) { newIds.filter { it !in conjured }.indexOf(card.id) }
                 val flyIn     = remember(card.id) { Animatable(if (appearIdx >= 0) 1f else 0f) }
                 var flyStartPx by remember(card.id) { mutableFloatStateOf(0f) }
+                val touchNode = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
                 var cardPos by remember(card.id) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                 // Vytvořená karta se zhmotní rovnou na svém místě
                 val conj = conjureProgress(card.id, conjureIdx >= 0, conjureIdx, Size(cardW * HAND_SCALE, cardH * HAND_SCALE)) {
@@ -280,19 +289,28 @@ fun ArenaHand(
                         }
                         // Dotyk = zaměřit (v přiblížené ruce), klepnutí = přiblížit a zaměřit.
                         // Jen sleduje (Initial), nic nekonzumuje – tažení a dlouhý stisk běží dál.
+                        // Pohyb prstu se měří v kořeni: karta se pod prstem zvedá a zvětšuje a její místní
+                        // souřadnice by ukázaly pohyb, i když prst stojí (klepnutí pak nevyšlo).
+                        .onGloballyPositioned { touchNode[0] = it }
                         .then(if (dragMode) Modifier.pointerInput(handKey) {
+                            fun root(p: androidx.compose.ui.geometry.Offset) =
+                                touchNode[0]?.takeIf { it.isAttached }?.localToRoot(p) ?: p
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                val start = root(down.position)
                                 pressCard(handKey)
                                 pressedKey = handKey
-                                var moved = false
+                                var far = 0f
                                 try {
                                     while (true) {
                                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                                        if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                                        far = maxOf(far, (root(ch.position) - start).getDistance())
                                         if (!ch.pressed) {
-                                            if (!moved && ch.uptimeMillis - down.uptimeMillis < 350) tapCard(handKey)
+                                            // Krátký dotyk s malým posunem je pořád klepnutí (i když se karta už stihla utrhnout)
+                                            val time = ch.uptimeMillis - down.uptimeMillis
+                                            if (time < viewConfiguration.longPressTimeoutMillis && far < HAND_DRAG_SLOP.toPx() ||
+                                                time < 220 && far < HAND_TAP_REACH.toPx()) tapCard(handKey)
                                             break
                                         }
                                     }
@@ -310,25 +328,33 @@ fun ArenaHand(
                             onPlay       = { onPlayCard(card) },
                             onDiscard    = { onDiscardCard(card) },
                             anyDirection = true,
+                            slopDp       = HAND_DRAG_SLOP,
                             rotation     = { ar },
                             conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType),
                             xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
                         ) else Modifier)
                 ) {
-                  // Karta v klidu = hotová textura: zaoblený ořez v natočené vrstvě je pro RenderThread
-                  // drahý (~0,4 ms na kartu každý snímek, s 8 kartami nestíhal 120 Hz). Přesah 10 dp
-                  // kvůli záři rámečku. Přiblížená ruka se kreslí přímo, jinak by byl text rozmazaný.
+                  // Karta = hotová textura: zaoblený ořez a texty v natočené, měnící se vrstvě jsou pro
+                  // RenderThread drahé (8 karet při přiblížení 12–15 ms na snímek, při 120 Hz je čas 8,3).
+                  // Textura má rovnou velikost zaměřené karty (HAND_TEX), takže je ostrá i přiblížená a při
+                  // změně velikosti se nepřekresluje. Přesah 10 dp kvůli záři rámečku.
                   Box(
                     Modifier
                         .then(if (conjMask != null) Modifier.conjured(conj, conjMask) else Modifier)
-                        .requiredSize(120.dp, 160.dp)
-                        .graphicsLayer {
-                            compositingStrategy =
-                                if (zoom) androidx.compose.ui.graphics.CompositingStrategy.Auto
-                                else androidx.compose.ui.graphics.CompositingStrategy.Offscreen
-                        },
-                    contentAlignment = androidx.compose.ui.Alignment.Center
+                        .requiredSize(120.dp, 160.dp),
+                    contentAlignment = Alignment.Center
                   ) {
+                   Box(
+                    Modifier
+                        .requiredSize(120.dp * HAND_TEX, 160.dp * HAND_TEX)
+                        .graphicsLayer {
+                            scaleX = 1f / HAND_TEX; scaleY = 1f / HAND_TEX
+                            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                        },
+                    contentAlignment = Alignment.Center
+                   ) {
+                    // Samostatný Box: ve stejném řetězu by vrstva měla velikost vnitřního requiredSize a kartu by ořízla
+                    Box(Modifier.requiredSize(120.dp, 160.dp).graphicsLayer { scaleX = HAND_TEX; scaleY = HAND_TEX }, contentAlignment = Alignment.Center) {
                     CardView(
                         card         = card,
                         canPlay      = playable,
@@ -340,6 +366,8 @@ fun ArenaHand(
                         xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null,
                         conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType)
                     )
+                    }
+                   }
                   }
                 }
             }

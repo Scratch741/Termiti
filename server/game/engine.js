@@ -188,6 +188,7 @@ function checkCondition(cond, player, opponent) {
  * skutečná ztráta z ruky (viz `fromHand` / `fromOverdraw` v CARD_LOST).
  */
 function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue = 0, onSelfLoss = null) {
+  const oppCastleBefore = opponent.castleHP;
   for (const fx of effects) {
     switch (fx.type) {
 
@@ -453,6 +454,14 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         drawCards(opponent, oppCount, opponent.maxHandSize || 7);
         break;
       }
+
+      case 'Breakthrough':
+        // Průlom: karta poškodila soupeřův hrad → lízni a neukončuj tah (GameSession čte brokeThrough)
+        if (opponent.castleHP < oppCastleBefore) {
+          self.brokeThrough = true;
+          applyEffects([{ type:'DrawCard', count: fx.draw || 1 }], self, opponent, cardMap, onOpponentLoss, xValue, onSelfLoss);
+        }
+        break;
 
       case 'MomentumAttack': {
         const total   = fx.base + (self.attackCardsThisTurn || 0) * fx.bonusPerAttack;

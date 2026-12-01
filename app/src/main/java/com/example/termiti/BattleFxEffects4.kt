@@ -225,10 +225,9 @@ internal fun BattleFx.alliance() {
     }
     at(F + .2) { snd(FxSnd.ZARE, .6); built(RepairKind.RUNES, bc, bw); riseWave(bc, 0xFFD278); riseWave(bw, 0x8CC8FF) }
 }
-/** Plány: svitek a po stavbě se rozsvítí modrá síť výkresu. */
+/** Plány: svitek a pak lešení na stavbě. */
 internal fun BattleFx.plans(vararg bs: Bld) {
     blueprint()
-    at(.55) { for (b in bs) { var t = 0.0; val D = 1.0; cust({ g -> val e = eo(clamp(t / .6)); val k = clamp((D - t) / .35); g.add { val x0 = b.cx - b.hw * 1.15; val w = b.hw * 2.3; val top = GY - b.ht * 1.02 * e; g.alpha = .5 * k; for (i in 0..6) { val x = x0 + w * i / 6; g.line(x, GY, x, top, 0x64BEFF, 1.4) }; for (i in 0..8) { val y = GY - b.ht * 1.02 * i / 8; if (y >= top - 1) g.line(x0, y, x0 + w, y, 0x64BEFF, 1.4) }; g.alpha = .9 * k; g.line(x0 - 8, top, x0 + w + 8, top, 0xDCF5FF, 2.6) } }) { dt -> t += dt; t < D } } }
     at(1.05) { snd(FxSnd.KAMEN, .5); built(RepairKind.SCAFFOLD, *bs); bs.forEach { poof(it, 5) } }
 }
 internal fun BattleFx.plansWall() = plans(ownW())

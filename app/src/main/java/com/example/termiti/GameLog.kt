@@ -357,7 +357,7 @@ private fun LogCostBadge(entry: LogEntry.CardEvent, modifier: Modifier = Modifie
     }
 }
 
-/** Odznaky jako na kartě v ruce: vygenerovaná (kladívko), combo (⚡), efekt při zahození (lebka). */
+/** Odznaky jako na kartě v ruce: vygenerovaná (kladívko), combo (blesk), efekt při zahození (lebka). */
 @Composable
 private fun LogCardBadges(entry: LogEntry.CardEvent, modifier: Modifier = Modifier) {
     val card = entry.card
@@ -372,7 +372,7 @@ private fun LogCardBadges(entry: LogEntry.CardEvent, modifier: Modifier = Modifi
             Image(painterResource(R.drawable.hammer_icon), contentDescription = null, modifier = Modifier.size(9.dp))
         }
         if (combo) LogBadge(ComboYellow) {
-            Text("⚡", fontSize = 8.sp, lineHeight = 8.sp, textAlign = TextAlign.Center)
+            Image(painterResource(R.drawable.combo_icon), contentDescription = null, modifier = Modifier.size(11.dp))
         }
         if (card.discardEffects.isNotEmpty()) LogBadge(DiscardRed) {
             Image(painterResource(R.drawable.skull_icon), contentDescription = null, modifier = Modifier.size(9.dp))

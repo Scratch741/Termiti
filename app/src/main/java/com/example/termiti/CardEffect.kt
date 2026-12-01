@@ -115,7 +115,7 @@ sealed class CardEffect {
     /** Zobrazí [picks] karet z vlastního balíčku; hráč přidá jednu do ruky jako KOPII. */
     data class DecisionFromDeck(val picks: Int = 4) : CardEffect()
     /** Zobrazí [picks] karet z vlastního balíčku; hráč vybere jednu a ta je PŘESUNUTA do ruky (pravý draw). */
-    data class DecisionDrawFromDeck(val picks: Int = 4) : CardEffect()
+    data class DecisionDrawFromDeck(val picks: Int = 4, val costReduction: Int = 0) : CardEffect()
     /**
      * Zobrazí přesně 4 možnosti: 1 náhodný důl každého typu (Magie, Útok, Kámen, Chaos).
      * Hráč vybere jednu kartu a ta mu přijde do ruky.
@@ -127,6 +127,8 @@ sealed class CardEffect {
      * Hráč si vybere jednu, která mu přijde do ruky.
      */
     object SmartJoker : CardEffect()
+    /** Průlom: když tahle karta poškodila soupeřův hrad, lízni [draw] karet a tah neukončuj (jako Combo). Dává se až za útok. */
+    data class Breakthrough(val draw: Int = 1) : CardEffect()
     /**
      * Útočí na hráče za [base] + ([bonusPerAttack] × počet útočných karet zahraných v tomto tahu).
      * Počítadlo je v [PlayerState.attackCardsThisTurn] a spravuje ho GameViewModel.
@@ -152,8 +154,9 @@ sealed class CardEffect {
     /**
      * Zobrazí 3 tlačítka volby zdroje; hráč si vybere jeden a obdrží daný počet surovin.
      * [options] = seznam možností (každá s typem zdroje a množstvím).
+     * [drain] = true: vybranou surovinu místo toho ztratí soupeř (Sabotér).
      */
-    data class DecisionChooseResource(val options: List<ResourceOption>) : CardEffect()
+    data class DecisionChooseResource(val options: List<ResourceOption>, val drain: Boolean = false) : CardEffect()
 
     // ── X-kost efekty ─────────────────────────────────────────────────────────
     /** Poškodí hráče za (X / divisor) kde X = veškerý spotřebovaný zdroj při zahraní karty. */

@@ -46,12 +46,14 @@ const dbo= (n=4)         => ({ type:'DecisionBurnOpponent',  picks:n });
 const dct= (ct,n=4,cr=0) => ({ type:'DecisionChooseType',    cardType:ct, picks:n, ...(cr ? {costReduction:cr} : {}) });
 const dfd= (n=4)         => ({ type:'DecisionFromDiscard',   picks:n });
 const dfk= (n=4)         => ({ type:'DecisionFromDeck',      picks:n });
-const dfkd=(n=4)         => ({ type:'DecisionDrawFromDeck',  picks:n });
+const dfkd=(n=4,cr=0)    => ({ type:'DecisionDrawFromDeck',  picks:n, ...(cr ? {costReduction:cr} : {}) });
 const dmine= ()          => ({ type:'DecisionMine' });
 const sj   = ()          => ({ type:'SmartJoker' });
+const brk  = (n=1)       => ({ type:'Breakthrough', draw:n });
 const mma  = (b,bon)     => ({ type:'MomentumAttack', base:b, bonusPerAttack:bon });
 const psh  = ()          => ({ type:'PeekAndStealHand' });
 const dcr  = (opts)      => ({ type:'DecisionChooseResource', options:opts });
+const ddr  = (opts)      => ({ type:'DecisionChooseResource', options:opts, drain:true });   // vybranou surovinu ztratí soupeř
 
 // Conditions
 const rA  = (t,v) => ({ type:'ResourceAbove',           resType:t, threshold:v });
@@ -71,7 +73,7 @@ const RAW = [
   ['001','Rychlý útok',    2,'ATTACK',1,[ap(6)],               'COMMON'],
   ['008','Déšť šípů',      1,'ATTACK',1,[ac(3)],               'COMMON'],
   ['003','Ohnivá koule',   3,'MAGIC', 0,[ac(8)],               'RARE'],
-  ['007','Silný úder',     4,'ATTACK',0,[ap(11)],              'COMMON'],
+  ['007','Silný úder',     4,'ATTACK',0,[ap(12)],              'COMMON'],
   ['006','Převaha síly',   3,'ATTACK',0,[cd(rMO('ATTACK'), ac(10))],   'RARE'],
   ['017','Válečný sekyrník',4,'ATTACK',0,[ap(8),sr('ATTACK',2)],       'COMMON'],
 
@@ -106,13 +108,13 @@ const RAW = [
 
   // ── Stavba – rozšíření ───────────────────────────────────────────────────
   ['028','Záplata',        1,'STONES',1,[bc(3)],               'COMMON'],
-  ['029','Opevnění',       2,'STONES',0,[bw(6),bc(2)],          'COMMON'],
+  ['029','Opevnění',       2,'STONES',0,[bw(6),bc(3)],          'COMMON'],
   ['030','Kamenný val',    4,'STONES',0,[bw(13)],              'RARE'],
   ['031','Renovace',       3,'STONES',0,[bc(7)],               'COMMON'],
   ['032','Citadela',       6,'STONES',0,[bc(13)],              'EPIC'],
   ['033','Zemní val',      2,'STONES',0,[cd(wB(8), bw(11))],   'RARE'],
   ['034','Opravář',        3,'STONES',0,[cd(wA(15), bc(9))],   'RARE'],
-  ['035','Základní kámen', 3,'STONES',0,[bw(5), bc(4)],        'COMMON'],
+  ['035','Základní kámen', 3,'STONES',0,[bw(6), bc(4)],        'COMMON',false,undefined,false,[ar('STONES',1)]],
   ['036','Hradní příkop',  3,'STONES',0,[bw(7), cd(cB(35), bw(5))], 'EPIC'],
 
   // ── Zdroje – rozšíření ───────────────────────────────────────────────────
@@ -130,7 +132,7 @@ const RAW = [
 
   // ── Útok – Arcomage / Mravenci inspirace ──────────────────────────────────
   ['046','Goblin',         1,'ATTACK',0,[ap(2), sr('MAGIC',1), ar('CHAOS',1)], 'RARE'],
-  ['047','Ogr',            3,'ATTACK',0,[ap(9)],               'COMMON'],
+  ['047','Ogr',            3,'ATTACK',0,[ap(9), ar('ATTACK',1)], 'COMMON'],
   ['048','Upír',           4,'ATTACK',1,[ap(6), ar('MAGIC',3)],        'RARE'],
   ['T48','Upír (zlatý)',   4,'ATTACK',1,[ap(6), ar('MAGIC',3)],        'RARE'],   // test: zlatá karta (úroveň 1)
   ['049','Jed',            3,'ATTACK',0,[ap(3), dr('MAGIC',3), ar('CHAOS',2)], 'RARE'],
@@ -148,15 +150,15 @@ const RAW = [
   ['059','Pevnostní hrad', 4,'STONES',0,[bw(4), bc(6), dr('ATTACK',1)], 'RARE'],
   ['060','Chrám',         10,'STONES',0,[bc(18)],              'EPIC'],
   ['061','Tunely',         2,'STONES',0,[bc(4), bm('ATTACK',1)], 'EPIC'],
-  ['062','Obranná aliance',5,'STONES',0,[bw(6), bc(5), ar('STONES',2)], 'EPIC'],
+  ['062','Obranná aliance',5,'STONES',0,[bw(7), bc(5), ar('STONES',2)], 'EPIC'],
   ['063','Věž strážní',    5,'STONES',0,[bw(11), am('STONES',1)],      'RARE'],
   ['064','Zásobník',       3,'STONES',0,[cd(cB(40), bc(10))],  'EPIC'],
 
   // ── Sabotáž a krádež (platí MAGIC) ────────────────────────────────────────
-  ['065','Lupič',          2,'MAGIC', 0,[sr('ATTACK',4)],      'COMMON'],
+  ['065','Zloděj',         2,'MAGIC', 0,[sr('ATTACK',4)],      'COMMON'],
   ['066','Kamenná daň',    2,'MAGIC', 0,[sr('STONES',4)],      'COMMON'],
-  ['067','Sabotér',        2,'MAGIC', 0,[dr('STONES',5)],      'RARE'],
-  ['068','Demoralizace',   2,'MAGIC', 0,[dr('ATTACK',5)],      'RARE'],
+  ['067','Sabotér',        2,'MAGIC', 0,[ddr(['MAGIC','ATTACK','STONES','CHAOS'].map(r => ({ resType:r, amount:4 })))], 'RARE'],
+  ['068','Demoralizace',   2,'MAGIC', 0,[dr('ATTACK',4), dc(1)], 'RARE'],
   ['069','Dvojitý agent',  4,'MAGIC', 0,[sr('MAGIC',3), sr('ATTACK',3), ar('CHAOS',2)], 'EPIC'],
   ['070','Krize zásobování',4,'MAGIC',0,[dr('STONES',5), dr('ATTACK',5)], 'EPIC'],
   ['071','Špión',          3,'MAGIC', 0,[sr('MAGIC',1), sr('ATTACK',1), sr('STONES',1), sr('CHAOS',1), ar('CHAOS',2)], 'EPIC'],
@@ -169,12 +171,12 @@ const RAW = [
   ['076','Vojenská základna',6,'MAGIC',0,[am('ATTACK',2), am('STONES',1)],'EPIC'],
   ['077','Přeměna magie',  3,'MAGIC', 0,[cd(rA('MAGIC',8), ar('ATTACK',10))], 'RARE'],
   ['078','Upíří drak',    10,'ATTACK',0,[ac(10), sr('MAGIC',4), sr('ATTACK',4), ar('CHAOS',3)], 'LEGENDARY'],
-  ['079','Obléhání',       5,'ATTACK',0,[ap(12), dr('MAGIC',3), ar('CHAOS',2)], 'EPIC'],
+  ['079','Obléhání',       5,'ATTACK',0,[ap(13), dr('MAGIC',3), ar('CHAOS',2)], 'EPIC'],
   ['080','Velkovýroba',   10,'MAGIC', 0,[am('MAGIC',2), am('ATTACK',2), am('STONES',2)], 'LEGENDARY'],
 
   // ── Stavba – nové posily (STONES buff) ─────────────────────────────────────
   ['129','Příprava',       1,'STONES',0,[bw(2),bc(2),{ type:'DiscountRandomCard', delta:2, cardType:'Stavba', count:1 }], 'EPIC'],
-  ['081','Rychlá hradba',  2,'STONES',1,[bw(6)],               'RARE'],
+  ['081','Rychlá hradba',  2,'STONES',1,[bw(7)],               'RARE'],
   ['082','Masivní zeď',    6,'STONES',0,[bw(18)],              'RARE'],
   ['083','Nouzové opevnění',3,'STONES',0,[cd(wB(10), bw(14))], 'RARE'],
   ['084','Velká oprava',   4,'STONES',0,[bw(5), bc(7)],        'COMMON'],
@@ -253,7 +255,7 @@ const RAW = [
   ['D05','Stavební plány', 2,'STONES',1,[bw(4), dc(1)],        'RARE'],
   ['D06','Elitní zvěd',    4,'ATTACK',0,[ap(8), dc(1)],        'COMMON'],
   ['D07','Tajná knihovna', 5,'MAGIC', 0,[dc(2), am('MAGIC',1)],'EPIC'],
-  ['D08','Vize',           2,'MAGIC', 0,[cd(rA('MAGIC',4), dc(2))], 'RARE'],
+  ['D08','Vize',           2,'MAGIC', 0,[dfkd(4,2)],            'RARE'],
   ['D09','Inspirace',      3,'MAGIC', 1,[dpc('Magie')],              'EPIC'],
 
   // ── Speciální útočné karty ────────────────────────────────────────────────
@@ -288,7 +290,7 @@ const RAW = [
   ['125','Válečný zápal',      2,'ATTACK',1,[ap(4),grp('CHAOS',2,'Útok')], 'RARE'],
   ['126','Magický proud',      2,'MAGIC', 1,[ar('CHAOS',2), grp('CHAOS',2,'Magie')], 'EPIC'],
   ['127','Pyroblast',          6,'MAGIC', 0,[ac(10),dr('MAGIC',2)],         'EPIC'],
-  ['128','Archmág',            9,'MAGIC', 1,[dpc(),grp('MAGIC',1)],         'LEGENDARY'],
+  ['128','Archmág',            9,'MAGIC', 1,[dc(3),mhc(-2)],         'LEGENDARY'],
 
   // ── Temný mág – ikonická legenda ──────────────────────────────────────────
   ['L01','Temný mág',         13,'CHAOS', 0,[sr('MAGIC',3),sr('ATTACK',3),sr('STONES',3),ac(18),sca(5)], 'LEGENDARY'],
@@ -309,7 +311,7 @@ const RAW = [
   ['C45','Chaotická šipka',   1,'CHAOS', 1,[sca(3)], 'COMMON'],
 
   // ── Invaze ────────────────────────────────────────────────────────────────
-  ['131','Invaze',             7,'ATTACK',0,[ap(8), dm('STONES',1)], 'EPIC'],
+  ['131','Invaze',             7,'ATTACK',0,[ap(9), dm('STONES',1)], 'EPIC'],
 
   // ── X-kost karty ──────────────────────────────────────────────────────────
   ['101','Náhlá smrt',      0,'ATTACK',0,[xac(2)],             'LEGENDARY', true],
@@ -337,6 +339,16 @@ const RAW = [
   ['142','Úder kolosu',     20,'ATTACK',0,[ap(70)],              'LEGENDARY', false, 0, true],
   // Velké zemětřesení: zboří hradby OBĚMA stranám (40 = strop hradeb), pak útok 10 dopadne na hrad.
   ['143','Velké zemětřesení', 8,'ATTACK',0,[aw(40), bw(-40), ap(10)], 'LEGENDARY'],
+  // 0.10.3
+  ['144','Průlom', 3,'ATTACK',0,[ap(7), brk(1)], 'EPIC'],
+  ['145','Žoldnéřská kumpanie', 7,'ATTACK',0,[ap(17)], 'RARE', false, undefined, false, [ar('ATTACK',4)]],
+  ['146','Lámač bran', 6,'ATTACK',0,[aw(18), ap(6)], 'RARE'],
+  ['147','Meteor', 7,'MAGIC',0,[aw(14), ac(8)], 'EPIC'],
+  ['148','Obléhací věž', 8,'STONES',0,[bw(12), ap(10)], 'EPIC'],
+  ['149','Katedrála', 9,'STONES',0,[bc(15), dc(2)], 'EPIC'],
+  ['150','Tajná zásoba', 2,'STONES',0,[bw(6)], 'COMMON', false, undefined, false, [dc(1)]],
+  ['C46','Entropická vlna', 6,'CHAOS',0,[ac(7), dr('MAGIC',3), dr('ATTACK',3), dr('STONES',3), dr('CHAOS',3)], 'RARE'],
+  ['C47','Temná trhlina', 9,'CHAOS',0,[ap(16), sca(6)], 'EPIC'],
 ];
 
 // ── Sestavení mapy ────────────────────────────────────────────────────────────

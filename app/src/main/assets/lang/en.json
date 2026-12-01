@@ -63,6 +63,9 @@
     "decisionPeekSubtitle": "You see your opponent's hand — **steal** one card",
     "decisionAlchemyTitle": "ALCHEMY",
     "decisionAlchemySubtitle": "Choose which resource you **gain**",
+    "decisionDrainTitle": "SABOTAGE",
+    "decisionDrainSubtitle": "Choose which resource the opponent **loses**",
+    "decisionDrainCardDesc": "Opponent loses: %d× %s.",
     "decisionResourceCardDesc": "Adds %d %s to your resources.",
     "resultVictory": "VICTORY!",
     "resultDefeat": "DEFEAT",
@@ -252,7 +255,7 @@
     "tutDone": "That is all you need. This goblin will not last long – build your castle or tear his down. Good luck!",
     "tutMulligan": "This is your opening hand. %s costs 11 Attack, so you cannot play it early. Tap it and press Swap.",
     "tutPlayMobilize": "Play %s: it costs 1 Magic and gives you 3 Attack. It is a Combo card, so your turn continues.",
-    "tutPlayStrike": "Now you have 4 Attack. Play %s: it attacks for 11. It breaks the wall first, the rest hits the castle.",
+    "tutPlayStrike": "Now you have 4 Attack. Play %s: it attacks for 12. It breaks the wall first, the rest hits the castle.",
     "tutOpponentAgain": "It is the opponent's turn again.",
     "tutWallHit": "The opponent damaged your wall. While it stands, your castle is safe. Time to reinforce it.",
     "tutPlayPalisade": "Play %s: for 2 Stone it adds 6 wall.",
@@ -331,6 +334,7 @@
     "logJoker": "Magic Joker: you chose %s",
     "logStoleFromHand": "You stole from the opponent's hand: %s",
     "logChoseResource": "You chose: %d× %s",
+    "logChoseDrain": "Opponent loses: %d× %s",
     "logPlayerFirst": "You go first!",
     "logAiFirst": "AI goes first!",
     "logNotEnough": "Not enough %s for: %s",
@@ -344,6 +348,7 @@
     "logVerbAbility": "passive ability",
     "logAiStoleFromHand": "AI stole from your hand: %s",
     "logAiChoseResource": "AI chose %d× %s",
+    "logAiChoseDrain": "AI made you lose: %d× %s",
     "logAiWaited": "AI waited",
     "logBothPassedEmpty": "Both players passed with empty decks – game over!",
     "logBothNoCards": "Both sides out of cards – game over!",
@@ -598,7 +603,7 @@
     },
     "007": {
       "name": "Heavy Blow",
-      "desc": "Attack for 11."
+      "desc": "Attack for 12."
     },
     "006": {
       "name": "Show of Force",
@@ -698,7 +703,7 @@
     },
     "029": {
       "name": "Fortification",
-      "desc": "Walls +6, castle +2."
+      "desc": "Walls +6, castle +3."
     },
     "030": {
       "name": "Stone Rampart",
@@ -722,7 +727,7 @@
     },
     "035": {
       "name": "Cornerstone",
-      "desc": "Walls +5, castle +4."
+      "desc": "Walls +6, castle +4. | **Discard:** +1 Stone."
     },
     "036": {
       "name": "Castle Moat",
@@ -770,7 +775,7 @@
     },
     "047": {
       "name": "Ogre",
-      "desc": "Attack for 9."
+      "desc": "Attack for 9, +1 Attack."
     },
     "T48": {
       "name": "Vampire (golden)",
@@ -834,7 +839,7 @@
     },
     "062": {
       "name": "Defensive Alliance",
-      "desc": "Walls +6, castle +5, +2 Stone."
+      "desc": "Walls +7, castle +5, +2 Stone."
     },
     "063": {
       "name": "Watchtower",
@@ -845,7 +850,7 @@
       "desc": "If you have <40 castle, castle +10."
     },
     "065": {
-      "name": "Robber",
+      "name": "Thief",
       "desc": "Steal 4 Attack."
     },
     "066": {
@@ -854,11 +859,11 @@
     },
     "067": {
       "name": "Saboteur",
-      "desc": "Opponent loses 5 Stone."
+      "desc": "**Decision:** Opponent loses 4 Magic, Attack, Stone or Chaos."
     },
     "068": {
       "name": "Demoralization",
-      "desc": "Opponent loses 5 Attack."
+      "desc": "Opponent loses 4 Attack, draw 1 card."
     },
     "069": {
       "name": "Double Agent",
@@ -902,7 +907,7 @@
     },
     "079": {
       "name": "Siege",
-      "desc": "Attack for 12, opponent loses 3 Magic, +2 Chaos."
+      "desc": "Attack for 13, opponent loses 3 Magic, +2 Chaos."
     },
     "080": {
       "name": "Mass Production",
@@ -914,7 +919,7 @@
     },
     "131": {
       "name": "Invasion",
-      "desc": "Attack for 8. Destroy 1 Stone mine (min. 1)."
+      "desc": "Attack for 9. Destroy 1 Stone mine (min. 1)."
     },
     "129": {
       "name": "Preparation",
@@ -922,7 +927,7 @@
     },
     "081": {
       "name": "Quick Wall",
-      "desc": "Walls +6.\n[Combo]"
+      "desc": "Walls +7.\n[Combo]"
     },
     "082": {
       "name": "Massive Wall",
@@ -1174,7 +1179,7 @@
     },
     "D08": {
       "name": "Vision",
-      "desc": "If you have >4 Magic, draw 2 cards."
+      "desc": "**Decision:** choose 1 card from the top 4 of your deck, 2 cheaper."
     },
     "D09": {
       "name": "Inspiration",
@@ -1306,7 +1311,7 @@
     },
     "128": {
       "name": "Archmage",
-      "desc": "**This turn:** each further card played draws 1 and gives +1 Magic. [Combo]"
+      "desc": "Draw 3 cards. All cards in your hand cost 2 less. [Combo]"
     },
     "101": {
       "name": "Sudden Death",
@@ -1371,6 +1376,42 @@
     "143": {
       "name": "Great Earthquake",
       "desc": "Destroys all walls – your opponent's and yours. Then attacks for 10."
+    },
+    "144": {
+      "name": "Breakthrough",
+      "desc": "Attack for 7. If it hits the castle, draw 1 card and [Combo]."
+    },
+    "145": {
+      "name": "Mercenary Company",
+      "desc": "Attack for 17. | **Discard:** +4 Attack."
+    },
+    "146": {
+      "name": "Gatebreaker",
+      "desc": "Wall damage −18, then attack for 6."
+    },
+    "147": {
+      "name": "Meteor",
+      "desc": "Wall damage −14. Castle damage −8."
+    },
+    "148": {
+      "name": "Siege Tower",
+      "desc": "Walls +12, attack for 10."
+    },
+    "149": {
+      "name": "Cathedral",
+      "desc": "Castle +15. Draw 2 cards."
+    },
+    "150": {
+      "name": "Secret Stash",
+      "desc": "Walls +6. | **Discard:** draw 1 card."
+    },
+    "C46": {
+      "name": "Entropic Wave",
+      "desc": "Castle damage −7, opponent loses 3 of each resource."
+    },
+    "C47": {
+      "name": "Dark Rift",
+      "desc": "Attack for 16, steal 6 castle HP."
     }
   },
   "abilities": {
