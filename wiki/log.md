@@ -2132,3 +2132,69 @@ Sety `castle_player_22–27` + `wall_player15–20` (upíří, pirátský, houbo
 
 Zvuky `fxs_zvon, roh, drevo, zednik, voda, vichr, zare, list, jerab` (Stable Audio, `tools/fx_sounds_ai.py`; vybrané podle tvaru vlny, neposlechnuté).
 - [2026-12-01] Vydání 0.10.1 (versionCode 32): animace 71 karet, šest setů hradu a hradby, zvuky, upravená pozadí. CHANGELOG uzavřen, PROTOCOL_VERSION beze změny. Pro nové sety online nasadit server. Release APK nesestaveno.
+
+## [2026-12-01] ui | Efekty karet – připomínky
+
+Posila hradu a Opevnění bez vlastního efektu (výchozí oprava). Stavební posila = jen svitek vedle karty. Mohutná věž = věž vyrůstá z vrstev zdiva (`bigTower`). Architekt = palička. Zednická rota = menší jeřáb. Prastarý kolos = chvění a runy, bez pěsti. Probuzení kolosu = modrá záře (`awaken`, nový efekt 141). Berserk: tlapa se ohýbá v zápěstí a prstech (síť bodů ve `slash0`). Zákeřný špeh se přehraje až po výběru karty (`BattleFxHost.play` čeká na úbytek ruky oběti; mezitím na něj nikdo nečeká). Karty zamíchané do balíčku mají rub majitele balíčku (dřív hrajícího).
+
+Více střel (Déšť šípů, Dělostřelectvo, Dvojitý úder, Obléhání, Chaotický výbuch, Bouře chaosu): když zásah padne na hradbu i hrad, první střely jdou na hradbu a zbytek na hrad, životy ubývají podle nich (`BattleFx.shot`, `FxRun.share`, `Hold.fracOf`; test `shotsSplitBetweenWallAndCastle`). Po získaném dolu stačí pauza 0,25 s a nečeká se na dohasnutí žíly (`FxRun.tail`, `BattleFxClock.shortGap`).
+
+Zvuk Temný přenos nahrazen (Stable Audio, varianta 2; všechny v `design/zvuky_temny_prenos/`), poslechem neověřen. Sestaveno, 58 testů prošlo; na telefonu ani v emulátoru neviděno.
+
+## [2026-12-01] design | Návrhy hradeb v novém stylu
+
+18 starších hradeb ve tvaru věž + zeď dozadu + menší věž: dávka `tools/art_batches/hradby2.json`, přehledy `design/hrady_pozadi/hradby_navrhy_*.png`. Ve hře zatím nic.
+
+## [2026-12-01] ui | Efekty karet – připomínky 2
+
+Válečný zápal = malá letící ohnivá sekera (`fireAxe`). Hod cihlou začíná vytržením cihly z vlastní hradby, její ztráta se ukáže hned (`brickThrow`, `FxRun.selfHit`). Chaotický výbuch má nový efekt (`chaosBurst`: nasátí a výbuch); původní `chaosBlast` zůstává v kódu nepoužitý pro novou kartu. Zvuky: Pyroblast má původní zvuk Chaotického výbuchu, Chaotický výbuch (var. 3) a Chaotická jiskra (b, var. 4) nové ze Stable Audio, všechny varianty `design/zvuky_chaos/`; poslechem neověřeno. Sestaveno, testy prošly, na telefonu neviděno.
+
+## [2026-12-01] feature | 18 starších hradeb v novém stylu, zvuky
+
+Hradby (výběr uživatele 1 2 1 2 3 3 3 3 1 3 3 2 3 3 1 2 2 3 v pořadí přehledů) nahradily `drawable/wall_player2–14`, `wall_goblin`, `wall_baziny`, `wall_hory`, `wall_citadela`, `wall_drak`; původní v `design/hrady_pozadi/puvodni_hradby/`. Nové stavy poškození (`design/hrad_poskozeni/arch_hradby2.png`); stavy 2 a 3 z nového příkazu `tower` v `tools/castle_damage.py` – WP nechával nárožní věž celou (platí pořád pro wall_player15–20). `build` umí nechat stavby bez podkladů beze změny, měřítko 1,32 mají všechny hradby. Id se nemění, server se nemění.
+
+Zesílení hradby bez vlastního efektu (`bands` odebrán). Zvuky: Temný rituál (Stable Audio v4), Zásoby kamene (v5), Královská obnova (složeno z fxs_kamen, fxs_zednik, fxs_zvon). Varianty `design/zvuky_dalsi/`. Poslechem neověřeno, na telefonu neviděno.
+
+## [2026-12-01] ui | Poškození hradeb wall_player15–20
+
+Stavy 2 a 3 znovu přes `castle_damage.py tower` (věž se opravdu rozbije), stavy 0, 1 a 4 beze změny. Podklady stavů 1 a 4 na tomto PC jsou jen zvětšené z webp. Přehled `design/hrad_poskozeni/arch_hradby3.png`.
+
+## [2026-12-01] fix | První úder mířil na hrad, Prokletí, Vize, Převaha síly
+
+- `BattleFxHost.play`: cíl se vybíral před prvním `sync()`, hradba měla šířku 0 (`Bld.ready` = false) a efekt ji nahradil hradem. `sync()` se teď volá i před výběrem cíle.
+- Prokletí (`curse`): kostěná maska (`fx_maska`, Krea) nad stavbou, z očí jí tečou slzy kletby a stékají po zdivu (`drip`). Zásah zůstal v 1,2 s kvůli zvuku.
+- Vize: nový `vize.wav` (Stable Audio, varianta 3, zpomaleno na 0,85), ostatní v `design/zvuky_dalsi/vize_v*.wav`. Poslechem neověřeno.
+- Převaha síly: kladivo 1,05 → 0,92.
+- Bašta: místo padající věže čtyři rány paličkou, dvě do hradby a dvě do hradu (`mason(…, both)`).
+
+## [2026-12-01] design | Ostřejší pozadí bojiště – návrhy
+
+Pozadí 1200×400 se v Aréně roztahuje asi 2,7× (z 1200 bodů šířky je vidět 867). `tools/bojiste_ostre.py` (4x-UltraSharp + přemalování po dlaždicích přes Krea) dělá návrhy 3240×1080, `tools/bojiste_nahled.py` náhledy v `design/bojiste_ostre/`. Zatím jen výchozí pustina, ve hře nic. Oživení pozadí počítá v souřadnicích 1200×400 podle šířky obrázku; při větším rozlišení patří soubor do `drawable-nodpi`.
+
+## [2026-12-01] ui | Strážní věž
+
+Věž už nepadá: mezi hradem a hradbou se vyzdí po vrstvách ze země a nahoře se rozhoří oheň (`watch`).
+
+## [2026-12-01] ui | Strategická výstavba, nové návrhy pláně
+
+Strategická výstavba (092) = palička (`mason(true, 3)`) místo modré sítě; síť výkresu zůstává u D05 a Přípravy (129). Úplně nové návrhy výchozí pláně: `tools/bojiste_nove.py`, dávka `tools/art_batches/bojiste_nove_pustina.json`, ve hře nic.
+
+## [2026-12-01] audio | Nouzové opevnění
+
+Nový `nouzove_opevneni.wav` složený z fxs_drevo, fxs_kamen a fxs_tezky; původní v `design/zvuky_dalsi/`. Poslechem neověřeno.
+
+V efektu (`alarm`) odbíjel zvon šestkrát po 0,185 s a údery se slévaly; teď dva tišší.
+
+## [2026-12-01] design | Nové pláně, druhý pokus
+
+Rozpukaná hlína (1–8) zamítnuta jako suchá; doostření po dlaždicích navíc barvy zešedne, nepoužívat. Osm nových scén 2688×896 přímo z Krea (`bojiste_nove_pustina2.json`, čísla 11–18, `design/bojiste_ostre/castle_background_prehled_11.jpg`). Ve hře nic.
+
+## [2026-12-01] design | Pláně: celá sada ve středním měřítku
+
+Měřítko: detailní popředí (11–18) bylo moc blízko (stéblo jako hradba), pohled z dálky (21–28, 31–33) moc daleko (hrad jako mrakodrap). Dávky `tools/art_batches/plane_*.json`, čísla 41–43: mírně zvýšený pohled, strom asi třetina hradu, žádné popředí. Přehledy `design/bojiste_ostre/sada_41_0–2.jpg`. Ve hře nic.
+
+Sopka, zima a bažiny znovu (51–53, vlastní povrch země; `design/bojiste_ostre/sada_51.jpg`). Vyšlapaná zem kolem hradu a hradby: `tools/bojiste_plac.py` (předkreslený ovál + Qwen Edit ve výřezu; Krea img2img ho zarůstá trávou). Citadela 43 vybraná, hotová jako 43p.
+
+## [2026-12-01] feature | Nové pláně: citadela, sopka, zima
+
+`drawable-nodpi/castle_background_citadela|vulcan|winter.webp` (2688×896, návrhy 43p, 52p, 51p s ušlapanou zemí kolem hradů); původní v `design/hrady_pozadi/puvodni_plane/`. Oživení (`citadelScene`, `volcanoScene`, `winterScene`) posazené na nové obrázky. Pustina a savana zatím zůstávají, bažiny čekají na výběr (61–64, voda jen v dálce). Na telefonu neviděno.
