@@ -710,6 +710,7 @@ private fun OnlineGameplay(
                 playerWallHp     = handOwner.wallHP,
                 playerCastleHp   = handOwner.castleHP,
                 oppResources     = handOpp.resources,
+                oppWallHp        = handOpp.wallHP,
                 onLongPressCard  = { card -> if (card.id != "__dummy__") cardPreview = card },
                 deck             = handOwner.deck,
                 animateDraws     = !isGameOver,   // review mód: přepínání rukou bez příletu
@@ -1145,7 +1146,7 @@ private fun OnlineArena(
         ArenaHand(
             hand = displayHand, isPlayerTurn = myTurn, playerResources = handOwner.resources,
             onPlayCard = onPlay, onDiscardCard = onDiscard,
-            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources,
+            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources, oppWallHp = handOpp.wallHP,
             lastPlayedType = handOwner.lastPlayedType,
             onLongPressCard = onPreview,
             animateDraws = !isGameOver, deck = handOwner.deck,

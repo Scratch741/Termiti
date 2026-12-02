@@ -390,6 +390,7 @@ fun GameScreen(
                     playerWallHp    = handOwner.wallHP,
                     playerCastleHp  = handOwner.castleHP,
                     oppResources    = handOpp.resources,
+                    oppWallHp       = handOpp.wallHP,
                     lastPlayedType  = handOwner.lastPlayedType,
                     onLongPressCard = { cardPreview = it },
                     animateDraws    = gameOver == null && !skipHandDeal,
@@ -590,6 +591,7 @@ fun GameScreen(
                 playerWallHp     = handOwner.wallHP,
                 playerCastleHp   = handOwner.castleHP,
                 oppResources     = handOpp.resources,
+                oppWallHp        = handOpp.wallHP,
                 lastPlayedType   = handOwner.lastPlayedType,
                 onLongPressCard  = { cardPreview = it },
                 // review mód: přepínání rukou bez příletu; skipHandDeal: karty právě

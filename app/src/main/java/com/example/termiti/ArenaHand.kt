@@ -116,6 +116,8 @@ fun ArenaHand(
     oppResources: Map<ResourceType, Int>,
     lastPlayedType: String?,
     onLongPressCard: ((Card) -> Unit)?,
+    /** Hradby soupeře (✓/✗ u Průlomu). */
+    oppWallHp: Int? = null,
     animateDraws: Boolean,
     canDiscard: Boolean,
     zoomed: Boolean,
@@ -330,7 +332,7 @@ fun ArenaHand(
                             anyDirection = true,
                             slopDp       = HAND_DRAG_SLOP,
                             rotation     = { ar },
-                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType),
+                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
                             xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
                         ) else Modifier)
                 ) {
@@ -364,7 +366,7 @@ fun ArenaHand(
                         onDiscard    = if (discardOk && !dragMode) { { onDiscardCard(card) } } else null,
                         onLongPress  = if (onLongPressCard != null) { { onLongPressCard(card) } } else null,
                         xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null,
-                        conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType)
+                        conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp)
                     )
                     }
                    }

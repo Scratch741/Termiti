@@ -184,6 +184,7 @@ fun ReplayOverlay(
                 showHeader      = false,
                 playerWallHp    = state.playerState.wallHP,
                 playerCastleHp  = state.playerState.castleHP,
+                oppWallHp       = state.aiState.wallHP,
                 animateDraws    = false,   // replay: skoky mezi snímky nemají „přilétat"
                 modifier        = Modifier
                     .fillMaxWidth()

@@ -81,8 +81,14 @@ internal fun cardConditionMet(
     wallHp: Int,
     castleHp: Int,
     oppResources: Map<ResourceType, Int> = emptyMap(),
-    lastPlayedType: String? = null
+    lastPlayedType: String? = null,
+    /** Hradby soupeře – pro Průlom ([CardEffect.Breakthrough]): útok zasáhne hrad, jen když je přeroste. null = neznámé. */
+    oppWallHp: Int? = null
 ): Boolean? {
+    if (oppWallHp != null && card.effects.any { it is CardEffect.Breakthrough }) {
+        val attack = card.effects.filterIsInstance<CardEffect.AttackPlayer>().sumOf { it.amount }
+        return attack > oppWallHp
+    }
     val conditionalEffects = card.effects.filterIsInstance<CardEffect.ConditionalEffect>()
         .ifEmpty { card.overlayEffects.filterIsInstance<CardEffect.ConditionalEffect>() }
     if (conditionalEffects.isEmpty()) return null
@@ -804,6 +810,7 @@ fun HandPanel(
     playerCastleHp: Int = 0,
     oppResources: Map<ResourceType, Int> = emptyMap(),
     lastPlayedType: String? = null,
+    oppWallHp: Int? = null,
     onLongPressCard: ((Card) -> Unit)? = null,
     animateDraws: Boolean = true,    // false = review mód (přepínání rukou nemá „přilétat")
     canDiscard: Boolean = true,      // false = zahození už v tomto kole použito (1× za kolo)
@@ -913,7 +920,7 @@ fun HandPanel(
                             handBounds = { handRect },
                             onPlay     = { onPlayCard(card) },
                             onDiscard  = { onDiscardCard(card) },
-                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType),
+                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
                             xPreview   = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
                         ) else Modifier)
                         .graphicsLayer { if (flightState?.isHiddenByDrag(card.id) == true) alpha = 0f }
@@ -948,7 +955,8 @@ fun HandPanel(
                             playerWallHp,
                             playerCastleHp,
                             oppResources,
-                            lastPlayedType
+                            lastPlayedType,
+                            oppWallHp
                         )
                     )
                     if (tutorialCardBaseId != null && card.baseId == tutorialCardBaseId) {
