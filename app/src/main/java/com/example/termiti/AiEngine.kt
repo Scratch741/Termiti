@@ -712,7 +712,7 @@ fun aiChooseAction(
     // ── Zahození pro suroviny ───────────────────────────────────────────────
     // Zahození „+N suroviny" je zdarma (tah nekončí) a surovina jde hned utratit. Má-li
     // AI v ruce jinou kartu té suroviny, přidané suroviny opravdu využije – zahodit se
-    // pak vyplatí víc než kartu zahrát (Zoufalý žold: útok +3 místo „zaútoč za 5 za 2").
+    // pak vyplatí víc než kartu zahrát (Zoufalý žold: útok +3 místo „zaútoč za 6 za 2").
     // score() to nevidí: každý útok dostává pevný základ, malý útok tak přebije suroviny.
     // Ověřeno v simulátoru (deckbuilder.html): Žold zahazovaný tímto pravidlem je v AI
     // Útočníkovi lepší než Rabování i Válečný sekyrník (+3,5 bodu), hraný jen −2,4.

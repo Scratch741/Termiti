@@ -173,7 +173,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"142"` | Úder kolosu | `uder_kolosu.wav` | GDC2026 Federico Soler - Effective Trailer Booms Vol. 2 – EffectiveTrailer_Booms_Vol2_075<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041 | 1,4 s |
 | `"143"` | Velké zemětřesení | `velke_zemetreseni.wav` | Stable Audio (dunění, praskání, zřícení) + původní nahrávka, `tools/zvuk_zemetreseni.py` | 2,7 s |
 | `"144"` | Průlom | `prulom.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,2 s |
-| `"145"` | Žoldnéřská kumpanie | `zoldnerska_kumpanie.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 2,2 s |
+| `"145"` | Žoldnéřská skupina | `zoldnerska_kumpanie.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 2,2 s |
 | `"146"` | Lámač bran | `lamac_bran.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,5 s |
 | `"147"` | Meteor | `meteor.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,3 s |
 | `"148"` | Obléhací věž | `oblehaci_vez.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_0103.py` | 1,8 s |

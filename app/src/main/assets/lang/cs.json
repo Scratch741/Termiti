@@ -907,7 +907,7 @@
     },
     "079": {
       "name": "Obléhání",
-      "desc": "Zaútočí za 13, soupeř ztratí 3 magie, chaos +2."
+      "desc": "Zaútočí za 14, soupeř ztratí 3 magie, chaos +2."
     },
     "080": {
       "name": "Velkovýroba",
@@ -1019,7 +1019,7 @@
     },
     "C07": {
       "name": "Chaotický štít",
-      "desc": "Hradby +16."
+      "desc": "Hradby +17."
     },
     "C08": {
       "name": "Zázrak chaosu",
@@ -1179,7 +1179,7 @@
     },
     "D08": {
       "name": "Vize",
-      "desc": "**Rozhodnutí:** Vyber si 1 kartu z horních 4 karet svého balíčku. Zlevni ji o 2."
+      "desc": "**Rozhodnutí:** Vyber si\n1 kartu z horních 4 karet svého balíčku.\nZlevni ji o 2."
     },
     "D09": {
       "name": "Inspirace",
@@ -1327,7 +1327,7 @@
     },
     "132": {
       "name": "Zoufalý žold",
-      "desc": "Zaútočí za 5. | **Zahození:** útok +3."
+      "desc": "Zaútočí za 6. | **Zahození:** útok +3."
     },
     "L01": {
       "name": "Temný mág",
@@ -1363,7 +1363,7 @@
     },
     "140": {
       "name": "Prastarý kolos",
-      "desc": "Hradby +20, hrad +10. Zamíchá **Probuzení kolosu** do tvého balíčku."
+      "desc": "Hradby +15, hrad +10. Zamíchá **Probuzení kolosu** do tvého balíčku."
     },
     "141": {
       "name": "Probuzení kolosu",
@@ -1382,8 +1382,8 @@
       "desc": "Zaútočí za 7. Pokud zasáhne hrad, lízni 1 kartu a [Combo]."
     },
     "145": {
-      "name": "Žoldnéřská kumpanie",
-      "desc": "Zaútočí za 17. | **Zahození:** útok +4."
+      "name": "Žoldnéřská skupina",
+      "desc": "Zaútočí za 17. | **Zahození:** útok +3."
     },
     "146": {
       "name": "Lámač bran",

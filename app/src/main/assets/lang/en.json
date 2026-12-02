@@ -907,7 +907,7 @@
     },
     "079": {
       "name": "Siege",
-      "desc": "Attack for 13, opponent loses 3 Magic, +2 Chaos."
+      "desc": "Attack for 14, opponent loses 3 Magic, +2 Chaos."
     },
     "080": {
       "name": "Mass Production",
@@ -1019,7 +1019,7 @@
     },
     "C07": {
       "name": "Chaos Shield",
-      "desc": "Walls +16."
+      "desc": "Walls +17."
     },
     "C08": {
       "name": "Chaos Miracle",
@@ -1179,7 +1179,7 @@
     },
     "D08": {
       "name": "Vision",
-      "desc": "**Decision:** choose 1 card from the top 4 of your deck, 2 cheaper."
+      "desc": "**Decision:** choose\n1 card from the top 4 of your deck.\nIt costs 2 less."
     },
     "D09": {
       "name": "Inspiration",
@@ -1327,7 +1327,7 @@
     },
     "132": {
       "name": "Desperate Wages",
-      "desc": "Attack for 5. | **Discard:** +3 Attack."
+      "desc": "Attack for 6. | **Discard:** +3 Attack."
     },
     "L01": {
       "name": "Darkmage",
@@ -1363,7 +1363,7 @@
     },
     "140": {
       "name": "Ancient Colossus",
-      "desc": "Walls +20, castle +10. Shuffles **Colossus Awakening** into your deck."
+      "desc": "Walls +15, castle +10. Shuffles **Colossus Awakening** into your deck."
     },
     "141": {
       "name": "Colossus Awakening",
@@ -1382,8 +1382,8 @@
       "desc": "Attack for 7. If it hits the castle, draw 1 card and [Combo]."
     },
     "145": {
-      "name": "Mercenary Company",
-      "desc": "Attack for 17. | **Discard:** +4 Attack."
+      "name": "Mercenary Band",
+      "desc": "Attack for 17. | **Discard:** +3 Attack."
     },
     "146": {
       "name": "Gatebreaker",

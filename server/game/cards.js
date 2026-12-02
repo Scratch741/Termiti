@@ -171,7 +171,7 @@ const RAW = [
   ['076','Vojenská základna',6,'MAGIC',0,[am('ATTACK',2), am('STONES',1)],'EPIC'],
   ['077','Přeměna magie',  3,'MAGIC', 0,[cd(rA('MAGIC',8), ar('ATTACK',10))], 'RARE'],
   ['078','Upíří drak',    10,'ATTACK',0,[ac(10), sr('MAGIC',4), sr('ATTACK',4), ar('CHAOS',3)], 'LEGENDARY'],
-  ['079','Obléhání',       5,'ATTACK',0,[ap(13), dr('MAGIC',3), ar('CHAOS',2)], 'EPIC'],
+  ['079','Obléhání',       5,'ATTACK',0,[ap(14), dr('MAGIC',3), ar('CHAOS',2)], 'EPIC'],
   ['080','Velkovýroba',   10,'MAGIC', 0,[am('MAGIC',2), am('ATTACK',2), am('STONES',2)], 'LEGENDARY'],
 
   // ── Stavba – nové posily (STONES buff) ─────────────────────────────────────
@@ -203,7 +203,7 @@ const RAW = [
   // Karty platící Chaosem – silné efekty
   ['C05','Chaotický výbuch',6,'CHAOS',0,[ac(14)],              'EPIC'],
   ['C06','Bouře chaosu',    6,'CHAOS',0,[ap(20)],              'EPIC'],
-  ['C07','Chaotický štít',  4,'CHAOS',0,[bw(16)],              'EPIC'],
+  ['C07','Chaotický štít',  4,'CHAOS',0,[bw(17)],              'EPIC'],
   ['C08','Zázrak chaosu',   5,'CHAOS',0,[bc(15)],              'LEGENDARY'],
   ['C09','Chaotická krize', 7,'CHAOS',0,[dr('MAGIC',6), dr('ATTACK',6), dr('STONES',6), dr('CHAOS',6)], 'LEGENDARY'],
   ['C10','Chaotický drak', 11,'CHAOS',0,[ap(15), ac(12)],      'LEGENDARY'],
@@ -321,7 +321,7 @@ const RAW = [
   // ── Mechanika "Zahození" (testovací karty) ──────────────────────────────────
   // discardEffects (11. pozice) = alternativní efekt spuštěný MÍSTO effects,
   // pokud hráč kartu zahodí místo zahraje. Viz wiki/mechanics/discard.md.
-  ['132','Zoufalý žold',    2,'ATTACK',0,[ap(5)],              'COMMON', false, undefined, false, [ar('ATTACK',3)]],
+  ['132','Zoufalý žold',    2,'ATTACK',0,[ap(6)],              'COMMON', false, undefined, false, [ar('ATTACK',3)]],
 
   // ── Mechanika "Zahození" (ostré karty) ───────────────────────────────────────
   ['133','Zamořené krysy',  3,'CHAOS', 0,[aod('134',3)],       'RARE',   false, undefined, false, []],
@@ -334,14 +334,14 @@ const RAW = [
 
   // ── Rituál kolosu: 3 kroky, každý zamíchá další do vlastního balíčku ─────────
   // 141 a 142 jsou placeholdery (nesbíratelné) – vkládá je jen předchozí krok.
-  ['140','Prastarý kolos',  20,'STONES',0,[bw(20), bc(10), ad('141',1)], 'LEGENDARY'],
+  ['140','Prastarý kolos',  20,'STONES',0,[bw(15), bc(10), ad('141',1)], 'LEGENDARY'],
   ['141','Probuzení kolosu',20,'MAGIC', 0,[am('MAGIC'), am('ATTACK'), am('STONES'), ad('142',1)], 'LEGENDARY', false, 0, true],
   ['142','Úder kolosu',     20,'ATTACK',0,[ap(70)],              'LEGENDARY', false, 0, true],
   // Velké zemětřesení: zboří hradby OBĚMA stranám (40 = strop hradeb), pak útok 10 dopadne na hrad.
   ['143','Velké zemětřesení', 8,'ATTACK',0,[aw(40), bw(-40), ap(10)], 'LEGENDARY'],
   // 0.10.3
   ['144','Průlom', 3,'ATTACK',0,[ap(7), brk(1)], 'EPIC'],
-  ['145','Žoldnéřská kumpanie', 7,'ATTACK',0,[ap(17)], 'RARE', false, undefined, false, [ar('ATTACK',4)]],
+  ['145','Žoldnéřská skupina', 7,'ATTACK',0,[ap(17)], 'RARE', false, undefined, false, [ar('ATTACK',3)]],
   ['146','Lámač bran', 6,'ATTACK',0,[aw(18), ap(6)], 'RARE'],
   ['147','Meteor', 7,'MAGIC',0,[aw(14), ac(8)], 'EPIC'],
   ['148','Obléhací věž', 8,'STONES',0,[bw(12), ap(10)], 'EPIC'],

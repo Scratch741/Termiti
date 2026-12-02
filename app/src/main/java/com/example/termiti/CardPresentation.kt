@@ -311,7 +311,7 @@ object CardPresentation {
         "078" to CardPres("Poškodí hrad −10, ukradni 4 magie a 4 útoku, chaos +3.",
             R.drawable.art_draci_upir, "Útok",
             artScale = 0.80f, soundResId = R.raw.dragon_breath),   // čtvercový art 512×512 (2026-11-19)
-        "079" to CardPres("Zaútočí za 13, soupeř ztratí 3 magie, chaos +2.",
+        "079" to CardPres("Zaútočí za 14, soupeř ztratí 3 magie, chaos +2.",
             R.drawable.art_oblehani, "Útok",
             artScale = 0.80f, soundResId = R.raw.oblehani),   // čtvercový art 512×512 (2026-11-19)
         "080" to CardPres("Důl magie, útoku i kamene +2.",
@@ -405,7 +405,7 @@ object CardPresentation {
         // ── Mechanika "Zahození" (testovací karty) ─────────────────────────────
         // isBasic = true JEN pro testování – karta je hned dostupná bez balíčků/kolekce.
         // Až se mechanika ověří, zvaž přesun do standardní pack-ekonomiky (isBasic = false).
-        "132" to CardPres("Zaútočí za 5. | **Zahození:** útok +3.",
+        "132" to CardPres("Zaútočí za 6. | **Zahození:** útok +3.",
             R.drawable.art_zoufaly_zold, "Útok",
             artScale = 0.80f, isBasic = true, soundResId = R.raw.zoufaly_zold),
 
@@ -433,7 +433,7 @@ object CardPresentation {
             artScale = 0.80f, soundResId = R.raw.pohlceni_hradeb),
 
         // Rituál kolosu
-        "140" to CardPres("Hradby +20, hrad +10. Zamíchá **Probuzení kolosu** do tvého balíčku.",
+        "140" to CardPres("Hradby +15, hrad +10. Zamíchá **Probuzení kolosu** do tvého balíčku.",
             R.drawable.art_prastary_kolos, "Stavba",
             artScale = 0.80f, soundResId = R.raw.prastary_kolos),
         "141" to CardPres("Důl magie, útoku i kamene +1. Zamíchá **Úder kolosu** do tvého balíčku.",
@@ -448,7 +448,7 @@ object CardPresentation {
         "144" to CardPres("Zaútočí za 7. Pokud zasáhne hrad, lízni 1 kartu a [Combo].",
             R.drawable.art_prulom, "Útok",
             artScale = 0.80f, soundResId = R.raw.prulom),
-        "145" to CardPres("Zaútočí za 17. | **Zahození:** útok +4.",
+        "145" to CardPres("Zaútočí za 17. | **Zahození:** útok +3.",
             R.drawable.art_zoldnerska_kumpanie, "Útok",
             artScale = 0.80f, soundResId = R.raw.zoldnerska_kumpanie),
         "146" to CardPres("Poškodí hradby −18, pak zaútočí za 6.",
@@ -516,7 +516,7 @@ object CardPresentation {
         "C06" to CardPres("Zaútočí za 20.",
             R.drawable.art_boure_chaosu, "Chaos",
             artScale = 0.80f, soundResId = R.raw.boure_chaosu),
-        "C07" to CardPres("Hradby +16.",
+        "C07" to CardPres("Hradby +17.",
             R.drawable.art_chaoticky_stit, "Stavba",
             artScale = 0.80f, soundResId = R.raw.chaoticky_stit),
         "C08" to CardPres("Hrad +15.",
@@ -659,7 +659,7 @@ object CardPresentation {
         "D07" to CardPres("Lízni 2 karty. Důl magie +1.",
             R.drawable.art_tajna_knihovna, "Důl",
             artScale = 0.80f, soundResId = R.raw.tajna_knihovna),
-        "D08" to CardPres("**Rozhodnutí:** Vyber si 1 kartu z horních 4 karet svého balíčku. Zlevni ji o 2.",
+        "D08" to CardPres("**Rozhodnutí:** Vyber si\n1 kartu z horních 4 karet svého balíčku.\nZlevni ji o 2.",
             R.drawable.art_vize, "Magie",
             artScale = 0.80f, soundResId = R.raw.vize),
         "D09" to CardPres("**Toto kolo:** za každou další zahranou kartu **MAGIE** lízni 1. [Combo]",

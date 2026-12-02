@@ -1906,7 +1906,7 @@
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 13
+        "amount": 14
       },
       {
         "type": "DrainResource",
@@ -2500,7 +2500,7 @@
     "effects": [
       {
         "type": "BuildWall",
-        "amount": 16
+        "amount": 17
       }
     ],
     "rarity": "EPIC",
@@ -4293,7 +4293,7 @@
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 5
+        "amount": 6
       }
     ],
     "rarity": "COMMON",
@@ -4488,7 +4488,7 @@
     "effects": [
       {
         "type": "BuildWall",
-        "amount": 20
+        "amount": 15
       },
       {
         "type": "BuildCastle",
@@ -4613,7 +4613,7 @@
   },
   {
     "id": "145",
-    "name": "Žoldnéřská kumpanie",
+    "name": "Žoldnéřská skupina",
     "cost": 7,
     "costType": "ATTACK",
     "isCombo": false,
@@ -4631,7 +4631,7 @@
       {
         "type": "AddResource",
         "resType": "ATTACK",
-        "amount": 4
+        "amount": 3
       }
     ],
     "baseId": "145"
