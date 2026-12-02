@@ -356,6 +356,9 @@ internal class BattleFx {
     /** Střed zahrané karty a místa karet v ruce oběti (Kletba cen), v jednotkách efektů. */
     var slot: V? = null
     var hexRects: List<RectF> = emptyList()
+    /** Aktuální místa karet v ruce (Archmág: líznuté karty doletí až během efektu). */
+    var hexSource: (() -> List<RectF>)? = null
+    fun freshHex(): List<RectF> = hexSource?.invoke() ?: hexRects
     /** Ruby karet: můj, soupeřův (null = výchozí obrázek). */
     val cardBacks = arrayOfNulls<Spr>(2)
     fun back(me: Boolean) = cardBacks[if (me) 0 else 1] ?: I.karta

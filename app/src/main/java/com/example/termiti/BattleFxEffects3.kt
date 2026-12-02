@@ -343,3 +343,37 @@ internal fun BattleFx.split() {
     at(F) { snd(FxSnd.KRYSTAL, .8); flash = max(flash, .08); flashC = 0xC8DCFF; shake = max(shake, 4.0); repeat(24) { val s = if (R() < .5) -1 else 1; spark(c.x, c.y + rnd(-90, 90), s * rnd(80, 320), rnd(-60, 60), if (s < 0) 0xFF6450 else 0xE6E6DC, .5, 100) } }
     at(1.0) { dimTo = 0.0 }
 }
+
+/** Archmág – zlevnění: z krystalu hole vyletí modré koule na každou kartu v ruce, karta se rozzáří modrým výbojem
+ *  a do rohu s cenou se vtiskne znak magie (jako Kletba cen, jen modře a ve prospěch hrajícího). */
+internal fun BattleFx.magicDiscount(delay: Double) {
+    val c = card3(); val bl = I.bolt.map { it.tint(0x9CCBFF, 0x001438) }
+    at(delay) {
+        val rs = freshHex().sortedBy { it.centerX() }; if (rs.isEmpty()) return@at
+        snd(FxSnd.KOUZLO, .6)
+        rs.forEachIndexed { n, r -> at(n * .08) {
+            val x1 = r.centerX().toDouble(); val y1 = r.centerY().toDouble(); val w = r.width().toDouble(); val h = r.height().toDouble()
+            var t = 0.0; var x = c.x; var y = c.y; val F = .34; var hit = false; val bow = rnd(-80, 80); val ph = rnd(0, 6); val D = 1.15; var zap = 0.0
+            cust({ g ->
+                if (t < F) { g.add { g.alpha = .75; g.blit(glow(0x3C8CFF), x, y, 86); g.alpha = 1.0; g.blit(glow(0xDCF0FF), x, y, 26) } }
+                else {
+                    val a = t - F; val k = clamp(a / .12) * clamp((D - a) / .4)
+                    g.add { g.alpha = .45 * k * (.8 + .2 * sin(T * 23 + ph)); g.blit(glow(0x3C8CFF), x1, y1, w * 1.9, h * 1.5)
+                        val fr = (T * 16 + ph * 3).toInt(); val px = doubleArrayOf(-w / 2, w / 2, w / 2, -w / 2, -w / 2); val py = doubleArrayOf(-h / 2, -h / 2, h / 2, h / 2, -h / 2)
+                        for (s in 0..3) { val lx = px[s + 1] - px[s]; val ly = py[s + 1] - py[s]; val ln = kotlin.math.hypot(lx, ly); g.at(x1 + px[s], y1 + py[s], kotlin.math.atan2(ly, lx)) { g.alpha = k * .8; g.img(bl[(fr + s) and 3], -ln * .04, -w * .16, ln * 1.08, w * .32) } }
+                    }
+                    // znak magie v rohu s cenou
+                    val q = clamp((a - .2) / .18); if (q > 0) { val z = w * .42 * (2.2 - 1.2 * eo(q)); val im = I.icons[0]; val kz = z / max(im.w, im.h); val zx = x1 - w * .4; val zy = y1 - h * .42; g.add { g.alpha = .9 * k; g.blit(glow(0x3C8CFF), zx, zy, z * 2.2) }; g.alpha = k * q; g.blit(im, zx, zy, im.w * kz, im.h * kz) }
+                }
+            }) { dt ->
+                t += dt
+                if (t < F) { val e = (t / F).pow(1.3); x = lerp(c.x, x1, e) + bow * sin(e * PI); y = lerp(c.y, y1, e); repeat(2) { spark(x, y, rnd(-70, 70), rnd(-70, 70), pickC(0x8CC8FF, 0xDCF0FF), rnd(.2, .45), 0, rnd(1, 2)) } }
+                else {
+                    if (!hit) { hit = true; snd(FxSnd.ZISK, .4); spr(glow(0xC8E6FF), x1, y1, 30, h * 1.2, .16, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(14) { val a = rnd(0, FX_TAU); val v = rnd(60, 280); spark(x1, y1, cos(a) * v, sin(a) * v, pickC(0x8CC8FF, 0xDCF0FF), rnd(.3, .6), 100) } }
+                    zap += dt; if (zap > .12 && t < F + D - .4) { zap = 0.0; repeat(3) { spark(x1 + rnd(-.5, .5) * w, y1 + rnd(-.5, .5) * h, rnd(-40, 40), rnd(20, 110), pickC(0x8CC8FF, 0xDCF0FF), rnd(.3, .6), 60, rnd(1, 2)) } }
+                }
+                t < F + D
+            }
+        } }
+    }
+}

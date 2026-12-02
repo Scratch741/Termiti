@@ -306,7 +306,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (cf != null || card == null || action == CardAction.PLAYED) for (h in holds) if (h.to == null) h.to = actual.copyOf()
             if (cf != null) {
                 val h = Hold(cf, card!!, action, isPlayer, actual.copyOf(), resPrev.copyOfRange(if (isPlayer) 4 else 0, if (isPlayer) 8 else 4))
-                h.victimHand = if (isPlayer == (h.card.fxId != "120")) oppHand else myHand
+                h.victimHand = if (isPlayer == (h.card.fxId !in OWN_HAND_FX)) oppHand else myHand
                 h.victimCards = handPrev[if (isPlayer) 1 else 0]
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
@@ -447,12 +447,14 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         fx.slot = slotPos()
         // Kletba cen a Hromadná sleva míří na karty v ruce → kreslí se nad ní
         val eng = if (h.card.fxId in HAND_FX) hi else fx
-        if (eng === hi) {
+        val handRects = { h.victimHand().map { r -> android.graphics.RectF((r.left - origin.x) / fx.scale, (r.top - origin.y) / fx.scale, (r.right - origin.x) / fx.scale, (r.bottom - origin.y) / fx.scale) } }
+        if (eng === hi || h.card.fxId in HAND_TOO) {
             hi.onSnd = fx.onSnd; hi.slot = fx.slot
-            hi.hexRects = h.victimHand().map { r -> android.graphics.RectF((r.left - origin.x) / fx.scale, (r.top - origin.y) / fx.scale, (r.right - origin.x) / fx.scale, (r.bottom - origin.y) / fx.scale) }
+            hi.hexRects = handRects(); hi.hexSource = handRects
         }
         eng.start(run) {
             h.cf.run(this)
+            if (h.card.fxId == "128") hi.start(run) { magicDiscount(1.25) }
             if (clip != null && cue != null) {
                 at(cue.start) { clip.fire() }
                 if (resId != null) cue.more.forEach { d -> val c = SoundManager.prepare(resId); h.clips.add(c); at(cue.start + d) { c.fire() } }
@@ -511,6 +513,10 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
 
 /** Efekty mířící na karty v ruce (oběti / hrajícího). */
 private val HAND_FX = setOf("121", "120")
+/** Efekty, které kromě bojiště kreslí i nad ruku (Archmág: zlevnění karet). */
+private val HAND_TOO = setOf("128")
+/** Efekty mířící na ruku hrajícího (ne oběti). */
+private val OWN_HAND_FX = setOf("120", "128")
 
 /** Bomba a Explodovaná bomba: vybuchují při líznutí (nezahrávají se). */
 private val BOMBS = setOf("C37", "C38")

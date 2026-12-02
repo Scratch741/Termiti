@@ -9,7 +9,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 // ============================================================
-// BattleFxEffects5.kt – karty z verze 0.10.3 (Průlom, Lámač bran, Meteor, Obléhací věž,
+// BattleFxEffects5.kt – karty z verze 0.10.3 (Průlom, Žoldnéřská skupina, Lámač bran, Meteor, Obléhací věž,
 // Entropická vlna, Temná trhlina).
 // ============================================================
 
@@ -38,47 +38,111 @@ internal fun BattleFx.breach() {
     }
 }
 
-/** Lámač bran: beranidlo vyrazí bránu, po něm letí třísky až na hrad. */
-internal fun BattleFx.gateBreaker() {
-    ram()
-    val c = if (target.flip) ec else pc; val d = dir
-    at(1.1) { val x = wallT().cx; repeat(26) { stone(x, GY - 70, d * rnd(120, 620), rnd(-460, -60), rnd(4, 12), 0x6A4A2C) }; snd(FxSnd.DREVO, .9) }
-    at(1.32) { snd(FxSnd.KAMEN, .7); shake = max(shake, 10.0); c.shake = 10.0; val (x, y) = c.spot(.3, .6, .4, .8); repeat(14) { stone(x, y, rnd(-160, 160), rnd(-260, 20), rnd(4, 10)) }; dust(x, y, 5, .9) }
+/** Žoldnéřská skupina: šest rychlých seků mečem, sekerou a kyjem střídavě z obou stran. */
+internal fun BattleFx.mercenaries() {
+    val kinds = intArrayOf(0, 2, 3, 0, 2, 0); val n = kinds.size
+    for (i in 0 until n) slash(if (i % 2 == 0) dir else -dir, rnd(.6, .72), i * .2, kinds[i], (i + 1.0) / n, shot(i, n))
 }
 
-/** Meteor: modře hořící balvan spadne z oblohy, vlna ohně smete hradbu i hrad. */
-internal fun BattleFx.meteor() {
-    val b = target; val d = dir; val (u, v) = b.surf(.4, .6, .3, .6); val (x1, y1) = b.P(u, v); val x0 = x1 - d * 560; val y0 = -90.0; val rock = I.balvan.tint(0x7AB4FF, 0x00102A)
-    val T0 = .15; val T1 = 1.2; var t = 0.0; var done = false; dimTo = .6; val l = light(x0, 0.0, 420, 0, 0x50A0FF)
-    fun pos(q: Double) = V(lerp(x0, x1, q), lerp(y0, y1, q))
+/** Lámač bran: okované beranidlo s rozžhavenou hlavicí udeří dvakrát, při každém úderu vyšlehne sprška jisker, napodruhé brána povolí a třísky letí až na hrad. */
+internal fun BattleFx.gateBreaker() {
+    val b = wallT(); val d = dir; val w = 250.0; val h = w * I.beran.h / I.beran.w; val edge = b.cx - d * b.side * .2; val y = GY - h * .75
+    val iron = I.beran.tint(0x9C948C, 0x06080C); var age = 0.0; var hits = 0; dimTo = .32
+    val T0 = .4; val T1 = .9; val T2 = 1.08; val T3 = 1.3; val T4 = 1.46; val E = T4 + 1.2
+    val c = if (target.flip) ec else pc; val l = light(edge, y, 240, 0, 0xFF7A28)
+    fun pos() = when {
+        age < T0 -> -120 - 150 * (1 - eo(age / T0))
+        age < T1 -> lerp(-120, -300, eo((age - T0) / (T1 - T0)))
+        age < T2 -> lerp(-300, -6, ((age - T1) / (T2 - T1)).pow(2.2))
+        age < T3 -> lerp(-6, -170, eo((age - T2) / (T3 - T2)))
+        age < T4 -> lerp(-170, 10, ((age - T3) / (T4 - T3)).pow(2.0))
+        else -> 10 - 56 * eo(clamp((age - T4) / .6))
+    }
+    fun heat() = clamp(age / .8) * (if (age > T4) clamp(1 - (age - T4) / .9) else 1.0) * (.85 + .15 * sin(T * 21))
+    // Úder: sprška jisker, záblesk a kousky železa; druhý rozbije bránu
+    fun strike(big: Boolean) {
+        val ix = edge + d * (if (big) 14 else 8); val k = if (big) 1.0 else .6
+        stop = if (big) .12 else .06; shake = if (big) 28.0 else 15.0; b.shake = if (big) 24.0 else 12.0; flash = .05 * k; flashC = 0xFFC88C
+        light(ix, y, 340 * k + 60, 1.4 * k, 0xFFA050, 5); spr(glow(0xFFF0CD), ix, y, 70 * k, 260 * k, .14, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
+        repeat((70 * k).toInt()) { val a = rnd(-1.3, 1.3); val v = rnd(220, 760); spark(ix, y + rnd(-26, 26), -d * cos(a) * v, sin(a) * v - rnd(60, 220), pickC(0xFFE6A0, 0xFFB45A, 0xFF8C32, 0xFFFFFF), rnd(.3, .9), 520, rnd(1.2, 2.6)) }
+        repeat((16 * k).toInt()) { spark(ix, y + rnd(-30, 30), d * rnd(40, 420), rnd(-380, 40), pickC(0xFFE6A0, 0xFFB45A), rnd(.2, .5)) }
+        repeat((10 * k).toInt()) { smoke(ix + rnd(-10, 10), y + rnd(-44, 44), rnd(-150, 150), rnd(-110, 30), 40, rnd(140, 210), rnd(.9, 1.6), .8, I.dustS) }
+        val uv = b.inv(ix + d * b.s * .1, y); crack(b, uv.x, uv.y, .75 * k); scorch(b, ix + d * 10, y, .35 * k, cool = .02)
+        if (big) {
+            snd(FxSnd.DREVO, 1.0); repeat(30) { stone(ix, y + rnd(-50, 50), d * rnd(-260, 440), rnd(-480, 20), rnd(4, 14)) }; repeat(26) { stone(b.cx, GY - 70, d * rnd(120, 620), rnd(-460, -60), rnd(4, 12), 0x6A4A2C) }
+            repeat(7) { dust(b.cx + rnd(-.5, .5) * b.side, GY - 4, 1, .9) }; dimTo = 0.0; onHit(1.0)
+        } else { snd(FxSnd.KAMEN, .7); repeat(10) { stone(ix, y + rnd(-40, 40), -d * rnd(-80, 260), rnd(-360, 20), rnd(3, 8)) }; onHit(.55) }
+    }
     cust({ g ->
-        // Rozžhavená díra v mracích, odkud meteor padá
-        val m = clamp(t / T0) * clamp((T1 + .2 - t) / .4); g.add { g.alpha = .7 * m; g.blit(glow(0x3C8CFF), x0 + d * 120, 10.0, 620, 190); g.alpha = .8 * m; g.blit(glow(0xC8E6FF), x0 + d * 120, 4.0, 260, 70) }
-        if (t > T0 && t < T1) {
-            val q = ((t - T0) / (T1 - T0)).pow(1.25); val p = pos(q); val z = lerp(80, 170, q); val a = kotlin.math.atan2(y1 - y0, x1 - x0)
-            g.add { for (i in 14 downTo 1) { val w = pos(q - i * .024); g.alpha = .6 * (1 - i / 15.0); g.blit(glow(if (i < 5) 0x96D2FF else 0x2878FF), w.x, w.y, z * (1.9 - i * .1)) }; g.alpha = .8; g.blit(glow(0x64B4FF), p.x, p.y, z * 2.3) }
-            g.alpha = 1.0; g.at(p.x, p.y, T * 5 * d) { g.img(rock, -z / 2, -z / 2, z, z * rock.h / rock.w) }
-            g.add { g.alpha = .9; g.at(p.x, p.y, a) { g.img(glow(0xDCF0FF), z * .1, -z * .42, z * .5, z * .84) } }
+        val al = clamp(age / .25) * clamp((E - age) / .4); val x = edge + d * pos(); val hk = heat()
+        g.alpha = al * .6; g.oval(x - d * w / 2, GY + 4, w * .5, 9, 0)
+        g.at(x, y, 0.0, d < 0) {
+            val fast = (age > T1 && age < T2) || (age > T3 && age < T4)
+            if (fast) for (i in 3 downTo 1) { g.alpha = al * .13; g.img(iron, -w - i * 26, -h / 2, w, h) }
+            g.alpha = al; g.img(iron, -w, -h / 2, w, h)
+            // rozžhavená okovaná hlavice
+            g.add { g.alpha = al * .75 * hk; g.img(glow(0xFF5A14), -w * .26, -h * .5, w * .32, h); g.alpha = al * .8 * hk; g.img(glow(0xFFC878), -w * .14, -h * .28, w * .16, h * .56) }
         }
     }) { dt ->
-        t += dt; l.i = clamp(t / T1) * (if (done) max(0.0, 1.6 - (t - T1) * 1.8) else .9)
-        if (t > T0 && t < T1) {
-            val q = ((t - T0) / (T1 - T0)).pow(1.25); val p = pos(q); l.x = p.x; l.y = p.y; shake = max(shake, 1 + 6 * q)
-            repeat(3) { spark(p.x + rnd(-40, 40), p.y + rnd(-40, 40), -d * rnd(60, 320), rnd(-260, -20), pickC(0x50A0FF, 0xB4DCFF, 0x8CC8FF), rnd(.4, .9), 60) }
-            if (R() < dt * 40) smoke(p.x, p.y, -d * rnd(10, 80), rnd(-60, 10), 50, rnd(120, 180), rnd(.7, 1.2), .45, I.violetSmoke)
+        age += dt; val x = edge + d * pos(); l.x = x; l.y = y; l.i = .5 * heat()
+        if (age < T4 && R() < dt * 26 * heat()) spark(x - d * rnd(0, 30), y + rnd(-18, 18), -d * rnd(20, 160), rnd(-160, -30), pickC(0xFFB45A, 0xFF8C32), rnd(.3, .6), 300, rnd(1, 1.8))
+        if (((age > T1 && age < T2) || (age > T3 && age < T4)) && R() < dt * 60) dust(x - d * rnd(.1, .9) * w, GY - 2, 1, .5)
+        if (hits == 0 && age > T2) { hits = 1; strike(false) }
+        if (hits == 1 && age > T4) { hits = 2; strike(true) }
+        if (age > E) { l.dead = true; false } else true
+    }
+    at(T4 + .24) { snd(FxSnd.KAMEN, .7); shake = max(shake, 10.0); c.shake = 10.0; val (x, y) = c.spot(.3, .6, .4, .8); repeat(14) { stone(x, y, rnd(-160, 160), rnd(-260, 20), rnd(4, 10)) }; dust(x, y, 5, .9) }
+}
+
+/** Meteor: z rudě rozžhavených mraků se šikmo řítí hořící balvan s ohonem plamenů a kouře, dopad rozmetá oheň a kamení. */
+internal fun BattleFx.meteor() {
+    val b = target; val d = dir; val (u, v) = b.surf(.4, .6, .3, .6); val (x1, y1) = b.P(u, v); val x0 = x1 - d * 640; val y0 = -150.0
+    val rock = I.balvan.tint(0x8A5A44, 0x2A0C00); val core = I.balvan.tint(0xFFB070, 0x401400)
+    val T0 = .3; val T1 = 1.2; var t = 0.0; var done = false; dimTo = .62; val l = light(x0 + d * 120, 0.0, 380, 0, 0xFF6A1E)
+    val a = kotlin.math.atan2(y1 - y0, x1 - x0); val px = -sin(a); val py = cos(a)
+    fun q() = ((t - T0) / (T1 - T0)).coerceIn(0.0, 1.0).pow(1.6)
+    fun pos(q: Double) = V(lerp(x0, x1, q), lerp(y0, y1, q))
+    // Rudá záře v mracích, odkud meteor vyletí
+    cust({ g -> val m = clamp(t / T0) * clamp((T1 + .35 - t) / .5); g.add { g.alpha = .75 * m; g.blit(glow(0xFF4A10), x0 + d * 160, 0.0, 820, 260); g.alpha = .7 * m; g.blit(glow(0xFFB45A), x0 + d * 120, -10.0, 340, 110) } }, back = true) { t < T1 + .4 }
+    cust({ g ->
+        if (t <= T0 || done) return@cust
+        val qq = q(); val p = pos(qq); val z = lerp(70, 150, qq); val wob = sin(T * 37) * .06
+        // ohon: rozžhavený klín za balvanem
+        g.add {
+            for (i in 10 downTo 1) { val w = pos(qq - i * .035); val k = 1 - i / 11.0; g.alpha = .55 * k; g.blit(glow(if (i < 4) 0xFFD08A else 0xFF5A14), w.x, w.y, z * (1.4 + k)) }
+            g.at(p.x, p.y, a + PI) { g.alpha = .9; g.img(I.beam, -z * .2, -z * .55, z * 6.5, z * 1.1); g.alpha = .7; g.img(I.beam, -z * .1, -z * .22, z * 4.2, z * .44) }
+            g.alpha = .85; g.blit(glow(0xFF8C32), p.x, p.y, z * 3.0); g.alpha = 1.0; g.blit(glow(0xFFE6B4), p.x, p.y, z * 1.25)
+        }
+        // balvan: tmavá kůra, žhavé jádro prosvítá, čelo plamenů
+        g.at(p.x, p.y, T * 4 * d) { g.alpha = 1.0; g.img(rock, -z / 2, -z / 2, z, z * rock.h / rock.w); g.add { g.alpha = .55 + .2 * sin(T * 23); g.img(core, -z * .42, -z * .42, z * .84, z * .84 * rock.h / rock.w) } }
+        g.add { g.at(p.x, p.y, a + wob) { g.alpha = .95; g.blit(I.fire[(T * 18).toInt() and 3], z * .32, 0.0, z * 1.15, z * .95); g.alpha = .8; g.blit(I.swirl[(T * 14).toInt() and 3], z * .1, 0.0, z * 1.3, z * 1.3, T * 9) } }
+    }) { dt ->
+        t += dt
+        if (t > T0 && !done) {
+            val qq = q(); val p = pos(qq); val z = lerp(70, 150, qq); val vx = (x1 - x0) / (T1 - T0) * 1.6 * qq.pow(.375); val vy = (y1 - y0) / (T1 - T0) * 1.6 * qq.pow(.375)
+            l.x = p.x; l.y = p.y; l.r = 520.0; l.i = .6 + .6 * qq + .1 * sin(T * 40); shake = max(shake, 1 + 7 * qq)
+            // plameny a kouř strhávané za letu
+            for (i in 0..2) { val o = rnd(-.35, .35) * z; spr(pick(I.fire), p.x + px * o, p.y + py * o, rnd(60, 110) * z / 110, rnd(6, 16), rnd(.25, .55), -vx * .08 + rnd(-30, 30), -vy * .08 + rnd(-40, 10), add = R() < .4, al = .95, vr = rnd(-5, 5), fi = .05) }
+            if (R() < dt * 46) smoke(p.x - cos(a) * z * .6, p.y - sin(a) * z * .6, -vx * .05 + rnd(-20, 20), rnd(-50, -10), z * .5, rnd(130, 200), rnd(1, 1.8), .65)
+            if (R() < dt * 60) spark(p.x, p.y, -vx * .2 + rnd(-140, 140), -vy * .2 + rnd(-140, 60), pickC(0xFFBE5A, 0xFF8C32, 0xFFE1A0), rnd(.4, .9), 200)
+            if (R() < dt * 10) stone(p.x, p.y, -vx * .15 + rnd(-90, 90), rnd(-120, 40), rnd(3, 6), 0x5A3426)
         }
         if (!done && t >= T1) {
-            done = true; stop = .12; shake = 34.0; b.shake = 24.0; flash = .22; flashC = 0xB4DCFF; dimTo = 0.0; snd(FxSnd.VYBUCH, 1.0); snd(FxSnd.TEZKY, 1.0); at(.12) { snd(FxSnd.KAMEN, .9) }
-            spr(glow(0xDCF0FF), x1, y1, 120, 720, .4, add = true, rot = 0.0, layer = 2, ease = 1, key = true); spr(glow(0x3C8CFF), x1, y1, 200, 900, .7, add = true, rot = 0.0, layer = 2, ease = 1)
-            repeat(46) { val a = rnd(0, FX_TAU); val k = rnd(160, 700); spark(x1, y1, cos(a) * k, sin(a) * k - 160, pickC(0x64B4FF, 0xDCF0FF, 0x3C78FF), rnd(.4, 1.0)) }
-            repeat(40) { stone(x1, y1, rnd(-460, 460), rnd(-560, -40), rnd(4, 15)) }; repeat(16) { smoke(x1 + rnd(-40, 40), y1 + rnd(-30, 30), rnd(-240, 240), rnd(-150, 10), 60, rnd(170, 260), rnd(1, 1.8), .8, I.dustS) }
-            scorch(b, x1, y1, if (b.wall) .7 else .4); crack(b, u, v, if (b.wall) .85 else .5); onHit(1.0)
+            done = true; stop = .14; shake = 38.0; b.shake = 26.0; flash = .2; flashC = 0xFFC88C; dimTo = 0.0; l.dead = true
+            snd(FxSnd.VYBUCH, 1.3); snd(FxSnd.TEZKY, 1.0); at(.12) { snd(FxSnd.KAMEN, .9) }; at(.2) { snd(FxSnd.OHEN, 1.0) }
+            explosion(x1, y1, 1.6); at(.1) { explosion(x1 - d * rnd(30, 60), y1 + rnd(-60, -20), .7) }; at(.24) { explosion(x1 + rnd(-50, 50), y1 + rnd(20, 60), .55) }
+            light(x1, y1, 760, 1.8, 0xFF8C3C, 1.6)
+            repeat(30) { stone(x1, y1, d * rnd(-200, 520), rnd(-640, -60), rnd(5, 16), 0x5A3426) }
+            repeat(18) { spr(pick(I.fire), x1, y1, rnd(70, 130), rnd(14, 30), rnd(.6, 1.1), d * rnd(-160, 420), rnd(-420, -80), drag = 1.6, ay = 380, add = R() < .3, al = .95, vr = rnd(-5, 5), fi = .04) }
+            scorch(b, x1, y1, if (b.wall) .75 else .46); crack(b, u, v, if (b.wall) .9 else .55); onHit(1.0)
+            repeat(46) { at(rnd(.1, 2.0)) { val (fx, fy) = b.spot(u - .2, u + .2, v - .18, v + .2); flame(fx, fy, rnd(60, 110)) } }
+            spr(glow(0xFF9650), x1, GY, 240, 900, .6, sx = .13, wide = true, add = true, al = .6, rot = 0.0, layer = 1, ease = 1)
+            repeat(8) { dust(b.cx + rnd(-220, 220), GY - 5, 1, 1.3) }
         }
-        if (done) { val r = t - T1; if (r < .9 && R() < dt * 40) spark(x1 + rnd(-140, 140), GY - rnd(0, 30), rnd(-20, 20), rnd(-240, -80), 0x8CC8FF, rnd(.5, 1.0), 0) }
-        if (t > T1 + 1.0) { l.dead = true; false } else true
+        t < T1 + 2.2
     }
     // Rázová vlna po zemi
-    at(T1) { var r = 0.0; cust({ g -> val e = clamp(r / .6); g.add { g.alpha = (1 - e); g.at(x1, GY, sy = .24) { g.arc(0, 0, 60 + 420 * eo(e), 0.0, FX_TAU, 0x8CC8FF, 16 * (1 - e) + 2) } } }) { dt -> r += dt; r < .6 } }
+    at(T1) { var r = 0.0; cust({ g -> val e = clamp(r / .7); g.add { g.alpha = (1 - e) * .9; g.at(x1, GY, sy = .22) { g.arc(0, 0, 70 + 460 * eo(e), 0.0, FX_TAU, 0xFFA050, 18 * (1 - e) + 2) } } }) { dt -> r += dt; r < .7 } }
 }
 
 /** Obléhací věž: hradba vyroste z cihel a z její koruny vyletí dva balvany. */
@@ -151,5 +215,56 @@ internal fun BattleFx.rift() {
         if (t > 1.9) onHeal()
         if (t > E - .6) dimTo = 0.0
         if (t > E) { l.dead = true; repeat(26) { val a = rnd(0, FX_TAU); val k = rnd(60, 360); spark(cx, cy, cos(a) * k, sin(a) * k, 0xFFAA46, rnd(.3, .7), 200) }; false } else true
+    }
+}
+
+/** Daň z chaosu: nad vlastním hradem se roztočí ohnivý vír chaosu, vystřelí mohutnou kometu s ohonem a kroužícími jiskrami,
+ *  dopad roztrhne výboje a rázovou vlnu a žhavé úlomky „daně" se vrátí do vlastního hradu. */
+internal fun BattleFx.chaosTax() {
+    val b = target; val s = src(); val d = dir; val cx = s.cx + d * 70; val cy = max(110.0, GY - s.s * s.hv - 70)
+    val (u, v) = b.surf(.36, .6, .3, .62); val (x1, y1) = b.P(u, v)
+    val T0 = .45; val T1 = .95; var t = 0.0; var x = cx; var y = cy; var hit = false; dimTo = .5
+    val l = light(cx, cy, 300, 0, 0xFF8228)
+    fun z() = if (t < T0) 30 + 70 * eo(clamp(t / T0)) else 100.0
+    // nabíjení: vír nad hradem
+    cust({ g ->
+        if (t >= T1) return@cust
+        val k = clamp(t / .2); val zz = z() * (1 + .06 * sin(T * 29))
+        val ax = if (t < T0) cx else x; val ay = if (t < T0) cy else y
+        if (t > T0) {   // ohon: rozžhavená stopa a blesková kopí
+            val a = kotlin.math.atan2(y1 - cy, x1 - cx); val q = clamp((t - T0) / (T1 - T0))
+            g.add { for (i in 1..9) { val w = (q - i * .045).coerceAtLeast(0.0).let { e -> e.pow(1.3) }; val px = lerp(cx, x1, w); val py = lerp(cy, y1, w); g.alpha = .5 * (1 - i / 10.0); g.blit(glow(if (i < 3) 0xFFC86E else 0xFF5A14), px, py, zz * (1.5 - i * .08)) }
+                g.at(ax, ay, a) { g.alpha = .95; g.img(I.bolt[(T * 24).toInt() % 4], -zz * 3.4, -zz * .55, zz * 3.6, zz * 1.1); g.alpha = .7; g.img(I.bolt[(T * 24 + 2).toInt() % 4], -zz * 2.6, -zz * .35, zz * 2.8, zz * .7) } }
+        }
+        g.add { g.alpha = .6 * k; g.blit(glow(0xFF5A14), ax, ay, zz * 3.2) }
+        for (q in 0..2) { g.plus = q > 0; g.alpha = k * .9; val r = zz * (1.1 - q * .25); g.blit(I.swirl[((T * 14).toInt() + q) % 4], ax, ay, r, r, T * (6 + q * 3) * d + q) ; g.plus = false }
+        g.add { g.alpha = k; g.blit(glow(0xFFE6B4), ax, ay, zz * .7); g.blit(glow(0xFFFFFF), ax, ay, zz * .25)
+            // kroužící jiskry kolem jádra
+            for (i in 0 until 6) { val a = T * 9 + i * FX_TAU / 6; val r = zz * (.75 + .1 * sin(T * 7 + i)); g.alpha = .9 * k; g.blit(glow(0xFFB45A), ax + cos(a) * r, ay + sin(a) * r * .6, zz * .28) } }
+    }) { dt ->
+        t += dt
+        if (t < T0) {
+            l.i = .9 * clamp(t / T0); shake = max(shake, 2 * t / T0)
+            if (R() < dt * 70) { val a = rnd(0, FX_TAU); val r = rnd(90, 170); spark(cx + cos(a) * r, cy + sin(a) * r, -cos(a) * r * 3, -sin(a) * r * 3, pickC(0xFF8C28, 0xFFC86E), .3, 0) }
+        } else if (t < T1) {
+            val e = ((t - T0) / (T1 - T0)).pow(1.3); x = lerp(cx, x1, e); y = lerp(cy, y1, e) + sin(t * 30) * 6; l.x = x; l.y = y; l.i = 1.2; l.r = 360.0
+            if (R() < dt * 120) spark(x, y, rnd(-120, 120) - d * 160, rnd(-120, 80), pickC(0xFF8C28, 0xFFC86E, 0xFFE6B4), rnd(.3, .6), 200)
+            if (R() < dt * 30) smoke(x, y, rnd(-20, 20), rnd(-40, -10), 30, rnd(80, 120), rnd(.5, .9), .45)
+        } else if (!hit) {
+            hit = true; l.dead = true; dimTo = 0.0; stop = .08; shake = 20.0; b.shake = 16.0; flash = .08; flashC = 0xFFB46E
+            snd(FxSnd.BLESK, .9); snd(FxSnd.VYBUCH, .8)
+            explosion(x1, y1, .8); light(x1, y1, 480, 1.6, 0xFF8C32, 3)
+            repeat(7) { val a = rnd(0, FX_TAU); bolt(x1, y1, x1 + cos(a) * rnd(110, 210), y1 + sin(a) * rnd(90, 170), 110.0, .26) }
+            repeat(50) { val a = rnd(0, FX_TAU); val q = rnd(120, 620); spark(x1, y1, cos(a) * q, sin(a) * q - 80, pickC(0xFF8C28, 0xFFC86E, 0xFFFFFF)) }
+            repeat(14) { stone(x1, y1, rnd(-260, 160) * d, rnd(-380, -40), rnd(4, 11)) }
+            scorch(b, x1, y1, if (b.wall) .6 else .36); crack(b, u, v, if (b.wall) .8 else .45, 3.2); onHit(1.0)
+            // rázový prstenec
+            var r = 0.0; cust({ g -> val e = clamp(r / .5); g.add { g.alpha = (1 - e) * .9; g.at(x1, y1, sy = .75) { g.arc(0, 0, 40 + 260 * eo(e), 0.0, FX_TAU, 0xFFB45A, 12 * (1 - e) + 1.5) } } }) { d2 -> r += d2; r < .5 }
+            // daň: žhavé úlomky letí obloukem do vlastního hradu
+            repeat(12) { val zz = rnd(6, 11); val hi = rnd(-200, -80); var q = -rnd(0, .3); val (ex, ey) = s.spot(.35, .65, .35, .8)
+                cust({ g -> if (q > 0) { val e = q * q * (3 - 2 * q); val px = lerp(x1, ex, e); val py = lerp(y1, ey, e) + hi * 4 * e * (1 - e); g.add { g.alpha = .7; g.blit(glow(0xFF8228), px, py, zz * 7) }; g.alpha = 1.0; g.blit(I.balvan.tint(0xFFB070, 0x401400), px, py, zz * 2.2, zz * 2.2, q * 9) } }) { d2 -> q += d2 / .8; if (q >= 1) { spark(ex, ey, rnd(-80, 80), rnd(-140, -20), 0xFFC86E, .4); false } else true } }
+            at(1.05) { onHeal(); light(s.cx, GY - s.s * .4, 320, .8, 0xFF8C32, 2); repeat(16) { val (ex, ey) = s.spot(.3, .7, .3, .8); spark(ex, ey, rnd(-90, 90), rnd(-180, -40), pickC(0xFFC86E, 0xFFE6B4), .5) } }
+        }
+        t < T1 + 2.1
     }
 }
