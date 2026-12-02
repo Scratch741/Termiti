@@ -189,7 +189,30 @@ fun aiChooseAction(
     val oppHasWall    = oppWall > 0
     val oppResources  = opponent.resources
 
-    fun scoreEffect(fx: CardEffect, xVal: Int = 0, ownerId: String? = null): Int = when (fx) {
+    fun scoreEffect(fx: CardEffect, xVal: Int = 0, ownerId: String? = null): Int =
+        // Neprůrazná magie: soupeř teď o hrad ani hradby nepřijde – útok by přišel vniveč
+        if (opponent.warded && fx.hurtsOpponent()) -6
+        else when (fx) {
+        is CardEffect.WallStrike       -> if (ai.wallHP <= 0) -10
+                                          else scoreEffect(CardEffect.AttackPlayer(ai.wallHP)) + scoreEffect(CardEffect.BuildWall(-ai.wallHP))
+        is CardEffect.AttackPerDiscard -> scoreEffect(CardEffect.AttackPlayer((ai.discardPile.size + 1) * fx.perCard))
+        is CardEffect.Ward             -> if (ai.warded) -5 else if (aiLowHp) 20 else 7
+        is CardEffect.DecisionDispelAura -> bestDispel(ai, opponent)?.let { id ->
+            val a = (if (id.startsWith("__aura_me_")) ai.auras else opponent.auras).firstOrNull { "__aura_me_${it.kind}" == id || "__aura_opp_${it.kind}" == id }
+            4 + kotlin.math.abs(a?.let { auraWorth(it) } ?: 0)
+        } ?: -8
+        is CardEffect.DispelRandomAura -> opponent.auras.filter { it.kind !in CURSE_AURAS }.let { if (it.isEmpty()) 0 else 2 + it.sumOf { a -> auraWorth(a) } / it.size }
+        // Aury: celkový účinek přes všechna kola, srážka za zpoždění (a za to, že nemusí doběhnout)
+        is CardEffect.AddAura          -> when (fx.kind) {
+            AURA_MASONS     -> scoreEffect(CardEffect.BuildWall(fx.amount * fx.turns * 3 / 4)) - 2
+            AURA_CAMP       -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) - 4
+            AURA_PLAGUE     -> 6 + fx.amount * fx.turns * 3 / 4 / 4 + (if (oppLowHp) 10 else 0)
+            AURA_BLOOD_MOON -> if (ai.auras.any { it.kind == AURA_BLOOD_MOON }) 0
+                               else 2 + ai.hand.count { c -> c.effects.any { it is CardEffect.AttackPlayer } } * fx.amount
+            else            -> 0
+        }
+        is CardEffect.ResourcePerWall  -> ai.wallHP / fx.per.coerceAtLeast(1) * 2
+        is CardEffect.DecisionConvertResource -> convertGain(ai).let { if (it <= 0) -6 else 4 + it }
         is CardEffect.AttackPlayer -> {
             // Pokud soupeř nemá hradby, útok jde přímo na hrad → vyšší hodnota
             val wallBonus = if (!oppHasWall) 4 else 0
@@ -402,7 +425,9 @@ fun aiChooseAction(
         var wallLeft       = opponent.wallHP
         var castleDmg      = 0
         var selfCastleGain = 0
-        fun processEffect(fx: CardEffect) {
+        fun processEffect(fx0: CardEffect) {
+            val fx = fx0.asPlainAttack(ai)
+            if (opponent.warded && fx !is CardEffect.BuildCastle && fx !is CardEffect.ConditionalEffect) return   // Neprůrazná magie: soupeř nic neztratí
             when (fx) {
                 is CardEffect.AttackPlayer -> {
                     val pierce   = (fx.amount - wallLeft).coerceAtLeast(0)
@@ -604,6 +629,8 @@ fun aiChooseAction(
         is CardEffect.AttackPlayer  -> fx.amount / 3
         is CardEffect.AttackWall    -> fx.amount / 3
         is CardEffect.DrawCard      -> fx.count * 4
+        is CardEffect.ResourcePerWall -> ai.wallHP / fx.per.coerceAtLeast(1) * 3
+        is CardEffect.AddCardsToDeck  -> fx.count * 3
         is CardEffect.StealResource -> fx.amount * 4
         is CardEffect.DrainResource -> fx.amount * 2
         is CardEffect.BurnCard      -> 6
@@ -788,7 +815,8 @@ fun aiChooseAction(
                 // i s NESPLNĚNOU podmínkou = vyhozené suroviny bez jakéhokoli efektu.
                 fun realizedAttackOrBuild(effects: List<CardEffect>): Boolean = effects.any { fx ->
                     when (fx) {
-                        is CardEffect.AttackPlayer, is CardEffect.AttackCastle, is CardEffect.StealCastle -> true
+                        is CardEffect.AttackPlayer, is CardEffect.AttackCastle, is CardEffect.StealCastle,
+                        is CardEffect.WallStrike, is CardEffect.AttackPerDiscard -> true
                         is CardEffect.BuildCastle       -> fx.amount > 0
                         is CardEffect.ConditionalEffect ->
                             checkCondition(fx.condition, ai, opponent) && realizedAttackOrBuild(listOf(fx.effect))

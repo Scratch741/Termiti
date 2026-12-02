@@ -67,6 +67,25 @@
     "decisionDrainSubtitle": "Vyber si, kterou surovinu soupeř **ztratí**",
     "decisionDrainCardDesc": "Soupeř ztratí: %d× %s.",
     "decisionResourceCardDesc": "Přidá %d %s do tvých surovin.",
+    "decisionConvertTitle": "PŘEMĚNA",
+    "decisionConvertFrom": "Vyber surovinu, kterou **dáš**",
+    "decisionConvertTo": "Na co se přemění **%d %s**?",
+    "decisionConvertFromDesc": "Celá zásoba (%d) se přemění.",
+    "decisionConvertToDesc": "Získáš %d %s.",
+    "logConvert": "Přeměna: %d× %s → %s",
+    "logAiConvert": "AI přeměnila %d× %s → %s",
+    "auraTurnsLeft": "Zbývá kol: %d",
+    "logAuraWall": "%s: %s hradby +%d",
+    "logAuraAttack": "%s: %s zaútočí za %d",
+    "logAuraPlague": "%s: %s hrad −%d",
+    "logAuraMoon": "%s: %s útoky v tomto tahu +%d",
+    "auraYours": "Tvoje aura, zbývá kol: %d",
+    "auraTheirs": "Soupeřova aura, zbývá kol: %d",
+    "decisionDispelTitle": "OČISTA",
+    "decisionDispel": "Vyber auru, kterou **zrušíš**",
+    "logDispel": "Očista: zrušena aura %s",
+    "logAiDispel": "AI zrušila auru %s",
+    "auraKeyword": "Aura (N): spouští se na začátku tahu, N kol.",
     "resultVictory": "VÝHRA!",
     "resultDefeat": "PROHRA",
     "resultDraw": "REMÍZA",
@@ -831,7 +850,7 @@
     },
     "060": {
       "name": "Chrám",
-      "desc": "Hrad +18."
+      "desc": "Hrad +18, kámen +2."
     },
     "061": {
       "name": "Tunely",
@@ -1151,7 +1170,7 @@
     },
     "D01": {
       "name": "Průzkumník",
-      "desc": "Lízni 1 kartu.\n[Combo]"
+      "desc": "Lízni 1 kartu. Zruš soupeři náhodnou auru.\n[Combo]"
     },
     "D02": {
       "name": "Věštba",
@@ -1179,7 +1198,7 @@
     },
     "D08": {
       "name": "Vize",
-      "desc": "**Rozhodnutí:** Vyber si\n1 kartu z horních 4 karet svého balíčku.\nZlevni ji o 2."
+      "desc": "**Rozhodnutí:** vezmi 1 ze 4 horních karet balíčku, zlevni ji o 2."
     },
     "D09": {
       "name": "Inspirace",
@@ -1412,6 +1431,54 @@
     "C47": {
       "name": "Temná trhlina",
       "desc": "Zaútočí za 16, ukradni 6 hradu."
+    },
+    "C48": {
+      "name": "Krvavý pakt",
+      "desc": "Vlastní hrad −4, chaos +4. Lízni 1 kartu.\n[Combo]"
+    },
+    "151": {
+      "name": "Živá hradba",
+      "desc": "Zaútočí za své hradby, ty padnou na 0. | **Zahození:** kámen +1 za 5 hradeb."
+    },
+    "152": {
+      "name": "Nekromant",
+      "desc": "Zaútočí za počet karet ve tvém odhazovacím balíčku."
+    },
+    "153": {
+      "name": "Kámen mudrců",
+      "desc": "Přeměň celou zásobu jedné suroviny na jinou.\n[Combo]"
+    },
+    "154": {
+      "name": "Hydra",
+      "desc": "Zaútočí za 15. | **Zahození:** zamíchej do balíčku 3 Hlavy hydry."
+    },
+    "155": {
+      "name": "Hlava hydry",
+      "desc": "Zaútočí za 8.\n[Combo]"
+    },
+    "156": {
+      "name": "Neprůrazná magie",
+      "desc": "Do začátku tvého dalšího tahu nemůžeš přijít o hrad ani hradby."
+    },
+    "157": {
+      "name": "Cech stavitelů",
+      "desc": "Aura (3): hradby +8."
+    },
+    "158": {
+      "name": "Polní tábor",
+      "desc": "Zaútočí za 5.\nAura (2): zaútočí za 5."
+    },
+    "159": {
+      "name": "Očista",
+      "desc": "**Rozhodnutí:** vyber 1 auru a zruš ji. | **Zahození:** magie +2."
+    },
+    "C49": {
+      "name": "Krvavý měsíc",
+      "desc": "Zaútočí za 8.\nAura (2): tvé útoky +3."
+    },
+    "C50": {
+      "name": "Mor",
+      "desc": "Poškodí hrad −5.\nAura (3): soupeřův hrad −3."
     }
   },
   "abilities": {

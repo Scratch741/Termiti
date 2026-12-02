@@ -153,6 +153,14 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.MomentumAttack            -> "⚡"
     is CardEffect.PeekAndStealHand          -> "🕵️"
     is CardEffect.DecisionChooseResource    -> "⚗️"
+    is CardEffect.DecisionConvertResource   -> "⚗️"
+    is CardEffect.WallStrike                -> "⚔️"
+    is CardEffect.AttackPerDiscard          -> "⚔️"
+    is CardEffect.Ward                      -> "🛡️"
+    is CardEffect.AddAura                   -> "⏳"
+    is CardEffect.DecisionDispelAura        -> "✨"
+    is CardEffect.DispelRandomAura          -> "✨"
+    is CardEffect.ResourcePerWall           -> "💰"
     is CardEffect.Mirror                    -> "🪞"
     is CardEffect.Clone                     -> "🧬"
     is CardEffect.NextCardIsCombo           -> "⚡"
@@ -509,8 +517,30 @@ internal fun PlayedCardSlot(card: Card) {
  * kterou efekt PRÁVĚ TEĎ vyprodukuje (dmg / suroviny / hrad) podle dostupných
  * surovin [available]. Pro ostatní karty (nebo bez známých surovin) vrátí "".
  */
+/**
+ * Stav hráče pro náhled proměnlivých karet (Nekromant: odhazovací balíček, Živá hradba: hradby).
+ * Nastavuje bojiště při každém složení; čte [cardPreviewInput].
+ */
+object CardPreview { var discard = 0; var wall = 0 }
+
+/** Vstup pro náhled hodnoty v popisu: X-kost = dostupné suroviny, Nekromant / Živá hradba = jejich počet; jinak null. */
+fun cardPreviewInput(card: Card, resources: Map<ResourceType, Int>): Int? = when {
+    card.isXCost -> resources[card.costType] ?: 0
+    card.effects.any { it is CardEffect.AttackPerDiscard } -> CardPreview.discard + 1   // i Nekromant sám půjde do odhazovacího
+    card.effects.any { it is CardEffect.WallStrike } -> CardPreview.wall
+    else -> null
+}
+
 fun xPreviewSuffix(card: Card, available: Int?): String {
-    if (available == null || !card.isXCost) return ""
+    if (available == null) return ""
+    if (!card.isXCost) {
+        val per = card.effects.firstNotNullOfOrNull { (it as? CardEffect.AttackPerDiscard)?.perCard }
+        return when {
+            per != null -> " **(${available * per})**"
+            card.effects.any { it is CardEffect.WallStrike } -> " **($available)**"
+            else -> ""
+        }
+    }
     val n = card.effects.firstNotNullOfOrNull { fx ->
         when (fx) {
             is CardEffect.XScaledAttackPlayer -> available / fx.divisor

@@ -129,6 +129,28 @@ sealed class CardEffect {
     object SmartJoker : CardEffect()
     /** Průlom: když tahle karta poškodila soupeřův hrad, lízni [draw] karet a tah neukončuj (jako Combo). Dává se až za útok. */
     data class Breakthrough(val draw: Int = 1) : CardEffect()
+    /** Živá hradba: zaútočí za tolik, kolik má hrající hradeb (nejdřív do hradeb, pak hradu); jeho hradby pak padnou na 0. */
+    object WallStrike : CardEffect()
+    /** Nekromant: zaútočí za [perCard] × počet karet v odhazovacím balíčku hrajícího (včetně právě zahrané). */
+    data class AttackPerDiscard(val perCard: Int = 1) : CardEffect()
+    /**
+     * Neprůrazná magie: trvající efekt (aura) – dokud trvá, nemůže hrající přijít o hrad ani hradby.
+     * [turns] = kolik začátků vlastního tahu vydrží (1 = do začátku příštího tahu).
+     */
+    data class Ward(val turns: Int = 1) : CardEffect()
+    /**
+     * Trvající efekt (aura) s hodnotou: [kind] = AURA_MASONS / AURA_CAMP / AURA_BLOOD_MOON / AURA_PLAGUE,
+     * [turns] = kolik začátků tahu vlastníka vydrží, [onOpponent] = kletba na soupeře (Mor).
+     */
+    data class AddAura(val kind: String, val turns: Int, val amount: Int, val onOpponent: Boolean = false) : CardEffect()
+    /** Očista: Rozhodnutí – vyber jednu auru (na kterékoli straně) a zruš ji. */
+    object DecisionDispelAura : CardEffect()
+    /** Průzkumník: zruš soupeři náhodnou auru (jeho posilu, ne kletbu, kterou na něj seslal hrající). */
+    object DispelRandomAura : CardEffect()
+    /** Kámen mudrců: Rozhodnutí ve dvou krocích – vyber surovinu, kterou dáš, a pak tu, na kterou se celá přemění. */
+    object DecisionConvertResource : CardEffect()
+    /** +1 suroviny [type] za každých [per] vlastních hradeb (Živá hradba při zahození). */
+    data class ResourcePerWall(val type: ResourceType, val per: Int) : CardEffect()
     /**
      * Útočí na hráče za [base] + ([bonusPerAttack] × počet útočných karet zahraných v tomto tahu).
      * Počítadlo je v [PlayerState.attackCardsThisTurn] a spravuje ho GameViewModel.

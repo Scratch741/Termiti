@@ -27,6 +27,29 @@ const val CONSTRUCTED_WIN_TARGET   = 100
 const val CONSTRUCTED_MAX_WALL     = 40
 
 /** Odložená surovina – aplikuje se na začátku tahu po [turnsLeft] kolech. */
+/** Trvající efekt na hráči (aura). [turnsLeft] = kolik začátků jeho tahu ještě vydrží. */
+data class Aura(val kind: String, var turnsLeft: Int, val amount: Int = 0)
+
+/** Druhy aur. */
+const val AURA_WARD = "WARD"
+/** Cech stavitelů: na začátku tahu vlastníka hradby +amount. */
+const val AURA_MASONS = "MASONS"
+/** Polní tábor: na začátku tahu vlastníka zaútočí za amount. */
+const val AURA_CAMP = "CAMP"
+/** Krvavý měsíc: na začátku tahu vlastníka – útoky na hráče (Zaútočí za…) v tomto tahu +amount. */
+const val AURA_BLOOD_MOON = "BLOOD_MOON"
+/** Mor (kletba na soupeři): na začátku tahu vlastníka hrad −amount. */
+const val AURA_PLAGUE = "PLAGUE"
+/** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
+val CURSE_AURAS = setOf(AURA_PLAGUE)
+/** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
+val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50")
+
+/** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
+val TICK_AURAS = setOf(AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON)
+/** Kolik aur může mít hráč najednou (při další vypadne nejstarší). */
+const val MAX_AURAS = 3
+
 data class PendingResource(
     val type     : ResourceType,
     val amount   : Int,
@@ -118,8 +141,29 @@ class PlayerState(
      */
     var nextCardIsCombo: Boolean = false,
     /** Právě hraná karta zasáhla hrad ([CardEffect.Breakthrough]) → neukončí tah. Platí jen během jejího zahrání. */
-    var brokeThrough: Boolean = false
+    var brokeThrough: Boolean = false,
+    /** Trvající efekty (Neprůrazná magie…), max [MAX_AURAS]. */
+    val auras: MutableList<Aura> = mutableListOf(),
+    /** Krvavý měsíc: bonus k útokům na hráče v TOMTO tahu (nastaví tik aury, vynuluje začátek tahu). */
+    var attackBonusTurn: Int = 0,
+    /** Počítadlo spuštěných aur (pro animaci tiku) a druhy spuštěné naposledy. */
+    var auraTickSeq: Int = 0,
+    var lastAuraTick: List<String> = emptyList()
 ) {
+    /** Krvavý měsíc: bonus ke každému útoku na hráče. */
+    val attackBonus: Int get() = attackBonusTurn
+
+    /** Neprůrazná magie: hrad ani hradby teď nemohou klesnout. */
+    val warded: Boolean get() = auras.any { it.kind == AURA_WARD && it.turnsLeft > 0 }
+
+    /** Přidá auru; stejný druh jen obnoví počet kol, nad [MAX_AURAS] vypadne nejstarší. */
+    fun addAura(kind: String, turns: Int, amount: Int = 0) {
+        auras.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { i ->
+            val a = auras[i]; auras[i] = Aura(kind, maxOf(a.turnsLeft, turns), maxOf(a.amount, amount)); return }
+        auras.add(Aura(kind, turns, amount))
+        while (auras.size > MAX_AURAS) auras.removeAt(0)
+    }
+
     fun deepCopy(): PlayerState = PlayerState(
         castleHP                 = castleHP,
         wallHP                   = wallHP,
@@ -140,15 +184,26 @@ class PlayerState(
         attackCardsThisTurn             = attackCardsThisTurn,
         lastPlayedCard                  = lastPlayedCard,
         nextCardIsCombo                 = nextCardIsCombo,
-        brokeThrough                    = brokeThrough
+        brokeThrough                    = brokeThrough,
+        auras                           = auras.map { it.copy() }.toMutableList(),
+        attackBonusTurn                 = attackBonusTurn,
+        auraTickSeq                     = auraTickSeq,
+        lastAuraTick                    = lastAuraTick
     )
 
     /**
      * Volá se na začátku každého tahu hráče:
      * 1. Aplikuje odložené suroviny, které dozrály (turnsLeft → 0).
      * 2. Generuje produkci dolů (přeskočí zablokované a sníží čítač).
+     * Vrací aury, které se na začátku tahu spouštějí ([TICK_AURAS]) – volající je
+     * provede přes [applyAuraTicks] (Polní tábor potřebuje soupeře).
      */
-    fun generateResources() {
+    fun generateResources(): List<Aura> {
+        // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
+        attackBonusTurn = 0
+        val fired = auras.filter { it.kind in TICK_AURAS && it.turnsLeft > 0 }.map { it.copy() }
+        auras.forEach { it.turnsLeft-- }
+        auras.removeAll { it.turnsLeft <= 0 }
         // 1. Odložené suroviny
         val iter = pendingResources.iterator()
         while (iter.hasNext()) {
@@ -169,6 +224,7 @@ class PlayerState(
                 resources[type] = ((resources[type] ?: 0) + amount).coerceAtMost(MAX_RESOURCE)
             }
         }
+        return fired
     }
 
     /**
@@ -187,6 +243,7 @@ class PlayerState(
             if (trap != null) {
                 // Pasca: spustí efekt ihned na hráče, který lízl, karta jde do odhodiště.
                 // remaining se NEsnižuje → hráč lízne náhradní kartu.
+                val c0 = castleHP; val w0 = wallHP
                 when (val e = trap.effect) {
                     is CardEffect.AttackCastle -> castleHP -= e.amount
                     is CardEffect.AttackWall   -> wallHP = (wallHP - e.amount).coerceAtLeast(0)
@@ -198,6 +255,8 @@ class PlayerState(
                     is CardEffect.BuildCastle  -> castleHP = (castleHP + e.amount).coerceAtMost(MAX_CASTLE)
                     else -> {}
                 }
+                // Neprůrazná magie: past nesmí ubrat hrad ani hradby
+                if (warded) { castleHP = maxOf(castleHP, c0); wallHP = maxOf(wallHP, w0) }
                 discardPile.add(card)
                 traps.add(card)
             } else {

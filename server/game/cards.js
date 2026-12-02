@@ -50,6 +50,14 @@ const dfkd=(n=4,cr=0)    => ({ type:'DecisionDrawFromDeck',  picks:n, ...(cr ? {
 const dmine= ()          => ({ type:'DecisionMine' });
 const sj   = ()          => ({ type:'SmartJoker' });
 const brk  = (n=1)       => ({ type:'Breakthrough', draw:n });
+const ws   = ()          => ({ type:'WallStrike' });                       // útok za vlastní hradby, ty padnou na 0
+const apd  = (n=1)       => ({ type:'AttackPerDiscard', perCard:n });      // útok za počet karet v odhazovacím balíčku
+const wrd  = (t=1)       => ({ type:'Ward', turns:t });                    // aura: nemůžeš přijít o hrad ani hradby
+const dcv  = ()          => ({ type:'DecisionConvertResource' });          // Kámen mudrců: celá zásoba suroviny → jiná
+const dda  = ()          => ({ type:'DecisionDispelAura' });               // Očista: vyber auru a zruš ji
+const dra  = ()          => ({ type:'DispelRandomAura' });                 // zruš soupeři náhodnou auru (ne kletbu)
+const aura = (kind,t,n,opp=false) => ({ type:'AddAura', kind, turns:t, amount:n, ...(opp ? {onOpponent:true} : {}) }); // trvající efekt
+const rpw  = (t,per)     => ({ type:'ResourcePerWall', resType:t, per });  // +1 suroviny za každých `per` hradeb
 const mma  = (b,bon)     => ({ type:'MomentumAttack', base:b, bonusPerAttack:bon });
 const psh  = ()          => ({ type:'PeekAndStealHand' });
 const dcr  = (opts)      => ({ type:'DecisionChooseResource', options:opts });
@@ -148,7 +156,7 @@ const RAW = [
   ['057','Bašta',          3,'STONES',0,[bw(3), bc(5)],         'RARE'],
   ['058','Obranný val',    0,'STONES',1,[bw(4)],               'EPIC'],
   ['059','Pevnostní hrad', 4,'STONES',0,[bw(4), bc(6), dr('ATTACK',1)], 'RARE'],
-  ['060','Chrám',         10,'STONES',0,[bc(18)],              'EPIC'],
+  ['060','Chrám',         10,'STONES',0,[bc(18), ar('STONES',2)], 'EPIC'],
   ['061','Tunely',         2,'STONES',0,[bc(4), bm('ATTACK',1)], 'EPIC'],
   ['062','Obranná aliance',5,'STONES',0,[bw(7), bc(5), ar('STONES',2)], 'EPIC'],
   ['063','Věž strážní',    5,'STONES',0,[bw(11), am('STONES',1)],      'RARE'],
@@ -248,7 +256,7 @@ const RAW = [
   ['C32','Vzájemná zkáza',  3,'CHAOS', 0,[ac(10), bc(-10)],     'EPIC'],
 
   // ── Lízni karet ───────────────────────────────────────────────────────────
-  ['D01','Průzkumník',     2,'MAGIC', 1,[dc(1)],               'RARE'],
+  ['D01','Průzkumník',     2,'MAGIC', 1,[dc(1), dra()],        'RARE'],
   ['D02','Věštba',         3,'MAGIC', 0,[dc(2)],               'RARE'],
   ['D03','Kronika',        5,'MAGIC', 0,[dc(3)],               'EPIC'],
   ['D04','Bojová taktika', 2,'ATTACK',0,[ap(4), dc(1)],        'COMMON'],
@@ -349,6 +357,18 @@ const RAW = [
   ['150','Tajná zásoba', 2,'STONES',0,[bw(6)], 'COMMON', false, undefined, false, [dc(1)]],
   ['C46','Entropická vlna', 6,'CHAOS',0,[ac(7), dr('MAGIC',3), dr('ATTACK',3), dr('STONES',3), dr('CHAOS',3)], 'RARE'],
   ['C47','Temná trhlina', 9,'CHAOS',0,[ap(16), sca(6)], 'EPIC'],
+  ['C48','Krvavý pakt',    1,'CHAOS',1,[bc(-4), ar('CHAOS',4), dc(1)], 'COMMON'],
+  ['151','Živá hradba',    7,'STONES',0,[ws()], 'LEGENDARY', false, undefined, false, [rpw('STONES',5)]],
+  ['152','Nekromant',     10,'MAGIC', 0,[apd(1)], 'EPIC'],
+  ['153','Kámen mudrců',   2,'MAGIC', 1,[dcv()], 'LEGENDARY'],
+  ['154','Hydra',          6,'ATTACK',0,[ap(15)], 'EPIC',   false, undefined, false, [ad('155',3)]],
+  ['155','Hlava hydry',    2,'ATTACK',1,[ap(8)], 'COMMON', false, 0,         true,  []], // placeholder – vkládána jen zahozením Hydry
+  ['156','Neprůrazná magie',5,'MAGIC',0,[wrd(1)], 'EPIC'],
+  ['157','Cech stavitelů', 4,'STONES',0,[aura('MASONS',3,8)], 'RARE'],
+  ['158','Polní tábor',    4,'ATTACK',0,[ap(5), aura('CAMP',2,5)], 'RARE'],
+  ['C49','Krvavý měsíc',   4,'CHAOS', 0,[ap(8), aura('BLOOD_MOON',2,3)], 'EPIC'],
+  ['159','Očista',         2,'MAGIC', 0,[dda()], 'RARE', false, undefined, false, [ar('MAGIC',2)]],
+  ['C50','Mor',            4,'CHAOS', 0,[ac(5), aura('PLAGUE',3,3,true)], 'RARE'],
 ];
 
 // ── Sestavení mapy ────────────────────────────────────────────────────────────
@@ -400,8 +420,11 @@ function isChaosGen(card) {
  *  • rarityCaps: strop celkového počtu karet dané vzácnosti v balíčku
  *    (zabraňuje 8+ různým Legendary kartám v jednom balíčku)
  */
-function buildDeckCore(quota, totalTarget, rarityCaps) {
-  const cards  = ALL_CARDS.filter(c => !c.id.startsWith('T') && !c.isPlaceholder);
+/** Karty zakázané v supernáhodném módu (moc silné ve sdíleném balíčku). Klient: SUPER_RANDOM_BANNED v DeckGenerator.kt. */
+const SUPER_RANDOM_BANNED = new Set(['152']);
+
+function buildDeckCore(quota, totalTarget, rarityCaps, banned = new Set()) {
+  const cards  = ALL_CARDS.filter(c => !c.id.startsWith('T') && !c.isPlaceholder && !banned.has(c.id));
   const counts = {};
 
   const total      = () => Object.values(counts).reduce((s, n) => s + n, 0);
@@ -508,7 +531,8 @@ function superBalancedDeck() {
   return buildDeckCore(
     { CHAOS: 5, MAGIC: 15, ATTACK: 15, STONES: 15 },
     50,
-    { LEGENDARY: 4, EPIC: 10, RARE: 20 }
+    { LEGENDARY: 4, EPIC: 10, RARE: 20 },
+    SUPER_RANDOM_BANNED
   );
 }
 

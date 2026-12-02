@@ -180,6 +180,7 @@ fun GameScreen(
     BurnFromDeck(deckBurns, flight)
 
     val battleFx = rememberBattleFx()
+    CardPreview.discard = state.playerState.discardPile.size; CardPreview.wall = state.playerState.wallHP
     CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -441,7 +442,9 @@ fun GameScreen(
                     }
                 },
                 playerPassives = playerPassives,
-                aiPassives     = if (campaignOpponent == null) aiPassives else emptyList()
+                aiPassives     = if (campaignOpponent == null) aiPassives else emptyList(),
+                playerAuras    = state.playerState.auras.toList(),
+                aiAuras        = state.aiState.auras.toList()
             )
 
             // ── Separátor – dolní okraj top baru ─────────────────────────────
@@ -759,7 +762,7 @@ fun GameScreen(
             CardFullPreviewOverlay(
                 card      = card,
                 onDismiss = { cardPreview = null },
-                xPreview  = if (card.isXCost) (state.playerState.resources[card.costType] ?: 0) else null
+                xPreview  = cardPreviewInput(card, state.playerState.resources)
             )
         }
 

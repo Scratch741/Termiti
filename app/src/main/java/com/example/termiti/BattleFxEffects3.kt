@@ -24,7 +24,7 @@ private fun BattleFx.spot3(dx: Double = 175.0, dy: Double = 0.0) = card3().let {
 /** Ruka hrajícího a soupeře (přibližný střed). */
 private fun BattleFx.hand3(own: Boolean): V = if ((dir > 0) == own) V(W / 2, H - 60) else V(W / 2, 30.0)
 /** Náběh a doznění: 0 → 1 → 0. */
-private fun BattleFx.env(t: Double, a: Double, end: Double, b: Double) = eo(clamp(t / a)) * clamp((end - t) / b)
+internal fun BattleFx.env(t: Double, a: Double, end: Double, b: Double) = eo(clamp(t / a)) * clamp((end - t) / b)
 
 /** Světélko letící obloukem; na konci se rozprskne. */
 private fun BattleFx.wisp(x0: Double, y0: Double, x1: Double, y1: Double, F: Double, c: Int, z: Double = 40.0, bow: Double = 0.0, end: () -> Unit = {}) {
@@ -346,10 +346,20 @@ internal fun BattleFx.split() {
 
 /** Archmág – zlevnění: z krystalu hole vyletí modré koule na každou kartu v ruce, karta se rozzáří modrým výbojem
  *  a do rohu s cenou se vtiskne znak magie (jako Kletba cen, jen modře a ve prospěch hrajícího). */
-internal fun BattleFx.magicDiscount(delay: Double) {
-    val c = card3(); val bl = I.bolt.map { it.tint(0x9CCBFF, 0x001438) }
-    at(delay) {
-        val rs = freshHex().sortedBy { it.centerX() }; if (rs.isEmpty()) return@at
+internal fun BattleFx.magicDiscount(delay: Double, want: Int) {
+    val c = card3(); val bl = I.bolt.map { it.tint(0x9CCBFF, 0x001438) }; val run = cur
+    // Archmág nejdřív lízne, pak zlevní: čekej, až líznuté karty doletí do ruky (počet karet
+    // dosáhne očekávaného a chvíli se nemění), ať se zlevní i ony. Přelíznutí (plná ruka) → pojistka.
+    var w = 0.0; var last = -1; var still = 0.0; var go = false
+    cust { dt ->
+        w += dt; val n = freshHex().size; if (n != last) { last = n; still = 0.0 } else still += dt
+        if (!go && w >= delay && ((n >= want && still >= .3) || (still >= .9 && w >= delay + 1.0) || w >= delay + 4.0)) { go = true; start(run) { discountHand(c, bl) } }
+        !go
+    }
+}
+private fun BattleFx.discountHand(c: V, bl: List<Spr>) {
+    run {
+        val rs = freshHex().sortedBy { it.centerX() }; if (rs.isEmpty()) return@run
         snd(FxSnd.KOUZLO, .6)
         rs.forEachIndexed { n, r -> at(n * .08) {
             val x1 = r.centerX().toDouble(); val y1 = r.centerY().toDouble(); val w = r.width().toDouble(); val h = r.height().toDouble()
@@ -376,4 +386,16 @@ internal fun BattleFx.magicDiscount(delay: Double) {
             }
         } }
     }
+}
+
+/** Kámen mudrců: nad kartou se roztočí rudý krystal, kolem něj krouží zlaté proudy a v záblesku se suroviny přemění. */
+internal fun BattleFx.transmute() {
+    val p = spot3(205.0); val zh = 130.0; val hit = .7; dimTo = .45
+    relic(I.kristal.tint(0xFF7070, 0x3C0000), p, zh, 1.7, 0xFF4646, rot = { t -> sin(t * 3) * .12 }, more = { g, t, k ->
+        g.add { for (j in 0 until 4) { val a = T * 3 + j * FX_TAU / 4; val r = 110.0 * k; val c = intArrayOf(0x4696FF, 0xEB463C, 0xA0A0A0, 0xFF8C28)[j]
+            g.alpha = .8 * k; g.blit(glow(c), p.x + cos(a) * r, p.y + sin(a) * r * .45, 46); g.alpha = .5 * k; g.blit(glow(0xFFD25A), p.x + cos(a - .3) * r, p.y + sin(a - .3) * r * .45, 26) } }
+    })
+    at(.1) { snd(FxSnd.KOUZLO, .6) }
+    at(hit) { snd(FxSnd.KRYSTAL, .8); flash = max(flash, .08); flashC = 0xFFD28C; shake = max(shake, 4.0); repeat(36) { val a = rnd(0, FX_TAU); val v = rnd(80, 340); spark(p.x, p.y, cos(a) * v, sin(a) * v, pickC(0xFFD25A, 0xFF6E5A, 0xFFF0C8), rnd(.4, .8), 120) } }
+    at(1.5) { dimTo = 0.0 }
 }

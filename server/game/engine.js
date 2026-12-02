@@ -41,7 +41,9 @@ function createPlayerState(deckCards, startCastle = 30, maxWall = MAX_WALL) {
     /** Seznam aktivních GainCastlePerCardPlayed efektů pro toto kolo. */
     gainCastlePerCardPlayed: [],
     /** true = příští karta se chová jako combo (neukončí tah). Spotřebuje se po zahraní příští karty. */
-    nextCardIsCombo: false
+    nextCardIsCombo: false,
+    /** Trvající efekty (aury): [{ kind:'WARD', turnsLeft }], max MAX_AURAS. */
+    auras: []
   };
 }
 
@@ -78,7 +80,50 @@ function deriveCardType(card) {
  * 1. Aplikuje odložené suroviny, které dozrály (turnsLeft → 0).
  * 2. Generuje produkci dolů (přeskočí zablokované a sníží čítač).
  */
+const MAX_AURAS = 3;
+/** Neprůrazná magie: hrad ani hradby teď nemohou klesnout. */
+function isWarded(state) { return (state.auras || []).some(a => a.kind === 'WARD' && a.turnsLeft > 0); }
+/** Přidá auru; stejný druh jen obnoví kola, nad MAX_AURAS vypadne nejstarší. */
+function addAura(state, kind, turns, amount = 0) {
+  state.auras = state.auras || [];
+  const a = state.auras.find(x => x.kind === kind);
+  if (a) { a.turnsLeft = Math.max(a.turnsLeft, turns); a.amount = Math.max(a.amount || 0, amount); return; }
+  state.auras.push({ kind, turnsLeft: turns, amount });
+  while (state.auras.length > MAX_AURAS) state.auras.shift();
+}
+/** Kámen mudrců: celá zásoba suroviny from → to (1:1). */
+function convertResource(state, from, to) {
+  if (!from || !to || from === to) return 0;
+  const n = state.resources[from] || 0;
+  state.resources[from] = 0;
+  state.resources[to] = Math.min(MAX_RESOURCE, (state.resources[to] || 0) + n);
+  return n;
+}
+
+/** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
+const TICK_AURAS = new Set(['MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON']);
+/** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
+const CURSE_AURAS = new Set(['PLAGUE']);
+const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50' };
+/** Krvavý měsíc: bonus k útokům na hráče v tomto tahu (nastaví tik aury na začátku tahu). */
+function attackBonus(state) { return state.attackBonusTurn || 0; }
+/** Provede aury vrácené z generateResources (stejně jako klient applyAuraTicks). */
+function applyAuraTicks(fired, self, opponent) {
+  if (fired && fired.length) { self.auraTickSeq = (self.auraTickSeq || 0) + 1; self.lastAuraTick = fired.map(a => a.kind); }
+  for (const a of fired || []) {
+    if (a.kind === 'BLOOD_MOON') self.attackBonusTurn = (self.attackBonusTurn || 0) + (a.amount || 0);
+    else if (a.kind === 'MASONS') self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount));
+    else if (a.kind === 'CAMP') applyEffects([{ type: 'AttackPlayer', amount: a.amount }], self, opponent, new Map(), null);
+    else if (a.kind === 'PLAGUE' && !isWarded(self)) self.castleHP -= a.amount;
+  }
+}
+
+/** @returns aury, které se teď spouštějí (zavolat applyAuraTicks se soupeřem). */
 function generateResources(state) {
+  // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
+  state.attackBonusTurn = 0;
+  const fired = (state.auras || []).filter(a => TICK_AURAS.has(a.kind) && a.turnsLeft > 0).map(a => ({ ...a }));
+  state.auras = (state.auras || []).filter(a => --a.turnsLeft > 0);
   // 1. Odložené suroviny
   state.pendingResources = (state.pendingResources || []).filter(p => {
     p.turnsLeft--;
@@ -98,6 +143,7 @@ function generateResources(state) {
       state.resources[type] = Math.min(MAX_RESOURCE, (state.resources[type] || 0) + amount);
     }
   }
+  return fired;
 }
 
 /**
@@ -118,6 +164,7 @@ function drawCards(state, count, maxHand = 7) {
       // Pasca: spustí efekt ihned, karta jde do odkladiště.
       // remaining se NEsnižuje → hráč lízne náhradní kartu.
       const e = trap.effect;
+      const c0 = state.castleHP, w0 = state.wallHP;
       switch (e && e.type) {
         case 'AttackCastle': state.castleHP -= e.amount; break;
         case 'AttackWall':   state.wallHP = Math.max(0, state.wallHP - e.amount); break;
@@ -129,6 +176,8 @@ function drawCards(state, count, maxHand = 7) {
         }
         case 'BuildCastle': state.castleHP = Math.min(MAX_CASTLE, state.castleHP + e.amount); break;
       }
+      // Neprůrazná magie: past nesmí ubrat hrad ani hradby
+      if (isWarded(state)) { state.castleHP = Math.max(state.castleHP, c0); state.wallHP = Math.max(state.wallHP, w0); }
       state.discardPile.push(card);
       traps.push(card);
     } else {
@@ -189,6 +238,8 @@ function checkCondition(cond, player, opponent) {
  */
 function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue = 0, onSelfLoss = null) {
   const oppCastleBefore = opponent.castleHP;
+  // Neprůrazná magie: kdo ji má, nesmí přijít o hrad ani hradby – ztráty se na konci vrátí
+  const oppWallBefore = opponent.wallHP, selfCastleBefore = self.castleHP, selfWallBefore = self.wallHP;
   for (const fx of effects) {
     switch (fx.type) {
 
@@ -220,9 +271,10 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
 
       case 'AttackPlayer': {
-        const wallDmg = Math.min(fx.amount, opponent.wallHP);
+        const total = fx.amount + attackBonus(self);
+        const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
-        const overflow = fx.amount - wallDmg;
+        const overflow = total - wallDmg;
         if (overflow > 0) opponent.castleHP -= overflow;
         break;
       }
@@ -360,6 +412,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
 
       case 'StealCastle': {
+        if (isWarded(opponent)) break;
         const stolen = Math.min(fx.amount, Math.max(0, opponent.castleHP));
         opponent.castleHP -= stolen;
         self.castleHP = Math.min(MAX_CASTLE, self.castleHP + stolen);
@@ -457,14 +510,56 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'Breakthrough':
         // Průlom: karta poškodila soupeřův hrad → lízni a neukončuj tah (GameSession čte brokeThrough)
-        if (opponent.castleHP < oppCastleBefore) {
+        if (opponent.castleHP < oppCastleBefore && !isWarded(opponent)) {
           self.brokeThrough = true;
           applyEffects([{ type:'DrawCard', count: fx.draw || 1 }], self, opponent, cardMap, onOpponentLoss, xValue, onSelfLoss);
         }
         break;
 
+      case 'WallStrike': {
+        // Živá hradba: útok za vlastní hradby, ty pak padnou na 0
+        const total = self.wallHP + attackBonus(self);
+        self.wallHP = 0;
+        const wallDmg = Math.min(total, opponent.wallHP);
+        opponent.wallHP -= wallDmg;
+        if (total > wallDmg) opponent.castleHP -= total - wallDmg;
+        break;
+      }
+
+      case 'AttackPerDiscard': {
+        // Nekromant: útok za počet karet v odhazovacím balíčku (včetně právě zahrané)
+        const total = (self.discardPile || []).length * (fx.perCard || 1) + attackBonus(self);
+        const wallDmg = Math.min(total, opponent.wallHP);
+        opponent.wallHP -= wallDmg;
+        if (total > wallDmg) opponent.castleHP -= total - wallDmg;
+        break;
+      }
+
+      case 'Ward':
+        addAura(self, 'WARD', fx.turns || 1);
+        break;
+
+      case 'DispelRandomAura': {
+        // Průzkumník: zruš soupeři náhodnou auru (ne kletbu, kterou na něj seslal hrající)
+        const own = (opponent.auras || []).filter(a => !CURSE_AURAS.has(a.kind));
+        if (own.length) { const a = own[Math.floor(Math.random() * own.length)]; opponent.auras = opponent.auras.filter(x => x !== a); }
+        break;
+      }
+      case 'DecisionDispelAura':
+        break; // řeší GameSession (Rozhodnutí)
+
+      case 'AddAura':
+        // Cech stavitelů / Polní tábor / Krvavý měsíc na sebe, Mor (onOpponent) na soupeře
+        addAura(fx.onOpponent ? opponent : self, fx.kind, fx.turns || 1, fx.amount || 0);
+        break;
+
+      case 'ResourcePerWall':
+        // +1 suroviny za každých `per` vlastních hradeb (Živá hradba při zahození)
+        self.resources[fx.resType] = Math.min(MAX_RESOURCE, (self.resources[fx.resType] || 0) + Math.floor((self.wallHP || 0) / Math.max(1, fx.per || 5)));
+        break;
+
       case 'MomentumAttack': {
-        const total   = fx.base + (self.attackCardsThisTurn || 0) * fx.bonusPerAttack;
+        const total   = fx.base + (self.attackCardsThisTurn || 0) * fx.bonusPerAttack + attackBonus(self);
         const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
         const overflow = total - wallDmg;
@@ -478,6 +573,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
 
       case 'DecisionChooseResource':
+      case 'DecisionConvertResource':
         // Řeší GameSession._resolveDecision po výběru hráče – zde no-op
         break;
 
@@ -540,6 +636,8 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
       }
     }
   }
+  if (isWarded(opponent)) { opponent.castleHP = Math.max(opponent.castleHP, oppCastleBefore); opponent.wallHP = Math.max(opponent.wallHP, oppWallBefore); }
+  if (isWarded(self))     { self.castleHP = Math.max(self.castleHP, selfCastleBefore);         self.wallHP = Math.max(self.wallHP, selfWallBefore); }
 }
 
 // ── Passive abilities ─────────────────────────────────────────────────────────
@@ -649,6 +747,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
+  isWarded, addAura, convertResource, applyAuraTicks, AURA_SOURCE,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters

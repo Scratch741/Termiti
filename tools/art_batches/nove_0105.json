@@ -1,0 +1,38 @@
+[
+  {
+    "art": "art_ziva_hradba",
+    "title": "Živá hradba",
+    "count": 4,
+    "prompt": "Wide low-angle shot of a fortress curtain wall coming alive: its massive stone blocks tear loose from the battlements and hurl forward as a crashing avalanche of masonry towards the viewer, dust and flying pebbles, a ruined gap left in the wall behind. No people. Golden late-afternoon sunlight, dominant ochre, sand and warm grey, no teal. No text, no border"
+  },
+  {
+    "art": "art_nekromant",
+    "title": "Nekromant",
+    "count": 4,
+    "prompt": "Medium shot of one gaunt necromancer in tattered black robes standing in a stone crypt, raising a staff topped with a skull; from a heap of torn discarded cards and bones on the floor rise sickly green spectral wisps forming ghostly skeletal hands. Sickly green light from below, dominant black, bone white and poison green, no teal. No text, no border"
+  },
+  {
+    "art": "art_kamen_mudrcu",
+    "title": "Kámen mudrců",
+    "count": 4,
+    "prompt": "Extreme macro close-up of the philosopher's stone: a glowing blood-red faceted crystal resting in a small brass alchemical cradle on an alchemist's table; around it four tiny heaps transform into each other - blue crystals, broken iron blades, grey stone chips and orange embers - linked by swirling golden light streams. No people. Warm candlelight, dominant crimson, brass gold and amber. No text, no border"
+  },
+  {
+    "art": "art_hydra",
+    "title": "Hydra",
+    "count": 4,
+    "prompt": "Dramatic full shot of a huge hydra: a heavy four-legged reptilian dragon-like beast with a massive scaled body and five long necks, each ending in a horned dragon head with frilled crests and fanged jaws; one neck freshly severed with two new dragon heads sprouting from the stump. It wades out of a misty marsh at dusk. Not a snake, a dragon-like monster with legs and claws. Dominant swamp green, mustard yellow sky, purple dusk shadows, no teal. No text, no border"
+  },
+  {
+    "art": "art_hlava_hydry",
+    "title": "Hlava hydry",
+    "count": 4,
+    "prompt": "Close-up of a single horned dragon-like hydra head on a thick scaled neck lunging forward with jaws wide open, rows of fangs, frilled crest and spiky horns, dripping venom, glistening dark green scales, swamp fog behind. Not a snake, a dragon head. Low golden-green dusk light, dominant olive green, gold and murky brown. Full-bleed painting edge to edge, no circle, no frame, no vignette, no text"
+  },
+  {
+    "art": "art_neprurazna_magie",
+    "title": "Neprůrazná magie",
+    "count": 4,
+    "prompt": "A lone medieval castle tower enclosed in a shimmering translucent dome of arcane force with glowing hexagonal runes on the barrier; burning arrows and catapult stones shatter harmlessly against the dome in bursts of sparks. Night battlefield. Dominant deep violet and silver-white magic light under moonlight, no teal. No text, no border"
+  }
+]

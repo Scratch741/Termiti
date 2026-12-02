@@ -2356,3 +2356,112 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-02] release | v0.10.4
 
 - versionCode 35, versionName 0.10.4, CHANGELOG. Server je potřeba nasadit (balanc 132, 145, 079, C07, 140).
+
+## [2026-12-02] fix | Archmág – zlevnění až po dolíznutí
+
+- `magicDiscount(delay, draws)` (BattleFxEffects3.kt) už nespouští zlevnění pevně po 1,25 s: v `cust` sleduje `freshHex()` a pustí `discountHand()` až když počet karet v ruce dosáhne výchozí + líznuté (součet `DrawCard` z karty) a 0,3 s se nemění; pojistka 4 s (přelíznutí při plné ruce). Dřív efekt doběhl dřív, než karty doletěly (líz po 0,5 s + let), a očaroval jen původní karty.
+
+## [2026-12-02] fix | Daň z chaosu – bez krádeže při nesplněné podmínce
+
+- `FxRun.selfGain` (BattleFx.kt) = o kolik přibyl hrad hrajícího (nastavuje `BattleFxOverlay` před `begin`). `chaosTax()` si ho přečte na začátku (`steal`); když je 0 (hráč nemá víc chaosu než soupeř), vynechá žhavé úlomky letící do vlastního hradu i záblesk na něm.
+
+## [2026-12-02] design | Návrh UI pro trvající efekty (enchant)
+
+- `design/ui_redesign/enchant/`: A) položené karty u hradu (3 sloty, v kouli zbývající kola), B) odznaky pod panelem karet s popisem po klepnutí, C) aura na hradu + odznaky. Přehled `prehled.png`, skript `ench.py` (kreslí do snímku bojiště). Zatím jen návrh, mechanika trvajících efektů neexistuje.
+
+## [2026-12-02] art | dávka krvavy_pakt (tools/art_batch.py)
+
+- Krvavý pakt: Macro close-up of a curved ritual dagger stuck point-first into the dark stone battlement of a castle tower, a cut human palm pressed flat on the stone beside i… (krea, varianta 2, seed 1011509522224) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-02] card | C48 Krvavý pakt
+
+- 0 chaosu, obyčejná, [Combo]: vlastní hrad −4, chaos +4, lízni 1 kartu (`bc(-4), ar('CHAOS',4), dc(1)`). Zapsáno v cards.js, cards.json, CardPresentation.kt, cs/en.json; přegenerováno card_data, deckbuilder, sim DB.
+- Animace `bloodPact()` (BattleFxEffects5.kt): nad vlastním hradem krvavý kruh run, krvavý meč (`I.mecK`) se šikmo ze strany bojiště zabodne do hradu, krev vystříkne a v ohni se změní v jiskry chaosu. `env()` v BattleFxEffects3.kt je teď `internal`. Zvuk `krvavy_pakt.wav` (`tools/zvuk_karty_0105.py`, Stable Audio + fxs krev/ohen/temny), cue 0,70 s.
+- Simulace (4000 her, ±1,6): supernáhodný −1,5 (při ceně 1: −2,6), balanced −8. Sim podceňuje líznutí (Průzkumník −3,5) a bez líznutí vychází karta na 0. Karta je palivo pro chaos/nízký hrad, v náhodných módech sama nic nevyhrává.
+- Archmág: čekání na líznuté karty teď počítá s velikostí ruky hned po zahrání (`Hold.handAtPlay`, z `res[18/19]` v `observe`), protože při startu efektu už mohla být část karet líznutá; navíc pojistka „0,9 s beze změny“. Ověřeno v emulátoru: zlevní všechny 4 karty.
+
+## [2026-12-02] art | dávka nove_0105 (tools/art_batch.py)
+
+- Živá hradba: Wide low-angle shot of a fortress curtain wall coming alive: its massive stone blocks tear loose from the battlements and hurl forward as a crashing avalanche o… (krea, varianta 2, seed 152651219835) + reflektor.
+- Nekromant: Medium shot of one gaunt necromancer in tattered black robes standing in a stone crypt, raising a staff topped with a skull; from a heap of torn discarded cards… (krea, varianta 1, seed 267872335820) + reflektor.
+- Kámen mudrců: Extreme macro close-up of the philosopher's stone: a glowing blood-red faceted crystal resting in a small brass alchemical cradle on an alchemist's table; aroun… (krea, varianta 2, seed 712391480136) + reflektor.
+- Hydra: Dramatic full shot of a huge multi-headed swamp hydra with five serpent heads and dark green scales rising from a misty marsh at dusk; one neck freshly severed … (krea, varianta 2, seed 704333097188) + reflektor.
+- Neprůrazná magie: A lone medieval castle tower enclosed in a shimmering translucent dome of arcane force with glowing hexagonal runes on the barrier; burning arrows and catapult … (krea, varianta 2, seed 40394808520) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-02] art | dávka nove_0105 (tools/art_batch.py)
+
+- Hlava hydry: Macro side view of a single hydra serpent head striking forward out of swamp fog, fangs bared, venom dripping, glistening dark green scales, yellow slit eye, re… (krea, varianta 3, seed 545526114140) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-02] art | dávka nove_0105 (tools/art_batch.py)
+
+- Hydra: Dramatic full shot of a huge hydra: a heavy four-legged reptilian dragon-like beast with a massive scaled body and five long necks, each ending in a horned drag… (krea, varianta 1, seed 301954240858) + reflektor.
+- Hlava hydry: Close-up of a single horned dragon-like hydra head on a thick scaled neck lunging forward with jaws wide open, rows of fangs, frilled crest and spiky horns, dri… (krea, varianta 3, seed 389534634858) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-02] card | Šest nových karet, aury, zákaz v supernáhodném
+
+- Krvavý pakt cena 1 chaos (uživatel).
+- `151` Živá hradba (7 kamene, legendární): `WallStrike`; zahození `ResourcePerWall(STONES,5)`. `152` Nekromant (10 magie, epická): `AttackPerDiscard`. `153` Kámen mudrců (2 magie, vzácná, combo): `DecisionConvertResource`. `154` Hydra (6 útoku, epická): útok 15, zahození `ad('155',3)`. `155` Hlava hydry (2 útoku, combo, útok 8, placeholder jen ze zahození Hydry). `156` Neprůrazná magie (5 magie, epická, bez comba): `Ward(1)`.
+- Nový systém aur – [[mechanics/auras]]: `Aura`, `MAX_AURAS=3`, odpočet v `generateResources`, ward clamp v `applyEffects` (klient i server), stav přes online, uložená bitva. UI: `AuraUi.kt` (`AuraBadges`, `Modifier.wardDome`).
+- Supernáhodný mód: `SUPER_RANDOM_BANNED = {"152"}` (DeckGenerator.kt + cards.js `buildDeckCore(..., banned)`). Seznam pro další moc silné karty.
+- Animace: `livingWall()`, `necro()`, `wardRise()`, `hydraBite()` (BattleFxEffects5), `transmute()` (BattleFxEffects3), Hydra = `dragon(3)` (zelený jedovatý drak). Zvuky `tools/zvuk_karty_0105.py`. Arty dávka `nove_0105.json` (Hydra i hlava jako dračí bestie, ne had), přehled `design/art_review/nove_0105_prehled.png`.
+- Deckbuilder.html a regen_sim_db znají nové efekty (WS, APD, WRD, DCV, RPW). Testy `NewEffects0105Test` (8), serverový skript ověřil dvoukrokovou přeměnu, ward proti Hydře, Živou hradbu, Nekromanta a zákaz v supernáhodném balíčku. Emulátor: všechny animace, dialog Přeměny (2 kroky), kupole + odznak, AI Hydra pod wardem nic neubrala.
+- Simulace (4000 her, ±1,6, super / balanced): Pakt −2,2 / −9,0; Živá hradba +1,9 / +2,4; Nekromant +21 / +16; Kámen mudrců +2,3 / +2,5; Hydra +12 / +30; Neprůrazná −2,7 / −2,1; Démon +21 / +19. Hydra v balanced vychází +30 i s útokem 1 nebo bez hlav → podezřelá interakce se zahozením v simulaci, neověřeno.
+- Pozor online: starý klient nezná karty 151–156 ani rozhodnutí `DecisionConvertResource` (zasekl by se). Zvážit PROTOCOL_VERSION.
+
+## [2026-12-02] sim | Revize hodnocení karet v simulaci
+
+- Zjištěno: všechny dřívější pokusy s ručně upraveným `cards.json` byly neplatné – `syncCards` ho při buildu přegeneruje z cards.js (Hydra „nezávislá na hlavách“, varianty Krvavého paktu přes JSON). Platné byly jen varianty zadané ve specifikaci.
+- EngineSimulation: sloupec *tempo* (limit kol, `ENGINE_SIM_TEMPO`/`ENGINE_SIM_ROUNDS`), statistika konců her, `ENGINE_SIM_OVERRIDE` pro další karty, efekty při zahození ve specifikaci (`Z…`), nové kódy (DC, WS, APD, WRD, DCV, RPS, SCA), test `randomModeDiag`.
+- Výsledek (balanced, 3000 her, ±1,8, celá hra / tempo): Pakt −9,9/−1,6; Živá hradba +3,1/+4,0; Nekromant +15,5/+0,3; Kámen mudrců +0,9/+2,6; Hydra +30,0/+7,5 (bez hlav +19, 2 hlavy +23 v celé hře); Neprůrazná −2,0/−2,0; Ogr +13,1/+9,3; Démon +19,0/+3,8; Průzkumník −2,7/+2,6.
+- Nekromant a Živá hradba ukazují v ruce aktuální poškození v závorce (`CardPreview`, `cardPreviewInput` v GameCardView.kt, stav nastavuje GameScreen / OnlineGameScreen).
+
+## [2026-12-02] fix | Archmág – efekt i na líznuté karty (skutečná příčina), větší odznak aury
+
+- Příčina: `Hold.victimHand` si v `observe` uložil HODNOTU lambdy `myHand`/`oppHand` z okamžiku zahrání, ta drží starý seznam karet v ruce – `freshHex()` pak pořád vracel 2 karty. Teď `{ myHand() }` (čte vlastnost při každém volání). Ověřeno v emulátoru: počet karet 2→5, zlevnění zasáhne všech 5.
+- Odznak aury (AuraUi.kt) 44 dp místo 30, číslo kol ve 19dp kroužku vycentrované (bez písmového odsazení, LineHeightStyle Center/Trim.Both).
+
+## [2026-12-02] wiki | Katalog karet
+
+- `tools/card_catalog.js` → `wiki/cards/catalog.md`: všech 212 karet podle suroviny a ceny (rarita, combo, český popis, hrubé body) + medián bodů za 1 surovinu a čisté efekty podle ceny. Přegenerovat po každé změně karet.
+- wiki/CLAUDE.md: opravena zastaralá poznámka (cards.json se při buildu generuje z cards.js) a přidáno pravidlo porovnat návrh s katalogem.
+
+## [2026-12-02] art | dávka aury_0212 (tools/art_batch.py)
+
+- Cech stavitelů: Bird's-eye view looking straight down into a busy medieval stonemasons' yard beside a half-built fortress wall: wooden cranes with treadwheels hoisting cut ston… (krea, varianta 2, seed 463466293802) + reflektor.
+- Polní tábor: Wide twilight panorama of a military field camp on a hill facing an enemy castle in the distance: rows of striped canvas tents, banners on poles, glowing campfi… (krea, varianta 1, seed 329799410358) + reflektor.
+- Krvavý měsíc: A huge blood-red full moon filling half the night sky above a jagged black mountain ridge; crimson moonlight floods a battlefield below where countless raised s… (krea, varianta 2, seed 222079297704) + reflektor.
+- Mor: Close-up of a rotting castle gate and walls consumed by plague: crumbling mossy stones oozing sickly green slime, swarms of rats pouring out of cracks, a black … (krea, varianta 1, seed 594093772718) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-02] ingest | Karty s trvajícím efektem: Cech stavitelů, Polní tábor, Krvavý měsíc, Mor; Kámen mudrců legendární
+
+- Nový efekt `AddAura(kind, turns, amount, onOpponent)` (CardEffect, CardRepository, GameLogic, engine.js, cards.js helper `aura()`), `Aura.amount`, tiky na začátku tahu `generateResources()` → `applyAuraTicks()` (klient GameViewModel, server `_advanceTurn`, EngineSimulation). Krvavý měsíc přičítá `attackBonus` ke všem útokům na hráče. Podrobně [[mechanics/auras]].
+- `"157"` Cech stavitelů (4 kámen, R): 3 tahy hradby +8. `"158"` Polní tábor (4 útok, R): zaútočí za 5, 2 tahy zaútočí za 5. `"C49"` Krvavý měsíc (4 chaos, E): zaútočí za 8, tento + 2 tahy útoky +3. `"C50"` Mor (4 chaos, R): hrad −5, soupeřovy 3 tahy hrad −3.
+- Kámen mudrců `"153"`: rarita LEGENDARY, z popisu odstraněno „(1:1)“.
+- Simulace (balanced, 3000 her, ±1,8, celá hra / tempo): Cech (+6) +2,8/+6,3, (+7) +4,9/+6,1, (+8) +4,4/+10,9 vs Kamenný val +5,1/+9,2 → +8. Tábor +21,4/+13,9 vs Silný úder +17,6/+11,2. Měsíc (útok 6) +8,4/+6,4, (útok 8) +15,3/+10,2 vs Chaotický štít +4,8/+13,0 → útok 8. Mor +33,7/+20,9 vs Daň z chaosu +28,9/+20,8.
+- Arty dávka `aury_0212`, zvuky `tools/zvuk_karty_aury.py` (Stable Audio vrstvy v design/zvuky_dalsi/karty_aury), animace přes existující efekty (blueprint, horn+volley, warcry, poison). Odznaky aur v AuraUi.kt, logy tiků, deckbuilder.html (popis + zjednodušená simulace `AUR`), regen_sim_db. Testy `AuraCardsTest` (5).
+- Pozor online: starší klient nezná `AddAura` → karty bez efektu v popisu, server je ale vyhodnotí správně.
+
+## [2026-12-02] art | dávka ocista_0212 (tools/art_batch.py)
+
+- Očista: Macro close-up of a silver ritual bowl filled with glowing clear water on a weathered stone altar; above it a cracked black rune tablet crumbles into drifting m… (krea, varianta 1, seed 404899460853) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-02] ingest | Keyword Aura (N), tiky s animací, Očista, Průzkumník ruší aury, nová Hydra, kratší texty, deckbuilder ukazuje vytvářené karty
+
+- Keyword „Aura (N)“: texty Cechu („Aura (3): hradby +8“), Polního tábora, Krvavého měsíce a Moru zkráceny; vysvětlení v popupu odznaku (`auraKeyword`). Krvavý měsíc sjednocen s ostatními: aura (2) se spouští na začátku tahu a dává útokům v tom tahu +3 (`PlayerState.attackBonusTurn`, server `state.attackBonusTurn`); cards.js `aura('BLOOD_MOON',2,3)`.
+- Animace tiků aur (BattleFxEffects6.kt: `masonsTick`, `campTick`, `moonTick`, `plagueTick`) přes `BattleFxHost.auraTicks()` a počítadlo `auraTickSeq`/`lastAuraTick` (klient i server → online). Ověřeno na emulátoru (Pixel_6, 4 GB; s 2 GB hra efekty vypíná jako slabé zařízení a demo zabil low-memory killer).
+- Hydra `"154"`: nová vlastní animace `hydraNecks()` – bažinatá tůň před cílem, tři šupinaté krky (kreslené, ne sprite draka) postupně koušou do stavby; cue zvuku 0,89 s.
+- Průzkumník `"D01"`: navíc `DispelRandomAura` (zruší soupeři náhodnou auru, ne kletbu). Nová karta Očista `"159"` (2 magie, R): `DecisionDispelAura` – vyber auru v overlayi Rozhodnutí; zahození magie +2. Art dávka `ocista_0212` (varianta 1), zvuk `ocista.wav`, animace `cleanse()`. Klient (GameViewModel, AI `bestDispel`, AiEngine), online (OnlineLobbyViewModel), server (engine.js, GameSession.js), deckbuilder.html, regen_sim_db.
+- Kratší texty: Vize („**Rozhodnutí:** vezmi 1 ze 4 horních karet balíčku, zlevni ji o 2.“), Živá hradba („Zaútočí za své hradby, ty padnou na 0. | **Zahození:** kámen +1 za 5 hradeb.“).
+- Chrám `"060"`: hrad +18, **kámen +2**.
+- Deckbuilder (DeckBuilderScreen.kt): v náhledu karty vlevo menší náhledy karet, které karta vytváří (`AddCardsToDeck`/`AddToOpponentDeck`, i v zahození a podmínkách), max 2 pod sebou.
+- Testy `AuraCardsTest` (7).
+
+## [2026-12-02] release | v0.10.5
+
+- versionCode 36, versionName 0.10.5; CHANGELOG [Nevydáno] → [0.10.5]. Obsah: aury (Neprůrazná magie, Cech stavitelů, Polní tábor, Krvavý měsíc, Mor, keyword Aura (N), tiky s animací, Očista, Průzkumník ruší aury), Krvavý pakt, Živá hradba, Nekromant, Kámen mudrců (legendární), Hydra + Hlava hydry (vlastní animace), katalog karet, revize simulace. PROTOCOL_VERSION beze změny (rozhodnutí 2026-09-26) – starší klienti neznají nová Rozhodnutí (Kámen mudrců, Očista) → doporučeno aktualizovat klienta i server současně.

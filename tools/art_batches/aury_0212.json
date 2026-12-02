@@ -1,0 +1,26 @@
+[
+  {
+    "art": "art_cech_stavitelu",
+    "title": "Cech stavitelů",
+    "count": 4,
+    "prompt": "Bird's-eye view looking straight down into a busy medieval stonemasons' yard beside a half-built fortress wall: wooden cranes with treadwheels hoisting cut stone blocks, scaffolding, stacks of ashlar, chisels and mallets on workbenches, tiny distant workers seen from above. Bright midday sun, dominant warm sandstone beige, terracotta roof tiles and fresh timber yellow, crisp shadows, no teal. No text, no border"
+  },
+  {
+    "art": "art_polni_tabor",
+    "title": "Polní tábor",
+    "count": 4,
+    "prompt": "Wide twilight panorama of a military field camp on a hill facing an enemy castle in the distance: rows of striped canvas tents, banners on poles, glowing campfires, stacked spears and shields, a loaded ballista aimed at the far castle. No close figures. Dusk sky with a burning orange horizon and deep indigo above, dominant orange firelight and indigo, no teal. No text, no border"
+  },
+  {
+    "art": "art_krvavy_mesic",
+    "title": "Krvavý měsíc",
+    "count": 4,
+    "prompt": "A huge blood-red full moon filling half the night sky above a jagged black mountain ridge; crimson moonlight floods a battlefield below where countless raised spear tips and blades glint red like a sea of steel. Silhouettes only, no faces. Dominant crimson and black with a thin silver mist, no teal. No text, no border"
+  },
+  {
+    "art": "art_mor",
+    "title": "Mor",
+    "count": 4,
+    "prompt": "Close-up of a rotting castle gate and walls consumed by plague: crumbling mossy stones oozing sickly green slime, swarms of rats pouring out of cracks, a black plague-doctor mask with a long beak lying on the cobbles, dead crows, poisonous yellow-green fog creeping along the ground. No people. Dominant sickly yellow-green, bruise purple and grey-brown, dim overcast light, no teal. No text, no border"
+  }
+]

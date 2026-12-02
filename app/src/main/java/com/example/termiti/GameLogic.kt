@@ -38,6 +38,8 @@ fun applyEffects(
     onHandCostAfterDraw: ((Int) -> Unit)? = null
 ) {
     val oppCastleBefore = opponent.castleHP
+    // Neprůrazná magie: kdo ji má, nesmí přijít o hrad ani hradby – ztráty se na konci vrátí
+    val oppWallBefore = opponent.wallHP; val selfCastleBefore = self.castleHP; val selfWallBefore = self.wallHP
     for (effect in effects) when (effect) {
         is CardEffect.AddResource   ->
             self.resources[effect.type] = ((self.resources[effect.type] ?: 0) + effect.amount).coerceIn(0, MAX_RESOURCE)
@@ -60,9 +62,10 @@ fun applyEffects(
         }
 
         is CardEffect.AttackPlayer  -> {
-            val dmg      = effect.amount.coerceAtMost(opponent.wallHP)
+            val total    = effect.amount + self.attackBonus
+            val dmg      = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
-            val overflow = effect.amount - dmg
+            val overflow = total - dmg
             if (overflow > 0) opponent.castleHP -= overflow
         }
 
@@ -204,7 +207,7 @@ fun applyEffects(
             }
         }
 
-        is CardEffect.StealCastle -> {
+        is CardEffect.StealCastle -> if (!opponent.warded) {
             val stolen = minOf(effect.amount, opponent.castleHP.coerceAtLeast(0))
             opponent.castleHP -= stolen
             self.castleHP = (self.castleHP + stolen).coerceAtMost(MAX_CASTLE)
@@ -306,7 +309,7 @@ fun applyEffects(
         // Pasivní příznak – transformace probíhá v transformShapeShifters() při startu tahu
         is CardEffect.ShapeShift -> { /* no-op */ }
 
-        is CardEffect.Breakthrough -> if (opponent.castleHP < oppCastleBefore) {
+        is CardEffect.Breakthrough -> if (opponent.castleHP < oppCastleBefore && !opponent.warded) {
             self.brokeThrough = true
             applyEffects(
                 listOf(CardEffect.DrawCard(effect.draw)), self, opponent, allCards, xValue,
@@ -315,8 +318,34 @@ fun applyEffects(
             )
         }
 
+        is CardEffect.WallStrike -> {
+            val total = self.wallHP + self.attackBonus
+            self.wallHP = 0
+            val dmg = total.coerceAtMost(opponent.wallHP)
+            opponent.wallHP -= dmg
+            if (total > dmg) opponent.castleHP -= total - dmg
+        }
+
+        is CardEffect.AttackPerDiscard -> {
+            val total = self.discardPile.size * effect.perCard + self.attackBonus
+            val dmg   = total.coerceAtMost(opponent.wallHP)
+            opponent.wallHP -= dmg
+            if (total > dmg) opponent.castleHP -= total - dmg
+        }
+
+        is CardEffect.Ward -> self.addAura(AURA_WARD, effect.turns)
+
+        is CardEffect.DispelRandomAura ->
+            opponent.auras.filter { it.kind !in CURSE_AURAS }.randomOrNull()?.let { opponent.auras.remove(it) }
+        is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
+
+        is CardEffect.AddAura -> (if (effect.onOpponent) opponent else self).addAura(effect.kind, effect.turns, effect.amount)
+
+        is CardEffect.ResourcePerWall ->
+            self.resources[effect.type] = ((self.resources[effect.type] ?: 0) + self.wallHP / effect.per.coerceAtLeast(1)).coerceAtMost(MAX_RESOURCE)
+
         is CardEffect.MomentumAttack -> {
-            val total = effect.base + self.attackCardsThisTurn * effect.bonusPerAttack
+            val total = effect.base + self.attackCardsThisTurn * effect.bonusPerAttack + self.attackBonus
             val dmg   = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             val overflow = total - dmg
@@ -333,6 +362,7 @@ fun applyEffects(
         is CardEffect.PeekAndStealHand      -> { /* řeší ViewModel */ }
         is CardEffect.SmartJoker            -> { /* řeší ViewModel */ }
         is CardEffect.DecisionChooseResource -> { /* řeší ViewModel */ }
+        is CardEffect.DecisionConvertResource -> { /* řeší ViewModel */ }
 
         is CardEffect.Mirror -> {
             val src = opponent.lastPlayedCard
@@ -371,6 +401,59 @@ fun applyEffects(
             }
         }
     }
+    if (opponent.warded) { opponent.castleHP = maxOf(opponent.castleHP, oppCastleBefore); opponent.wallHP = maxOf(opponent.wallHP, oppWallBefore) }
+    if (self.warded)     { self.castleHP = maxOf(self.castleHP, selfCastleBefore);         self.wallHP = maxOf(self.wallHP, selfWallBefore) }
+}
+
+/** Kámen mudrců: celá zásoba suroviny [from] se přemění na [to] (1:1). */
+/**
+ * Spustí aury na začátku tahu [self] (vrací je [PlayerState.generateResources]):
+ * Krvavý měsíc útoky v tomto tahu +N, Cech stavitelů hradby +N, Polní tábor zaútočí za N (s Krvavým měsícem, proti wardu nic), Mor hrad −N.
+ */
+fun applyAuraTicks(fired: List<Aura>, self: PlayerState, opponent: PlayerState) {
+    if (fired.isNotEmpty()) { self.auraTickSeq++; self.lastAuraTick = fired.map { it.kind } }
+    for (a in fired) when (a.kind) {
+        AURA_BLOOD_MOON -> self.attackBonusTurn += a.amount
+        AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
+        AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
+        AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
+    }
+}
+
+/** Očista: možnosti = aury obou stran jako karty (id `__aura_me_KIND` / `__aura_opp_KIND`, art a popis z karty, ze které aura je). */
+fun auraOptionCards(self: PlayerState, opponent: PlayerState, allCards: List<Card>): List<Card> {
+    val ls = LanguageManager.currentStrings
+    fun card(a: Aura, mine: Boolean): Card? {
+        val src = AURA_SOURCE[a.kind] ?: return null
+        val t = allCards.find { it.id == src } ?: return null
+        return auraOptionCard(t, a.kind, mine, a.turnsLeft, ls)
+    }
+    return self.auras.mapNotNull { card(it, true) } + opponent.auras.mapNotNull { card(it, false) }
+}
+
+/** Jedna volba Očisty (sdílí offline i online nabídka). */
+fun auraOptionCard(template: Card, kind: String, mine: Boolean, turns: Int, ls: AppStrings): Card = template.copy(
+    id = "__aura_${if (mine) "me" else "opp"}_$kind",
+    name = LanguageManager.cardName(template.id, template.name),
+    description = (if (mine) ls.auraYours else ls.auraTheirs).format(turns),
+    cost = 0, costModifier = 0, effects = emptyList(), discardEffects = emptyList(), isPlaceholder = true
+)
+
+/** Zruší auru podle volby Očisty; vrací název karty aury (pro log) nebo null. */
+fun dispelChosenAura(chosenId: String, self: PlayerState, opponent: PlayerState): String? {
+    val mine = chosenId.startsWith("__aura_me_")
+    val kind = chosenId.removePrefix("__aura_me_").removePrefix("__aura_opp_")
+    val owner = if (mine) self else opponent
+    val a = owner.auras.firstOrNull { it.kind == kind } ?: return null
+    owner.auras.remove(a)
+    return AURA_SOURCE[kind]?.let { LanguageManager.cardName(it, it) }
+}
+
+fun convertResource(p: PlayerState, from: ResourceType, to: ResourceType) {
+    if (from == to) return
+    val n = p.resources[from] ?: 0
+    p.resources[from] = 0
+    p.resources[to] = ((p.resources[to] ?: 0) + n).coerceAtMost(MAX_RESOURCE)
 }
 
 /**

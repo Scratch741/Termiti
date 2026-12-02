@@ -132,6 +132,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         var frac = 0.0
         /** Oběť efektu: index jejího hradu v životech (0 hráč, 2 soupeř). */
         var victim = -1
+        /** Karet v ruce hrajícího hned po zahrání, před dolíznutím (Archmág). */
+        var handAtPlay = -1
         /** Podíl zásahu pro životy [i]; dělené střely ubírají nejdřív hradbě, pak hradu. */
         fun fracOf(i: Int): Double {
             val w = run?.share ?: 0.0
@@ -306,8 +308,10 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (cf != null || card == null || action == CardAction.PLAYED) for (h in holds) if (h.to == null) h.to = actual.copyOf()
             if (cf != null) {
                 val h = Hold(cf, card!!, action, isPlayer, actual.copyOf(), resPrev.copyOfRange(if (isPlayer) 4 else 0, if (isPlayer) 8 else 4))
-                h.victimHand = if (isPlayer == (h.card.fxId !in OWN_HAND_FX)) oppHand else myHand
+                // Lambda přes vlastnost, ne její hodnota: myHand/oppHand se mění s každým složením (líznuté karty)
+                h.victimHand = if (isPlayer == (h.card.fxId !in OWN_HAND_FX)) { { oppHand() } } else { { myHand() } }
                 h.victimCards = handPrev[if (isPlayer) 1 else 0]
+                h.handAtPlay = res[if (isPlayer) 18 else 19]
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
@@ -413,6 +417,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (h.cf.aim == FxAim.HP) { run.lossCastle = loss(h, h.victim); run.lossWall = loss(h, h.victim + 1); run.castleB = bld(dir < 0, false); run.wallB = bld(dir < 0, true) }
             h.run = run
             run.avail = h.avail
+            run.selfGain = change(h, if (dir > 0) 0 else 2)
             begin(h, run, clip, cue, res)
             h.began.complete(Unit)
             var waited = 0L
@@ -454,7 +459,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         eng.start(run) {
             h.cf.run(this)
-            if (h.card.fxId == "128") hi.start(run) { magicDiscount(1.25) }
+            if (h.card.fxId == "128") hi.start(run) { magicDiscount(1.25, h.handAtPlay + h.card.fxSource().effects.sumOf { (it as? CardEffect.DrawCard)?.count ?: 0 }) }
             if (clip != null && cue != null) {
                 at(cue.start) { clip.fire() }
                 if (resId != null) cue.more.forEach { d -> val c = SoundManager.prepare(resId); h.clips.add(c); at(cue.start + d) { c.fire() } }
@@ -462,6 +467,24 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         BattleFxClock.acting = true
         if (h.cf.aim == FxAim.NONE) { h.frac = 1.0; BattleFxClock.busyFor(1600) }
+        running = true
+    }
+
+    /** Poslední viděné počítadlo tiků aur (hráč, soupeř); −1 = ještě nic. */
+    private val tickSeen = IntArray(2) { -1 }
+    /** Aury spuštěné na začátku tahu ([PlayerState.auraTickSeq] vzrostl) → krátká animace. */
+    fun auraTicks(isPlayer: Boolean, seq: Int, kinds: List<String>) {
+        val i = if (isPlayer) 0 else 1
+        val prev = tickSeen[i]; tickSeen[i] = seq
+        if (prev < 0 || seq <= prev || !enabled || fx.art == null || !sync()) return
+        fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
+        val d = if (isPlayer) 1 else -1
+        for (k in kinds.distinct()) when (k) {
+            AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { masonsTick() }
+            AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { campTick() }
+            AURA_BLOOD_MOON -> fx.start(FxRun(bld(!isPlayer, false), d)) { moonTick() }
+            AURA_PLAGUE     -> fx.start(FxRun(bld(isPlayer, false), -d)) { plagueTick() }
+        }
         running = true
     }
 
@@ -572,6 +595,8 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
         *IntArray(8) { k -> (if (k < 4) player else ai).mines[FX_RES[k % 4]] ?: 0 }, player.hand.size, ai.hand.size)
     host.turnGains = if (player.deck.any { it.id == "__dummy__" } || ai.deck.any { it.id == "__dummy__" }) null
                      else listOf(player.gainResourcePerCardPlayed.toList(), ai.gainResourcePerCardPlayed.toList())
+    host.auraTicks(true, player.auraTickSeq, player.lastAuraTick)
+    host.auraTicks(false, ai.auraTickSeq, ai.lastAuraTick)
     val shown = host.observe(v, res, card, action, byPlayer)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }

@@ -610,6 +610,7 @@ fun NewBattlefield(
             glowWall    = TutTarget.PLAYER_WALL in tutorialTargets,
             scale       = if (arena) ARENA_CASTLE_SCALE else 1f,
             medallions  = arena,
+            warded      = playerState.warded,
             modifier    = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = if (arena) 18.dp else 8.dp, bottom = if (arena) ARENA_GROUND else 0.dp)
@@ -625,6 +626,7 @@ fun NewBattlefield(
             glowCastle  = TutTarget.ENEMY_CASTLE in tutorialTargets,
             scale       = if (arena) ARENA_CASTLE_SCALE else 1f,
             medallions  = arena,
+            warded      = aiState.warded,
             modifier    = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = if (arena) 18.dp else 8.dp, bottom = if (arena) ARENA_GROUND else 0.dp)
@@ -1509,6 +1511,8 @@ private fun NewCastleStructure(
     scale: Float = 1f,
     /** Aréna: medailony životů u paty hradu a hradby. */
     medallions: Boolean = false,
+    /** Neprůrazná magie: přes stavbu se klene kopule ([wardDome]). */
+    warded: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val accentColor = if (isPlayer) Teal    else Crimson
@@ -1546,7 +1550,7 @@ private fun NewCastleStructure(
                 contact(cx, cw * 0.5f, 0.8f)
                 if (wallHp > 0) contact(wx, ww * 0.62f, 0.7f)
             } else Modifier
-        ),
+        ).wardDome(warded),
         verticalAlignment     = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(3.dp * scale)
     ) {

@@ -128,7 +128,8 @@ class EngineSimulation {
             val opp = if (aTurn) b else a
 
             // Začátek tahu: suroviny, líz (začínající hráč v 1. tahu nelíže)
-            me.generateResources()
+            applyAuraTicks(me.generateResources(), me, opp)
+            gs.checkWinCondition()?.let { return Outcome(it, gs.currentTurn, "aura", track) }
             if (!first && me.deck.isNotEmpty()) {
                 val dr = me.drawCards(1, maxHand)
                 if (dr.traps.isNotEmpty()) gs.checkWinCondition()?.let { return Outcome(it, gs.currentTurn, "past", track) }
@@ -159,6 +160,11 @@ class EngineSimulation {
 
             // Kolo končí tahem druhého hráče
             if (aTurn != aStarts) { gs.currentTurn++; track.castles.add(intArrayOf(a.castleHP, b.castleHP, a.wallHP, b.wallHP)) }
+            val cap = roundCap
+            if (cap != null && gs.currentTurn > cap) {
+                val sa = a.castleHP * 2 + a.wallHP; val sb = b.castleHP * 2 + b.wallHP
+                return Outcome(when { sa > sb -> GameResult.PLAYER_HP_WINS_TURN_LIMIT; sb > sa -> GameResult.AI_HP_WINS_TURN_LIMIT; else -> GameResult.DRAW }, gs.currentTurn, null, track)
+            }
             if (a.hand.isEmpty() && a.deck.isEmpty() && b.hand.isEmpty() && b.deck.isEmpty())
                 return Outcome(gs.resolveByHp(), gs.currentTurn, null, track)
             gs.checkWinCondition()?.let { return Outcome(it, gs.currentTurn, null, track) }
@@ -298,7 +304,7 @@ class EngineSimulation {
             fx is CardEffect.DecisionFromDiscard  || fx is CardEffect.DecisionFromDeck    ||
             fx is CardEffect.DecisionDrawFromDeck || fx is CardEffect.DecisionMine        ||
             fx is CardEffect.SmartJoker           || fx is CardEffect.PeekAndStealHand   ||
-            fx is CardEffect.DecisionChooseResource
+            fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource
         val copied: List<CardEffect> = when {
             card.effects.any { it is CardEffect.Mirror } -> opp.lastPlayedCard?.effects?.filter(::isDecision) ?: emptyList()
             card.effects.any { it is CardEffect.Clone }  -> me.lastPlayedCard?.effects?.filter(::isDecision) ?: emptyList()
@@ -336,6 +342,7 @@ class EngineSimulation {
             else fx.options.minByOrNull { me.resources[it.type] ?: 0 }?.let {
                 me.resources[it.type] = ((me.resources[it.type] ?: 0) + it.amount).coerceAtMost(MAX_RESOURCE)
             }
+            is CardEffect.DecisionConvertResource -> bestConvert(me)?.let { (from, to) -> convertResource(me, from, to) }
             else -> {}
         }
     }
@@ -350,6 +357,23 @@ class EngineSimulation {
         var winsBy10 = 0; var winsBy12 = 0
         val finishers = mutableMapOf<String, Int>()
     }
+
+    /** Jak hra skončila: hrad (zboření / dostavění), balíčky (oba vyčerpané → srovnání hradů), limit (kola). */
+    private fun endKind(r: GameResult) = when (r) {
+        GameResult.PLAYER_HP_WINS, GameResult.AI_HP_WINS, GameResult.DRAW -> "deck"
+        GameResult.PLAYER_HP_WINS_TURN_LIMIT, GameResult.AI_HP_WINS_TURN_LIMIT -> "limit"
+        else -> "castle"
+    }
+
+    /** Úpravy dalších karet pro náhodné módy: ENGINE_SIM_OVERRIDE="155=3:AP6,154=6:AP15:ZDECK.155.2" (zápis jako u ENGINE_SIM_RANDOM). */
+    private fun globalOverrides(): Map<String, Card> = System.getenv("ENGINE_SIM_OVERRIDE")?.split(',')
+        ?.map { it.trim() }?.filter { it.isNotEmpty() }
+        ?.associate { spec -> spec.substringBefore('=').trim() to cardFromSpec(spec) } ?: emptyMap()
+
+    /** Limit kol (ENGINE_SIM_ROUNDS): po N kolech rozhodne hrad + polovina hradeb – měří „tempo“ bez vlivu vyčerpání balíčků. */
+    @Volatile private var roundCap: Int? = System.getenv("ENGINE_SIM_ROUNDS")?.toIntOrNull()
+    /** Druhý sloupec v náhodných módech: tempo do N kol (ENGINE_SIM_TEMPO, výchozí 15, 0 = vypnout). */
+    private val tempoRounds = System.getenv("ENGINE_SIM_TEMPO")?.toIntOrNull() ?: 15
 
     private fun isWinA(r: GameResult) = r == GameResult.AI_CASTLE_DESTROYED || r == GameResult.PLAYER_CASTLE_BUILT ||
         r == GameResult.PLAYER_HP_WINS || r == GameResult.PLAYER_HP_WINS_TURN_LIMIT
@@ -603,6 +627,8 @@ class EngineSimulation {
                 part.toIntOrNull() != null -> card.copy(cost = part.toInt())
                 part == "combo"            -> card.copy(isCombo = true)
                 part == "nocombo"          -> card.copy(isCombo = false)
+                // Z… = efekty při zahození ("Z" samotné = žádné), např. 154=6:AP15:ZDECK.155.2
+                part.startsWith("Z")       -> card.copy(discardEffects = part.drop(1).split('+').filter { it.isNotEmpty() }.map(::fxFromCode))
                 else                       -> card.copy(effects = part.split('+').map(::fxFromCode))
             }
         }
@@ -628,7 +654,9 @@ class EngineSimulation {
         val mode   = System.getenv("ENGINE_SIM_MODE") ?: "super"
         val out = StringBuilder()
         out.appendLine("Herní engine – hodnota karty v módu '$mode', $n her na řádek, $copies kopie nahrazeny " +
-                       "(hrad 30). Výhry hráče s kartou X proti hráči s kartou Y, jinak stejný balíček.")
+                       "(hrad 30). Výhry hráče s kartou X proti hráči s kartou Y (− 50 %), jinak stejný balíček.")
+        out.appendLine("  celá hra = do konce (často do vyčerpání balíčků – zvýhodní karty, které balíček prodlouží, a znevýhodní lízání);")
+        out.appendLine("  tempo = konec po ${tempoRounds}. kole, vyhrává větší hrad ×2 + hradby. Úpravy cards.json se neprojeví (build ho přegeneruje z cards.js) – varianty zadávej v příkazu.")
         val t0 = System.currentTimeMillis()
         for (row in spec!!.split(';').filter { it.isNotBlank() }) {
             val (label, pair) = row.split('=', limit = 2)
@@ -638,12 +666,21 @@ class EngineSimulation {
             val xId = if ('=' in xs) "XSIM" else xs
             val yId = if ('=' in ys) "YSIM" else ys
             overrides = buildMap {
+                putAll(globalOverrides())
                 if (xId == "XSIM") put(xId, cardFromSpec(xs).copy(id = xId))
                 if (yId == "YSIM") put(yId, cardFromSpec(ys).copy(id = yId))
             }
-            val pct = pairedWinPct(xId, yId, n, mode, copies)
+            val ends = java.util.concurrent.ConcurrentHashMap<String, Int>()
+            val pct = pairedWinPct(xId, yId, n, mode, copies, ends)
             val se = 100 * Math.sqrt(0.25 / n)
-            out.appendLine(String.format("  %-46s X %5.1f %%  (%+.1f ± %.1f)", label, pct, pct - 50, 2 * se))
+            val deckOut = 100.0 * (ends["deck"] ?: 0) / n
+            // Tempo: stejné měření, jen hra končí po N kolech (hrad ×2 + hradby) – bez vlivu vyčerpání balíčků
+            val tempo = if (tempoRounds > 0 && roundCap == null) {
+                roundCap = tempoRounds
+                try { pairedWinPct(xId, yId, n, mode, copies) - 50 } finally { roundCap = null }
+            } else null
+            out.appendLine(String.format("  %-34s celá hra %+6.1f   tempo %s   ±%.1f   (hry do vyčerpání balíčků %4.1f %%)",
+                label, pct - 50, tempo?.let { String.format("%+6.1f", it) } ?: "   –  ", 2 * se, deckOut))
             println("hotovo: $label (${(System.currentTimeMillis() - t0) / 1000} s)")
         }
         overrides = emptyMap()
@@ -652,11 +689,46 @@ class EngineSimulation {
     }
 
     /**
+     * Diagnostika párového měření: jak hry končí (zboření / dostavění / došly balíčky / limit kol),
+     * kolik kol trvají a co AI se sledovanou kartou X dělá (zahraje / zahodí / nechá v ruce).
+     *   ENGINE_SIM_DIAG="154" (+ ENGINE_SIM_MODE, ENGINE_SIM_GAMES)
+     */
+    @Test
+    fun randomModeDiag() {
+        val x = System.getenv("ENGINE_SIM_DIAG"); assumeTrue("Spouští se jen s ENGINE_SIM_DIAG", x != null)
+        val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 2000
+        val mode = System.getenv("ENGINE_SIM_MODE") ?: "super"
+        trackId = x; overrides = globalOverrides()
+        val ends = java.util.concurrent.ConcurrentHashMap<String, Int>()
+        val rounds = java.util.concurrent.atomic.AtomicLong(); val played = IntArray(2); val disc = IntArray(2); var wins = 0.0
+        repeat(n) {
+            val baseA = if (mode == "balanced") buildBalancedDeck(allCards) else buildSuperRandomDeck(allCards)
+            val baseB = if (mode == "balanced") buildBalancedDeck(allCards) else baseA
+            fun withX(d: Map<String, Int>, id: String): Map<String, Int> {
+                val m = d.toMutableMap(); repeat(2) { val k = m.keys.random(); m[k] = m.getValue(k) - 1; if (m[k] == 0) m.remove(k) }
+                m[id] = (m[id] ?: 0) + 2; return m
+            }
+            val o = playGame(withX(baseA, x!!), withX(baseB, "BLANK"), startCastle = 30, target = 70, wallCap = MAX_WALL)
+            wins += if (isWinA(o.result)) 1.0 else if (isWinB(o.result)) 0.0 else 0.5
+            ends.merge(o.result.name, 1, Int::plus); rounds.addAndGet(o.rounds.toLong())
+            if (o.track.playedRound[0] > 0) played[0]++; disc[0] += o.track.discarded[0]
+        }
+        trackId = null; overrides = emptyMap()
+        val out = StringBuilder()
+        out.appendLine("Diagnostika '$mode': $x (A) proti BLANK (B), $n her. Výhry A ${"%.1f".format(100 * wins / n)} %, průměr ${"%.1f".format(rounds.get().toDouble() / n)} kol.")
+        ends.entries.sortedByDescending { it.value }.forEach { (k, v) -> out.appendLine(String.format("  %-28s %5.1f %%", k, 100.0 * v / n)) }
+        out.appendLine("  karta X zahrána aspoň jednou v ${"%.1f".format(100.0 * played[0] / n)} % her, zahozena ${"%.2f".format(disc[0].toDouble() / n)}× na hru")
+        println(out)
+        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-diag.txt").writeText(out.toString()) }
+    }
+
+    /**
      * Párové měření v náhodném módu: v každé hře se vygeneruje balíček módu a [copies]
      * náhodných karet se nahradí – hráč A dostane [xId], hráč B [yId], jinak stejný balíček
      * (super = sdílený, balanced = každý vlastní). Vrátí výhry A v %. Paralelně.
      */
-    private fun pairedWinPct(xId: String, yId: String, n: Int, mode: String, copies: Int): Double {
+    private fun pairedWinPct(xId: String, yId: String, n: Int, mode: String, copies: Int,
+                             ends: MutableMap<String, Int>? = null): Double {
         fun replace(deck: Map<String, Int>, slots: List<String>, with: String): Map<String, Int> {
             val d = deck.toMutableMap()
             for (id in slots) { val k = d.getValue(id); if (k == 1) d.remove(id) else d[id] = k - 1 }
@@ -676,6 +748,7 @@ class EngineSimulation {
                         fun slots(d: Map<String, Int>) = d.flatMap { (id, k) -> List(k) { id } }.shuffled().take(copies)
                         val o = playGame(replace(baseA, slots(baseA), xId), replace(baseB, slots(baseB), yId), startCastle = 30, target = 70, wallCap = MAX_WALL)
                         p += if (isWinA(o.result)) 1.0 else if (isWinB(o.result)) 0.0 else 0.5
+                        ends?.merge(endKind(o.result), 1, Int::plus)
                     }
                     p
                 }
@@ -751,7 +824,19 @@ class EngineSimulation {
             "BMA" -> CardEffect.BlockMine(ResourceType.ATTACK, a)
             "BMS" -> CardEffect.BlockMine(ResourceType.STONES, a)
             "BMC" -> CardEffect.BlockMine(ResourceType.CHAOS, a)
-            else -> error("Neznámý kód efektu '$code' (AP, AC, AW, SC, BC, BW, ARM/ARA/ARS/ARC, ADM/ADA/ADS/ADC, BMM/BMA/BMS/BMC)")
+            "DC"  -> CardEffect.DrawCard(a)                       // lízni a karet
+            "WS"  -> CardEffect.WallStrike                        // WS0: útok za vlastní hradby
+            "APD" -> CardEffect.AttackPerDiscard(a)               // útok a × odhazovací balíček
+            "WRD" -> CardEffect.Ward(a)                           // Neprůrazná magie na a kol
+            "DCV" -> CardEffect.DecisionConvertResource           // DCV0: Kámen mudrců
+            "RPS" -> CardEffect.ResourcePerWall(ResourceType.STONES, a)   // kámen +1 za každých a hradeb
+            "SCA" -> CardEffect.StealCastle(a)
+            // Aury: MAS Cech (hradby a/kolo, 3 kola), CMP Polní tábor (útok a/kolo, 2 kola), BMN Krvavý měsíc (+a k útokům, 2), PLG Mor (hrad −a/kolo soupeři, 3)
+            "MAS" -> CardEffect.AddAura(AURA_MASONS, 3, a)
+            "CMP" -> CardEffect.AddAura(AURA_CAMP, 2, a)
+            "BMN" -> CardEffect.AddAura(AURA_BLOOD_MOON, 2, a)
+            "PLG" -> CardEffect.AddAura(AURA_PLAGUE, 3, a, onOpponent = true)
+            else -> error("Neznámý kód efektu '$code' (AP, AC, AW, SC, BC, BW, ARM/ARA/ARS/ARC, ADM/ADA/ADS/ADC, BMM/BMA/BMS/BMC, DC, WS, APD, WRD, DCV, RPS)")
         }
     }
 

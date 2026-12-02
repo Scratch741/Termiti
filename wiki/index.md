@@ -28,6 +28,8 @@
 | [[mechanics/combo]] | Combo system, CloneNextPlayed, AI penalty | 2026-05-21 |
 | [[mechanics/win-conditions]] | Win conditions, 99-round limit | 2026-05-21 |
 | [[mechanics/discard]] | Discard mechanic — alternative effects fired on discard | 2026-07-20 |
+| [[mechanics/auras]] | Trvající efekty (aury): Neprůrazná magie, Cech stavitelů, Polní tábor, Krvavý měsíc, Mor; tiky na začátku tahu, max 3, odznaky a kupole | 2026-12-02 |
+| [[cards/catalog]] | Výtah všech karet (cena, rarita, popis, body) + poměry efekt/surovina – generuje `tools/card_catalog.js` | 2026-12-02 |
 
 ## Systems
 

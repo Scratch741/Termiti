@@ -129,6 +129,9 @@ fun NewTopBar(
     oppTimerColor: Color = Color(0xFF4CAF50),
     playerPassives: List<PassiveAbility> = emptyList(),
     aiPassives: List<PassiveAbility> = emptyList(),
+    /** Trvající efekty (aury) – odznaky s počtem kol vedle pasivek. */
+    playerAuras: List<Aura> = emptyList(),
+    aiAuras: List<Aura> = emptyList(),
     /** Rub karet soupeře u jeho počítadla balíčku (kampaň podle lokace, online podle soupeřova profilu). */
     @DrawableRes opponentCardBackResId: Int = R.drawable.card_back_frame,
     /** Klepnutí na vlastní avatar / jméno (online: statistiky hráče). Null = neklikatelné. */
@@ -207,6 +210,7 @@ fun NewTopBar(
                     }
                 }
             }
+            AuraBadges(playerAuras)
             if (playerTimerText != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     Image(painterResource(R.drawable.clock_icon), contentDescription = null, modifier = Modifier.size(10.dp))
@@ -261,6 +265,7 @@ fun NewTopBar(
                     Image(painterResource(R.drawable.clock_icon), contentDescription = null, modifier = Modifier.size(10.dp))
                 }
             }
+            AuraBadges(aiAuras, alignEnd = true)
             if (aiPassives.isNotEmpty()) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -921,7 +926,7 @@ fun HandPanel(
                             onPlay     = { onPlayCard(card) },
                             onDiscard  = { onDiscardCard(card) },
                             conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
-                            xPreview   = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
+                            xPreview   = cardPreviewInput(card, playerResources)
                         ) else Modifier)
                         .graphicsLayer { if (flightState?.isHiddenByDrag(card.id) == true) alpha = 0f }
                         .onGloballyPositioned { c ->
@@ -948,7 +953,7 @@ fun HandPanel(
                         onClick       = { if (!dragMode) onPlayCard(card) },
                         onDiscard     = if (discardOk && !dragMode) { { onDiscardCard(card) } } else null,
                         onLongPress   = if (onLongPressCard != null) { { onLongPressCard(card) } } else null,
-                        xPreview      = if (card.isXCost) (playerResources[card.costType] ?: 0) else null,
+                        xPreview      = cardPreviewInput(card, playerResources),
                         conditionMet  = cardConditionMet(
                             card,
                             playerResources,

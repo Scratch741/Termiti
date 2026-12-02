@@ -8,12 +8,13 @@ const {
 } = require('./cards');
 const {
   MAX_RESOURCE, MAX_CASTLE,
-  createPlayerState, generateResources, drawCards,
+  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE,
   applyEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
 
-const DECISION_TYPES = new Set(['DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource']);
+const DECISION_TYPES = new Set(['DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
+const RES_TYPES = ['MAGIC', 'ATTACK', 'STONES', 'CHAOS'];
 
 /**
  * Ohodnotí vhodnost karty pro aktuální herní situaci.
@@ -39,7 +40,11 @@ function _scoreCardForSituation(card, self, opp, winTarget = 70) {
     fx.type === 'ConditionalEffect' && depth < 3
       ? (checkCondition(fx.condition, self, opp) ? flatten([fx.effect], depth + 1) : [])
       : [fx]);
-  const effects = flatten(card.effects);
+  // Dynamické útoky (Živá hradba, Nekromant) jako obyčejný útok podle stavu hrajícího
+  const plain = fx => fx.type === 'WallStrike' ? { type: 'AttackPlayer', amount: self.wallHP || 0 }
+    : fx.type === 'AttackPerDiscard' ? { type: 'AttackPlayer', amount: ((self.discardPile || []).length + 1) * (fx.perCard || 1) }
+    : fx;
+  const effects = flatten(card.effects).map(plain);
 
   // Výherní karta: 200, mezi více výherními levnější a kombo (stejně jako AiDecisions.kt)
   const winScore = 200 - Math.max(0, (card.cost || 0) + (card.costModifier || 0)) * 0.1 + (card.isCombo ? 0.05 : 0);
@@ -587,7 +592,11 @@ class GameSession {
           })),
           timeoutMs: remainingMs
         };
-        if (effect.type === 'DecisionChooseResource') {
+        if (effect.type === 'DecisionConvertResource') {
+          reconnectMsg.resourceOptions = pd.resourceOptions || [];
+          reconnectMsg.convertStep = pd.convertFrom ? 2 : 1;
+          reconnectMsg.convertFrom = pd.convertFrom || null;
+        } else if (effect.type === 'DecisionChooseResource') {
           reconnectMsg.resourceOptions = effect.options || [];
           reconnectMsg.drain = !!effect.drain;
         }
@@ -915,7 +924,9 @@ class GameSession {
       // (karta je už v discardu, ale efekt by měl proběhnout "před" zahozením)
       const options = this._buildDecisionOptions(side, decisionFx, card.id);
 
-      const isResourceDecision = decisionFx.type === 'DecisionChooseResource';
+      const isConvert = decisionFx.type === 'DecisionConvertResource';
+      const isResourceDecision = decisionFx.type === 'DecisionChooseResource' ||
+        (isConvert && RES_TYPES.some(t => (this.state[side].resources[t] || 0) > 0));
 
       // Pokud nejsou žádné možnosti (prázdný discard / balíček), přeskoč rozhodnutí
       // a pokračuj normálním průběhem – jinak by hráč uvízl bez možnosti výběru.
@@ -925,6 +936,10 @@ class GameSession {
         // (pokračuje pod blokem if decisionFx)
       } else {
       this.pendingDecision = { side, effect: decisionFx, isCombo: card.isCombo || nextComboBoost, options };
+      // Kámen mudrců, 1. krok: suroviny, které hráč má (co dá)
+      if (isConvert) this.pendingDecision.resourceOptions = RES_TYPES
+        .filter(t => (this.state[side].resources[t] || 0) > 0)
+        .map(t => ({ resType: t, amount: this.state[side].resources[t] }));
 
       // Pošli aktuální stav oběma (suroviny odečteny, karta v discardu)
       this._sendStateBoth();
@@ -952,14 +967,19 @@ class GameSession {
           cost:         c.cost,
           costType:     c.costType,
           rarity:       c.rarity,
-          costModifier: c.costModifier || 0
+          costModifier: c.costModifier || 0,
+          ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {})
         })),
         timeoutMs:      decisionTimeoutMs
       };
-      if (isResourceDecision) {
+      if (isConvert) {
+        decisionMsg.resourceOptions = this.pendingDecision.resourceOptions;
+        decisionMsg.convertStep = 1;
+      } else if (isResourceDecision) {
         decisionMsg.resourceOptions = decisionFx.options || [];
         decisionMsg.drain = !!decisionFx.drain;
       }
+      this.pendingDecision.deadline = Date.now() + decisionTimeoutMs;
       this._send(side, decisionMsg);
 
       // Auto-resolve po timeoutu – timebank byl spotřebován celý
@@ -1095,7 +1115,16 @@ class GameSession {
         // Zobrazí celou ruku soupeře (bez placeholderů)
         return opp.hand.filter(c => !isPileJunk(c));
       }
+      case 'DecisionDispelAura': {
+        // Očista: aury obou stran jako karty (baseId = karta, ze které aura je)
+        const mk = (a, mine) => {
+          const t = CARD_MAP.get(AURA_SOURCE[a.kind]);
+          return t ? { ...t, id: `__aura_${mine ? 'me' : 'opp'}_${a.kind}`, baseId: t.id, cost: 0, auraTurns: a.turnsLeft } : null;
+        };
+        return [...(self.auras || []).map(a => mk(a, true)), ...(opp.auras || []).map(a => mk(a, false))].filter(Boolean);
+      }
       case 'DecisionChooseResource':
+      case 'DecisionConvertResource':
         // Žádné karty – možnosti jsou resource options, posílají se zvlášť
         return [];
       default: return [];
@@ -1116,11 +1145,31 @@ class GameSession {
     if (this._decisionTimer) { clearTimeout(this._decisionTimer); this._decisionTimer = null; }
 
     const { effect, isCombo } = this.pendingDecision;
+    if (effect.type === 'DecisionConvertResource' && !this.pendingDecision.convertFrom) {
+      // Kámen mudrců, 1. krok: zapamatuj surovinu a pošli 2. krok (na co se přemění)
+      const pd   = this.pendingDecision;
+      const from = (pd.resourceOptions.find(o => o.resType === chosenId) || pd.resourceOptions[0] || {}).resType;
+      if (from) {
+        pd.convertFrom = from;
+        const n = this.state[side].resources[from] || 0;
+        pd.resourceOptions = RES_TYPES.filter(t => t !== from).map(t => ({ resType: t, amount: n }));
+        const timeoutMs = Math.max(5000, (pd.deadline || Date.now()) - Date.now());
+        this._send(side, { type: 'DECISION_REQUEST', effectType: effect.type, cardType: null, picks: 3, options: [],
+          resourceOptions: pd.resourceOptions, convertStep: 2, convertFrom: from, timeoutMs });
+        this._decisionTimer = setTimeout(() => {
+          if (this.pendingDecision !== pd) return;
+          this.timebank[side] = 0; this._decisionStartedAt = null; this._decisionTurnPhaseMs = null;
+          this._resolveDecision(side, null);
+        }, timeoutMs);
+        return;
+      }
+    }
     // Anti-cheat: vybrat lze jen kartu z NABÍDKY, kterou server poslal. Dřív se chosenId
     // hledalo rovnou v databázi karet / v celém balíčku – upravený klient si tak mohl
     // vzít libovolnou kartu ve hře. Neplatná volba = žádný výběr (efekt propadne).
     // DecisionChooseResource nemá karty; resType se ověřuje proti effect.options níž.
-    if (effect.type !== 'DecisionChooseResource'
+    const convertPd = effect.type === 'DecisionConvertResource' ? this.pendingDecision : null;
+    if (effect.type !== 'DecisionChooseResource' && effect.type !== 'DecisionConvertResource'
         && !this.pendingDecision.options.some(c => c.id === chosenId)) {
       if (chosenId != null) console.warn(`[Decision ${this.gameId}] ${this.name[side]}: volba mimo nabídku (${String(chosenId).slice(0, 40)}) – ignoruji`);
       chosenId = null;
@@ -1272,6 +1321,23 @@ class GameSession {
             this._log(`${this.name[side]} ukradl ze soupeřovy ruky: ${stolen.name}.`);
           }
         }
+        break;
+      }
+      case 'DecisionDispelAura': {
+        if (!chosenId) break;
+        const mine = String(chosenId).startsWith('__aura_me_');
+        const kind = String(chosenId).replace(/^__aura_(me|opp)_/, '');
+        const owner = mine ? self : opp;
+        const before = (owner.auras || []).length;
+        owner.auras = (owner.auras || []).filter(a => a.kind !== kind);
+        if (owner.auras.length < before) this._logFor(side, `${this.name[side]} zrušil auru ${kind}.`);
+        break;
+      }
+      case 'DecisionConvertResource': {
+        // Kámen mudrců, 2. krok: chosenId = cílová surovina (ověří se proti nabídce)
+        const to = ((convertPd.resourceOptions || []).find(o => o.resType === chosenId) || (convertPd.resourceOptions || [])[0] || {}).resType;
+        const n  = convertResource(self, convertPd.convertFrom, to);
+        if (to) this._logFor(side, `${this.name[side]} přeměnil ${n}× ${String(convertPd.convertFrom).toLowerCase()} na ${to.toLowerCase()}.`);
         break;
       }
       case 'DecisionChooseResource': {
@@ -1494,7 +1560,11 @@ class GameSession {
     }
 
     const next = this.state[this.activeSide];
-    generateResources(next);
+    const ticks = generateResources(next);
+    if (ticks.length) {
+      applyAuraTicks(ticks, next, this.state[this.activeSide === 'A' ? 'B' : 'A']);
+      for (const a of ticks) this._log(`${this.name[this.activeSide]}: aura ${a.kind} (${a.amount}).`);
+    }
 
     // quick_draw: hráč B (jde druhý) dostane 1 kartu navíc na začátku svého 1. tahu
     let extraDraw = 0;
@@ -1713,7 +1783,10 @@ class GameSession {
       maxHandSize:     opp.maxHandSize || 7,
       lastPlayedIdx:   this.lastPlayedBySide === oppSide ? this.lastPlayedCardIdx : null,
       castleSkin:      this.castleSkin[oppSide],
-      wallSkin:        this.wallSkin[oppSide]
+      wallSkin:        this.wallSkin[oppSide],
+      auras:           (opp.auras || []).map(a => ({ ...a })),
+      auraTickSeq:     opp.auraTickSeq || 0,
+      lastAuraTick:    opp.lastAuraTick || []
     };
 
     // Při konci hry přidej skutečné karty soupeře – klient je zobrazí v review módu
@@ -1741,7 +1814,10 @@ class GameSession {
         deckSize:        my.deck.length,
         discardSize:     my.discardPile.length,
         maxHandSize:     my.maxHandSize || 7,
-        discardUsed:     this.discardUsedThisTurn[mySide]
+        discardUsed:     this.discardUsedThisTurn[mySide],
+        auras:           (my.auras || []).map(a => ({ ...a })),
+        auraTickSeq:     my.auraTickSeq || 0,
+        lastAuraTick:    my.lastAuraTick || []
       },
       oppState:     oppStatePayload,
       myWinTarget:  this.winTarget[mySide],

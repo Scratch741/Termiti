@@ -502,7 +502,8 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
 @Composable
 private fun ArenaUnderPanel(
     deckSize: Int, @DrawableRes cardBackResId: Int,
-    handSize: Int, maxHand: Int, passives: List<PassiveAbility>, isPlayer: Boolean
+    handSize: Int, maxHand: Int, passives: List<PassiveAbility>, isPlayer: Boolean,
+    auras: List<Aura> = emptyList()
 ) {
     Row(
         Modifier.width(ARENA_RES_CELL_W * 4).padding(top = 12.dp),
@@ -511,12 +512,19 @@ private fun ArenaUnderPanel(
     ) {
         val plate = Modifier.padding(top = STAT_PLATE_GAP - 12.dp, start = 10.dp, end = 10.dp)
         val deck  = Modifier.padding(horizontal = 6.dp)
+        // Pod lištou odznaky trvajících efektů (aury) s počtem zbývajících kol
         if (isPlayer) {
-            ArenaStatLine(handSize, maxHand, passives, alignEnd = false, modifier = plate)
+            Column(plate) {
+                ArenaStatLine(handSize, maxHand, passives, alignEnd = false)
+                AuraBadges(auras, Modifier.padding(top = 5.dp))
+            }
             ArenaDeck(deckSize, cardBackResId, true, deck)
         } else {
             ArenaDeck(deckSize, cardBackResId, false, deck)
-            ArenaStatLine(handSize, maxHand, passives, alignEnd = true, modifier = plate)
+            Column(plate, horizontalAlignment = Alignment.End) {
+                ArenaStatLine(handSize, maxHand, passives, alignEnd = true)
+                AuraBadges(auras, Modifier.padding(top = 5.dp), alignEnd = true)
+            }
         }
     }
 }
@@ -546,7 +554,7 @@ fun ArenaPlayerCorner(
                              (state.resources[inspected.costType] ?: 0) >= inspected.effectiveCost,
                 modifier   = Modifier.arenaTablet(),
             )
-            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true)
+            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true, auras = state.auras)
         }
     }
 }
@@ -563,7 +571,7 @@ fun ArenaOpponentCorner(
     Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ArenaResources(state, isPlayer = false, modifier = Modifier.arenaTablet())
-            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false)
+            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false, auras = state.auras)
         }
         Box {
             ArenaBanner(bannerSkinDrawable(bannerSkin), mirrored = true, modifier = Modifier.align(Alignment.TopCenter))

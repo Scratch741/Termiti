@@ -556,6 +556,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var decisionIsCombo      : Boolean      = false
     private var decisionEffect       : CardEffect?  = null
     private var decisionPendingDraws : Int          = 0
+    /** Kámen mudrců: surovina vybraná v 1. kroku (null = teprve se vybírá). */
+    private var convertFrom          : ResourceType? = null
     private var decisionTimerJob     : kotlinx.coroutines.Job? = null
     // Příznak: karta s Rozhodnutím je ve vzduchu (animace letu), overlay se teprve zobrazí.
     // Blokuje playCard, aby hráč nemohl zahrát další kartu v tomto 330ms okně.
@@ -653,7 +655,23 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         opponent: PlayerState,
         excludeId: String? = null,   // vyloučí právě zahranou kartu z nabídky (Vzpomínka)
         selfWinTarget: Int = gameState.value.playerWinTarget
-    ): List<Card> = decisionOptions(fx, self, opponent, allCards, excludeId, selfWinTarget, ::resourcePlaceholderCard)
+    ): List<Card> = if (fx is CardEffect.DecisionConvertResource) convertFromCards(self)
+                    else if (fx is CardEffect.DecisionDispelAura) auraOptionCards(self, opponent, allCards)
+                    else decisionOptions(fx, self, opponent, allCards, excludeId, selfWinTarget, ::resourcePlaceholderCard)
+
+    /** Kámen mudrců, 1. krok: suroviny, které hráč má (co dá). */
+    private fun convertFromCards(self: PlayerState): List<Card> =
+        ResourceType.entries.filter { (self.resources[it] ?: 0) > 0 }.map { t ->
+            val n = self.resources[t] ?: 0
+            resourcePlaceholderCard(t, n).copy(id = "__conv_${t.name}", name = "$n ${resLabel(t)}",
+                description = ls.decisionConvertFromDesc.format(n), effects = emptyList())
+        }
+
+    /** Kámen mudrců, 2. krok: na co se [n] kusů suroviny [from] přemění. */
+    private fun convertToCards(from: ResourceType, n: Int): List<Card> =
+        ResourceType.entries.filter { it != from }.map { t ->
+            resourcePlaceholderCard(t, n).copy(id = "__conv_${t.name}", description = ls.decisionConvertToDesc.format(n, resLabel(t)), effects = emptyList())
+        }
 
     /** Vytvoří placeholder kartu reprezentující volbu suroviny v [CardEffect.DecisionChooseResource]. */
     private fun resourcePlaceholderCard(type: ResourceType, amount: Int): Card {
@@ -689,6 +707,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         is CardEffect.DecisionMine           -> DecisionState(ls.decisionTitle, ls.decisionMine, options)
         is CardEffect.SmartJoker             -> DecisionState(ls.decisionTitle, ls.decisionSmartJoker, options)
         is CardEffect.PeekAndStealHand       -> DecisionState(ls.decisionPeekTitle, ls.decisionPeekSubtitle, options)
+        is CardEffect.DecisionConvertResource -> DecisionState(ls.decisionConvertTitle, ls.decisionConvertFrom, options)
+        is CardEffect.DecisionDispelAura     -> DecisionState(ls.decisionDispelTitle, ls.decisionDispel, options)
         is CardEffect.DecisionChooseResource -> if (fx.drain) DecisionState(ls.decisionDrainTitle, ls.decisionDrainSubtitle, options)
                                                 else DecisionState(ls.decisionAlchemyTitle, ls.decisionAlchemySubtitle, options)
         else -> DecisionState("", "", emptyList())
@@ -723,7 +743,25 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         cancelDecisionTimer()
 
+        if (effect is CardEffect.DecisionConvertResource && convertFrom == null) {
+            // 1. krok: zapamatuj surovinu a nabídni, na co se přemění (kontext rozhodnutí zůstává)
+            val from = chosen.costType
+            convertFrom = from
+            val n = player.resources[from] ?: 0
+            pendingDecision.value = DecisionState(ls.decisionConvertTitle,
+                ls.decisionConvertTo.format(n, resLabel(from)), convertToCards(from, n))
+            return
+        }
+
         when (effect) {
+            is CardEffect.DecisionDispelAura -> dispelChosenAura(chosen.id, player, ai)?.let { log.appendLog(ls.logDispel.format(it)) }
+            is CardEffect.DecisionConvertResource -> {
+                val from = convertFrom ?: chosen.costType
+                val n = player.resources[from] ?: 0
+                convertResource(player, from, chosen.costType)
+                convertFrom = null
+                log.appendLog(ls.logConvert.format(n, resLabel(from), resLabel(chosen.costType)))
+            }
             is CardEffect.DecisionBurnOpponent -> {
                 ai.deck.remove(chosen)
                 ai.discardPile.add(chosen)
@@ -1325,7 +1363,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             fx is CardEffect.DecisionFromDiscard  || fx is CardEffect.DecisionFromDeck      ||
             fx is CardEffect.DecisionDrawFromDeck || fx is CardEffect.DecisionMine          ||
             fx is CardEffect.SmartJoker           || fx is CardEffect.PeekAndStealHand      ||
-            fx is CardEffect.DecisionChooseResource
+            fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource ||
+            fx is CardEffect.DecisionDispelAura
 
         var decisionFx: CardEffect? = card.effects.firstOrNull { isDecisionFx(it) }
 
@@ -1453,6 +1492,22 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         delay((if (any) maxOf(gap, rest) else rest).coerceAtLeast(0L))
     }
 
+    /** Aury na začátku tahu (Cech stavitelů, Polní tábor, Mor) – provede je a zapíše do logu. */
+    private fun runAuraTicks(fired: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean) {
+        applyAuraTicks(fired, self, opp)
+        val who = if (isPlayer) ls.logActorPlayer else ls.logActorAi
+        for (a in fired) {
+            val src = when (a.kind) { AURA_MASONS -> "157"; AURA_CAMP -> "158"; AURA_PLAGUE -> "C50"; AURA_BLOOD_MOON -> "C49"; else -> continue }
+            val name = LanguageManager.cardName(src, src)
+            log.appendLog(when (a.kind) {
+                AURA_MASONS -> ls.logAuraWall.format(name, who, a.amount)
+                AURA_CAMP   -> ls.logAuraAttack.format(name, who, a.amount + self.attackBonus)
+                AURA_PLAGUE -> ls.logAuraPlague.format(name, who, a.amount)
+                else        -> ls.logAuraMoon.format(name, who, a.amount)
+            })
+        }
+    }
+
     /** Hráč explicitně ukončí tah (po sehrání combo karet). */
     fun endPlayerTurn() {
         val old = gameState.value
@@ -1568,7 +1623,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
             // ── Tah AI ────────────────────────────────────────────────────────
             // AI dostane zdroje a líže 1 kartu na ZAČÁTKU svého tahu
-            ai.generateResources()
+            val aiTicks = ai.generateResources()
+            if (aiTicks.isNotEmpty()) {
+                runAuraTicks(aiTicks, ai, player, isPlayer = false)
+                val afterTick = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
+                gameState.value = afterTick
+                afterTick.checkWinCondition()?.let { result -> scheduleGameEnd(result, afterTick); return@launch }
+                delay(700L)
+            }
             if (aiDrawsAtStart && ai.deck.isNotEmpty()) {
                 SoundManager.playCardDraw()
                 val drawResult = ai.drawCards(1, old.aiMaxHand)
@@ -1728,7 +1790,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                it is CardEffect.DecisionFromDiscard  || it is CardEffect.DecisionFromDeck    ||
                                                it is CardEffect.DecisionDrawFromDeck || it is CardEffect.DecisionMine        ||
                                                it is CardEffect.SmartJoker           || it is CardEffect.PeekAndStealHand   ||
-                                               it is CardEffect.DecisionChooseResource }
+                                               it is CardEffect.DecisionChooseResource || it is CardEffect.DecisionConvertResource ||
+                                               it is CardEffect.DecisionDispelAura }
                                     ?: emptyList()
                             aiCard.effects.any { it is CardEffect.Clone } ->
                                 ai.lastPlayedCard?.effects
@@ -1736,7 +1799,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                it is CardEffect.DecisionFromDiscard  || it is CardEffect.DecisionFromDeck    ||
                                                it is CardEffect.DecisionDrawFromDeck || it is CardEffect.DecisionMine        ||
                                                it is CardEffect.SmartJoker           || it is CardEffect.PeekAndStealHand   ||
-                                               it is CardEffect.DecisionChooseResource }
+                                               it is CardEffect.DecisionChooseResource || it is CardEffect.DecisionConvertResource ||
+                                               it is CardEffect.DecisionDispelAura }
                                     ?: emptyList()
                             else -> emptyList()
                         }
@@ -1838,6 +1902,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                         ai.resources[best.type] = ((ai.resources[best.type] ?: 0) + best.amount).coerceAtMost(MAX_RESOURCE)
                                         log.appendLog(ls.logAiChoseResource.format(best.amount, resLabel(best.type)))
                                     }
+                                }
+                                is CardEffect.DecisionDispelAura -> bestDispel(ai, player)?.let { id ->
+                                    dispelChosenAura(id, ai, player)?.let { log.appendLog(ls.logAiDispel.format(it)) }
+                                }
+                                is CardEffect.DecisionConvertResource -> bestConvert(ai)?.let { (from, to) ->
+                                    val n = ai.resources[from] ?: 0
+                                    convertResource(ai, from, to)
+                                    log.appendLog(ls.logAiConvert.format(n, resLabel(from), resLabel(to)))
                                 }
                                 else -> {}
                             }
@@ -1994,7 +2066,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             afterEffects(HANDOVER_MS, 350L)   // předání tahu až po poslední animaci
 
             // ── Konec kola: příprava hráčova tahu ────────────────────────────
-            player.generateResources()
+            val playerTicks = player.generateResources()
+            if (playerTicks.isNotEmpty()) {
+                runAuraTicks(playerTicks, player, ai, isPlayer = true)
+                val afterTick = s2.copy(playerState = player.deepCopy(), aiState = ai.deepCopy())
+                gameState.value = afterTick
+                afterTick.checkWinCondition()?.let { result -> scheduleGameEnd(result, afterTick); return@launch }
+                delay(700L)
+            }
             if (playerDrawsAtEnd && player.deck.isNotEmpty()) {
                 // zvuk líznutí hraje animace příletu karty (HandPanel)
                 val drawResult = player.drawCards(1, old.playerMaxHand)

@@ -444,9 +444,9 @@ internal fun BattleFx.undermine() {
 
 // ── Draci: 0 oheň, 1 chaos, 2 krev ───────────────────────────────────────────
 internal fun BattleFx.dragon(kd: Int) {
-    val hz = if (kd == 1) I.hlava.tint(0xFFB488, 0x2C0D00) else if (kd == 2) I.hlava.tint(0xE08A92, 0x16000A) else I.hlava
-    val ho = if (kd == 1) I.tlama.tint(0xFFC49C, 0x2C0D00) else if (kd == 2) I.tlama.tint(0xFF8A86, 0x16000A) else I.tlama
-    val c1 = intArrayOf(0xFF8232, 0xFF7814, 0xFF1E1E)[kd]; val set = if (kd == 2) I.bloodFire else I.fire
+    val hz = when (kd) { 1 -> I.hlava.tint(0xFFB488, 0x2C0D00); 2 -> I.hlava.tint(0xE08A92, 0x16000A); 3 -> I.hlava.tint(0x9CD88C, 0x062008); else -> I.hlava }
+    val ho = when (kd) { 1 -> I.tlama.tint(0xFFC49C, 0x2C0D00); 2 -> I.tlama.tint(0xFF8A86, 0x16000A); 3 -> I.tlama.tint(0xA8E08C, 0x062008); else -> I.tlama }
+    val c1 = intArrayOf(0xFF8232, 0xFF7814, 0xFF1E1E, 0x8CE646)[kd]; val set = if (kd == 2) I.bloodFire else if (kd == 3) I.green else I.fire
     val b = target; val s0 = src(); val d = dir; val w = 800.0; val h = w * 2 / 3; val edge = if (d > 0) 0.0 else W; val base = GY + 138
     var age = 0.0; var open = 0.0; var last = 0.0; var n = 0
     val T1 = .65; val T2 = 1.05; val T3 = 1.2; val T4 = 2.2; val T5 = 2.5; val T6 = 3.1; dimTo = .58; val (hu, hv) = b.surf(.4, .6, .32, .62)

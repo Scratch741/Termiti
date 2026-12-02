@@ -31,7 +31,7 @@ internal fun scoreCardForSituation(
             if (fx is CardEffect.ConditionalEffect && depth < 3)
                 if (checkCondition(fx.condition, self, opp)) flatten(listOf(fx.effect), depth + 1)
                 else emptyList()
-            else listOf(fx)
+            else listOf(fx.asPlainAttack(self))
         }
     val effects = flatten(card.effects)
 
@@ -172,6 +172,51 @@ internal fun bestDrain(fx: CardEffect.DecisionChooseResource, opponent: PlayerSt
         { -(opponent.resources[it.type] ?: 0) }
     ))
 
+/**
+ * Kámen mudrců: kterou surovinu na kterou přeměnit (1:1, celá zásoba). Vybere dvojici, po které
+ * si hráč může zahrát karty z ruky s nejvyšší celkovou cenou; null = přeměna nic nepřinese.
+ */
+internal fun bestConvert(self: PlayerState, exclude: Card? = null): Pair<ResourceType, ResourceType>? {
+    val hand = self.hand.filter { it !== exclude && !it.isPlaceholder }
+    fun value(res: Map<ResourceType, Int>) = hand.filter { (res[it.costType] ?: 0) >= it.effectiveCost }.sumOf { it.effectiveCost + 1 }
+    val base = value(self.resources)
+    var best: Pair<ResourceType, ResourceType>? = null; var bestV = base
+    for (from in ResourceType.entries) {
+        val n = self.resources[from] ?: 0
+        if (n <= 0) continue
+        for (to in ResourceType.entries) {
+            if (to == from) continue
+            val r = self.resources.toMutableMap(); r[from] = 0; r[to] = (r[to] ?: 0) + n
+            val v = value(r)
+            if (v > bestV) { bestV = v; best = from to to }
+        }
+    }
+    return best
+}
+
+/** Kolik by přeměna (Kámen mudrců) přinesla – rozdíl ceny zahratelných karet v ruce. */
+internal fun convertGain(self: PlayerState, exclude: Card? = null): Int {
+    val hand = self.hand.filter { it !== exclude && !it.isPlaceholder }
+    fun value(res: Map<ResourceType, Int>) = hand.filter { (res[it.costType] ?: 0) >= it.effectiveCost }.sumOf { it.effectiveCost + 1 }
+    val (from, to) = bestConvert(self, exclude) ?: return 0
+    val n = self.resources[from] ?: 0
+    val r = self.resources.toMutableMap(); r[from] = 0; r[to] = (r[to] ?: 0) + n
+    return value(r) - value(self.resources)
+}
+
+/** Efekt, který ubírá soupeři hrad nebo hradby (pod Neprůraznou magií nic neudělá). */
+internal fun CardEffect.hurtsOpponent(): Boolean = this is CardEffect.AttackPlayer || this is CardEffect.AttackCastle ||
+    this is CardEffect.AttackWall || this is CardEffect.StealCastle || this is CardEffect.XScaledAttackPlayer ||
+    this is CardEffect.XScaledAttackCastle || this is CardEffect.MomentumAttack || this is CardEffect.WallStrike ||
+    this is CardEffect.AttackPerDiscard
+
+/** Dynamický útok (Živá hradba, Nekromant) převedený na obyčejný útok podle stavu hrajícího – pro odhady AI. */
+internal fun CardEffect.asPlainAttack(self: PlayerState): CardEffect = when (this) {
+    is CardEffect.WallStrike       -> CardEffect.AttackPlayer(self.wallHP)
+    is CardEffect.AttackPerDiscard -> CardEffect.AttackPlayer((self.discardPile.size + 1) * perCard)
+    else -> this
+}
+
 /** Soupeř ztratí nejvýš [amount] suroviny [type]. */
 internal fun drainResource(opponent: PlayerState, type: ResourceType, amount: Int) {
     val have = opponent.resources[type] ?: 0
@@ -227,3 +272,21 @@ internal fun decisionOptions(
     is CardEffect.DecisionChooseResource -> fx.options.map { opt -> resourceCard(opt.type, if (fx.drain) -opt.amount else opt.amount) }
     else -> emptyList()
 }
+
+/** Hodnota aury pro toho, kdo ji má (kladná = pomáhá mu). */
+internal fun auraWorth(a: Aura): Int = when (a.kind) {
+    AURA_WARD       -> 10
+    AURA_MASONS     -> a.amount * a.turnsLeft / 2
+    AURA_CAMP       -> a.amount * a.turnsLeft
+    AURA_BLOOD_MOON -> a.amount * a.turnsLeft * 2
+    AURA_PLAGUE     -> -a.amount * a.turnsLeft
+    else            -> 0
+}
+
+/** Očista: id volby, kterou je nejlepší zrušit (soupeřova nejsilnější posila nebo moje nejhorší kletba), null = nic nestojí za to. */
+internal fun bestDispel(self: PlayerState, opponent: PlayerState): String? {
+    val opp = opponent.auras.maxByOrNull { auraWorth(it) }?.takeIf { auraWorth(it) > 0 }?.let { "__aura_opp_${it.kind}" to auraWorth(it) }
+    val mine = self.auras.minByOrNull { auraWorth(it) }?.takeIf { auraWorth(it) < 0 }?.let { "__aura_me_${it.kind}" to -auraWorth(it) }
+    return listOfNotNull(opp, mine).maxByOrNull { it.second }?.first
+}
+

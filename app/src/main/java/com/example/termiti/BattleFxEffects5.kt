@@ -221,7 +221,7 @@ internal fun BattleFx.rift() {
 /** Daň z chaosu: nad vlastním hradem se roztočí ohnivý vír chaosu, vystřelí mohutnou kometu s ohonem a kroužícími jiskrami,
  *  dopad roztrhne výboje a rázovou vlnu a žhavé úlomky „daně" se vrátí do vlastního hradu. */
 internal fun BattleFx.chaosTax() {
-    val b = target; val s = src(); val d = dir; val cx = s.cx + d * 70; val cy = max(110.0, GY - s.s * s.hv - 70)
+    val b = target; val s = src(); val d = dir; val steal = cur.selfGain > 0; val cx = s.cx + d * 70; val cy = max(110.0, GY - s.s * s.hv - 70)
     val (u, v) = b.surf(.36, .6, .3, .62); val (x1, y1) = b.P(u, v)
     val T0 = .45; val T1 = .95; var t = 0.0; var x = cx; var y = cy; var hit = false; dimTo = .5
     val l = light(cx, cy, 300, 0, 0xFF8228)
@@ -260,11 +260,125 @@ internal fun BattleFx.chaosTax() {
             scorch(b, x1, y1, if (b.wall) .6 else .36); crack(b, u, v, if (b.wall) .8 else .45, 3.2); onHit(1.0)
             // rázový prstenec
             var r = 0.0; cust({ g -> val e = clamp(r / .5); g.add { g.alpha = (1 - e) * .9; g.at(x1, y1, sy = .75) { g.arc(0, 0, 40 + 260 * eo(e), 0.0, FX_TAU, 0xFFB45A, 12 * (1 - e) + 1.5) } } }) { d2 -> r += d2; r < .5 }
-            // daň: žhavé úlomky letí obloukem do vlastního hradu
-            repeat(12) { val zz = rnd(6, 11); val hi = rnd(-200, -80); var q = -rnd(0, .3); val (ex, ey) = s.spot(.35, .65, .35, .8)
+            // daň: žhavé úlomky letí obloukem do vlastního hradu (jen když podmínka platila a hrad přibyl)
+            if (steal) repeat(12) { val zz = rnd(6, 11); val hi = rnd(-200, -80); var q = -rnd(0, .3); val (ex, ey) = s.spot(.35, .65, .35, .8)
                 cust({ g -> if (q > 0) { val e = q * q * (3 - 2 * q); val px = lerp(x1, ex, e); val py = lerp(y1, ey, e) + hi * 4 * e * (1 - e); g.add { g.alpha = .7; g.blit(glow(0xFF8228), px, py, zz * 7) }; g.alpha = 1.0; g.blit(I.balvan.tint(0xFFB070, 0x401400), px, py, zz * 2.2, zz * 2.2, q * 9) } }) { d2 -> q += d2 / .8; if (q >= 1) { spark(ex, ey, rnd(-80, 80), rnd(-140, -20), 0xFFC86E, .4); false } else true } }
-            at(1.05) { onHeal(); light(s.cx, GY - s.s * .4, 320, .8, 0xFF8C32, 2); repeat(16) { val (ex, ey) = s.spot(.3, .7, .3, .8); spark(ex, ey, rnd(-90, 90), rnd(-180, -40), pickC(0xFFC86E, 0xFFE6B4), .5) } }
+            if (steal) at(1.05) { onHeal(); light(s.cx, GY - s.s * .4, 320, .8, 0xFF8C32, 2); repeat(16) { val (ex, ey) = s.spot(.3, .7, .3, .8); spark(ex, ey, rnd(-90, 90), rnd(-180, -40), pickC(0xFFC86E, 0xFFE6B4), .5) } }
         }
         t < T1 + 2.1
+    }
+}
+
+/** Krvavý pakt: nad vlastním hradem se rozzáří krvavý kruh run, rituální dýka se zabodne do hradu
+ *  a vytrysklá krev se v ohni promění v chaos. */
+internal fun BattleFx.bloodPact() {
+    val b = target; val (u, v) = b.surf(.42, .58, .3, .45); val (x1, y1) = b.P(u, v); val im = I.mecK; val ln = 250.0; val h = ln * im.h / im.w
+    // dýka míří šikmo ze strany bojiště: rukojeť nahoře směrem ke středu
+    val sd = if (b.cx < W / 2) 1.0 else -1.0; val ang = PI / 2 + .6 * sd; val hx = -cos(ang); val hy = -sin(ang)
+    val cy = y1 - 10; val T1 = .55; val T2 = .7; val E = 2.0; var t = 0.0; var hit = false; dimTo = .5
+    val l = light(x1, y1 - 60, 300, 0, 0xFF2828)
+    cust({ g ->
+        val k = env(t, .25, E - .3, .3)
+        // kruh run nad hradem
+        g.at(x1, cy, sy = .32) { g.add { g.alpha = .55 * k; g.blit(glow(0xC81E1E), 0, 0, 260) }
+            g.alpha = .9 * k; g.arc(0, 0, 120 * k, 0.0, FX_TAU, 0xE63C3C, 3.0); g.arc(0, 0, 92 * k, 0.0, FX_TAU, 0xFF7850, 2.0)
+            for (i in 0 until 10) g.at(0.0, 0.0, T * 1.4 + i / 10.0 * FX_TAU) { g.rect(98 * k, -3, 18 * k, 6, 0xFF8C6E) } }
+        // dýka: vznáší se, pak se zabodne
+        val off = if (t < T1) 90 + sin(t * 9) * 6 else if (t < T2) lerp(90, -18, ((t - T1) / (T2 - T1)).pow(2)) else -18.0
+        val al = clamp(t * 5) * clamp((E - .2 - t) / .4)
+        g.add { g.alpha = al * .5; g.blit(glow(0xFF2828), x1 + hx * (off + ln * .5), y1 + hy * (off + ln * .5), ln * .9, ln * .5) }
+        g.at(x1 + hx * off, y1 + hy * off, ang) { g.alpha = al; g.img(im, -ln, -h / 2, ln, h); g.add { g.alpha = al * .4; g.img(glow(0xFF5050), -ln, -h, ln, h * 2) } }
+    }) { dt ->
+        t += dt; l.i = env(t, .3, E - .3, .3) * .9
+        if (t < T1 && R() < dt * 30) { val a = rnd(0, FX_TAU); spark(x1 + cos(a) * 120, cy + sin(a) * 38, 0, rnd(-120, -40), pickC(0xFF5050, 0xFFA078), rnd(.3, .6), 0) }
+        if (!hit && t >= T2) { hit = true; snd(FxSnd.KREV, .9); snd(FxSnd.TEMNY, .6); stop = .06; shake = max(shake, 9.0); b.shake = 9.0; flash = .06; flashC = 0xFF3C3C
+            crack(b, u, v, .45); repeat(30) { val a = rnd(-PI, 0); val q = rnd(80, 420); spark(x1, y1, cos(a) * q, sin(a) * q, pickC(0xB41414, 0xE63232, 0x8C0A0A), rnd(.4, .8), 700, rnd(2, 4)) }
+            repeat(5) { spr(I.blood[it and 3], x1 + rnd(-30, 30), y1 + rnd(-20, 20), 40, rnd(110, 160), rnd(.5, .8), rnd(-60, 60), rnd(-120, -20), al = .9, rot = rnd(0, FX_TAU)) }
+            onHit(1.0) }
+        // krev stoupá a hoří – mění se v chaos
+        if (hit && t < E - .4 && R() < dt * 40) { val x = x1 + rnd(-40, 40); spark(x, y1, rnd(-30, 30), rnd(-260, -120), if (t < 1.1) 0xD22828 else pickC(0xFF8C32, 0xFFC86E), rnd(.5, .9), -80, rnd(2, 3)) }
+        if (hit && t > 1.0 && t < 1.5 && R() < dt * 14) smoke(x1 + rnd(-30, 30), y1 - 40, rnd(-20, 20), rnd(-90, -50), 30, rnd(80, 120), rnd(.6, .9), .4)
+        if (t >= 1.15 && t - dt < 1.15) { snd(FxSnd.OHEN, .6); light(x1, y1 - 60, 260, .9, 0xFF8C32, 2) }
+        if (t > E) { l.dead = true; dimTo = 0.0; false } else true
+    }
+}
+
+/** Živá hradba: z vlastní hradby se vytrhávají kvádry a jeden po druhém letí na soupeře; hradba se zhroutí. */
+internal fun BattleFx.livingWall() {
+    val w = (if (dir > 0) pw else ew).let { if (it.ready) it else src() }; val d = dir; val n = 7
+    cur.selfHit = true; onHeal()
+    snd(FxSnd.TEZKY, .8); shake = max(shake, 6.0); w.shake = 12.0; dimTo = .3
+    repeat(6) { dust(w.cx + rnd(-40, 40), GY - 4, 1, 1.0) }
+    for (i in 0 until n) at(i * .1) {
+        val (u, v) = w.surf(.2, .8, .15, .8); val p = w.P(u, v)
+        crack(w, u, v, .35); w.shake = max(w.shake, 6.0); snd(FxSnd.KAMEN, .35)
+        repeat(4) { stone(p.x, p.y, d * rnd(-40, 160), rnd(-220, -20), rnd(2, 5), 0x8A8478) }
+        hurl(0.0, rnd(.85, 1.05), rnd(-.12, .12), (i + 1.0) / n, I.cihla, from = V(p.x + d * 20, p.y - 10))
+    }
+    at(1.4) { dimTo = 0.0 }
+}
+
+/** Nekromant: z vlastní strany se zvednou zelení duchové (zahozené karty) a obloukem se vrhnou na cíl. */
+internal fun BattleFx.necro() {
+    val b = target; val s = src(); val d = dir; val n = 8; dimTo = .55
+    snd(FxSnd.TEMNY, .8)
+    val l = light(s.cx + d * 90, GY - 60, 300, .8, 0x50FF78, 2)
+    repeat(16) { smoke(s.cx + d * rnd(20, 180), GY - rnd(0, 20), rnd(-20, 20), rnd(-60, -20), 30, rnd(80, 130), rnd(.8, 1.4), .55, I.green) }
+    for (i in 0 until n) at(.3 + i * .11) {
+        val x0 = s.cx + d * rnd(40, 170); val y0 = GY - rnd(10, 40); val (u, v) = b.surf(.3, .7, .25, .7); val (x1, y1) = b.P(u, v)
+        var t = 0.0; val F = .72; val bow = rnd(120, 260); var x = x0; var y = y0
+        cust({ g -> g.add { g.alpha = .7; g.blit(glow(0x50FF78), x, y, 76); g.alpha = 1.0; g.blit(glow(0xDCFFE6), x, y, 22) } }) { dt ->
+            t += dt; val e = clamp(t / F); x = lerp(x0, x1, e); y = lerp(y0, y1, e) - bow * 4 * e * (1 - e)
+            if (R() < dt * 50) smoke(x, y, rnd(-20, 20), rnd(-30, 0), 14, rnd(40, 60), rnd(.4, .7), .5, I.green)
+            if (e >= 1) {
+                snd(FxSnd.TEMNY, .3); b.shake = max(b.shake, 6.0); shake = max(shake, 3.0); light(x1, y1, 200, .8, 0x50FF78, 4)
+                repeat(12) { spark(x1, y1, rnd(-220, 220), rnd(-280, 40), pickC(0x78FF96, 0xC8FFD2), rnd(.3, .6)) }
+                scorch(b, x1, y1, if (b.wall) .25 else .14); onHit((i + 1.0) / n); false
+            } else true
+        }
+    }
+    at(1.6) { l.dead = true; dimTo = 0.0 }
+}
+
+/** Neprůrazná magie: nad vlastním hradem a hradbou vyroste fialová kopule s runami, ve vrcholu zazáří. */
+internal fun BattleFx.wardRise() {
+    val c = src(); val w = if (c === pc) pw else ew; val cx = if (w.ready) (c.cx + w.cx) / 2 else c.cx; val cy = GY
+    val rx = 230.0; val ry = 260.0; var t = 0.0; val G = .65; val E = 1.9; dimTo = .35
+    val l = light(cx, cy - 120, 420, 0, 0xB48CFF)
+    snd(FxSnd.KOUZLO, .9)
+    cust({ g ->
+        val k = eo(clamp(t / G)); val a = clamp((E - t) / .5)
+        g.at(cx, cy, sy = ry / rx) {
+            g.add { g.alpha = .35 * a; g.blit(glow(0x9A6BFF), 0, -rx * .4 * k, rx * 2.0 * k) }
+            g.alpha = .9 * a; g.arc(0, 0, rx * k, PI, FX_TAU, 0xD9C4FF, 4.0); g.arc(0, 0, rx * k * .93, PI, FX_TAU, 0x9A6BFF, 2.0)
+            for (i in 0 until 14) { val an = PI + ((i / 14.0 + T * .12) % 1.0) * PI; g.at(0.0, 0.0, an) { g.rect(rx * k * .9, -3, 14, 6, 0xF0E6FF) } }
+        }
+    }) { dt ->
+        t += dt; l.i = env2(t, G, E)
+        if (t < G && R() < dt * 60) { val an = rnd(PI, FX_TAU); spark(cx + cos(an) * rx * eo(t / G), cy + sin(an) * ry * eo(t / G), 0, rnd(-60, -10), pickC(0xD9C4FF, 0xB48CFF), rnd(.4, .8), 0) }
+        if (t >= G && t - dt < G) { snd(FxSnd.ZVON, .6); flash = max(flash, .08); flashC = 0xC8B4FF; repeat(30) { val an = rnd(PI, FX_TAU); spark(cx + cos(an) * rx, cy + sin(an) * ry, cos(an) * rnd(40, 160), sin(an) * rnd(40, 160), pickC(0xF0E6FF, 0xB48CFF), rnd(.4, .8), 60) }; onHeal() }
+        if (t > E) { l.dead = true; dimTo = 0.0; false } else true
+    }
+}
+private fun env2(t: Double, g: Double, e: Double) = (if (t < g) t / g else 1.0) * ((e - t) / .5).coerceIn(0.0, 1.0)
+
+/** Hlava hydry: zelená dračí hlava vyrazí ze strany, sevře čelisti na stavbě a zase se stáhne. */
+internal fun BattleFx.hydraBite() {
+    val b = target; val d = dir; val (u, v) = b.surf(.35, .65, .3, .6); val (x1, y1) = b.P(u, v)
+    val shut = I.hlava.tint(0x9CD88C, 0x062008); val open = I.tlama.tint(0xA8E08C, 0x062008)
+    val w = 380.0; val h = w * 2 / 3; val A = .28; val B = .42; val E = .95; var t = 0.0; var hit = false; dimTo = .25
+    snd(FxSnd.SVIST, .5)
+    cust({ g ->
+        val q = if (t < A) eo(t / A) else if (t < B) 1.0 else 1 - eo(clamp((t - B) / (E - B)))
+        val mx = x1 - d * (300 * (1 - q) + 10); val my = y1 + 60 * (1 - q)
+        val al = clamp(t * 8) * clamp((E - t) / .2)
+        g.add { g.alpha = .4 * al; g.blit(glow(0x8CE646), mx, my, 160) }
+        g.at(mx, my, 0.0, d < 0) { g.alpha = al; g.img(if (t < A * .7 || t > B + .1) open else shut, -w * .63, -h * .5, w, h) }
+    }) { dt ->
+        t += dt
+        if (!hit && t >= A) { hit = true; snd(FxSnd.KREV, .6); snd(FxSnd.SEK, .5); stop = .05; shake = max(shake, 7.0); b.shake = 9.0
+            repeat(18) { spark(x1, y1, -d * rnd(-80, 300), rnd(-260, 60), pickC(0x8CE646, 0xC8F08C, 0xFFFFFF), rnd(.3, .6)) }
+            gash(b, V(u - .04, v - .07), V(u + .03, v + .07), .02, 0.0, 1.4); onHit(1.0) }
+        if (t > E) { dimTo = 0.0; false } else true
     }
 }

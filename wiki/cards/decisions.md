@@ -110,3 +110,4 @@ Server handles Decision via:
 - 2026-09-25: Documented `scoreCardForSituation` after fixing it — conditional effects were scored as a flat 2.0 and lethality was judged per effect, so Magický žolík could withhold the card that wins the game.
 - 2026-10-02: Pile decisions offer chain steps (Probuzení/Úder kolosu) via `isPileJunk`; Průzkum dolů (`DecisionMine`) no longer offers non-collectible cards.
 - 2026-12-01: `DecisionMine` offers conversions (C35) and rolls the cost resource first.
+- 2026-12-02: `DecisionDispelAura` (Očista `"159"`): volby = aury obou stran jako karty (`auraOptionCards`), viz [[mechanics/auras]].

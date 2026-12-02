@@ -117,7 +117,10 @@ data class OnlinePlayerState(
     val discardSize      : Int                       = 0,
     val maxHandSize      : Int                       = 7,             // max velikost ruky (7 nebo 8 s extra_hand_card)
     val lastPlayedIdx    : Int?                      = null,          // jen oppState: index zahrané karty
-    val discardUsed      : Boolean                   = false          // jen myState: zahození už použito v tomto kole (1× za kolo)
+    val discardUsed      : Boolean                   = false,         // jen myState: zahození už použito v tomto kole (1× za kolo)
+    val auras            : List<Aura>                = emptyList(),   // trvající efekty (Neprůrazná magie…)
+    val auraTickSeq      : Int                       = 0,             // počítadlo spuštěných aur (animace tiku)
+    val lastAuraTick     : List<String>              = emptyList()
 )
 
 // ─── Herní stav (pro GAME_STATE zprávy) ──────────────────────────────────────
@@ -1237,13 +1240,20 @@ class OnlineLobbyViewModel(
                         "DecisionFromDeck"       -> ls.decisionTitle to ls.decisionFromDeck
                         "DecisionDrawFromDeck"   -> ls.decisionTitle to ls.decisionDrawFromDeck
                         "DecisionMine"           -> ls.decisionTitle to ls.decisionMine
+                        "DecisionDispelAura"     -> ls.decisionDispelTitle to ls.decisionDispel
+                        "DecisionConvertResource" -> if (json.optInt("convertStep", 1) == 2) {
+                                                        val from = runCatching { ResourceType.valueOf(json.optString("convertFrom")) }.getOrNull()
+                                                        val n = json.optJSONArray("resourceOptions")?.optJSONObject(0)?.optInt("amount", 0) ?: 0
+                                                        ls.decisionConvertTitle to ls.decisionConvertTo.format(n, from?.let { resLabel(it) } ?: "")
+                                                    } else ls.decisionConvertTitle to ls.decisionConvertFrom
                         "DecisionChooseResource" -> if (json.optBoolean("drain", false)) ls.decisionDrainTitle to ls.decisionDrainSubtitle
                                                     else ls.decisionAlchemyTitle to ls.decisionAlchemySubtitle
                         else                     -> ls.decisionTitle to ls.decisionTitle
                     }
 
                     // DecisionChooseResource: sestavíme placeholder karty ze serveru
-                    val resolvedOptions = if (effectType == "DecisionChooseResource") {
+                    val convertStep = if (effectType == "DecisionConvertResource") json.optInt("convertStep", 1) else 0
+                    val resolvedOptions = if (effectType == "DecisionChooseResource" || convertStep > 0) {
                         val resArr = json.optJSONArray("resourceOptions")
                         val drain  = json.optBoolean("drain", false)   // Sabotér: surovinu ztratí soupeř
                         if (resArr != null) {
@@ -1261,8 +1271,12 @@ class OnlineLobbyViewModel(
                                     val label = resLabel(type)
                                     Card(
                                         id            = "__res_${type.name}",
-                                        name          = if (drain) "−$amount $label" else "+$amount $label",
-                                        description   = (if (drain) ls.decisionDrainCardDesc else ls.decisionResourceCardDesc).format(amount, label),
+                                        name          = if (drain) "−$amount $label" else if (convertStep == 1) "$amount $label" else "+$amount $label",
+                                        description   = when (convertStep) {
+                                            1    -> ls.decisionConvertFromDesc.format(amount)
+                                            2    -> ls.decisionConvertToDesc.format(amount, label)
+                                            else -> (if (drain) ls.decisionDrainCardDesc else ls.decisionResourceCardDesc).format(amount, label)
+                                        },
                                         cost          = 0,
                                         costType      = type,
                                         effects       = listOf(if (drain) CardEffect.DrainResource(type, amount) else CardEffect.AddResource(type, amount)),
@@ -1275,6 +1289,14 @@ class OnlineLobbyViewModel(
                                 }.getOrNull()
                             }
                         } else emptyList()
+                    } else if (effectType == "DecisionDispelAura") {
+                        // Očista: volby = aury (id __aura_me_KIND / __aura_opp_KIND, baseId = karta aury)
+                        options.mapIndexed { i, c ->
+                            val o = optArr?.optJSONObject(i)
+                            val tmpl = allCards.find { it.id == (o?.optString("baseId") ?: "") } ?: c
+                            val id = o?.optString("id") ?: c.id
+                            auraOptionCard(tmpl, id.removePrefix("__aura_me_").removePrefix("__aura_opp_"), id.startsWith("__aura_me_"), o?.optInt("auraTurns", 0) ?: 0, ls)
+                        }
                     } else options
 
                     onlinePendingDecision.value = DecisionState(title, subtitle, resolvedOptions)
@@ -1456,6 +1478,11 @@ class OnlineLobbyViewModel(
             mines            = mines,
             mineBlockedTurns = mineBlockedTurns,
             pendingResources = pendingResources,
+            auras            = obj.optJSONArray("auras")?.let { arr ->
+                (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { Aura(it.optString("kind"), it.optInt("turnsLeft", 0), it.optInt("amount", 0)) } }
+            } ?: emptyList(),
+            auraTickSeq      = obj.optInt("auraTickSeq", 0),
+            lastAuraTick     = obj.optJSONArray("lastAuraTick")?.let { arr -> (0 until arr.length()).map { arr.optString(it) } } ?: emptyList(),
             hand             = hand,
             handSize         = if (isMe) hand.size else obj.optInt("handSize", 0),
             deckSize         = obj.optInt("deckSize",    0),

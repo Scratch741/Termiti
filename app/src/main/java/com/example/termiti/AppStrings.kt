@@ -107,6 +107,25 @@ class AppStrings(
     val decisionDrainSubtitle: String by values
     val decisionDrainCardDesc: String by values      // "Soupeř ztratí: %d× %s" (amount, resource)
     val decisionResourceCardDesc: String by values   // "Přidá %d %s do tvých surovin." (amount, resource)
+    val decisionConvertTitle: String by values
+    val decisionConvertFrom: String by values
+    val decisionConvertTo: String by values
+    val decisionConvertFromDesc: String by values
+    val decisionConvertToDesc: String by values
+    val logConvert: String by values
+    val logAiConvert: String by values
+    val auraTurnsLeft: String by values
+    val logAuraWall: String by values
+    val logAuraAttack: String by values
+    val logAuraPlague: String by values
+    val logAuraMoon: String by values
+    val auraKeyword: String by values
+    val auraYours: String by values
+    val auraTheirs: String by values
+    val decisionDispelTitle: String by values
+    val decisionDispel: String by values
+    val logDispel: String by values
+    val logAiDispel: String by values
 
     // ── Game results ─────────────────────────────────────────────────────────
     val resultVictory: String by values

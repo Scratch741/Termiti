@@ -197,6 +197,13 @@ ENGINE_SIM_ABLATION="label=id,id;label2=id" ENGINE_SIM_DECK="🌀 AI Chaos" ./gr
 
 Two more gated tests: `cardVariants` (ENGINE_SIM_VARIANTS=1 - card what-ifs defined in code: overrides of cost/effects, a wall-conversion hook for Pohlcení caps, deck edits) and `pohlceniCost` (ENGINE_SIM_POHLCENI=1 - Pohlcení at several costs plus how often each deck plays/discards it). Round robins run the pairs in parallel. Output goes to stdout and `app/build/engine-sim.txt` / `engine-ablation.txt` / `engine-variants.txt` / `engine-pohlceni.txt`. The deckbuilder.html simulator is a separate JavaScript port of the rules and AI - fine for quick what-ifs, but decks tuned in it can overfit its AI (AI Chaos: 90.8 % there, 80.7 % in the engine), so confirm important results here.
 
+### Náhodné módy: hodnota karty (randomModeCards, randomModeDiag) – revize 2026-12-02
+- `ENGINE_SIM_RANDOM="popis=X|Y;…"` (X/Y = `id`, `BLANK` nebo `id=cena:combo:efekty:Zefekty-při-zahození`), `ENGINE_SIM_MODE=super|balanced`, `ENGINE_SIM_GAMES`. Výstup `app/build/engine-random.txt` má **dva sloupce**: *celá hra* (do konce) a *tempo* (konec po `ENGINE_SIM_TEMPO`=15 kolech, vyhrává hrad ×2 + hradby) a podíl her, které došly až do vyčerpání balíčků.
+- **Pozor: úpravy `assets/cards.json` se do simulace nedostanou** – gradle task `syncCards` ho před každým buildem přegeneruje z `server/game/cards.js`. Varianty proto zadávej v příkazu; jiné karty (např. Hlava hydry) přes `ENGINE_SIM_OVERRIDE="155=3:AP6,…"`.
+- Nové kódy efektů: `DC` líz, `WS0` Živá hradba, `APD1` Nekromant, `WRD1` Neprůrazná magie, `DCV0` Kámen mudrců, `RPS5` kámen za hradby, `SCA` krádež hradu; `Z…` = efekty zahození (`Z` samotné = žádné).
+- `ENGINE_SIM_DIAG=<id>` (randomModeDiag): jak hry končí, průměr kol, jak často AI kartu zahraje / zahodí → `engine-diag.txt`.
+- **Proč „celá hra“ klame:** ve vyváženém módu AI proti AI dojdou do vyčerpání balíčků ~75–80 % her (průměr ~25 kol). Kdo má víc karet, hraje na konci sám → karty, které balíček prodlouží (Hydra: 3 hlavy), dostanou obří bonus a lízání (Průzkumník, Krvavý pakt) je naopak záporné. Tempo tenhle efekt odstraní. Pravda bude mezi – záleží, jak dlouho trvají skutečné hry.
+
 ## Related pages
 - [[cards/effects]] — effects and their values
 - [[cards/decisions]] — AI with Decision cards

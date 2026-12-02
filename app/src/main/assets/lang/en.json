@@ -67,6 +67,25 @@
     "decisionDrainSubtitle": "Choose which resource the opponent **loses**",
     "decisionDrainCardDesc": "Opponent loses: %d× %s.",
     "decisionResourceCardDesc": "Adds %d %s to your resources.",
+    "decisionConvertTitle": "TRANSMUTATION",
+    "decisionConvertFrom": "Choose the resource you **give**",
+    "decisionConvertTo": "What should **%d %s** turn into?",
+    "decisionConvertFromDesc": "Your whole stock (%d) will transform.",
+    "decisionConvertToDesc": "You gain %d %s.",
+    "logConvert": "Transmutation: %d× %s → %s",
+    "logAiConvert": "AI transmuted %d× %s → %s",
+    "auraTurnsLeft": "Turns left: %d",
+    "logAuraWall": "%s: %s walls +%d",
+    "logAuraAttack": "%s: %s attacks for %d",
+    "logAuraPlague": "%s: %s castle −%d",
+    "logAuraMoon": "%s: %s attacks this turn +%d",
+    "auraYours": "Your aura, turns left: %d",
+    "auraTheirs": "Opponent's aura, turns left: %d",
+    "decisionDispelTitle": "CLEANSING",
+    "decisionDispel": "Choose an aura to **remove**",
+    "logDispel": "Cleansing: removed aura %s",
+    "logAiDispel": "AI removed aura %s",
+    "auraKeyword": "Aura (N): triggers at the start of the turn, for N turns.",
     "resultVictory": "VICTORY!",
     "resultDefeat": "DEFEAT",
     "resultDraw": "DRAW",
@@ -831,7 +850,7 @@
     },
     "060": {
       "name": "Temple",
-      "desc": "Castle +18."
+      "desc": "Castle +18, Stone +2."
     },
     "061": {
       "name": "Tunnels",
@@ -1151,7 +1170,7 @@
     },
     "D01": {
       "name": "Scout",
-      "desc": "Draw 1 card.\n[Combo]"
+      "desc": "Draw 1 card. Remove a random enemy aura.\n[Combo]"
     },
     "D02": {
       "name": "Prophecy",
@@ -1179,7 +1198,7 @@
     },
     "D08": {
       "name": "Vision",
-      "desc": "**Decision:** choose\n1 card from the top 4 of your deck.\nIt costs 2 less."
+      "desc": "**Decision:** take 1 of the top 4 cards of your deck, it costs 2 less."
     },
     "D09": {
       "name": "Inspiration",
@@ -1412,6 +1431,54 @@
     "C47": {
       "name": "Dark Rift",
       "desc": "Attack for 16, steal 6 castle HP."
+    },
+    "C48": {
+      "name": "Blood Pact",
+      "desc": "Your own castle −4, +4 Chaos. Draw 1 card.\n[Combo]"
+    },
+    "151": {
+      "name": "Living Wall",
+      "desc": "Attack for your walls, they drop to 0. | **Discard:** +1 Stone per 5 walls."
+    },
+    "152": {
+      "name": "Necromancer",
+      "desc": "Attack for the number of cards in your discard pile."
+    },
+    "153": {
+      "name": "Philosopher's Stone",
+      "desc": "Transmute your whole stock of one resource into another.\n[Combo]"
+    },
+    "154": {
+      "name": "Hydra",
+      "desc": "Attack for 15. | **Discard:** shuffle 3 Hydra Heads into your deck."
+    },
+    "155": {
+      "name": "Hydra Head",
+      "desc": "Attack for 8.\n[Combo]"
+    },
+    "156": {
+      "name": "Impenetrable Magic",
+      "desc": "Until the start of your next turn, your castle and walls can't be reduced."
+    },
+    "157": {
+      "name": "Masons' Guild",
+      "desc": "Aura (3): walls +8."
+    },
+    "158": {
+      "name": "Field Camp",
+      "desc": "Attack for 5.\nAura (2): attack for 5."
+    },
+    "159": {
+      "name": "Cleansing",
+      "desc": "**Decision:** choose 1 aura and remove it. | **Discard:** +2 Magic."
+    },
+    "C49": {
+      "name": "Blood Moon",
+      "desc": "Attack for 8.\nAura (2): your attacks +3."
+    },
+    "C50": {
+      "name": "Plague",
+      "desc": "Castle damage −5.\nAura (3): enemy castle −3."
     }
   },
   "abilities": {

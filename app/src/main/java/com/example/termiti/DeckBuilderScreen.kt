@@ -100,12 +100,19 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.StealResource,
     is CardEffect.DrainResource,
     is CardEffect.Breakthrough,
+    is CardEffect.WallStrike,
+    is CardEffect.AttackPerDiscard,
     is CardEffect.MomentumAttack    -> "Útok"
+    is CardEffect.Ward              -> "Obrana"
+    is CardEffect.DecisionDispelAura -> "Rozhodnutí"
+    is CardEffect.DispelRandomAura  -> "Útok"
+    is CardEffect.AddAura           -> if (this.kind == AURA_MASONS) "Obrana" else "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
     is CardEffect.BuildCastle       -> if (this.amount > 0) "Obrana" else "Útok"
     is CardEffect.ConvertWallToCastle -> "Obrana"
     is CardEffect.BuildWall         -> if (this.amount > 0) "Obrana" else "Útok"
-    is CardEffect.AddResource       -> "Zdroje"
+    is CardEffect.AddResource,
+    is CardEffect.ResourcePerWall   -> "Zdroje"
     is CardEffect.AddMine,
     is CardEffect.ConvertMine       -> "Doly"
     is CardEffect.DecisionBurnOpponent,
@@ -114,7 +121,8 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.DecisionFromDeck,
     is CardEffect.DecisionDrawFromDeck,
     is CardEffect.DecisionMine,
-    is CardEffect.DecisionChooseResource -> "Rozhodnutí"
+    is CardEffect.DecisionChooseResource,
+    is CardEffect.DecisionConvertResource -> "Rozhodnutí"
     else                            -> null
 }
 
@@ -370,6 +378,15 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Karty, které tahle karta vytváří (Hlava hydry, Bomba, krysy…) – menší náhled vlevo, max 2
+                    val spawned = remember(card.id) {
+                        (card.effects + card.discardEffects).flatMap { it.spawnIds() }.distinct()
+                            .mapNotNull { id -> viewModel.allCards.find { it.id == id } }.take(2)
+                    }
+                    if (spawned.isNotEmpty()) Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) { spawned.forEach { CardPreview(card = it) } }
                     FullCardPreview(card)
                     val pvCount  = editingDeck.cardCounts[card.id] ?: 0
                     val pvUsable = when {
@@ -1823,6 +1840,15 @@ private fun ActionCounter(
         )
         CountBtn("+", enabled = count < maxCount, onClick = onIncrement)
     }
+}
+
+/** Id karet, které efekt vloží do balíčku (náhled v deckbuilderu). */
+private fun CardEffect.spawnIds(): List<String> = when (this) {
+    is CardEffect.AddCardsToDeck    -> listOf(cardId)
+    is CardEffect.AddToOpponentDeck -> listOf(cardId)
+    is CardEffect.ConditionalEffect -> effect.spawnIds()
+    is CardEffect.TrapOnDraw        -> effect.spawnIds()
+    else                            -> emptyList()
 }
 
 // ─── Full Card Preview (zvětšený náhled) ──────────────────────────────────

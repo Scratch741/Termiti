@@ -19,6 +19,35 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.10.5] – 2026-12-02
+
+### Přidáno
+- Nová karta Krvavý pakt (1 chaos, obyčejná): vlastní hrad −4, chaos +4, lízni kartu, [Combo].
+- Živá hradba (7 kamene, legendární): zaútočí za tolik, kolik máš hradeb, hradby padnou na 0. Zahození: kámen +1 za každých 5 hradeb.
+- Nekromant (10 magie, epická): zaútočí za počet karet v odhazovacím balíčku. V supernáhodném módu zakázaný.
+- Kámen mudrců (2 magie, legendární, combo): přeměň celou zásobu jedné suroviny na jinou (dvoukrokové Rozhodnutí).
+- Hydra (6 útoku, epická): zaútočí za 15. Zahození: zamíchá do balíčku 3 Hlavy hydry (2 útoku, zaútočí za 8, combo).
+- Neprůrazná magie (5 magie, epická): do začátku tvého dalšího tahu nemůžeš přijít o hrad ani hradby. První trvající efekt (aura) – kupole na hradu a odznak s počtem kol.
+- Seznam karet zakázaných v supernáhodném módu.
+- Nekromant a Živá hradba ukazují v ruce aktuální poškození v závorce.
+- Karty s trvajícím efektem: Cech stavitelů (4 kámen: 3 tahy hradby +8), Polní tábor (4 útok: zaútočí za 5 a další 2 tahy znovu za 5), Krvavý měsíc (4 chaos: zaútočí za 8, tento a další 2 tahy každý útok +3), Mor (4 chaos: hrad −5, soupeřovy další 3 tahy hrad −3).
+
+- Očista (2 magie): vyber jednu auru (svou nebo soupeřovu) a zruš ji. Zahození: magie +2.
+- Animace aur na začátku tahu (Cech stavitelů, Polní tábor, Krvavý měsíc, Mor).
+- Deckbuilder: u karet, které vytvářejí jiné karty (Hydra, Bomba, krysy…), je v náhledu vidět i vytvářená karta.
+
+### Změněno
+- Kámen mudrců je legendární.
+- Klíčové slovo „Aura (N)“ – kratší texty karet s trvajícím efektem. Krvavý měsíc: Aura (2), útoky v tom tahu +3.
+- Průzkumník navíc zruší soupeři náhodnou auru.
+- Chrám: navíc kámen +2.
+- Hydra má vlastní animaci (krky z bažiny) místo draka.
+- Kratší texty Vize a Živé hradby.
+
+### Opraveno
+- Archmág: animace zlevnění počká, až líznuté karty doletí do ruky, a očaruje i je.
+- Daň z chaosu: při nesplněné podmínce se v animaci nevracejí úlomky do vlastního hradu.
+
 ## [0.10.4] – 2026-12-02
 
 ### Změněno

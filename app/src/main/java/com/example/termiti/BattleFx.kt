@@ -240,6 +240,8 @@ internal class FxRun(var target: Bld, var dir: Int) {
     var share = 0.0
     /** Kolik surovin měla oběť před zahráním karty – víc jí ukrást nejde (null = neznámo). */
     var avail: IntArray? = null
+    /** Kolik hradu hrající získal (Daň z chaosu: nesplněná podmínka = 0 → bez krádeže). */
+    var selfGain = 0
 }
 internal enum class DecalKind { SCORCH, GASH, CRACK }
 internal class FxDecal(val k: DecalKind, val u: Double, val v: Double, val s: Double, val r: Double, val life: Double, val cool: Double, val im: Spr? = null, val blood: Boolean = false, val shape: Path? = null, val thin: Path? = null) { var t = 0.0 }

@@ -171,6 +171,14 @@ object CardRepository {
         "Clone"                 -> CardEffect.Clone
         "Breakthrough"          -> CardEffect.Breakthrough(obj.optInt("draw", 1))
         "NextCardIsCombo"       -> CardEffect.NextCardIsCombo
+        "WallStrike"            -> CardEffect.WallStrike
+        "AttackPerDiscard"      -> CardEffect.AttackPerDiscard(obj.optInt("perCard", 1))
+        "Ward"                  -> CardEffect.Ward(obj.optInt("turns", 1))
+        "DecisionDispelAura"    -> CardEffect.DecisionDispelAura
+        "DispelRandomAura"      -> CardEffect.DispelRandomAura
+        "AddAura"               -> CardEffect.AddAura(obj.getString("kind"), obj.optInt("turns", 1), obj.optInt("amount", 0), obj.optBoolean("onOpponent", false))
+        "DecisionConvertResource" -> CardEffect.DecisionConvertResource
+        "ResourcePerWall"       -> CardEffect.ResourcePerWall(ResourceType.valueOf(obj.getString("resType")), obj.optInt("per", 5))
         "DiscountRandomCard"    -> CardEffect.DiscountRandomCard(
             delta    = obj.optInt("delta", 2),
             costType = obj.optString("costType").takeIf { it.isNotEmpty() }

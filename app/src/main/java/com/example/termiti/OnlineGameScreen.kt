@@ -96,7 +96,10 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
         pendingResources = pendingList,
         deck             = MutableList(deckSize) { dummyCard },
         hand             = handList,
-        discardPile      = MutableList(discardSize) { dummyCard }
+        discardPile      = MutableList(discardSize) { dummyCard },
+        auras            = auras.map { it.copy() }.toMutableList(),
+        auraTickSeq      = auraTickSeq,
+        lastAuraTick     = lastAuraTick
     )
 }
 
@@ -317,6 +320,7 @@ private fun OnlineGameplay(
     // Bomby, které ještě nevybuchly na obrazovce, zatím hrad neubírají
     val bombs by vm.bombShown
     val myPs  = gs.myState.toPlayerState().also { it.castleHP += bombs.first * vm.bombDamage }
+    CardPreview.discard = gs.myState.discardSize; CardPreview.wall = myPs.wallHP
     val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize).also { it.castleHP += bombs.second * vm.bombDamage }
     // Server nechává tah aktivní (isMyTurn zůstane true po MÉM zahrání) jen pro
     // combo karty / NextCardIsCombo boost - nekombo karta vždy rovnou ukončí tah
@@ -567,6 +571,8 @@ private fun OnlineGameplay(
                 oppTimerColor    = timerColor(isMe = false),
                 playerPassives   = playerPassives,
                 aiPassives       = opponentPassives,
+                playerAuras      = myPs.auras.toList(),
+                aiAuras          = oppPs.auras.toList(),
                 onPlayerAvatarClick   = { statsForMe = true },
                 onOpponentAvatarClick = { statsForMe = false }
             )
@@ -750,7 +756,7 @@ private fun OnlineGameplay(
             CardFullPreviewOverlay(
                 card      = card,
                 onDismiss = { cardPreview = null },
-                xPreview  = if (card.isXCost) (myPs.resources[card.costType] ?: 0) else null
+                xPreview  = cardPreviewInput(card, myPs.resources)
             )
         }
 

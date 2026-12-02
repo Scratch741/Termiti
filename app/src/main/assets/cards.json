@@ -1398,6 +1398,11 @@
       {
         "type": "BuildCastle",
         "amount": 18
+      },
+      {
+        "type": "AddResource",
+        "resType": "STONES",
+        "amount": 2
       }
     ],
     "rarity": "EPIC",
@@ -3257,6 +3262,9 @@
       {
         "type": "DrawCard",
         "count": 1
+      },
+      {
+        "type": "DispelRandomAura"
       }
     ],
     "rarity": "RARE",
@@ -4813,5 +4821,278 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "C47"
+  },
+  {
+    "id": "C48",
+    "name": "Krvavý pakt",
+    "cost": 1,
+    "costType": "CHAOS",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": -4
+      },
+      {
+        "type": "AddResource",
+        "resType": "CHAOS",
+        "amount": 4
+      },
+      {
+        "type": "DrawCard",
+        "count": 1
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "C48"
+  },
+  {
+    "id": "151",
+    "name": "Živá hradba",
+    "cost": 7,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "WallStrike"
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "ResourcePerWall",
+        "resType": "STONES",
+        "per": 5
+      }
+    ],
+    "baseId": "151"
+  },
+  {
+    "id": "152",
+    "name": "Nekromant",
+    "cost": 10,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPerDiscard",
+        "perCard": 1
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "152"
+  },
+  {
+    "id": "153",
+    "name": "Kámen mudrců",
+    "cost": 2,
+    "costType": "MAGIC",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "DecisionConvertResource"
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "153"
+  },
+  {
+    "id": "154",
+    "name": "Hydra",
+    "cost": 6,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 15
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "AddCardsToDeck",
+        "cardId": "155",
+        "count": 3
+      }
+    ],
+    "baseId": "154"
+  },
+  {
+    "id": "155",
+    "name": "Hlava hydry",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 8
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "155"
+  },
+  {
+    "id": "156",
+    "name": "Neprůrazná magie",
+    "cost": 5,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "Ward",
+        "turns": 1
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "156"
+  },
+  {
+    "id": "157",
+    "name": "Cech stavitelů",
+    "cost": 4,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "MASONS",
+        "turns": 3,
+        "amount": 8
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "157"
+  },
+  {
+    "id": "158",
+    "name": "Polní tábor",
+    "cost": 4,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 5
+      },
+      {
+        "type": "AddAura",
+        "kind": "CAMP",
+        "turns": 2,
+        "amount": 5
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "158"
+  },
+  {
+    "id": "C49",
+    "name": "Krvavý měsíc",
+    "cost": 4,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 8
+      },
+      {
+        "type": "AddAura",
+        "kind": "BLOOD_MOON",
+        "turns": 2,
+        "amount": 3
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "C49"
+  },
+  {
+    "id": "159",
+    "name": "Očista",
+    "cost": 2,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "DecisionDispelAura"
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "AddResource",
+        "resType": "MAGIC",
+        "amount": 2
+      }
+    ],
+    "baseId": "159"
+  },
+  {
+    "id": "C50",
+    "name": "Mor",
+    "cost": 4,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 5
+      },
+      {
+        "type": "AddAura",
+        "kind": "PLAGUE",
+        "turns": 3,
+        "amount": 3,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "C50"
   }
 ]

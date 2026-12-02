@@ -333,7 +333,7 @@ fun ArenaHand(
                             slopDp       = HAND_DRAG_SLOP,
                             rotation     = { ar },
                             conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
-                            xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null
+                            xPreview     = cardPreviewInput(card, playerResources)
                         ) else Modifier)
                 ) {
                   // Karta = hotová textura: zaoblený ořez a texty v natočené, měnící se vrstvě jsou pro
@@ -365,7 +365,7 @@ fun ArenaHand(
                         onClick      = { if (!dragMode) onPlayCard(card) },
                         onDiscard    = if (discardOk && !dragMode) { { onDiscardCard(card) } } else null,
                         onLongPress  = if (onLongPressCard != null) { { onLongPressCard(card) } } else null,
-                        xPreview     = if (card.isXCost) (playerResources[card.costType] ?: 0) else null,
+                        xPreview     = cardPreviewInput(card, playerResources),
                         conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp)
                     )
                     }

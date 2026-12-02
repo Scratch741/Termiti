@@ -111,6 +111,7 @@ Periodically or on request:
 ## Critical technical notes
 
 - `PlayerState` is a **mutable class** (not a data class) → Compose does not auto-detect changes → always call `deepCopy()` before setting new state
-- `cards.json` does **not sync automatically** (Node.js not in PATH) → when changing `cards.js`, always manually update `cards.json`
+- `cards.json` is **regenerated from `server/game/cards.js` on every gradle build** (task `syncCards`, needs Node in PATH) → change cards in `cards.js`; manual edits of `cards.json` are overwritten (also in EngineSimulation runs)
+- Before proposing a new card or a balance change, read [[cards/catalog]] (regenerate: `node tools/card_catalog.js`) and compare with cards of the same resource and cost
 - `GameState` is a **data class** → structural equality → safe for Compose
 - A card has `id` (instance, unique) and `baseId` (template, shared across copies)

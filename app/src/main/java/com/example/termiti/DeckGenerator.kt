@@ -30,14 +30,21 @@ private fun weightedShuffle(pool: List<Card>): List<Card> =
 
 // ─── Obecný builder ──────────────────────────────────────────────────────────
 
+/**
+ * Karty zakázané v supernáhodném módu – ve sdíleném 50kartovém balíčku jsou moc silné
+ * (Nekromant: odhazovací balíček tam roste rychle a útok nemá strop). Server: SUPER_RANDOM_BANNED v cards.js.
+ */
+val SUPER_RANDOM_BANNED = setOf("152")
+
 private fun buildDeck(
     allCards   : List<Card>,
     quota      : Map<ResourceType, Int>,   // costType → target počet karet
     totalTarget: Int,
-    rarityCaps : Map<Rarity, Int>          // celkový strop dle vzácnosti v celém balíčku
+    rarityCaps : Map<Rarity, Int>,         // celkový strop dle vzácnosti v celém balíčku
+    banned     : Set<String> = emptySet()
 ): Map<String, Int> {
 
-    val cards = allCards.filterNot { it.id.startsWith("T") || it.isPlaceholder }
+    val cards = allCards.filterNot { it.id.startsWith("T") || it.isPlaceholder || it.id in banned }
 
     val counts = mutableMapOf<String, Int>()
 
@@ -156,7 +163,8 @@ fun buildSuperRandomDeck(allCards: List<Card>): Map<String, Int> = buildDeck(
         Rarity.EPIC      to 16,
         Rarity.RARE      to 24
         // COMMON: bez stropu
-    )
+    ),
+    banned      = SUPER_RANDOM_BANNED
 )
 
 // ─── Doplnění rozdělaného balíčku ─────────────────────────────────────────────
