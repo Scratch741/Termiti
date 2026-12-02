@@ -19,6 +19,16 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.10.4] – 2026-12-02
+
+### Změněno
+- Balanc: Zoufalý žold zaútočí za 6, Obléhání za 14, Chaotický štít hradby +17, Prastarý kolos hradby +15.
+- Žoldnéřská kumpanie přejmenována na Žoldnéřská skupina, zahození dává útok +3.
+- Nové arty: Meteor (ohnivý), Obléhací věž (dřevěná), Bašta, Lámač bran.
+- Nové animace: Žoldnéřská skupina (série seků), Meteor (hořící balvan), Lámač bran (okované beranidlo, dva údery s jiskrami), Daň z chaosu (vír a kometa chaosu), Archmág zlevní karty v ruce modrým efektem s ikonou magie.
+- Průlom ukazuje ✓/✗ podle toho, zda útok projde na hrad.
+- Typografie popisů: číslovky a jednopísmenné předložky nezůstávají na konci řádku; Vize má zalomený popis.
+
 ## [0.10.3] – 2026-12-01
 
 ### Nové

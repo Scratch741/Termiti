@@ -2290,3 +2290,69 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Síla (super náhodný mód, 4000 her, 2 kopie proti prázdné kartě): Průlom +5,6, Kumpanie +9,4, Lámač +14,0, Meteor +14,2, Věž +9,4, Katedrála +23,5, Zásoba +2,9, Vlna +11,8, Trhlina +18,1 (pro srovnání Ogr +6,9, Válečný pochod +11,9, Pyroblast +17,5, Citadela +25,4, Chaotický výbuch +17,3).
 
 ## [2026-12-01] release | verze 0.10.3 (versionCode 34)
+
+## [2026-12-02] ui | Žoldnéřská skupina, nový Meteor
+
+- Žoldnéřská kumpanie (145) přejmenována na Žoldnéřská skupina (cards.json, cs/en, server `cards.js`, `card_data.json`, `deckbuilder.html`); zahození útok +4 → +3. Animace už není kopie Pochodně (`charge`), ale šest rychlých seků mečem, sekerou a kyjem střídavě z obou stran (`mercenaries`), dělené mezi hradbu a hrad. Názvy souborů (`art_zoldnerska_kumpanie`, `zoldnerska_kumpanie.wav`) zůstaly.
+- Meteor (147): místo modré koule šikmo padající hořící balvan z rudě rozžhavených mraků, ohon plamenů a kouře, žhavé jádro, dopad = trojitý výbuch, rozmetané plameny a kamení, oheň na stavbě, rázová vlna. Dopad zůstal v 1,2 s kvůli zvuku.
+
+## [2026-12-02] ui | Lámač bran se liší od Beranidla
+
+- `gateBreaker` už nevolá `ram()`: okované (ztmavené) beranidlo s rozžhavenou hlavicí, za letu z ní odletují jiskry. Udeří dvakrát – první úder (1,08 s, kvůli zvuku) vyšlehne menší spršku jisker a odhalí 55 % zásahu, odskok, druhý úder (1,46 s) s velkou sprškou jisker, opálením a třískami rozbije bránu; třísky pak dopadnou na hrad.
+
+## [2026-12-02] art | Obléhací věž ze dřeva
+
+- `art_oblehaci_vez`: nový art (dávka `tools/art_batches/vez_drevo.json`, varianta 2 z 6, reflektor) – věž celá z trámů a prken s kůžemi a štíty na dřevěných kolech, padací most dole. Starý byl kamenný na kolečkách. Ostatní varianty v `Pictures/Generated/karty/art_oblehaci_vez/`, přehled `design/art_review/vez_drevo.png`.
+
+## [2026-12-02] art | Ohnivý Meteor
+
+- `art_meteor`: místo modrého magického meteoru hořící balvan s žhavým popraskaným jádrem a ohonem plamenů nad hradem na kopci, rudé mraky (dávka `tools/art_batches/meteor_ohen.json`, varianta 4 z 6, reflektor). Sedí k nové ohnivé animaci. Přehled `design/art_review/meteor_ohen.png`.
+
+## [2026-12-02] ui | Vize: zalomení popisu
+
+- D08 (cs, en, `CardPresentation.kt`): zalomení před „1 kartu" a poslední věta („Zlevni ji o 2." / „It costs 2 less.") na samostatném řádku.
+
+## [2026-12-02] balance | Zoufalý žold zaútočí za 6
+
+- 132 Zoufalý žold: útok 5 → 6 (cards.json, cs/en, `CardPresentation.kt`, deckbuilder, `server/game/cards.js`). Zahození zůstává útok +3. Server je potřeba nasadit.
+
+## [2026-12-02] art | Nová Bašta
+
+- `art_basta`: místo zelenošedé věže v bouři mohutná kruhová bašta z pískovce předsunutá z hradeb, nahoře zedníci s jeřábem a lešením, teplé odpolední světlo (dávka `tools/art_batches/basta.json`, varianta 5 z 6, reflektor). Přehled `design/art_review/basta.png`.
+
+## [2026-12-02] ui | Typografie popisů karet
+
+- `parseCardDesc` volá nové `glueNumbers` (GameCardView.kt): mezery kolem číslovek a za jednopísmennými předložkami/spojkami (v, s, z, k, o, u, a, i) se nahradí pevnou mezerou, takže číslo nezůstane na konci řádku („1 kartu", „za 6", „útok +3"). Platí pro všechny karty, Rozhodnutí i herní log. Test `GlueNumbersTest`.
+
+## [2026-12-02] balance | Chaotický štít hradby +17
+
+- C07 Chaotický štít: hradby 16 → 17 (cards.json, cs/en, `CardPresentation.kt`, deckbuilder, `server/game/cards.js`). Server je potřeba nasadit.
+
+## [2026-12-02] balance | Obléhání zaútočí za 14
+
+- 079 Obléhání: útok 13 → 14 (cards.json, cs/en, `CardPresentation.kt`, deckbuilder, `server/game/cards.js`). Server je potřeba nasadit.
+
+## [2026-12-02] art | Lámač bran – okamžik průrazu
+
+- `art_lamac_bran`: starý vypadal, jako by brána měla díru už postavenou. Nový zachycuje okamžik nárazu – okovaná hlavice beranidla právě prorazila dubovou bránu, prkna praskají, letí třísky a jiskry, oranžové světlo proniká trhlinou (dávka `tools/art_batches/lamac_bran.json`, varianta 3 z 6, reflektor). Přehled `design/art_review/lamac_bran.png`.
+
+## [2026-12-02] balance | Prastarý kolos hradby +15
+
+- 140 Prastarý kolos: hradby 20 → 15, hrad +10 a zamíchání Probuzení kolosu beze změny (cards.json, cs/en, `CardPresentation.kt`, deckbuilder, `server/game/cards.js`). Server je potřeba nasadit.
+
+## [2026-12-02] ui | Průlom ukazuje ✓/✗
+
+- `cardConditionMet` dostal `oppWallHp`: u karty s `Breakthrough` vrací, zda součet `AttackPlayer` přeroste hradby soupeře (útok projde na hrad → lízne a [Combo]). Hradby soupeře se předávají z `ArenaHand` a `HandPanel` (offline, online, replay). Test `BreakthroughConditionTest`.
+
+## [2026-12-02] ui | Daň z chaosu – epičtější střela
+
+- C44 má vlastní `chaosTax()` (dřív sdílený `dart(2.0)` s C45): nad vlastním hradem se 0,45 s nabíjí ohnivý vír chaosu s kroužícími jiskrami, pak vyletí velká kometa s bleskovým kopím a žhavou stopou, dopad v 0,95 s = výbuch, 7 výbojů, 50 jisker, rázový prstenec, opálení. Žhavé úlomky se pak obloukem vrátí do vlastního hradu (krádež, `onHeal` v 1,05 s). Zvukový cue posunut na `cue(0.95, 0.73)`, aby dopad seděl se zvukem.
+
+## [2026-12-02] ui | Archmág zlevní karty i vizuálně
+
+- Po úderu hole (`archmage`) běží nad rukou hrajícího `magicDiscount(1.25)` (BattleFxEffects3.kt): modré koule letí na každou kartu, karta se rozzáří modrým výbojem po obvodu (tónované `I.bolt`) a do rohu s cenou se vtiskne ikona magie (`I.icons[0]`). Obdoba Kletby cen v modrém.
+- BattleFxOverlay: `HAND_TOO` (128 kreslí i nad ruku přes `hi`), `OWN_HAND_FX` (120, 128 míří na vlastní ruku). BattleFx: `hexSource`/`freshHex()` – místa karet se čtou až ve chvíli zlevnění, aby se zahrnuly i 3 právě líznuté karty.
+
+## [2026-12-02] release | v0.10.4
+
+- versionCode 35, versionName 0.10.4, CHANGELOG. Server je potřeba nasadit (balanc 132, 145, 079, C07, 140).
