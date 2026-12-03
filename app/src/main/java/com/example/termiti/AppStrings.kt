@@ -347,6 +347,12 @@ class AppStrings(
     val tutOpponentAgain: String by values
     val tutWallHit: String by values
     val tutPlayPalisade: String by values
+    val tutResourcesArena: String by values
+    val tutMinesArena: String by values
+    val tutPlayMobilizeDrag: String by values
+    val tutDiscardMercDrag: String by values
+    val tutPlayAura: String by values
+    val tutAuraTick: String by values
     val tutOpponentCombo: String by values
     val tutDiscardMerc: String by values
     val tutPlayQuick: String by values

@@ -132,6 +132,8 @@ fun NewTopBar(
     /** Trvající efekty (aury) – odznaky s počtem kol vedle pasivek. */
     playerAuras: List<Aura> = emptyList(),
     aiAuras: List<Aura> = emptyList(),
+    /** Tutoriál: odznaky hráčových aur svítí zlatě. */
+    glowPlayerAuras: Boolean = false,
     /** Rub karet soupeře u jeho počítadla balíčku (kampaň podle lokace, online podle soupeřova profilu). */
     @DrawableRes opponentCardBackResId: Int = R.drawable.card_back_frame,
     /** Klepnutí na vlastní avatar / jméno (online: statistiky hráče). Null = neklikatelné. */
@@ -210,7 +212,7 @@ fun NewTopBar(
                     }
                 }
             }
-            AuraBadges(playerAuras)
+            AuraBadges(playerAuras, Modifier.tutorialGlow(glowPlayerAuras, corner = 22.dp))
             if (playerTimerText != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     Image(painterResource(R.drawable.clock_icon), contentDescription = null, modifier = Modifier.size(10.dp))

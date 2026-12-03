@@ -2529,3 +2529,9 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Měření na tabletu SM-T515 (perf build, demo s 8 kartami, 48 s, gfxinfo/meminfo): bez efektů medián 25 ms / 90 % 40 ms, PSS ~168 MB; úsporné efekty 38 / 61 ms, PSS 184–201 MB, swap ~70 MB, bez pádu; plné efekty jen 846 vykreslených snímků (úsporné 2500), PSS až 219 MB, swap ~116 MB.
 - [2026-12-03] perf | FPS na tabletu SM-T515 (perf build, demo partie, ~34 s, snímky za sekundu z gfxinfo): bez efektů průměr 55 fps (propady 32–47), úsporné efekty 51 fps (podruhé; poprvé 45), propady 16–40 při Hydře/salvě/Propadlině, plné efekty 48 fps s častějšími propady 21–36 a vyšší pamětí (swap). Bez pádu.
 
+## [2026-12-03] ui | Aréna výchozí, tutoriál v Aréně, aury v tutoriálu
+
+- Výchozí nastavení (GameSettings): rozložení Aréna, hraní tažením, ikonky stavu na kartě vlevo. Nastavení → „Bojiště“ (bez „test“). Uložená volba hráče zůstává.
+- Tutoriál běží i v Aréně (dřív vždy klasické): `NewBattlefield`/`ArenaPlayerCorner` dostávají `tutorialTargets` (zlaté rámy hradů, zásob `glowAmounts`, dolů `glowMines`, odznaků aur `glowAuras`), `ArenaHand(tutorialCardBaseId)` – karta kroku svítí a tažení je v tutoriálu zapnuté vždy. Texty s variantou pro Arénu: `tutResourcesArena`, `tutMinesArena`, `tutPlayMobilizeDrag` (vytáhni nahoru), `tutDiscardMercDrag` (stáhni dolů). Destička tutoriálu vykresluje **tučné** (`parseCardDesc`).
+- Aury v tutoriálu: ve 2. kole místo Palisády Strážní oheň (`tutPlayAura`), po tahu soupeře krok s tikem aury (`tutAuraTick`, cíl `TutTarget.AURAS`); hráč začíná s kamenem navíc (`TUTORIAL_EXTRA_STONES`). `TutorialScriptTest` počítá tiky aur. Odehráno celé na tabletu SM-T515 v Aréně až k výhře.
+- 2026-12-03 — release v0.10.7 (versionCode 38): Aréna výchozí, tutoriál v Aréně s aurami, úsporné FX.

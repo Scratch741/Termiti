@@ -2641,7 +2641,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         ).also {
             val finalMagic  = extraMagic.coerceAtLeast(0)
             val finalAttack = extraAttack.coerceAtLeast(0)
-            val finalStones = extraStones.coerceAtLeast(0)
+            // Tutoriál: +1 kámen na začátku, ať si hráč ve 2. kole dovolí Strážní oheň (aura) – viz TUTORIAL_EXTRA_STONES
+            val finalStones = extraStones.coerceAtLeast(0) + if (tutorialActive.value) TUTORIAL_EXTRA_STONES else 0
             if (finalMagic  > 0) it.resources[ResourceType.MAGIC]  = finalMagic
             if (finalAttack > 0) it.resources[ResourceType.ATTACK] = finalAttack
             if (finalStones > 0) it.resources[ResourceType.STONES] = finalStones

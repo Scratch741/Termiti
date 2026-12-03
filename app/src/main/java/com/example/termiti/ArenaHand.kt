@@ -126,10 +126,13 @@ fun ArenaHand(
     onTapCard: (String) -> Unit,
     modifier: Modifier = Modifier,
     /** Balíček majitele ruky – podle něj se pozná líznutá karta od vytvořené. */
-    deck: List<Card>? = null
+    deck: List<Card>? = null,
+    /** Tutoriál: karta, kterou má hráč zahrát/zahodit (svítí zlatě), "" = žádná, null = tutoriál neběží. */
+    tutorialCardBaseId: String? = null
 ) {
     val flight   = LocalFlightOverlay.current
-    val dragMode = GameSettings.dragToPlay && flight != null
+    // Tutoriál učí tažení (texty kroků), proto v něm platí vždy
+    val dragMode = (GameSettings.dragToPlay || tutorialCardBaseId != null) && flight != null
     val density  = LocalDensity.current
     var handRect by remember { mutableStateOf<Rect?>(null) }
     val pressCard by rememberUpdatedState(onPressCard)
@@ -368,6 +371,9 @@ fun ArenaHand(
                         xPreview     = cardPreviewInput(card, playerResources),
                         conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp)
                     )
+                    // Tutoriál: karta, kterou má hráč zahrát / zahodit, svítí zlatě (nad kartou)
+                    if (tutorialCardBaseId != null && card.baseId == tutorialCardBaseId)
+                        Box(Modifier.requiredSize(102.dp, 142.dp).tutorialGlow(true, corner = 8.dp))
                     }
                    }
                   }

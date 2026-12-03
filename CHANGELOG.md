@@ -17,10 +17,12 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
-## [Nevydáno]
+## [0.10.7] – 2026-12-03
 
 ### Změněno
 - Strážní oheň: hrad +4, Aura (2): hrad +3.
+- Výchozí je rozložení Aréna, hraní karet tažením a ikonky stavu na kartě vlevo (uložené nastavení zůstává).
+- Tutoriál běží v Aréně a nově učí i aury (Strážní oheň).
 - Slabší telefony a tablety už nemají efekty karet vypnuté – běží v úsporné kvalitě (menší obrázky, méně částic). Nastavení → Kvalita efektů: Automaticky / Plná / Úsporná.
 
 ## [0.10.6] – 2026-12-03

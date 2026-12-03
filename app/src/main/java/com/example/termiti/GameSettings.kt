@@ -24,24 +24,25 @@ object GameSettings {
 
     /**
      * Způsob hraní karet z ruky.
-     * false (výchozí) = klepnutím zahrát, tahem nahoru zahodit.
-     * true = kartu přetáhnout nad bojiště a pustit (zahrát), zahodit tahem dolů za spodní okraj.
+     * false = klepnutím zahrát, tahem nahoru zahodit.
+     * true (výchozí od 2026-12-03) = kartu přetáhnout nad bojiště a pustit (zahrát), zahodit tahem dolů za spodní okraj.
      */
-    var dragToPlay by mutableStateOf(false)
+    var dragToPlay by mutableStateOf(true)
         private set
 
     /**
-     * TEST (2026-11-24): rozložení bojiště „Aréna“ (návrh design/ui_redesign/bojiste2/navrh_A2.png) –
-     * malba přes celou obrazovku, rohové panely hráčů, ruka v oblouku. Jen offline hra mimo tutoriál.
+     * Rozložení bojiště „Aréna“ (návrh design/ui_redesign/bojiste2/navrh_A2.png) – malba přes celou
+     * obrazovku, rohové panely hráčů, ruka v oblouku. Výchozí od 2026-12-03 (i v tutoriálu a online);
+     * false = klasické rozložení.
      */
-    var arenaLayout by mutableStateOf(false)
+    var arenaLayout by mutableStateOf(true)
         private set
 
     /**
      * Ikony stavu na kartě (kladívko = vytvořená, combo, podmínka, lebka) vlevo místo vpravo.
-     * V ruce kartu zprava překrývá další karta, vlevo zůstanou vidět. Výchozí vpravo.
+     * V ruce kartu zprava překrývá další karta, vlevo zůstanou vidět. Výchozí vlevo (od 2026-12-03).
      */
-    var cardBadgesLeft by mutableStateOf(false)
+    var cardBadgesLeft by mutableStateOf(true)
         private set
 
     /** Efekty karet na bojišti (viz BattleFxOverlay). Kvalitu určuje [fxQuality]. */
@@ -59,11 +60,11 @@ object GameSettings {
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("termiti_settings", Context.MODE_PRIVATE)
-        dragToPlay = prefs!!.getBoolean(KEY_DRAG_TO_PLAY, false)
-        arenaLayout = prefs!!.getBoolean(KEY_ARENA_LAYOUT, false)
+        dragToPlay = prefs!!.getBoolean(KEY_DRAG_TO_PLAY, true)
+        arenaLayout = prefs!!.getBoolean(KEY_ARENA_LAYOUT, true)
         cardEffects = prefs!!.getBoolean(KEY_CARD_EFFECTS, true)
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
-        cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, false)
+        cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, true)
     }
 
     fun updateArenaLayout(value: Boolean) {

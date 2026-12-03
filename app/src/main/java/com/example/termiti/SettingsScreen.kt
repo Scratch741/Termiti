@@ -165,9 +165,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                             onSelect = { GameSettings.updateCardEffects(it) }
                         )
                         if (GameSettings.cardEffects) FxQualityToggle(GameSettings.fxQuality) { GameSettings.updateFxQuality(it) }
-                        // TEST: rozložení bojiště (texty natvrdo česky – jen na vyzkoušení návrhu)
+                        // Rozložení bojiště: Aréna (výchozí) / Klasické (texty zatím natvrdo česky)
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            SectionLabel("Bojiště (test)")
+                            SectionLabel("Bojiště")
                             Segmented(listOf(false to "Klasické", true to "Aréna"), GameSettings.arenaLayout) {
                                 GameSettings.updateArenaLayout(it)
                             }

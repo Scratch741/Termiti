@@ -40,6 +40,7 @@ class TutorialScriptTest {
 
         // Stejné sestavení jako GameViewModel.createCampaignState v tutoriálu
         val player = PlayerState(castleHP = 30, wallHP = 15).also {
+            it.resources[ResourceType.STONES] = (it.resources[ResourceType.STONES] ?: 0) + TUTORIAL_EXTRA_STONES
             it.deck.addAll(tutorialPlayerDeck(allCards).withUniqueIds())
             it.drawCards(4)
         }
@@ -79,17 +80,18 @@ class TutorialScriptTest {
             }
             TutExpect.Opponent -> {
                 // Tah soupeře: suroviny, líz, karty ze skriptu (kombo pokračuje další kartou)
-                ai.generateResources()
+                applyAuraTicks(ai.generateResources(), ai, player)
                 ai.drawCards(1)
                 do { val combo = play(ai, player, aiPlays.removeFirst()) } while (combo && aiPlays.isNotEmpty())
                 assertTrue("Hráč nesmí v tutoriálu prohrát", player.castleHP > 0)
-                // Začátek dalšího tahu hráče
-                player.generateResources()
+                // Začátek dalšího tahu hráče (i tiky aur – Strážní oheň)
+                applyAuraTicks(player.generateResources(), player, ai)
                 player.drawCards(1)
             }
             TutExpect.Info -> Unit
         }
 
+        println("Konec tutoriálu: hráč hrad ${player.castleHP} hradby ${player.wallHP}, soupeř hrad ${ai.castleHP} hradby ${ai.wallHP}")
         assertTrue(!firstPlayerTurn)
         assertTrue("Skript má skončit zničením soupeřova hradu, zbývá ${ai.castleHP}", won)
         assertTrue("Soupeř má zahrát všechny karty skriptu, zbylo $aiPlays", aiPlays.isEmpty())

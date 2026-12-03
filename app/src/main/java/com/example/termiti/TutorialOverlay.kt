@@ -30,18 +30,19 @@ import androidx.compose.ui.unit.sp
 // dané všechno – pořadí karet obou balíčků, kdo začíná, co zahraje soupeř i co má
 // v každém kroku udělat hráč. Jiné akce, než jakou krok čeká, hra ignoruje
 // (GameViewModel.tutorialExpect), a to, na co krok ukazuje, svítí zlatě.
-// Zatím se spouští z Profil → DEBUG (GameViewModel.startTutorial).
+// Spouští se z Profil → DEBUG (GameViewModel.startTutorial).
 //
 // Průběh (hráč začíná, hrad 30, hradby 15; soupeř hrad 25, hradby 5):
 //   mulligan  ruka Mobilizace, Silný úder, Palisáda, Drak → Drak se vymění za Rychlý útok
 //   1. kolo   Mobilizace (kombo, +3 útok) → Silný úder 11: hradby soupeře 0, hrad 19
 //             soupeř: Goblin (hradby 15 → 13)
-//   2. kolo   Palisáda (hradby 19)
-//             soupeř: Mobilizace + Ogr 9 (hradby 10)
+//   2. kolo   Strážní oheň – aura (hrad +4, Aura (2): hrad +3); kámen navíc na začátku (TUTORIAL_EXTRA_STONES)
+//             soupeř: Mobilizace + Ogr 9 (hradby 13 → 4); na začátku 3. a 4. kola tik aury hrad +3
 //   3. kolo   zahodit Zoufalého žolda (+3 útok) → Rychlý útok 6 → Ogr 9: hrad soupeře 4
 //             soupeř: Zoufalý žold 5 (hradby 5)
 //   4. kolo   Ohnivá koule −8 přímo do hradu → výhra
-// Při změně karet 012/007/010/051/001/132/047/003/046 je potřeba čísla přepočítat.
+// Při změně karet 012/007/160/051/001/132/047/003/046 je potřeba čísla přepočítat (TutorialScriptTest).
+// Rozložení: Aréna i klasické – texty o panelu surovin a o zahrání/zahození mají variantu pro Arénu.
 // ============================================================
 
 /**
@@ -51,11 +52,14 @@ import androidx.compose.ui.unit.sp
  */
 internal val TUTORIAL_DECK: Map<String, Int> = mapOf(
     "012" to 2, "065" to 1, "003" to 2, "D01" to 2, "013" to 2, "038" to 2, "015" to 2,
-    "D04" to 3, "001" to 3, "056" to 2, "047" to 3, "007" to 3, "010" to 3
+    "D04" to 3, "001" to 3, "056" to 2, "047" to 3, "007" to 3, "010" to 2, "160" to 1
 )
 
 /** Hráčův balíček shora: 4 karty úvodní ruky, náhrada za mulligan a líznutí ve 2.–4. kole. */
-internal val TUTORIAL_PLAYER_ORDER = listOf("012", "007", "010", "051", "001", "132", "047", "003")
+internal val TUTORIAL_PLAYER_ORDER = listOf("012", "007", "160", "051", "001", "132", "047", "003")
+
+/** Kamene navíc na začátku tutoriálu – na Strážní oheň (3 kameny) ve 2. kole. */
+internal const val TUTORIAL_EXTRA_STONES = 1
 
 /** Soupeřova úvodní ruka = karty, které zahraje, v pořadí zahrání. */
 internal val TUTORIAL_AI_ORDER = listOf("046", "012", "047", "132")
@@ -87,7 +91,9 @@ enum class TutTarget {
     /** Levý panel: bílá čísla vpravo = kolik suroviny hráč právě má. */
     RES_AMOUNTS,
     /** Levý panel: zlatá čísla vlevo = doly (přírůstek za kolo). */
-    RES_MINES
+    RES_MINES,
+    /** Odznaky aur u hráčova panelu. */
+    AURAS
 }
 
 internal class TutStep(
@@ -103,18 +109,22 @@ internal val TUTORIAL_STEPS: List<TutStep> = listOf(
 
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_CASTLE, TutTarget.ENEMY_CASTLE)) { s, g -> s.tutGoal.format(g.playerWinTarget) },
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_WALL))  { s, _ -> s.tutCastle },
-    TutStep(TutExpect.Info, setOf(TutTarget.RES_AMOUNTS))  { s, _ -> s.tutResources },
-    TutStep(TutExpect.Info, setOf(TutTarget.RES_MINES))    { s, _ -> s.tutMines },
-    TutStep(TutExpect.Play("012"), setOf(TutTarget.RES_AMOUNTS)) { s, _ -> s.tutPlayMobilize.format(cardName("012")) },
+    TutStep(TutExpect.Info, setOf(TutTarget.RES_AMOUNTS))  { s, _ -> if (GameSettings.arenaLayout) s.tutResourcesArena else s.tutResources },
+    TutStep(TutExpect.Info, setOf(TutTarget.RES_MINES))    { s, _ -> if (GameSettings.arenaLayout) s.tutMinesArena else s.tutMines },
+    // Aréna: tutoriál učí tažení (ArenaHand ho v tutoriálu zapne vždy) – nahoru zahrát, dolů zahodit
+    TutStep(TutExpect.Play("012"), setOf(TutTarget.RES_AMOUNTS)) { s, _ ->
+        (if (GameSettings.arenaLayout) s.tutPlayMobilizeDrag else s.tutPlayMobilize).format(cardName("012")) },
     TutStep(TutExpect.Play("007"), setOf(TutTarget.ENEMY_CASTLE)) { s, _ -> s.tutPlayStrike.format(cardName("007")) },
     TutStep(TutExpect.Opponent) { s, _ -> s.tutOpponentTurn },
 
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_WALL))  { s, _ -> s.tutWallHit },
-    TutStep(TutExpect.Play("010"), setOf(TutTarget.PLAYER_WALL)) { s, _ -> s.tutPlayPalisade.format(cardName("010")) },
+    TutStep(TutExpect.Play("160"), setOf(TutTarget.PLAYER_CASTLE)) { s, _ -> s.tutPlayAura.format(cardName("160")) },
     TutStep(TutExpect.Opponent) { s, _ -> s.tutOpponentAgain },
 
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_WALL))  { s, _ -> s.tutOpponentCombo },
-    TutStep(TutExpect.Discard("132"), setOf(TutTarget.RES_AMOUNTS)) { s, _ -> s.tutDiscardMerc.format(cardName("132")) },
+    TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_CASTLE, TutTarget.AURAS)) { s, _ -> s.tutAuraTick },
+    TutStep(TutExpect.Discard("132"), setOf(TutTarget.RES_AMOUNTS)) { s, _ ->
+        (if (GameSettings.arenaLayout) s.tutDiscardMercDrag else s.tutDiscardMerc).format(cardName("132")) },
     TutStep(TutExpect.Play("001"), setOf(TutTarget.ENEMY_CASTLE)) { s, _ -> s.tutPlayQuick.format(cardName("001")) },
     TutStep(TutExpect.Play("047"), setOf(TutTarget.ENEMY_CASTLE)) { s, _ -> s.tutPlayOgre.format(cardName("047")) },
     TutStep(TutExpect.Opponent) { s, _ -> s.tutOpponentAgain },
@@ -201,7 +211,7 @@ fun TutorialOverlay(
             color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         Text(
-            step.text(s, state),
+            parseCardDesc(step.text(s, state), Gold),   // **tučně** jako v popisu karet (Aura)
             color = TextPrimary, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

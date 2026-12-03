@@ -303,7 +303,10 @@ private fun ArenaResources(
     /** Surovina, kterou stojí zaměřená / tažená karta (zvýrazní se), a jestli na ni stačí. */
     highlight: ResourceType? = null,
     affordable: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Tutoriál: zlatě svítí zásoby / přírůstky dolů. */
+    glowAmounts: Boolean = false,
+    glowMines: Boolean = false
 ) {
     val s = LocalStrings.current
     Row(modifier) {
@@ -340,11 +343,14 @@ private fun ArenaResources(
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
                 Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(19.dp))
-                ValueWithDelta(amount, arenaText(19.sp, arenaResNumber(t)), centered = true)
+                Box(Modifier.tutorialGlow(glowAmounts, corner = 4.dp).padding(horizontal = 3.dp)) {
+                    ValueWithDelta(amount, arenaText(19.sp, arenaResNumber(t)), centered = true)
+                }
                 // Přírůstek dolu za kolo: zeleně (příjem), zablokovaný důl rudě, nulový tlumeně
                 Text(
                     "+$mine", maxLines = 1,
-                    modifier = Modifier.graphicsLayer { scaleX = mineBump.value; scaleY = mineBump.value },
+                    modifier = Modifier.tutorialGlow(glowMines, corner = 4.dp).padding(horizontal = 3.dp)
+                        .graphicsLayer { scaleX = mineBump.value; scaleY = mineBump.value },
                     style = arenaText(
                         11.sp,
                         when { blocked -> HpRed; mine > 0 -> MineIncome; else -> ObsTextMuted },
@@ -503,7 +509,8 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
 private fun ArenaUnderPanel(
     deckSize: Int, @DrawableRes cardBackResId: Int,
     handSize: Int, maxHand: Int, passives: List<PassiveAbility>, isPlayer: Boolean,
-    auras: List<Aura> = emptyList()
+    auras: List<Aura> = emptyList(),
+    glowAuras: Boolean = false
 ) {
     Row(
         Modifier.width(ARENA_RES_CELL_W * 4).padding(top = 12.dp),
@@ -516,7 +523,7 @@ private fun ArenaUnderPanel(
         if (isPlayer) {
             Column(plate) {
                 ArenaStatLine(handSize, maxHand, passives, alignEnd = false)
-                AuraBadges(auras, Modifier.padding(top = 5.dp))
+                AuraBadges(auras, Modifier.padding(top = 5.dp).tutorialGlow(glowAuras, corner = 22.dp))
             }
             ArenaDeck(deckSize, cardBackResId, true, deck)
         } else {
@@ -538,7 +545,9 @@ fun ArenaPlayerCorner(
     /** Karta, kterou hráč právě zkoumá nebo táhne – její surovina se v panelu zvýrazní. */
     inspected: Card? = null,
     /** Prapor za portrétem (Profil → Vzhled → Prapor). */
-    bannerSkin: String = playerBannerSkin()
+    bannerSkin: String = playerBannerSkin(),
+    /** Tutoriál: co v rohu svítí zlatě (zásoby, doly, aury). */
+    tutorialTargets: Set<TutTarget> = emptySet()
 ) {
     Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box {
@@ -553,8 +562,11 @@ fun ArenaPlayerCorner(
                 affordable = inspected == null || inspected.isXCost ||
                              (state.resources[inspected.costType] ?: 0) >= inspected.effectiveCost,
                 modifier   = Modifier.arenaTablet(),
+                glowAmounts = TutTarget.RES_AMOUNTS in tutorialTargets,
+                glowMines   = TutTarget.RES_MINES in tutorialTargets,
             )
-            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true, auras = state.auras)
+            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true, auras = state.auras,
+                            glowAuras = TutTarget.AURAS in tutorialTargets)
         }
     }
 }

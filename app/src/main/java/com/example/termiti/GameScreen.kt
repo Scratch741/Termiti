@@ -194,7 +194,7 @@ fun GameScreen(
         Box(Modifier.fillMaxSize().background(Color(0x88000000)))
 
         // TEST rozložení „Aréna“ (Nastavení → Bojiště (test)); tutoriál zůstává klasický
-        val arenaUi = GameSettings.arenaLayout && tutorialStep == null
+        val arenaUi = GameSettings.arenaLayout
         if (arenaUi) {
             val isPlayerActive = state.activePlayer == ActivePlayer.PLAYER && gameOver == null
             val active         = isPlayerActive || isComboTurn
@@ -287,7 +287,8 @@ fun GameScreen(
                     opponentWallResId   = campaignOpponent?.let { wallSkinDrawable(it.aiWallSkin) } ?: viewModel.opponentWallResId.value,
                     opponentCardBackResId = oppCardBack,
                     backgroundResId   = viewModel.battleBackgroundResId.value,
-                    arena             = true
+                    arena             = true,
+                    tutorialTargets   = tutorialTargets
                 )
                 // Ztmavení okrajů: nahoře pod rohovými panely, dole pod rukou – střed zůstává světlý
                 Box(
@@ -320,6 +321,7 @@ fun GameScreen(
                     inspected = if (viewingOppHand) null
                                 else dragCard
                                     ?: handFocus?.takeIf { handZoom }?.let { k -> displayHand.firstOrNull { it.id == k.substringBefore("#dup") } },
+                    tutorialTargets = tutorialTargets,
                     modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 10.dp)
                 )
                 ArenaOpponentCorner(
@@ -402,6 +404,8 @@ fun GameScreen(
                     onPressCard     = { cardTouched = true; if (handZoom) handFocus = it },
                     // První klepnutí ruku jen přiblíží (bez vybrané karty); kartu vybírá až další
                     onTapCard       = { if (!handZoom) { handZoom = true; handFocus = null } else handFocus = it },
+                    tutorialCardBaseId = if (tutorialStep == null || isMulligan || gameOver != null) null
+                                         else tutorialStep.handCardId ?: "",
                     modifier        = Modifier.align(Alignment.BottomCenter)
                                               .fillMaxWidth()
                                               .height(ARENA_HAND_BOX)
@@ -444,6 +448,7 @@ fun GameScreen(
                 playerPassives = playerPassives,
                 aiPassives     = if (campaignOpponent == null) aiPassives else emptyList(),
                 playerAuras    = state.playerState.auras.toList(),
+                glowPlayerAuras = TutTarget.AURAS in tutorialTargets,
                 aiAuras        = state.aiState.auras.toList()
             )
 
