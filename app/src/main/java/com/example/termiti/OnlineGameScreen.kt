@@ -3,6 +3,12 @@ package com.example.termiti
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -231,32 +237,34 @@ fun OnlineGameScreen(
                     .background(Color.Black.copy(alpha = 0.65f)),
                 contentAlignment = Alignment.Center
             ) {
+                // Obsidiánová deska s bronzovou hranou (styl obsidián a bronz): zhaslá věštecká
+                // koule (malovaná ikona, ComfyUI), nadpis Cinzelem a odpočet v bronzovém medailonu.
                 Column(
+                    Modifier
+                        .widthIn(min = 300.dp)
+                        .obsidianPanel(10.dp)
+                        .padding(horizontal = 28.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("📡", fontSize = 48.sp)
-                    Text(
-                        LocalStrings.current.onlineOppLeft,
-                        color = OgTextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                    val pulse by rememberInfiniteTransition(label = "dc").animateFloat(
+                        0.55f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "dcPulse"
                     )
-                    Text(
-                        LocalStrings.current.onlineWaitReconnect,
-                        color = OgTextMuted,
-                        fontSize = 14.sp
+                    Image(
+                        painterResource(R.drawable.icon_disconnect), contentDescription = null,
+                        modifier = Modifier.size(84.dp).drawBehind {
+                            drawCircle(Brush.radialGradient(listOf(Color(0xFF3DBFAD).copy(alpha = 0.28f * pulse), Color.Transparent)),
+                                radius = size.minDimension * 0.62f, center = center.copy(y = size.height * 0.42f))
+                        }
                     )
-                    Box(
-                        modifier = Modifier
-                            .background(OgCrimson.copy(alpha = 0.2f), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 20.dp, vertical = 8.dp)
-                    ) {
+                    Text(LocalStrings.current.onlineOppLeft.uppercase(), style = obsLabelStyle(17.sp, BronzeText, 1.sp))
+                    BronzeDivider(Modifier.width(200.dp))
+                    Text(LocalStrings.current.onlineWaitReconnect, color = ObsText, fontSize = 13.sp)
+                    Box(Modifier.padding(top = 2.dp), contentAlignment = Alignment.Center) {
+                        BronzeMedallion("", size = 54.dp)
                         Text(
-                            "${opponentDisconnectSec}s",
-                            color = OgCrimson,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            "$opponentDisconnectSec",
+                            style = obsLabelStyle(20.sp, if (opponentDisconnectSec <= 10) Color(0xFFE0604A) else ObsText)
                         )
                     }
                 }
@@ -477,6 +485,7 @@ private fun OnlineGameplay(
     BurnFromDeck(deckBurns, flight)
 
     val battleFx = rememberBattleFx()
+    battleFx?.onlineTurnLead = true
     CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -942,11 +951,14 @@ private fun OnlineGameOverOverlay(
             }
             DialogTitle(headline, fontSize = 24.sp, gradient = gradient)
             if (subline.isNotEmpty()) {
+                // Světlý text se stínem – šedý (OgTextMuted) na tmavé desce skoro nebyl vidět
                 Text(
-                    text      = subline,
-                    color     = OgTextMuted,
-                    fontSize  = 12.sp,
-                    textAlign = TextAlign.Center
+                    text       = subline,
+                    color      = ObsText,
+                    fontSize   = 13.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    textAlign  = TextAlign.Center,
+                    style      = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1.5f), 4f))
                 )
             }
 

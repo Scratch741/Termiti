@@ -183,6 +183,17 @@ private fun LogEntryRow(entry: LogEntry, rowAlpha: Float = 1f) {
                         )
                         LogCardBadges(entry, Modifier.padding(start = 5.dp))
                     }
+                    // ── výsledek karty (zrušená aura, poškození Nekromanta) ────
+                    if (entry.note != null) {
+                        Text(
+                            text       = entry.note,
+                            color      = actionColor,
+                            fontSize   = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines   = 1,
+                            overflow   = TextOverflow.Ellipsis
+                        )
+                    }
                     // ── řádek 3: popis karty (barva textu jako na kartě) ──────
                     if (entry.card.displayDescription.isNotBlank()) {
                         Text(

@@ -20,7 +20,9 @@ sealed class LogEntry {
         /** Karta šla jako combo – vlastní combo, nebo ji combo udělala předchozí karta. */
         val asCombo   : Boolean = false,
         /** Karta shořela přelíznutím (plná ruka) – v logu „přelíznul", ne „spálil". */
-        val overdraw  : Boolean = false
+        val overdraw  : Boolean = false,
+        /** Výsledek karty doplněný po zahrání (zrušená aura u Očisty, poškození Nekromanta). */
+        val note      : String? = null
     ) : LogEntry()
 
     /**

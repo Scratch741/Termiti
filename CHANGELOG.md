@@ -17,6 +17,19 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [Nevydáno]
+
+### Změněno
+- Úvod online zápasu (VS) ve stylu obsidián a bronz: desky hráčů, bronzový medailon VS, pruh „Začínáš první“.
+- Detail aury po klepnutí na odznak: obsidiánová karta s artem, názvem, štítkem Aura/Kletba, popisem a zbývajícími koly.
+- Log: u Očisty je vidět zrušená aura, u Nekromanta způsobené poškození (online jako řádek logu ze serveru).
+- Okno „Soupeř se odpojil“: malovaná ikona věštecké koule místo satelitu, obsidiánová deska, odpočet v medailonu.
+- Konec online hry: „Porazil jsi X“ / „X zvítězil“ světlým písmem (dřív šedé na tmavém).
+- Banner „Tvůj tah“ se ukáže před animacemi aur a ty na něj plynule navážou.
+- Získané a zničené suroviny se v počítadle přičítají / odečítají po žetonech, jak dolétají.
+
+---
+
 ## [0.10.7] – 2026-12-03
 
 ### Změněno

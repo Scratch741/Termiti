@@ -46,15 +46,13 @@ import kotlin.math.sin
 // Úvod online zápasu před mulliganem: hráč proti soupeři.
 //
 // Scéna: bojiště, na kterém se bude hrát (pozadí vybrané serverem), ztmavené.
-// Dvě herní desky (bg_side_panels) přilétnou z boků – avatar v prstenu barvy
-// strany, jméno písmem nadpisů, úroveň, hodnocení, skóre v módu a pasivní
-// schopnosti. Uprostřed dopadne „VS" s otřesem a zábleskem. Dole kdo začíná
+// Dvě obsidiánové desky s bronzovou hranou (styl obsidián a bronz) přilétnou z boků –
+// avatar v bronzovém prstenu s linkou barvy strany, jméno písmem nadpisů, úroveň, hodnocení, skóre v módu a pasivní
+// schopnosti. Uprostřed dopadne bronzový medailon „VS" s otřesem a zábleskem. Dole kdo začíná
 // a ukazatel času; klepnutím se úvod přeskočí.
 // ============================================================
 
-private val VsGold    = Color(0xFFD4A843)
-private val VsText    = Color(0xFFEDE0C4)
-private val VsMuted   = Color(0xFF9A8C78)
+private val VsGold    = Color(0xFFE2AA5A)
 private val VsTeal    = Color(0xFF3DBFAD)
 private val VsCrimson = Color(0xFFD9443A)
 private val VsWin     = Color(0xFF6FCF73)
@@ -66,7 +64,7 @@ private val TitleTeal = listOf(Color(0xFFDFFFF9), Color(0xFF8FE6D7), Color(0xFF3
 private const val VS_HOLD_MS = 4300L
 
 /** Jedna strana zápasu tak, jak ji úvod ukazuje. */
-private class VsSide(
+internal class VsSide(
     val name: String,
     val avatar: String,
     val level: Int,
@@ -110,7 +108,13 @@ internal fun OnlineVersusIntro(vm: OnlineLobbyViewModel, onDone: () -> Unit) {
         abilities = match?.opponentAbilities?.mapNotNull { PassiveAbility.fromId(it) } ?: emptyList(),
         isMe      = false
     )
+    VersusIntroContent(me, opp, modeLabel, iStart, background, onDone)
+}
 
+/** Vlastní scéna úvodu – bez ViewModelu, aby šla vykreslit i v náhledu. */
+@Composable
+internal fun VersusIntroContent(me: VsSide, opp: VsSide, modeLabel: String, iStart: Boolean, background: Int, onDone: () -> Unit) {
+    val s     = LocalStrings.current
     val scope = rememberCoroutineScope()
     val enter = remember { Animatable(0f) }   // příchod desek (pružina)
     val slam  = remember { Animatable(0f) }   // dopad „VS"
@@ -189,12 +193,7 @@ internal fun OnlineVersusIntro(vm: OnlineLobbyViewModel, onDone: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 CampaignTitle(modeLabel, fontSize = 17.sp)
-                Image(
-                    painter            = painterResource(R.drawable.bg_separator),
-                    contentDescription = null,
-                    modifier           = Modifier.width(240.dp),
-                    contentScale       = ContentScale.FillWidth
-                )
+                BronzeDivider(Modifier.width(240.dp))
             }
 
             // ── Desky hráčů a VS ────────────────────────────────────────────
@@ -225,25 +224,25 @@ internal fun OnlineVersusIntro(vm: OnlineLobbyViewModel, onDone: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Box(
-                    Modifier.height(28.dp).widthIn(min = 230.dp).buttonTexture(R.drawable.plain_button_longer)
+                    Modifier.height(28.dp).widthIn(min = 230.dp)
+                        .obsidianSurface(14.dp).bronzeRim(14.dp, level = 1.1f).bronzeCorners(3.dp)
                         .padding(horizontal = 22.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         if (iStart) s.vsYouStart else s.vsOpponentStarts,
-                        color = if (iStart) VsTeal else VsText, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        style = obsLabelStyle(11.sp, if (iStart) VsTeal else BronzeText, 1.sp)
                     )
                 }
                 // tenký zlatý ukazatel, kolik zbývá do mulliganu, a vedle nápověda
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.width(150.dp).height(3.dp).drawBehind {
-                            drawRect(Color(0x33D4A843))
-                            drawRect(VsGold, size = size.copy(width = size.width * (1f - timer.value)))
+                            drawRect(Color(0x40604222))
+                            drawRect(Brush.horizontalGradient(listOf(BronzeDark, BronzeLight)), size = size.copy(width = size.width * (1f - timer.value)))
                         }
                     )
-                    Text(s.vsTapToSkip, color = VsMuted.copy(alpha = 0.8f), fontSize = 9.sp)
+                    Text(s.vsTapToSkip, color = ObsTextMuted.copy(alpha = 0.8f), fontSize = 9.sp)
                 }
             }
         }
@@ -259,74 +258,119 @@ internal fun OnlineVersusIntro(vm: OnlineLobbyViewModel, onDone: () -> Unit) {
     }
 }
 
-/** „VS" uprostřed: dopadne z velkého měřítka, za ním dýchá zlatá záře a svislé světelné čáry. */
+/**
+ * „VS" uprostřed: kovaný bronzový medailon s obsidiánovým středem (jako SwapMedallion),
+ * dopadne z velkého měřítka. Za ním dýchá teplá záře a svislé bronzové linky dělí desky.
+ */
 @Composable
 private fun VsEmblem(slam: Float, pulse: Float) {
-    Box(Modifier.size(width = 86.dp, height = 220.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(width = 92.dp, height = 230.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val a = slam
-            // svislé čáry nahoru a dolů – dělí desky
-            val lineW = 2.dp.toPx()
+            val lineW = 1.dp.toPx()
+            val cx = size.width / 2
+            // svislé bronzové linky mizející nahoru a dolů, na koncích kosočtverec
             drawRect(
-                Brush.verticalGradient(listOf(Color.Transparent, VsGold.copy(alpha = 0.7f * a)), startY = 0f, endY = size.height * 0.36f),
-                topLeft = Offset(size.width / 2 - lineW / 2, 0f), size = size.copy(width = lineW, height = size.height * 0.36f)
+                Brush.verticalGradient(listOf(Color.Transparent, Bronze.copy(alpha = 0.85f * a)), startY = 0f, endY = size.height * 0.32f),
+                topLeft = Offset(cx - lineW / 2, 0f), size = size.copy(width = lineW, height = size.height * 0.32f)
             )
             drawRect(
-                Brush.verticalGradient(listOf(VsGold.copy(alpha = 0.7f * a), Color.Transparent), startY = size.height * 0.64f, endY = size.height),
-                topLeft = Offset(size.width / 2 - lineW / 2, size.height * 0.64f), size = size.copy(width = lineW, height = size.height * 0.36f)
+                Brush.verticalGradient(listOf(Bronze.copy(alpha = 0.85f * a), Color.Transparent), startY = size.height * 0.68f, endY = size.height),
+                topLeft = Offset(cx - lineW / 2, size.height * 0.68f), size = size.copy(width = lineW, height = size.height * 0.32f)
             )
-            // záře za písmeny
+            // teplá záře za medailonem
             drawCircle(Brush.radialGradient(
-                0f to VsGold.copy(alpha = (0.42f + 0.18f * pulse) * a), 1f to Color.Transparent,
-                center = center, radius = size.width * 0.75f
-            ), radius = size.width * 0.75f)
-            // prstenec
-            drawCircle(VsGold.copy(alpha = 0.55f * a), radius = size.width * 0.42f, style = Stroke(1.5.dp.toPx()))
+                0f to Color(0xFFE2AA5A).copy(alpha = (0.30f + 0.16f * pulse) * a), 1f to Color.Transparent,
+                center = center, radius = size.width * 0.78f
+            ), radius = size.width * 0.78f)
         }
-        // Verzálky Cinzelu sedí o 0,048 em nad středem řádku (výška verzálek 700, ascent 976,
-        // descent 372 z 1000) – při 40 sp ~2 dp. Posun dolů je dá přesně do středu prstenu.
-        CampaignTitle(
-            "VS",
-            fontSize = 40.sp,
-            modifier = Modifier.offset(y = 2.dp).graphicsLayer {
-                val sc = 2.6f - 1.6f * slam
+        // medailon dopadá s písmeny
+        Box(
+            Modifier.size(70.dp).graphicsLayer {
+                val sc = 2.2f - 1.2f * slam
                 scaleX = sc; scaleY = sc
                 alpha  = slam
+            },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val c = center
+                val r = size.minDimension / 2 - 1.dp.toPx()
+                drawCircle(Color.Black.copy(alpha = 0.6f), r + 1.dp.toPx(), c + Offset(0f, 3.dp.toPx()))
+                drawCircle(Color.Black.copy(alpha = 0.9f), r)
+                drawCircle(Brush.verticalGradient(listOf(BronzeLight, Bronze, BronzeDark), startY = c.y - r, endY = c.y + r), r - 1f)
+                drawCircle(Color(0x33FFF0D0), r - 2.dp.toPx(), style = Stroke(1f))
+                val ri = r * 0.80f
+                drawCircle(Color.Black.copy(alpha = 0.8f), ri + 1f)
+                drawCircle(Brush.radialGradient(listOf(Color(0xFF2E2529), Color(0xFF0B090B)), center = c - Offset(0f, ri * 0.3f), radius = ri * 1.3f), ri)
+                drawCircle(Bronze.copy(alpha = 0.5f), ri - 2.dp.toPx(), style = Stroke(1f))
+                // čtyři drobné kosočtverce na prstenci (sever, jih, západ, východ)
+                val d = 2.5.dp.toPx()
+                for (k in 0 until 4) {
+                    val ang = Math.toRadians(90.0 * k)
+                    val p = c + Offset((cos(ang) * (r * 0.9f)).toFloat(), (sin(ang) * (r * 0.9f)).toFloat())
+                    drawPath(androidx.compose.ui.graphics.Path().apply {
+                        moveTo(p.x, p.y - d); lineTo(p.x + d, p.y); lineTo(p.x, p.y + d); lineTo(p.x - d, p.y); close()
+                    }, Color(0xFFF2D49A))
+                }
             }
-        )
+            // Verzálky Cinzelu sedí o kousek nad středem řádku – posun dolů je dá do středu.
+            CampaignTitle("VS", fontSize = 27.sp, modifier = Modifier.offset(y = 1.5.dp))
+        }
     }
 }
 
-/** Deska jedné strany na textuře bg_side_panels (rohy s medailony v poměru – sidePanelBackground). */
+/** Deska jedné strany: obsidiánový panel s bronzovou hranou, shora jemně tónovaný barvou strany. */
 @Composable
 private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Modifier) {
     val s      = LocalStrings.current
     val accent = if (side.isMe) VsTeal else VsCrimson
 
-    Box(modifier.size(width, height).sidePanelBackground(), contentAlignment = Alignment.TopCenter) {
+    Box(
+        modifier.size(width, height)
+            .drawBehind {
+                // měkký stín pod deskou, ať se odlepí od bojiště
+                drawRoundRect(Color.Black.copy(alpha = 0.55f), topLeft = Offset(0f, 4.dp.toPx()), size = size,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
+            }
+            .obsidianSurface(10.dp)
+            .drawBehind {
+                // barva strany jako slabý odlesk shora (za avatarem)
+                drawRect(Brush.radialGradient(
+                    0f to accent.copy(alpha = 0.22f), 1f to Color.Transparent,
+                    center = Offset(size.width / 2, 0f), radius = size.width * 0.85f
+                ))
+            }
+            .bronzeRim(10.dp, width = 1.5.dp)
+            .bronzeCorners(5.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
+            Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            // Avatar v prstenu barvy strany
-            Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            // Avatar v bronzovém prstenu s vlasovou linkou barvy strany
+            Box(Modifier.size(70.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
-                    drawCircle(Brush.radialGradient(0f to accent.copy(alpha = 0.45f), 1f to Color.Transparent), radius = size.minDimension / 2)
-                    drawCircle(Color(0xFF14100C), radius = size.minDimension * 0.42f)
-                    drawCircle(accent, radius = size.minDimension * 0.42f, style = Stroke(2.5.dp.toPx()))
-                    drawCircle(VsGold.copy(alpha = 0.6f), radius = size.minDimension * 0.47f, style = Stroke(1.dp.toPx()))
+                    val c = center
+                    val r = size.minDimension * 0.40f
+                    drawCircle(Brush.radialGradient(0f to accent.copy(alpha = 0.40f), 1f to Color.Transparent), radius = size.minDimension / 2)
+                    drawCircle(Color.Black.copy(alpha = 0.9f), r + 3.dp.toPx())
+                    drawCircle(Brush.verticalGradient(listOf(BronzeLight, Bronze, BronzeDark), startY = c.y - r, endY = c.y + r), r + 2.5.dp.toPx())
+                    drawCircle(Color(0xFF0E0B0D), r)
+                    drawCircle(accent.copy(alpha = 0.9f), r - 0.5.dp.toPx(), style = Stroke(1.5.dp.toPx()))
                 }
-                AvatarDisplay(avatar = side.avatar, sizeDp = 46f, modifier = Modifier.clip(CircleShape))
+                AvatarDisplay(avatar = side.avatar, sizeDp = 50f, modifier = Modifier.clip(CircleShape))
             }
 
             // Jméno písmem nadpisů
             CampaignTitle(side.name, fontSize = 14.sp, gradient = if (side.isMe) TitleTeal else TitleBlood)
 
-            // Úroveň a hodnocení na destičkách
+            // Úroveň a hodnocení na obsidiánových destičkách
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (side.level >= 0) VsChip(R.drawable.star_icon, s.profileLevel.format(side.level), VsText)
-                if (side.rating != null) VsChip(R.drawable.trophy_icon, "${side.rating}", VsGold)
+                if (side.level >= 0) VsChip(R.drawable.star_icon, s.profileLevel.format(side.level), ObsText)
+                if (side.rating != null) VsChip(R.drawable.trophy_icon, "${side.rating}", BronzeText)
             }
 
             // Skóre v módu: výhry · prohry (+ úspěšnost od 5 her)
@@ -334,33 +378,25 @@ private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Mo
             if (st != null && st.games > 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${st.wins} ${s.statWinShort}", color = VsWin, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("·", color = VsMuted, fontSize = 11.sp)
+                    Text("·", color = ObsTextMuted, fontSize = 11.sp)
                     Text("${st.losses} ${s.statLossShort}", color = VsCrimson, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     if (st.games >= 5) {
-                        Text("·", color = VsMuted, fontSize = 11.sp)
-                        Text("${st.winRate} %", color = VsMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("·", color = ObsTextMuted, fontSize = 11.sp)
+                        Text("${st.winRate} %", color = ObsTextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
-                Text(s.vsFirstGame, color = VsMuted, fontSize = 10.sp)
+                Text(s.vsFirstGame, color = ObsTextMuted, fontSize = 10.sp)
             }
 
-            Image(
-                painter            = painterResource(R.drawable.bg_separator),
-                contentDescription = null,
-                modifier           = Modifier.fillMaxWidth(),
-                contentScale       = ContentScale.FillWidth
-            )
+            BronzeDivider(Modifier.padding(horizontal = 6.dp))
 
             // Pasivní schopnosti
             if (side.abilities.isEmpty()) {
-                Text(s.vsNoAbilities, color = VsMuted, fontSize = 9.sp, textAlign = TextAlign.Center)
+                Text(s.vsNoAbilities, color = ObsTextMuted, fontSize = 9.sp, textAlign = TextAlign.Center)
             } else {
-                // Schopnosti vedle sebe ve sloupcích na střed (pod sebou by se dvě nevešly nad
-                // spodní ozdobu desky): destička s ikonou, název, popis až na 3 řádky.
                 Row(
-                    // odsazení od spodních rohových medailonů desky
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment     = Alignment.Top
                 ) {
@@ -370,12 +406,15 @@ private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Mo
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Box(Modifier.size(20.dp).buttonTexture(R.drawable.plain_button_mini), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.size(22.dp).obsidianSurface(11.dp, Color(0xFF221C1E), ObsBottom, 0.97f).bronzeRim(11.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 Image(painterResource(ab.iconRes), contentDescription = null, modifier = Modifier.size(13.dp))
                             }
-                            Text(ab.localizedTitle(), color = VsText, fontSize = 9.5.sp, fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(ab.localizedDescription(), color = VsMuted, fontSize = 8.sp, lineHeight = 9.5.sp,
+                            Text(ab.localizedTitle(), style = obsLabelStyle(9.sp, BronzeText, 0.3.sp),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(ab.localizedDescription(), color = ObsTextMuted, fontSize = 8.sp, lineHeight = 9.5.sp,
                                 textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -385,11 +424,14 @@ private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Mo
     }
 }
 
-/** Malá destička s ikonou a údajem (úroveň, hodnocení). */
+/** Malá obsidiánová destička s bronzovou hranou, ikonou a údajem (úroveň, hodnocení). */
 @Composable
 private fun VsChip(iconRes: Int, text: String, color: Color) {
     Row(
-        Modifier.height(24.dp).buttonTexture(R.drawable.plain_button).padding(horizontal = 10.dp),
+        Modifier.height(22.dp)
+            .obsidianSurface(11.dp, Color(0xFF221C1E), ObsBottom, 0.97f)
+            .bronzeRim(11.dp, level = 0.9f)
+            .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         verticalAlignment     = Alignment.CenterVertically
     ) {

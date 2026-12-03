@@ -124,10 +124,15 @@ class AppStrings(
     val auraTheirs: String by values
     val auraThisTurn: String by values
     val auraYoursNow: String by values
+    val auraTagCurse: String by values
+    val auraTagAura: String by values
+    val auraTurnsLabel: String by values
     val decisionDispelTitle: String by values
     val decisionDispel: String by values
     val logDispel: String by values
     val logAiDispel: String by values
+    val logNoteDispel: String by values
+    val logNoteDamage: String by values
     val logAuraCastle: String by values
     val logAuraForge: String by values
     val logAuraDraw: String by values

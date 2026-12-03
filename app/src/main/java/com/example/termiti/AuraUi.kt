@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -199,25 +200,108 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
             offset = IntOffset(0, 130),
             onDismissRequest = { open = false }
         ) {
-            val s = LocalStrings.current
-            val name = LanguageManager.cardName(info.cardId, info.cardId)
-            val desc = LanguageManager.cardDesc(info.cardId, pres?.description ?: "")
-            Column(
-                Modifier
-                    .widthIn(max = 230.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xEE14100D))
-                    .border(1.5.dp, Color(0xFFB08C50), RoundedCornerShape(8.dp))
-                    .clickable { open = false }
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
+            AuraDetail(aura, info, pres, last) { open = false }
+        }
+    }
+}
+
+/**
+ * Detail aury po klepnutí na odznak – obsidiánová karta s bronzovou hranou:
+ * art v bronzovém prstenu, název Cinzelem v barvě aury a štítek Aura/Kletba,
+ * popis s tučnými klíčovými slovy, zbývající kola jako řada kosočtverců a dole vysvětlivka.
+ */
+@Composable
+private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolean, onClose: () -> Unit) {
+    val s = LocalStrings.current
+    val name = LanguageManager.cardName(info.cardId, info.cardId)
+    val desc = LanguageManager.cardDesc(info.cardId, pres?.description ?: "")
+    val curse = aura.kind in CURSE_AURAS
+    Column(
+        Modifier
+            .widthIn(min = 210.dp, max = 250.dp)
+            .drawBehind {
+                // měkký stín a slabý nádech barvy aury shora
+                drawRoundRect(Color.Black.copy(alpha = 0.5f), topLeft = Offset(0f, 3.dp.toPx()), size = size,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(9.dp.toPx()))
+            }
+            .obsidianSurface(8.dp, alpha = 0.97f)
+            .drawBehind {
+                drawRect(Brush.radialGradient(0f to info.color.copy(alpha = 0.18f), 1f to Color.Transparent,
+                    center = Offset(0f, 0f), radius = size.width * 0.9f))
+            }
+            .bronzeRim(8.dp)
+            .bronzeCorners()
+            .clickable(remember { MutableInteractionSource() }, indication = null) { onClose() }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        // Hlavička: art v prstenu + název a štítek
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(
+                Modifier.size(42.dp).drawBehind {
+                    val r = size.minDimension / 2
+                    drawCircle(Color.Black.copy(alpha = 0.9f), r)
+                    drawCircle(Brush.verticalGradient(listOf(BronzeLight, Bronze, BronzeDark)), r - 1f)
+                    drawCircle(info.color, r - 2.5.dp.toPx(), style = Stroke(1.5.dp.toPx()))
+                },
+                contentAlignment = Alignment.Center
             ) {
-                Text(name, color = info.color, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(desc.replace("\n", " "), color = Color(0xFFE6DCC8), fontSize = 11.sp)
-                Text(if (last) s.auraThisTurn else s.auraTurnsLeft.format(aura.turnsLeft), color = Color(0xFFE6C88C), fontSize = 10.sp,
-                    modifier = Modifier.padding(top = 3.dp))
-                if (aura.kind != AURA_WARD) Text(parseCardDesc(s.auraKeyword), color = Color(0xFFB4A68C), fontSize = 10.sp)
+                pres?.artResId?.let {
+                    Image(painterResource(it), null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(34.dp).clip(CircleShape))
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(name, style = obsLabelStyle(13.sp, info.color, 0.4.sp).copy(textAlign = TextAlign.Start), maxLines = 2)
+                if (aura.kind != AURA_WARD) Text(
+                    (if (curse) s.auraTagCurse else s.auraTagAura).uppercase(),
+                    style = obsLabelStyle(8.sp, if (curse) Color(0xFFE07A6A) else BronzeText, 1.sp),
+                    modifier = Modifier
+                        .obsidianSurface(3.dp, Color(0xFF241C1E), ObsBottom, 0.97f, sheen = false)
+                        .bronzeRim(3.dp, level = 0.8f)
+                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                )
             }
         }
+
+        BronzeDivider()
+
+        // Popis karty (tučná klíčová slova jako na kartě)
+        Text(parseCardDesc(desc.replace("\n", " "), BronzeText), color = ObsText, fontSize = 11.sp, lineHeight = 14.sp)
+
+        // Zbývající kola: kosočtverce (plné = zbývá) a číslo
+        Row(
+            Modifier.fillMaxWidth()
+                .obsidianSurface(5.dp, Color(0xFF1C171A), ObsBottom, 0.9f, sheen = false)
+                .bronzeRim(5.dp, level = 0.7f)
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            if (last) {
+                Text(s.auraThisTurn, color = info.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            } else {
+                Text(s.auraTurnsLabel, color = ObsTextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    repeat(aura.turnsLeft.coerceAtMost(6)) {
+                        Box(Modifier.size(9.dp).drawBehind {
+                            val c = center; val d = size.minDimension / 2
+                            val path = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(c.x, c.y - d); lineTo(c.x + d, c.y); lineTo(c.x, c.y + d); lineTo(c.x - d, c.y); close()
+                            }
+                            drawPath(path, BronzeDark)
+                            drawPath(path, info.color, style = Stroke(1.dp.toPx()))
+                            drawCircle(info.color, d * 0.35f)
+                        })
+                    }
+                    Text("${aura.turnsLeft}", style = obsLabelStyle(12.sp, ObsText))
+                }
+            }
+        }
+
+        // Vysvětlivka klíčového slova
+        if (aura.kind != AURA_WARD) Text(parseCardDesc(s.auraKeyword, BronzeText), color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

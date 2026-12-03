@@ -231,6 +231,34 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private val mineHold = IntArray(8) { -1 }
     private var mineTick by mutableIntStateOf(0)
     private fun releaseMine(byPlayer: Boolean, i: Int) { val k = (if (byPlayer) 0 else 4) + i; if (mineHold[k] >= 0) { mineHold[k] = -1; mineTick++ } }
+    /**
+     * Suroviny, které ještě letí (+ zisk / − ztráta, hráč 0–3, soupeř 4–7) a kolik jejich žetonů
+     * zbývá dopadnout: počítadlo se přičítá / odečítá po žetonech, jak dopadají (gain / drain).
+     */
+    private val resPending = IntArray(8)
+    private val resTokens = IntArray(8)
+    private var resTick by mutableIntStateOf(0)
+    private fun holdRes(side: Boolean, list: List<Pair<Int, Int>>?, sign: Int) {
+        list?.forEach { (i, n) -> val k = (if (side) 0 else 4) + i; resPending[k] += sign * n; resTokens[k] += minOf(n, 16) }
+        if (list != null) resTick++
+    }
+    /** Dopadl jeden žeton suroviny [i] strany [side]. */
+    private fun landRes(side: Boolean, i: Int) {
+        val k = (if (side) 0 else 4) + i
+        if (resTokens[k] <= 0) return
+        val p = resPending[k]; val step = (kotlin.math.abs(p) + resTokens[k] - 1) / resTokens[k]
+        resPending[k] = if (p > 0) p - step else p + step
+        resTokens[k]--; resTick++
+    }
+    private fun releaseRes(side: Boolean, list: List<Pair<Int, Int>>?) {
+        list?.forEach { (i, _) -> val k = (if (side) 0 else 4) + i; resPending[k] = 0; resTokens[k] = 0 }
+        if (list != null) resTick++
+    }
+    /** Zásoba suroviny k zobrazení – bez žetonů, které ještě nedoletěly. */
+    fun shownRes(isPlayer: Boolean, t: ResourceType, actual: Int): Int {
+        resTick; val k = (if (isPlayer) 0 else 4) + resIdx(t)
+        return (actual - resPending[k]).coerceAtLeast(0)
+    }
     /** Přírůstek dolu k zobrazení. */
     fun shownMine(isPlayer: Boolean, t: ResourceType, actual: Int): Int { mineTick; val h = mineHold[(if (isPlayer) 0 else 4) + resIdx(t)]; return if (h in 0 until actual) h else actual }
     private fun watchChoice(card: Card, byPlayer: Boolean) {
@@ -264,6 +292,10 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (run != null) { var w = 0L; while (fx.acting(run) && w < 3000L) { delay(40); w += 40 } }
         } finally {
             r.ticket.done.complete(Unit)
+            // Pojistka: co nedopadlo (efekty vypnuté, přerušení), se ukáže hned
+            r.gain?.let { releaseRes(it.first, it.second) }
+            r.drainOpp?.let { releaseRes(it.first, it.second) }
+            r.drainSelf?.let { releaseRes(it.first, it.second) }
             BattleFxClock.shortGap = r.mines != null
             BattleFxClock.pending--
             r.mines?.forEach { (i, _) -> releaseMine(r.byPlayer, i) }
@@ -279,9 +311,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             for ((n, rc) in listOf(r.toMine to ArenaDecks.mine, r.toOpp to ArenaDecks.opponent)) if (n > 0 && rc != null)
                 shuffleIn(n, back(rc === ArenaDecks.mine), (rc.center.x - origin.x).toDouble() / scale, (rc.center.y - origin.y).toDouble() / scale, (rc.height / scale).toDouble().coerceAtLeast(40.0))
             r.mines?.let { m -> val go = { mineGain(r.byPlayer, m) { i -> releaseMine(r.byPlayer, i); if (--minesLeft <= 0) run.tail = true } }; if (r.gain != null) at(.5, go) else go() }
-            r.drainOpp?.let { drain(it.first, it.second) }
-            r.drainSelf?.let { drain(it.first, it.second) }
-            r.gain?.let { g -> if (r.drainOpp != null) at(.25) { gain(g.first, g.second) } else gain(g.first, g.second) }
+            r.drainOpp?.let { d -> drain(d.first, d.second) { i -> landRes(d.first, i) } }
+            r.drainSelf?.let { d -> drain(d.first, d.second) { i -> landRes(d.first, i) } }
+            r.gain?.let { g -> val land = { i: Int -> landRes(g.first, i) }; if (r.drainOpp != null) at(.25) { gain(g.first, g.second, land) } else gain(g.first, g.second, land) }
         }
         BattleFxClock.acting = true
         running = true
@@ -319,12 +351,15 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
-            } else if (card == null) { holds.clear(); fresh.clear(); seq++ }
+            } else if (card == null) { holds.clear(); fresh.clear(); seq++; resPending.fill(0); resTokens.fill(0); resTick++ }
             if (card == null || action == CardAction.PLAYED) choice = null
             if (card == null) gainSeen.forEach { it.clear() } else gainSeen[if (isPlayer) 1 else 0].clear()
             if (!first && enabled && fx.art != null && card != null && action == CardAction.PLAYED) watchChoice(card, isPlayer)
             if (!first && enabled && fx.art != null && card != null && (action == CardAction.PLAYED || action == CardAction.DISCARDED)) resourceChange(card, isPlayer, cf, action == CardAction.DISCARDED)?.let { r ->
                 r.hold = if (cf != null) holds.lastOrNull() else null
+                r.gain?.let { holdRes(it.first, it.second, 1) }
+                r.drainOpp?.let { holdRes(it.first, it.second, -1) }
+                r.drainSelf?.let { holdRes(it.first, it.second, -1) }
                 if (r.hold == null && isPlayer) enqueue(r.ticket)
                 resQueue.add(r); seq++
             }
@@ -474,6 +509,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         running = true
     }
 
+    /** Online hra: vlastní tiky aur čekají na banner „Tvůj tah“ (viz [auraTicks]). */
+    var onlineTurnLead = false
     /** Poslední viděné počítadlo tiků aur (hráč, soupeř); −1 = ještě nic. */
     private val tickSeen = IntArray(2) { -1 }
     /** Aury spuštěné na začátku tahu ([PlayerState.auraTickSeq] vzrostl) → krátká animace. */
@@ -485,7 +522,10 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         val d = if (isPlayer) 1 else -1
         // Víc aur v jednom kroku (online: server pošle všechny tiky naráz) → postupně po 1 s, v pořadí vzniku.
         // Offline jde každý tik zvlášť (GameViewModel.runAuraTicksSeq), takže tu je vždy jen jedna.
-        for ((i, k) in kinds.distinct().withIndex()) { val w = i * 1.0; when (k) {
+        // Online: moje aury na začátku mého tahu navážou na banner „Tvůj tah“ (ten se ukáže
+        // se stejným stavem); offline čeká na banner už GameViewModel, tady tedy bez odkladu.
+        val lead = if (isPlayer && onlineTurnLead) 1.0 else 0.0
+        for ((i, k) in kinds.distinct().withIndex()) { val w = lead + i * 1.0; when (k) {
             AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { masonsTick() } }
             AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { campTick() } }
             AURA_BLOOD_MOON -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { moonTick() } }

@@ -227,11 +227,17 @@ fun GameScreen(
             // dočasně přepne na AI a zpět – to není nový tah, banner se nesmí opakovat.
             var turnBanner by remember { mutableIntStateOf(0) }
             var bannerShownForTurn by remember { mutableIntStateOf(-1) }
+            // Banner už ukázaný předem (před tiky aur, viz GameViewModel.playerTurnBanner)
+            var bannerEarly by remember { mutableStateOf(false) }
+            val earlySignal = viewModel.playerTurnBanner.intValue
+            LaunchedEffect(earlySignal) {
+                if (earlySignal > 0 && gameOver == null) { bannerEarly = true; turnBanner++ }
+            }
             LaunchedEffect(state.activePlayer, state.currentTurn, isMulligan) {
                 if (state.activePlayer == ActivePlayer.PLAYER && gameOver == null && !isMulligan &&
                     state.currentTurn != bannerShownForTurn) {
                     bannerShownForTurn = state.currentTurn
-                    turnBanner++
+                    if (bannerEarly) bannerEarly = false else turnBanner++
                 }
             }
             // Nemám co zahrát → Konec tahu výrazněji pulzuje

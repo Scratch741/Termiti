@@ -756,7 +756,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         when (effect) {
-            is CardEffect.DecisionDispelAura -> dispelChosenAura(chosen.id, player, ai)?.let { log.appendLog(ls.logDispel.format(it)) }
+            is CardEffect.DecisionDispelAura -> dispelChosenAura(chosen.id, player, ai)?.let { noteLastPlay(true, ls.logNoteDispel.format(it)) }
             is CardEffect.DecisionChooseEffect -> chosen.id.removePrefix("__eff_").toIntOrNull()?.let { effect.options.getOrNull(it) }?.let { effs ->
                 applyEffects(effs, player, ai, allCards)
                 log.appendLog(ls.logWar.format(effectOptionText(effs, ls)))
@@ -1247,7 +1247,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // nextCardIsCombo se vynuluje až níž – tady ještě říká, jestli karta jde jako combo
         addCardLog("Hráč", card, CardAction.PLAYED, isMe = true,
             paidCost = if (card.isXCost) xValue else card.effectiveCost,
-            asCombo  = card.isCombo || player.nextCardIsCombo)
+            asCombo  = card.isCombo || player.nextCardIsCombo,
+            note     = necroNote(card, player))
         playSoundForCard(card)
 
         // 2. Efekty (vč. podmínek) se vyhodnotí AŽ PO odebrání karty z ruky
@@ -1494,6 +1495,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Po konci poslední animace: než soupeř zahraje další kartu / než předá tah. */
     private val AI_AFTER_FX_MS = 1000L
     private val HANDOVER_MS = 500L
+    /** Banner „Tvůj tah“ (příchod 0,2 s + držení 0,9 s): aury začnou, jak se banner rozplývá. */
+    private val TURN_BANNER_LEAD_MS = 1000L
     /** Počká na konec všech animací a pak [pause]; když žádná neběžela, aspoň [min] od teď. */
     private suspend fun afterEffects(pause: Long, min: Long) {
         val t0 = System.currentTimeMillis()
@@ -1509,6 +1512,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      * (auraTickSeq + jedna aura v lastAuraTick → jedna animace), stav se zveřejní a chvíli se počká.
      * Bonusy k útokům (Krvavý měsíc, Ochromení) se započtou hned v 1. kroku. Vrací konec hry, nastal-li.
      */
+    /**
+     * Signál pro banner „Tvůj tah“ ještě před tiky aur (GameScreen ho ukáže hned a pak ho
+     * při přepnutí activePlayer na hráče už neopakuje). Aury začnou po [TURN_BANNER_LEAD_MS].
+     */
+    val playerTurnBanner = androidx.compose.runtime.mutableIntStateOf(0)
+
     private suspend fun runAuraTicksSeq(fired: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean,
                                         snapshot: () -> GameState): Pair<GameResult, GameState>? {
         applyAuraBonuses(fired, self)
@@ -1770,6 +1779,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         val aiCardHandIdx = ai.hand.indexOf(aiCard)
                         ai.hand.remove(aiCard)
                         ai.discardPile.add(aiCard)
+                        val aiNecroNote = necroNote(aiCard, ai)
                         // Karty, které se mají ukázat AŽ PO zahrané kartě AI
                         // (přelíznutí, spálení z balíčku Likvidací). Slot ve středu
                         // si nejdřív musí vzít zahraná karta (recordCard níž), jinak
@@ -1941,7 +1951,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     }
                                 }
                                 is CardEffect.DecisionDispelAura -> bestDispel(ai, player)?.let { id ->
-                                    dispelChosenAura(id, ai, player)?.let { log.appendLog(ls.logAiDispel.format(it)) }
+                                    dispelChosenAura(id, ai, player)?.let { noteLastPlay(false, ls.logNoteDispel.format(it)) }
                                 }
                                 is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, player))?.let { effs ->
                                     applyEffects(effs, ai, player, allCards)
@@ -1981,7 +1991,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         recordCard(aiCard, CardAction.PLAYED, isPlayer = false)
                         addCardLog("AI", aiCard, CardAction.PLAYED, isMe = false,
                             paidCost = if (aiCard.isXCost) aiXValue else aiCard.effectiveCost,
-                            asCombo  = aiCard.isCombo || aiNextComboBoost)
+                            asCombo  = aiCard.isCombo || aiNextComboBoost,
+                            note     = aiNecroNote)
                         revealedAiCard.value    = aiCard
                         revealedAiCardIdx.value = aiCardHandIdx.takeIf { it >= 0 }
                         playSoundForCard(aiCard)
@@ -2114,6 +2125,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             ai.expireAuras()       // konec tahu AI: aury „0“ dosloužily
             val playerTicks = player.generateResources()
             if (playerTicks.isNotEmpty()) {
+                // Nejdřív banner „Tvůj tah“, aury na něj plynule navážou, jak dozní
+                playerTurnBanner.intValue++
+                delay(TURN_BANNER_LEAD_MS)
                 runAuraTicksSeq(playerTicks, player, ai, isPlayer = true) {
                     s2.copy(playerState = player.deepCopy(), aiState = ai.deepCopy())
                 }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
@@ -2348,10 +2362,23 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun addCardLog(
         actorName: String, card: Card, action: CardAction, isMe: Boolean,
-        paidCost: Int? = null, asCombo: Boolean = false, overdraw: Boolean = false
+        paidCost: Int? = null, asCombo: Boolean = false, overdraw: Boolean = false, note: String? = null
     ) {
         val turn = gameState.value.currentTurn
-        log.value = (log.value + LogEntry.CardEvent(actorName, card, action, isMe, turn, paidCost, asCombo, overdraw)).takeLast(50)
+        log.value = (log.value + LogEntry.CardEvent(actorName, card, action, isMe, turn, paidCost, asCombo, overdraw, note)).takeLast(50)
+    }
+
+    /** Doplní výsledek k poslední zahrané kartě dané strany (Očista: kterou auru zrušila). */
+    private fun noteLastPlay(isMe: Boolean, note: String) {
+        val i = log.value.indexOfLast { it is LogEntry.CardEvent && it.action == CardAction.PLAYED && it.isMe == isMe }
+        if (i < 0) return
+        log.value = log.value.toMutableList().also { it[i] = (it[i] as LogEntry.CardEvent).copy(note = note) }
+    }
+
+    /** Nekromant: poškození podle odhazovacího balíčku (karta v něm už leží) – stejný vzorec jako GameLogic. */
+    private fun necroNote(card: Card, p: PlayerState): String? {
+        val fx = card.effects.filterIsInstance<CardEffect.AttackPerDiscard>().firstOrNull() ?: return null
+        return ls.logNoteDamage.format((p.discardPile.size * fx.perCard + p.attackBonus).coerceAtLeast(0))
     }
 
     /**

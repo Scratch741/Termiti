@@ -311,7 +311,7 @@ private fun ArenaResources(
     val s = LocalStrings.current
     Row(modifier) {
         ResourceType.entries.forEach { t ->
-            val amount  = state.resources[t] ?: 0
+            val amount  = (state.resources[t] ?: 0).let { LocalBattleFx.current?.shownRes(isPlayer, t, it) ?: it }
             val mine    = (state.mines[t] ?: 0).let { LocalBattleFx.current?.shownMine(isPlayer, t, it) ?: it }
             val mineBump = remember { Animatable(1f) }
             var mineWas by remember { mutableIntStateOf(mine) }
@@ -831,7 +831,13 @@ private fun ValueWithDelta(value: Int, style: TextStyle, centered: Boolean = fal
         val d = value - prev
         prev = value
         if (d != 0) {
-            floats.add(System.nanoTime() to d)
+            // Suroviny se přičítají po žetonech (BattleFxHost.shownRes) – rozdíly stejného
+            // znaku v rychlém sledu se sčítají do jednoho letícího „+N“, ne řada „+1“.
+            val now = System.nanoTime()
+            val li = floats.lastIndex
+            if (li >= 0 && (floats[li].second > 0) == (d > 0) && now - floats[li].first < 1_100_000_000L)
+                floats[li] = floats[li].first to floats[li].second + d
+            else floats.add(now to d)
             bump.snapTo(1.4f)
             bump.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
         }

@@ -506,7 +506,7 @@ internal fun BattleFx.steal(want: List<Pair<Int, Int>>, gap: Double, style: Stri
     at(t0 + tot * gap + .4) { if (style.isNotEmpty()) dimTo = 0.0 }
 }
 /** Získané suroviny: vyletí ze zahrané karty a vsáknou se do mých políček ([list] = surovina, počet). */
-internal fun BattleFx.gain(me: Boolean, list: List<Pair<Int, Int>>) {
+internal fun BattleFx.gain(me: Boolean, list: List<Pair<Int, Int>>, onLand: ((Int) -> Unit)? = null) {
     val c = slot ?: V(W / 2, GY - 190); val seq = ArrayList<Int>()
     for (r in 0 until list.maxOf { min(it.second, 16) }) for (l in list) if (r < min(l.second, 16)) seq.add(l.first)
     val gap = min(.075, .6 / seq.size)
@@ -518,7 +518,7 @@ internal fun BattleFx.gain(me: Boolean, list: List<Pair<Int, Int>>) {
             t += dt; val e = clamp(t / F); val q = e * e * (3 - 2 * e); val u = 1 - q      // z karty se rozletí a pak se stočí k políčku
             x = u * u * c.x + 2 * u * q * kx + q * q * x1; y = u * u * c.y + 2 * u * q * ky + q * q * y1
             if (R() < .5) spark(x + rnd(-5, 5), y + rnd(-5, 5), rnd(-25, 25), rnd(-25, 25), RC[i], .4, 0, rnd(1, 2))
-            if (e < 1) true else { z.gl = 1.0; z.gc = RC[i]; snd(FxSnd.ZISK, .6); spr(glow(RC[i]), x1, y1, 30, 120, .25, add = true, al = .8, rot = 0.0, ease = 1); repeat(8) { val a = rnd(0, FX_TAU); spark(x1, y1, cos(a) * rnd(50, 170), sin(a) * rnd(50, 170), RC[i], .45, 200) }; false }
+            if (e < 1) true else { onLand?.invoke(i); z.gl = 1.0; z.gc = RC[i]; snd(FxSnd.ZISK, .6); spr(glow(RC[i]), x1, y1, 30, 120, .25, add = true, al = .8, rot = 0.0, ease = 1); repeat(8) { val a = rnd(0, FX_TAU); spark(x1, y1, cos(a) * rnd(50, 170), sin(a) * rnd(50, 170), RC[i], .45, 200) }; false }
         }
     } }
 }
@@ -581,7 +581,7 @@ internal fun BattleFx.mineGain(me: Boolean, list: List<Pair<Int, Int>>, done: (I
 }
 
 /** Zničené suroviny: vyskočí z políčka, prasknou a rozpadnou se na prach ([me] = moje políčka). */
-internal fun BattleFx.drain(me: Boolean, list: List<Pair<Int, Int>>) {
+internal fun BattleFx.drain(me: Boolean, list: List<Pair<Int, Int>>, onLand: ((Int) -> Unit)? = null) {
     val d = if (me) 1 else -1
     for ((i, cnt) in list) {
         val z = tile(me, i); val cx = z.x + z.w / 2; val cy = z.y + z.h / 2
@@ -594,6 +594,7 @@ internal fun BattleFx.drain(me: Boolean, list: List<Pair<Int, Int>>) {
             }) { dt ->
                 t += dt; vy += 420 * dt; x += vx * dt; y += vy * dt; r += vr * dt; vx *= exp(-dt * 1.5)
                 if (t < F) true else {
+                    onLand?.invoke(i)
                     snd(FxSnd.KRYSTAL, .55); spr(glow(0xFFE6D2), x, y, 24, 84, .13, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
                     val c = intArrayOf(0x6C9CE0, 0xC0504A, 0xB8B0A0, 0xE08A50)[i]; repeat(9) { stone(x + rnd(-6, 6), y + rnd(-6, 6), rnd(-170, 170), rnd(-230, 40), rnd(2, 5.5), c) }
                     repeat(12) { val a = rnd(0, FX_TAU); val v = rnd(40, 260); spark(x, y, cos(a) * v, sin(a) * v - 30, pickC(RC[i], 0xFF5A3C), rnd(.25, .6), 320, rnd(1, 2.2)) }

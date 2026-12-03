@@ -817,6 +817,9 @@ class GameSession {
 
     const lostCards     = [];
     const selfLostCards = [];
+    // Nekromant: poškození do logu (stejně jako offline poznámka u karty)
+    const oppHpBefore = (opp.wallHP || 0) + (opp.castleHP || 0);
+    const necro = card.effects.some(fx => fx.type === 'AttackPerDiscard');
     applyEffects(
       card.effects,
       self,
@@ -828,6 +831,7 @@ class GameSession {
     );
     // Snapshot už není potřeba – vyčistit, aby neovlivnil další vyhodnocení
     delete self._preCostResources;
+    if (necro) this._log(`${this.name[side]} – ${card.name}: poškození ${Math.max(0, oppHpBefore - (opp.wallHP || 0) - (opp.castleHP || 0))}.`);
     // Průlom: zásah hradu dělá z karty combo
     if (self.brokeThrough) { nextComboBoost = true; self.brokeThrough = false; }
     // DrawCard efekt mohl přidat Shapeshifter do ruky – ihned ho transformuj,
@@ -1369,7 +1373,7 @@ class GameSession {
         const gone = (owner.auras || []).find(a => a.kind === kind);
         if (gone && mine) undoTurnBonus(self, gone);
         owner.auras = (owner.auras || []).filter(a => a.kind !== kind);
-        if (owner.auras.length < before) this._logFor(side, `${this.name[side]} zrušil auru ${kind}.`);
+        if (owner.auras.length < before) this._log(`${this.name[side]} – Očista: zrušená aura ${(CARD_MAP[AURA_SOURCE[kind]] || {}).name || kind}.`);
         break;
       }
       case 'DecisionConvertResource': {
