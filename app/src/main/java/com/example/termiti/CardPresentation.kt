@@ -508,7 +508,7 @@ object CardPresentation {
         "C50" to CardPres("Poškodí hrad −5.\n**Aura (3):** soupeřův hrad −3.",
             R.drawable.art_mor, "Chaos",
             artScale = 0.80f, soundResId = R.raw.mor),
-        "160" to CardPres("Hrad +2.\n**Aura (2):** hrad +3.",
+        "160" to CardPres("Hrad +4.\n**Aura (2):** hrad +3.",
             R.drawable.art_strazni_ohen, "Kámen",
             artScale = 0.80f, soundResId = R.raw.strazni_ohen),
         "161" to CardPres("**Aura (3):** útok +3.",

@@ -260,6 +260,11 @@
     "cardEffectsOn": "Zapnuto",
     "cardEffectsOff": "Vypnuto",
     "cardEffectsHint": "Útoky, krádeže a sabotáže na bojišti. Vypni, pokud hra na tvém telefonu trhá.",
+    "fxQualityLabel": "Kvalita efektů",
+    "fxQualityAuto": "Automaticky",
+    "fxQualityFull": "Plná",
+    "fxQualityLow": "Úsporná",
+    "fxQualityHint": "Úsporná: méně částic a menší obrázky – pro slabší telefony a tablety. Automaticky ji zapne sama.",
     "cardBadgesLabel": "Ikony stavu karty",
     "cardBadgesRight": "Vpravo",
     "cardBadgesLeft": "Vlevo",
@@ -1499,7 +1504,7 @@
     },
     "160": {
       "name": "Strážní oheň",
-      "desc": "Hrad +2.\n**Aura (2):** hrad +3."
+      "desc": "Hrad +4.\n**Aura (2):** hrad +3."
     },
     "161": {
       "name": "Kovárna",

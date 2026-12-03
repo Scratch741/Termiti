@@ -9,7 +9,7 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `CAMP` | Polní tábor (4 útok, R; hned zaútočí za 5) | na sobě | na začátku tahu zaútočí za 5 | 2 |
 | `BLOOD_MOON` | Krvavý měsíc (4 chaos, E; hned zaútočí za 8) | na sobě | na začátku tahu: útoky na hráče v tomto tahu (`AttackPlayer`, `MomentumAttack`, `WallStrike`, `AttackPerDiscard`, tik Polního tábora) +3 (`attackBonusTurn`) | 2 |
 | `PLAGUE` | Mor (4 chaos, R; hned hrad −5) | na soupeři | na začátku jeho tahu hrad −3 | 3 |
-| `BONFIRE` | Strážní oheň (`"160"`, 3 kámen, C; hned hrad +2) | na sobě | na začátku tahu hrad +3 | 2 |
+| `BONFIRE` | Strážní oheň (`"160"`, 3 kámen, C; hned hrad +4) | na sobě | na začátku tahu hrad +3 | 2 |
 | `FORGE` | Kovárna (`"161"`, 2 útok, C) | na sobě | na začátku tahu útok (surovina) +3 | 3 |
 | `OBSERVATORY` | Hvězdná observatoř (`"162"`, 3 magie, R) | na sobě | na začátku tahu lízne 1 kartu navíc (`auraExtraDraw` – líz provede volající: GameViewModel u běžného lízu na začátku tahu, server `extraDraw` v `_advanceTurn`) | 3 |
 | `SINKHOLE` | Propadlina (`"C51"`, 4 chaos, R; hned hrad −6) | na soupeři | na začátku jeho tahu hradby −6 (ne pod 0) | 3 |

@@ -260,6 +260,11 @@
     "cardEffectsOn": "On",
     "cardEffectsOff": "Off",
     "cardEffectsHint": "Attacks, thefts and sabotage on the battlefield. Turn off if the game stutters on your phone.",
+    "fxQualityLabel": "Effect quality",
+    "fxQualityAuto": "Auto",
+    "fxQualityFull": "Full",
+    "fxQualityLow": "Saver",
+    "fxQualityHint": "Saver: fewer particles and smaller images – for weaker phones and tablets. Auto turns it on by itself.",
     "cardBadgesLabel": "Card status icons",
     "cardBadgesRight": "Right",
     "cardBadgesLeft": "Left",
@@ -1499,7 +1504,7 @@
     },
     "160": {
       "name": "Watchfire",
-      "desc": "Castle +2.\n**Aura (2):** castle +3."
+      "desc": "Castle +4.\n**Aura (2):** castle +3."
     },
     "161": {
       "name": "Forge",

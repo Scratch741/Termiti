@@ -2518,4 +2518,14 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-03] release | v0.10.6
 
 - versionCode 37, versionName 0.10.6; CHANGELOG [Nevydáno] → [0.10.6]. Obsah: 7 nových karet (Strážní oheň, Kovárna, Hvězdná observatoř, Propadlina, Ochromení, Válečná rada, Kronikář věků), aura „0“, rozpad odznaku, postupné tiky, Hydra (art + animace se sprity), Živá hradba, texty, Archmág bez ikony. PROTOCOL_VERSION beze změny – nasadit server spolu s klientem.
+- [2026-12-03] karta | Strážní oheň `"160"`: Aura (3) místo (2) – hrad +2, Aura (3): hrad +3. Sim (balanced, 3000, celá hra/tempo): vs Renovace +12,8/+7,8; bez okamžitého hradu +2 jen +2,7/−1,3.
+
+- [2026-12-03] karta | Strážní oheň `"160"` podle uživatele: hrad +4, Aura (2): hrad +3.
+
+## [2026-12-03] perf | Úsporné efekty místo vypnutí na slabých zařízeních
+
+- Dřív: `BattleFxHost.enabled = cardEffects && !lowEnd` → na slabém zařízení (`isLowEndDevice`: 32bit, < 3 GB RAM nebo isLowRamDevice; např. tablet SM-T515) žádné efekty karet.
+- Teď: efekty běží vždy (podle přepínače), `BattleFxHost.low` = úsporný režim: sprity v polovičním rozlišení (`FxArt.load(res, low)` – `inSampleSize = 2`, `Spr.k` drží logický rozměr, `G.part` počítá výřez v pixelech bitmapy; ~8 MB místo ~32 MB) a strop detailu `ql` 0,5 (`qlMax`). Nastavení → „Kvalita efektů“: Automaticky (úsporná na slabém zařízení) / Plná / Úsporná (`GameSettings.fxQuality`, pref `fx_quality`). Ostatní úspory slabého zařízení (stavy hradu bez částic, banner, tráva) zůstávají.
+- Měření na tabletu SM-T515 (perf build, demo s 8 kartami, 48 s, gfxinfo/meminfo): bez efektů medián 25 ms / 90 % 40 ms, PSS ~168 MB; úsporné efekty 38 / 61 ms, PSS 184–201 MB, swap ~70 MB, bez pádu; plné efekty jen 846 vykreslených snímků (úsporné 2500), PSS až 219 MB, swap ~116 MB.
+- [2026-12-03] perf | FPS na tabletu SM-T515 (perf build, demo partie, ~34 s, snímky za sekundu z gfxinfo): bez efektů průměr 55 fps (propady 32–47), úsporné efekty 51 fps (podruhé; poprvé 45), propady 16–40 při Hydře/salvě/Propadlině, plné efekty 48 fps s častějšími propady 21–36 a vyšší pamětí (swap). Bez pádu.
 

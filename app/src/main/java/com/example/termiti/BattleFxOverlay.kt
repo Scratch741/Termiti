@@ -63,7 +63,11 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     var tick by mutableLongStateOf(0L)
     private var hpTick by mutableIntStateOf(0)
     var running by mutableStateOf(false)
-    val enabled get() = GameSettings.cardEffects && !lowEnd
+    /** Úsporné efekty: slabé zařízení v režimu Automaticky, nebo ručně zvolená úsporná kvalita. */
+    val low get() = when (GameSettings.fxQuality) { FX_QUALITY_LOW -> true; FX_QUALITY_FULL -> false; else -> lowEnd }
+    /** Strop detailu (počet částic): úsporně polovina. */
+    val qlMax get() = if (low) .5 else 1.0
+    val enabled get() = GameSettings.cardEffects
 
     // ── Polohy (souřadnice kořene okna) ──
     var origin = Offset.Zero
@@ -527,7 +531,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             last = now
             // Pomalý telefon → méně částic, rychlý → zpět nahoru
             slow += (raw.coerceAtMost(.1) - slow) * .08
-            if (slow > .024) fx.ql = (fx.ql - .012).coerceAtLeast(.35) else if (slow < .0185) fx.ql = (fx.ql + .004).coerceAtMost(1.0)
+            if (slow > .024) fx.ql = (fx.ql - .012).coerceAtLeast(.35) else if (slow < .0185) fx.ql = (fx.ql + .004).coerceAtMost(qlMax)
+            if (fx.ql > qlMax) fx.ql = qlMax
             sync()
             fx.step(raw.coerceIn(.001, .034))
             hi.ql = fx.ql; hi.step(raw.coerceIn(.001, .034))
@@ -565,7 +570,9 @@ internal fun rememberBattleFx(): BattleFxHost {
     val host = remember { BattleFxHost(isLowEndDevice(context)) }
     LaunchedEffect(host, host.enabled) {
         if (host.enabled && host.fx.art == null) {
-            host.fx.art = withContext(Dispatchers.Default) { FxArt.load(context.resources) }
+            val low = host.low
+            host.fx.art = withContext(Dispatchers.Default) { FxArt.load(context.resources, low) }
+            host.fx.ql = host.qlMax
             host.hi.art = host.fx.art
         }
     }

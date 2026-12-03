@@ -193,7 +193,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 094 | Sklad materiálu ⚡ | 3 | R | Hradby +6, kámen +2. [Combo] | 6.7 |
 | 112 | Stavitel ⚡ | 3 | R | Rozhodnutí: Vyber si 1 kartu STAVBA ze hry. Zlevni ji o 2. [Combo] |  |
 | 138 | Podkopané valy | 3 | R | Hradby +7, soupeř ztratí 3 kameny. / Zahození: hradby −5. | 6.1 |
-| 160 | Strážní oheň | 3 | C | Hrad +2. Aura (2): hrad +3. |  |
+| 160 | Strážní oheň | 3 | C | Hrad +4. Aura (2): hrad +3. |  |
 | 009 | Pevné základy | 4 | C | Hrad +8, kámen +1. | 9.3 |
 | 030 | Kamenný val | 4 | R | Hradby +13. | 9.1 |
 | 059 | Pevnostní hrad | 4 | R | Hradby +4, hrad +6, soupeř ztratí 1 útok. | 9.8 |

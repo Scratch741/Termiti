@@ -5103,7 +5103,7 @@
     "effects": [
       {
         "type": "BuildCastle",
-        "amount": 2
+        "amount": 4
       },
       {
         "type": "AddAura",

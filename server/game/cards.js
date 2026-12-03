@@ -371,7 +371,7 @@ const RAW = [
   ['C49','Krvavý měsíc',   4,'CHAOS', 0,[ap(8), aura('BLOOD_MOON',2,3)], 'EPIC'],
   ['159','Očista',         2,'MAGIC', 0,[dda()], 'RARE', false, undefined, false, [ar('MAGIC',2)]],
   ['C50','Mor',            4,'CHAOS', 0,[ac(5), aura('PLAGUE',3,3,true)], 'RARE'],
-  ['160','Strážní oheň',   3,'STONES',0,[bc(2), aura('BONFIRE',2,3)], 'COMMON'],
+  ['160','Strážní oheň',   3,'STONES',0,[bc(4), aura('BONFIRE',2,3)], 'COMMON'],
   ['161','Kovárna',        2,'ATTACK',0,[aura('FORGE',3,3)], 'COMMON'],
   ['162','Hvězdná observatoř',3,'MAGIC',0,[aura('OBSERVATORY',3,1)], 'RARE'],
   ['C51','Propadlina',     4,'CHAOS', 0,[ac(6), aura('SINKHOLE',3,6,true)], 'RARE'],

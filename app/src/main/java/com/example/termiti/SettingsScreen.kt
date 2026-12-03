@@ -164,6 +164,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             on       = GameSettings.cardEffects,
                             onSelect = { GameSettings.updateCardEffects(it) }
                         )
+                        if (GameSettings.cardEffects) FxQualityToggle(GameSettings.fxQuality) { GameSettings.updateFxQuality(it) }
                         // TEST: rozložení bojiště (texty natvrdo česky – jen na vyzkoušení návrhu)
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             SectionLabel("Bojiště (test)")
@@ -254,6 +255,17 @@ private fun PlayStyleToggle(dragToPlay: Boolean, onSelect: (Boolean) -> Unit) {
             if (dragToPlay) s.playStyleDragHint else s.playStyleTapHint,
             color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp
         )
+    }
+}
+
+/** Kvalita efektů karet (viz [GameSettings.fxQuality]). */
+@Composable
+private fun FxQualityToggle(value: Int, onSelect: (Int) -> Unit) {
+    val s = LocalStrings.current
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        SectionLabel(s.fxQualityLabel)
+        Segmented(listOf(FX_QUALITY_AUTO to s.fxQualityAuto, FX_QUALITY_FULL to s.fxQualityFull, FX_QUALITY_LOW to s.fxQualityLow), value, onSelect)
+        Text(s.fxQualityHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

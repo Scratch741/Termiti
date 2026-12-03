@@ -41,17 +41,20 @@ import kotlin.random.Random
 internal const val FX_TAU = 2 * PI
 
 /** Obrázek efektu s volitelným přebarvením (přebarvuje se až při kreslení, bez kopie v paměti). */
-internal open class Spr(val bmp: Bitmap, val f: ColorFilter? = null) {
-    open val w get() = bmp.width.toDouble()
-    open val h get() = bmp.height.toDouble()
-    fun tint(mul: Int, add: Int = 0) = Spr(bmp, LightingColorFilter(mul, add))
-    fun matrix(vararg m: Float) = Spr(bmp, ColorMatrixColorFilter(ColorMatrix(m)))
+internal open class Spr(val bmp: Bitmap, val f: ColorFilter? = null, val k: Double = 1.0) {
+    /** Logický rozměr (v úsporném režimu je bitmapa zmenšená, [k] = kolikrát – efekty počítají s původním). */
+    open val w get() = bmp.width * k
+    open val h get() = bmp.height * k
+    fun tint(mul: Int, add: Int = 0) = Spr(bmp, LightingColorFilter(mul, add), k)
+    fun matrix(vararg m: Float) = Spr(bmp, ColorMatrixColorFilter(ColorMatrix(m)), k)
 }
 
 /** Obrázky efektů. Načítá se mimo hlavní vlákno ([load]). */
-internal class FxArt private constructor(res: Resources) {
-    private val opts = BitmapFactory.Options().apply { inScaled = false }
-    private fun one(res: Resources, id: Int) = Spr(BitmapFactory.decodeResource(res, id, opts).also { it.prepareToDraw() })   // textura se nahraje předem, ne až v boji
+internal class FxArt private constructor(res: Resources, low: Boolean) {
+    /** Úsporný režim: sprity v polovičním rozlišení (~8 MB místo ~32 MB). */
+    private val sample = if (low) 2 else 1
+    private val opts = BitmapFactory.Options().apply { inScaled = false; inSampleSize = sample }
+    private fun one(res: Resources, id: Int) = Spr(BitmapFactory.decodeResource(res, id, opts).also { it.prepareToDraw() }, k = sample.toDouble())   // textura se nahraje předem, ne až v boji
     private fun four(res: Resources, a: Int, b: Int, c: Int, d: Int) = Array(4) { one(res, intArrayOf(a, b, c, d)[it]) }
 
     val swirl  = four(res, R.drawable.fx_ohen1, R.drawable.fx_ohen2, R.drawable.fx_ohen3, R.drawable.fx_ohen4)
@@ -113,7 +116,7 @@ internal class FxArt private constructor(res: Resources) {
     }, 128, 64, Bitmap.Config.ARGB_8888))
 
     companion object {
-        fun load(res: Resources) = FxArt(res)
+        fun load(res: Resources, low: Boolean = false) = FxArt(res, low)
         /** Rub karty ve velikosti pro efekty, se zaoblenými rohy. */
         fun cardBack(res: Resources, id: Int): Spr? {
             val src = BitmapFactory.decodeResource(res, id, BitmapFactory.Options().apply { inScaled = false; inSampleSize = 4 }) ?: return null
@@ -156,7 +159,8 @@ internal class G {
     fun part(s: Spr, u0: Double, v0: Double, u1: Double, v1: Double, x: Number, y: Number, w: Number, h: Number) {
         val al = a(); if (al == 0) return
         p.alpha = al; p.colorFilter = s.f; p.xfermode = if (plus) addMode else null
-        src.set((u0 * s.w).toInt(), (v0 * s.h).toInt(), (u1 * s.w).toInt().coerceAtLeast((u0 * s.w).toInt() + 1), (v1 * s.h).toInt().coerceAtLeast((v0 * s.h).toInt() + 1))
+        val bw = s.bmp.width.toDouble(); val bh = s.bmp.height.toDouble()   // výřez v pixelech bitmapy (ne v logickém rozměru)
+        src.set((u0 * bw).toInt(), (v0 * bh).toInt(), (u1 * bw).toInt().coerceAtLeast((u0 * bw).toInt() + 1), (v1 * bh).toInt().coerceAtLeast((v0 * bh).toInt() + 1))
         dst.set(x.toFloat(), y.toFloat(), x.toFloat() + w.toFloat(), y.toFloat() + h.toFloat())
         c.drawBitmap(s.bmp, src, dst, p)
     }

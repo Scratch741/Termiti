@@ -311,6 +311,11 @@ class AppStrings(
     val cardEffectsOn: String by values
     val cardEffectsOff: String by values
     val cardEffectsHint: String by values
+    val fxQualityLabel: String by values
+    val fxQualityAuto: String by values
+    val fxQualityFull: String by values
+    val fxQualityLow: String by values
+    val fxQualityHint: String by values
     val questsAllDone: String by values
     val profileLosses: String by values
     val profileGames: String by values

@@ -10,11 +10,16 @@ import androidx.compose.runtime.setValue
  * Herní nastavení mimo zvuk a jazyk (ukládá se do stejného souboru „termiti_settings“
  * jako hlasitosti v [SoundManager]).
  */
+const val FX_QUALITY_AUTO = 0
+const val FX_QUALITY_FULL = 1
+const val FX_QUALITY_LOW  = 2
+
 object GameSettings {
     private const val KEY_DRAG_TO_PLAY = "drag_to_play"
     private const val KEY_ARENA_LAYOUT = "arena_layout"
     private const val KEY_BADGES_LEFT  = "card_badges_left"
     private const val KEY_CARD_EFFECTS = "card_effects"
+    private const val KEY_FX_QUALITY   = "fx_quality"
     private var prefs: SharedPreferences? = null
 
     /**
@@ -39,15 +44,25 @@ object GameSettings {
     var cardBadgesLeft by mutableStateOf(false)
         private set
 
-    /** Efekty karet na bojišti (viz BattleFxOverlay). Slabá zařízení je nemají nikdy. */
+    /** Efekty karet na bojišti (viz BattleFxOverlay). Kvalitu určuje [fxQuality]. */
     var cardEffects by mutableStateOf(true)
         private set
+
+    /** Kvalita efektů: [FX_QUALITY_AUTO] (úsporná na slabém zařízení), [FX_QUALITY_FULL], [FX_QUALITY_LOW]. */
+    var fxQuality by mutableStateOf(FX_QUALITY_AUTO)
+        private set
+
+    fun updateFxQuality(value: Int) {
+        fxQuality = value
+        prefs?.edit()?.putInt(KEY_FX_QUALITY, value)?.apply()
+    }
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("termiti_settings", Context.MODE_PRIVATE)
         dragToPlay = prefs!!.getBoolean(KEY_DRAG_TO_PLAY, false)
         arenaLayout = prefs!!.getBoolean(KEY_ARENA_LAYOUT, false)
         cardEffects = prefs!!.getBoolean(KEY_CARD_EFFECTS, true)
+        fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
         cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, false)
     }
 
