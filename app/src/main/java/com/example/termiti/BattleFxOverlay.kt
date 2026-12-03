@@ -158,6 +158,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         /** Efekt začal (nebo se konat nebude) – čekají na něj suroviny téže karty. */
         val began = kotlinx.coroutines.CompletableDeferred<Unit>()
         var victimHand: () -> List<androidx.compose.ui.geometry.Rect> = { emptyList() }
+        /** Ukradené suroviny, které se ukazují po koulích krádeže (surovina, počet). */
+        var steal: List<Pair<Int, Int>>? = null
     }
     /** Zahraná karta a ruce na obrazovce (kořen okna) – nastavuje bojiště. */
     var flight: FlightOverlayState? = null
@@ -176,16 +178,28 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private fun resIdx(t: ResourceType) = when (t) { ResourceType.MAGIC -> 0; ResourceType.ATTACK -> 1; ResourceType.STONES -> 2; ResourceType.CHAOS -> 3 }
 
     /** Suroviny, které karta dává a ničí (podmíněné jen při splněné podmínce; krádeže mají svůj efekt). */
-    private fun resourceChange(card: Card, byPlayer: Boolean, cf: CardFx?, discarded: Boolean): ResChange? {
-        if (card.fxId == "C31") return null                      // vlastní animace
+    /** Účinky karty, které opravdu nastanou (podmíněné jen při splněné podmínce). */
+    private fun activeEffects(card: Card, byPlayer: Boolean, discarded: Boolean): List<CardEffect> {
         val me = if (byPlayer) 0 else 4; val opp = 4 - me; val hpMe = if (byPlayer) 0 else 2
         fun map(o: Int) = ResourceType.entries.associateWith { resPrev[o + resIdx(it)] }
-        val fxs = (if (discarded) card.discardEffects else card.fxSource().effects).flatMap { e ->
+        return (if (discarded) card.discardEffects else card.fxSource().effects).flatMap { e ->
             if (e is CardEffect.ConditionalEffect) {
                 val ok = cardConditionMet(card.copy(effects = listOf(e)), map(me), actual[hpMe + 1], actual[hpMe], map(opp))
                 if (ok == true) listOf(e.effect) else emptyList()
             } else listOf(e)
         }
+    }
+    /** Ukradené suroviny (surovina, počet) – jen tolik, kolik oběť měla. */
+    private fun stealList(card: Card, byPlayer: Boolean): List<Pair<Int, Int>>? {
+        val opp = if (byPlayer) 4 else 0; val n = IntArray(4)
+        for (e in activeEffects(card, byPlayer, false)) if (e is CardEffect.StealResource) n[resIdx(e.type)] += e.amount
+        return n.withIndex().map { it.index to minOf(it.value, resPrev[opp + it.index]) }.filter { it.second > 0 }.ifEmpty { null }
+    }
+
+    private fun resourceChange(card: Card, byPlayer: Boolean, cf: CardFx?, discarded: Boolean): ResChange? {
+        if (card.fxId == "C31") return null                      // vlastní animace
+        val me = if (byPlayer) 0 else 4; val opp = 4 - me
+        val fxs = activeEffects(card, byPlayer, discarded)
         val mp = IntArray(4); val plus = IntArray(4); val minus = IntArray(4); val lost = IntArray(4)
         // Karty zamíchané do balíčku (můj = hrajícího); Chaotická replikace klonuje až tuhle kartu
         var mine = if (discarded) 0 else clonePrev[if (byPlayer) 0 else 1]; var his = 0
@@ -363,6 +377,10 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 if (r.hold == null && isPlayer) enqueue(r.ticket)
                 resQueue.add(r); seq++
             }
+            // Krádež: oběti ubývá, jak koule vylétají, zloději přibývá, jak dopadají
+            if (cf != null && action == CardAction.PLAYED) stealList(card!!, isPlayer)?.let { s ->
+                holds.last().steal = s; holdRes(isPlayer, s, 1); holdRes(!isPlayer, s, -1)
+            }
             if (card != null && action == CardAction.PLAYED) gainSeen[if (isPlayer) 0 else 1].addAll(card.fxSource().effects.filterIsInstance<CardEffect.GainResourcePerCardPlayed>())
         }
         values.copyInto(actual)
@@ -394,6 +412,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
 
     private fun release(h: Hold) {
         holds.remove(h); h.frac = 1.0; h.healed = true; hpTick++
+        h.steal?.let { releaseRes(h.byPlayer, it); releaseRes(!h.byPlayer, it); h.steal = null }
         syncClock(0)
     }
     /** Soupeř čeká, dokud některý efekt ještě nedopadl. */
@@ -456,6 +475,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (h.cf.aim == FxAim.HP) { run.lossCastle = loss(h, h.victim); run.lossWall = loss(h, h.victim + 1); run.castleB = bld(dir < 0, false); run.wallB = bld(dir < 0, true) }
             h.run = run
             run.avail = h.avail
+            if (h.steal != null) run.onSteal = { i, landed -> landRes(if (landed) h.byPlayer else !h.byPlayer, i) }
             run.selfGain = change(h, if (dir > 0) 0 else 2)
             begin(h, run, clip, cue, res)
             h.began.complete(Unit)
@@ -524,7 +544,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         // Offline jde každý tik zvlášť (GameViewModel.runAuraTicksSeq), takže tu je vždy jen jedna.
         // Online: moje aury na začátku mého tahu navážou na banner „Tvůj tah“ (ten se ukáže
         // se stejným stavem); offline čeká na banner už GameViewModel, tady tedy bez odkladu.
-        val lead = if (isPlayer && onlineTurnLead) 1.0 else 0.0
+        val lead = if (isPlayer && onlineTurnLead) (TURN_BANNER_MS + 80L) / 1000.0 else 0.0
         for ((i, k) in kinds.distinct().withIndex()) { val w = lead + i * 1.0; when (k) {
             AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { masonsTick() } }
             AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { campTick() } }

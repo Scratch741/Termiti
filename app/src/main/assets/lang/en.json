@@ -107,7 +107,7 @@
     "decisionChronicle": "Pick a card from your discard pile – **%d copies** are shuffled into your deck",
     "logChronicle": "Chronicler: %d× %s into the deck",
     "logAiChronicle": "AI shuffled %d× %s into its deck",
-    "auraKeyword": "**Aura (N):** triggers at the start of the turn, for N turns.",
+    "auraKeyword": "**Aura (X):** triggers at the start of the turn, for X turns.",
     "resultVictory": "VICTORY!",
     "resultDefeat": "DEFEAT",
     "resultDraw": "DRAW",

@@ -279,22 +279,29 @@ fun OnlineGameScreen(
                     .background(Color.Black.copy(alpha = 0.75f)),
                 contentAlignment = Alignment.Center
             ) {
+                // Stejná deska jako u odpojeného soupeře: rozlomený runový amulet (ComfyUI),
+                // jehož tyrkysová nit pulzuje, dokud se spojení neobnoví.
                 Column(
+                    Modifier
+                        .widthIn(min = 300.dp)
+                        .obsidianPanel(10.dp)
+                        .padding(horizontal = 28.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("🔄", fontSize = 48.sp)
-                    Text(
-                        LocalStrings.current.onlineConnLost,
-                        color = OgTextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                    val pulse by rememberInfiniteTransition(label = "cl").animateFloat(
+                        0.55f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "clPulse"
                     )
-                    Text(
-                        LocalStrings.current.onlineReconnecting,
-                        color = OgTextMuted,
-                        fontSize = 14.sp
+                    Image(
+                        painterResource(R.drawable.icon_conn_lost), contentDescription = null,
+                        modifier = Modifier.size(84.dp).drawBehind {
+                            drawCircle(Brush.radialGradient(listOf(Color(0xFF3DBFAD).copy(alpha = 0.28f * pulse), Color.Transparent)),
+                                radius = size.minDimension * 0.62f)
+                        }
                     )
+                    Text(LocalStrings.current.onlineConnLost.uppercase(), style = obsLabelStyle(17.sp, BronzeText, 1.sp))
+                    BronzeDivider(Modifier.width(200.dp))
+                    Text(LocalStrings.current.onlineReconnecting, color = ObsText, fontSize = 13.sp)
                 }
             }
         }
@@ -390,7 +397,8 @@ private fun OnlineGameplay(
     }
 
     // Kolik ms uplynulo od přijetí zprávy
-    val elapsedAfterReceiveMs = (nowMs - gs.receivedAt).coerceAtLeast(0L)
+    // Odpočet stojí (nový tah čeká na doběhnutí animací – TURN_READY) → čas se neodečítá
+    val elapsedAfterReceiveMs = if (gs.turnPaused) 0L else (nowMs - gs.receivedAt).coerceAtLeast(0L)
 
     // Zbývající čas tahu a timebanku pro aktivního hráče
     val turnLeftMs  = (gs.turnRemainingMs  - elapsedAfterReceiveMs).coerceAtLeast(0L)

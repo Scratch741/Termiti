@@ -107,7 +107,7 @@
     "decisionChronicle": "Vyber kartu z odhazovacího balíčku – **%d kopie** se zamíchají do balíčku",
     "logChronicle": "Kronikář: %d× %s do balíčku",
     "logAiChronicle": "AI zamíchala do balíčku %d× %s",
-    "auraKeyword": "**Aura (N):** spouští se na začátku tahu, N kol.",
+    "auraKeyword": "**Aura (X):** spouští se na začátku tahu, X kol.",
     "resultVictory": "VÝHRA!",
     "resultDefeat": "PROHRA",
     "resultDraw": "REMÍZA",

@@ -174,8 +174,12 @@ const { GameLogger, compactState } = require('./GameLogger');
 const MULLIGAN_HAND_SIZE    = 4;
 const MULLIGAN_TIMEOUT_MS   = 35_000;   // 35 s na mulligan (VS intro ukusuje ~4 s); po vypršení auto-skip
 const TURN_HAND_DRAW        = 1;
-const TURN_SECONDS          = 15;
-const TIMEBANK_SECONDS      = 120;
+const TURN_SECONDS          = 45;
+const TIMEBANK_SECONDS      = 60;
+// Nový tah se začne odpočítávat, až klient hráče na tahu nahlásí TURN_READY (doběhly
+// animace soupeřových karet, banner „Tvůj tah“ a tiky aur) – animace se do času tahu
+// nepočítají. Pojistka pro starý / zaseklý klient: nejpozději po TURN_READY_MAX_MS.
+const TURN_READY_MAX_MS     = 15_000;
 // Min. rozestup mezi GAME_STATE zprávami DORUČENÝMI SOUPEŘI během combo řetězce
 // (viz _sendStateBothPaced). Hráč sám hraje karty bez zpoždění – jde jen o to,
 // aby soupeřův klient stihl vykreslit/zaregistrovat jednu odhalenou kartu, než
@@ -253,6 +257,8 @@ class GameSession {
     this.timebank          = { A: TIMEBANK_SECONDS, B: TIMEBANK_SECONDS };
     this.turnStartedAt     = 0;   // kdy začal aktuální tah (fáze 1)
     this.timebankStartedAt = null; // null = ve fázi tahu; timestamp = ve fázi timebanku
+    this.turnPaused        = false; // nový tah čeká na TURN_READY (odpočet stojí)
+    this._readyTimer       = null;
     this._turnTimer        = null;
 
     // Log of last actions (sent to both clients each state push)
@@ -447,7 +453,7 @@ class GameSession {
       winTargetA: this.winTarget.A, winTargetB: this.winTarget.B
     });
 
-    this._startTurnTimer();  // nejdřív nastav turnStartedAt, pak pošli stav
+    this._startTurnTimerWhenReady();  // nejdřív nastav stav časovače, pak pošli stav
     this._sendStateBoth();
   }
 
@@ -502,6 +508,31 @@ class GameSession {
       }, bank * 1000);
 
     }, remainingTurnMs);
+  }
+
+  /** Nový tah: odpočet stojí, dokud klient hráče na tahu nepošle TURN_READY (max. TURN_READY_MAX_MS). */
+  _startTurnTimerWhenReady() {
+    this._clearTurnTimer();
+    this._clearReadyTimer();
+    this.turnPaused = true;
+    const side = this.activeSide, turn = this.turnNumber;
+    this._readyTimer = setTimeout(() => {
+      this._readyTimer = null;
+      if (this.activeSide === side && this.turnNumber === turn) this._turnReady(side);
+    }, TURN_READY_MAX_MS);
+  }
+
+  _clearReadyTimer() {
+    if (this._readyTimer) { clearTimeout(this._readyTimer); this._readyTimer = null; }
+  }
+
+  /** Hráč na tahu je připraven (nebo už hraje) → rozběhni odpočet a dej vědět oběma. */
+  _turnReady(side) {
+    if (!this.turnPaused || side !== this.activeSide || this.phase !== 'playing') return;
+    this.turnPaused = false;
+    this._clearReadyTimer();
+    this._startTurnTimer();
+    for (const s of ['A', 'B']) this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, ...this._buildTimerFor(s) });
   }
 
   _clearTurnTimer() {
@@ -618,6 +649,14 @@ class GameSession {
       this._sendError(side, 'Hra není aktivní.');
       return;
     }
+
+    // Klient doběhl animace začátku tahu → odpočet může běžet
+    if (action === 'TURN_READY') {
+      if (data.turn == null || data.turn === this.turnNumber) this._turnReady(side);
+      return;
+    }
+    // Hráč hraje dřív, než nahlásil připravenost → odpočet začíná teď
+    if (this.turnPaused && side === this.activeSide) this._turnReady(side);
 
     // ── Čekáme na výběr Rozhodnutí ──────────────────────────────────────────
     if (this.pendingDecision) {
@@ -819,7 +858,11 @@ class GameSession {
     const selfLostCards = [];
     // Nekromant: poškození do logu (stejně jako offline poznámka u karty)
     const oppHpBefore = (opp.wallHP || 0) + (opp.castleHP || 0);
-    const necro = card.effects.some(fx => fx.type === 'AttackPerDiscard');
+    // Zrcadlo / Klon hrají efekty jiné karty (soupeřovy / mé poslední) – Nekromant přes ně také
+    const isNecro = c => !!(c && Array.isArray(c.effects) && c.effects.some(fx => fx.type === 'AttackPerDiscard'));
+    const necro = isNecro(card)
+      || (card.effects.some(fx => fx.type === 'Mirror') && isNecro(opp.lastPlayedCard))
+      || (card.effects.some(fx => fx.type === 'Clone') && isNecro(self.lastPlayedCard));
     applyEffects(
       card.effects,
       self,
@@ -1686,7 +1729,7 @@ class GameSession {
       return;
     }
 
-    this._startTurnTimer();  // nejdřív nastav turnStartedAt, pak pošli stav
+    this._startTurnTimerWhenReady();  // nejdřív nastav stav časovače, pak pošli stav
     this._sendStateBoth();
   }
 
@@ -1696,6 +1739,7 @@ class GameSession {
     this.phase   = 'ended';
     this._winner = winner;  // uložíme pro případ resendStateTo po reconnectu
     this._clearTurnTimer();
+    this._clearReadyTimer();
     this._clearMulliganTimers();
     if (this._decisionTimer) { clearTimeout(this._decisionTimer); this._decisionTimer = null; }
     this.pendingDecision = null;
@@ -1896,7 +1940,11 @@ class GameSession {
     let turnRemainingMs;
     let activeBankMs;
 
-    if (this.timebankStartedAt !== null) {
+    if (this.turnPaused) {
+      // Nový tah čeká na TURN_READY – odpočet stojí na plném čase
+      turnRemainingMs = TURN_SECONDS * 1000;
+      activeBankMs    = this.timebank[actSide] * 1000;
+    } else if (this.timebankStartedAt !== null) {
       // Jsme ve fázi timebanku aktivního hráče
       turnRemainingMs = 0;
       activeBankMs    = Math.max(0, this.timebank[actSide] * 1000 - (now - this.timebankStartedAt));
@@ -1912,6 +1960,7 @@ class GameSession {
     const isActivePlayer = side === actSide;
     return {
       turnRemainingMs,
+      turnPaused:    this.turnPaused,
       timebankMeMs:  isActivePlayer ? activeBankMs : oppBankMs,
       timebankOppMs: isActivePlayer ? oppBankMs    : activeBankMs
     };

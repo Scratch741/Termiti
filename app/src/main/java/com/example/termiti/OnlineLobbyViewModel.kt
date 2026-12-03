@@ -134,10 +134,14 @@ data class OnlineGameState(
     val oppWinTarget     : Int               = 60,  // win target soupeře
     val log              : List<String>      = emptyList(),
     // ── Timer (relativní, bez závislosti na sync hodin) ──────────────────────
-    val turnRemainingMs  : Long              = 15_000L, // zbývající ms ve fázi tahu
-    val timebankMeMs     : Long              = 120_000L, // zbývající ms v mém timebanku
-    val timebankOppMs    : Long              = 120_000L, // zbývající ms v soupeřově timebanku
-    val receivedAt       : Long              = 0L        // System.currentTimeMillis() při přijetí
+    val turnRemainingMs  : Long              = 45_000L, // zbývající ms ve fázi tahu
+    val timebankMeMs     : Long              = 60_000L, // zbývající ms v mém timebanku
+    val timebankOppMs    : Long              = 60_000L, // zbývající ms v soupeřově timebanku
+    val receivedAt       : Long              = 0L,       // System.currentTimeMillis() při přijetí
+    /** Odpočet stojí: nový tah čeká, až hráč na tahu doběhne animace (TURN_READY). */
+    val turnPaused       : Boolean           = false,
+    /** Server umí TURN_READY (posílá turnPaused) – starý server ne. */
+    val readySupported   : Boolean           = false
 )
 
 // ─── Statistiky pro jeden herní mód ──────────────────────────────────────────
@@ -734,7 +738,7 @@ class OnlineLobbyViewModel(
         if (oppCard) holdForOpp = true
         handover?.let { full ->
             waitAnimations()
-            if (handover === full) { handover = null; gameState.value = full }
+            if (handover === full) { handover = null; gameState.value = applyLateTimer(full); maybeSendReady() }
             holdForOpp = false
         }
     }
@@ -915,8 +919,19 @@ class OnlineLobbyViewModel(
                         val known = before.hand.map { it.id }.toSet()
                         val rest = parsed.myState.hand.filter { it.id in known }
                         handover = parsed
-                        gameState.value = parsed.copy(isMyTurn = false, myState = parsed.myState.copy(hand = rest, deckSize = if (rest.size < parsed.myState.hand.size) before.deckSize else parsed.myState.deckSize))
-                    } else { handover = null; gameState.value = parsed }
+                        // Tiky mých aur až s mým tahem (po banneru „Tvůj tah“), ne už během dohrávání soupeřovy karty.
+                        // Čas: soupeřův tah skončil – ukazuje se zastavený, můj odpočet ještě neběží.
+                        val prev = gameState.value
+                        val prevLeft = if (prev.turnPaused) prev.turnRemainingMs
+                            else (prev.turnRemainingMs - (System.currentTimeMillis() - prev.receivedAt)).coerceAtLeast(0L)
+                        gameState.value = parsed.copy(
+                            isMyTurn = false,
+                            myState = parsed.myState.copy(hand = rest, deckSize = if (rest.size < parsed.myState.hand.size) before.deckSize else parsed.myState.deckSize,
+                                auraTickSeq = before.auraTickSeq, lastAuraTick = before.lastAuraTick),
+                            turnRemainingMs = prevLeft, timebankMeMs = prev.timebankMeMs, timebankOppMs = prev.timebankOppMs,
+                            turnPaused = true, readySupported = false
+                        )
+                    } else { handover = null; gameState.value = parsed; maybeSendReady() }
                     // Nepřepisuj fázi pokud hra právě končí nebo skončila –
                     // zabrání zaseknutí způsobenému GAME_STATE dorazivším po GAME_OVER
                     if (!gameEndPending.value && gameResult.value == null) {
@@ -1142,6 +1157,13 @@ class OnlineLobbyViewModel(
                         applyCardLost()
                         delay(CARD_LOST_HOLD_MS)
                     }
+                }
+
+"TURN_TIMER" -> {
+                    // Server rozběhl odpočet nového tahu (hráč na tahu doběhl animace)
+                    lateTimer = json
+                    handover?.let { h -> handover = applyLateTimer(h) }
+                    if (handover == null) gameState.value = applyLateTimer(gameState.value)
                 }
 
                 "GAME_OVER" -> {
@@ -1518,11 +1540,54 @@ class OnlineLobbyViewModel(
             myWinTarget     = json.optInt("myWinTarget",  60),
             oppWinTarget    = json.optInt("oppWinTarget", 60),
             log             = logList,
-            turnRemainingMs = json.optLong("turnRemainingMs", 15_000L),
-            timebankMeMs    = json.optLong("timebankMeMs",    120_000L),
-            timebankOppMs   = json.optLong("timebankOppMs",   120_000L),
-            receivedAt      = json.optLong("_at", System.currentTimeMillis())
+            turnRemainingMs = json.optLong("turnRemainingMs", 45_000L),
+            timebankMeMs    = json.optLong("timebankMeMs",    60_000L),
+            timebankOppMs   = json.optLong("timebankOppMs",   60_000L),
+            receivedAt      = json.optLong("_at", System.currentTimeMillis()),
+            turnPaused      = json.optBoolean("turnPaused", false),
+            readySupported  = json.has("turnPaused")
+        ).let { applyLateTimer(it) }
+    }
+
+    /** TURN_TIMER došel dřív, než se ve frontě zpracoval stav téhož tahu (číslo tahu → zpráva). */
+    private var lateTimer: JSONObject? = null
+    /** Tah, pro který už odešlo TURN_READY. */
+    private var readySentTurn = -1
+    private var readyJob: Job? = null
+
+    /** Stav tahu, na který už server rozběhl odpočet: převezmi čas z TURN_TIMER. */
+    private fun applyLateTimer(g: OnlineGameState): OnlineGameState {
+        val j = lateTimer ?: return g
+        val t = j.optInt("turnNumber", -1)
+        if (g.turnNumber > t) { lateTimer = null; return g }
+        if (g.turnNumber != t || !g.turnPaused) return g
+        return g.copy(
+            turnRemainingMs = j.optLong("turnRemainingMs", g.turnRemainingMs),
+            timebankMeMs    = j.optLong("timebankMeMs", g.timebankMeMs),
+            timebankOppMs   = j.optLong("timebankOppMs", g.timebankOppMs),
+            receivedAt      = j.optLong("_at", System.currentTimeMillis()),
+            turnPaused      = false
         )
+    }
+
+    /**
+     * Můj nový tah je na obrazovce: až doběhnou animace (soupeřovy karty, banner „Tvůj tah“, tiky aur),
+     * řekni serveru, ať rozběhne odpočet. Animace se tak do času tahu nepočítají.
+     */
+    private fun maybeSendReady() {
+        val g = gameState.value
+        if (!g.isMyTurn || !g.turnPaused || !g.readySupported || readySentTurn == g.turnNumber || handover != null) return
+        readySentTurn = g.turnNumber
+        val turn = g.turnNumber
+        readyJob?.cancel()
+        readyJob = viewModelScope.launch {
+            val start = System.currentTimeMillis()
+            delay(150L)
+            BattleFxClock.awaitIdle(9_000L)
+            val left = TURN_BANNER_MS + 150L - (System.currentTimeMillis() - start)
+            if (left > 0) delay(left)
+            if (gameState.value.turnNumber == turn) sendAction("TURN_READY", JSONObject().put("turn", turn))
+        }
     }
 
     // ── Pomocné ───────────────────────────────────────────────────────────────
@@ -1535,6 +1600,7 @@ class OnlineLobbyViewModel(
      */
     private fun resetGameState(preserveMatchInfo: Boolean = false) {
         clearGameQueue()
+        lateTimer = null; readySentTurn = -1; readyJob?.cancel()
         cancelMulliganTimer()
         cancelMulliganWatchdog()
         cancelOnlineDecisionTimer()

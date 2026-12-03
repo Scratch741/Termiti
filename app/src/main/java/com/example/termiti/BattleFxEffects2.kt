@@ -479,7 +479,7 @@ private val RC = intArrayOf(0x4696FF, 0xEB463C, 0xD7D7C8, 0xFF8C28)
 private fun BattleFx.tile(me: Boolean, i: Int): FxTile = tiles[(if (me) 0 else 4) + i] ?: FxTile(if (me) 40.0 + i * 92 else W - 400 + i * 92, 14.0, 84.0, 66.0).also { tiles[(if (me) 0 else 4) + i] = it }
 
 private fun BattleFx.orb(i: Int, del: Double, hi: Double, d: Int, style: String) = at(del) {
-    val a = tile(d < 0, i); val z = tile(d > 0, i); val x0 = a.x + a.w / 2; val y0 = a.y + a.h / 2; val x1 = z.x + z.w / 2; val y1 = z.y + z.h / 2; a.sh = 4.0; a.gl = .7; a.gc = RC[i]
+    val a = tile(d < 0, i); val z = tile(d > 0, i); val x0 = a.x + a.w / 2; val y0 = a.y + a.h / 2; val x1 = z.x + z.w / 2; val y1 = z.y + z.h / 2; a.sh = 4.0; a.gl = .7; a.gc = RC[i]; cur.onSteal(i, false)
     var t = 0.0; var x = x0; var y = y0; val F = when (style) { "path" -> .95; "net" -> .9; "fire" -> .65; else -> .75 }; val w = rnd(0, FX_TAU); val im = I.icons[i]; val z0 = if (style == "net") 36.0 else 30.0; val k = z0 / max(im.w, im.h)
     repeat(8) { spark(x0, y0, rnd(-110, 110), rnd(-110, 110), RC[i], .4, 0) }
     cust({ g -> g.add { g.alpha = .75; g.blit(glow(RC[i]), x, y, z0 * 2.9) }; g.alpha = 1.0; if (style == "path") g.blit(I.balvan, x, y, z0 * 1.24, z0 * 1.24, t * 4); g.blit(im, x, y, im.w * k, im.h * k, if (style == "agent") t * 7 else 0.0)
@@ -487,7 +487,7 @@ private fun BattleFx.orb(i: Int, del: Double, hi: Double, d: Int, style: String)
         if (style == "chain") g.add { val l = hypot(x1 - x, y1 - y); g.alpha = .8; g.at(x, y, atan2(y1 - y, x1 - x)) { g.img(I.bolt[(T * 18).toInt() % 4], 0, -30, l, 60) } } }) { dt ->
         t += dt; val e = clamp(t / F); val q = e * e * (3 - 2 * e); x = lerp(x0, x1, q); y = lerp(y0, y1, q) + hi * 4 * q * (1 - q) + sin(t * 8 + w) * 8 * (1 - e); if (R() < .6) spark(x + rnd(-6, 6), y + rnd(-6, 6), rnd(-30, 30), rnd(-30, 30), RC[i], .45, 0, rnd(1, 2))
         if (R() < .3) { if (style == "thief" || style == "spy") spr(pick(I.dark), x, y, 16, 60, .5, al = .6) else spr(glow(RC[i]), x, y, 20, 4, .5, add = true, al = .6, rot = 0.0) }
-        if (e < 1) true else { z.gl = .9; z.gc = RC[i]; repeat(10) { val a2 = rnd(0, FX_TAU); spark(x1, y1, cos(a2) * rnd(60, 200), sin(a2) * rnd(60, 200), RC[i], .5, 200) }; false }
+        if (e < 1) true else { cur.onSteal(i, true); z.gl = .9; z.gc = RC[i]; repeat(10) { val a2 = rnd(0, FX_TAU); spark(x1, y1, cos(a2) * rnd(60, 200), sin(a2) * rnd(60, 200), RC[i], .5, 200) }; false }
     }
 }
 /** Krádež surovin: seznam (surovina, počet); [style] = způsob letu. */

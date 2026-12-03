@@ -1005,6 +1005,9 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
  * Nápis „Váš tah“ přes střed bojiště na začátku mého tahu (jako v HS): tmavý pruh s bronzovými
  * linkami, text Cinzelem dosedne ze zvětšení, chvíli drží a zmizí. [trigger] > 0 = ukázat.
  */
+/** Celá doba banneru „Tvůj tah“ (náběh 200 + drží 900 + zmizení 420 ms) – aury začnou až po něm. */
+const val TURN_BANNER_MS = 1520L
+
 @Composable
 fun ArenaTurnBanner(trigger: Int, text: String, modifier: Modifier = Modifier) {
     val a  = remember { Animatable(0f) }
@@ -1015,7 +1018,7 @@ fun ArenaTurnBanner(trigger: Int, text: String, modifier: Modifier = Modifier) {
         a.snapTo(0f)
         a.animateTo(1f, tween(200))
         delay(900)
-        a.animateTo(0f, tween(420))
+        a.animateTo(0f, tween(420))   // součet = TURN_BANNER_MS
     }
     Box(
         modifier

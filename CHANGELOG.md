@@ -19,7 +19,14 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+---
+
+## [0.10.8] – 2026-12-03
+
 ### Změněno
+- Online časovač: 45 s na tah a 60 s time bank (dřív 15 s a 120 s).
+- Online: odpočet nového tahu se rozběhne, až hráč na tahu doběhne animace (soupeřovy karty, banner „Tvůj tah“, tiky aur) – animace se do času nepočítají (nejvýš 15 s; zahraná karta ho spustí hned). Během dohrávání soupeřových animací se jeho čas ukazuje zastavený, místo aby u něj běžel můj odpočet.
+- Animace aur na začátku tahu až po dokončení banneru „Tvůj tah“ (offline i online).
 - Úvod online zápasu (VS) ve stylu obsidián a bronz: desky hráčů, bronzový medailon VS, pruh „Začínáš první“.
 - Detail aury po klepnutí na odznak: obsidiánová karta s artem, názvem, štítkem Aura/Kletba, popisem a zbývajícími koly.
 - Log: u Očisty je vidět zrušená aura, u Nekromanta způsobené poškození (online jako řádek logu ze serveru).
@@ -27,6 +34,12 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Konec online hry: „Porazil jsi X“ / „X zvítězil“ světlým písmem (dřív šedé na tmavém).
 - Banner „Tvůj tah“ se ukáže před animacemi aur a ty na něj plynule navážou.
 - Získané a zničené suroviny se v počítadle přičítají / odečítají po žetonech, jak dolétají.
+- Krádež surovin (Nájezdník, Zloděj…) také po koulích: oběti ubývá, jak koule vylétají, zloději přibývá, jak dopadají (dřív se ukázal výsledek hned).
+- Vysvětlivka aury v detailu: „Aura (X)“ místo „Aura (N)“, jednotně s ostatními kartami.
+- Okno „Ztraceno připojení“ v obsidiánu a bronzu s malovanou ikonou rozlomeného runového amuletu (místo emoji).
+
+### Opraveno
+- Zrcadlo, Klon a Shapeshifter v podobě Nekromanta ukazují v závorce poškození a mají ho i v logu (offline i server); stejně Živá hradba, X-karty, fajfka podmínky a Průlom.
 
 ---
 

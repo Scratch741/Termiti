@@ -85,12 +85,14 @@ internal fun cardConditionMet(
     /** Hradby soupeře – pro Průlom ([CardEffect.Breakthrough]): útok zasáhne hrad, jen když je přeroste. null = neznámé. */
     oppWallHp: Int? = null
 ): Boolean? {
-    if (oppWallHp != null && card.effects.any { it is CardEffect.Breakthrough }) {
-        val attack = card.effects.filterIsInstance<CardEffect.AttackPlayer>().sumOf { it.amount }
+    val src = card.fxSource().effects   // Zrcadlo / Klon / Shapeshifter: efekty kopírované karty
+    if (oppWallHp != null && src.any { it is CardEffect.Breakthrough }) {
+        val attack = src.filterIsInstance<CardEffect.AttackPlayer>().sumOf { it.amount }
         return attack > oppWallHp
     }
     val conditionalEffects = card.effects.filterIsInstance<CardEffect.ConditionalEffect>()
         .ifEmpty { card.overlayEffects.filterIsInstance<CardEffect.ConditionalEffect>() }
+        .ifEmpty { src.filterIsInstance<CardEffect.ConditionalEffect>() }
     if (conditionalEffects.isEmpty()) return null
 
     return conditionalEffects.all { ce ->

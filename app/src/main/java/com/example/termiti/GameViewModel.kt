@@ -1496,7 +1496,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val AI_AFTER_FX_MS = 1000L
     private val HANDOVER_MS = 500L
     /** Banner „Tvůj tah“ (příchod 0,2 s + držení 0,9 s): aury začnou, jak se banner rozplývá. */
-    private val TURN_BANNER_LEAD_MS = 1000L
+    private val TURN_BANNER_LEAD_MS = TURN_BANNER_MS + 80L
     /** Počká na konec všech animací a pak [pause]; když žádná neběžela, aspoň [min] od teď. */
     private suspend fun afterEffects(pause: Long, min: Long) {
         val t0 = System.currentTimeMillis()
@@ -2377,7 +2377,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Nekromant: poškození podle odhazovacího balíčku (karta v něm už leží) – stejný vzorec jako GameLogic. */
     private fun necroNote(card: Card, p: PlayerState): String? {
-        val fx = card.effects.filterIsInstance<CardEffect.AttackPerDiscard>().firstOrNull() ?: return null
+        // Zrcadlo / Klon / Shapeshifter: efekty kopírované karty
+        val fx = card.fxSource().effects.filterIsInstance<CardEffect.AttackPerDiscard>().firstOrNull() ?: return null
         return ls.logNoteDamage.format((p.discardPile.size * fx.perCard + p.attackBonus).coerceAtLeast(0))
     }
 

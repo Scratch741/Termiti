@@ -526,24 +526,29 @@ internal fun PlayedCardSlot(card: Card) {
 object CardPreview { var discard = 0; var wall = 0 }
 
 /** Vstup pro náhled hodnoty v popisu: X-kost = dostupné suroviny, Nekromant / Živá hradba = jejich počet; jinak null. */
-fun cardPreviewInput(card: Card, resources: Map<ResourceType, Int>): Int? = when {
-    card.isXCost -> resources[card.costType] ?: 0
-    card.effects.any { it is CardEffect.AttackPerDiscard } -> CardPreview.discard + 1   // i Nekromant sám půjde do odhazovacího
-    card.effects.any { it is CardEffect.WallStrike } -> CardPreview.wall
-    else -> null
+// Zrcadlo / Klon / Shapeshifter nesou jen podobu kopírované karty – efekty se berou z ní (fxSource).
+fun cardPreviewInput(card: Card, resources: Map<ResourceType, Int>): Int? {
+    val fx = card.fxSource().effects
+    return when {
+        card.isXCost -> resources[card.costType] ?: 0
+        fx.any { it is CardEffect.AttackPerDiscard } -> CardPreview.discard + 1   // i Nekromant sám půjde do odhazovacího
+        fx.any { it is CardEffect.WallStrike } -> CardPreview.wall
+        else -> null
+    }
 }
 
 fun xPreviewSuffix(card: Card, available: Int?): String {
     if (available == null) return ""
+    val effects = card.fxSource().effects
     if (!card.isXCost) {
-        val per = card.effects.firstNotNullOfOrNull { (it as? CardEffect.AttackPerDiscard)?.perCard }
+        val per = effects.firstNotNullOfOrNull { (it as? CardEffect.AttackPerDiscard)?.perCard }
         return when {
             per != null -> " **(${available * per})**"
-            card.effects.any { it is CardEffect.WallStrike } -> " **($available)**"
+            effects.any { it is CardEffect.WallStrike } -> " **($available)**"
             else -> ""
         }
     }
-    val n = card.effects.firstNotNullOfOrNull { fx ->
+    val n = effects.firstNotNullOfOrNull { fx ->
         when (fx) {
             is CardEffect.XScaledAttackPlayer -> available / fx.divisor
             is CardEffect.XScaledAttackCastle -> available / fx.divisor

@@ -245,6 +245,8 @@ internal class FxRun(var target: Bld, var dir: Int) {
     var share = 0.0
     /** Kolik surovin měla oběť před zahráním karty – víc jí ukrást nejde (null = neznámo). */
     var avail: IntArray? = null
+    /** Koule krádeže suroviny [i]: vyletěla od oběti (false) / dopadla ke zloději (true). */
+    var onSteal: (Int, Boolean) -> Unit = { _, _ -> }
     /** Kolik hradu hrající získal (Daň z chaosu: nesplněná podmínka = 0 → bez krádeže). */
     var selfGain = 0
 }

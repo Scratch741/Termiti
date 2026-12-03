@@ -199,7 +199,7 @@ data class LanguagePack(
                 "decisionChronicle" to str("decisionChronicle", "Vyber kartu z odhazovacího balíčku – **%d kopie** se zamíchají do balíčku"),
                 "logChronicle" to str("logChronicle", "Kronikář: %d× %s do balíčku"),
                 "logAiChronicle" to str("logAiChronicle", "AI zamíchala do balíčku %d× %s"),
-                "auraKeyword" to str("auraKeyword", "**Aura (N):** spouští se na začátku tahu, N kol."),
+                "auraKeyword" to str("auraKeyword", "**Aura (X):** spouští se na začátku tahu, X kol."),
 
                 "resultVictory" to str("resultVictory",         "VÝHRA!"),
                 "resultDefeat" to str("resultDefeat",          "PROHRA"),
