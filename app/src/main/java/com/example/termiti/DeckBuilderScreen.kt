@@ -106,7 +106,7 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.Ward              -> "Obrana"
     is CardEffect.DecisionDispelAura -> "Rozhodnutí"
     is CardEffect.DispelRandomAura  -> "Útok"
-    is CardEffect.AddAura           -> if (this.kind == AURA_MASONS) "Obrana" else "Útok"
+    is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY -> "Zdroje"; else -> "Útok" }
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
     is CardEffect.BuildCastle       -> if (this.amount > 0) "Obrana" else "Útok"
     is CardEffect.ConvertWallToCastle -> "Obrana"
@@ -122,7 +122,9 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.DecisionDrawFromDeck,
     is CardEffect.DecisionMine,
     is CardEffect.DecisionChooseResource,
-    is CardEffect.DecisionConvertResource -> "Rozhodnutí"
+    is CardEffect.DecisionConvertResource,
+    is CardEffect.DecisionChooseEffect,
+    is CardEffect.DecisionDiscardCopies -> "Rozhodnutí"
     else                            -> null
 }
 

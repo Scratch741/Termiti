@@ -81,6 +81,7 @@ internal class FxArt private constructor(res: Resources) {
     val balvan = one(res, R.drawable.fx_balvan); val cihla = one(res, R.drawable.fx_cihla); val koule = one(res, R.drawable.fx_koule)
     val beran = one(res, R.drawable.fx_beran); val sifon = one(res, R.drawable.fx_sifon); val puska = one(res, R.drawable.fx_puska); val delo = one(res, R.drawable.fx_delo)
     val hlava = one(res, R.drawable.fx_hlava); val tlama = one(res, R.drawable.fx_tlama)
+    val hydra = arrayOf(one(res, R.drawable.fx_hydra1).tint(0xB4B4B4), one(res, R.drawable.fx_hydra2), one(res, R.drawable.fx_hydra3).tint(0xE6E6E6))
     val kosa = one(res, R.drawable.fx_kosa); val smrtka = one(res, R.drawable.fx_smrtka).tint(0x7C8488)
     val pest = one(res, R.drawable.fx_pest); val sparn = one(res, R.drawable.fx_sparn).tint(0x9A7058)
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)

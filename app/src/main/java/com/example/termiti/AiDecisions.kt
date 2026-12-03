@@ -270,8 +270,71 @@ internal fun decisionOptions(
     }
     is CardEffect.PeekAndStealHand      -> opponent.hand.filter { !it.isPileJunk }
     is CardEffect.DecisionChooseResource -> fx.options.map { opt -> resourceCard(opt.type, if (fx.drain) -opt.amount else opt.amount) }
+    is CardEffect.DecisionDiscardCopies  -> self.discardPile.filter { it.id != excludeId && !it.isPileJunk }.distinctBy { it.baseId }.shuffled().take(fx.picks)
+    is CardEffect.DecisionChooseEffect   -> effectOptionCards(fx, allCards, LanguageManager.currentStrings)
     else -> emptyList()
 }
+
+/** Text jedné volby Válečné rady („Zaútočí za 6.“, „Hradby +8.“, „Útok +5.“). */
+fun effectOptionText(effs: List<CardEffect>, ls: AppStrings): String = effs.joinToString(" ") { e ->
+    when (e) {
+        is CardEffect.AttackPlayer -> ls.effAttack.format(e.amount)
+        is CardEffect.BuildWall    -> ls.effWall.format(e.amount)
+        is CardEffect.BuildCastle  -> ls.effCastle.format(e.amount)
+        is CardEffect.AddResource  -> "${resName(e.type, ls)} +${e.amount}."
+        else -> ""
+    }
+}
+
+private fun resName(t: ResourceType, ls: AppStrings) = when (t) {
+    ResourceType.MAGIC -> ls.resMagic; ResourceType.ATTACK -> ls.resAttack; ResourceType.STONES -> ls.resStone; ResourceType.CHAOS -> ls.resChaos
+}
+
+/**
+ * Válečná rada: volby jako karty (id `__eff_N`). Art podle efektu – útok = Silný úder, hradby = Kamenný val,
+ * surovina = obrázek suroviny; jinak art karty, která rozhodnutí vyvolala. Sdílí offline i online nabídka.
+ */
+fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>, ls: AppStrings): List<Card> {
+    val src = allCards.firstOrNull { fx in it.effects }
+    return fx.options.mapIndexedNotNull { i, effs ->
+        val first = effs.firstOrNull()
+        val tmpl = when (first) {
+            is CardEffect.AttackPlayer -> allCards.find { it.id == "007" }
+            is CardEffect.BuildWall    -> allCards.find { it.id == "030" }
+            else -> null
+        } ?: src ?: return@mapIndexedNotNull null
+        val text = effectOptionText(effs, ls)
+        val res = first as? CardEffect.AddResource
+        tmpl.copy(id = "__eff_$i", name = text.removeSuffix("."), description = text, localizationId = "__eff_$i",
+            cost = 0, costModifier = 0, isCombo = false, effects = effs, discardEffects = emptyList(), isPlaceholder = true,
+            costType = res?.type ?: tmpl.costType,
+            artResId = when (res?.type) {
+                ResourceType.MAGIC  -> R.drawable.art_placeholder_magie
+                ResourceType.ATTACK -> R.drawable.art_placeholder_utok
+                ResourceType.STONES -> R.drawable.art_placeholder_kamen
+                ResourceType.CHAOS  -> R.drawable.art_placeholder_chaos
+                null -> tmpl.artResId
+            },
+            artScale = if (res != null) 0.80f else tmpl.artScale, artBiasY = if (res != null) -0.5f else tmpl.artBiasY)
+    }
+}
+
+/** Válečná rada (AI): index nejlepší volby – smrtící útok, hradby když jsou nízko, surovina když chybí. */
+internal fun bestEffectOption(fx: CardEffect.DecisionChooseEffect, self: PlayerState, opponent: PlayerState): Int =
+    fx.options.indices.maxByOrNull { i -> fx.options[i].sumOf { e ->
+        when (e) {
+            is CardEffect.AttackPlayer -> { val dmg = (e.amount + self.attackBonus).coerceAtLeast(0)
+                if (dmg >= opponent.castleHP + opponent.wallHP) 1000.0 else dmg * 1.0 }
+            is CardEffect.BuildWall    -> e.amount * (if (self.wallHP < 10) 0.95 else 0.55)
+            is CardEffect.BuildCastle  -> e.amount * 1.1
+            is CardEffect.AddResource  -> e.amount * (if ((self.resources[e.type] ?: 0) < 6) 0.9 else 0.5)
+            else -> 0.0
+        }
+    } } ?: 0
+
+/** Kronikář věků (AI): nejdražší karta z odhazovacího balíčku (bez právě zahrané a bez smetí). */
+internal fun bestChronicle(self: PlayerState, excludeId: String?): Card? =
+    self.discardPile.filter { it.id != excludeId && !it.isPileJunk }.maxByOrNull { it.cost }
 
 /** Hodnota aury pro toho, kdo ji má (kladná = pomáhá mu). */
 internal fun auraWorth(a: Aura): Int = when (a.kind) {
@@ -280,6 +343,11 @@ internal fun auraWorth(a: Aura): Int = when (a.kind) {
     AURA_CAMP       -> a.amount * a.turnsLeft
     AURA_BLOOD_MOON -> a.amount * a.turnsLeft * 2
     AURA_PLAGUE     -> -a.amount * a.turnsLeft
+    AURA_BONFIRE    -> a.amount * a.turnsLeft
+    AURA_FORGE      -> a.amount * a.turnsLeft / 2
+    AURA_OBSERVATORY -> 4 * a.turnsLeft
+    AURA_SINKHOLE   -> -a.amount * a.turnsLeft / 2
+    AURA_CRIPPLE    -> -a.amount * a.turnsLeft * 2
     else            -> 0
 }
 

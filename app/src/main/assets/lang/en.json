@@ -81,11 +81,28 @@
     "logAuraMoon": "%s: %s attacks this turn +%d",
     "auraYours": "Your aura, turns left: %d",
     "auraTheirs": "Opponent's aura, turns left: %d",
+    "auraThisTurn": "Active until the end of the turn",
+    "auraYoursNow": "Your aura, active until the end of the turn",
     "decisionDispelTitle": "CLEANSING",
     "decisionDispel": "Choose an aura to **remove**",
     "logDispel": "Cleansing: removed aura %s",
     "logAiDispel": "AI removed aura %s",
-    "auraKeyword": "Aura (N): triggers at the start of the turn, for N turns.",
+    "logAuraCastle": "%s: %s castle +%d",
+    "logAuraForge": "%s: %s attack +%d",
+    "logAuraDraw": "%s: %s draws %d",
+    "logAuraSink": "%s: %s walls −%d",
+    "logAuraCripple": "%s: %s attacks this turn −%d",
+    "decisionWarTitle": "WAR COUNCIL",
+    "decisionWar": "Choose **one** option",
+    "effAttack": "Attack for %d.",
+    "effWall": "Walls +%d.",
+    "effCastle": "Castle +%d.",
+    "logWar": "War council: %s",
+    "logAiWar": "AI chose: %s",
+    "decisionChronicle": "Pick a card from your discard pile – **%d copies** are shuffled into your deck",
+    "logChronicle": "Chronicler: %d× %s into the deck",
+    "logAiChronicle": "AI shuffled %d× %s into its deck",
+    "auraKeyword": "**Aura (N):** triggers at the start of the turn, for N turns.",
     "resultVictory": "VICTORY!",
     "resultDefeat": "DEFEAT",
     "resultDraw": "DRAW",
@@ -1334,7 +1351,7 @@
     },
     "101": {
       "name": "Sudden Death",
-      "desc": "Consumes all Attack. Castle damage −X/2."
+      "desc": "Consumes all Attack.\nCastle damage −X/2."
     },
     "102": {
       "name": "Stone Surge",
@@ -1438,7 +1455,7 @@
     },
     "151": {
       "name": "Living Wall",
-      "desc": "Attack for your walls, they drop to 0. | **Discard:** +1 Stone per 5 walls."
+      "desc": "Consumes all your walls and attacks with them. | **Discard:** your walls −8."
     },
     "152": {
       "name": "Necromancer",
@@ -1462,11 +1479,11 @@
     },
     "157": {
       "name": "Masons' Guild",
-      "desc": "Aura (3): walls +8."
+      "desc": "**Aura (3):** walls +8."
     },
     "158": {
       "name": "Field Camp",
-      "desc": "Attack for 5.\nAura (2): attack for 5."
+      "desc": "Attack for 5.\n**Aura (2):** attack for 5."
     },
     "159": {
       "name": "Cleansing",
@@ -1474,11 +1491,39 @@
     },
     "C49": {
       "name": "Blood Moon",
-      "desc": "Attack for 8.\nAura (2): your attacks +3."
+      "desc": "Attack for 8.\n**Aura (2):** your attacks +3."
     },
     "C50": {
       "name": "Plague",
-      "desc": "Castle damage −5.\nAura (3): enemy castle −3."
+      "desc": "Castle damage −5.\n**Aura (3):** enemy castle −3."
+    },
+    "160": {
+      "name": "Watchfire",
+      "desc": "Castle +2.\n**Aura (2):** castle +3."
+    },
+    "161": {
+      "name": "Forge",
+      "desc": "**Aura (3):** attack +3."
+    },
+    "162": {
+      "name": "Star Observatory",
+      "desc": "**Aura (3):** draw 1 card."
+    },
+    "C51": {
+      "name": "Sinkhole",
+      "desc": "Castle damage −6.\n**Aura (3):** enemy walls −6."
+    },
+    "163": {
+      "name": "Crippling Curse",
+      "desc": "**Aura (2):** enemy attacks −3."
+    },
+    "164": {
+      "name": "War Council",
+      "desc": "**Decision:** attack for 6, walls +8 or attack +5. [Combo]"
+    },
+    "165": {
+      "name": "Chronicler of Ages",
+      "desc": "**Decision:** pick a card from your discard pile, shuffle 2 copies of it into your deck."
     }
   },
   "abilities": {

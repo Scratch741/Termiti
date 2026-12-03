@@ -122,10 +122,27 @@ class AppStrings(
     val auraKeyword: String by values
     val auraYours: String by values
     val auraTheirs: String by values
+    val auraThisTurn: String by values
+    val auraYoursNow: String by values
     val decisionDispelTitle: String by values
     val decisionDispel: String by values
     val logDispel: String by values
     val logAiDispel: String by values
+    val logAuraCastle: String by values
+    val logAuraForge: String by values
+    val logAuraDraw: String by values
+    val logAuraSink: String by values
+    val logAuraCripple: String by values
+    val decisionWarTitle: String by values
+    val decisionWar: String by values
+    val effAttack: String by values
+    val effWall: String by values
+    val effCastle: String by values
+    val logWar: String by values
+    val logAiWar: String by values
+    val decisionChronicle: String by values
+    val logChronicle: String by values
+    val logAiChronicle: String by values
 
     // ── Game results ─────────────────────────────────────────────────────────
     val resultVictory: String by values

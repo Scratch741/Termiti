@@ -8,12 +8,12 @@ const {
 } = require('./cards');
 const {
   MAX_RESOURCE, MAX_CASTLE,
-  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE,
+  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE, auraExtraDraw, expireAuras, undoTurnBonus,
   applyEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
 
-const DECISION_TYPES = new Set(['DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
+const DECISION_TYPES = new Set(['DecisionChooseEffect', 'DecisionDiscardCopies', 'DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
 const RES_TYPES = ['MAGIC', 'ATTACK', 'STONES', 'CHAOS'];
 
 /**
@@ -960,6 +960,7 @@ class GameSession {
         effectType:     decisionFx.type,
         cardType:       decisionFx.cardType || null,
         picks:          decisionFx.picks   || 4,
+        copies:         decisionFx.copies  || 0,   // Kronikář věků
         options:        options.map(c => ({
           id:           c.id,
           baseId:       c.baseId || c.id,
@@ -1114,6 +1115,21 @@ class GameSession {
       case 'PeekAndStealHand': {
         // Zobrazí celou ruku soupeře (bez placeholderů)
         return opp.hand.filter(c => !isPileJunk(c));
+      }
+      case 'DecisionChooseEffect': {
+        // Válečná rada: každá volba = seznam efektů; karta-volba nese id __eff_N (klient si ji vykreslí sám)
+        const src = ALL_CARDS.find(c => c.effects.includes(effect)) || CARD_MAP.get(String(playedCardId || '').split('_')[0]);
+        if (!src) return [];
+        return (effect.options || []).map((effs, i) => ({ ...src, id: `__eff_${i}`, baseId: src.id, cost: 0, isCombo: false, effects: effs, discardEffects: [] }));
+      }
+      case 'DecisionDiscardCopies': {
+        // Kronikář věků: N náhodných (různých) karet z odhazovacího balíčku – bez právě zahrané a bez smetí
+        const seen = new Set();
+        return [...self.discardPile]
+          .filter(c => c.id !== playedCardId && !isPileJunk(c))
+          .sort(() => Math.random() - 0.5)
+          .filter(c => { const b = c.baseId || c.id; if (seen.has(b)) return false; seen.add(b); return true; })
+          .slice(0, n);
       }
       case 'DecisionDispelAura': {
         // Očista: aury obou stran jako karty (baseId = karta, ze které aura je)
@@ -1323,12 +1339,35 @@ class GameSession {
         }
         break;
       }
+      case 'DecisionChooseEffect': {
+        const idx = parseInt(String(chosenId || '').replace('__eff_', ''), 10);
+        const effs = (effect.options || [])[idx];
+        if (effs) {
+          applyEffects(effs, self, opp, CARD_MAP, () => {}, 0, () => {});
+          this._logFor(side, `${this.name[side]} zvolil: ${effs.map(e => e.type + ' ' + (e.amount || '')).join(', ')}.`);
+        }
+        break;
+      }
+      case 'DecisionDiscardCopies': {
+        const card = chosenId && self.discardPile.find(c => c.id === chosenId);
+        const tmpl = card && CARD_MAP.get(card.baseId || card.id);
+        if (tmpl) {
+          for (let i = 0; i < (effect.copies || 2); i++) {
+            const copy = { ...makeInstance(tmpl), isGenerated: true };
+            self.deck.splice(Math.floor(Math.random() * (self.deck.length + 1)), 0, copy);
+          }
+          this._logFor(side, `${this.name[side]} zamíchal do balíčku ${effect.copies || 2}× ${tmpl.name}.`);
+        }
+        break;
+      }
       case 'DecisionDispelAura': {
         if (!chosenId) break;
         const mine = String(chosenId).startsWith('__aura_me_');
         const kind = String(chosenId).replace(/^__aura_(me|opp)_/, '');
         const owner = mine ? self : opp;
         const before = (owner.auras || []).length;
+        const gone = (owner.auras || []).find(a => a.kind === kind);
+        if (gone && mine) undoTurnBonus(self, gone);
         owner.auras = (owner.auras || []).filter(a => a.kind !== kind);
         if (owner.auras.length < before) this._logFor(side, `${this.name[side]} zrušil auru ${kind}.`);
         break;
@@ -1560,6 +1599,7 @@ class GameSession {
     }
 
     const next = this.state[this.activeSide];
+    expireAuras(this.state[this.activeSide === 'A' ? 'B' : 'A']);   // konec tahu předchozího hráče: aury „0“ dosloužily
     const ticks = generateResources(next);
     if (ticks.length) {
       applyAuraTicks(ticks, next, this.state[this.activeSide === 'A' ? 'B' : 'A']);
@@ -1567,7 +1607,7 @@ class GameSession {
     }
 
     // quick_draw: hráč B (jde druhý) dostane 1 kartu navíc na začátku svého 1. tahu
-    let extraDraw = 0;
+    let extraDraw = auraExtraDraw(ticks);   // Hvězdná observatoř
     if (this.abilities[this.activeSide].includes('quick_draw') && !this.quickDrawApplied[this.activeSide]) {
       this.quickDrawApplied[this.activeSide] = true;
       extraDraw = 1;

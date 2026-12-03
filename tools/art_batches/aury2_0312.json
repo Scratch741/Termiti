@@ -1,0 +1,16 @@
+[
+ {"art": "art_strazni_ohen", "title": "Strážní oheň", "count": 4,
+  "prompt": "Macro close-up of a burning iron signal brazier standing on a castle battlement at night, bright sparks rising, stone merlons, distant watchtower with another fire on the horizon, no people. Palette: hot orange fire against deep blue night. No text."},
+ {"art": "art_kovarna", "title": "Kovárna", "count": 4,
+  "prompt": "Low angle close shot inside a blacksmith forge: a red-hot sword blade lying on a black iron anvil, glowing coals in the hearth behind, hammer and tongs resting nearby, sparks in the air, no people. Palette: glowing orange and charcoal black. No text."},
+ {"art": "art_hvezdna_observator", "title": "Hvězdná observatoř", "count": 4,
+  "prompt": "View from below inside an observatory dome: a large ornate brass telescope pointing up through an open slit full of stars, a celestial star map with constellations painted on the dome ceiling, astrolabe on a desk, no people. Palette: deep indigo and warm gold. No text."},
+ {"art": "art_propadlina", "title": "Propadlina", "count": 4,
+  "prompt": "Wide shot of a fortified stone wall collapsing into a huge glowing crack opening in the ground, chunks of masonry falling into the chasm, red and violet light pouring up from below, thick dust clouds, dusk sky. Palette: crimson and violet glow, grey dust. No text."},
+ {"art": "art_ochromeni", "title": "Ochromení", "count": 4,
+  "prompt": "Close-up of a sword stabbed into a stone, its blade wrapped tightly in rusty iron chains engraved with glowing blue runes, cold mist around, frost on the stone. Palette: cold steel blue and rust brown. No text."},
+ {"art": "art_valecna_rada", "title": "Válečná rada", "count": 4,
+  "prompt": "Top-down view of a war council table: an old parchment map of a fortress and valley, carved wooden army figurines and banners, a dagger stuck into the map, a burning candle and a goblet, scattered orders, no people. Palette: warm brown and amber candlelight. No text."},
+ {"art": "art_kronikar_veku", "title": "Kronikář věků", "count": 4,
+  "prompt": "Macro shot of an old feather quill hovering above an ancient open chronicle book, glowing pages tearing free and swirling upward in a spiral, dusty library shelves blurred behind, no people. Palette: sepia and soft gold light. No text."}
+]

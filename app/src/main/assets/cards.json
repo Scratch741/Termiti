@@ -4867,9 +4867,8 @@
     "isPlaceholder": false,
     "discardEffects": [
       {
-        "type": "ResourcePerWall",
-        "resType": "STONES",
-        "per": 5
+        "type": "BuildWall",
+        "amount": -8
       }
     ],
     "baseId": "151"
@@ -5094,5 +5093,179 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "C50"
+  },
+  {
+    "id": "160",
+    "name": "Strážní oheň",
+    "cost": 3,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 2
+      },
+      {
+        "type": "AddAura",
+        "kind": "BONFIRE",
+        "turns": 2,
+        "amount": 3
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "160"
+  },
+  {
+    "id": "161",
+    "name": "Kovárna",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "FORGE",
+        "turns": 3,
+        "amount": 3
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "161"
+  },
+  {
+    "id": "162",
+    "name": "Hvězdná observatoř",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "OBSERVATORY",
+        "turns": 3,
+        "amount": 1
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "162"
+  },
+  {
+    "id": "C51",
+    "name": "Propadlina",
+    "cost": 4,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 6
+      },
+      {
+        "type": "AddAura",
+        "kind": "SINKHOLE",
+        "turns": 3,
+        "amount": 6,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "C51"
+  },
+  {
+    "id": "163",
+    "name": "Ochromení",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "CRIPPLE",
+        "turns": 2,
+        "amount": 3,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "163"
+  },
+  {
+    "id": "164",
+    "name": "Válečná rada",
+    "cost": 3,
+    "costType": "ATTACK",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "DecisionChooseEffect",
+        "options": [
+          [
+            {
+              "type": "AttackPlayer",
+              "amount": 6
+            }
+          ],
+          [
+            {
+              "type": "BuildWall",
+              "amount": 8
+            }
+          ],
+          [
+            {
+              "type": "AddResource",
+              "resType": "ATTACK",
+              "amount": 5
+            }
+          ]
+        ]
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "164"
+  },
+  {
+    "id": "165",
+    "name": "Kronikář věků",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "DecisionDiscardCopies",
+        "copies": 2,
+        "picks": 4
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "165"
   }
 ]

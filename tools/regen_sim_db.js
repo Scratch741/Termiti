@@ -55,6 +55,8 @@ const FX = {
   AttackPerDiscard:          e => ({ t: 'APD', n: e.perCard || 1 }),
   Ward:                      () => ({ t: 'WRD' }),
   DecisionDispelAura:        () => ({ t: 'DDA' }),
+  DecisionChooseEffect:      e => ({ t: 'DCE', opts: e.options.map(l => l.map(mapFx).filter(Boolean)) }),
+  DecisionDiscardCopies:     e => ({ t: 'DDC', n: e.copies || 2 }),
   DispelRandomAura:          () => ({ t: 'DRA' }),
   AddAura:                   e => ({ t: 'AUR', k: e.kind, n: e.turns, a: e.amount }),
   DecisionConvertResource:   () => ({ t: 'DCV' }),

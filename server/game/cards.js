@@ -62,6 +62,8 @@ const mma  = (b,bon)     => ({ type:'MomentumAttack', base:b, bonusPerAttack:bon
 const psh  = ()          => ({ type:'PeekAndStealHand' });
 const dcr  = (opts)      => ({ type:'DecisionChooseResource', options:opts });
 const ddr  = (opts)      => ({ type:'DecisionChooseResource', options:opts, drain:true });   // vybranou surovinu ztratí soupeř
+const dce  = (...opts)   => ({ type:'DecisionChooseEffect', options:opts });                 // Válečná rada: vyber jednu z možností (každá = seznam efektů)
+const ddc  = (n=2,p=4)   => ({ type:'DecisionDiscardCopies', copies:n, picks:p });          // Kronikář věků: karta z odhazovacího balíčku → n kopií do balíčku
 
 // Conditions
 const rA  = (t,v) => ({ type:'ResourceAbove',           resType:t, threshold:v });
@@ -358,7 +360,7 @@ const RAW = [
   ['C46','Entropická vlna', 6,'CHAOS',0,[ac(7), dr('MAGIC',3), dr('ATTACK',3), dr('STONES',3), dr('CHAOS',3)], 'RARE'],
   ['C47','Temná trhlina', 9,'CHAOS',0,[ap(16), sca(6)], 'EPIC'],
   ['C48','Krvavý pakt',    1,'CHAOS',1,[bc(-4), ar('CHAOS',4), dc(1)], 'COMMON'],
-  ['151','Živá hradba',    7,'STONES',0,[ws()], 'LEGENDARY', false, undefined, false, [rpw('STONES',5)]],
+  ['151','Živá hradba',    7,'STONES',0,[ws()], 'LEGENDARY', false, undefined, false, [bw(-8)]],
   ['152','Nekromant',     10,'MAGIC', 0,[apd(1)], 'EPIC'],
   ['153','Kámen mudrců',   2,'MAGIC', 1,[dcv()], 'LEGENDARY'],
   ['154','Hydra',          6,'ATTACK',0,[ap(15)], 'EPIC',   false, undefined, false, [ad('155',3)]],
@@ -369,6 +371,13 @@ const RAW = [
   ['C49','Krvavý měsíc',   4,'CHAOS', 0,[ap(8), aura('BLOOD_MOON',2,3)], 'EPIC'],
   ['159','Očista',         2,'MAGIC', 0,[dda()], 'RARE', false, undefined, false, [ar('MAGIC',2)]],
   ['C50','Mor',            4,'CHAOS', 0,[ac(5), aura('PLAGUE',3,3,true)], 'RARE'],
+  ['160','Strážní oheň',   3,'STONES',0,[bc(2), aura('BONFIRE',2,3)], 'COMMON'],
+  ['161','Kovárna',        2,'ATTACK',0,[aura('FORGE',3,3)], 'COMMON'],
+  ['162','Hvězdná observatoř',3,'MAGIC',0,[aura('OBSERVATORY',3,1)], 'RARE'],
+  ['C51','Propadlina',     4,'CHAOS', 0,[ac(6), aura('SINKHOLE',3,6,true)], 'RARE'],
+  ['163','Ochromení',      3,'MAGIC', 0,[aura('CRIPPLE',2,3,true)], 'RARE'],
+  ['164','Válečná rada',   3,'ATTACK',1,[dce([ap(6)], [bw(8)], [ar('ATTACK',5)])], 'RARE'],
+  ['165','Kronikář věků',  3,'MAGIC', 0,[ddc(2)], 'RARE'],
 ];
 
 // ── Sestavení mapy ────────────────────────────────────────────────────────────

@@ -145,6 +145,10 @@ sealed class CardEffect {
     data class AddAura(val kind: String, val turns: Int, val amount: Int, val onOpponent: Boolean = false) : CardEffect()
     /** Očista: Rozhodnutí – vyber jednu auru (na kterékoli straně) a zruš ji. */
     object DecisionDispelAura : CardEffect()
+    /** Válečná rada: Rozhodnutí – vyber jednu z [options] (každá = seznam efektů, provede se celý). */
+    data class DecisionChooseEffect(val options: List<List<CardEffect>>) : CardEffect()
+    /** Kronikář věků: Rozhodnutí – vyber kartu z odhazovacího balíčku, [copies] jejích kopií se zamíchá do balíčku. */
+    data class DecisionDiscardCopies(val copies: Int = 2, val picks: Int = 4) : CardEffect()
     /** Průzkumník: zruš soupeři náhodnou auru (jeho posilu, ne kletbu, kterou na něj seslal hrající). */
     object DispelRandomAura : CardEffect()
     /** Kámen mudrců: Rozhodnutí ve dvou krocích – vyber surovinu, kterou dáš, a pak tu, na kterou se celá přemění. */

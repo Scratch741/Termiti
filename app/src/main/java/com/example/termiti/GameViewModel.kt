@@ -709,6 +709,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         is CardEffect.PeekAndStealHand       -> DecisionState(ls.decisionPeekTitle, ls.decisionPeekSubtitle, options)
         is CardEffect.DecisionConvertResource -> DecisionState(ls.decisionConvertTitle, ls.decisionConvertFrom, options)
         is CardEffect.DecisionDispelAura     -> DecisionState(ls.decisionDispelTitle, ls.decisionDispel, options)
+        is CardEffect.DecisionChooseEffect   -> DecisionState(ls.decisionWarTitle, ls.decisionWar, options)
+        is CardEffect.DecisionDiscardCopies  -> DecisionState(ls.decisionTitle, ls.decisionChronicle.format(fx.copies), options)
         is CardEffect.DecisionChooseResource -> if (fx.drain) DecisionState(ls.decisionDrainTitle, ls.decisionDrainSubtitle, options)
                                                 else DecisionState(ls.decisionAlchemyTitle, ls.decisionAlchemySubtitle, options)
         else -> DecisionState("", "", emptyList())
@@ -755,6 +757,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         when (effect) {
             is CardEffect.DecisionDispelAura -> dispelChosenAura(chosen.id, player, ai)?.let { log.appendLog(ls.logDispel.format(it)) }
+            is CardEffect.DecisionChooseEffect -> chosen.id.removePrefix("__eff_").toIntOrNull()?.let { effect.options.getOrNull(it) }?.let { effs ->
+                applyEffects(effs, player, ai, allCards)
+                log.appendLog(ls.logWar.format(effectOptionText(effs, ls)))
+            }
+            is CardEffect.DecisionDiscardCopies -> {
+                shuffleCopiesIntoDeck(player, chosen, effect.copies)
+                log.appendLog(ls.logChronicle.format(effect.copies, chosen.displayName))
+            }
             is CardEffect.DecisionConvertResource -> {
                 val from = convertFrom ?: chosen.costType
                 val n = player.resources[from] ?: 0
@@ -1364,7 +1374,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             fx is CardEffect.DecisionDrawFromDeck || fx is CardEffect.DecisionMine          ||
             fx is CardEffect.SmartJoker           || fx is CardEffect.PeekAndStealHand      ||
             fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource ||
-            fx is CardEffect.DecisionDispelAura
+            fx is CardEffect.DecisionDispelAura   || fx is CardEffect.DecisionChooseEffect  ||
+            fx is CardEffect.DecisionDiscardCopies
 
         var decisionFx: CardEffect? = card.effects.firstOrNull { isDecisionFx(it) }
 
@@ -1493,16 +1504,40 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Aury na začátku tahu (Cech stavitelů, Polní tábor, Mor) – provede je a zapíše do logu. */
-    private fun runAuraTicks(fired: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean) {
-        applyAuraTicks(fired, self, opp)
+    /**
+     * Tiky aur na začátku tahu postupně, v pořadí, v jakém aury vznikly: každý tik má vlastní krok
+     * (auraTickSeq + jedna aura v lastAuraTick → jedna animace), stav se zveřejní a chvíli se počká.
+     * Bonusy k útokům (Krvavý měsíc, Ochromení) se započtou hned v 1. kroku. Vrací konec hry, nastal-li.
+     */
+    private suspend fun runAuraTicksSeq(fired: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean,
+                                        snapshot: () -> GameState): Pair<GameResult, GameState>? {
+        applyAuraBonuses(fired, self)
+        for ((i, a) in fired.withIndex()) {
+            self.auraTickSeq++; self.lastAuraTick = listOf(a.kind)
+            applyAuraTick(a, self, opp)
+            logAuraTicks(listOf(a), self, isPlayer)
+            val st = snapshot(); gameState.value = st
+            st.checkWinCondition()?.let { return it to st }
+            delay(if (i < fired.lastIndex) 1000L else 700L)
+        }
+        return null
+    }
+
+    /** Zápis tiků aur do logu. */
+    private fun logAuraTicks(fired: List<Aura>, self: PlayerState, isPlayer: Boolean) {
         val who = if (isPlayer) ls.logActorPlayer else ls.logActorAi
         for (a in fired) {
-            val src = when (a.kind) { AURA_MASONS -> "157"; AURA_CAMP -> "158"; AURA_PLAGUE -> "C50"; AURA_BLOOD_MOON -> "C49"; else -> continue }
+            val src = AURA_SOURCE[a.kind] ?: continue
             val name = LanguageManager.cardName(src, src)
             log.appendLog(when (a.kind) {
                 AURA_MASONS -> ls.logAuraWall.format(name, who, a.amount)
-                AURA_CAMP   -> ls.logAuraAttack.format(name, who, a.amount + self.attackBonus)
+                AURA_CAMP   -> ls.logAuraAttack.format(name, who, (a.amount + self.attackBonus).coerceAtLeast(0))
                 AURA_PLAGUE -> ls.logAuraPlague.format(name, who, a.amount)
+                AURA_BONFIRE -> ls.logAuraCastle.format(name, who, a.amount)
+                AURA_FORGE   -> ls.logAuraForge.format(name, who, a.amount)
+                AURA_OBSERVATORY -> ls.logAuraDraw.format(name, who, a.amount)
+                AURA_SINKHOLE -> ls.logAuraSink.format(name, who, a.amount)
+                AURA_CRIPPLE  -> ls.logAuraCripple.format(name, who, a.amount)
                 else        -> ls.logAuraMoon.format(name, who, a.amount)
             })
         }
@@ -1623,17 +1658,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
             // ── Tah AI ────────────────────────────────────────────────────────
             // AI dostane zdroje a líže 1 kartu na ZAČÁTKU svého tahu
+            player.expireAuras()   // konec hráčova tahu: aury „0“ (Krvavý měsíc, Ochromení) dosloužily
             val aiTicks = ai.generateResources()
             if (aiTicks.isNotEmpty()) {
-                runAuraTicks(aiTicks, ai, player, isPlayer = false)
-                val afterTick = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
-                gameState.value = afterTick
-                afterTick.checkWinCondition()?.let { result -> scheduleGameEnd(result, afterTick); return@launch }
-                delay(700L)
+                runAuraTicksSeq(aiTicks, ai, player, isPlayer = false) {
+                    old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
+                }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
             }
-            if (aiDrawsAtStart && ai.deck.isNotEmpty()) {
+            val aiDrawN = (if (aiDrawsAtStart) 1 else 0) + auraExtraDraw(aiTicks)   // + Hvězdná observatoř
+            if (aiDrawN > 0 && ai.deck.isNotEmpty()) {
                 SoundManager.playCardDraw()
-                val drawResult = ai.drawCards(1, old.aiMaxHand)
+                val drawResult = ai.drawCards(aiDrawN, old.aiMaxHand)
                 drawResult.burned.forEach { b ->
                     cardHistory.appendHistory(b, CardAction.BURNED, isMine = false)
                     addCardLog("AI", b, CardAction.BURNED, isMe = false, overdraw = true)
@@ -1791,7 +1826,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                it is CardEffect.DecisionDrawFromDeck || it is CardEffect.DecisionMine        ||
                                                it is CardEffect.SmartJoker           || it is CardEffect.PeekAndStealHand   ||
                                                it is CardEffect.DecisionChooseResource || it is CardEffect.DecisionConvertResource ||
-                                               it is CardEffect.DecisionDispelAura }
+                                               it is CardEffect.DecisionDispelAura || it is CardEffect.DecisionChooseEffect ||
+                                               it is CardEffect.DecisionDiscardCopies }
                                     ?: emptyList()
                             aiCard.effects.any { it is CardEffect.Clone } ->
                                 ai.lastPlayedCard?.effects
@@ -1800,7 +1836,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                it is CardEffect.DecisionDrawFromDeck || it is CardEffect.DecisionMine        ||
                                                it is CardEffect.SmartJoker           || it is CardEffect.PeekAndStealHand   ||
                                                it is CardEffect.DecisionChooseResource || it is CardEffect.DecisionConvertResource ||
-                                               it is CardEffect.DecisionDispelAura }
+                                               it is CardEffect.DecisionDispelAura || it is CardEffect.DecisionChooseEffect ||
+                                               it is CardEffect.DecisionDiscardCopies }
                                     ?: emptyList()
                             else -> emptyList()
                         }
@@ -1905,6 +1942,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                 }
                                 is CardEffect.DecisionDispelAura -> bestDispel(ai, player)?.let { id ->
                                     dispelChosenAura(id, ai, player)?.let { log.appendLog(ls.logAiDispel.format(it)) }
+                                }
+                                is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, player))?.let { effs ->
+                                    applyEffects(effs, ai, player, allCards)
+                                    log.appendLog(ls.logAiWar.format(effectOptionText(effs, ls)))
+                                }
+                                is CardEffect.DecisionDiscardCopies -> bestChronicle(ai, aiCard.id)?.let { c ->
+                                    shuffleCopiesIntoDeck(ai, c, fx.copies)
+                                    log.appendLog(ls.logAiChronicle.format(fx.copies, c.displayName))
                                 }
                                 is CardEffect.DecisionConvertResource -> bestConvert(ai)?.let { (from, to) ->
                                     val n = ai.resources[from] ?: 0
@@ -2066,17 +2111,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             afterEffects(HANDOVER_MS, 350L)   // předání tahu až po poslední animaci
 
             // ── Konec kola: příprava hráčova tahu ────────────────────────────
+            ai.expireAuras()       // konec tahu AI: aury „0“ dosloužily
             val playerTicks = player.generateResources()
             if (playerTicks.isNotEmpty()) {
-                runAuraTicks(playerTicks, player, ai, isPlayer = true)
-                val afterTick = s2.copy(playerState = player.deepCopy(), aiState = ai.deepCopy())
-                gameState.value = afterTick
-                afterTick.checkWinCondition()?.let { result -> scheduleGameEnd(result, afterTick); return@launch }
-                delay(700L)
+                runAuraTicksSeq(playerTicks, player, ai, isPlayer = true) {
+                    s2.copy(playerState = player.deepCopy(), aiState = ai.deepCopy())
+                }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
             }
-            if (playerDrawsAtEnd && player.deck.isNotEmpty()) {
+            val playerDrawN = (if (playerDrawsAtEnd) 1 else 0) + auraExtraDraw(playerTicks)   // + Hvězdná observatoř
+            if (playerDrawN > 0 && player.deck.isNotEmpty()) {
                 // zvuk líznutí hraje animace příletu karty (HandPanel)
-                val drawResult = player.drawCards(1, old.playerMaxHand)
+                val drawResult = player.drawCards(playerDrawN, old.playerMaxHand)
                 drawResult.burned.forEach { b ->
                     cardHistory.appendHistory(b, CardAction.BURNED, isMine = true)
                     addCardLog("Hráč", b, CardAction.BURNED, isMe = true, overdraw = true)

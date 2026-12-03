@@ -81,11 +81,28 @@
     "logAuraMoon": "%s: %s útoky v tomto tahu +%d",
     "auraYours": "Tvoje aura, zbývá kol: %d",
     "auraTheirs": "Soupeřova aura, zbývá kol: %d",
+    "auraThisTurn": "Platí do konce tahu",
+    "auraYoursNow": "Tvoje aura, platí do konce tahu",
     "decisionDispelTitle": "OČISTA",
     "decisionDispel": "Vyber auru, kterou **zrušíš**",
     "logDispel": "Očista: zrušena aura %s",
     "logAiDispel": "AI zrušila auru %s",
-    "auraKeyword": "Aura (N): spouští se na začátku tahu, N kol.",
+    "logAuraCastle": "%s: %s hrad +%d",
+    "logAuraForge": "%s: %s útok +%d",
+    "logAuraDraw": "%s: %s lízne %d",
+    "logAuraSink": "%s: %s hradby −%d",
+    "logAuraCripple": "%s: %s útoky v tomto tahu −%d",
+    "decisionWarTitle": "VÁLEČNÁ RADA",
+    "decisionWar": "Vyber **jednu** možnost",
+    "effAttack": "Zaútočí za %d.",
+    "effWall": "Hradby +%d.",
+    "effCastle": "Hrad +%d.",
+    "logWar": "Válečná rada: %s",
+    "logAiWar": "AI zvolila: %s",
+    "decisionChronicle": "Vyber kartu z odhazovacího balíčku – **%d kopie** se zamíchají do balíčku",
+    "logChronicle": "Kronikář: %d× %s do balíčku",
+    "logAiChronicle": "AI zamíchala do balíčku %d× %s",
+    "auraKeyword": "**Aura (N):** spouští se na začátku tahu, N kol.",
     "resultVictory": "VÝHRA!",
     "resultDefeat": "PROHRA",
     "resultDraw": "REMÍZA",
@@ -1318,7 +1335,7 @@
     },
     "125": {
       "name": "Válečný zápal",
-      "desc": "Zaútočí za 4. **Toto kolo:** každá zahraná karta **ÚTOK** přidá 2 chaosu. [Combo]"
+      "desc": "Zaútočí za 4. **Toto kolo:** každá karta **ÚTOK** přidá 2 chaosu. [Combo]"
     },
     "126": {
       "name": "Magický proud",
@@ -1334,7 +1351,7 @@
     },
     "101": {
       "name": "Náhlá smrt",
-      "desc": "Spotřebuje veškerý útok. Poškodí hrad −X/2."
+      "desc": "Spotřebuje veškerý útok.\nPoškodí hrad −X/2."
     },
     "102": {
       "name": "Kamenný příval",
@@ -1438,7 +1455,7 @@
     },
     "151": {
       "name": "Živá hradba",
-      "desc": "Zaútočí za své hradby, ty padnou na 0. | **Zahození:** kámen +1 za 5 hradeb."
+      "desc": "Spotřebuje všechny hradby a zaútočí s nimi. | **Zahození:** tvé hradby −8."
     },
     "152": {
       "name": "Nekromant",
@@ -1462,11 +1479,11 @@
     },
     "157": {
       "name": "Cech stavitelů",
-      "desc": "Aura (3): hradby +8."
+      "desc": "**Aura (3):** hradby +8."
     },
     "158": {
       "name": "Polní tábor",
-      "desc": "Zaútočí za 5.\nAura (2): zaútočí za 5."
+      "desc": "Zaútočí za 5.\n**Aura (2):** zaútočí za 5."
     },
     "159": {
       "name": "Očista",
@@ -1474,11 +1491,39 @@
     },
     "C49": {
       "name": "Krvavý měsíc",
-      "desc": "Zaútočí za 8.\nAura (2): tvé útoky +3."
+      "desc": "Zaútočí za 8.\n**Aura (2):** tvé útoky +3."
     },
     "C50": {
       "name": "Mor",
-      "desc": "Poškodí hrad −5.\nAura (3): soupeřův hrad −3."
+      "desc": "Poškodí hrad −5.\n**Aura (3):** soupeřův hrad −3."
+    },
+    "160": {
+      "name": "Strážní oheň",
+      "desc": "Hrad +2.\n**Aura (2):** hrad +3."
+    },
+    "161": {
+      "name": "Kovárna",
+      "desc": "**Aura (3):** útok +3."
+    },
+    "162": {
+      "name": "Hvězdná observatoř",
+      "desc": "**Aura (3):** lízni 1 kartu."
+    },
+    "C51": {
+      "name": "Propadlina",
+      "desc": "Poškodí hrad −6.\n**Aura (3):** soupeřovy hradby −6."
+    },
+    "163": {
+      "name": "Ochromení",
+      "desc": "**Aura (2):** soupeřovy útoky −3."
+    },
+    "164": {
+      "name": "Válečná rada",
+      "desc": "**Rozhodnutí:** zaútočí za 6, hradby +8, nebo útok +5. [Combo]"
+    },
+    "165": {
+      "name": "Kronikář věků",
+      "desc": "**Rozhodnutí:** vyber kartu z odhazovacího balíčku, zamíchej 2 její kopie do balíčku."
     }
   },
   "abilities": {

@@ -91,6 +91,8 @@ fun aiChooseAction(
                 is CardEffect.DecisionBurnOpponent -> opponent.deck.none { !it.isPileJunk }
                 // Vzpomínka bere z vlastního odhazovacího balíčku.
                 is CardEffect.DecisionFromDiscard  -> ai.discardPile.none { !it.isPileJunk }
+                // Kronikář věků: kopie karty z odhazovacího balíčku.
+                is CardEffect.DecisionDiscardCopies -> ai.discardPile.none { !it.isPileJunk }
                 // Intuice / líz z vlastního balíčku.
                 is CardEffect.DecisionFromDeck,
                 is CardEffect.DecisionDrawFromDeck -> ai.deck.none { !it.isPileJunk }
@@ -209,8 +211,15 @@ fun aiChooseAction(
             AURA_PLAGUE     -> 6 + fx.amount * fx.turns * 3 / 4 / 4 + (if (oppLowHp) 10 else 0)
             AURA_BLOOD_MOON -> if (ai.auras.any { it.kind == AURA_BLOOD_MOON }) 0
                                else 2 + ai.hand.count { c -> c.effects.any { it is CardEffect.AttackPlayer } } * fx.amount
+            AURA_BONFIRE    -> scoreEffect(CardEffect.BuildCastle(fx.amount * fx.turns * 3 / 4)) - 2
+            AURA_FORGE      -> scoreEffect(CardEffect.AddResource(ResourceType.ATTACK, fx.amount * fx.turns * 3 / 4)) - 1
+            AURA_OBSERVATORY -> if (ai.deck.isEmpty()) -4 else fx.amount * fx.turns * 4
+            AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
+            AURA_CRIPPLE    -> if (opponent.auras.any { it.kind == AURA_CRIPPLE }) 0 else 4 + (if (aiLowHp) 10 else 0)
             else            -> 0
         }
+        is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, opponent))?.sumOf { scoreEffect(it) } ?: 4
+        is CardEffect.DecisionDiscardCopies -> bestChronicle(ai, null)?.let { 4 + it.cost / 2 } ?: -6
         is CardEffect.ResourcePerWall  -> ai.wallHP / fx.per.coerceAtLeast(1) * 2
         is CardEffect.DecisionConvertResource -> convertGain(ai).let { if (it <= 0) -6 else 4 + it }
         is CardEffect.AttackPlayer -> {

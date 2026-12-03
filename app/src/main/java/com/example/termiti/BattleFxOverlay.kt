@@ -479,12 +479,19 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         if (prev < 0 || seq <= prev || !enabled || fx.art == null || !sync()) return
         fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
         val d = if (isPlayer) 1 else -1
-        for (k in kinds.distinct()) when (k) {
-            AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { masonsTick() }
-            AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { campTick() }
-            AURA_BLOOD_MOON -> fx.start(FxRun(bld(!isPlayer, false), d)) { moonTick() }
-            AURA_PLAGUE     -> fx.start(FxRun(bld(isPlayer, false), -d)) { plagueTick() }
-        }
+        // Víc aur v jednom kroku (online: server pošle všechny tiky naráz) → postupně po 1 s, v pořadí vzniku.
+        // Offline jde každý tik zvlášť (GameViewModel.runAuraTicksSeq), takže tu je vždy jen jedna.
+        for ((i, k) in kinds.distinct().withIndex()) { val w = i * 1.0; when (k) {
+            AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { masonsTick() } }
+            AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { campTick() } }
+            AURA_BLOOD_MOON -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { moonTick() } }
+            AURA_PLAGUE     -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { plagueTick() } }
+            AURA_BONFIRE    -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { bonfireTick() } }
+            AURA_FORGE      -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { forgeTick() } }
+            AURA_OBSERVATORY -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { observatoryTick() } }
+            AURA_SINKHOLE   -> fx.start(FxRun(bld(isPlayer, true), -d)) { at(w) { sinkholeTick() } }
+            AURA_CRIPPLE    -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick() } }
+        } }
         running = true
     }
 

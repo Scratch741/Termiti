@@ -372,8 +372,6 @@ private fun BattleFx.discountHand(c: V, bl: List<Spr>) {
                         val fr = (T * 16 + ph * 3).toInt(); val px = doubleArrayOf(-w / 2, w / 2, w / 2, -w / 2, -w / 2); val py = doubleArrayOf(-h / 2, -h / 2, h / 2, h / 2, -h / 2)
                         for (s in 0..3) { val lx = px[s + 1] - px[s]; val ly = py[s + 1] - py[s]; val ln = kotlin.math.hypot(lx, ly); g.at(x1 + px[s], y1 + py[s], kotlin.math.atan2(ly, lx)) { g.alpha = k * .8; g.img(bl[(fr + s) and 3], -ln * .04, -w * .16, ln * 1.08, w * .32) } }
                     }
-                    // znak magie v rohu s cenou
-                    val q = clamp((a - .2) / .18); if (q > 0) { val z = w * .42 * (2.2 - 1.2 * eo(q)); val im = I.icons[0]; val kz = z / max(im.w, im.h); val zx = x1 - w * .4; val zy = y1 - h * .42; g.add { g.alpha = .9 * k; g.blit(glow(0x3C8CFF), zx, zy, z * 2.2) }; g.alpha = k * q; g.blit(im, zx, zy, im.w * kz, im.h * kz) }
                 }
             }) { dt ->
                 t += dt
@@ -398,4 +396,38 @@ internal fun BattleFx.transmute() {
     at(.1) { snd(FxSnd.KOUZLO, .6) }
     at(hit) { snd(FxSnd.KRYSTAL, .8); flash = max(flash, .08); flashC = 0xFFD28C; shake = max(shake, 4.0); repeat(36) { val a = rnd(0, FX_TAU); val v = rnd(80, 340); spark(p.x, p.y, cos(a) * v, sin(a) * v, pickC(0xFFD25A, 0xFF6E5A, 0xFFF0C8), rnd(.4, .8), 120) } }
     at(1.5) { dimTo = 0.0 }
+}
+
+// ── Aury (2026-12-03) ────────────────────────────────────────────────────────
+
+/** Kovárna: kladivo třikrát udeří, z kovadliny létají oranžové jiskry. */
+internal fun BattleFx.forge() {
+    val p = spot3(205.0); val zh = 80.0; val hits = doubleArrayOf(.45, .8, 1.15); dimTo = .45
+    // kladivo (sprite vodorovně, hlava vpravo): zvednuté −1,0 rad, při úderu dopadne na +0,25
+    relic(I.kladivo, p, zh, 1.6, 0xFF8C32, dir < 0, rot = { t -> val q = hits.minOf { kotlin.math.abs(t - it) }; lerp(.25, -1.0, clamp(q / .16)) })
+    for (h in hits) at(h) { snd(FxSnd.KOV, .7); shake = max(shake, 4.0); repeat(22) { val a = rnd(-PI, 0); val v = rnd(120, 460); spark(p.x + dir * 40, p.y + zh * .3, cos(a) * v, sin(a) * v, pickC(0xFFB450, 0xFFE6A0, 0xFF7814), rnd(.3, .7), 600) } }
+    at(1.6) { dimTo = 0.0 }
+}
+
+/** Hvězdná observatoř: mosazný dalekohled míří vzhůru, nad ním se rozsvítí hvězdy a jedna spadne do ruky. */
+internal fun BattleFx.observatory() {
+    val p = spot3(210.0); val zh = 120.0; dimTo = .55
+    relic(I.dalekohled, p, zh, 1.8, 0xFFD25A, dir < 0, rot = { t -> -.55 + .04 * sin(t * 3) }, more = { g, t, k ->
+        g.add { for (i in 0 until 14) { val a = i * 2.39; val r = 60 + (i * 37) % 120; val tw = .5 + .5 * sin(T * 6 + i); g.alpha = k * tw * clamp((t - .3 - i * .03) / .2); g.blit(glow(if (i % 3 == 0) 0xFFE6A0 else 0xB4C8FF), p.x + cos(a) * r, p.y - 150 + sin(a) * r * .45, 14 + 10 * tw) } }
+    })
+    at(.25) { snd(FxSnd.KRYSTAL, .6) }; at(.9) { snd(FxSnd.KOUZLO, .5) }
+    at(1.0) { val h = hand3(true); var t = 0.0; cust({ g -> val q = eo(clamp(t / .5)); g.add { g.alpha = 1 - q * .5; g.blit(glow(0xFFE6A0), lerp(p.x, h.x, q), lerp(p.y - 150, h.y, q) - 60 * sin(q * PI), 40) } }) { dt -> t += dt; t < .5 } }
+    at(1.7) { dimTo = 0.0 }
+}
+
+/** Ochromení: ocelový meč spoutaný modrými runami; kruh run se usadí nad soupeřovým hradem. */
+internal fun BattleFx.cripple() {
+    // meč (sprite vodorovně, špička vpravo) postavený svisle špičkou dolů; kolem čepele tři kruhy run
+    val p = spot3(205.0); val zh = 44.0; val ln = zh * I.mec.w / I.mec.h; val e = if (dir > 0) ec else pc; val ex = e.cx; val ey = GY - e.s * .8; dimTo = .5
+    relic(I.mec.tint(0xA0B4D2), p, zh, 1.6, 0x5A8CFF, rot = { PI / 2 }, more = { g, t, k ->
+        g.add { for (j in 0..2) { val y = p.y - ln * .15 + j * ln * .16; g.alpha = .8 * k; g.at(p.x, y, sy = .3) { g.arc(0, 0, 34.0, T * 3 + j, T * 3 + j + 4.6, 0x8CB4FF, 4.0) } } }
+    })
+    at(.3) { snd(FxSnd.KOV, .6) }; at(.6) { snd(FxSnd.KOUZLO, .6) }
+    at(.8) { var t = 0.0; cust({ g -> val k = clamp(t / .3) * clamp((1.1 - t) / .4); g.add { g.alpha = .5 * k; g.blit(glow(0x5A8CFF), ex, ey, 220); for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * 2; g.alpha = k; g.blit(glow(0xC8DCFF), ex + cos(a) * 110, ey + sin(a) * 34, 18) } } }) { dt -> t += dt; t < 1.1 } }
+    at(1.6) { dimTo = 0.0 }
 }

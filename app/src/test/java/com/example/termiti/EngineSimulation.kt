@@ -128,10 +128,13 @@ class EngineSimulation {
             val opp = if (aTurn) b else a
 
             // Začátek tahu: suroviny, líz (začínající hráč v 1. tahu nelíže)
-            applyAuraTicks(me.generateResources(), me, opp)
+            opp.expireAuras()   // konec soupeřova tahu
+            val ticks = me.generateResources()
+            applyAuraTicks(ticks, me, opp)
             gs.checkWinCondition()?.let { return Outcome(it, gs.currentTurn, "aura", track) }
-            if (!first && me.deck.isNotEmpty()) {
-                val dr = me.drawCards(1, maxHand)
+            val drawN = (if (!first) 1 else 0) + auraExtraDraw(ticks)   // + Hvězdná observatoř
+            if (drawN > 0 && me.deck.isNotEmpty()) {
+                val dr = me.drawCards(drawN, maxHand)
                 if (dr.traps.isNotEmpty()) gs.checkWinCondition()?.let { return Outcome(it, gs.currentTurn, "past", track) }
             }
             first = false
@@ -304,7 +307,8 @@ class EngineSimulation {
             fx is CardEffect.DecisionFromDiscard  || fx is CardEffect.DecisionFromDeck    ||
             fx is CardEffect.DecisionDrawFromDeck || fx is CardEffect.DecisionMine        ||
             fx is CardEffect.SmartJoker           || fx is CardEffect.PeekAndStealHand   ||
-            fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource
+            fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource ||
+            fx is CardEffect.DecisionDispelAura   || fx is CardEffect.DecisionChooseEffect   || fx is CardEffect.DecisionDiscardCopies
         val copied: List<CardEffect> = when {
             card.effects.any { it is CardEffect.Mirror } -> opp.lastPlayedCard?.effects?.filter(::isDecision) ?: emptyList()
             card.effects.any { it is CardEffect.Clone }  -> me.lastPlayedCard?.effects?.filter(::isDecision) ?: emptyList()
@@ -343,6 +347,9 @@ class EngineSimulation {
                 me.resources[it.type] = ((me.resources[it.type] ?: 0) + it.amount).coerceAtMost(MAX_RESOURCE)
             }
             is CardEffect.DecisionConvertResource -> bestConvert(me)?.let { (from, to) -> convertResource(me, from, to) }
+            is CardEffect.DecisionDispelAura -> bestDispel(me, opp)?.let { dispelChosenAura(it, me, opp) }
+            is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, me, opp))?.let { applyEffects(it, me, opp, allCards) }
+            is CardEffect.DecisionDiscardCopies -> bestChronicle(me, card.id)?.let { shuffleCopiesIntoDeck(me, it, fx.copies) }
             else -> {}
         }
     }
@@ -836,6 +843,13 @@ class EngineSimulation {
             "CMP" -> CardEffect.AddAura(AURA_CAMP, 2, a)
             "BMN" -> CardEffect.AddAura(AURA_BLOOD_MOON, 2, a)
             "PLG" -> CardEffect.AddAura(AURA_PLAGUE, 3, a, onOpponent = true)
+            // BNF Strážní oheň (hrad a/kolo, 2), FRG Kovárna (útok a/kolo, 3), OBS Observatoř (líz a/kolo, 3),
+            // SNK Propadlina (soupeřovy hradby −a/kolo, 3), CRP Ochromení (soupeřovy útoky −a, 2)
+            "BNF" -> CardEffect.AddAura(AURA_BONFIRE, 2, a)
+            "FRG" -> CardEffect.AddAura(AURA_FORGE, 3, a)
+            "OBS" -> CardEffect.AddAura(AURA_OBSERVATORY, 3, a)
+            "SNK" -> CardEffect.AddAura(AURA_SINKHOLE, 3, a, onOpponent = true)
+            "CRP" -> CardEffect.AddAura(AURA_CRIPPLE, 2, a, onOpponent = true)
             else -> error("Neznámý kód efektu '$code' (AP, AC, AW, SC, BC, BW, ARM/ARA/ARS/ARC, ADM/ADA/ADS/ADC, BMM/BMA/BMS/BMC, DC, WS, APD, WRD, DCV, RPS)")
         }
     }

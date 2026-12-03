@@ -19,6 +19,28 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.10.6] – 2026-12-03
+
+### Změněno
+- Klíčové slovo „Aura (N):“ je v textech karet tučně, stejně jako Zahození a Rozhodnutí.
+- Hydra má novou animaci: tři malované krky vylézají z bažiny a koušou do stavby.
+- Archmág: animace zlevnění už neukazuje ikonu magie na kartách.
+- Zrušená nebo vypršelá aura se v řadě odznaků krátce rozzáří a rozpadne na jiskry.
+- Hydra má nový obrázek (jedno tělo, tři hlavy).
+- Živá hradba: nový text „Spotřebuje všechny hradby a zaútočí s nimi.“, zahození ti ubere 8 hradeb (dřív kámen +1 za 5 hradeb).
+- Krvavý měsíc a Ochromení zůstávají vidět (odznak „0“) až do konce tahu, ve kterém ještě platí. Očista takovou auru zruší i s bonusem.
+- Aury se na začátku tahu spouštějí postupně, v pořadí, v jakém vznikly – každá s vlastní animací.
+- Kratší texty: Válečný zápal, Náhlá smrt (−X/2 na novém řádku).
+
+### Přidáno
+- Strážní oheň (3 kámen): hrad +2, Aura (2): hrad +3.
+- Kovárna (2 útok): Aura (3): útok +3.
+- Hvězdná observatoř (3 magie): Aura (3): lízni 1 kartu.
+- Propadlina (4 chaos): poškodí hrad −6, Aura (3): soupeřovy hradby −6.
+- Ochromení (3 magie): Aura (2): soupeřovy útoky −3.
+- Válečná rada (3 útok, combo): Rozhodnutí – zaútočí za 6, hradby +8, nebo útok +5.
+- Kronikář věků (3 magie): Rozhodnutí – vyber kartu z odhazovacího balíčku, 2 její kopie se zamíchají do balíčku.
+
 ## [0.10.5] – 2026-12-02
 
 ### Přidáno

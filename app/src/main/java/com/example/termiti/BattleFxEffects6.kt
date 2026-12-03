@@ -1,6 +1,8 @@
 package com.example.termiti
 
 import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -12,67 +14,70 @@ import kotlin.math.sin
 // ============================================================
 
 /**
- * Hydra: před cílem se rozlije bažinatá tůň, vynoří se z ní tři šupinaté krky a jeden po druhém
- * se zakousnou do stavby (jed a zelené jiskry), pak se stáhnou zpátky pod hladinu.
+ * Hydra: před cílem se rozlije bažinatá tůň, vynoří se z ní tři krky (malované sprity z ComfyUI,
+ * `fx_hydra1..3`), zakývají se, jeden po druhém se napřáhnou a zakousnou do stavby, pak se stáhnou
+ * zpátky pod hladinu. Krk se otáčí kolem paty v tůni; při kousnutí se pata posune tak, aby tlama
+ * dosáhla na bod zásahu. Pod hladinou se sprite ořízne.
  */
 internal fun BattleFx.hydraNecks() {
     val b = target; val d = dir; val sc = b.s
-    val bx = b.cx - d * sc * .62                       // tůň mezi útočníkem a cílem
-    val hits = List(3) { i -> b.spot(.32, .68, .3 + i * .12, .42 + i * .12) }
-    val strike = doubleArrayOf(.75, 1.0, 1.25)         // kdy který krk kousne
-    val E = 2.4; var t = 0.0; var n = 0; dimTo = .32
-    val l = light(bx, GY - 40, 340, .0, 0x8CE646)
-    snd(FxSnd.VODA, .7); at(.35) { snd(FxSnd.TEMNY, .5) }
-    // Jeden krk: kořen v tůni, hlava buď houpe nad tůní, nebo vystřelí k bodu zásahu
-    fun neck(i: Int, g: G, al: Double) {
-        val rise = eo(clamp((t - .15 - i * .08) / .45)) * (1 - eo(clamp((t - 1.85 - i * .06) / .45)))
-        if (rise <= 0) return
-        val rootX = bx + (i - 1) * 34.0 * d; val rootY = GY + 6
-        val idleX = rootX + d * (30 + i * 18) + sin(t * 3 + i * 2.1) * 14; val idleY = GY - (150 + i * 46) * rise
-        val q = (t - strike[i]); val lunge = if (q < 0) 0.0 else if (q < .14) eo(q / .14) else 1 - clamp((q - .14) / .35)
-        val hx = lerp(idleX, hits[i].x - d * 26, lunge); val hy = lerp(idleY, hits[i].y, lunge)
-        // Krk jako zakřivená řada článků od kořene k hlavě (tloušťka ubývá)
-        val segs = 14
-        var px = rootX; var py = rootY
-        for (k in 1..segs) {
-            val f = k.toDouble() / segs
-            val cx = lerp(rootX, hx, f) - d * sin(f * PI) * (40 + 30 * (1 - lunge)) * rise
-            val cy = lerp(rootY, hy, f) - sin(f * PI) * 30 * rise
-            val wdt = (34 - 18 * f) * (.6 + .4 * rise)
-            g.alpha = al; g.line(px, py, cx, cy, 0x1F3D18, wdt + 4)
-            g.line(px, py, cx, cy, if (k % 2 == 0) 0x3E6B26 else 0x4A7A2C, wdt)
-            g.alpha = al * .55; g.line(px, py + wdt * .2, cx, cy + wdt * .2, 0xA9C46A, wdt * .28)     // světlejší břicho
-            px = cx; py = cy
-        }
-        // Hlava: protáhlý ovál, čelist se při kousnutí otevře, žluté oko a ostny
-        val open = if (q in -.12..0.14) .6 else .15
-        g.alpha = al
-        g.at(hx, hy, if (lunge > .1) 0.0 else -.25 * d, d < 0) {
-            g.oval(-6, 6 * open + 4, 40, 11 + 12 * open, 0x2B4F1E)                  // dolní čelist
-            g.oval(0, -4, 46, 17, 0x3E6B26)                                          // lebka
-            g.oval(14, -8, 22, 8, 0x5A8A34)
-            for (s in 0..3) g.line(-30.0 + s * 12, -16.0, -38.0 + s * 12, -32.0 - s % 2 * 6, 0x1F3D18, 4.0)   // ostny
-            g.line(30.0, 2.0, 44.0, 6 + 10 * open, 0xF0EAD0, 2.5); g.line(20.0, 2.0, 30.0, 8 + 10 * open, 0xF0EAD0, 2.5)  // zuby
-            g.add { g.alpha = al * .9; g.blit(glow(0xE6D23C), 10, -10, 16); g.alpha = al; g.oval(10, -10, 3.5, 2.5, 0xFFF0A0) }
-        }
+    val bx = b.cx - d * sc * .8                        // tůň mezi útočníkem a cílem
+    val hits = List(3) { i -> b.spot(.3, .7, .25 + i * .15, .38 + i * .15) }
+    val strike = doubleArrayOf(.85, 1.2, 1.55)         // kdy který krk kousne
+    // pata krku (u) a tlama (v) v souřadnicích spritu 0..1, výška krku a rozestup kořenů
+    val baseU = doubleArrayOf(.335, .318, .393); val mouthV = doubleArrayOf(.148, .132, .106)
+    val hgt = doubleArrayOf(230.0, 285.0, 255.0); val off = doubleArrayOf(-95.0, -10.0, 75.0)
+    val E = 2.75; var t = 0.0; var n = 0; dimTo = .34
+    val l = light(bx, GY - 60, 380, .0, 0x8CE646)
+    snd(FxSnd.VODA, .7); at(.3) { snd(FxSnd.TEMNY, .55) }
+    // Poloha krku i: pata (px, py), natočení r, rozměry spritu (w, h)
+    class Pose(val px: Double, val py: Double, val r: Double, val w: Double, val h: Double, val rise: Double)
+    fun pose(i: Int): Pose {
+        val im = I.hydra[i]; val h = hgt[i] * (sc / 200.0).coerceIn(.8, 1.3); val w = im.w * h / im.h
+        val rise = eo(clamp((t - .1 - i * .12) / .5)) * (1 - clamp((t - 2.15 - i * .07) / .45).let { it * it })
+        val p0x = bx + d * off[i]; val p0y = GY + 8 + (1 - rise) * h * 1.05
+        val q = t - strike[i]
+        val idle = -.05 + sin(t * 2.3 + i * 1.9) * .05
+        val wind = if (q in -.3..0.0) -.2 * sin((q + .3) / .3 * PI / 2) else 0.0          // napřáhnutí dozadu
+        val lunge = when { q < 0 -> 0.0; q < .12 -> eo(q / .12); q < .22 -> 1.0; else -> 1 - eo(clamp((q - .22) / .4)) }
+        // kousnutí: krk se natočí a natáhne (pata zůstává v tůni), aby tlama trefila bod zásahu
+        val mx = w * (.99 - baseU[i]); val my = -h * (1 - mouthV[i])
+        val tx = d * (hits[i].x - p0x); val ty = hits[i].y - p0y
+        val rb = atan2(ty, tx) - atan2(my, mx); val k = (hypot(tx, ty) / hypot(mx, my)).coerceIn(.75, 1.45)
+        val sx = lerp(1.0, k, lunge)
+        // když natažení nestačí, pata se posune jen o zbytek
+        val rest = 1 - k * hypot(mx, my) / hypot(tx, ty)
+        val r = lerp(idle + wind, rb, lunge) + (if (q in .12..0.3) sin(q * 90) * .03 else 0.0)
+        return Pose(p0x + (hits[i].x - p0x) * rest * lunge, p0y + (hits[i].y - p0y) * rest * lunge, r, w * sx, h * sx, rise)
     }
+    val order = intArrayOf(1, 0, 2)                    // prostřední (nejvyšší) vzadu
     cust({ g ->
         val pool = eo(clamp(t / .35)) * clamp((E - t) / .35)
         if (pool > 0) {
-            g.alpha = .85 * pool; g.oval(bx, GY + 10, 150 * pool, 22 * pool, 0x14260E)
-            g.alpha = .5 * pool; g.oval(bx, GY + 8, 118 * pool, 14 * pool, 0x3F6B22)
-            g.add { g.alpha = .35 * pool; g.blit(glow(0x8CE646), bx, GY, 260 * pool, 70 * pool) }
+            g.alpha = .9 * pool; g.oval(bx, GY + 10, 190 * pool, 26 * pool, 0x14260E)
+            g.alpha = .55 * pool; g.oval(bx, GY + 8, 150 * pool, 16 * pool, 0x3F6B22)
+            g.add { g.alpha = .35 * pool; g.blit(glow(0x8CE646), bx, GY, 320 * pool, 80 * pool) }
         }
-        val al = clamp(t * 6) * clamp((E - t) / .3)
-        for (i in 0..2) neck(i, g, al)
+        g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (GY + 12).toFloat())
+        for (i in order) {
+            val p = pose(i); if (p.rise <= 0) continue
+            g.alpha = clamp(p.rise * 3)
+            g.at(p.px, p.py, p.r, d < 0) { g.img(I.hydra[i], -p.w * baseU[i], -p.h, p.w, p.h) }
+        }
+        g.c.restore(); g.alpha = 1.0
+        // vlnky kolem krků na hladině
+        if (pool > 0) for (i in 0..2) { val x = bx + d * off[i]; val k = ((t * 1.3 + i * .37) % 1.0)
+            g.alpha = (1 - k) * .55 * pool; g.at(x, GY + 10, sy = .22) { g.arc(0, 0, 26 + 70 * k, 0.0, 2 * PI, 0xA9D46A, 3 * (1 - k) + 1) } }
+        g.alpha = 1.0
     }) { dt ->
         t += dt
-        l.i = .35 * clamp(t / .4) * clamp((E - t) / .5)
-        if (t < 1.9 && R() < dt * 14) smoke(bx + rnd(-110, 110), GY + 4, rnd(-20, 20), rnd(-50, -20), 26, rnd(70, 110), rnd(.8, 1.3), .45, I.green, ay = -8)
-        if (n < 3 && t >= strike[n] + .14) {
+        l.i = .4 * clamp(t / .4) * clamp((E - t) / .5)
+        if (t < 2.2 && R() < dt * 14) smoke(bx + rnd(-140, 140), GY + 4, rnd(-20, 20), rnd(-50, -20), 26, rnd(70, 110), rnd(.8, 1.3), .45, I.green, ay = -8)
+        if (t < 2.4 && R() < dt * 18) spark(bx + rnd(-150, 150), GY + 6, rnd(-30, 30), rnd(-160, -60), pickC(0x8CE646, 0x5A8A34), rnd(.3, .6), 500, rnd(2, 4))   // cákance
+        if (n < 3 && t >= strike[n] + .12) {
             val p = hits[n]; n++; val m = n
-            snd(FxSnd.SEK, .55); snd(FxSnd.KREV, .45); stop = .04; shake = max(shake, 6.0 + m); b.shake = 8.0
-            repeat(16) { spark(p.x, p.y, -d * rnd(-60, 280), rnd(-240, 60), pickC(0x8CE646, 0xC8F08C, 0xE6FFB4), rnd(.3, .6)) }
+            snd(FxSnd.SEK, .55); snd(FxSnd.KREV, .45); stop = .05; shake = max(shake, 6.0 + m); b.shake = 8.0
+            repeat(18) { spark(p.x, p.y, -d * rnd(-60, 280), rnd(-240, 60), pickC(0x8CE646, 0xC8F08C, 0xE6FFB4), rnd(.3, .6)) }
             repeat(5) { smoke(p.x + rnd(-14, 14), p.y + rnd(-10, 10), rnd(-50, 50), rnd(-60, 10), 22, rnd(70, 110), rnd(.7, 1.2), .6, I.green, ay = -10) }
             val (u, v) = b.inv(p.x, p.y)
             gash(b, V(u - .04, v - .05), V(u + .03, v + .06), .02, 0.0, 1.4)
@@ -143,4 +148,50 @@ internal fun BattleFx.cleanse() {
         if (t > E - .3) dimTo = 0.0
         t < E
     }
+}
+
+/** Tik Strážního ohně: na cimbuří vlastního hradu vzplanou signální koše, hrad se oranžově rozzáří. */
+internal fun BattleFx.bonfireTick() {
+    val s = src(); var t = 0.0; val E = 1.4; dimTo = .2
+    val l = light(s.cx, GY - s.s, 320, 0, 0xFF8C32); snd(FxSnd.OHEN, .55)
+    cust({ _ -> }) { dt ->
+        t += dt; l.i = .5 * clamp(t / .3) * clamp((E - t) / .5)
+        if (t < 1.0 && R() < dt * 30) { val (x, y) = s.spot(.15, .85, .02, .2); flame(x, y, rnd(36, 62)) }
+        if (t < 1.0 && R() < dt * 20) { val (x, y) = s.spot(.2, .8, .0, .15); spark(x, y, rnd(-30, 30), rnd(-160, -60), pickC(0xFFB450, 0xFFE6A0), rnd(.4, .8), -40) }
+        if (t > E - .3) dimTo = 0.0
+        if (t > E) { l.dead = true; false } else true
+    }
+}
+
+/** Tik Kovárny: u paty vlastního hradu třikrát zazvoní kladivo a vyletí jiskry. */
+internal fun BattleFx.forgeTick() {
+    val s = src(); val x = s.cx + dir * s.s * .55; val y = GY - 10; val l = light(x, y, 240, 0, 0xFF8C32); var t = 0.0
+    for (i in 0..2) at(.1 + i * .28) { snd(FxSnd.KOV, .5); repeat(14) { val a = rnd(-PI, 0); val v = rnd(100, 380); spark(x, y, cos(a) * v, sin(a) * v, pickC(0xFFB450, 0xFFE6A0, 0xFF7814), rnd(.3, .6), 600) } }
+    cust({ _ -> }) { dt -> t += dt; l.i = .45 * clamp((1.2 - t) / .4); if (t > 1.2) { l.dead = true; false } else true }
+}
+
+/** Tik Hvězdné observatoře: nad vlastním hradem se rozblikají hvězdy. */
+internal fun BattleFx.observatoryTick() {
+    val s = src(); val x = s.cx; val y = GY - s.s * 1.25; var t = 0.0; val E = 1.3; snd(FxSnd.KRYSTAL, .5)
+    cust({ g -> val k = clamp(t / .3) * clamp((E - t) / .4)
+        g.add { for (i in 0 until 12) { val a = i * 2.39; val r = 30 + (i * 29) % 100; val tw = .5 + .5 * sin(T * 7 + i); g.alpha = k * tw; g.blit(glow(if (i % 3 == 0) 0xFFE6A0 else 0xB4C8FF), x + cos(a) * r, y + sin(a) * r * .5, 12 + 10 * tw) } } }) { dt -> t += dt; t < E }
+}
+
+/** Tik Propadliny: hradby oběti se otřesou a kus se propadne (prach, praskliny). */
+internal fun BattleFx.sinkholeTick() {
+    val b = target; var t = 0.0; val E = 1.3; var hit = false; snd(FxSnd.TEZKY, .55); at(.15) { snd(FxSnd.KAMEN, .5) }
+    val l = light(b.cx, GY - 30, 280, 0, 0xB43CB4)
+    cust({ _ -> }) { dt ->
+        t += dt; l.i = .4 * clamp(t / .3) * clamp((E - t) / .5); b.shake = max(b.shake, 5 * clamp((.8 - t) / .8))
+        if (t < .9 && R() < dt * 16) dust(b.cx + rnd(-b.s * .5, b.s * .5), GY - 2, 1, .8)
+        if (!hit && t > .35) { hit = true; shake = max(shake, 5.0); repeat(2) { val (u, v) = b.surf(.25, .75, .5, .9); crack(b, u, v, if (b.wall) .5 else .3, 3.0) }; repeat(10) { stone(b.cx + rnd(-60, 60), GY - rnd(10, 60), rnd(-160, 160), rnd(-260, -60), rnd(3, 9)) }; onHit(1.0) }
+        if (t > E) { l.dead = true; false } else true
+    }
+}
+
+/** Tik Ochromení: kolem hradu oběti se zatočí modré runy (jeho útoky jsou v tomto tahu slabší). */
+internal fun BattleFx.crippleTick() {
+    val b = target; val x = b.cx; val y = GY - b.s * .8; var t = 0.0; val E = 1.3; snd(FxSnd.KOV, .45); at(.15) { snd(FxSnd.TEMNY, .4) }
+    cust({ g -> val k = clamp(t / .3) * clamp((E - t) / .4)
+        g.add { g.alpha = .4 * k; g.blit(glow(0x5A8CFF), x, y, 200); for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * 2.5; g.alpha = k; g.blit(glow(0xC8DCFF), x + cos(a) * 100, y + sin(a) * 30, 16) } } }) { dt -> t += dt; t < E }
 }

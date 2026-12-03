@@ -40,13 +40,31 @@ const val AURA_CAMP = "CAMP"
 const val AURA_BLOOD_MOON = "BLOOD_MOON"
 /** Mor (kletba na soupeři): na začátku tahu vlastníka hrad −amount. */
 const val AURA_PLAGUE = "PLAGUE"
+/** Strážní oheň: na začátku tahu vlastníka hrad +amount. */
+const val AURA_BONFIRE = "BONFIRE"
+/** Kovárna: na začátku tahu vlastníka útok (surovina) +amount. */
+const val AURA_FORGE = "FORGE"
+/** Hvězdná observatoř: na začátku tahu vlastníka lízne amount karet navíc (líz provede volající). */
+const val AURA_OBSERVATORY = "OBSERVATORY"
+/** Propadlina (kletba na soupeři): na začátku tahu vlastníka hradby −amount. */
+const val AURA_SINKHOLE = "SINKHOLE"
+/** Ochromení (kletba na soupeři): na začátku tahu vlastníka – jeho útoky na hráče v tomto tahu −amount. */
+const val AURA_CRIPPLE = "CRIPPLE"
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
-val CURSE_AURAS = setOf(AURA_PLAGUE)
+val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE)
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
-val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50")
+val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
+    AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
-val TICK_AURAS = setOf(AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON)
+val TICK_AURAS = setOf(AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE)
+/**
+ * Aury, jejichž účinek trvá celý tah (bonus k útokům). Po posledním tiku zůstanou s počtem kol 0
+ * (odznak „0“ = platí do konce tahu) a smažou se až na konci tahu vlastníka ([PlayerState.expireAuras]).
+ */
+val LINGER_AURAS = setOf(AURA_BLOOD_MOON, AURA_CRIPPLE)
+/** Kolik karet navíc líznout kvůli Hvězdné observatoři (z aur vrácených [PlayerState.generateResources]). */
+fun auraExtraDraw(fired: List<Aura>): Int = fired.filter { it.kind == AURA_OBSERVATORY }.sumOf { it.amount }
 /** Kolik aur může mít hráč najednou (při další vypadne nejstarší). */
 const val MAX_AURAS = 3
 
@@ -164,6 +182,9 @@ class PlayerState(
         while (auras.size > MAX_AURAS) auras.removeAt(0)
     }
 
+    /** Konec tahu vlastníka: aury s počtem kol 0 (Krvavý měsíc, Ochromení) dosloužily. */
+    fun expireAuras() { auras.removeAll { it.turnsLeft <= 0 } }
+
     fun deepCopy(): PlayerState = PlayerState(
         castleHP                 = castleHP,
         wallHP                   = wallHP,
@@ -201,9 +222,11 @@ class PlayerState(
     fun generateResources(): List<Aura> {
         // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
         attackBonusTurn = 0
+        auras.removeAll { it.turnsLeft <= 0 }   // pojistka: aura „0“ z minula (expireAuras se nezavolalo)
         val fired = auras.filter { it.kind in TICK_AURAS && it.turnsLeft > 0 }.map { it.copy() }
         auras.forEach { it.turnsLeft-- }
-        auras.removeAll { it.turnsLeft <= 0 }
+        // Krvavý měsíc / Ochromení po posledním tiku platí ještě celý tah → zůstanou s 0 do konce tahu
+        auras.removeAll { it.turnsLeft <= 0 && it.kind !in LINGER_AURAS }
         // 1. Odložené suroviny
         val iter = pendingResources.iterator()
         while (iter.hasNext()) {

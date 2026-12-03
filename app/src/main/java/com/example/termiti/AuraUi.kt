@@ -1,5 +1,7 @@
 package com.example.termiti
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -23,6 +25,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,7 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -68,16 +74,77 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_CAMP       -> AuraInfo("158", Color(0xFFE0693A))
     AURA_BLOOD_MOON -> AuraInfo("C49", Color(0xFFE0303F))
     AURA_PLAGUE     -> AuraInfo("C50", Color(0xFF8FCB4A))
+    AURA_BONFIRE    -> AuraInfo("160", Color(0xFFFF9A3C))
+    AURA_FORGE      -> AuraInfo("161", Color(0xFFE07A2A))
+    AURA_OBSERVATORY -> AuraInfo("162", Color(0xFFE6C35A))
+    AURA_SINKHOLE   -> AuraInfo("C51", Color(0xFFB45AC8))
+    AURA_CRIPPLE    -> AuraInfo("163", Color(0xFF6E9CFF))
     else      -> null
 }
 
 /** Řada odznaků aur (max 3). [alignEnd] = zrcadlově u soupeře. */
 @Composable
 fun AuraBadges(auras: List<Aura>, modifier: Modifier = Modifier, alignEnd: Boolean = false) {
-    val shown = auras.filter { it.turnsLeft > 0 && auraInfo(it.kind) != null }
-    if (shown.isEmpty()) return
+    // Aura „0“ (Krvavý měsíc, Ochromení po posledním tiku) platí ještě do konce tahu → zobrazit
+    val shown = auras.filter { (it.turnsLeft > 0 || it.kind in LINGER_AURAS) && auraInfo(it.kind) != null }
+    // Odznaky, které právě zmizely (zrušení Očistou/Průzkumníkem nebo vypršení): chvíli zůstanou
+    // na svém místě a rozpadnou se (AuraBadgeVanish), pak se vyřadí.
+    val last = remember { mutableStateListOf<Aura>() }
+    val leaving = remember { mutableStateListOf<Aura>() }
+    val kinds = shown.map { it.kind }
+    LaunchedEffect(kinds) {
+        last.filter { a -> a.kind !in kinds && leaving.none { it.kind == a.kind } }.forEach { leaving.add(it) }
+        leaving.removeAll { it.kind in kinds }
+        last.clear(); last.addAll(shown)
+    }
+    if (shown.isEmpty() && leaving.isEmpty()) return
+    val all = shown.map { it to false } + leaving.map { it to true }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp, if (alignEnd) Alignment.End else Alignment.Start)) {
-        (if (alignEnd) shown.reversed() else shown).forEach { AuraBadge(it, alignEnd) }
+        (if (alignEnd) all.reversed() else all).forEach { (a, gone) ->
+            if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd)
+        }
+    }
+}
+
+/** Zmizelá aura: odznak se rozzáří, mírně zvětší a rozprskne na jiskry v barvě aury (~0,85 s). */
+@Composable
+private fun AuraBadgeVanish(aura: Aura, onDone: () -> Unit) {
+    val info = auraInfo(aura.kind) ?: return
+    val art = CardPresentation.presentations[info.cardId]?.artResId
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { p.animateTo(1f, tween(850, easing = FastOutSlowInEasing)); onDone() }
+    val t = p.value
+    Box(
+        Modifier.size(44.dp).drawBehind {
+            val c = Offset(size.width / 2, size.height / 2); val r0 = size.minDimension * .45f
+            // rozpínající se kroužek a záblesk
+            drawCircle(Color.White.copy(alpha = (1 - t) * .55f), radius = r0 * (1 + t * .9f), center = c, style = Stroke(width = 3f * (1 - t) + 1f))
+            drawCircle(info.color.copy(alpha = (1 - t) * (1 - t) * .5f), radius = r0 * (.6f + t), center = c)
+            // jiskry rozletující se ven
+            for (i in 0 until 10) {
+                val a = i / 10.0 * 2 * PI + aura.kind.hashCode() % 7
+                val d = r0 * (.7f + t * 1.4f) * (if (i % 2 == 0) 1f else .8f)
+                drawCircle((if (i % 3 == 0) Color.White else info.color).copy(alpha = (1 - t)),
+                    radius = 3.2f * (1 - t) + .6f, center = Offset(c.x + cos(a).toFloat() * d, c.y + sin(a).toFloat() * d))
+            }
+        }
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .align(Alignment.Center)
+                .graphicsLayer { val k = 1f + t * .35f; scaleX = k; scaleY = k; alpha = (1 - t * 1.3f).coerceAtLeast(0f) }
+                .clip(CircleShape)
+                .background(Color(0xFF120E14))
+                .border(2.5.dp, Color.White.copy(alpha = 1 - t), CircleShape)
+        ) {
+            if (art != null) Image(
+                painterResource(art), contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.size(34.dp).align(Alignment.Center).clip(CircleShape)
+            )
+            // bílý závoj – odznak „vybledne“
+            Box(Modifier.size(40.dp).background(Color.White.copy(alpha = (t * 1.6f).coerceAtMost(.7f) * (1 - t))))
+        }
     }
 }
 
@@ -89,9 +156,11 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
     val pulse by rememberInfiniteTransition(label = "aura").animateFloat(
         0.55f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "aura_pulse"
     )
+    val last = aura.turnsLeft <= 0   // poslední tah účinku – odznak ztlumený
     Box(
         Modifier
             .size(44.dp)
+            .graphicsLayer { alpha = if (last) .72f else 1f }
             .clickable(remember { MutableInteractionSource() }, indication = null) { open = !open }
     ) {
         Box(
@@ -144,9 +213,9 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
             ) {
                 Text(name, color = info.color, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text(desc.replace("\n", " "), color = Color(0xFFE6DCC8), fontSize = 11.sp)
-                Text(s.auraTurnsLeft.format(aura.turnsLeft), color = Color(0xFFE6C88C), fontSize = 10.sp,
+                Text(if (last) s.auraThisTurn else s.auraTurnsLeft.format(aura.turnsLeft), color = Color(0xFFE6C88C), fontSize = 10.sp,
                     modifier = Modifier.padding(top = 3.dp))
-                if (aura.kind != AURA_WARD) Text(s.auraKeyword, color = Color(0xFFB4A68C), fontSize = 10.sp)
+                if (aura.kind != AURA_WARD) Text(parseCardDesc(s.auraKeyword), color = Color(0xFFB4A68C), fontSize = 10.sp)
             }
         }
     }

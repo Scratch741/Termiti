@@ -101,17 +101,38 @@ function convertResource(state, from, to) {
 }
 
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
-const TICK_AURAS = new Set(['MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON']);
+const TICK_AURAS = new Set(['MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
-const CURSE_AURAS = new Set(['PLAGUE']);
-const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50' };
+const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE']);
+const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
+  BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163' };
+/** Aury, jejichž účinek trvá celý tah – po posledním tiku zůstanou s 0 až do konce tahu vlastníka. */
+const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE']);
+/** Konec tahu vlastníka: aury s počtem kol 0 dosloužily. */
+function expireAuras(state) { state.auras = (state.auras || []).filter(a => a.turnsLeft > 0); }
+/** Zrušená aura, která v tomto tahu tikla (Krvavý měsíc / Ochromení hrajícího), vezme s sebou i bonus k útokům. */
+function undoTurnBonus(state, a) {
+  if (!(state.lastAuraTick || []).includes(a.kind)) return;
+  const b = state.attackBonusTurn || 0;
+  if (a.kind === 'BLOOD_MOON' && b > 0) state.attackBonusTurn = b - Math.min(a.amount || 0, b);
+  if (a.kind === 'CRIPPLE' && b < 0) state.attackBonusTurn = b + Math.min(a.amount || 0, -b);
+}
+/** Hvězdná observatoř: kolik karet navíc líznout (z aur vrácených generateResources). */
+function auraExtraDraw(fired) { return (fired || []).filter(a => a.kind === 'OBSERVATORY').reduce((n, a) => n + (a.amount || 0), 0); }
 /** Krvavý měsíc: bonus k útokům na hráče v tomto tahu (nastaví tik aury na začátku tahu). */
 function attackBonus(state) { return state.attackBonusTurn || 0; }
 /** Provede aury vrácené z generateResources (stejně jako klient applyAuraTicks). */
 function applyAuraTicks(fired, self, opponent) {
   if (fired && fired.length) { self.auraTickSeq = (self.auraTickSeq || 0) + 1; self.lastAuraTick = fired.map(a => a.kind); }
-  for (const a of fired || []) {
+  // Bonusy k útokům (Krvavý měsíc, Ochromení) nejdřív – platí i pro tik Polního tábora
+  const first = k => (k === 'BLOOD_MOON' || k === 'CRIPPLE') ? 0 : 1;
+  for (const a of [...(fired || [])].sort((x, y) => first(x.kind) - first(y.kind))) {
     if (a.kind === 'BLOOD_MOON') self.attackBonusTurn = (self.attackBonusTurn || 0) + (a.amount || 0);
+    else if (a.kind === 'CRIPPLE') self.attackBonusTurn = (self.attackBonusTurn || 0) - (a.amount || 0);
+    else if (a.kind === 'BONFIRE') self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount);
+    else if (a.kind === 'FORGE') self.resources.ATTACK = Math.min(MAX_RESOURCE, (self.resources.ATTACK || 0) + a.amount);
+    else if (a.kind === 'SINKHOLE') { if (!isWarded(self)) self.wallHP = Math.max(0, self.wallHP - a.amount); }
+    // OBSERVATORY: líz provede GameSession (auraExtraDraw)
     else if (a.kind === 'MASONS') self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount));
     else if (a.kind === 'CAMP') applyEffects([{ type: 'AttackPlayer', amount: a.amount }], self, opponent, new Map(), null);
     else if (a.kind === 'PLAGUE' && !isWarded(self)) self.castleHP -= a.amount;
@@ -122,8 +143,10 @@ function applyAuraTicks(fired, self, opponent) {
 function generateResources(state) {
   // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
   state.attackBonusTurn = 0;
-  const fired = (state.auras || []).filter(a => TICK_AURAS.has(a.kind) && a.turnsLeft > 0).map(a => ({ ...a }));
-  state.auras = (state.auras || []).filter(a => --a.turnsLeft > 0);
+  state.auras = (state.auras || []).filter(a => a.turnsLeft > 0);   // pojistka: aura „0“ z minula
+  const fired = state.auras.filter(a => TICK_AURAS.has(a.kind) && a.turnsLeft > 0).map(a => ({ ...a }));
+  // Krvavý měsíc / Ochromení po posledním tiku platí celý tah → zůstanou s 0 do konce tahu (expireAuras)
+  state.auras = state.auras.filter(a => --a.turnsLeft > 0 || LINGER_AURAS.has(a.kind));
   // 1. Odložené suroviny
   state.pendingResources = (state.pendingResources || []).filter(p => {
     p.turnsLeft--;
@@ -271,7 +294,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
 
       case 'AttackPlayer': {
-        const total = fx.amount + attackBonus(self);
+        const total = Math.max(0, fx.amount + attackBonus(self));
         const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
         const overflow = total - wallDmg;
@@ -518,7 +541,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'WallStrike': {
         // Živá hradba: útok za vlastní hradby, ty pak padnou na 0
-        const total = self.wallHP + attackBonus(self);
+        const total = Math.max(0, self.wallHP + attackBonus(self));
         self.wallHP = 0;
         const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
@@ -528,7 +551,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'AttackPerDiscard': {
         // Nekromant: útok za počet karet v odhazovacím balíčku (včetně právě zahrané)
-        const total = (self.discardPile || []).length * (fx.perCard || 1) + attackBonus(self);
+        const total = Math.max(0, (self.discardPile || []).length * (fx.perCard || 1) + attackBonus(self));
         const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
         if (total > wallDmg) opponent.castleHP -= total - wallDmg;
@@ -546,6 +569,8 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
       }
       case 'DecisionDispelAura':
+      case 'DecisionChooseEffect':
+      case 'DecisionDiscardCopies':
         break; // řeší GameSession (Rozhodnutí)
 
       case 'AddAura':
@@ -559,7 +584,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
 
       case 'MomentumAttack': {
-        const total   = fx.base + (self.attackCardsThisTurn || 0) * fx.bonusPerAttack + attackBonus(self);
+        const total   = Math.max(0, fx.base + (self.attackCardsThisTurn || 0) * fx.bonusPerAttack + attackBonus(self));
         const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
         const overflow = total - wallDmg;
@@ -747,7 +772,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, convertResource, applyAuraTicks, AURA_SOURCE,
+  isWarded, addAura, convertResource, applyAuraTicks, AURA_SOURCE, auraExtraDraw, expireAuras, undoTurnBonus,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters

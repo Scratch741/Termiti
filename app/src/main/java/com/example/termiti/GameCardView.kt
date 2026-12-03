@@ -159,6 +159,8 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.Ward                      -> "🛡️"
     is CardEffect.AddAura                   -> "⏳"
     is CardEffect.DecisionDispelAura        -> "✨"
+    is CardEffect.DecisionChooseEffect      -> "⚖️"
+    is CardEffect.DecisionDiscardCopies     -> "♻️"
     is CardEffect.DispelRandomAura          -> "✨"
     is CardEffect.ResourcePerWall           -> "💰"
     is CardEffect.Mirror                    -> "🪞"

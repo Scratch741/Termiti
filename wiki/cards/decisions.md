@@ -73,6 +73,20 @@ Each option is a `ResourceOption(type, amount)`. The overlay renders each option
 
 Title/subtitle come from `decisionAlchemyTitle` / `decisionAlchemySubtitle` (localized).
 
+### `DecisionChooseEffect(options)` (2026-12-03)
+Each option is a whole list of effects; the chosen list is applied with `applyEffects`. Options are shown as cards built by `effectOptionCards` (AiDecisions.kt, shared offline/online): id `__eff_N`, text from `effectOptionText` (`effAttack` / `effWall` / `effCastle` / resource), art = Silný úder `"007"` for an attack, Kamenný val `"030"` for walls, resource placeholder art for a resource. AI: `bestEffectOption` (lethal attack › walls when low › resource when short). Server: options `__eff_N` with `baseId` = the card; the client rebuilds texts and art from its own card data.
+
+| Card | ID | Cost | Options |
+|------|----|------|---------|
+| Válečná rada | 164 | 3 ATTACK, combo | zaútočí za 6 / hradby +8 / útok +5 |
+
+### `DecisionDiscardCopies(copies=2, picks=4)` (2026-12-03)
+Offer = up to 4 distinct cards from your own discard pile (not the card just played, no `isPileJunk`). The chosen card stays in the discard pile; `copies` fresh copies (`isGenerated`, new id) are inserted at random positions of the deck (`shuffleCopiesIntoDeck`). AI: `bestChronicle` = most expensive card. Server sends `copies` in DECISION_REQUEST.
+
+| Card | ID | Cost |
+|------|----|------|
+| Kronikář věků | 165 | 3 MAGIC |
+
 ## AI behavior for Decision cards
 
 AI auto-picks the first option for most Decision effects. Exceptions:
@@ -111,3 +125,4 @@ Server handles Decision via:
 - 2026-10-02: Pile decisions offer chain steps (Probuzení/Úder kolosu) via `isPileJunk`; Průzkum dolů (`DecisionMine`) no longer offers non-collectible cards.
 - 2026-12-01: `DecisionMine` offers conversions (C35) and rolls the cost resource first.
 - 2026-12-02: `DecisionDispelAura` (Očista `"159"`): volby = aury obou stran jako karty (`auraOptionCards`), viz [[mechanics/auras]].
+- 2026-12-03: `DecisionChooseEffect` (Válečná rada `"164"`) a `DecisionDiscardCopies` (Kronikář věků `"165"`).

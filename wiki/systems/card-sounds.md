@@ -193,6 +193,13 @@ Z knihoven (2026-11-22, 176 karet):
 | `"C49"` | Krvavý měsíc | `krvavy_mesic.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury.py` | 1,8 s |
 | `"C50"` | Mor | `mor.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury.py` | 1,8 s |
 | `"159"` | Očista | `ocista.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury.py` | 1,6 s |
+| `"160"` | Strážní oheň | `strazni_ohen.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,5 s |
+| `"161"` | Kovárna | `kovarna.wav` | Stable Audio + `fxs_kov` ×3, `tools/zvuk_karty_aury2.py` | 1,4 s |
+| `"162"` | Hvězdná observatoř | `hvezdna_observator.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,5 s |
+| `"C51"` | Propadlina | `propadlina.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,8 s |
+| `"163"` | Ochromení | `ochromeni.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,6 s |
+| `"164"` | Válečná rada | `valecna_rada.wav` | `fxs_roh` + Stable Audio, `tools/zvuk_karty_aury2.py` | 1,5 s |
+| `"165"` | Kronikář věků | `kronikar_veku.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,5 s |
 | `"108"` | Likvidace | `likvidace.wav` | GDC2024 Mechanical Wave - Cardboard and Paper – PAPRHndl_Paper Sheet Crumple_ 04_MWSFX_CDAP<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – FIREBurn_Loop Elements Fire Crackling Crunchy Flame Burn 03_ | 1,5 s |
 | `"109"` | Rekrut | `rekrut.wav` | RPG Sound Pack (CC0) – coin<br>RPG Sound Pack (CC0) – chainmail1 | 0,88 s |
 | `"112"` | Stavitel | `stavitel.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_hammer_015<br>GDC2024 Rogue Waves - Creaking Door – DOORCreak_Wooden Door, Opening and Closing 09_RogueWaves_Cre | 1,43 s |

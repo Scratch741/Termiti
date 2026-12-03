@@ -1241,6 +1241,8 @@ class OnlineLobbyViewModel(
                         "DecisionDrawFromDeck"   -> ls.decisionTitle to ls.decisionDrawFromDeck
                         "DecisionMine"           -> ls.decisionTitle to ls.decisionMine
                         "DecisionDispelAura"     -> ls.decisionDispelTitle to ls.decisionDispel
+                        "DecisionChooseEffect"   -> ls.decisionWarTitle to ls.decisionWar
+                        "DecisionDiscardCopies"  -> ls.decisionTitle to ls.decisionChronicle.format(json.optInt("copies", 2).takeIf { it > 0 } ?: 2)
                         "DecisionConvertResource" -> if (json.optInt("convertStep", 1) == 2) {
                                                         val from = runCatching { ResourceType.valueOf(json.optString("convertFrom")) }.getOrNull()
                                                         val n = json.optJSONArray("resourceOptions")?.optJSONObject(0)?.optInt("amount", 0) ?: 0
@@ -1289,6 +1291,11 @@ class OnlineLobbyViewModel(
                                 }.getOrNull()
                             }
                         } else emptyList()
+                    } else if (effectType == "DecisionChooseEffect") {
+                        // Válečná rada: volby (id __eff_N, baseId = karta) – texty a arty si sestavíme sami
+                        val baseId = optArr?.optJSONObject(0)?.optString("baseId") ?: ""
+                        val fx = allCards.find { it.id == baseId }?.effects?.filterIsInstance<CardEffect.DecisionChooseEffect>()?.firstOrNull()
+                        if (fx != null) effectOptionCards(fx, allCards, ls) else options
                     } else if (effectType == "DecisionDispelAura") {
                         // Očista: volby = aury (id __aura_me_KIND / __aura_opp_KIND, baseId = karta aury)
                         options.mapIndexed { i, c ->

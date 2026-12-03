@@ -2465,3 +2465,57 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-02] release | v0.10.5
 
 - versionCode 36, versionName 0.10.5; CHANGELOG [Nevydáno] → [0.10.5]. Obsah: aury (Neprůrazná magie, Cech stavitelů, Polní tábor, Krvavý měsíc, Mor, keyword Aura (N), tiky s animací, Očista, Průzkumník ruší aury), Krvavý pakt, Živá hradba, Nekromant, Kámen mudrců (legendární), Hydra + Hlava hydry (vlastní animace), katalog karet, revize simulace. PROTOCOL_VERSION beze změny (rozhodnutí 2026-09-26) – starší klienti neznají nová Rozhodnutí (Kámen mudrců, Očista) → doporučeno aktualizovat klienta i server současně.
+
+## [2026-12-03] ingest | Keyword Aura (N) tučně
+
+- Texty Cechu stavitelů, Polního tábora, Krvavého měsíce a Moru: `**Aura (N):**` tučně jako `**Zahození:**`/`**Rozhodnutí:**` (cs/en.json, CardPresentation.kt, deckbuilder.html). Popup odznaku aury (`AuraUi.kt`) vykresluje `auraKeyword` přes `parseCardDesc`.
+
+## [2026-12-03] ui | Hydra se sprity z ComfyUI, Archmág bez ikony magie
+
+- Hydra `"154"` (`hydraNecks()`, BattleFxEffects6.kt): místo kreslených čar tři malované krky – sprity `fx_hydra1..3` (drawable-nodpi, 420 px, spodek krku vybledne). ComfyUI krea + styl darkmage, `comfy_variants` → varianty 1, 3, 4 → `comfy_remove_bg`; zdroje v `Pictures/Generated/fx/hydra`. Krk se otáčí kolem paty v tůni, pod hladinou se sprite ořízne (clipRect); při kousnutí se natočí a natáhne (max 1,45×) k bodu zásahu, pata zůstává v tůni. Krky odstíněné (zadní tmavší). Cue zvuku 0,97 s. Ověřeno na emulátoru.
+- Archmág `"128"` (`discountHand`, BattleFxEffects3.kt): odebrána ikona magie, která naskakovala v rohu zlevněných karet.
+
+## [2026-12-03] art | dávka aury2_0312 (tools/art_batch.py)
+
+- Strážní oheň: Macro close-up of a burning iron signal brazier standing on a castle battlement at night, bright sparks rising, stone merlons, distant watchtower with another f… (krea, varianta 2, seed 478554052797) + reflektor.
+- Kovárna: Low angle close shot inside a blacksmith forge: a red-hot sword blade lying on a black iron anvil, glowing coals in the hearth behind, hammer and tongs resting … (krea, varianta 1, seed 408424794034) + reflektor.
+- Hvězdná observatoř: View from below inside an observatory dome: a large ornate brass telescope pointing up through an open slit full of stars, a celestial star map with constellati… (krea, varianta 2, seed 203662225849) + reflektor.
+- Propadlina: Wide shot of a fortified stone wall collapsing into a huge glowing crack opening in the ground, chunks of masonry falling into the chasm, red and violet light p… (krea, varianta 1, seed 122273781912) + reflektor.
+- Ochromení: Close-up of a sword stabbed into a stone, its blade wrapped tightly in rusty iron chains engraved with glowing blue runes, cold mist around, frost on the stone.… (krea, varianta 3, seed 593217386647) + reflektor.
+- Válečná rada: Top-down view of a war council table: an old parchment map of a fortress and valley, carved wooden army figurines and banners, a dagger stuck into the map, a bu… (krea, varianta 2, seed 925391231165) + reflektor.
+- Kronikář věků: Macro shot of an old feather quill hovering above an ancient open chronicle book, glowing pages tearing free and swirling upward in a spiral, dusty library shel… (krea, varianta 2, seed 928327466961) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-03] art | dávka hydra3_0312 (tools/art_batch.py)
+
+- Hydra: A hydra with exactly three heads rising out of a dark misty swamp, three long scaly serpent necks from one massive body, each head distinct: the left head roari… (krea, varianta 2, seed 392564944980) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-03] ingest | 7 nových karet (5 aur + 2 rozhodnutí), rozpad odznaku aury, Hydra se třemi hlavami
+
+- Karty (cards.js, CardPresentation.kt, cs/en.json, deckbuilder, sim DB, katalog): Strážní oheň `"160"` (3 kámen, C: hrad +2, Aura (2): hrad +3), Kovárna `"161"` (2 útok, C: Aura (3): útok +3), Hvězdná observatoř `"162"` (3 magie, R: Aura (3): lízni 1), Propadlina `"C51"` (4 chaos, R: hrad −6, Aura (3): soupeřovy hradby −6), Ochromení `"163"` (3 magie, R: Aura (2): soupeřovy útoky −3), Válečná rada `"164"` (3 útok, R, combo: Rozhodnutí 6 útok / hradby +8 / útok +5), Kronikář věků `"165"` (3 magie, R: Rozhodnutí – karta z odhazovacího balíčku, 2 kopie do balíčku). Strážní oheň dle uživatele s hradem místo hradeb, Kronikář za 3.
+- Nové aury v PlayerState/engine.js (`TICK_AURAS`, `CURSE_AURAS` + SINKHOLE/CRIPPLE, `AURA_SOURCE`, `auraExtraDraw`), tiky v `applyAuraTicks` (bonusy k útokům napřed). Útoky na hráče ořezané na ≥ 0 (klient i server). Nové efekty `DecisionChooseEffect` (`effectOptionCards`, `bestEffectOption`) a `DecisionDiscardCopies` (`shuffleCopiesIntoDeck`, `bestChronicle`) – klient offline i online, server (`_buildDecisionOptions`, `_resolveDecision`, `copies` v DECISION_REQUEST), AI, EngineSimulation (+ Očista, + líz z observatoře, spec kódy BNF/FRG/OBS/SNK/CRP).
+- Simulace (balanced, 3000 her, celá hra / tempo, ±1,8): Strážní oheň hrad+2 vs Renovace +3,1/+0,4 (hrad+3 bylo +5,8/+4,2); Kovárna vs Zoufalý žold −1,1/−2,6; Observatoř za 3 vs Kronika −12,5/−2,8 (za 4: −11,3/−5,2; líz vychází v „celé hře“ záporně); Propadlina za 4 vs Mor −14,0/−2,9 (za 5: −16,4/−6,5); Ochromení vs Kletba cen −3,0/+0,3; Válečná rada vs Alchymistova volba +3,4/+0,9; Kronikář vs Vzpomínka +5,6/−2,5.
+- Animace: zahrání – oheň `aegis` + plameny, Kovárna `forge()` (kladivo), Observatoř `observatory()` (dalekohled, hvězda do ruky), Ochromení `cripple()` (spoutaný meč, runy nad soupeřem), Propadlina `quake()`, Válečná rada `horn()`, Kronikář `memory()`; tiky viz [[mechanics/auras]]. Arty dávka `aury2_0312` (2,1,2,1,3,2,2), zvuky `tools/zvuk_karty_aury2.py`. Barvy odznaků v AuraUi.
+- Rozpad odznaku aury při zrušení i vypršení (`AuraBadgeVanish`).
+- Hydra `"154"`: nový art se třemi hlavami (dávka `hydra3_0312`, varianta 2) – sedí ke třem krkům v animaci a 3 Hlavám hydry při zahození.
+- Ověřeno na emulátoru (demo): okno Válečné rady (3 volby s artem), Kronikáře, Očista zruší auru s rozpadem odznaku, tiky Propadliny (−6 hradby) a Ochromení (Hydra AI 15 → 12, Rychlý útok 6 → 3), odznaky aur obou stran. Testy `AuraCards2Test` (7).
+
+## [2026-12-03] ui | Aura „0“ – Krvavý měsíc a Ochromení viditelné do konce tahu
+
+- `LINGER_AURAS` (PlayerState.kt, engine.js): po posledním tiku zůstanou s 0 kol, smaže je `expireAuras()` na začátku tahu soupeře (GameViewModel, GameSession `_advanceTurn`, EngineSimulation). Odznak „0“ ztlumený, popup `auraThisTurn`, Očista `auraYoursNow`; zrušení aury, která v tomto tahu tikla, vrátí bonus (`undoTurnBonus` klient i server). Testy v `AuraCards2Test` (+2).
+
+## [2026-12-03] art | dávka hydra3b_0312 (tools/art_batch.py)
+
+- Hydra: A hydra monster standing on the muddy bank of a dark swamp, full body clearly visible: ONE single massive bulky reptilian body like a heavy crocodile-dinosaur, … (krea, varianta 2, seed 206385870281) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+- [2026-12-03] art | Hydra `"154"` znovu: jedno tělo (4 nohy, ocas) a 3 krky z ramen (dávka `hydra3b_0312`, varianta 2) – předchozí art `hydra3_0312` vypadal jako 3 hadi.
+- [2026-12-03] karta | Živá hradba `"151"`: text „Spotřebuje všechny hradby a zaútočí s nimi.“; zahození místo `ResourcePerWall` (kámen +1 za 5 hradeb) nově `BuildWall(-8)` – „tvé hradby −8“ (zahození má hráče stát, ne poškodit soupeře).
+- [2026-12-03] text | Válečný zápal `"125"`: „každá karta **ÚTOK** přidá 2 chaosu“ (bez „zahraná“) – text se nevešel na kartu.
+- [2026-12-03] text | Náhlá smrt `"101"`: „Poškodí hrad −X/2.“ na novém řádku (cs i en).
+- [2026-12-03] ui | Tiky aur postupně v pořadí vzniku (`runAuraTicksSeq`, `applyAuraBonuses`/`applyAuraTick` v GameLogic.kt; online animace po 1 s v `BattleFxHost.auraTicks`).
+
+## [2026-12-03] release | v0.10.6
+
+- versionCode 37, versionName 0.10.6; CHANGELOG [Nevydáno] → [0.10.6]. Obsah: 7 nových karet (Strážní oheň, Kovárna, Hvězdná observatoř, Propadlina, Ochromení, Válečná rada, Kronikář věků), aura „0“, rozpad odznaku, postupné tiky, Hydra (art + animace se sprity), Živá hradba, texty, Archmág bez ikony. PROTOCOL_VERSION beze změny – nasadit server spolu s klientem.
+

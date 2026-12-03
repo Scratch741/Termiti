@@ -62,7 +62,7 @@ fun applyEffects(
         }
 
         is CardEffect.AttackPlayer  -> {
-            val total    = effect.amount + self.attackBonus
+            val total    = (effect.amount + self.attackBonus).coerceAtLeast(0)
             val dmg      = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             val overflow = total - dmg
@@ -319,7 +319,7 @@ fun applyEffects(
         }
 
         is CardEffect.WallStrike -> {
-            val total = self.wallHP + self.attackBonus
+            val total = (self.wallHP + self.attackBonus).coerceAtLeast(0)
             self.wallHP = 0
             val dmg = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
@@ -327,7 +327,7 @@ fun applyEffects(
         }
 
         is CardEffect.AttackPerDiscard -> {
-            val total = self.discardPile.size * effect.perCard + self.attackBonus
+            val total = (self.discardPile.size * effect.perCard + self.attackBonus).coerceAtLeast(0)
             val dmg   = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             if (total > dmg) opponent.castleHP -= total - dmg
@@ -338,6 +338,7 @@ fun applyEffects(
         is CardEffect.DispelRandomAura ->
             opponent.auras.filter { it.kind !in CURSE_AURAS }.randomOrNull()?.let { opponent.auras.remove(it) }
         is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
+        is CardEffect.DecisionChooseEffect, is CardEffect.DecisionDiscardCopies -> { /* řeší ViewModel */ }
 
         is CardEffect.AddAura -> (if (effect.onOpponent) opponent else self).addAura(effect.kind, effect.turns, effect.amount)
 
@@ -345,7 +346,7 @@ fun applyEffects(
             self.resources[effect.type] = ((self.resources[effect.type] ?: 0) + self.wallHP / effect.per.coerceAtLeast(1)).coerceAtMost(MAX_RESOURCE)
 
         is CardEffect.MomentumAttack -> {
-            val total = effect.base + self.attackCardsThisTurn * effect.bonusPerAttack + self.attackBonus
+            val total = (effect.base + self.attackCardsThisTurn * effect.bonusPerAttack + self.attackBonus).coerceAtLeast(0)
             val dmg   = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             val overflow = total - dmg
@@ -412,11 +413,28 @@ fun applyEffects(
  */
 fun applyAuraTicks(fired: List<Aura>, self: PlayerState, opponent: PlayerState) {
     if (fired.isNotEmpty()) { self.auraTickSeq++; self.lastAuraTick = fired.map { it.kind } }
+    applyAuraBonuses(fired, self)
+    for (a in fired) applyAuraTick(a, self, opponent)
+}
+
+/** Bonusy k útokům (Krvavý měsíc, Ochromení) – vždy před ostatními tiky, platí i pro tik Polního tábora. */
+fun applyAuraBonuses(fired: List<Aura>, self: PlayerState) {
     for (a in fired) when (a.kind) {
         AURA_BLOOD_MOON -> self.attackBonusTurn += a.amount
+        AURA_CRIPPLE    -> self.attackBonusTurn -= a.amount
+    }
+}
+
+/** Účinek jednoho tiku (bez bonusů k útokům – ty řeší [applyAuraBonuses]). */
+fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState) {
+    when (a.kind) {
         AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
+        AURA_BONFIRE -> self.castleHP = (self.castleHP + a.amount).coerceAtMost(MAX_CASTLE)
+        AURA_FORGE   -> self.resources[ResourceType.ATTACK] = ((self.resources[ResourceType.ATTACK] ?: 0) + a.amount).coerceAtMost(MAX_RESOURCE)
+        AURA_SINKHOLE -> if (!self.warded) self.wallHP = (self.wallHP - a.amount).coerceAtLeast(0)
+        // AURA_OBSERVATORY: líz provede volající (auraExtraDraw)
     }
 }
 
@@ -435,7 +453,7 @@ fun auraOptionCards(self: PlayerState, opponent: PlayerState, allCards: List<Car
 fun auraOptionCard(template: Card, kind: String, mine: Boolean, turns: Int, ls: AppStrings): Card = template.copy(
     id = "__aura_${if (mine) "me" else "opp"}_$kind",
     name = LanguageManager.cardName(template.id, template.name),
-    description = (if (mine) ls.auraYours else ls.auraTheirs).format(turns),
+    description = if (mine && turns <= 0) ls.auraYoursNow else (if (mine) ls.auraYours else ls.auraTheirs).format(turns),
     cost = 0, costModifier = 0, effects = emptyList(), discardEffects = emptyList(), isPlaceholder = true
 )
 
@@ -446,7 +464,26 @@ fun dispelChosenAura(chosenId: String, self: PlayerState, opponent: PlayerState)
     val owner = if (mine) self else opponent
     val a = owner.auras.firstOrNull { it.kind == kind } ?: return null
     owner.auras.remove(a)
+    if (mine) undoTurnBonus(self, a)
     return AURA_SOURCE[kind]?.let { LanguageManager.cardName(it, it) }
+}
+
+/** Kronikář věků: [n] kopií [card] se zamíchá na náhodná místa balíčku. */
+fun shuffleCopiesIntoDeck(p: PlayerState, card: Card, n: Int) {
+    repeat(n) {
+        val c = card.copy(id = "${card.baseId}_${java.util.UUID.randomUUID()}", isGenerated = true, costModifier = 0)
+        p.deck.add(kotlin.random.Random.nextInt(p.deck.size + 1), c)
+    }
+}
+
+/** Zrušená aura, která v tomto tahu tikla (Krvavý měsíc / Ochromení hrajícího), vezme s sebou i bonus k útokům. */
+fun undoTurnBonus(p: PlayerState, a: Aura) {
+    // attackBonusTurn se nuluje na začátku každého tahu → vrací se jen to, co v tomto tahu opravdu platí
+    if (a.kind !in p.lastAuraTick) return
+    when (a.kind) {
+        AURA_BLOOD_MOON -> if (p.attackBonusTurn > 0) p.attackBonusTurn -= minOf(a.amount, p.attackBonusTurn)
+        AURA_CRIPPLE    -> if (p.attackBonusTurn < 0) p.attackBonusTurn += minOf(a.amount, -p.attackBonusTurn)
+    }
 }
 
 fun convertResource(p: PlayerState, from: ResourceType, to: ResourceType) {
