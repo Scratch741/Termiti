@@ -14,10 +14,16 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `OBSERVATORY` | Hvězdná observatoř (`"162"`, 3 magie, R) | na sobě | na začátku tahu lízne 1 kartu navíc (`auraExtraDraw` – líz provede volající: GameViewModel u běžného lízu na začátku tahu, server `extraDraw` v `_advanceTurn`) | 3 |
 | `SINKHOLE` | Propadlina (`"C51"`, 4 chaos, R; hned hrad −6) | na soupeři | na začátku jeho tahu hradby −6 (ne pod 0) | 3 |
 | `CRIPPLE` | Ochromení (`"163"`, 3 magie, R) | na soupeři | na začátku jeho tahu: jeho útoky na hráče v tomto tahu −3 (`attackBonusTurn` záporný; útok nikdy pod 0, takže hradby nepřibudou) | 2 |
+| `LEGION` | Nemrtvá legie (`"168"`, 5 magie, E) | na sobě | na začátku tahu zaútočí za N a zamíchá do balíčku 1 Kostlivce (`"166"`, `SKELETON_ID`) | 3 |
+| `SHRINE` | Svatyně (`"171"`, 3 magie, C) | na sobě | na začátku tahu magie +N | 3 |
+| `QUARRY` | Kamenická huť (`"172"`, 3 kámen, C) | na sobě | na začátku tahu kámen +N | 3 |
+| `ALTAR` | Oltář světla (`"174"`, 6 kámen, E; hned hrad +6) | na sobě | na začátku tahu hrad +N, hradby +(N+1) | 3 |
 
 **Keyword „Aura (N)“** v textu karty (tučně jako ostatní keywordy: `**Aura (N):**`, i v popupu odznaku přes `parseCardDesc`): spouští se na začátku tahu vlastníka, N = kolikrát (kol). Např. Mor „Poškodí hrad −5. Aura (3): soupeřův hrad −3“. Vysvětlení keywordu je v popupu odznaku aury (`auraKeyword`). Neprůrazná magie zůstává s vlastním textem (`Ward`, ne tik).
 
 **Rušení aur:** Průzkumník (`"D01"`) při zahrání `DispelRandomAura` – zruší soupeři náhodnou auru, ale ne kletbu, kterou na něj seslal hrající (`CURSE_AURAS` = PLAGUE, SINKHOLE, CRIPPLE). Očista (`"159"`, 2 magie, R): `DecisionDispelAura` – Rozhodnutí v overlayi (stejně jako jiná rozhodnutí), volby = aury obou stran jako karty s artem (`auraOptionCards`, id `__aura_me_KIND` / `__aura_opp_KIND`, popis „Tvoje/Soupeřova aura, zbývá kol: N“); bez aur se rozhodnutí přeskočí. Zahození: magie +2. AI vybírá přes `bestDispel` (nejsilnější soupeřova posila vs. nejhorší vlastní kletba, `auraWorth`). Server: `_buildDecisionOptions` (pole `auraTurns`), `_resolveDecision` (ověří volbu proti nabídce).
+
+**Prodloužení a náhodná aura:** Věčný plamen (`"173"`, 2 magie, R, combo): `ExtendAuras(2)` – tvé aury (ne kletby od soupeře, ne ward) +2 kola (`extendAuras`). Zahození: `RandomAura` – náhodná aura z `RANDOM_AURAS` (Strážní oheň, Kovárna, Observatoř, Svatyně, Kamenická huť se stejnými hodnotami jako na kartách). Kniha zaklínadel (`"170"`, 3 magie, R, combo): `DecisionChooseType("AURA", 4, 2)` – 4 náhodné karty s aurou ze hry (`Card.isAuraCard` = `AddAura` nebo `Ward`, `matchesChooseType`), vybraná do ruky −2.
 
 ## Pravidla
 
@@ -45,3 +51,4 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 - 2026-12-02: `AddAura` + tiky na začátku tahu; Cech stavitelů, Polní tábor, Krvavý měsíc, Mor.
 - 2026-12-02: Keyword „Aura (N)“, Krvavý měsíc jako tik (2 kola), animace tiků, rušení aur (Průzkumník, Očista).
 - 2026-12-03: Aury `BONFIRE`, `FORGE`, `OBSERVATORY`, `SINKHOLE`, `CRIPPLE` (karty 160–163, C51); zrušená/vypršelá aura se v řadě odznaků rozpadne (`AuraBadgeVanish` v AuraUi.kt: bílý záblesk, kroužek a jiskry v barvě aury, ~0,85 s).
+- 2026-12-04: Aury `LEGION`, `SHRINE`, `QUARRY`, `ALTAR` (karty 168, 171, 172, 174), `ExtendAuras`, `RandomAura` (Věčný plamen 173), rozhodnutí AURA (Kniha zaklínadel 170).
