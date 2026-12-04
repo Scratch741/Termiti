@@ -1248,7 +1248,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         addCardLog("Hráč", card, CardAction.PLAYED, isMe = true,
             paidCost = if (card.isXCost) xValue else card.effectiveCost,
             asCombo  = card.isCombo || player.nextCardIsCombo,
-            note     = necroNote(card, player))
+            note     = necroNote(card, player) ?: cleanseNote(card, player))
         playSoundForCard(card)
 
         // 2. Efekty (vč. podmínek) se vyhodnotí AŽ PO odebrání karty z ruky
@@ -1546,6 +1546,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 AURA_FORGE   -> ls.logAuraForge.format(name, who, a.amount)
                 AURA_OBSERVATORY -> ls.logAuraDraw.format(name, who, a.amount)
                 AURA_SINKHOLE -> ls.logAuraSink.format(name, who, a.amount)
+                AURA_LEECH    -> ls.logAuraLeech.format(name, who, a.amount, a.amount)
                 AURA_CRIPPLE  -> ls.logAuraCripple.format(name, who, a.amount)
                 AURA_SHRINE   -> ls.logAuraMagic.format(name, who, a.amount)
                 AURA_QUARRY   -> ls.logAuraStone.format(name, who, a.amount)
@@ -1783,7 +1784,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         val aiCardHandIdx = ai.hand.indexOf(aiCard)
                         ai.hand.remove(aiCard)
                         ai.discardPile.add(aiCard)
-                        val aiNecroNote = necroNote(aiCard, ai)
+                        val aiNecroNote = necroNote(aiCard, ai) ?: cleanseNote(aiCard, ai)
                         // Karty, které se mají ukázat AŽ PO zahrané kartě AI
                         // (přelíznutí, spálení z balíčku Likvidací). Slot ve středu
                         // si nejdřív musí vzít zahraná karta (recordCard níž), jinak
@@ -2377,6 +2378,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val i = log.value.indexOfLast { it is LogEntry.CardEvent && it.action == CardAction.PLAYED && it.isMe == isMe }
         if (i < 0) return
         log.value = log.value.toMutableList().also { it[i] = (it[i] as LogEntry.CardEvent).copy(note = note) }
+    }
+
+    /** Očista: které kletby na hrajícím zruší (před vyhodnocením karty). */
+    private fun cleanseNote(card: Card, p: PlayerState): String? {
+        if (card.fxSource().effects.none { it is CardEffect.CleanseCurses }) return null
+        val names = p.auras.filter { it.kind in CURSE_AURAS }.mapNotNull { a -> AURA_SOURCE[a.kind]?.let { id -> LanguageManager.cardName(id, id) } }
+        return if (names.isEmpty()) ls.logNoteNoCurse else ls.logNoteCleanse.format(names.joinToString(", "))
     }
 
     /** Nekromant: poškození podle odhazovacího balíčku (karta v něm už leží) – stejný vzorec jako GameLogic. */

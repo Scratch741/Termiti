@@ -87,12 +87,14 @@
     "auraTagAura": "Aura",
     "auraTurnsLabel": "Turns left",
     "auraPermanent": "Permanent – lasts until removed",
-    "auraKeywordPermanent": "**Permanent aura:** does not run out, only Cleansing or Scout removes it.",
+    "auraKeywordPermanent": "**Permanent aura:** does not run out, the opponent's Scout can remove it.",
     "decisionDispelTitle": "CLEANSING",
     "decisionDispel": "Choose an aura to **remove**",
     "logDispel": "Cleansing: removed aura %s",
     "logAiDispel": "AI removed aura %s",
     "logNoteDispel": "Aura removed: %s",
+    "logNoteCleanse": "Curses removed: %s",
+    "logNoteNoCurse": "No curse to remove",
     "logNoteDamage": "Damage: %d",
     "logAuraCastle": "%s: %s castle +%d",
     "logAuraForge": "%s: %s attack +%d",
@@ -102,6 +104,7 @@
     "logAuraAltar": "%s: %s castle +%d, walls +%d",
     "logAuraDraw": "%s: %s draws %d",
     "logAuraSink": "%s: %s walls −%d",
+    "logAuraLeech": "%s: %s castle −%d, opponent castle +%d",
     "logAuraCripple": "%s: %s attacks this turn −%d",
     "decisionWarTitle": "WAR COUNCIL",
     "decisionWar": "Choose **one** option",
@@ -114,6 +117,7 @@
     "logChronicle": "Chronicler: %d× %s into the deck",
     "logAiChronicle": "AI shuffled %d× %s into its deck",
     "auraKeyword": "**Aura (X):** triggers at the start of the turn, for X turns.",
+    "curseKeyword": "**Curse (X):** hits the opponent at the start of their turn, for X turns; takes one of their aura slots. Cleansing removes it.",
     "resultVictory": "VICTORY!",
     "resultDefeat": "DEFEAT",
     "resultDraw": "DRAW",
@@ -1512,7 +1516,7 @@
     },
     "159": {
       "name": "Cleansing",
-      "desc": "**Decision:** choose 1 aura and remove it. | **Discard:** +2 Magic."
+      "desc": "Removes all curses on you. | **Discard:** +2 Magic."
     },
     "C49": {
       "name": "Blood Moon",
@@ -1520,7 +1524,7 @@
     },
     "C50": {
       "name": "Plague",
-      "desc": "Castle damage −5.\n**Aura (3):** enemy castle −3."
+      "desc": "Castle damage −5.\n**Curse (3):** castle −3."
     },
     "160": {
       "name": "Watchfire",
@@ -1536,11 +1540,11 @@
     },
     "C51": {
       "name": "Sinkhole",
-      "desc": "Castle damage −6.\n**Aura (3):** enemy walls −6."
+      "desc": "Castle damage −6.\n**Curse (3):** walls −6."
     },
     "163": {
       "name": "Crippling Curse",
-      "desc": "**Aura (2):** enemy attacks −3."
+      "desc": "**Curse (2):** attacks −3."
     },
     "164": {
       "name": "War Council",
@@ -1585,6 +1589,14 @@
     "174": {
       "name": "Altar of Light",
       "desc": "Castle +6. **Aura (3):** castle +3, walls +3."
+    },
+    "176": {
+      "name": "Leech",
+      "desc": "**Curse (3):** steal 2 castle."
+    },
+    "177": {
+      "name": "Cursed Idol",
+      "desc": "Attack for 3. Put a random curse on the opponent."
     },
     "175": {
       "name": "Lich",

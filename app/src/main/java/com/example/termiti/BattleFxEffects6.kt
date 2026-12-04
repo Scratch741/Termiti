@@ -125,6 +125,23 @@ internal fun BattleFx.moonTick() {
     }
 }
 
+/** Tik Pijavice: z hradu oběti se vysají rudé kapky krve a obloukem odletí k hradu toho, kdo kletbu seslal. */
+internal fun BattleFx.leechTick() {
+    val b = target; val s = src(); dimTo = .25
+    val l = light(b.cx, GY - b.s * .5, 260, .55, 0xFF2A3C, 1.4)
+    snd(FxSnd.KREV, .6); b.shake = 4.0; onHit(1.0)
+    for (i in 0..5) at(.1 + i * .08) {
+        val (x0, y0) = b.spot(.3, .7, .3, .7); val x1 = s.cx + rnd(-30, 30); val y1 = GY - s.s * .5 + rnd(-30, 30)
+        var t = 0.0; val F = .7; val bow = rnd(90, 170); var x = x0; var y = y0
+        cust({ g -> g.add { g.alpha = .75; g.blit(glow(0xFF3040), x, y, 46); g.alpha = 1.0; g.blit(glow(0xFFC8C8), x, y, 12) } }) { dt ->
+            t += dt; val e = clamp(t / F); x = lerp(x0, x1, e); y = lerp(y0, y1, e) - bow * 4 * e * (1 - e)
+            if (R() < dt * 30) spark(x, y, rnd(-20, 20), rnd(-10, 30), 0xC81E2D, rnd(.3, .5))
+            if (e >= 1) { if (i == 5) onHeal(); repeat(4) { spark(x1, y1, rnd(-80, 80), rnd(-120, 0), 0xFF5060, rnd(.3, .5)) }; false } else true
+        }
+    }
+    at(1.3) { dimTo = 0.0; l.dead = true }
+}
+
 /** Tik Moru: nad hradem oběti se valí jedovatý dým, krysy a slizké skvrny; hrad sebou škubne. */
 internal fun BattleFx.plagueTick() {
     val b = target; var t = 0.0; val E = 1.8; var hit = false; dimTo = .28

@@ -19,8 +19,14 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+---
+
+## [0.10.9] – 2026-12-04
+
 ### Přidáno
-- Lich (legendární, 7 magie): zaútočí za 8, zamíchá do balíčku 3 Kostlivce a dá **trvalou auru** – dokud trvá, tvoji Kostlivci útočí o 4 víc (v ruce tučně 4 → **8**). Trvalá aura neubývá (odznak ∞), Věčný plamen ji neprodlužuje, zruší ji Očista nebo Průzkumník.
+- Pijavice (vzácná, 4 magie): **Kletba (3):** ukradne 2 hradu – oběť každé kolo ztratí 2 hradu, ty je získáš.
+- Prokletý idol (epická, 4 chaosu): zaútočí za 3 a sešle na soupeře náhodnou kletbu (Mor, Propadlina, Ochromení, Pijavice).
+- Lich (legendární, 7 magie): zaútočí za 8, zamíchá do balíčku 3 Kostlivce a dá **trvalou auru** – dokud trvá, tvoji Kostlivci útočí o 4 víc (v ruce tučně 4 → **8**). Trvalá aura neubývá (odznak ∞), Věčný plamen ji neprodlužuje, zrušit ji může soupeřův Průzkumník.
 - Kostlivec je běžná karta do balíčku (obyčejná, 3 kopie).
 
 ### Změněno
@@ -30,6 +36,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Odznak aury ukazuje změnu počtu kol letícím +N / −N jako u surovin.
 - Dlouhé popisy karet se samy zmenší, aby se vešly celé (v ruce i v Tvorbě balíčku) – dřív přetékaly přes štítek typu nebo končily „…“ (Nájezd, Magický proud a další).
 - Kratší popisy: Lich, Vyvolání nemrtvých, Živá hradba, Kronikář věků, Kostěný drak.
+- Kletba: aury, které působí na soupeře (Mor, Propadlina, Ochromení), se na kartách jmenují **Kletba (X)** – „Kletba (3): hrad −3“ místo „Aura (3): soupeřův hrad −3“. Očista: „zruš 1 auru nebo kletbu“. Detail kletby má vlastní vysvětlivku.
+- Očista zruší všechny kletby na tobě (bez výběru); soupeřovy aury ruší jen Průzkumník. V logu je vidět, které kletby zmizely.
+- Animace Nemrtvé legie a Licha: přízračné vojsko kostlivců místo armády lidí.
+- Kovárna stojí 3 útoku (dřív 2) – všechny zdrojové aury (Kovárna, Svatyně, Kamenická huť) jsou za 3.
+
+### Opraveno
+- Kniha zaklínadel už nenabízí kletby (Mor, Propadlina, Ochromení), jen karty s aurou pro sebe.
 
 ### Změněno
 - Nemrtvá legie: Aura (3) zaútočí za 5 (dřív 3) a zamíchá do balíčku 1 Kostlivce.

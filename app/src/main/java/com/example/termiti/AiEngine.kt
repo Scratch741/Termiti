@@ -207,11 +207,14 @@ fun aiChooseAction(
         }
         is CardEffect.ExtendAuras      -> ai.auras.filter { it.kind !in CURSE_AURAS && it.kind != AURA_WARD }.sumOf { a -> auraWorth(a) / a.turnsLeft.coerceAtLeast(1) * fx.turns } - 1
         is CardEffect.RandomAura       -> 8
+        is CardEffect.RandomCurse      -> if (opponent.warded) 2 else 10
         is CardEffect.Ward             -> if (ai.warded) -5 else if (aiLowHp) 20 else 7
         is CardEffect.DecisionDispelAura -> bestDispel(ai, opponent)?.let { id ->
             val a = (if (id.startsWith("__aura_me_")) ai.auras else opponent.auras).firstOrNull { "__aura_me_${it.kind}" == id || "__aura_opp_${it.kind}" == id }
             4 + kotlin.math.abs(a?.let { auraWorth(it) } ?: 0)
         } ?: -8
+        // Očista: cena kleteb na mně (auraWorth kletby je záporná); bez kleteb skoro zbytečná
+        is CardEffect.CleanseCurses    -> ai.auras.filter { it.kind in CURSE_AURAS }.let { if (it.isEmpty()) -4 else 4 - it.sumOf { a -> auraWorth(a) } }
         is CardEffect.DispelRandomAura -> opponent.auras.filter { it.kind !in CURSE_AURAS }.let { if (it.isEmpty()) 0 else 2 + it.sumOf { a -> auraWorth(a) } / it.size }
         // Aury: celkový účinek přes všechna kola, srážka za zpoždění (a za to, že nemusí doběhnout)
         is CardEffect.AddAura          -> when (fx.kind) {
@@ -224,6 +227,7 @@ fun aiChooseAction(
             AURA_FORGE      -> scoreEffect(CardEffect.AddResource(ResourceType.ATTACK, fx.amount * fx.turns * 3 / 4)) - 1
             AURA_OBSERVATORY -> if (ai.deck.isEmpty()) -4 else fx.amount * fx.turns * 4
             AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
+            AURA_LEECH      -> scoreEffect(CardEffect.StealCastle(fx.amount * fx.turns * 3 / 4)) - 1
             AURA_CRIPPLE    -> if (opponent.auras.any { it.kind == AURA_CRIPPLE }) 0 else 4 + (if (aiLowHp) 10 else 0)
             AURA_LEGION     -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) + fx.turns * 2 * LEGION_SKELETONS - 3
             AURA_SHRINE     -> scoreEffect(CardEffect.AddResource(ResourceType.MAGIC, fx.amount * fx.turns * 3 / 4)) - 1

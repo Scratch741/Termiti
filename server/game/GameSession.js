@@ -861,6 +861,11 @@ class GameSession {
     const selfLostCards = [];
     // Nekromant: poškození do logu (stejně jako offline poznámka u karty)
     const oppHpBefore = (opp.wallHP || 0) + (opp.castleHP || 0);
+    // Očista: které kletby na hrajícím zruší (do logu jako u offline poznámky)
+    if (card.effects.some(fx => fx.type === 'CleanseCurses')) {
+      const names = (self.auras || []).filter(a => ['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH'].includes(a.kind)).map(a => (CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind);
+      this._log(names.length ? `${this.name[side]} – Očista: zrušené kletby ${names.join(', ')}` : `${this.name[side]} – Očista: žádná kletba ke zrušení`);
+    }
     // Zrcadlo / Klon hrají efekty jiné karty (soupeřovy / mé poslední) – Nekromant přes ně také
     const isNecro = c => !!(c && Array.isArray(c.effects) && c.effects.some(fx => fx.type === 'AttackPerDiscard'));
     const necro = isNecro(card)
@@ -1085,8 +1090,8 @@ class GameSession {
       case 'DecisionChooseType': {
         // N náhodných karet daného typu z celého poolu (šablony) – bez placeholderů.
         // costModifier zobrazí slevu (costReduction) přímo v nabídce, ne až po výběru.
-        // cardType 'AURA' (Kniha zaklínadel) = libovolná karta s aurou (AddAura / Ward)
-        const isAura = c => c.effects.some(e => e.type === 'AddAura' || e.type === 'Ward');
+        // cardType 'AURA' (Kniha zaklínadel) = libovolná karta s aurou na sobě (AddAura bez onOpponent / Ward), ne kletba
+        const isAura = c => c.effects.some(e => (e.type === 'AddAura' && !e.onOpponent) || e.type === 'Ward');   // kletby (na soupeře) ne
         const pool = ALL_CARDS.filter(c => (effect.cardType === 'AURA' ? isAura(c) : deriveCardType(c) === effect.cardType) && !c.isPlaceholder);
         const costReduction = effect.costReduction || 0;
         return [...pool].sort(() => Math.random() - 0.5).slice(0, n)

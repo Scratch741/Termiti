@@ -107,8 +107,10 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.Ward              -> "Obrana"
     is CardEffect.DecisionDispelAura -> "Rozhodnutí"
     is CardEffect.DispelRandomAura  -> "Útok"
+    is CardEffect.CleanseCurses     -> "Obrana"
     is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE, AURA_ALTAR -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY, AURA_SHRINE, AURA_QUARRY -> "Zdroje"; else -> "Útok" }
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "Zdroje"
+    is CardEffect.RandomCurse       -> "Útok"
     is CardEffect.AddCardsToHand    -> "Útok"
     is CardEffect.BoostCardAttack   -> "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()

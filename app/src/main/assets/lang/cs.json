@@ -87,12 +87,14 @@
     "auraTagAura": "Aura",
     "auraTurnsLabel": "Zbývá kol",
     "auraPermanent": "Trvalá – platí, dokud ji nikdo nezruší",
-    "auraKeywordPermanent": "**Trvalá aura:** neubývá, zruší ji jen Očista nebo Průzkumník.",
+    "auraKeywordPermanent": "**Trvalá aura:** neubývá, zrušit ji může soupeřův Průzkumník.",
     "decisionDispelTitle": "OČISTA",
     "decisionDispel": "Vyber auru, kterou **zrušíš**",
     "logDispel": "Očista: zrušena aura %s",
     "logAiDispel": "AI zrušila auru %s",
     "logNoteDispel": "Zrušená aura: %s",
+    "logNoteCleanse": "Zrušené kletby: %s",
+    "logNoteNoCurse": "Žádná kletba ke zrušení",
     "logNoteDamage": "Poškození: %d",
     "logAuraCastle": "%s: %s hrad +%d",
     "logAuraForge": "%s: %s útok +%d",
@@ -102,6 +104,7 @@
     "logAuraAltar": "%s: %s hrad +%d, hradby +%d",
     "logAuraDraw": "%s: %s lízne %d",
     "logAuraSink": "%s: %s hradby −%d",
+    "logAuraLeech": "%s: %s hrad −%d, soupeř hrad +%d",
     "logAuraCripple": "%s: %s útoky v tomto tahu −%d",
     "decisionWarTitle": "VÁLEČNÁ RADA",
     "decisionWar": "Vyber **jednu** možnost",
@@ -114,6 +117,7 @@
     "logChronicle": "Kronikář: %d× %s do balíčku",
     "logAiChronicle": "AI zamíchala do balíčku %d× %s",
     "auraKeyword": "**Aura (X):** spouští se na začátku tahu, X kol.",
+    "curseKeyword": "**Kletba (X):** působí na soupeře na začátku jeho tahu, X kol; zabírá mu místo pro aury. Zruší ji Očista.",
     "resultVictory": "VÝHRA!",
     "resultDefeat": "PROHRA",
     "resultDraw": "REMÍZA",
@@ -1512,7 +1516,7 @@
     },
     "159": {
       "name": "Očista",
-      "desc": "**Rozhodnutí:** vyber 1 auru a zruš ji. | **Zahození:** magie +2."
+      "desc": "Zruší všechny kletby na tobě. | **Zahození:** magie +2."
     },
     "C49": {
       "name": "Krvavý měsíc",
@@ -1520,7 +1524,7 @@
     },
     "C50": {
       "name": "Mor",
-      "desc": "Poškodí hrad −5.\n**Aura (3):** soupeřův hrad −3."
+      "desc": "Poškodí hrad −5.\n**Kletba (3):** hrad −3."
     },
     "160": {
       "name": "Strážní oheň",
@@ -1536,11 +1540,11 @@
     },
     "C51": {
       "name": "Propadlina",
-      "desc": "Poškodí hrad −6.\n**Aura (3):** soupeřovy hradby −6."
+      "desc": "Poškodí hrad −6.\n**Kletba (3):** hradby −6."
     },
     "163": {
       "name": "Ochromení",
-      "desc": "**Aura (2):** soupeřovy útoky −3."
+      "desc": "**Kletba (2):** útoky −3."
     },
     "164": {
       "name": "Válečná rada",
@@ -1585,6 +1589,14 @@
     "174": {
       "name": "Oltář světla",
       "desc": "Hrad +6. **Aura (3):** hrad +3, hradby +3."
+    },
+    "176": {
+      "name": "Pijavice",
+      "desc": "**Kletba (3):** ukradne 2 hradu."
+    },
+    "177": {
+      "name": "Prokletý idol",
+      "desc": "Zaútočí za 3. Sešle na soupeře náhodnou kletbu."
     },
     "175": {
       "name": "Lich",

@@ -82,6 +82,7 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_OBSERVATORY -> AuraInfo("162", Color(0xFFE6C35A))
     AURA_SINKHOLE   -> AuraInfo("C51", Color(0xFFB45AC8))
     AURA_CRIPPLE    -> AuraInfo("163", Color(0xFF6E9CFF))
+    AURA_LEECH      -> AuraInfo("176", Color(0xFFE0485A))
     AURA_LEGION     -> AuraInfo("168", Color(0xFF9FE0C0))
     AURA_SHRINE     -> AuraInfo("171", Color(0xFF5AA0FF))
     AURA_QUARRY     -> AuraInfo("172", Color(0xFFB8A27A))
@@ -321,7 +322,7 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
         }
 
         // Vysvětlivka klíčového slova
-        if (aura.kind != AURA_WARD) Text(parseCardDesc(if (aura.kind in PERMANENT_AURAS) s.auraKeywordPermanent else s.auraKeyword, BronzeText),
+        if (aura.kind != AURA_WARD) Text(parseCardDesc(if (aura.kind in PERMANENT_AURAS) s.auraKeywordPermanent else if (aura.kind in CURSE_AURAS) s.curseKeyword else s.auraKeyword, BronzeText),
             color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }

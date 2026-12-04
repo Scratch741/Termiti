@@ -40,6 +40,8 @@ sealed class CardEffect {
     data class AddToOpponentDeck(val cardId: String, val count: Int = 1) : CardEffect()
     /** Přidá count kopií karty s daným id rovnou do vlastní ruky (Vyvolání nemrtvých); co se nevejde, jde do odhazovacího balíčku. */
     data class AddCardsToHand(val cardId: String, val count: Int = 1) : CardEffect()
+    /** Očista: zruší všechny kletby na hrajícím (aury seslané soupeřem, [CURSE_AURAS]). */
+    object CleanseCurses : CardEffect()
     /**
      * Tvé karty [cardId] (v ruce, balíčku i později vložené) útočí natrvalo o [amount] víc – Lich posílí
      * Kostlivce. Sčítá se ([PlayerState.cardAttackBoost]); na kartě se ukáže tučně posílená hodnota.
@@ -168,6 +170,8 @@ sealed class CardEffect {
     data class ExtendAuras(val turns: Int = 2) : CardEffect()
     /** Věčný plamen při zahození: dostaneš náhodnou auru z [RANDOM_AURAS]. */
     object RandomAura : CardEffect()
+    /** Prokletý idol: sešle na soupeře náhodnou kletbu z [RANDOM_CURSES]. */
+    object RandomCurse : CardEffect()
     /** Kámen mudrců: Rozhodnutí ve dvou krocích – vyber surovinu, kterou dáš, a pak tu, na kterou se celá přemění. */
     object DecisionConvertResource : CardEffect()
     /** +1 suroviny [type] za každých [per] vlastních hradeb (Živá hradba při zahození). */

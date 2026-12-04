@@ -470,9 +470,9 @@ internal fun BattleFx.raiseDead() {
     at(2.3) { dimTo = 0.0 }
 }
 
-/** Nemrtvá legie: z mlhy u vlastního hradu se zvedne přízračné vojsko, chvíli stojí a rozplyne se v zelený dým. */
+/** Nemrtvá legie (i Lich): z mlhy u vlastního hradu se zvedne přízračné vojsko kostlivců, chvíli stojí a rozplyne se v zelený dým. */
 internal fun BattleFx.legion() {
-    val s = src(); val d = dir; val w = 380.0; val hh = w * I.armada.h / I.armada.w; val x0 = s.cx + d * (s.side * .5 + 230); val ghost = I.armada.tint(0x8CC8A0, 0x08200C)
+    val s = src(); val d = dir; val w = 380.0; val hh = w * I.armada.h / I.armada.w; val x0 = s.cx + d * (s.side * .5 + 230); val ghost = I.armadaKostry.tint(0xB4E6C0, 0x0A2810)
     var t = 0.0; val E = 2.1; dimTo = .55; val l = light(x0, GY - 70, 380, 0, 0x50FF78)
     snd(FxSnd.TEMNY, .8); at(.5) { snd(FxSnd.ROH, .5) }
     cust({ g ->

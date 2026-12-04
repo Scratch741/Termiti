@@ -19,6 +19,7 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `QUARRY` | Kamenická huť (`"172"`, 3 kámen, C) | na sobě | na začátku tahu kámen +N | 3 |
 | `ALTAR` | Oltář světla (`"174"`, 6 kámen, E; hned hrad +6) | na sobě | na začátku tahu hrad +N, hradby +N (N = 3) | 3 |
 | `LICH` | Lich (`"175"`, 7 magie, L; hned útok 8 a 3 Kostlivci do balíčku) | na sobě | **trvalá** (`PERMANENT_AURAS`): neubývá, `ExtendAuras` ji neprodlužuje; dokud trvá, Kostlivci (`"166"`) útočí o N víc (`PlayerState.attackBoostFor`, server `playEffects`) | ∞ (turns 1) |
+| `LEECH` | Pijavice (`"176"`, 4 magie, R) | **kletba** na soupeři | na začátku tahu oběti: hrad −N, ten, kdo kletbu seslal, hrad +N (Neprůrazná magie chrání) | 3 |
 
 **Keyword „Aura (N)“** v textu karty (tučně jako ostatní keywordy: `**Aura (N):**`, i v popupu odznaku přes `parseCardDesc`): spouští se na začátku tahu vlastníka, N = kolikrát (kol). Např. Mor „Poškodí hrad −5. Aura (3): soupeřův hrad −3“. Vysvětlení keywordu je v popupu odznaku aury (`auraKeyword`). Neprůrazná magie zůstává s vlastním textem (`Ward`, ne tik).
 
@@ -27,6 +28,8 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 **Prodloužení a náhodná aura:** Věčný plamen (`"173"`, 2 magie, R, combo): `ExtendAuras(2)` – tvé aury (ne kletby od soupeře, ne ward) +2 kola (`extendAuras`). Zahození: `RandomAura` – náhodná aura z `RANDOM_AURAS` (Strážní oheň, Kovárna, Observatoř, Svatyně, Kamenická huť se stejnými hodnotami jako na kartách). Kniha zaklínadel (`"170"`, 3 magie, R, combo): `DecisionChooseType("AURA", 4, 2)` – 4 náhodné karty s aurou ze hry (`Card.isAuraCard` = `AddAura` nebo `Ward`, `matchesChooseType`), vybraná do ruky −2.
 
 ## Pravidla
+
+- **Aura vs. Kletba (terminologie, 2026-12-04):** *Aura* působí na toho, kdo ji zahrál (text karty „**Aura (X):** …“), *Kletba* je aura seslaná na soupeře (`AddAura.onOpponent`, `CURSE_AURAS`; text „**Kletba (X):** hrad −3“ bez „soupeřův“). Kletba leží v aurách oběti a zabírá jí jedno ze tří míst. Věčný plamen prodlužuje jen aury, Průzkumník ruší soupeři jen aury (ne kletby od hrajícího), Očista zruší auru i kletbu. Kniha zaklínadel nabízí jen karty s aurou (`isAuraCard` bez `onOpponent`, server `isAura`). Detail: štítek Aura/Kletba a vysvětlivka `auraKeyword` / `curseKeyword` / `auraKeywordPermanent`.
 
 - **Pořadí tiků:** offline se tiky provádějí postupně v pořadí vzniku aur (`GameViewModel.runAuraTicksSeq`: každý tik = vlastní `auraTickSeq` + jedna aura v `lastAuraTick`, zveřejnění stavu, pauza 1 s; bonusy k útokům `applyAuraBonuses` hned v 1. kroku). `applyAuraTicks` = `applyAuraBonuses` + `applyAuraTick` pro každou auru (server, simulace, testy – vše naráz). Online server pošle všechny tiky v jednom stavu; `BattleFxHost.auraTicks` pak animace rozloží po 1 s (čísla se změní hned).
 
@@ -54,3 +57,4 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 - 2026-12-03: Aury `BONFIRE`, `FORGE`, `OBSERVATORY`, `SINKHOLE`, `CRIPPLE` (karty 160–163, C51); zrušená/vypršelá aura se v řadě odznaků rozpadne (`AuraBadgeVanish` v AuraUi.kt: bílý záblesk, kroužek a jiskry v barvě aury, ~0,85 s).
 - 2026-12-04: Aury `LEGION`, `SHRINE`, `QUARRY`, `ALTAR` (karty 168, 171, 172, 174), `ExtendAuras`, `RandomAura` (Věčný plamen 173), rozhodnutí AURA (Kniha zaklínadel 170).
 - 2026-12-04: Trvalá aura `LICH` (Lich 175) – `PERMANENT_AURAS` (klient PlayerState, server engine.js): bez odpočtu, Věčný plamen ji neprodlužuje, odznak ∞, detail „Trvalá“ + vysvětlivka `auraKeywordPermanent`. Odznak aury ukazuje změnu kol letícím +N/−N.
+- 2026-12-04: Kletba `LEECH` (Pijavice 176), náhodná kletba `RandomCurse` (Prokletý idol 177, `RANDOM_CURSES` = Mor, Propadlina, Ochromení, Pijavice). Očista (`CleanseCurses`) ruší všechny kletby na sobě. Kovárna za 3.

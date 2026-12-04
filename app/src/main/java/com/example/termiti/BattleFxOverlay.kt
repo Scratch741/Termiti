@@ -555,6 +555,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_OBSERVATORY -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { observatoryTick() } }
             AURA_SINKHOLE   -> fx.start(FxRun(bld(isPlayer, true), -d)) { at(w) { sinkholeTick() } }
             AURA_CRIPPLE    -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick() } }
+            AURA_LEECH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { leechTick() } }
             AURA_LEGION     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { legionTick() } }
             AURA_SHRINE     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { shrineTick() } }
             AURA_QUARRY     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { quarryTick() } }

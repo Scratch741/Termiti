@@ -55,10 +55,12 @@ const ws   = ()          => ({ type:'WallStrike' });                       // ú
 const apd  = (n=1,every=1,base=0) => ({ type:'AttackPerDiscard', perCard:n, ...(every > 1 ? {every} : {}), ...(base ? {base} : {}) }); // útok za počet karet v odhazovacím balíčku (every = za každé N, base = útok navíc)
 const ach  = (id,n)      => ({ type:'AddCardsToHand', cardId:id, count:n });                 // kopie karty rovnou do ruky
 const exa  = (t=2)       => ({ type:'ExtendAuras', turns:t });                               // tvé aury vydrží o t kol déle
-const rau  = ()          => ({ type:'RandomAura' });                                         // náhodná aura (RANDOM_AURAS v engine.js)
+const rau  = ()          => ({ type:'RandomAura' });
+const rcu  = ()          => ({ type:'RandomCurse' });                                        // náhodná kletba na soupeře (RANDOM_CURSES)                                         // náhodná aura (RANDOM_AURAS v engine.js)
 const wrd  = (t=1)       => ({ type:'Ward', turns:t });                    // aura: nemůžeš přijít o hrad ani hradby
 const dcv  = ()          => ({ type:'DecisionConvertResource' });          // Kámen mudrců: celá zásoba suroviny → jiná
-const dda  = ()          => ({ type:'DecisionDispelAura' });               // Očista: vyber auru a zruš ji
+const dda  = ()          => ({ type:'DecisionDispelAura' });               // (dřív Očista) vyber auru a zruš ji
+const ccl  = ()          => ({ type:'CleanseCurses' });                    // Očista: zruš všechny kletby na sobě
 const dra  = ()          => ({ type:'DispelRandomAura' });                 // zruš soupeři náhodnou auru (ne kletbu)
 const aura = (kind,t,n,opp=false) => ({ type:'AddAura', kind, turns:t, amount:n, ...(opp ? {onOpponent:true} : {}) }); // trvající efekt
 const rpw  = (t,per)     => ({ type:'ResourcePerWall', resType:t, per });  // +1 suroviny za každých `per` hradeb
@@ -373,10 +375,10 @@ const RAW = [
   ['157','Cech stavitelů', 4,'STONES',0,[aura('MASONS',3,8)], 'RARE'],
   ['158','Polní tábor',    4,'ATTACK',0,[ap(5), aura('CAMP',2,5)], 'RARE'],
   ['C49','Krvavý měsíc',   4,'CHAOS', 0,[ap(8), aura('BLOOD_MOON',2,3)], 'EPIC'],
-  ['159','Očista',         2,'MAGIC', 0,[dda()], 'RARE', false, undefined, false, [ar('MAGIC',2)]],
+  ['159','Očista',         2,'MAGIC', 0,[ccl()], 'RARE', false, undefined, false, [ar('MAGIC',2)]],
   ['C50','Mor',            4,'CHAOS', 0,[ac(5), aura('PLAGUE',3,3,true)], 'RARE'],
   ['160','Strážní oheň',   3,'STONES',0,[bc(4), aura('BONFIRE',2,3)], 'COMMON'],
-  ['161','Kovárna',        2,'ATTACK',0,[aura('FORGE',3,3)], 'COMMON'],
+  ['161','Kovárna',        3,'ATTACK',0,[aura('FORGE',3,3)], 'COMMON'],
   ['162','Hvězdná observatoř',3,'MAGIC',0,[aura('OBSERVATORY',3,1)], 'RARE'],
   ['C51','Propadlina',     4,'CHAOS', 0,[ac(6), aura('SINKHOLE',3,6,true)], 'RARE'],
   ['163','Ochromení',      3,'MAGIC', 0,[aura('CRIPPLE',2,3,true)], 'RARE'],
@@ -392,6 +394,8 @@ const RAW = [
   ['172','Kamenická huť',  3,'STONES',0,[aura('QUARRY',3,3)], 'COMMON'],
   ['173','Věčný plamen',   2,'MAGIC', 1,[exa(2)], 'RARE',   false, undefined, false, [rau()]],
   ['174','Oltář světla',   6,'STONES',0,[bc(6), aura('ALTAR',3,3)], 'EPIC'],
+  ['176','Pijavice',       4,'MAGIC', 0,[aura('LEECH',3,2,true)], 'RARE'],
+  ['177','Prokletý idol',  4,'CHAOS', 0,[ap(3), rcu()], 'EPIC'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 

@@ -112,6 +112,7 @@ object CardRepository {
         "AddCardsToDeck"      -> CardEffect.AddCardsToDeck(obj.getString("cardId"), obj.optInt("count", 1))
         "AddCardsToHand"      -> CardEffect.AddCardsToHand(obj.getString("cardId"), obj.optInt("count", 1))
         "BoostCardAttack"     -> CardEffect.BoostCardAttack(obj.getString("cardId"), obj.getInt("amount"))
+        "CleanseCurses"       -> CardEffect.CleanseCurses
         "AddToOpponentDeck"   -> CardEffect.AddToOpponentDeck(obj.getString("cardId"), obj.optInt("count", 1))
         "TrapOnDraw"          -> CardEffect.TrapOnDraw(parseEffect(obj.getJSONObject("effect")))
         "DrawCard"            -> CardEffect.DrawCard(obj.optInt("count", 1))
@@ -182,6 +183,7 @@ object CardRepository {
         "DispelRandomAura"      -> CardEffect.DispelRandomAura
         "ExtendAuras"           -> CardEffect.ExtendAuras(obj.optInt("turns", 2))
         "RandomAura"            -> CardEffect.RandomAura
+        "RandomCurse"           -> CardEffect.RandomCurse
         "AddAura"               -> CardEffect.AddAura(obj.getString("kind"), obj.optInt("turns", 1), obj.optInt("amount", 0), obj.optBoolean("onOpponent", false))
         "DecisionConvertResource" -> CardEffect.DecisionConvertResource
         "ResourcePerWall"       -> CardEffect.ResourcePerWall(ResourceType.valueOf(obj.getString("resType")), obj.optInt("per", 5))

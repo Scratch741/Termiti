@@ -348,7 +348,9 @@ fun applyEffects(
         is CardEffect.DispelRandomAura ->
             opponent.auras.filter { it.kind !in CURSE_AURAS }.randomOrNull()?.let { opponent.auras.remove(it) }
         is CardEffect.ExtendAuras -> extendAuras(self, effect.turns)
+        is CardEffect.CleanseCurses -> self.auras.removeAll { it.kind in CURSE_AURAS }
         is CardEffect.RandomAura -> RANDOM_AURAS.random().let { (k, t, n) -> self.addAura(k, t, n) }
+        is CardEffect.RandomCurse -> RANDOM_CURSES.random().let { (k, t, n) -> opponent.addAura(k, t, n) }
         is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
         is CardEffect.DecisionChooseEffect, is CardEffect.DecisionDiscardCopies -> { /* řeší ViewModel */ }
 
@@ -429,8 +431,8 @@ fun applyAuraTicks(fired: List<Aura>, self: PlayerState, opponent: PlayerState, 
     for (a in fired) applyAuraTick(a, self, opponent, allCards)
 }
 
-/** Karta s aurou (trvajícím efektem) – Kniha zaklínadel ji nabízí v Rozhodnutí. */
-val Card.isAuraCard: Boolean get() = effects.any { it is CardEffect.AddAura || it is CardEffect.Ward }
+/** Karta s aurou (trvajícím efektem na sobě) – Kniha zaklínadel ji nabízí v Rozhodnutí. Kletby (aura na soupeře) ne. */
+val Card.isAuraCard: Boolean get() = effects.any { (it is CardEffect.AddAura && !it.onOpponent) || it is CardEffect.Ward }
 /** Rozhodnutí „vyber kartu typu…“: typ karty (Stavba, Útok…), nebo [CHOOSE_AURA] = libovolná karta s aurou. */
 fun Card.matchesChooseType(cardType: String): Boolean = if (cardType == CHOOSE_AURA) isAuraCard else type == cardType
 const val CHOOSE_AURA = "AURA"
@@ -458,6 +460,8 @@ fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState, allCards: L
         AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
+        // Pijavice: oběť (vlastník kletby) ztratí hrad, ten, kdo ji seslal, ho získá
+        AURA_LEECH  -> if (!self.warded) { val n = minOf(a.amount, self.castleHP.coerceAtLeast(0)); self.castleHP -= n; opponent.castleHP = (opponent.castleHP + n).coerceAtMost(MAX_CASTLE) }
         AURA_BONFIRE -> self.castleHP = (self.castleHP + a.amount).coerceAtMost(MAX_CASTLE)
         AURA_FORGE   -> self.resources[ResourceType.ATTACK] = ((self.resources[ResourceType.ATTACK] ?: 0) + a.amount).coerceAtMost(MAX_RESOURCE)
         AURA_SINKHOLE -> if (!self.warded) self.wallHP = (self.wallHP - a.amount).coerceAtLeast(0)

@@ -120,6 +120,7 @@ class AppStrings(
     val logAuraPlague: String by values
     val logAuraMoon: String by values
     val auraKeyword: String by values
+    val curseKeyword: String by values
     val auraYours: String by values
     val auraTheirs: String by values
     val auraThisTurn: String by values
@@ -134,6 +135,8 @@ class AppStrings(
     val logDispel: String by values
     val logAiDispel: String by values
     val logNoteDispel: String by values
+    val logNoteCleanse: String by values
+    val logNoteNoCurse: String by values
     val logNoteDamage: String by values
     val logAuraCastle: String by values
     val logAuraForge: String by values
@@ -143,6 +146,7 @@ class AppStrings(
     val logAuraAltar: String by values
     val logAuraDraw: String by values
     val logAuraSink: String by values
+    val logAuraLeech: String by values
     val logAuraCripple: String by values
     val decisionWarTitle: String by values
     val decisionWar: String by values

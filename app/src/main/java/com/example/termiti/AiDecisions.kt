@@ -348,6 +348,7 @@ internal fun auraWorth(a: Aura): Int = when (a.kind) {
     AURA_OBSERVATORY -> 4 * a.turnsLeft
     AURA_SINKHOLE   -> -a.amount * a.turnsLeft / 2
     AURA_CRIPPLE    -> -a.amount * a.turnsLeft * 2
+    AURA_LEECH      -> -a.amount * a.turnsLeft * 2
     AURA_LEGION     -> (a.amount + 2 * LEGION_SKELETONS) * a.turnsLeft
     AURA_SHRINE, AURA_QUARRY -> a.amount * a.turnsLeft / 2
     AURA_ALTAR      -> 2 * a.amount * a.turnsLeft

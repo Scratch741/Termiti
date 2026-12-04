@@ -95,10 +95,41 @@ class ArchetypeCardsTest {
         assertTrue(me.auras[0].kind in RANDOM_AURAS.map { it.first })
     }
 
+    @Test fun leechStealsCastleEachTurnAndIdolCurses() {
+        val me = PlayerState(castleHP = 40); val opp = PlayerState(castleHP = 40)
+        applyEffects(card("176").effects, me, opp, allCards)
+        assertEquals(AURA_LEECH, opp.auras.single().kind)
+        repeat(4) { startTurn(opp, me) }                                  // kletba (3) tikne třikrát
+        assertEquals(40 - 6, opp.castleHP); assertEquals(40 + 6, me.castleHP)
+        assertTrue(opp.auras.none { it.kind == AURA_LEECH })
+        // Prokletý idol: útok 3 a vždy kletba na soupeře, nikdy aura na sebe
+        repeat(20) {
+            val a = PlayerState(); val b = PlayerState()
+            applyEffects(card("177").effects, a, b, allCards)
+            assertTrue(a.auras.isEmpty()); assertEquals(1, b.auras.size); assertTrue(b.auras[0].kind in CURSE_AURAS)
+        }
+        assertEquals(3, card("161").cost)   // Kovárna za 3 jako Svatyně a Kamenická huť
+    }
+
+    @Test fun cleansingRemovesAllOwnCursesButKeepsAuras() {
+        val me = PlayerState(); val opp = PlayerState()
+        me.addAura(AURA_PLAGUE, 3, 3); me.addAura(AURA_SINKHOLE, 3, 6); me.addAura(AURA_BONFIRE, 2, 3)
+        opp.addAura(AURA_FORGE, 3, 3)
+        applyEffects(card("159").effects, me, opp, allCards)
+        assertEquals(listOf(AURA_BONFIRE), me.auras.map { it.kind })
+        assertEquals(listOf(AURA_FORGE), opp.auras.map { it.kind })   // soupeřovy aury Očista neruší (to Průzkumník)
+    }
+
     @Test fun bookOfEnchantmentsOffersOnlyAuraCards() {
         val fx = card("170").effects.single() as CardEffect.DecisionChooseType
         val opts = decisionOptions(fx, PlayerState(), PlayerState(), allCards) { _, _ -> card("001") }
         assertEquals(4, opts.size)
         assertTrue(opts.all { it.isAuraCard && it.costModifier == -2 })
+        // Kletby (Mor, Propadlina, Ochromení) nejsou karty s aurou – Kniha je nikdy nenabídne
+        repeat(30) {
+            val o = decisionOptions(fx, PlayerState(), PlayerState(), allCards) { _, _ -> card("001") }
+            assertTrue(o.none { c -> c.effects.any { (it as? CardEffect.AddAura)?.onOpponent == true } })
+        }
+        assertTrue(listOf("C50", "C51", "163").none { card(it).isAuraCard })
     }
 }

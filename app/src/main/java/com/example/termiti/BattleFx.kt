@@ -91,6 +91,8 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val pest = one(res, R.drawable.fx_pest); val sparn = one(res, R.drawable.fx_sparn).tint(0x9A7058)
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
     val armada = one(res, R.drawable.fx_armada)
+    /** Táž armáda přemalovaná na kostlivce (Qwen Edit) – Nemrtvá legie a Lich. */
+    val armadaKostry = one(res, R.drawable.fx_armada_kostry)
     /** Kostlivec deroucí se ze země (Vyvolání nemrtvých). */
     val kostlivec = one(res, R.drawable.fx_kostlivec)
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)

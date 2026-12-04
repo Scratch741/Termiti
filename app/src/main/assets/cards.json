@@ -5052,7 +5052,7 @@
     "isCombo": false,
     "effects": [
       {
-        "type": "DecisionDispelAura"
+        "type": "CleanseCurses"
       }
     ],
     "rarity": "RARE",
@@ -5122,7 +5122,7 @@
   {
     "id": "161",
     "name": "Kovárna",
-    "cost": 2,
+    "cost": 3,
     "costType": "ATTACK",
     "isCombo": false,
     "effects": [
@@ -5465,6 +5465,50 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "174"
+  },
+  {
+    "id": "176",
+    "name": "Pijavice",
+    "cost": 4,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "LEECH",
+        "turns": 3,
+        "amount": 2,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "176"
+  },
+  {
+    "id": "177",
+    "name": "Prokletý idol",
+    "cost": 4,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 3
+      },
+      {
+        "type": "RandomCurse"
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "177"
   },
   {
     "id": "175",
