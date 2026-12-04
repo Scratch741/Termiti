@@ -14,66 +14,77 @@ import kotlin.math.sin
 // ============================================================
 
 /**
- * Hydra: před cílem se rozlije bažinatá tůň, vynoří se z ní tři krky (malované sprity z ComfyUI,
- * `fx_hydra1..3`), zakývají se, jeden po druhém se napřáhnou a zakousnou do stavby, pak se stáhnou
- * zpátky pod hladinu. Krk se otáčí kolem paty v tůni; při kousnutí se pata posune tak, aby tlama
- * dosáhla na bod zásahu. Pod hladinou se sprite ořízne.
+ * Hydra: před cílem se rozlije bažinatá tůň a vynoří se z ní jeden mohutný šupinatý tvor (`fx_hydra_telo`)
+ * se třemi krky z ramen (`fx_hydra1..3`). Krky se zakývají, jeden po druhém se napřáhnou a zakousnou
+ * do stavby (tělo se s každým kousnutím pohne dopředu), pak se celá hydra stáhne zpátky pod hladinu.
+ * Krk se otáčí kolem paty v ramenou; pod hladinou se sprity oříznou.
  */
 internal fun BattleFx.hydraNecks() {
-    val b = target; val d = dir; val sc = b.s
-    val bx = b.cx - d * sc * .8                        // tůň mezi útočníkem a cílem
+    val b = target; val d = dir; val sc = (b.s / 200.0).coerceIn(.8, 1.3)
+    val bx = b.cx - d * b.s * .8                       // ramena hydry mezi útočníkem a cílem
     val hits = List(3) { i -> b.spot(.3, .7, .25 + i * .15, .38 + i * .15) }
     val strike = doubleArrayOf(.85, 1.2, 1.55)         // kdy který krk kousne
-    // pata krku (u) a tlama (v) v souřadnicích spritu 0..1, výška krku a rozestup kořenů
+    // pata krku (u) a tlama (v) v souřadnicích spritu 0..1, výška krku a rozestup kořenů v ramenou
     val baseU = doubleArrayOf(.335, .318, .393); val mouthV = doubleArrayOf(.148, .132, .106)
-    val hgt = doubleArrayOf(230.0, 285.0, 255.0); val off = doubleArrayOf(-95.0, -10.0, 75.0)
+    val hgt = doubleArrayOf(205.0, 255.0, 228.0); val off = doubleArrayOf(-58.0, -18.0, 22.0)
+    // tělo: šířka, výška, kolik ho kouká nad hladinu; ramena (přední část) jsou u bx
+    val tb = I.hydraTelo; val bw = 430.0 * sc; val bh = bw * tb.h / tb.w; val vis = .62
     val E = 2.75; var t = 0.0; var n = 0; dimTo = .34
-    val l = light(bx, GY - 60, 380, .0, 0x8CE646)
+    val l = light(bx, GY - 60, 420, .0, 0x8CE646)
     snd(FxSnd.VODA, .7); at(.3) { snd(FxSnd.TEMNY, .55) }
+    fun rise() = eo(clamp((t - .1) / .55)) * (1 - clamp((t - 2.15) / .5).let { it * it })
+    /** Výpad těla dopředu při kousnutích. */
+    fun surge() = (0..2).sumOf { i -> val q = t - strike[i]; if (q < 0) 0.0 else if (q < .12) eo(q / .12) else 1 - eo(clamp((q - .12) / .5)) } * 14
+    fun lift(h: Double) = (1 - rise()) * h
+    val rootY = GY + 12 - bh * vis + bh * .3           // horní obrys ramen
     // Poloha krku i: pata (px, py), natočení r, rozměry spritu (w, h)
-    class Pose(val px: Double, val py: Double, val r: Double, val w: Double, val h: Double, val rise: Double)
+    class Pose(val px: Double, val py: Double, val r: Double, val w: Double, val h: Double)
     fun pose(i: Int): Pose {
-        val im = I.hydra[i]; val h = hgt[i] * (sc / 200.0).coerceIn(.8, 1.3); val w = im.w * h / im.h
-        val rise = eo(clamp((t - .1 - i * .12) / .5)) * (1 - clamp((t - 2.15 - i * .07) / .45).let { it * it })
-        val p0x = bx + d * off[i]; val p0y = GY + 8 + (1 - rise) * h * 1.05
+        val im = I.hydra[i]; val h = hgt[i] * sc; val w = im.w * h / im.h
+        val p0x = bx + d * (off[i] + surge()); val p0y = rootY + 26 + lift(bh * vis + h * .95)
         val q = t - strike[i]
         val idle = -.05 + sin(t * 2.3 + i * 1.9) * .05
         val wind = if (q in -.3..0.0) -.2 * sin((q + .3) / .3 * PI / 2) else 0.0          // napřáhnutí dozadu
         val lunge = when { q < 0 -> 0.0; q < .12 -> eo(q / .12); q < .22 -> 1.0; else -> 1 - eo(clamp((q - .22) / .4)) }
-        // kousnutí: krk se natočí a natáhne (pata zůstává v tůni), aby tlama trefila bod zásahu
+        // kousnutí: krk se natočí a natáhne (pata zůstává v ramenou), aby tlama trefila bod zásahu
         val mx = w * (.99 - baseU[i]); val my = -h * (1 - mouthV[i])
         val tx = d * (hits[i].x - p0x); val ty = hits[i].y - p0y
-        val rb = atan2(ty, tx) - atan2(my, mx); val k = (hypot(tx, ty) / hypot(mx, my)).coerceIn(.75, 1.45)
+        val rb = atan2(ty, tx) - atan2(my, mx); val k = (hypot(tx, ty) / hypot(mx, my)).coerceIn(.75, 1.7)
         val sx = lerp(1.0, k, lunge)
-        // když natažení nestačí, pata se posune jen o zbytek
-        val rest = 1 - k * hypot(mx, my) / hypot(tx, ty)
+        // když natažení nestačí, pata se posune jen málo (zůstane u těla)
+        val rest = (1 - k * hypot(mx, my) / hypot(tx, ty)).coerceIn(0.0, .18)
         val r = lerp(idle + wind, rb, lunge) + (if (q in .12..0.3) sin(q * 90) * .03 else 0.0)
-        return Pose(p0x + (hits[i].x - p0x) * rest * lunge, p0y + (hits[i].y - p0y) * rest * lunge, r, w * sx, h * sx, rise)
+        return Pose(p0x + (hits[i].x - p0x) * rest * lunge, p0y + (hits[i].y - p0y) * rest * lunge, r, w * sx, h * sx)
     }
-    val order = intArrayOf(1, 0, 2)                    // prostřední (nejvyšší) vzadu
+    val order = intArrayOf(0, 1, 2)                    // vzdálenější krk vzadu
     cust({ g ->
-        val pool = eo(clamp(t / .35)) * clamp((E - t) / .35)
+        val pool = eo(clamp(t / .35)) * clamp((E - t) / .35); val ri = rise()
+        val cx = bx - d * bw * .38                      // střed těla za rameny
         if (pool > 0) {
-            g.alpha = .9 * pool; g.oval(bx, GY + 10, 190 * pool, 26 * pool, 0x14260E)
-            g.alpha = .55 * pool; g.oval(bx, GY + 8, 150 * pool, 16 * pool, 0x3F6B22)
-            g.add { g.alpha = .35 * pool; g.blit(glow(0x8CE646), bx, GY, 320 * pool, 80 * pool) }
+            g.alpha = .9 * pool; g.oval(cx, GY + 10, (bw * .62 + 40) * pool, 30 * pool, 0x14260E)
+            g.alpha = .55 * pool; g.oval(cx, GY + 8, (bw * .5 + 30) * pool, 18 * pool, 0x3F6B22)
+            g.add { g.alpha = .35 * pool; g.blit(glow(0x8CE646), cx, GY, (bw + 160) * pool, 90 * pool) }
         }
         g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (GY + 12).toFloat())
-        for (i in order) {
-            val p = pose(i); if (p.rise <= 0) continue
-            g.alpha = clamp(p.rise * 3)
-            g.at(p.px, p.py, p.r, d < 0) { g.img(I.hydra[i], -p.w * baseU[i], -p.h, p.w, p.h) }
+        if (ri > 0) {
+            g.alpha = clamp(ri * 3)
+            for (i in order) { val p = pose(i); g.at(p.px, p.py, p.r, d < 0) { g.img(I.hydra[i], -p.w * baseU[i], -p.h, p.w, p.h) } }
+            // tělo přes paty krků: ramena (pravý okraj spritu) u bx
+            val by = GY + 12 - bh * vis + lift(bh * vis + 20) + sin(t * 2.1) * 3
+            g.at(bx + d * surge() * .6, by, 0.0, d < 0) { g.img(tb, -bw * .9, 0.0, bw, bh) }
         }
         g.c.restore(); g.alpha = 1.0
-        // vlnky kolem krků na hladině
-        if (pool > 0) for (i in 0..2) { val x = bx + d * off[i]; val k = ((t * 1.3 + i * .37) % 1.0)
-            g.alpha = (1 - k) * .55 * pool; g.at(x, GY + 10, sy = .22) { g.arc(0, 0, 26 + 70 * k, 0.0, 2 * PI, 0xA9D46A, 3 * (1 - k) + 1) } }
+        // vlnky na hladině kolem těla
+        if (pool > 0) for (i in 0..2) { val x = cx + d * (i - 1) * bw * .3; val k = ((t * 1.3 + i * .37) % 1.0)
+            g.alpha = (1 - k) * .55 * pool; g.at(x, GY + 10, sy = .22) { g.arc(0, 0, 40 + 90 * k, 0.0, 2 * PI, 0xA9D46A, 3 * (1 - k) + 1) } }
         g.alpha = 1.0
     }) { dt ->
         t += dt
         l.i = .4 * clamp(t / .4) * clamp((E - t) / .5)
-        if (t < 2.2 && R() < dt * 14) smoke(bx + rnd(-140, 140), GY + 4, rnd(-20, 20), rnd(-50, -20), 26, rnd(70, 110), rnd(.8, 1.3), .45, I.green, ay = -8)
-        if (t < 2.4 && R() < dt * 18) spark(bx + rnd(-150, 150), GY + 6, rnd(-30, 30), rnd(-160, -60), pickC(0x8CE646, 0x5A8A34), rnd(.3, .6), 500, rnd(2, 4))   // cákance
+        val cx = bx - d * bw * .38
+        if (t < 2.2 && R() < dt * 18) smoke(cx + rnd(-bw * .5, bw * .5), GY + 4, rnd(-20, 20), rnd(-50, -20), 26, rnd(70, 110), rnd(.8, 1.3), .45, I.green, ay = -8)
+        if (t < 2.4 && R() < dt * 22) spark(cx + rnd(-bw * .5, bw * .5), GY + 6, rnd(-30, 30), rnd(-160, -60), pickC(0x8CE646, 0x5A8A34), rnd(.3, .6), 500, rnd(2, 4))   // cákance
+        if (t in .1..0.6 && R() < dt * 40) spark(cx + rnd(-bw * .45, bw * .45), GY + 4, rnd(-60, 60), rnd(-320, -140), pickC(0xA9D46A, 0x5A8A34), rnd(.4, .8), 600, rnd(2, 5))   // voda z vynořování
         if (n < 3 && t >= strike[n] + .12) {
             val p = hits[n]; n++; val m = n
             snd(FxSnd.SEK, .55); snd(FxSnd.KREV, .45); stop = .05; shake = max(shake, 6.0 + m); b.shake = 8.0

@@ -39,9 +39,9 @@ import androidx.compose.ui.unit.sp
 //   2. kolo   Strážní oheň – aura (hrad +4, Aura (2): hrad +3); kámen navíc na začátku (TUTORIAL_EXTRA_STONES)
 //             soupeř: Mobilizace + Ogr 9 (hradby 13 → 4); na začátku 3. a 4. kola tik aury hrad +3
 //   3. kolo   zahodit Zoufalého žolda (+3 útok) → Rychlý útok 6 → Ogr 9: hrad soupeře 4
-//             soupeř: Zoufalý žold 5 (hradby 5)
+//             soupeř: Zemní val (hradby 0 → 11), aby finále ukázalo, že Ohnivá koule hradby přeskočí
 //   4. kolo   Ohnivá koule −8 přímo do hradu → výhra
-// Při změně karet 012/007/160/051/001/132/047/003/046 je potřeba čísla přepočítat (TutorialScriptTest).
+// Při změně karet 012/007/160/051/001/132/047/003/046/033 je potřeba čísla přepočítat (TutorialScriptTest).
 // Rozložení: Aréna i klasické – texty o panelu surovin a o zahrání/zahození mají variantu pro Arénu.
 // ============================================================
 
@@ -62,7 +62,7 @@ internal val TUTORIAL_PLAYER_ORDER = listOf("012", "007", "160", "051", "001", "
 internal const val TUTORIAL_EXTRA_STONES = 1
 
 /** Soupeřova úvodní ruka = karty, které zahraje, v pořadí zahrání. */
-internal val TUTORIAL_AI_ORDER = listOf("046", "012", "047", "132")
+internal val TUTORIAL_AI_ORDER = listOf("046", "012", "047", "033")
 
 /** Hráčův balíček pro tutoriál v pevném pořadí (nemíchá se). */
 internal fun tutorialPlayerDeck(allCards: List<Card>): List<Card> {
@@ -122,6 +122,7 @@ internal val TUTORIAL_STEPS: List<TutStep> = listOf(
     TutStep(TutExpect.Opponent) { s, _ -> s.tutOpponentAgain },
 
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_WALL))  { s, _ -> s.tutOpponentCombo },
+    TutStep(TutExpect.Info) { s, _ -> s.tutPileLog },
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_CASTLE, TutTarget.AURAS)) { s, _ -> s.tutAuraTick },
     TutStep(TutExpect.Discard("132"), setOf(TutTarget.RES_AMOUNTS)) { s, _ ->
         (if (GameSettings.arenaLayout) s.tutDiscardMercDrag else s.tutDiscardMerc).format(cardName("132")) },
