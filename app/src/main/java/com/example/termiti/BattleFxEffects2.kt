@@ -64,7 +64,7 @@ internal fun BattleFx.colossus() {
     cust({ g -> if (age < T4) { val y = bot(); g.at(x, y, 0.0, d < 0) { if (age > T1 && age < T2) for (i in 3 downTo 1) { g.alpha = .14; g.img(I.pest, -w / 2, -h - i * 46, w, h) }; g.alpha = 1.0; g.img(I.pest, -w / 2, -h, w, h); g.add { g.alpha = .3 + .12 * sin(T * 9); g.img(glow(0x46EBDC), -w * .4, -h * .62, w * .8, h * .5) } } } }) { dt ->
         age += dt; l.i = if (age < T2) .25 else max(0.0, l.i - dt * .9); if (age < T1) { shake = max(shake, 2.0); if (R() < dt * 30) stone(x + rnd(-w * .4, w * .4), bot() - 20, rnd(-20, 20), rnd(20, 120), rnd(2, 6)) }
         if (!hit && age > T2) {
-            hit = true; stop = .15; shake = 32.0; b.shake = 20.0; dimTo = .1; flash = .08; flashC = 0xBEFFF5; l.i = 1.5; spr(glow(0xBEFFF5), x, low, 160, 520, .18, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
+            hit = true; snd(FxSnd.TEZKY, 1.0); snd(FxSnd.VYBUCH, .8); stop = .15; shake = 32.0; b.shake = 20.0; dimTo = .1; flash = .08; flashC = 0xBEFFF5; l.i = 1.5; spr(glow(0xBEFFF5), x, low, 160, 520, .18, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
             repeat(22) { val a = rnd(-PI, 0); smoke(x + rnd(-110, 110), GY - rnd(0, 40), cos(a) * rnd(120, 420), sin(a) * rnd(20, 150), 60, rnd(170, 260), rnd(1.1, 2), .85, I.dustS) }; repeat(50) { stone(x + rnd(-130, 130), GY - rnd(0, 120), rnd(-480, 480), rnd(-640, -80), rnd(5, 17)) }; repeat(40) { spark(x + rnd(-120, 120), GY - rnd(0, 60), rnd(-560, 560), rnd(-520, -40), pickC(0x6EFFEB, 0xC8FFFA)) }
             for (q in all) if (q.flip == b.flip) q.shake = 18.0
             onHit(1.0)

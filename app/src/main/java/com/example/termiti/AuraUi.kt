@@ -83,6 +83,8 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_SINKHOLE   -> AuraInfo("C51", Color(0xFFB45AC8))
     AURA_CRIPPLE    -> AuraInfo("163", Color(0xFF6E9CFF))
     AURA_LEECH      -> AuraInfo("176", Color(0xFFE0485A))
+    AURA_PRICE      -> AuraInfo("121", Color(0xFFFFA040))
+    AURA_HEX        -> AuraInfo("107", Color(0xFFB46EFF))
     AURA_LEGION     -> AuraInfo("168", Color(0xFF9FE0C0))
     AURA_SHRINE     -> AuraInfo("171", Color(0xFF5AA0FF))
     AURA_QUARRY     -> AuraInfo("172", Color(0xFFB8A27A))

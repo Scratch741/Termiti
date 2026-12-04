@@ -111,6 +111,32 @@ class ArchetypeCardsTest {
         assertEquals(3, card("161").cost)   // Kovárna za 3 jako Svatyně a Kamenická huť
     }
 
+    @Test fun priceCurseAndHexTickOnVictimsTurn() {
+        val me = PlayerState(); val opp = PlayerState()
+        opp.hand.addAll(filler(3))
+        applyEffects(card("121").effects + card("107").effects, me, opp, allCards)
+        assertEquals(setOf(AURA_PRICE, AURA_HEX), opp.auras.map { it.kind }.toSet())
+        assertTrue(opp.hand.all { it.costModifier == 0 })                  // zdraží až na začátku soupeřova tahu
+        opp.resources[ResourceType.ATTACK] = 5; opp.resources[ResourceType.STONES] = 1
+        opp.mines.clear()
+        startTurn(opp, me)
+        assertTrue(opp.hand.all { it.costModifier == 1 })
+        assertEquals(3, opp.resources[ResourceType.ATTACK]); assertEquals(0, opp.resources[ResourceType.STONES])
+        assertTrue(opp.auras.none { it.kind == AURA_PRICE })                // Kletba (1) po jednom tiku zmizí
+        startTurn(opp, me)
+        assertEquals(1, opp.resources[ResourceType.ATTACK])                 // Prokletí (2) tikne podruhé
+        assertTrue(opp.auras.isEmpty())
+    }
+
+    @Test fun crippleReducesAllDamage() {
+        val me = PlayerState(castleHP = 50, wallHP = 10); val opp = PlayerState()
+        applyEffects(card("163").effects, me, opp, allCards)              // Ochromení na soupeře
+        opp.mines.clear(); startTurn(opp, me)
+        applyEffects(listOf(CardEffect.AttackCastle(8), CardEffect.AttackWall(5), CardEffect.AttackPlayer(2)), opp, me, allCards)
+        assertEquals(50 - 5, me.castleHP)    // hrad 8 − 3
+        assertEquals(10 - 2, me.wallHP)      // hradby 5 − 3, útok 2 − 3 = 0
+    }
+
     @Test fun cleansingRemovesAllOwnCursesButKeepsAuras() {
         val me = PlayerState(); val opp = PlayerState()
         me.addAura(AURA_PLAGUE, 3, 3); me.addAura(AURA_SINKHOLE, 3, 6); me.addAura(AURA_BONFIRE, 2, 3)

@@ -1540,17 +1540,19 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             val name = LanguageManager.cardName(src, src)
             log.appendLog(when (a.kind) {
                 AURA_MASONS -> ls.logAuraWall.format(name, who, a.amount)
-                AURA_CAMP   -> ls.logAuraAttack.format(name, who, (a.amount + self.attackBonus).coerceAtLeast(0))
+                AURA_CAMP   -> ls.logAuraAttack.format(name, who, (a.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0))
                 AURA_PLAGUE -> ls.logAuraPlague.format(name, who, a.amount)
                 AURA_BONFIRE -> ls.logAuraCastle.format(name, who, a.amount)
                 AURA_FORGE   -> ls.logAuraForge.format(name, who, a.amount)
                 AURA_OBSERVATORY -> ls.logAuraDraw.format(name, who, a.amount)
                 AURA_SINKHOLE -> ls.logAuraSink.format(name, who, a.amount)
                 AURA_LEECH    -> ls.logAuraLeech.format(name, who, a.amount, a.amount)
+                AURA_PRICE    -> ls.logAuraPrice.format(name, who, a.amount)
+                AURA_HEX      -> ls.logAuraHex.format(name, who, a.amount, a.amount)
                 AURA_CRIPPLE  -> ls.logAuraCripple.format(name, who, a.amount)
                 AURA_SHRINE   -> ls.logAuraMagic.format(name, who, a.amount)
                 AURA_QUARRY   -> ls.logAuraStone.format(name, who, a.amount)
-                AURA_LEGION   -> ls.logAuraLegion.format(name, who, (a.amount + self.attackBonus).coerceAtLeast(0))
+                AURA_LEGION   -> ls.logAuraLegion.format(name, who, (a.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0))
                 AURA_ALTAR    -> ls.logAuraAltar.format(name, who, a.amount, a.amount)
                 else        -> ls.logAuraMoon.format(name, who, a.amount)
             })
@@ -2391,7 +2393,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun necroNote(card: Card, p: PlayerState): String? {
         // Zrcadlo / Klon / Shapeshifter: efekty kopírované karty
         val fx = card.fxSource().effects.filterIsInstance<CardEffect.AttackPerDiscard>().firstOrNull() ?: return null
-        return ls.logNoteDamage.format((fx.damage(p.discardPile.size) + p.attackBonus).coerceAtLeast(0))
+        return ls.logNoteDamage.format((fx.damage(p.discardPile.size) + p.attackBonus - p.damageMalus).coerceAtLeast(0))
     }
 
     /**

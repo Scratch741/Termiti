@@ -62,7 +62,7 @@ fun applyEffects(
         }
 
         is CardEffect.AttackPlayer  -> {
-            val total    = (effect.amount + self.attackBonus).coerceAtLeast(0)
+            val total    = (effect.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0)
             val dmg      = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             val overflow = total - dmg
@@ -70,10 +70,10 @@ fun applyEffects(
         }
 
         is CardEffect.AttackWall    ->
-            opponent.wallHP = (opponent.wallHP - effect.amount).coerceAtLeast(0)
+            opponent.wallHP = (opponent.wallHP - (effect.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0)).coerceAtLeast(0)
 
         is CardEffect.AttackCastle  ->
-            opponent.castleHP -= effect.amount
+            opponent.castleHP -= (effect.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0)
 
         is CardEffect.StealResource -> {
             val taken = minOf(effect.amount, opponent.resources[effect.type] ?: 0)
@@ -297,7 +297,7 @@ fun applyEffects(
 
         // ── X-kost efekty ─────────────────────────────────────────────────────
         is CardEffect.XScaledAttackPlayer -> {
-            val dmg     = xValue / effect.divisor
+            val dmg     = (xValue / effect.divisor + self.attackBonus - self.damageMalus).coerceAtLeast(0)
             val wallDmg = dmg.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= wallDmg
             val overflow = dmg - wallDmg
@@ -305,7 +305,7 @@ fun applyEffects(
         }
 
         is CardEffect.XScaledAttackCastle ->
-            opponent.castleHP -= xValue / effect.divisor
+            opponent.castleHP -= (xValue / effect.divisor + self.attackBonus - self.damageMalus).coerceAtLeast(0)
 
         is CardEffect.XScaledBuildCastle ->
             self.castleHP = (self.castleHP + xValue / effect.divisor).coerceAtMost(MAX_CASTLE)
@@ -329,7 +329,7 @@ fun applyEffects(
         }
 
         is CardEffect.WallStrike -> {
-            val total = (self.wallHP + self.attackBonus).coerceAtLeast(0)
+            val total = (self.wallHP + self.attackBonus - self.damageMalus).coerceAtLeast(0)
             self.wallHP = 0
             val dmg = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
@@ -337,7 +337,7 @@ fun applyEffects(
         }
 
         is CardEffect.AttackPerDiscard -> {
-            val total = (effect.damage(self.discardPile.size) + self.attackBonus).coerceAtLeast(0)
+            val total = (effect.damage(self.discardPile.size) + self.attackBonus - self.damageMalus).coerceAtLeast(0)
             val dmg   = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             if (total > dmg) opponent.castleHP -= total - dmg
@@ -360,7 +360,7 @@ fun applyEffects(
             self.resources[effect.type] = ((self.resources[effect.type] ?: 0) + self.wallHP / effect.per.coerceAtLeast(1)).coerceAtMost(MAX_RESOURCE)
 
         is CardEffect.MomentumAttack -> {
-            val total = (effect.base + self.attackCardsThisTurn * effect.bonusPerAttack + self.attackBonus).coerceAtLeast(0)
+            val total = (effect.base + self.attackCardsThisTurn * effect.bonusPerAttack + self.attackBonus - self.damageMalus).coerceAtLeast(0)
             val dmg   = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             val overflow = total - dmg
@@ -446,7 +446,7 @@ fun extendAuras(self: PlayerState, turns: Int) {
 fun applyAuraBonuses(fired: List<Aura>, self: PlayerState) {
     for (a in fired) when (a.kind) {
         AURA_BLOOD_MOON -> self.attackBonusTurn += a.amount
-        AURA_CRIPPLE    -> self.attackBonusTurn -= a.amount
+        AURA_CRIPPLE    -> self.damageMalusTurn += a.amount
     }
 }
 
@@ -460,6 +460,10 @@ fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState, allCards: L
         AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
+        // Prokletí: oběť ztratí útok a kámen
+        AURA_HEX    -> for (t in listOf(ResourceType.ATTACK, ResourceType.STONES)) self.resources[t] = ((self.resources[t] ?: 0) - a.amount).coerceAtLeast(0)
+        // Kletba cen: karty v ruce oběti zdraží
+        AURA_PRICE  -> for (i in self.hand.indices) self.hand[i] = self.hand[i].copy(costModifier = self.hand[i].costModifier + a.amount)
         // Pijavice: oběť (vlastník kletby) ztratí hrad, ten, kdo ji seslal, ho získá
         AURA_LEECH  -> if (!self.warded) { val n = minOf(a.amount, self.castleHP.coerceAtLeast(0)); self.castleHP -= n; opponent.castleHP = (opponent.castleHP + n).coerceAtMost(MAX_CASTLE) }
         AURA_BONFIRE -> self.castleHP = (self.castleHP + a.amount).coerceAtMost(MAX_CASTLE)
@@ -513,7 +517,7 @@ fun undoTurnBonus(p: PlayerState, a: Aura) {
     if (a.kind !in p.lastAuraTick) return
     when (a.kind) {
         AURA_BLOOD_MOON -> if (p.attackBonusTurn > 0) p.attackBonusTurn -= minOf(a.amount, p.attackBonusTurn)
-        AURA_CRIPPLE    -> if (p.attackBonusTurn < 0) p.attackBonusTurn += minOf(a.amount, -p.attackBonusTurn)
+        AURA_CRIPPLE    -> if (p.damageMalusTurn > 0) p.damageMalusTurn -= minOf(a.amount, p.damageMalusTurn)
     }
 }
 

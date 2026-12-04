@@ -78,7 +78,7 @@
     "logAuraWall": "%s: %s hradby +%d",
     "logAuraAttack": "%s: %s zaútočí za %d",
     "logAuraPlague": "%s: %s hrad −%d",
-    "logAuraMoon": "%s: %s útoky v tomto tahu +%d",
+    "logAuraMoon": "%s: %s poškození v tomto tahu +%d",
     "auraYours": "Tvoje aura, zbývá kol: %d",
     "auraTheirs": "Soupeřova aura, zbývá kol: %d",
     "auraThisTurn": "Platí do konce tahu",
@@ -105,7 +105,9 @@
     "logAuraDraw": "%s: %s lízne %d",
     "logAuraSink": "%s: %s hradby −%d",
     "logAuraLeech": "%s: %s hrad −%d, soupeř hrad +%d",
-    "logAuraCripple": "%s: %s útoky v tomto tahu −%d",
+    "logAuraPrice": "%s: %s karty v ruce dražší o %d",
+    "logAuraHex": "%s: %s útok −%d, kámen −%d",
+    "logAuraCripple": "%s: %s poškození v tomto tahu −%d",
     "decisionWarTitle": "VÁLEČNÁ RADA",
     "decisionWar": "Vyber **jednu** možnost",
     "effAttack": "Zaútočí za %d.",
@@ -1268,7 +1270,7 @@
     },
     "107": {
       "name": "Prokletí",
-      "desc": "Zaútočí za 3, soupeř ztratí 3 útoku a 3 kameny. Chaos +2."
+      "desc": "Zaútočí za 3, chaos +2. **Kletba (2):** ztratíš 2 útoku a 2 kameny."
     },
     "108": {
       "name": "Likvidace",
@@ -1324,7 +1326,7 @@
     },
     "121": {
       "name": "Kletba cen",
-      "desc": "Všechny karty v soupeřově ruce zdraží o 1."
+      "desc": "**Kletba (1):** karty v ruce zdraží o 1."
     },
     "122": {
       "name": "Stavební posila",
@@ -1508,7 +1510,7 @@
     },
     "157": {
       "name": "Cech stavitelů",
-      "desc": "**Aura (3):** hradby +8."
+      "desc": "**Aura (3):** hradby +7."
     },
     "158": {
       "name": "Polní tábor",
@@ -1520,7 +1522,7 @@
     },
     "C49": {
       "name": "Krvavý měsíc",
-      "desc": "Zaútočí za 8.\n**Aura (2):** tvé útoky +3."
+      "desc": "Zaútočí za 8.\n**Aura (2):** poškození +3."
     },
     "C50": {
       "name": "Mor",
@@ -1544,7 +1546,7 @@
     },
     "163": {
       "name": "Ochromení",
-      "desc": "**Kletba (2):** útoky −3."
+      "desc": "**Kletba (2):** poškození −3."
     },
     "164": {
       "name": "Válečná rada",

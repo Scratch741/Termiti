@@ -102,6 +102,7 @@ object RogueBattleCodec {
         })
         p.lastPlayedCard?.let { put("lastPlayed", cardToJson(it)) }
         if (p.attackBonusTurn != 0) put("abt", p.attackBonusTurn)
+        if (p.damageMalusTurn != 0) put("dmt", p.damageMalusTurn)
         if (p.cardAttackBoost.isNotEmpty()) put("cab", JSONObject().apply { p.cardAttackBoost.forEach { (k, v) -> put(k, v) } })
         if (p.auras.isNotEmpty()) put("auras", JSONArray().apply { p.auras.forEach { put(JSONObject().put("k", it.kind).put("t", it.turnsLeft).put("a", it.amount)) } })
     }
@@ -156,6 +157,7 @@ object RogueBattleCodec {
         }
         ps.lastPlayedCard = o.optJSONObject("lastPlayed")?.let { cardFromJson(it, all) }
         ps.attackBonusTurn = o.optInt("abt", 0)
+        ps.damageMalusTurn = o.optInt("dmt", 0)
         o.optJSONObject("cab")?.let { b -> b.keys().forEach { k -> ps.cardAttackBoost[k] = b.getInt(k) } }
         o.optJSONArray("auras")?.let { arr -> for (i in 0 until arr.length()) arr.getJSONObject(i).let { ps.auras.add(Aura(it.getString("k"), it.getInt("t"), it.optInt("a", 0))) } }
         return ps

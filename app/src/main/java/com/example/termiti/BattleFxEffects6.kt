@@ -125,6 +125,17 @@ internal fun BattleFx.moonTick() {
     }
 }
 
+/** Tik Kletby cen (oranžově) a Prokletí (fialově): nad hradem oběti se roztočí vír a rozprsknou se jiskry. */
+internal fun BattleFx.priceTick(c1: Int = 0xFF8C28, c2: Int = 0xFFC850) {
+    val b = target; val c = V(b.cx, GY - b.s * .9); var t = 0.0; val E = 1.3
+    snd(FxSnd.TEMNY, .4); at(.2) { snd(FxSnd.KOV, .5) }
+    cust({ g -> val k = clamp(t / .2) * clamp((E - t) / .4); g.add { g.alpha = .55 * k; g.blit(glow(c1), c.x, c.y, 160) }; g.alpha = k; g.blit(I.swirl[1], c.x, c.y, 110, 110, T * 6) }) { dt ->
+        t += dt
+        if (t < .9 && R() < dt * 30) spark(c.x + rnd(-60, 60), c.y + rnd(-30, 30), rnd(-80, 80), rnd(-160, -40), pickC(c2, c1), rnd(.4, .7), 300)
+        t < E
+    }
+}
+
 /** Tik Pijavice: z hradu oběti se vysají rudé kapky krve a obloukem odletí k hradu toho, kdo kletbu seslal. */
 internal fun BattleFx.leechTick() {
     val b = target; val s = src(); dimTo = .25

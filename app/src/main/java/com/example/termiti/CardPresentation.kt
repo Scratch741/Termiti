@@ -493,7 +493,7 @@ object CardPresentation {
         "156" to CardPres("Do začátku tvého dalšího tahu nemůžeš přijít o hrad ani hradby.",
             R.drawable.art_neprurazna_magie, "Magie",
             artScale = 0.80f, soundResId = R.raw.neprurazna_magie),
-        "157" to CardPres("**Aura (3):** hradby +8.",
+        "157" to CardPres("**Aura (3):** hradby +7.",
             R.drawable.art_cech_stavitelu, "Kámen",
             artScale = 0.80f, soundResId = R.raw.cech_stavitelu),
         "158" to CardPres("Zaútočí za 5.\n**Aura (2):** zaútočí za 5.",
@@ -502,7 +502,7 @@ object CardPresentation {
         "159" to CardPres("Zruší všechny kletby na tobě. | **Zahození:** magie +2.",
             R.drawable.art_ocista, "Magie",
             artScale = 0.80f, soundResId = R.raw.ocista),
-        "C49" to CardPres("Zaútočí za 8.\n**Aura (2):** tvé útoky +3.",
+        "C49" to CardPres("Zaútočí za 8.\n**Aura (2):** poškození +3.",
             R.drawable.art_krvavy_mesic, "Chaos",
             artScale = 0.80f, soundResId = R.raw.krvavy_mesic),
         "C50" to CardPres("Poškodí hrad −5.\n**Kletba (3):** hrad −3.",
@@ -520,7 +520,7 @@ object CardPresentation {
         "C51" to CardPres("Poškodí hrad −6.\n**Kletba (3):** hradby −6.",
             R.drawable.art_propadlina, "Chaos",
             artScale = 0.80f, soundResId = R.raw.propadlina),
-        "163" to CardPres("**Kletba (2):** útoky −3.",
+        "163" to CardPres("**Kletba (2):** poškození −3.",
             R.drawable.art_ochromeni, "Magie",
             artScale = 0.80f, soundResId = R.raw.ochromeni),
         "164" to CardPres("**Rozhodnutí:** zaútočí za 6, hradby +8, nebo útok +5. [Combo]",
@@ -585,7 +585,7 @@ object CardPresentation {
         "104" to CardPres("Zaútočí za 5, důl útoku +1.",
             R.drawable.art_valecny_trenink, "Důl",
             artScale = 0.80f, soundResId = R.raw.valecny_trenink),   // čtvercový art 512×512 (2026-11-19)
-        "107" to CardPres("Zaútočí za 3, soupeř ztratí 3 útoku a 3 kameny. Chaos +2.",
+        "107" to CardPres("Zaútočí za 3, chaos +2. **Kletba (2):** ztratíš 2 útoku a 2 kameny.",
             R.drawable.art_prokleti, "Magie",
             artScale = 0.80f, soundResId = R.raw.prokleti),
 
@@ -789,7 +789,7 @@ object CardPresentation {
             descriptionEn = "All cards in your hand cost 1 less."
         , soundResId = R.raw.hromadna_sleva),
         "121" to CardPres(
-            "Všechny karty v soupeřově ruce zdraží o 1.",
+            "**Kletba (1):** karty v ruce zdraží o 1.",
             R.drawable.art_kletba_cen, "Chaos",
             artScale = 0.80f,
             descriptionEn = "All cards in the opponent's hand cost 1 more."

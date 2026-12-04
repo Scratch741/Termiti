@@ -5,25 +5,27 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | Aura | Karta | Na kom | Co dělá | kola |
 |---|---|---|---|---|
 | `WARD` | Neprůrazná magie | na sobě | hrad ani hradby nemůžou klesnout | 1 |
-| `MASONS` | Cech stavitelů (4 kámen, R) | na sobě | na začátku tahu hradby +8 | 3 |
+| `MASONS` | Cech stavitelů (4 kámen, R) | na sobě | na začátku tahu hradby +7 | 3 |
 | `CAMP` | Polní tábor (4 útok, R; hned zaútočí za 5) | na sobě | na začátku tahu zaútočí za 5 | 2 |
-| `BLOOD_MOON` | Krvavý měsíc (4 chaos, E; hned zaútočí za 8) | na sobě | na začátku tahu: útoky na hráče v tomto tahu (`AttackPlayer`, `MomentumAttack`, `WallStrike`, `AttackPerDiscard`, tik Polního tábora) +3 (`attackBonusTurn`) | 2 |
+| `BLOOD_MOON` | Krvavý měsíc (4 chaos, E; hned zaútočí za 8) | na sobě | na začátku tahu: **všechno poškození** v tomto tahu +N (`attackBonusTurn`; AttackPlayer, AttackCastle, AttackWall, XScaled útoky, Momentum, WallStrike, AttackPerDiscard, tik Polního tábora a Legie) | 2 |
 | `PLAGUE` | Mor (4 chaos, R; hned hrad −5) | na soupeři | na začátku jeho tahu hrad −3 | 3 |
 | `BONFIRE` | Strážní oheň (`"160"`, 3 kámen, C; hned hrad +4) | na sobě | na začátku tahu hrad +3 | 2 |
 | `FORGE` | Kovárna (`"161"`, 2 útok, C) | na sobě | na začátku tahu útok (surovina) +3 | 3 |
 | `OBSERVATORY` | Hvězdná observatoř (`"162"`, 3 magie, R) | na sobě | na začátku tahu lízne 1 kartu navíc (`auraExtraDraw` – líz provede volající: GameViewModel u běžného lízu na začátku tahu, server `extraDraw` v `_advanceTurn`) | 3 |
 | `SINKHOLE` | Propadlina (`"C51"`, 4 chaos, R; hned hrad −6) | na soupeři | na začátku jeho tahu hradby −6 (ne pod 0) | 3 |
-| `CRIPPLE` | Ochromení (`"163"`, 3 magie, R) | na soupeři | na začátku jeho tahu: jeho útoky na hráče v tomto tahu −3 (`attackBonusTurn` záporný; útok nikdy pod 0, takže hradby nepřibudou) | 2 |
+| `CRIPPLE` | Ochromení (`"163"`, 3 magie, R) | **kletba** na soupeři | na začátku jeho tahu: všechno jeho poškození v tomto tahu −N (`damageMalusTurn`, nikdy pod 0) | 2 |
 | `LEGION` | Nemrtvá legie (`"168"`, 5 magie, E) | na sobě | na začátku tahu zaútočí za N (5) a zamíchá do balíčku 1 Kostlivce (`"166"`, `SKELETON_ID`, `LEGION_SKELETONS`) | 3 |
 | `SHRINE` | Svatyně (`"171"`, 3 magie, C) | na sobě | na začátku tahu magie +N | 3 |
 | `QUARRY` | Kamenická huť (`"172"`, 3 kámen, C) | na sobě | na začátku tahu kámen +N | 3 |
 | `ALTAR` | Oltář světla (`"174"`, 6 kámen, E; hned hrad +6) | na sobě | na začátku tahu hrad +N, hradby +N (N = 3) | 3 |
 | `LICH` | Lich (`"175"`, 7 magie, L; hned útok 8 a 3 Kostlivci do balíčku) | na sobě | **trvalá** (`PERMANENT_AURAS`): neubývá, `ExtendAuras` ji neprodlužuje; dokud trvá, Kostlivci (`"166"`) útočí o N víc (`PlayerState.attackBoostFor`, server `playEffects`) | ∞ (turns 1) |
-| `LEECH` | Pijavice (`"176"`, 4 magie, R) | **kletba** na soupeři | na začátku tahu oběti: hrad −N, ten, kdo kletbu seslal, hrad +N (Neprůrazná magie chrání) | 3 |
+| `LEECH` | Pijavice (`"176"`, 2 magie, R) | **kletba** na soupeři | na začátku tahu oběti: hrad −N, ten, kdo kletbu seslal, hrad +N (Neprůrazná magie chrání) | 3 |
+| `PRICE` | Kletba cen (`"121"`, 2 chaos, R) | **kletba** na soupeři | na začátku tahu oběti: karty v ruce `costModifier` +N | 1 |
+| `HEX` | Prokletí (`"107"`, 3 magie, E; hned útok 3, chaos +2) | **kletba** na soupeři | na začátku tahu oběti: útok −N, kámen −N | 2 |
 
 **Keyword „Aura (N)“** v textu karty (tučně jako ostatní keywordy: `**Aura (N):**`, i v popupu odznaku přes `parseCardDesc`): spouští se na začátku tahu vlastníka, N = kolikrát (kol). Např. Mor „Poškodí hrad −5. Aura (3): soupeřův hrad −3“. Vysvětlení keywordu je v popupu odznaku aury (`auraKeyword`). Neprůrazná magie zůstává s vlastním textem (`Ward`, ne tik).
 
-**Rušení aur:** Průzkumník (`"D01"`) při zahrání `DispelRandomAura` – zruší soupeři náhodnou auru, ale ne kletbu, kterou na něj seslal hrající (`CURSE_AURAS` = PLAGUE, SINKHOLE, CRIPPLE). Očista (`"159"`, 2 magie, R): `DecisionDispelAura` – Rozhodnutí v overlayi (stejně jako jiná rozhodnutí), volby = aury obou stran jako karty s artem (`auraOptionCards`, id `__aura_me_KIND` / `__aura_opp_KIND`, popis „Tvoje/Soupeřova aura, zbývá kol: N“); bez aur se rozhodnutí přeskočí. Zahození: magie +2. AI vybírá přes `bestDispel` (nejsilnější soupeřova posila vs. nejhorší vlastní kletba, `auraWorth`). Server: `_buildDecisionOptions` (pole `auraTurns`), `_resolveDecision` (ověří volbu proti nabídce).
+**Rušení aur:** Průzkumník (`"D01"`) při zahrání `DispelRandomAura` – zruší soupeři náhodnou auru, ale ne kletbu, kterou na něj seslal hrající (`CURSE_AURAS` = PLAGUE, SINKHOLE, CRIPPLE, LEECH, PRICE, HEX). Očista (`"159"`, 2 magie, R): `DecisionDispelAura` – Rozhodnutí v overlayi (stejně jako jiná rozhodnutí), volby = aury obou stran jako karty s artem (`auraOptionCards`, id `__aura_me_KIND` / `__aura_opp_KIND`, popis „Tvoje/Soupeřova aura, zbývá kol: N“); bez aur se rozhodnutí přeskočí. Zahození: magie +2. AI vybírá přes `bestDispel` (nejsilnější soupeřova posila vs. nejhorší vlastní kletba, `auraWorth`). Server: `_buildDecisionOptions` (pole `auraTurns`), `_resolveDecision` (ověří volbu proti nabídce).
 
 **Prodloužení a náhodná aura:** Věčný plamen (`"173"`, 2 magie, R, combo): `ExtendAuras(2)` – tvé aury (ne kletby od soupeře, ne ward) +2 kola (`extendAuras`). Zahození: `RandomAura` – náhodná aura z `RANDOM_AURAS` (Strážní oheň, Kovárna, Observatoř, Svatyně, Kamenická huť se stejnými hodnotami jako na kartách). Kniha zaklínadel (`"170"`, 3 magie, R, combo): `DecisionChooseType("AURA", 4, 2)` – 4 náhodné karty s aurou ze hry (`Card.isAuraCard` = `AddAura` nebo `Ward`, `matchesChooseType`), vybraná do ruky −2.
 
@@ -58,3 +60,4 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 - 2026-12-04: Aury `LEGION`, `SHRINE`, `QUARRY`, `ALTAR` (karty 168, 171, 172, 174), `ExtendAuras`, `RandomAura` (Věčný plamen 173), rozhodnutí AURA (Kniha zaklínadel 170).
 - 2026-12-04: Trvalá aura `LICH` (Lich 175) – `PERMANENT_AURAS` (klient PlayerState, server engine.js): bez odpočtu, Věčný plamen ji neprodlužuje, odznak ∞, detail „Trvalá“ + vysvětlivka `auraKeywordPermanent`. Odznak aury ukazuje změnu kol letícím +N/−N.
 - 2026-12-04: Kletba `LEECH` (Pijavice 176), náhodná kletba `RandomCurse` (Prokletý idol 177, `RANDOM_CURSES` = Mor, Propadlina, Ochromení, Pijavice). Očista (`CleanseCurses`) ruší všechny kletby na sobě. Kovárna za 3.
+- 2026-12-04: Kletby `PRICE` (Kletba cen) a `HEX` (Prokletí) – dřív jednorázové efekty, teď kletby (vidět, Očista je ruší, zabírají místo pro aury).

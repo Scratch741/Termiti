@@ -62,6 +62,10 @@ const val AURA_QUARRY = "QUARRY"
 const val AURA_ALTAR = "ALTAR"
 /** Pijavice (kletba na soupeři): na začátku tahu vlastníka mu ubere amount hradu a soupeř (kdo ji seslal) ho získá. */
 const val AURA_LEECH = "LEECH"
+/** Kletba cen (kletba na soupeři): na začátku tahu vlastníka mu zdraží karty v ruce o amount. */
+const val AURA_PRICE = "PRICE"
+/** Prokletí (kletba na soupeři): na začátku tahu vlastníka ztratí amount útoku a amount kamene. */
+const val AURA_HEX = "HEX"
 /** Lich: trvalá aura (neubývá, Věčný plamen ji neprodlužuje) – tvoji Kostlivci útočí o amount víc, dokud trvá. */
 const val AURA_LICH = "LICH"
 /** Aury bez odpočtu kol: platí, dokud je nezruší Očista / Průzkumník nebo nevypadnou jako nejstarší. */
@@ -72,16 +76,16 @@ const val SKELETON_ID = "166"
 val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), Triple(AURA_OBSERVATORY, 3, 1),
     Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3))
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
-val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH)
+val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX)
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
 val RANDOM_CURSES = listOf(Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 2))
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
-    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_LEECH to "176")
+    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
-val TICK_AURAS = setOf(AURA_LEECH, AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE,
+val TICK_AURAS = setOf(AURA_HEX, AURA_PRICE, AURA_LEECH, AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE,
     AURA_LEGION, AURA_SHRINE, AURA_QUARRY, AURA_ALTAR)
 /**
  * Aury, jejichž účinek trvá celý tah (bonus k útokům). Po posledním tiku zůstanou s počtem kol 0
@@ -189,6 +193,8 @@ class PlayerState(
     val auras: MutableList<Aura> = mutableListOf(),
     /** Krvavý měsíc: bonus k útokům na hráče v TOMTO tahu (nastaví tik aury, vynuluje začátek tahu). */
     var attackBonusTurn: Int = 0,
+    /** Ochromení: o kolik je v tomto tahu menší každé poškození (útok na hráče, hrad i hradby). */
+    var damageMalusTurn: Int = 0,
     /** Počítadlo spuštěných aur (pro animaci tiku) a druhy spuštěné naposledy. */
     var auraTickSeq: Int = 0,
     var lastAuraTick: List<String> = emptyList(),
@@ -197,6 +203,8 @@ class PlayerState(
 ) {
     /** Krvavý měsíc: bonus ke každému útoku na hráče. */
     val attackBonus: Int get() = attackBonusTurn
+    /** Ochromení: o kolik je menší každé poškození v tomto tahu. */
+    val damageMalus: Int get() = damageMalusTurn
 
     /** Neprůrazná magie: hrad ani hradby teď nemohou klesnout. */
     val warded: Boolean get() = auras.any { it.kind == AURA_WARD && it.turnsLeft > 0 }
@@ -243,6 +251,7 @@ class PlayerState(
         brokeThrough                    = brokeThrough,
         auras                           = auras.map { it.copy() }.toMutableList(),
         attackBonusTurn                 = attackBonusTurn,
+        damageMalusTurn                 = damageMalusTurn,
         auraTickSeq                     = auraTickSeq,
         lastAuraTick                    = lastAuraTick,
         cardAttackBoost                 = cardAttackBoost.toMutableMap()
@@ -257,7 +266,7 @@ class PlayerState(
      */
     fun generateResources(): List<Aura> {
         // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
-        attackBonusTurn = 0
+        attackBonusTurn = 0; damageMalusTurn = 0
         auras.removeAll { it.turnsLeft <= 0 }   // pojistka: aura „0“ z minula (expireAuras se nezavolalo)
         val fired = auras.filter { it.kind in TICK_AURAS && it.turnsLeft > 0 }.map { it.copy() }
         auras.forEach { if (it.kind !in PERMANENT_AURAS) it.turnsLeft-- }

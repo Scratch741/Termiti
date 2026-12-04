@@ -863,7 +863,7 @@ class GameSession {
     const oppHpBefore = (opp.wallHP || 0) + (opp.castleHP || 0);
     // Očista: které kletby na hrajícím zruší (do logu jako u offline poznámky)
     if (card.effects.some(fx => fx.type === 'CleanseCurses')) {
-      const names = (self.auras || []).filter(a => ['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH'].includes(a.kind)).map(a => (CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind);
+      const names = (self.auras || []).filter(a => ['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX'].includes(a.kind)).map(a => (CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind);
       this._log(names.length ? `${this.name[side]} – Očista: zrušené kletby ${names.join(', ')}` : `${this.name[side]} – Očista: žádná kletba ke zrušení`);
     }
     // Zrcadlo / Klon hrají efekty jiné karty (soupeřovy / mé poslední) – Nekromant přes ně také

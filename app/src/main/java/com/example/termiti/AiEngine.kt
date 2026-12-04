@@ -227,6 +227,8 @@ fun aiChooseAction(
             AURA_FORGE      -> scoreEffect(CardEffect.AddResource(ResourceType.ATTACK, fx.amount * fx.turns * 3 / 4)) - 1
             AURA_OBSERVATORY -> if (ai.deck.isEmpty()) -4 else fx.amount * fx.turns * 4
             AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
+            AURA_HEX        -> 2 + fx.amount * fx.turns
+            AURA_PRICE      -> 3 + opponent.hand.size * fx.amount * 2
             AURA_LEECH      -> scoreEffect(CardEffect.StealCastle(fx.amount * fx.turns * 3 / 4)) - 1
             AURA_CRIPPLE    -> if (opponent.auras.any { it.kind == AURA_CRIPPLE }) 0 else 4 + (if (aiLowHp) 10 else 0)
             AURA_LEGION     -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) + fx.turns * 2 * LEGION_SKELETONS - 3

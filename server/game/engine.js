@@ -101,16 +101,16 @@ function convertResource(state, from, to) {
 }
 
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
-const TICK_AURAS = new Set(['LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR']);
+const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
-const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH']);
+const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX']);
 /** Prokletý idol: náhodná kletba na soupeře – klient RANDOM_CURSES. */
 const RANDOM_CURSES = [['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 2]];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
 const PERMANENT_AURAS = new Set(['LICH']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
-  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176' };
+  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
@@ -130,12 +130,14 @@ function undoTurnBonus(state, a) {
   if (!(state.lastAuraTick || []).includes(a.kind)) return;
   const b = state.attackBonusTurn || 0;
   if (a.kind === 'BLOOD_MOON' && b > 0) state.attackBonusTurn = b - Math.min(a.amount || 0, b);
-  if (a.kind === 'CRIPPLE' && b < 0) state.attackBonusTurn = b + Math.min(a.amount || 0, -b);
+  const m = state.damageMalusTurn || 0;
+  if (a.kind === 'CRIPPLE' && m > 0) state.damageMalusTurn = m - Math.min(a.amount || 0, m);
 }
 /** Hvězdná observatoř: kolik karet navíc líznout (z aur vrácených generateResources). */
 function auraExtraDraw(fired) { return (fired || []).filter(a => a.kind === 'OBSERVATORY').reduce((n, a) => n + (a.amount || 0), 0); }
 /** Krvavý měsíc: bonus k útokům na hráče v tomto tahu (nastaví tik aury na začátku tahu). */
-function attackBonus(state) { return state.attackBonusTurn || 0; }
+/** Úprava každého poškození v tomto tahu: Krvavý měsíc (+), Ochromení (−). */
+function attackBonus(state) { return (state.attackBonusTurn || 0) - (state.damageMalusTurn || 0); }
 /** Provede aury vrácené z generateResources (stejně jako klient applyAuraTicks). */
 function applyAuraTicks(fired, self, opponent) {
   if (fired && fired.length) { self.auraTickSeq = (self.auraTickSeq || 0) + 1; self.lastAuraTick = fired.map(a => a.kind); }
@@ -143,7 +145,7 @@ function applyAuraTicks(fired, self, opponent) {
   const first = k => (k === 'BLOOD_MOON' || k === 'CRIPPLE') ? 0 : 1;
   for (const a of [...(fired || [])].sort((x, y) => first(x.kind) - first(y.kind))) {
     if (a.kind === 'BLOOD_MOON') self.attackBonusTurn = (self.attackBonusTurn || 0) + (a.amount || 0);
-    else if (a.kind === 'CRIPPLE') self.attackBonusTurn = (self.attackBonusTurn || 0) - (a.amount || 0);
+    else if (a.kind === 'CRIPPLE') self.damageMalusTurn = (self.damageMalusTurn || 0) + (a.amount || 0);
     else if (a.kind === 'BONFIRE') self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount);
     else if (a.kind === 'FORGE') self.resources.ATTACK = Math.min(MAX_RESOURCE, (self.resources.ATTACK || 0) + a.amount);
     else if (a.kind === 'SHRINE') self.resources.MAGIC = Math.min(MAX_RESOURCE, (self.resources.MAGIC || 0) + a.amount);
@@ -155,6 +157,8 @@ function applyAuraTicks(fired, self, opponent) {
     else if (a.kind === 'MASONS') self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount));
     else if (a.kind === 'CAMP') applyEffects([{ type: 'AttackPlayer', amount: a.amount }], self, opponent, new Map(), null);
     else if (a.kind === 'PLAGUE' && !isWarded(self)) self.castleHP -= a.amount;
+    else if (a.kind === 'HEX') { for (const t of ['ATTACK', 'STONES']) self.resources[t] = Math.max(0, (self.resources[t] || 0) - (a.amount || 0)); }
+    else if (a.kind === 'PRICE') self.hand = self.hand.map(c => ({ ...c, costModifier: (c.costModifier || 0) + (a.amount || 0) }));
     else if (a.kind === 'LEECH' && !isWarded(self)) { const n = Math.min(a.amount || 0, Math.max(0, self.castleHP)); self.castleHP -= n; opponent.castleHP = Math.min(MAX_CASTLE, opponent.castleHP + n); }
   }
 }
@@ -163,6 +167,7 @@ function applyAuraTicks(fired, self, opponent) {
 function generateResources(state) {
   // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
   state.attackBonusTurn = 0;
+  state.damageMalusTurn = 0;
   state.auras = (state.auras || []).filter(a => a.turnsLeft > 0);   // pojistka: aura „0“ z minula
   const fired = state.auras.filter(a => TICK_AURAS.has(a.kind) && a.turnsLeft > 0).map(a => ({ ...a }));
   // Krvavý měsíc / Ochromení po posledním tiku platí celý tah → zůstanou s 0 do konce tahu (expireAuras)
@@ -323,11 +328,11 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
       }
 
       case 'AttackWall':
-        opponent.wallHP = Math.max(0, opponent.wallHP - fx.amount);
+        opponent.wallHP = Math.max(0, opponent.wallHP - Math.max(0, fx.amount + attackBonus(self)));
         break;
 
       case 'AttackCastle':
-        opponent.castleHP -= fx.amount;
+        opponent.castleHP -= Math.max(0, fx.amount + attackBonus(self));
         break;
 
       case 'StealResource': {
@@ -693,7 +698,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       // ── X-kost efekty ────────────────────────────────────────────────────────
       case 'XScaledAttackPlayer': {
-        const dmg     = Math.floor(xValue / (fx.divisor || 2));
+        const dmg     = Math.max(0, Math.floor(xValue / (fx.divisor || 2)) + attackBonus(self));
         const wallDmg = Math.min(dmg, opponent.wallHP);
         opponent.wallHP -= wallDmg;
         const overflow = dmg - wallDmg;
@@ -702,7 +707,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
       }
 
       case 'XScaledAttackCastle':
-        opponent.castleHP -= Math.floor(xValue / (fx.divisor || 2));
+        opponent.castleHP -= Math.max(0, Math.floor(xValue / (fx.divisor || 2)) + attackBonus(self));
         break;
 
       case 'XScaledBuildCastle': {

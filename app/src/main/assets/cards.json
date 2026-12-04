@@ -3545,19 +3545,16 @@
         "amount": 3
       },
       {
-        "type": "DrainResource",
-        "resType": "ATTACK",
-        "amount": 3
-      },
-      {
-        "type": "DrainResource",
-        "resType": "STONES",
-        "amount": 3
-      },
-      {
         "type": "AddResource",
         "resType": "CHAOS",
         "amount": 2
+      },
+      {
+        "type": "AddAura",
+        "kind": "HEX",
+        "turns": 2,
+        "amount": 2,
+        "onOpponent": true
       }
     ],
     "rarity": "EPIC",
@@ -3832,9 +3829,11 @@
     "isCombo": false,
     "effects": [
       {
-        "type": "ModifyHandCost",
-        "delta": 1,
-        "targetOpponent": true
+        "type": "AddAura",
+        "kind": "PRICE",
+        "turns": 1,
+        "amount": 1,
+        "onOpponent": true
       }
     ],
     "rarity": "RARE",
@@ -4984,7 +4983,7 @@
         "type": "AddAura",
         "kind": "MASONS",
         "turns": 3,
-        "amount": 8
+        "amount": 7
       }
     ],
     "rarity": "RARE",
@@ -5469,7 +5468,7 @@
   {
     "id": "176",
     "name": "Pijavice",
-    "cost": 4,
+    "cost": 2,
     "costType": "MAGIC",
     "isCombo": false,
     "effects": [

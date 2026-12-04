@@ -21,6 +21,21 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.10.10] – 2026-12-04
+
+### Změněno
+- Kletba cen: **Kletba (1):** karty v ruce zdraží o 1 – zdraží až na začátku soupeřova tahu, je vidět jako kletba a Očista ji zruší.
+- Prokletí: „Zaútočí za 3, chaos +2. **Kletba (2):** ztratíš 2 útoku a 2 kameny.“ (dřív jednorázově soupeř −3 útoku a −3 kameny).
+- Lich: po seku už do balíčku nevlétají karty Kostlivců.
+- Kostěný drak: hlubší řev, zazní s otevřením tlamy.
+- Úder kolosu: nový ničivý zvuk dopadu pěsti.
+- Ochromení: **Kletba (2):** poškození −3 – ubírá ze všeho poškození (útok na hráče, hrad i hradby, Nekromant, Momentum…), ne jen z „Zaútočí za“.
+- Krvavý měsíc: **Aura (2):** poškození +3 – přidává ke všemu poškození (i hrad a hradby), zrcadlově k Ochromení.
+- Cech stavitelů: **Aura (3):** hradby +7 (dřív +8).
+- Pijavice stojí 2 magie (dřív 4).
+
+---
+
 ## [0.10.9] – 2026-12-04
 
 ### Přidáno

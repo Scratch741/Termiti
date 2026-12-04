@@ -210,7 +210,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         for (e in fxs) when (e) {
             is CardEffect.AddMine           -> mp[resIdx(e.type)] += e.amount
-            is CardEffect.AddCardsToDeck    -> mine += e.count
+            is CardEffect.AddCardsToDeck    -> if (card.fxId != "175") mine += e.count   // Lich: bez „vysátí“ karet po seku
             is CardEffect.AddToOpponentDeck -> his += e.count
             is CardEffect.AddResource   -> if (e.amount > 0) plus[resIdx(e.type)] += e.amount else lost[resIdx(e.type)] -= e.amount
             is CardEffect.XScaledDualResource -> { val n = resPrev[me + resIdx(card.costType)] / e.divisor; plus[resIdx(e.typeA)] += n; plus[resIdx(e.typeB)] += n }
@@ -556,6 +556,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_SINKHOLE   -> fx.start(FxRun(bld(isPlayer, true), -d)) { at(w) { sinkholeTick() } }
             AURA_CRIPPLE    -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick() } }
             AURA_LEECH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { leechTick() } }
+            AURA_PRICE      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick() } }
+            AURA_HEX        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick(0xB46EFF, 0xE0B4FF) } }
             AURA_LEGION     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { legionTick() } }
             AURA_SHRINE     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { shrineTick() } }
             AURA_QUARRY     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { quarryTick() } }

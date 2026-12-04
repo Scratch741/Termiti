@@ -35,9 +35,9 @@ class AuraCardsTest {
         applyEffects(listOf(CardEffect.AttackPlayer(4)), me, opp, emptyList()); assertEquals(48, opp.castleHP)   // aura se spouští až na začátku tahu
         startTurn(me, opp); applyEffects(listOf(CardEffect.AttackPlayer(4), CardEffect.AttackPlayer(4)), me, opp, emptyList()); assertEquals(34, opp.castleHP)
         startTurn(me, opp); applyEffects(listOf(CardEffect.AttackPlayer(4)), me, opp, emptyList()); assertEquals(27, opp.castleHP)
-        // Na přímé poškození hradu nepůsobí
-        applyEffects(listOf(CardEffect.AttackCastle(5)), me, opp, emptyList()); assertEquals(22, opp.castleHP)
-        startTurn(me, opp); applyEffects(listOf(CardEffect.AttackPlayer(4)), me, opp, emptyList()); assertEquals(18, opp.castleHP)
+        // Poškození +3 platí i pro přímé poškození hradu (od 2026-12-04)
+        applyEffects(listOf(CardEffect.AttackCastle(5)), me, opp, emptyList()); assertEquals(19, opp.castleHP)
+        startTurn(me, opp); applyEffects(listOf(CardEffect.AttackPlayer(4)), me, opp, emptyList()); assertEquals(15, opp.castleHP)
         assertEquals(2, me.auraTickSeq)
     }
 
