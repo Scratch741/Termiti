@@ -86,6 +86,8 @@
     "auraTagCurse": "Curse",
     "auraTagAura": "Aura",
     "auraTurnsLabel": "Turns left",
+    "auraPermanent": "Permanent – lasts until removed",
+    "auraKeywordPermanent": "**Permanent aura:** does not run out, only Cleansing or Scout removes it.",
     "decisionDispelTitle": "CLEANSING",
     "decisionDispel": "Choose an aura to **remove**",
     "logDispel": "Cleansing: removed aura %s",
@@ -1478,7 +1480,7 @@
     },
     "151": {
       "name": "Living Wall",
-      "desc": "Consumes all your walls and attacks with them. | **Discard:** your walls −8."
+      "desc": "Tear down your walls and attack for them. | **Discard:** walls −8."
     },
     "152": {
       "name": "Necromancer",
@@ -1546,7 +1548,7 @@
     },
     "165": {
       "name": "Chronicler of Ages",
-      "desc": "**Decision:** pick a card from your discard pile, shuffle 2 copies of it into your deck."
+      "desc": "**Decision:** shuffle 2 copies of a card from your discard pile."
     },
     "166": {
       "name": "Skeleton",
@@ -1554,15 +1556,15 @@
     },
     "167": {
       "name": "Raise the Dead",
-      "desc": "Add 3 **Skeletons** to your hand. | **Discard:** shuffle 2 Skeletons into your deck."
+      "desc": "Add 3 **Skeletons** to your hand. | **Discard:** shuffle in 2 Skeletons."
     },
     "168": {
       "name": "Undead Legion",
-      "desc": "**Aura (3):** attack for 3 and shuffle 1 Skeleton into your deck."
+      "desc": "**Aura (3):** attack for 5 and shuffle 1 Skeleton into your deck."
     },
     "169": {
       "name": "Bone Dragon",
-      "desc": "Attack for 10 + 1 for every 2 cards in your discard pile. | **Discard:** shuffle 2 Skeletons into your deck."
+      "desc": "Attack for 10 + ½ of your discard pile."
     },
     "170": {
       "name": "Book of Enchantments",
@@ -1582,7 +1584,11 @@
     },
     "174": {
       "name": "Altar of Light",
-      "desc": "Castle +6. **Aura (3):** castle +2, walls +3."
+      "desc": "Castle +6. **Aura (3):** castle +3, walls +3."
+    },
+    "175": {
+      "name": "Lich",
+      "desc": "Attack for 8, shuffle in 3 Skeletons. **Aura (∞):** Skeleton attack +4."
     }
   },
   "abilities": {

@@ -19,6 +19,23 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Lich (legendární, 7 magie): zaútočí za 8, zamíchá do balíčku 3 Kostlivce a dá **trvalou auru** – dokud trvá, tvoji Kostlivci útočí o 4 víc (v ruce tučně 4 → **8**). Trvalá aura neubývá (odznak ∞), Věčný plamen ji neprodlužuje, zruší ji Očista nebo Průzkumník.
+- Kostlivec je běžná karta do balíčku (obyčejná, 3 kopie).
+
+### Změněno
+- Animace Vyvolání nemrtvých: před hradem se roztrhne zem a vyderou se tři kostlivci, pak odletí jako duše do ruky.
+- Animace Kostěného draka: místo zeleně přebarveného draka kostěná lebka se zeleným ohněm v oku i v tlamě.
+- Kostěný drak už nemá efekt při zahození (text se nevešel na kartu); popis „Zaútočí za 10 + polovinu odhazovacího balíčku.“ s poškozením v závorce.
+- Odznak aury ukazuje změnu počtu kol letícím +N / −N jako u surovin.
+- Dlouhé popisy karet se samy zmenší, aby se vešly celé (v ruce i v Tvorbě balíčku) – dřív přetékaly přes štítek typu nebo končily „…“ (Nájezd, Magický proud a další).
+- Kratší popisy: Lich, Vyvolání nemrtvých, Živá hradba, Kronikář věků, Kostěný drak.
+
+### Změněno
+- Nemrtvá legie: Aura (3) zaútočí za 5 (dřív 3) a zamíchá do balíčku 1 Kostlivce.
+- Oltář světla: Aura (3) hrad +3 (dřív +2), hradby +3.
+- Šablony balíčků Nekromant a Aury přestavěné: Nekromant kolem Vyvolání nemrtvých, Legie, Nekromanta a Kostěného draka s levnými útoky; Aury kolem stavitelských aur (Strážní oheň, Cech stavitelů, Oltář světla, Věčný plamen) se stavitelským jádrem. V simulaci proti ostatním šablonám 31 % a 71 % výher (dřív 14 % a 17 %).
+
 ---
 
 ## [0.10.8] – 2026-12-03

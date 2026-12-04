@@ -104,16 +104,20 @@ function convertResource(state, from, to) {
 const TICK_AURAS = new Set(['MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
 const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE']);
+/** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
+const PERMANENT_AURAS = new Set(['LICH']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
-  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174' };
+  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175' };
+/** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
+const LEGION_SKELETONS = 1;
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
 const SKELETON_ID = '166';
 /** Věčný plamen při zahození: náhodná aura [druh, kola, hodnota] – stejně jako na kartách, ze kterých pochází (klient RANDOM_AURAS). */
 const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1], ['SHRINE', 3, 3], ['QUARRY', 3, 3]];
 /** Věčný plamen: tvé aury (ne kletby od soupeře, ne ward) vydrží o `turns` kol déle. */
 function extendAuras(state, turns) {
-  for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD') a.turnsLeft += turns;
+  for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD' && !PERMANENT_AURAS.has(a.kind)) a.turnsLeft += turns;
 }
 /** Aury, jejichž účinek trvá celý tah – po posledním tiku zůstanou s 0 až do konce tahu vlastníka. */
 const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE']);
@@ -142,8 +146,8 @@ function applyAuraTicks(fired, self, opponent) {
     else if (a.kind === 'FORGE') self.resources.ATTACK = Math.min(MAX_RESOURCE, (self.resources.ATTACK || 0) + a.amount);
     else if (a.kind === 'SHRINE') self.resources.MAGIC = Math.min(MAX_RESOURCE, (self.resources.MAGIC || 0) + a.amount);
     else if (a.kind === 'QUARRY') self.resources.STONES = Math.min(MAX_RESOURCE, (self.resources.STONES || 0) + a.amount);
-    else if (a.kind === 'ALTAR') { self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount); self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount + 1)); }
-    else if (a.kind === 'LEGION') applyEffects([{ type: 'AttackPlayer', amount: a.amount }, { type: 'AddCardsToDeck', cardId: SKELETON_ID, count: 1 }], self, opponent, CARD_MAP, null);
+    else if (a.kind === 'ALTAR') { self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount); self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount)); }
+    else if (a.kind === 'LEGION') applyEffects([{ type: 'AttackPlayer', amount: a.amount }, { type: 'AddCardsToDeck', cardId: SKELETON_ID, count: LEGION_SKELETONS }], self, opponent, CARD_MAP, null);
     else if (a.kind === 'SINKHOLE') { if (!isWarded(self)) self.wallHP = Math.max(0, self.wallHP - a.amount); }
     // OBSERVATORY: líz provede GameSession (auraExtraDraw)
     else if (a.kind === 'MASONS') self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount));
@@ -159,7 +163,7 @@ function generateResources(state) {
   state.auras = (state.auras || []).filter(a => a.turnsLeft > 0);   // pojistka: aura „0“ z minula
   const fired = state.auras.filter(a => TICK_AURAS.has(a.kind) && a.turnsLeft > 0).map(a => ({ ...a }));
   // Krvavý měsíc / Ochromení po posledním tiku platí celý tah → zůstanou s 0 do konce tahu (expireAuras)
-  state.auras = state.auras.filter(a => --a.turnsLeft > 0 || LINGER_AURAS.has(a.kind));
+  state.auras = state.auras.filter(a => PERMANENT_AURAS.has(a.kind) || --a.turnsLeft > 0 || LINGER_AURAS.has(a.kind));
   // 1. Odložené suroviny
   state.pendingResources = (state.pendingResources || []).filter(p => {
     p.turnsLeft--;
@@ -401,6 +405,13 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
           }
           shuffle(self.deck);
         }
+        break;
+      }
+
+      case 'BoostCardAttack': {
+        // Lich: tvé karty fx.cardId útočí natrvalo o fx.amount víc (sčítá se) – viz playEffects
+        self.cardAttackBoost = self.cardAttackBoost || {};
+        self.cardAttackBoost[fx.cardId] = (self.cardAttackBoost[fx.cardId] || 0) + (fx.amount || 0);
         break;
       }
 
@@ -803,7 +814,24 @@ function transformShapeShifters(hand, cardPool, onlyNew = false) {
   }
 }
 
+/**
+ * Efekty karty při zahrání s trvalým posílením útoku (state.cardAttackBoost, Lich → Kostlivci):
+ * první AttackPlayer dostane bonus. Klient: Card.playEffects (GameLogic.kt).
+ */
+function playEffects(card, state) {
+  const base = String(card.id || '').split('_')[0];
+  const lich = base === SKELETON_ID ? (state.auras || []).filter(a => a.kind === 'LICH' && a.turnsLeft > 0).reduce((n, a) => n + (a.amount || 0), 0) : 0;
+  const b = ((state.cardAttackBoost || {})[base] || 0) + lich;
+  if (!b) return card.effects;
+  let done = false;
+  return card.effects.map(fx => {
+    if (!done && fx.type === 'AttackPlayer') { done = true; return { ...fx, amount: (fx.amount || 0) + b }; }
+    return fx;
+  });
+}
+
 module.exports = {
+  playEffects,
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,

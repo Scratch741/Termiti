@@ -86,6 +86,8 @@
     "auraTagCurse": "Kletba",
     "auraTagAura": "Aura",
     "auraTurnsLabel": "Zbývá kol",
+    "auraPermanent": "Trvalá – platí, dokud ji nikdo nezruší",
+    "auraKeywordPermanent": "**Trvalá aura:** neubývá, zruší ji jen Očista nebo Průzkumník.",
     "decisionDispelTitle": "OČISTA",
     "decisionDispel": "Vyber auru, kterou **zrušíš**",
     "logDispel": "Očista: zrušena aura %s",
@@ -1478,7 +1480,7 @@
     },
     "151": {
       "name": "Živá hradba",
-      "desc": "Spotřebuje všechny hradby a zaútočí s nimi. | **Zahození:** tvé hradby −8."
+      "desc": "Zboří své hradby a zaútočí za ně. | **Zahození:** hradby −8."
     },
     "152": {
       "name": "Nekromant",
@@ -1546,7 +1548,7 @@
     },
     "165": {
       "name": "Kronikář věků",
-      "desc": "**Rozhodnutí:** vyber kartu z odhazovacího balíčku, zamíchej 2 její kopie do balíčku."
+      "desc": "**Rozhodnutí:** zamíchej 2 kopie karty z odhazovacího balíčku."
     },
     "166": {
       "name": "Kostlivec",
@@ -1554,15 +1556,15 @@
     },
     "167": {
       "name": "Vyvolání nemrtvých",
-      "desc": "Do ruky dostaneš 3 **Kostlivce**. | **Zahození:** zamíchej do balíčku 2 Kostlivce."
+      "desc": "Dostaneš 3 **Kostlivce** do ruky. | **Zahození:** zamíchej 2 Kostlivce."
     },
     "168": {
       "name": "Nemrtvá legie",
-      "desc": "**Aura (3):** zaútočí za 3 a zamíchá do balíčku 1 Kostlivce."
+      "desc": "**Aura (3):** zaútočí za 5 a zamíchá do balíčku 1 Kostlivce."
     },
     "169": {
       "name": "Kostěný drak",
-      "desc": "Zaútočí za 10 + 1 za každé 2 karty v odhazovacím balíčku. | **Zahození:** zamíchej do balíčku 2 Kostlivce."
+      "desc": "Zaútočí za 10 + ½ odhazovacího balíčku."
     },
     "170": {
       "name": "Kniha zaklínadel",
@@ -1582,7 +1584,11 @@
     },
     "174": {
       "name": "Oltář světla",
-      "desc": "Hrad +6. **Aura (3):** hrad +2, hradby +3."
+      "desc": "Hrad +6. **Aura (3):** hrad +3, hradby +3."
+    },
+    "175": {
+      "name": "Lich",
+      "desc": "Zaútočí za 8, zamíchá 3 Kostlivce. **Aura (∞):** útok Kostlivců +4."
     }
   },
   "abilities": {

@@ -120,7 +120,8 @@ data class OnlinePlayerState(
     val discardUsed      : Boolean                   = false,         // jen myState: zahození už použito v tomto kole (1× za kolo)
     val auras            : List<Aura>                = emptyList(),   // trvající efekty (Neprůrazná magie…)
     val auraTickSeq      : Int                       = 0,             // počítadlo spuštěných aur (animace tiku)
-    val lastAuraTick     : List<String>              = emptyList()
+    val lastAuraTick     : List<String>              = emptyList(),
+    val cardAttackBoost  : Map<String, Int>          = emptyMap()      // Lich: trvalé posílení útoku karet (baseId → +N)
 )
 
 // ─── Herní stav (pro GAME_STATE zprávy) ──────────────────────────────────────
@@ -1512,6 +1513,7 @@ class OnlineLobbyViewModel(
             } ?: emptyList(),
             auraTickSeq      = obj.optInt("auraTickSeq", 0),
             lastAuraTick     = obj.optJSONArray("lastAuraTick")?.let { arr -> (0 until arr.length()).map { arr.optString(it) } } ?: emptyList(),
+            cardAttackBoost  = obj.optJSONObject("cardAttackBoost")?.let { b -> b.keys().asSequence().associateWith { b.optInt(it, 0) } } ?: emptyMap(),
             hand             = hand,
             handSize         = if (isMe) hand.size else obj.optInt("handSize", 0),
             deckSize         = obj.optInt("deckSize",    0),

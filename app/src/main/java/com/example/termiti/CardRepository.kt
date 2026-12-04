@@ -111,6 +111,7 @@ object CardRepository {
         "BurnCard"            -> CardEffect.BurnCard(obj.optInt("count", 1))
         "AddCardsToDeck"      -> CardEffect.AddCardsToDeck(obj.getString("cardId"), obj.optInt("count", 1))
         "AddCardsToHand"      -> CardEffect.AddCardsToHand(obj.getString("cardId"), obj.optInt("count", 1))
+        "BoostCardAttack"     -> CardEffect.BoostCardAttack(obj.getString("cardId"), obj.getInt("amount"))
         "AddToOpponentDeck"   -> CardEffect.AddToOpponentDeck(obj.getString("cardId"), obj.optInt("count", 1))
         "TrapOnDraw"          -> CardEffect.TrapOnDraw(parseEffect(obj.getJSONObject("effect")))
         "DrawCard"            -> CardEffect.DrawCard(obj.optInt("count", 1))

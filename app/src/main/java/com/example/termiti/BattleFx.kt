@@ -84,11 +84,15 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val balvan = one(res, R.drawable.fx_balvan); val cihla = one(res, R.drawable.fx_cihla); val koule = one(res, R.drawable.fx_koule)
     val beran = one(res, R.drawable.fx_beran); val sifon = one(res, R.drawable.fx_sifon); val puska = one(res, R.drawable.fx_puska); val delo = one(res, R.drawable.fx_delo)
     val hlava = one(res, R.drawable.fx_hlava); val tlama = one(res, R.drawable.fx_tlama)
+    /** Kostěný drak: tytéž hlavy přemalované na kostěnou lebku (Qwen Edit, stejná póza a výřez). */
+    val kostHlava = one(res, R.drawable.fx_kostdrak_hlava); val kostTlama = one(res, R.drawable.fx_kostdrak_tlama)
     val hydra = arrayOf(one(res, R.drawable.fx_hydra1).tint(0xB4B4B4), one(res, R.drawable.fx_hydra2), one(res, R.drawable.fx_hydra3).tint(0xE6E6E6)); val hydraTelo = one(res, R.drawable.fx_hydra_telo)
     val kosa = one(res, R.drawable.fx_kosa); val smrtka = one(res, R.drawable.fx_smrtka).tint(0x7C8488)
     val pest = one(res, R.drawable.fx_pest); val sparn = one(res, R.drawable.fx_sparn).tint(0x9A7058)
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
     val armada = one(res, R.drawable.fx_armada)
+    /** Kostlivec deroucí se ze země (Vyvolání nemrtvých). */
+    val kostlivec = one(res, R.drawable.fx_kostlivec)
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)
     val karta = one(res, R.drawable.fx_karta)
     val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)

@@ -1,5 +1,6 @@
 ﻿package com.example.termiti
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
@@ -109,6 +110,7 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE, AURA_ALTAR -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY, AURA_SHRINE, AURA_QUARRY -> "Zdroje"; else -> "Útok" }
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "Zdroje"
     is CardEffect.AddCardsToHand    -> "Útok"
+    is CardEffect.BoostCardAttack   -> "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
     is CardEffect.BuildCastle       -> if (this.amount > 0) "Obrana" else "Útok"
     is CardEffect.ConvertWallToCastle -> "Obrana"
@@ -1451,10 +1453,16 @@ fun CardPreview(card: Card) {
         ) {
             val descText = card.displayDescription
             val parsedDesc = remember(descText) { parseCardDesc(descText) }
-            Text(parsedDesc, color = Color(0xFFDDD0B0), fontSize = 7.sp,
-                textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis, lineHeight = 9.sp,
+            // Stejně jako karta v ruce (GameCardView): dlouhý popis se zmenší, aby se vešel celý
+            androidx.compose.foundation.text.BasicText(
+                parsedDesc,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 34.dp),
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 4.5.sp, maxFontSize = 7.sp, stepSize = 0.25.sp),
+                overflow = TextOverflow.Ellipsis,
                 style = LocalTextStyle.current.merge(
                     TextStyle(
+                        color = Color(0xFFDDD0B0), fontSize = 7.sp, textAlign = TextAlign.Center,
+                        lineHeight = androidx.compose.ui.unit.TextUnit(1.28f, androidx.compose.ui.unit.TextUnitType.Em),
                         platformStyle = PlatformTextStyle(includeFontPadding = false),
                         lineHeightStyle = LineHeightStyle(
                             alignment = LineHeightStyle.Alignment.Center,

@@ -1308,7 +1308,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val oppLosses   = mutableListOf<Pair<Card, CardAction>>()
         val overdrawIds = mutableSetOf<String>()
         val traps       = mutableListOf<Pair<Card, Boolean>>()
-        applyEffects(card.effects, player, ai, allCards, xValue = xValue,
+        applyEffects(card.playEffects(player), player, ai, allCards, xValue = xValue,
             onOpponentCardLost = { lostCard, action ->
                 cardHistory.appendHistory(lostCard, action, isMine = false)
                 oppLosses.add(lostCard to action)   // do logu až po applyEffects – viz níž
@@ -1550,7 +1550,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 AURA_SHRINE   -> ls.logAuraMagic.format(name, who, a.amount)
                 AURA_QUARRY   -> ls.logAuraStone.format(name, who, a.amount)
                 AURA_LEGION   -> ls.logAuraLegion.format(name, who, (a.amount + self.attackBonus).coerceAtLeast(0))
-                AURA_ALTAR    -> ls.logAuraAltar.format(name, who, a.amount, a.amount + 1)
+                AURA_ALTAR    -> ls.logAuraAltar.format(name, who, a.amount, a.amount)
                 else        -> ls.logAuraMoon.format(name, who, a.amount)
             })
         }
@@ -1795,7 +1795,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         // applyEffects, kdy je jasné, které z nich si hráč přelízl sám.
                         val aiCausedLosses = mutableListOf<Pair<Card, CardAction>>()
                         applyEffects(
-                            aiCard.effects, ai, player, allCards, xValue = aiXValue,
+                            aiCard.playEffects(ai), ai, player, allCards, xValue = aiXValue,
                             onOpponentCardLost = { card, action -> aiCausedLosses.add(card to action) },
                             onDrawCard = { state, count ->
                                 repeat(count) {

@@ -50,14 +50,20 @@ const val AURA_OBSERVATORY = "OBSERVATORY"
 const val AURA_SINKHOLE = "SINKHOLE"
 /** Ochromení (kletba na soupeři): na začátku tahu vlastníka – jeho útoky na hráče v tomto tahu −amount. */
 const val AURA_CRIPPLE = "CRIPPLE"
-/** Nemrtvá legie: na začátku tahu vlastníka zaútočí za amount a zamíchá do jeho balíčku 1 Kostlivce ([SKELETON_ID]). */
+/** Nemrtvá legie: na začátku tahu vlastníka zaútočí za amount a zamíchá do jeho balíčku [LEGION_SKELETONS] Kostlivce ([SKELETON_ID]). */
 const val AURA_LEGION = "LEGION"
+/** Kolik Kostlivců zamíchá Nemrtvá legie každý tik (server engine.js LEGION_SKELETONS). */
+const val LEGION_SKELETONS = 1
 /** Svatyně: na začátku tahu vlastníka magie +amount. */
 const val AURA_SHRINE = "SHRINE"
 /** Kamenická huť: na začátku tahu vlastníka kámen +amount. */
 const val AURA_QUARRY = "QUARRY"
 /** Oltář světla: na začátku tahu vlastníka hrad +amount a hradby +(amount + 1). */
 const val AURA_ALTAR = "ALTAR"
+/** Lich: trvalá aura (neubývá, Věčný plamen ji neprodlužuje) – tvoji Kostlivci útočí o amount víc, dokud trvá. */
+const val AURA_LICH = "LICH"
+/** Aury bez odpočtu kol: platí, dokud je nezruší Očista / Průzkumník nebo nevypadnou jako nejstarší. */
+val PERMANENT_AURAS = setOf(AURA_LICH)
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
 const val SKELETON_ID = "166"
 /** Věčný plamen při zahození: náhodná aura (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
@@ -68,7 +74,7 @@ val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE)
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
-    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174")
+    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
 val TICK_AURAS = setOf(AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE,
@@ -181,7 +187,9 @@ class PlayerState(
     var attackBonusTurn: Int = 0,
     /** Počítadlo spuštěných aur (pro animaci tiku) a druhy spuštěné naposledy. */
     var auraTickSeq: Int = 0,
-    var lastAuraTick: List<String> = emptyList()
+    var lastAuraTick: List<String> = emptyList(),
+    /** Trvalé posílení útoku karet podle baseId (Lich: Kostlivci +4) – viz [CardEffect.BoostCardAttack]. */
+    val cardAttackBoost: MutableMap<String, Int> = mutableMapOf()
 ) {
     /** Krvavý měsíc: bonus ke každému útoku na hráče. */
     val attackBonus: Int get() = attackBonusTurn
@@ -190,6 +198,14 @@ class PlayerState(
     val warded: Boolean get() = auras.any { it.kind == AURA_WARD && it.turnsLeft > 0 }
 
     /** Přidá auru; stejný druh jen obnoví počet kol, nad [MAX_AURAS] vypadne nejstarší. */
+    /** Posílení útoku karty [baseId]: trvalé ([cardAttackBoost]) + aura Licha pro Kostlivce. */
+    fun attackBoostFor(baseId: String): Int =
+        (cardAttackBoost[baseId] ?: 0) + (if (baseId == SKELETON_ID) auras.filter { it.kind == AURA_LICH && it.turnsLeft > 0 }.sumOf { it.amount } else 0)
+    /** Všechna posílení útoku karet (baseId → +N) pro náhled na kartách v ruce. */
+    fun attackBoosts(): Map<String, Int> = buildMap {
+        putAll(cardAttackBoost)
+        attackBoostFor(SKELETON_ID).takeIf { it > 0 }?.let { put(SKELETON_ID, it) }
+    }
     fun addAura(kind: String, turns: Int, amount: Int = 0) {
         auras.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { i ->
             val a = auras[i]; auras[i] = Aura(kind, maxOf(a.turnsLeft, turns), maxOf(a.amount, amount)); return }
@@ -224,7 +240,8 @@ class PlayerState(
         auras                           = auras.map { it.copy() }.toMutableList(),
         attackBonusTurn                 = attackBonusTurn,
         auraTickSeq                     = auraTickSeq,
-        lastAuraTick                    = lastAuraTick
+        lastAuraTick                    = lastAuraTick,
+        cardAttackBoost                 = cardAttackBoost.toMutableMap()
     )
 
     /**
@@ -239,7 +256,7 @@ class PlayerState(
         attackBonusTurn = 0
         auras.removeAll { it.turnsLeft <= 0 }   // pojistka: aura „0“ z minula (expireAuras se nezavolalo)
         val fired = auras.filter { it.kind in TICK_AURAS && it.turnsLeft > 0 }.map { it.copy() }
-        auras.forEach { it.turnsLeft-- }
+        auras.forEach { if (it.kind !in PERMANENT_AURAS) it.turnsLeft-- }
         // Krvavý měsíc / Ochromení po posledním tiku platí ještě celý tah → zůstanou s 0 do konce tahu
         auras.removeAll { it.turnsLeft <= 0 && it.kind !in LINGER_AURAS }
         // 1. Odložené suroviny

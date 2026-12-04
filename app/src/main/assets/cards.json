@@ -5281,9 +5281,9 @@
       }
     ],
     "rarity": "COMMON",
-    "maxCopies": 0,
+    "maxCopies": 3,
     "isXCost": false,
-    "isPlaceholder": true,
+    "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "166"
   },
@@ -5324,7 +5324,7 @@
         "type": "AddAura",
         "kind": "LEGION",
         "turns": 3,
-        "amount": 3
+        "amount": 5
       }
     ],
     "rarity": "EPIC",
@@ -5352,13 +5352,7 @@
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
-    "discardEffects": [
-      {
-        "type": "AddCardsToDeck",
-        "cardId": "166",
-        "count": 2
-      }
-    ],
+    "discardEffects": [],
     "baseId": "169"
   },
   {
@@ -5462,7 +5456,7 @@
         "type": "AddAura",
         "kind": "ALTAR",
         "turns": 3,
-        "amount": 2
+        "amount": 3
       }
     ],
     "rarity": "EPIC",
@@ -5471,5 +5465,35 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "174"
+  },
+  {
+    "id": "175",
+    "name": "Lich",
+    "cost": 7,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 8
+      },
+      {
+        "type": "AddCardsToDeck",
+        "cardId": "166",
+        "count": 3
+      },
+      {
+        "type": "AddAura",
+        "kind": "LICH",
+        "turns": 1,
+        "amount": 4
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "175"
   }
 ]

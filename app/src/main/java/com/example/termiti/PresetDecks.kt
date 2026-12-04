@@ -248,40 +248,48 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "011" to 2,
     ),
 
-    // Nekromant: zahazování plní odhazovací balíček (Nekromant, Kostěný drak), kostlivci z Vyvolání nemrtvých a Nemrtvé legie
+    // Nekromant: Vyvolání nemrtvých (3 Kostlivci do ruky) a Nemrtvá legie plní odhazovací balíček,
+    // Nekromant a Kostěný drak z něj berou sílu; levné útoky (Zoufalý žold, Berserk, Přímý zásah)
+    // a Rozmach magie (Rychlá magie, Vojenská základna) drží tempo, Pevnost a Velká oprava obranu.
+    // Simulace (EngineSimulation round robin, 200 her/dvojici, 2026-12-04): 30,7 % (dřívější verze 13,8 %).
     "💀 Nekromant" to mapOf(
         "167" to 2,   // Vyvolání nemrtvých
         "168" to 2,   // Nemrtvá legie
-        "169" to 2,   // Kostěný drak
         "152" to 2,   // Nekromant
-        "110" to 1,   // Vzpomínka
-        "165" to 1,   // Kronikář věků
-        "137" to 3,   // Zapomenutá poznámka
-        "150" to 2,   // Tajná zásoba
+        "169" to 1,   // Kostěný drak
+        "137" to 2,   // Zapomenutá poznámka
+        "037" to 2,   // Rychlá magie
         "132" to 3,   // Zoufalý žold
-        "136" to 2,   // Poslední výpad
-        "035" to 2,   // Základní kámen
-        "048" to 2,   // Upír
-        "012" to 2,   // Mobilizace
-        "038" to 2,   // Vojenský rozkaz
-        "010" to 2,   // Palisáda
+        "022" to 2,   // Přímý zásah
+        "026" to 2,   // Odstřelovač
+        "024" to 2,   // Berserk
+        "003" to 2,   // Ohnivá koule
+        "100" to 2,   // Krvavý úder
+        "076" to 2,   // Vojenská základna
+        "084" to 2,   // Velká oprava
+        "087" to 2,   // Pevnost
     ),
 
-    // Aury: trvalé efekty se zdroji (Svatyně, Kamenická huť, Kovárna), Věčný plamen je prodlužuje, Kniha zaklínadel je dohledá
+    // Aury: stavitelské aury (Strážní oheň, Cech stavitelů, Oltář světla) a Kamenická huť na kámen,
+    // Věčný plamen je prodlužuje, Hvězdná observatoř dobírá; jádro stavby z AI Obránce
+    // (Obchod s kamenem, Velký kamenolom, Pevnost, Královská obnova, Pohlcení hradeb).
+    // Simulace (round robin, 200 her/dvojici, 2026-12-04): 70,6 % (dřívější verze 17,3 %), 96 % výher stavbou.
     "✨ Aury" to mapOf(
-        "171" to 3,   // Svatyně
-        "172" to 3,   // Kamenická huť
-        "173" to 2,   // Věčný plamen
-        "170" to 2,   // Kniha zaklínadel
-        "174" to 2,   // Oltář světla
         "160" to 3,   // Strážní oheň
-        "161" to 3,   // Kovárna
-        "162" to 2,   // Hvězdná observatoř
         "157" to 2,   // Cech stavitelů
-        "158" to 2,   // Polní tábor
-        "156" to 1,   // Neprůrazná magie
-        "163" to 1,   // Ochromení
-        "007" to 2,   // Silný úder
-        "003" to 2,   // Ohnivá koule
+        "174" to 2,   // Oltář světla
+        "172" to 2,   // Kamenická huť
+        "173" to 2,   // Věčný plamen
+        "162" to 1,   // Hvězdná observatoř
+        "037" to 2,   // Rychlá magie
+        "095" to 3,   // Obchod s kamenem
+        "042" to 2,   // Velký kamenolom
+        "089" to 1,   // Architekt
+        "122" to 2,   // Stavební posila
+        "086" to 2,   // Zednická rota
+        "087" to 2,   // Pevnost
+        "085" to 2,   // Královská obnova
+        "139" to 1,   // Pohlcení hradeb
+        "097" to 1,   // Obnova království
     ),
 )

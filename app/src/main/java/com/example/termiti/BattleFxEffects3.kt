@@ -434,15 +434,40 @@ internal fun BattleFx.cripple() {
 
 // ── Archetypy Nekromant a Aury (2026-12-04) ─────────────────────────────────
 
-/** Vyvolání nemrtvých: nad zemí se vznáší kostěná maska, ze země vytrysknou zelené duše a tři z nich odletí do ruky (Kostlivci). */
+/** Vyvolání nemrtvých: před vlastním hradem se roztrhne zem a vyderou se tři kostlivci, pak se rozplynou v duše, které odletí do ruky. */
 internal fun BattleFx.raiseDead() {
-    val p = spot3(205.0); val zh = 170.0; dimTo = .55; val h = hand3(true)
-    relic(I.maska, p, zh, 1.9, 0x50FF78, more = { g, t, k ->
-        g.add { val b = clamp((t - .3) / .3) * k; g.alpha = b * (.6 + .3 * sin(T * 14)); g.blit(glow(0x78FF96), p.x - zh * .12, p.y - zh * .08, 40); g.blit(glow(0x78FF96), p.x + zh * .12, p.y - zh * .08, 40) }
-    }, step = { t, dt -> if (t > .2 && t < 1.4 && R() < dt * 40) { val x = p.x + rnd(-150, 150); smoke(x, p.y + zh * .55, rnd(-20, 20), rnd(-120, -60), 24, rnd(70, 110), rnd(.7, 1.1), .5, I.green) } })
-    at(.1) { snd(FxSnd.TEMNY, .7) }
-    for (i in 0..2) at(.65 + i * .2) { snd(FxSnd.KOUZLO, .35); wisp(p.x + (i - 1) * 70, p.y + zh * .45, h.x + (i - 1) * 60, h.y, .5, 0x50FF78, 34.0, bow = -120.0 + i * 60) }
-    at(1.7) { dimTo = 0.0 }
+    // Před vlastním hradem se na třech místech roztrhne zem, ze zeleného světla se vyderou kostlivci
+    // (fx_kostlivec, oříznutý zemí), chvíli stojí a rozplynou se v duše, které odletí do ruky.
+    val s = src(); val d = dir; val h = hand3(true); val sk = I.kostlivec
+    val hh = 150.0; val ww = hh * sk.w / sk.h; dimTo = .5
+    snd(FxSnd.TEMNY, .7)
+    for (i in 0..2) {
+        val x0 = s.cx + d * (s.side * .5 + 95 + i * 105); val t0 = .12 + i * .26; val E = t0 + 1.55
+        var t = 0.0; val tilt = rnd(-.12, .12) * d; val flip = (i % 2 == 1) == (d > 0)
+        at(t0) {
+            snd(FxSnd.KAMEN, .45); shake = max(shake, 3.0)
+            light(x0, GY - 30, 190, .8, 0x50FF78, 1.2)
+            repeat(12) { stone(x0 + rnd(-ww * .35, ww * .35), GY - 2, rnd(-130, 130), rnd(-330, -120), rnd(2.0, 4.5), 0x5A4632) }
+            repeat(7) { smoke(x0 + rnd(-40, 40), GY, rnd(-30, 30), rnd(-70, -25), 26, rnd(70, 110), rnd(.7, 1.1), .45, I.green) }
+        }
+        cust({ g ->
+            val rise = eo(clamp((t - t0) / .75)); val k = clamp((t - t0) / .12) * clamp((E - t) / .35)
+            if (k <= 0) return@cust
+            // díra v zemi
+            g.add { g.alpha = .55 * k; g.blit(glow(0x3CC864), x0, GY - 4, ww * 1.5, 46) }
+            g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (GY + 6).toFloat())
+            g.alpha = k; g.at(x0, GY + 6 + (1 - rise) * hh + sin(t * 9 + i) * 2 * (1 - rise), tilt * (1 - rise * .6), flip) { g.img(sk, -ww / 2, -hh, ww, hh) }
+            g.c.restore()
+            g.add { g.alpha = k * (.5 + .3 * sin(T * 12 + i)); g.blit(glow(0x78FF96), x0, GY + 6 + (1 - rise) * hh - hh * .62, 26) }
+        }) { dt ->
+            t += dt
+            if (t > t0 && t < t0 + .8 && R() < dt * 25) stone(x0 + rnd(-ww * .3, ww * .3), GY - 2, rnd(-60, 60), rnd(-180, -60), rnd(1.5, 3.0), 0x5A4632)
+            t < E
+        }
+        // Kostlivec se rozplyne v duši, která odletí do ruky (3 karty Kostlivec)
+        at(E - .3) { snd(FxSnd.KOUZLO, .35); wisp(x0, GY - hh * .55, h.x + (i - 1) * 60, h.y, .5, 0x50FF78, 34.0, bow = -120.0 + i * 60) }
+    }
+    at(2.3) { dimTo = 0.0 }
 }
 
 /** Nemrtvá legie: z mlhy u vlastního hradu se zvedne přízračné vojsko, chvíli stojí a rozplyne se v zelený dým. */

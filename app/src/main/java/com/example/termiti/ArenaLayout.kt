@@ -864,7 +864,7 @@ private fun ValueWithDelta(value: Int, style: TextStyle, centered: Boolean = fal
 }
 
 @Composable
-private fun DeltaFloat(delta: Int, shift: Dp, onDone: () -> Unit) {
+internal fun DeltaFloat(delta: Int, shift: Dp, onDone: () -> Unit) {
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         p.animateTo(1f, tween(1300, easing = androidx.compose.animation.core.LinearOutSlowInEasing))

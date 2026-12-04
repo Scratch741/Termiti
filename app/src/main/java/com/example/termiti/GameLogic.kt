@@ -148,6 +148,8 @@ fun applyEffects(
             }
         }
 
+        is CardEffect.BoostCardAttack -> self.cardAttackBoost.merge(effect.cardId, effect.amount, Int::plus)
+
         is CardEffect.AddCardsToHand -> {
             val template = allCards.find { it.id == effect.cardId }
             if (template != null) repeat(effect.count) {
@@ -435,7 +437,7 @@ const val CHOOSE_AURA = "AURA"
 
 /** Věčný plamen: tvé aury (ne kletby, které na tebe seslal soupeř) vydrží o [turns] kol déle. */
 fun extendAuras(self: PlayerState, turns: Int) {
-    for (a in self.auras) if (a.kind !in CURSE_AURAS && a.kind != AURA_WARD) a.turnsLeft += turns
+    for (a in self.auras) if (a.kind !in CURSE_AURAS && a.kind != AURA_WARD && a.kind !in PERMANENT_AURAS) a.turnsLeft += turns
 }
 
 /** Bonusy k útokům (Krvavý měsíc, Ochromení) – vždy před ostatními tiky, platí i pro tik Polního tábora. */
@@ -449,10 +451,10 @@ fun applyAuraBonuses(fired: List<Aura>, self: PlayerState) {
 /** Účinek jednoho tiku (bez bonusů k útokům – ty řeší [applyAuraBonuses]). */
 fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState, allCards: List<Card> = CardRepository.allCards) {
     when (a.kind) {
-        AURA_LEGION -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount), CardEffect.AddCardsToDeck(SKELETON_ID, 1)), self, opponent, allCards)
+        AURA_LEGION -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount), CardEffect.AddCardsToDeck(SKELETON_ID, LEGION_SKELETONS)), self, opponent, allCards)
         AURA_SHRINE -> self.resources[ResourceType.MAGIC] = ((self.resources[ResourceType.MAGIC] ?: 0) + a.amount).coerceAtMost(MAX_RESOURCE)
         AURA_QUARRY -> self.resources[ResourceType.STONES] = ((self.resources[ResourceType.STONES] ?: 0) + a.amount).coerceAtMost(MAX_RESOURCE)
-        AURA_ALTAR  -> { self.castleHP = (self.castleHP + a.amount).coerceAtMost(MAX_CASTLE); self.wallHP = (self.wallHP + a.amount + 1).coerceIn(0, self.maxWall) }
+        AURA_ALTAR  -> { self.castleHP = (self.castleHP + a.amount).coerceAtMost(MAX_CASTLE); self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall) }
         AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
@@ -695,4 +697,15 @@ fun checkCondition(condition: Condition, player: PlayerState, opponent: PlayerSt
         val opponentRes = opponent?.resources?.get(condition.type) ?: 0
         playerRes > opponentRes
     }
+}
+
+/**
+ * Efekty karty při zahrání včetně trvalého posílení útoku ([PlayerState.cardAttackBoost], Lich → Kostlivci):
+ * první „Zaútočí za N“ dostane bonus. Bez posílení vrací [Card.effects] beze změny.
+ */
+fun Card.playEffects(p: PlayerState): List<CardEffect> {
+    val b = p.attackBoostFor(baseId)
+    if (b == 0) return effects
+    var done = false
+    return effects.map { if (!done && it is CardEffect.AttackPlayer) { done = true; it.copy(amount = it.amount + b) } else it }
 }

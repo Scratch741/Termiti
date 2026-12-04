@@ -178,6 +178,8 @@ data class LanguagePack(
                 "auraTagCurse" to str("auraTagCurse", "Kletba"),
                 "auraTagAura" to str("auraTagAura", "Aura"),
                 "auraTurnsLabel" to str("auraTurnsLabel", "Zbývá kol"),
+                "auraPermanent" to str("auraPermanent", "Trvalá – platí, dokud ji nikdo nezruší"),
+                "auraKeywordPermanent" to str("auraKeywordPermanent", "**Trvalá aura:** neubývá, zruší ji jen Očista nebo Průzkumník."),
                 "decisionDispelTitle" to str("decisionDispelTitle", "OČISTA"),
                 "decisionDispel" to str("decisionDispel", "Vyber auru, kterou **zrušíš**"),
                 "logDispel" to str("logDispel", "Očista: zrušena aura %s"),

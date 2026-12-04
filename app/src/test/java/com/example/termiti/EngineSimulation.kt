@@ -251,7 +251,7 @@ class EngineSimulation {
                     val convert = wallConvert
                     if (convert != null && card.effects.any { it is CardEffect.ConvertWallToCastle }) convert(me)
                     else applyEffects(
-                        card.effects, me, opp, pool, xValue = xValue,
+                        card.playEffects(me), me, opp, pool, xValue = xValue,
                         onDrawCard = { state, count -> repeat(count) { state.drawCards(1, maxHand) } },
                         maxHandSize = maxHand,
                         opponentMaxHandSize = maxHand

@@ -28,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,6 +86,7 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_SHRINE     -> AuraInfo("171", Color(0xFF5AA0FF))
     AURA_QUARRY     -> AuraInfo("172", Color(0xFFB8A27A))
     AURA_ALTAR      -> AuraInfo("174", Color(0xFFFFE6A0))
+    AURA_LICH       -> AuraInfo("175", Color(0xFF8EC8FF))
     else      -> null
 }
 
@@ -106,7 +109,7 @@ fun AuraBadges(auras: List<Aura>, modifier: Modifier = Modifier, alignEnd: Boole
     val all = shown.map { it to false } + leaving.map { it to true }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp, if (alignEnd) Alignment.End else Alignment.Start)) {
         (if (alignEnd) all.reversed() else all).forEach { (a, gone) ->
-            if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd)
+            key(a.kind, gone) { if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd) }
         }
     }
 }
@@ -162,6 +165,14 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
         0.55f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "aura_pulse"
     )
     val last = aura.turnsLeft <= 0   // poslední tah účinku – odznak ztlumený
+    // Změna počtu kol (tik −1, Věčný plamen +2…) – letící „+N“ / „−N“ jako u surovin
+    var prevTurns by remember { mutableIntStateOf(aura.turnsLeft) }
+    val turnFloats = remember { mutableStateListOf<Pair<Long, Int>>() }
+    LaunchedEffect(aura.turnsLeft) {
+        val d = aura.turnsLeft - prevTurns
+        prevTurns = aura.turnsLeft
+        if (d != 0) turnFloats.add(System.nanoTime() to d)
+    }
     Box(
         Modifier
             .size(44.dp)
@@ -194,10 +205,13 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
             contentAlignment = Alignment.Center
         ) {
             // Bez písmového odsazení – jinak číslice sedí v kroužku níž než střed
-            Text("${aura.turnsLeft}", textAlign = TextAlign.Center, style = TextStyle(
+            Text(if (aura.kind in PERMANENT_AURAS) "∞" else "${aura.turnsLeft}", textAlign = TextAlign.Center, style = TextStyle(
                 color = Color(0xFFFFF0C8), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 12.sp,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)))
+        }
+        Box(Modifier.size(0.dp).align(Alignment.BottomEnd).offset(x = (-4).dp, y = (-6).dp)) {
+            turnFloats.forEach { (id, d) -> key(id) { DeltaFloat(d, 12.dp) { turnFloats.removeAll { it.first == id } } } }
         }
         if (open) Popup(
             alignment = if (alignEnd) Alignment.TopEnd else Alignment.TopStart,
@@ -282,7 +296,9 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (last) {
+            if (aura.kind in PERMANENT_AURAS) {
+                Text(s.auraPermanent, color = info.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            } else if (last) {
                 Text(s.auraThisTurn, color = info.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             } else {
                 Text(s.auraTurnsLabel, color = ObsTextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -305,7 +321,8 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
         }
 
         // Vysvětlivka klíčového slova
-        if (aura.kind != AURA_WARD) Text(parseCardDesc(s.auraKeyword, BronzeText), color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
+        if (aura.kind != AURA_WARD) Text(parseCardDesc(if (aura.kind in PERMANENT_AURAS) s.auraKeywordPermanent else s.auraKeyword, BronzeText),
+            color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

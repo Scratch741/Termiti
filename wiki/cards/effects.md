@@ -85,6 +85,7 @@ Card costs 0 but consumes ALL available resources of the given type on play (X =
 | Effect | Params | Description |
 |--------|--------|-------------|
 | `MomentumAttack` | base, bonusPerAttack | Attacks for `base + bonusPerAttack × attackCardsThisTurn` |
+| `BoostCardAttack` | cardId, amount | Permanent: your cards `cardId` (hand, deck, added later) attack for `amount` more; stacks. Stored in `PlayerState.cardAttackBoost` (server `state.cardAttackBoost`, sent in myState/oppState). Applied at play by `Card.playEffects(p)` / server `playEffects(card, state)` – the first `AttackPlayer` gets the bonus. In hand the boosted value replaces the base number in bold (`boostedDescription`, `CardPreview.boost`). Lich `"175"` → Kostlivci +4. Helper cards.js `bca(id, n)`. |
 
 ## Morph cards (Mirror / Clone)
 
@@ -117,3 +118,4 @@ Implementation: server charges in `GameSession._handlePlayCard` (cloneSrc branch
 - 2026-12-02: `AddAura(kind, turns, amount, onOpponent)` – obecný trvající efekt (Cech stavitelů `MASONS`, Polní tábor `CAMP`, Krvavý měsíc `BLOOD_MOON`, Mor `PLAGUE` na soupeři), viz [[mechanics/auras]]. Kámen mudrců je legendární.
 - 2026-12-02: `DecisionDispelAura` (Očista), `DispelRandomAura` (Průzkumník) – rušení aur; Krvavý měsíc nastavuje `attackBonusTurn` tikem na začátku tahu.
 - 2026-12-03: Nové aury `BONFIRE` (Strážní oheň), `FORGE` (Kovárna), `OBSERVATORY` (Hvězdná observatoř), `SINKHOLE` (Propadlina), `CRIPPLE` (Ochromení) – viz [[mechanics/auras]]; rozhodnutí `DecisionChooseEffect` (Válečná rada) a `DecisionDiscardCopies` (Kronikář věků) – viz [[cards/decisions]]. Útoky na hráče se při záporném bonusu ořežou na 0. Helpery cards.js: `dce(...)`, `ddc(n)`.
+- 2026-12-04: `BoostCardAttack` (Lich – trvalé posílení útoku karet podle id; základ pro další mechaniky „vylepšení hodnot na kartě“). Kostlivec `"166"` je běžná karta (3 kopie).

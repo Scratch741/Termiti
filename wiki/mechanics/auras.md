@@ -14,10 +14,11 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `OBSERVATORY` | Hvězdná observatoř (`"162"`, 3 magie, R) | na sobě | na začátku tahu lízne 1 kartu navíc (`auraExtraDraw` – líz provede volající: GameViewModel u běžného lízu na začátku tahu, server `extraDraw` v `_advanceTurn`) | 3 |
 | `SINKHOLE` | Propadlina (`"C51"`, 4 chaos, R; hned hrad −6) | na soupeři | na začátku jeho tahu hradby −6 (ne pod 0) | 3 |
 | `CRIPPLE` | Ochromení (`"163"`, 3 magie, R) | na soupeři | na začátku jeho tahu: jeho útoky na hráče v tomto tahu −3 (`attackBonusTurn` záporný; útok nikdy pod 0, takže hradby nepřibudou) | 2 |
-| `LEGION` | Nemrtvá legie (`"168"`, 5 magie, E) | na sobě | na začátku tahu zaútočí za N a zamíchá do balíčku 1 Kostlivce (`"166"`, `SKELETON_ID`) | 3 |
+| `LEGION` | Nemrtvá legie (`"168"`, 5 magie, E) | na sobě | na začátku tahu zaútočí za N (5) a zamíchá do balíčku 1 Kostlivce (`"166"`, `SKELETON_ID`, `LEGION_SKELETONS`) | 3 |
 | `SHRINE` | Svatyně (`"171"`, 3 magie, C) | na sobě | na začátku tahu magie +N | 3 |
 | `QUARRY` | Kamenická huť (`"172"`, 3 kámen, C) | na sobě | na začátku tahu kámen +N | 3 |
-| `ALTAR` | Oltář světla (`"174"`, 6 kámen, E; hned hrad +6) | na sobě | na začátku tahu hrad +N, hradby +(N+1) | 3 |
+| `ALTAR` | Oltář světla (`"174"`, 6 kámen, E; hned hrad +6) | na sobě | na začátku tahu hrad +N, hradby +N (N = 3) | 3 |
+| `LICH` | Lich (`"175"`, 7 magie, L; hned útok 8 a 3 Kostlivci do balíčku) | na sobě | **trvalá** (`PERMANENT_AURAS`): neubývá, `ExtendAuras` ji neprodlužuje; dokud trvá, Kostlivci (`"166"`) útočí o N víc (`PlayerState.attackBoostFor`, server `playEffects`) | ∞ (turns 1) |
 
 **Keyword „Aura (N)“** v textu karty (tučně jako ostatní keywordy: `**Aura (N):**`, i v popupu odznaku přes `parseCardDesc`): spouští se na začátku tahu vlastníka, N = kolikrát (kol). Např. Mor „Poškodí hrad −5. Aura (3): soupeřův hrad −3“. Vysvětlení keywordu je v popupu odznaku aury (`auraKeyword`). Neprůrazná magie zůstává s vlastním textem (`Ward`, ne tik).
 
@@ -52,3 +53,4 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 - 2026-12-02: Keyword „Aura (N)“, Krvavý měsíc jako tik (2 kola), animace tiků, rušení aur (Průzkumník, Očista).
 - 2026-12-03: Aury `BONFIRE`, `FORGE`, `OBSERVATORY`, `SINKHOLE`, `CRIPPLE` (karty 160–163, C51); zrušená/vypršelá aura se v řadě odznaků rozpadne (`AuraBadgeVanish` v AuraUi.kt: bílý záblesk, kroužek a jiskry v barvě aury, ~0,85 s).
 - 2026-12-04: Aury `LEGION`, `SHRINE`, `QUARRY`, `ALTAR` (karty 168, 171, 172, 174), `ExtendAuras`, `RandomAura` (Věčný plamen 173), rozhodnutí AURA (Kniha zaklínadel 170).
+- 2026-12-04: Trvalá aura `LICH` (Lich 175) – `PERMANENT_AURAS` (klient PlayerState, server engine.js): bez odpočtu, Věčný plamen ji neprodlužuje, odznak ∞, detail „Trvalá“ + vysvětlivka `auraKeywordPermanent`. Odznak aury ukazuje změnu kol letícím +N/−N.

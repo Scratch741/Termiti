@@ -1,6 +1,10 @@
 ﻿package com.example.termiti
 
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.res.imageResource
@@ -160,6 +164,7 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.AddAura                   -> "⏳"
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "⏳"
     is CardEffect.AddCardsToHand            -> "💀"
+    is CardEffect.BoostCardAttack           -> "💀"
     is CardEffect.DecisionDispelAura        -> "✨"
     is CardEffect.DecisionChooseEffect      -> "⚖️"
     is CardEffect.DecisionDiscardCopies     -> "♻️"
@@ -525,7 +530,23 @@ internal fun PlayedCardSlot(card: Card) {
  * Stav hráče pro náhled proměnlivých karet (Nekromant: odhazovací balíček, Živá hradba: hradby).
  * Nastavuje bojiště při každém složení; čte [cardPreviewInput].
  */
-object CardPreview { var discard = 0; var wall = 0 }
+object CardPreview {
+    var discard = 0; var wall = 0
+    /** Posílení útoku mých karet (baseId → +N, Lich) a id mých karet (ruka, balíček, odhazovací balíček), kterých se týká. */
+    var boost: Map<String, Int> = emptyMap(); var boostIds: Set<String> = emptySet()
+}
+
+/**
+ * Popis karty pro zobrazení: u mé posílené karty (Lich → Kostlivec) je první hodnota „Zaútočí za N“
+ * nahrazená tučnou posílenou hodnotou (4 → **8**). Jinak [Card.displayDescription].
+ */
+fun boostedDescription(card: Card): String {
+    val desc = card.displayDescription
+    val b = CardPreview.boost[card.baseId] ?: 0
+    if (b == 0 || card.id !in CardPreview.boostIds) return desc
+    val base = card.effects.filterIsInstance<CardEffect.AttackPlayer>().firstOrNull()?.amount ?: return desc
+    return Regex("(?<![0-9*])$base(?![0-9])").replaceFirst(desc, "**${base + b}**")
+}
 
 /** Vstup pro náhled hodnoty v popisu: X-kost = dostupné suroviny, Nekromant / Živá hradba = jejich počet; jinak null. */
 // Zrcadlo / Klon / Shapeshifter nesou jen podobu kopírované karty – efekty se berou z ní (fxSource).
@@ -911,16 +932,18 @@ private fun CardViewTextured(
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                parseCardDesc(card.displayDescription + xPreviewSuffix(card, xPreview)),
-                color = Color(0xFFDDD0B0),
-                fontSize = 7.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 4,
+            // Dlouhý popis se nevejde → písmo se plynule zmenší, dokud se nevejde celý (autoSize); bez useknutí „…“
+            BasicText(
+                parseCardDesc(boostedDescription(card) + xPreviewSuffix(card, xPreview)),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 34.dp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 4.5.sp, maxFontSize = 7.sp, stepSize = 0.25.sp),
                 overflow = TextOverflow.Ellipsis,
-                lineHeight = 9.sp,
                 style = LocalTextStyle.current.merge(
                     TextStyle(
+                        color = Color(0xFFDDD0B0),
+                        fontSize = 7.sp,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 1.28.em,
                         platformStyle = PlatformTextStyle(includeFontPadding = false),
                         lineHeightStyle = LineHeightStyle(
                             alignment = LineHeightStyle.Alignment.Center,
@@ -1203,20 +1226,22 @@ fun CardFullPreviewOverlay(
                     .padding(horizontal = 22.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    parseCardDesc(card.displayDescription + xPreviewSuffix(card, xPreview)),
-                    color     = Color(0xFFDDD0B0),
-                    fontSize  = 16.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines  = 4,
-                    overflow  = TextOverflow.Ellipsis,
-                    lineHeight = 20.sp,
-                    style     = LocalTextStyle.current.merge(
+                // Dlouhý popis se nevejde → písmo se plynule zmenší, dokud se nevejde celý (autoSize); bez useknutí „…“
+                BasicText(
+                    parseCardDesc(boostedDescription(card) + xPreviewSuffix(card, xPreview)),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 76.dp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 0.5.sp),
+                    overflow = TextOverflow.Ellipsis,
+                    style = LocalTextStyle.current.merge(
                         TextStyle(
-                            platformStyle   = PlatformTextStyle(includeFontPadding = false),
+                            color = Color(0xFFDDD0B0),
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 1.25.em,
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
                             lineHeightStyle = LineHeightStyle(
                                 alignment = LineHeightStyle.Alignment.Center,
-                                trim      = LineHeightStyle.Trim.Both
+                                trim = LineHeightStyle.Trim.Both
                             )
                         )
                     )

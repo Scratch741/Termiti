@@ -42,8 +42,30 @@ class ArchetypeCardsTest {
         val me = PlayerState(); val opp = PlayerState(wallHP = 0, castleHP = 30)
         applyEffects(card("168").effects, me, opp, allCards)
         repeat(4) { startTurn(me, opp) }                                 // aura (3) tikne třikrát
-        assertEquals(30 - 3 * 3, opp.castleHP)
+        assertEquals(30 - 3 * 5, opp.castleHP)
+        assertEquals(3 * LEGION_SKELETONS, me.deck.count { it.baseId == SKELETON_ID })
+    }
+
+    @Test fun lichShufflesAndBoostsSkeletonsWhileAuraLasts() {
+        val me = PlayerState(); val opp = PlayerState(wallHP = 0, castleHP = 40)
+        applyEffects(card("175").playEffects(me), me, opp, allCards)
+        assertEquals(40 - 8, opp.castleHP)
         assertEquals(3, me.deck.count { it.baseId == SKELETON_ID })
+        assertEquals(4, me.attackBoostFor(SKELETON_ID))
+        // Trvalá aura: tahy ani Věčný plamen ji nemění
+        repeat(5) { startTurn(me, opp) }
+        extendAuras(me, 2)
+        assertEquals(1, me.auras.single { it.kind == AURA_LICH }.turnsLeft)
+        // Kostlivec útočí za 4 + 4; soupeřův bez aury za 4
+        val skel = me.deck.first { it.baseId == SKELETON_ID }
+        val before = opp.castleHP
+        applyEffects(skel.playEffects(me), me, opp, allCards)
+        assertEquals(before - 8, opp.castleHP)
+        assertEquals(listOf(CardEffect.AttackPlayer(4)), card(SKELETON_ID).playEffects(opp))
+        // Zrušení aury (Očista / Průzkumník) posílení vezme
+        me.auras.removeAll { it.kind == AURA_LICH }
+        assertEquals(0, me.attackBoostFor(SKELETON_ID))
+        assertEquals(false, card(SKELETON_ID).isPlaceholder)   // běžná karta do balíčku
     }
 
     @Test fun shrineQuarryAndAltarTick() {
@@ -54,7 +76,7 @@ class ArchetypeCardsTest {
         startTurn(me, opp)
         assertEquals(mag0 + 3 + (me.mines[ResourceType.MAGIC] ?: 0), me.resources[ResourceType.MAGIC])
         assertEquals(st0 + 3 + (me.mines[ResourceType.STONES] ?: 0), me.resources[ResourceType.STONES])
-        assertEquals(28, me.castleHP); assertEquals(3, me.wallHP)
+        assertEquals(29, me.castleHP); assertEquals(3, me.wallHP)
     }
 
     @Test fun eternalFlameExtendsOwnAurasButNotCurses() {

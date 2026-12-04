@@ -127,6 +127,8 @@ class AppStrings(
     val auraTagCurse: String by values
     val auraTagAura: String by values
     val auraTurnsLabel: String by values
+    val auraPermanent: String by values
+    val auraKeywordPermanent: String by values
     val decisionDispelTitle: String by values
     val decisionDispel: String by values
     val logDispel: String by values

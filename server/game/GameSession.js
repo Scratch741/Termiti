@@ -9,7 +9,7 @@ const {
 const {
   MAX_RESOURCE, MAX_CASTLE,
   createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE, auraExtraDraw, expireAuras, undoTurnBonus,
-  applyEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
+  applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
 
@@ -155,6 +155,9 @@ function _scoreCardForSituation(card, self, opp, winTarget = 70) {
         break;
       case 'BurnCard':
         score += 8;
+        break;
+      case 'BoostCardAttack':  // Lich: posílí Kostlivce v ruce/balíčku i ty, co teprve přijdou
+        score += amount * 4;
         break;
       default:
         score += 2;
@@ -864,7 +867,7 @@ class GameSession {
       || (card.effects.some(fx => fx.type === 'Mirror') && isNecro(opp.lastPlayedCard))
       || (card.effects.some(fx => fx.type === 'Clone') && isNecro(self.lastPlayedCard));
     applyEffects(
-      card.effects,
+      playEffects(card, self),
       self,
       opp,
       CARD_MAP,
@@ -1876,7 +1879,8 @@ class GameSession {
       wallSkin:        this.wallSkin[oppSide],
       auras:           (opp.auras || []).map(a => ({ ...a })),
       auraTickSeq:     opp.auraTickSeq || 0,
-      lastAuraTick:    opp.lastAuraTick || []
+      lastAuraTick:    opp.lastAuraTick || [],
+      cardAttackBoost: { ...(opp.cardAttackBoost || {}) }
     };
 
     // Při konci hry přidej skutečné karty soupeře – klient je zobrazí v review módu
@@ -1907,7 +1911,8 @@ class GameSession {
         discardUsed:     this.discardUsedThisTurn[mySide],
         auras:           (my.auras || []).map(a => ({ ...a })),
         auraTickSeq:     my.auraTickSeq || 0,
-        lastAuraTick:    my.lastAuraTick || []
+        lastAuraTick:    my.lastAuraTick || [],
+        cardAttackBoost: { ...(my.cardAttackBoost || {}) }
       },
       oppState:     oppStatePayload,
       myWinTarget:  this.winTarget[mySide],

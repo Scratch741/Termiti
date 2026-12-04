@@ -105,7 +105,8 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
         discardPile      = MutableList(discardSize) { dummyCard },
         auras            = auras.map { it.copy() }.toMutableList(),
         auraTickSeq      = auraTickSeq,
-        lastAuraTick     = lastAuraTick
+        lastAuraTick     = lastAuraTick,
+        cardAttackBoost  = cardAttackBoost.toMutableMap()
     )
 }
 
@@ -336,6 +337,11 @@ private fun OnlineGameplay(
     val bombs by vm.bombShown
     val myPs  = gs.myState.toPlayerState().also { it.castleHP += bombs.first * vm.bombDamage }
     CardPreview.discard = gs.myState.discardSize; CardPreview.wall = myPs.wallHP
+    CardPreview.boost = myPs.attackBoosts()
+    // Moje karty: vše, co mi prošlo rukou (zahrané a zahozené Kostlivce ukazuje i odhazovací balíček posílené)
+    val myCardIds = remember(matchInfo?.gameId) { HashSet<String>() }
+    gs.myState.hand.forEach { myCardIds.add(it.id) }
+    CardPreview.boostIds = myCardIds
     val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize).also { it.castleHP += bombs.second * vm.bombDamage }
     // Server nechává tah aktivní (isMyTurn zůstane true po MÉM zahrání) jen pro
     // combo karty / NextCardIsCombo boost - nekombo karta vždy rovnou ukončí tah

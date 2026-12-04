@@ -21,6 +21,7 @@ const bm = (t,turns)=> ({ type:'BlockMine',          resType:t, turns });
 const sc = (n=1)    => ({ type:'StealCard',          count:n });
 const bn = (n=1)    => ({ type:'BurnCard',           count:n });
 const ad = (id,n)   => ({ type:'AddCardsToDeck',     cardId:id, count:n });
+const bca= (id,n)   => ({ type:'BoostCardAttack',    cardId:id, amount:n });
 const aod= (id,n)   => ({ type:'AddToOpponentDeck',  cardId:id, count:n });
 const tod= (e)      => ({ type:'TrapOnDraw',          effect:e });
 const dc = (n=1)    => ({ type:'DrawCard',           count:n });
@@ -382,15 +383,16 @@ const RAW = [
   ['164','Válečná rada',   3,'ATTACK',1,[dce([ap(6)], [bw(8)], [ar('ATTACK',5)])], 'RARE'],
   ['165','Kronikář věků',  3,'MAGIC', 0,[ddc(2)], 'RARE'],
   // 0.10.9 – archetypy Nekromant (kostlivci) a Aury
-  ['166','Kostlivec',      1,'ATTACK',1,[ap(4)], 'COMMON', false, 0,         true,  []], // placeholder – vkládá Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak
+  ['166','Kostlivec',      1,'ATTACK',1,[ap(4)], 'COMMON'], // běžná karta (3 kopie); vkládají ji i Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak, Lich
   ['167','Vyvolání nemrtvých',3,'MAGIC',0,[ach('166',3)], 'RARE', false, undefined, false, [ad('166',2)]],
-  ['168','Nemrtvá legie',  5,'MAGIC', 0,[aura('LEGION',3,3)], 'EPIC'],
-  ['169','Kostěný drak',   8,'ATTACK',0,[apd(1,2,10)], 'EPIC',   false, undefined, false, [ad('166',2)]],
+  ['168','Nemrtvá legie',  5,'MAGIC', 0,[aura('LEGION',3,5)], 'EPIC'],
+  ['169','Kostěný drak',   8,'ATTACK',0,[apd(1,2,10)], 'EPIC'],
   ['170','Kniha zaklínadel',3,'MAGIC',1,[dct('AURA',4,2)], 'RARE'],
   ['171','Svatyně',        3,'MAGIC', 0,[aura('SHRINE',3,3)], 'COMMON'],
   ['172','Kamenická huť',  3,'STONES',0,[aura('QUARRY',3,3)], 'COMMON'],
   ['173','Věčný plamen',   2,'MAGIC', 1,[exa(2)], 'RARE',   false, undefined, false, [rau()]],
-  ['174','Oltář světla',   6,'STONES',0,[bc(6), aura('ALTAR',3,2)], 'EPIC'],
+  ['174','Oltář světla',   6,'STONES',0,[bc(6), aura('ALTAR',3,3)], 'EPIC'],
+  ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 
 // ── Sestavení mapy ────────────────────────────────────────────────────────────

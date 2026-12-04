@@ -40,6 +40,11 @@ sealed class CardEffect {
     data class AddToOpponentDeck(val cardId: String, val count: Int = 1) : CardEffect()
     /** Přidá count kopií karty s daným id rovnou do vlastní ruky (Vyvolání nemrtvých); co se nevejde, jde do odhazovacího balíčku. */
     data class AddCardsToHand(val cardId: String, val count: Int = 1) : CardEffect()
+    /**
+     * Tvé karty [cardId] (v ruce, balíčku i později vložené) útočí natrvalo o [amount] víc – Lich posílí
+     * Kostlivce. Sčítá se ([PlayerState.cardAttackBoost]); na kartě se ukáže tučně posílená hodnota.
+     */
+    data class BoostCardAttack(val cardId: String, val amount: Int) : CardEffect()
     /** Pasca: při líznutí (ne při zahraní) se ihned spustí [effect] na hráče, který lízl, a karta je zahozena. */
     data class TrapOnDraw(val effect: CardEffect) : CardEffect()
     /** Líže count karet z vlastního balíčku do ruky (přebytečné shoří). */
