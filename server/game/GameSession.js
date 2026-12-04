@@ -42,7 +42,7 @@ function _scoreCardForSituation(card, self, opp, winTarget = 70) {
       : [fx]);
   // Dynamické útoky (Živá hradba, Nekromant) jako obyčejný útok podle stavu hrajícího
   const plain = fx => fx.type === 'WallStrike' ? { type: 'AttackPlayer', amount: self.wallHP || 0 }
-    : fx.type === 'AttackPerDiscard' ? { type: 'AttackPlayer', amount: ((self.discardPile || []).length + 1) * (fx.perCard || 1) }
+    : fx.type === 'AttackPerDiscard' ? { type: 'AttackPlayer', amount: (fx.base || 0) + Math.floor(((self.discardPile || []).length + 1) / Math.max(1, fx.every || 1)) * (fx.perCard || 1) }
     : fx;
   const effects = flatten(card.effects).map(plain);
 
@@ -1082,7 +1082,9 @@ class GameSession {
       case 'DecisionChooseType': {
         // N náhodných karet daného typu z celého poolu (šablony) – bez placeholderů.
         // costModifier zobrazí slevu (costReduction) přímo v nabídce, ne až po výběru.
-        const pool = ALL_CARDS.filter(c => deriveCardType(c) === effect.cardType && !c.isPlaceholder);
+        // cardType 'AURA' (Kniha zaklínadel) = libovolná karta s aurou (AddAura / Ward)
+        const isAura = c => c.effects.some(e => e.type === 'AddAura' || e.type === 'Ward');
+        const pool = ALL_CARDS.filter(c => (effect.cardType === 'AURA' ? isAura(c) : deriveCardType(c) === effect.cardType) && !c.isPlaceholder);
         const costReduction = effect.costReduction || 0;
         return [...pool].sort(() => Math.random() - 0.5).slice(0, n)
           .map(c => ({ ...c, id: c.id, baseId: c.id, costModifier: costReduction > 0 ? -costReduction : 0 }));

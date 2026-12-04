@@ -94,6 +94,10 @@
     "logNoteDamage": "Poškození: %d",
     "logAuraCastle": "%s: %s hrad +%d",
     "logAuraForge": "%s: %s útok +%d",
+    "logAuraMagic": "%s: %s magie +%d",
+    "logAuraStone": "%s: %s kámen +%d",
+    "logAuraLegion": "%s: %s zaútočí za %d a zamíchá Kostlivce do balíčku",
+    "logAuraAltar": "%s: %s hrad +%d, hradby +%d",
     "logAuraDraw": "%s: %s lízne %d",
     "logAuraSink": "%s: %s hradby −%d",
     "logAuraCripple": "%s: %s útoky v tomto tahu −%d",
@@ -291,7 +295,7 @@
     "tutWaitingOpponent": "Hraje soupeř…",
     "tutGoal": "Vítej! Vyhraješ dvěma způsoby: postav svůj hrad na %d, nebo znič hrad soupeře. Tvůj hrad je vlevo, soupeřův vpravo.",
     "tutCastle": "Před hradem stojí hradby. Běžný útok nejdřív bourá hradby a teprve potom hrad – proto se vyplatí je stavět. Některé karty ale míří přímo na hrad.",
-    "tutResources": "Karty platíš surovinami: magií, útokem a kamenem. Bílé číslo vpravo v levém panelu říká, kolik které suroviny právě máš. Barva karty říká, čím se platí.",
+    "tutResources": "Karty platíš surovinami: magií, útokem, kamenem a chaosem. Bílé číslo vpravo v levém panelu říká, kolik které suroviny právě máš. Barva karty říká, čím se platí.",
     "tutMines": "Zlaté číslo vlevo u každé suroviny jsou tvoje doly. Tolik suroviny ti přibude na začátku každého kola.",
     "tutPlayCard": "Teď zahraj kartu: klepni v ruce dole na některou, na kterou máš suroviny (je rozsvícená). Podržením prstu si kartu nejdřív prohlédneš.",
     "tutOpponentTurn": "Většina karet po zahrání ukončí tah. Teď hraje soupeř – kartu, kterou zahrál, uvidíš uprostřed bojiště.",
@@ -305,13 +309,14 @@
     "tutOpponentAgain": "Tah je zase u soupeře.",
     "tutWallHit": "Soupeř ti ubral hradby. Dokud stojí, je hrad v bezpečí. Teď si posílíš hrad – a naučíš se aury.",
     "tutPlayPalisade": "Zahraj kartu %s: za 2 kameny přidá 6 hradeb.",
-    "tutResourcesArena": "Karty platíš surovinami: magií, útokem a kamenem. Velké číslo u každé suroviny vlevo nahoře říká, kolik jí právě máš. Barva karty říká, čím se platí.",
-    "tutMinesArena": "Zelené +N pod každou surovinou jsou tvoje doly. Tolik suroviny ti přibude na začátku každého kola.",
+    "tutResourcesArena": "Karty platíš surovinami: magií, útokem, kamenem a chaosem. Velké číslo u každé suroviny vlevo nahoře říká, kolik jí právě máš. Barva karty říká, čím se platí.",
+    "tutMinesArena": "Zelené +X pod každou surovinou jsou tvoje doly. Tolik suroviny ti přibude na začátku každého kola.",
     "tutPlayMobilizeDrag": "Zahraj kartu %s: chyť ji v ruce a vytáhni nahoru na bojiště. Stojí 1 magii a dá ti 3 útoku. Je to Combo, takže tah nekončí.",
     "tutDiscardMercDrag": "%s má lebku: když ho zahodíš, dostaneš 3 útoku. Chyť kartu a stáhni ji dolů pod ruku. Zahodit můžeš jednu kartu za kolo a tah tím nekončí.",
     "tutPlayAura": "Zahraj kartu %s: hned přidá hrad +4. Navíc má **Auru (2)** – trvalý efekt, který se spustí na začátku tvých dvou dalších tahů (pokaždé hrad +3). Aktivní aury vidíš jako kulaté odznaky u svého panelu, číslo říká, kolik tahů zbývá.",
     "tutAuraTick": "Na začátku tvého tahu se spustila aura Strážního ohně: hrad +3. Na odznaku teď zbývá 1. Klepni na odznak a přečteš si, co aura dělá. Pozor, aury umí soupeř i zrušit.",
     "tutOpponentCombo": "Soupeř zahrál dvě karty v jednom tahu, první byla Combo. Hradby útok vydržely. Na začátku každého kola si dobíráš jednu kartu.",
+    "tutPileLog": "Zahrané a zahozené karty se skládají uprostřed bojiště. Chyť vrchní kartu a táhni ji do strany – zpod ní se vysunou starší. Celou historii hry najdeš v logu (tlačítko LOG vlevo dole).",
     "tutDiscardMerc": "%s má lebku: když ho zahodíš, dostaneš 3 útoku. Chyť kartu a přetáhni ji nahoru. Zahodit můžeš jednu kartu za kolo a tah tím nekončí.",
     "tutPlayQuick": "Máš 5 útoku. Zahraj kartu %s, je to Combo.",
     "tutPlayOgre": "A hned po ní kartu %s: zaútočí za 9.",
@@ -638,6 +643,8 @@
     "presetDefender2": "🏰 Obránce2",
     "presetCardsmith": "📚 Kartář",
     "presetSaboteur": "🕵️ Sabotér",
+    "presetNecro": "💀 Nekromant",
+    "presetAuras": "✨ Aury",
     "presetAttacker2": "⚔️ Útočník2"
   },
   "cards": {
@@ -1540,6 +1547,42 @@
     "165": {
       "name": "Kronikář věků",
       "desc": "**Rozhodnutí:** vyber kartu z odhazovacího balíčku, zamíchej 2 její kopie do balíčku."
+    },
+    "166": {
+      "name": "Kostlivec",
+      "desc": "Zaútočí za 4.\n[Combo]"
+    },
+    "167": {
+      "name": "Vyvolání nemrtvých",
+      "desc": "Do ruky dostaneš 3 **Kostlivce**. | **Zahození:** zamíchej do balíčku 2 Kostlivce."
+    },
+    "168": {
+      "name": "Nemrtvá legie",
+      "desc": "**Aura (3):** zaútočí za 3 a zamíchá do balíčku 1 Kostlivce."
+    },
+    "169": {
+      "name": "Kostěný drak",
+      "desc": "Zaútočí za 10 + 1 za každé 2 karty v odhazovacím balíčku. | **Zahození:** zamíchej do balíčku 2 Kostlivce."
+    },
+    "170": {
+      "name": "Kniha zaklínadel",
+      "desc": "**Rozhodnutí:** Vyber si 1 kartu s aurou ze hry. Zlevni ji o 2. [Combo]"
+    },
+    "171": {
+      "name": "Svatyně",
+      "desc": "**Aura (3):** magie +3."
+    },
+    "172": {
+      "name": "Kamenická huť",
+      "desc": "**Aura (3):** kámen +3."
+    },
+    "173": {
+      "name": "Věčný plamen",
+      "desc": "Tvé aury vydrží o 2 kola déle. [Combo] | **Zahození:** získáš náhodnou auru."
+    },
+    "174": {
+      "name": "Oltář světla",
+      "desc": "Hrad +6. **Aura (3):** hrad +2, hradby +3."
     }
   },
   "abilities": {

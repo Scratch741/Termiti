@@ -3,7 +3,7 @@
  * Herní engine – portováno z GameLogic.kt + PlayerState.kt + GameState.kt
  * Veškerá logika je čistá (bez side-effectů na síťovou vrstvu).
  */
-const { ALL_CARDS, makeInstance, shuffle } = require('./cards');
+const { ALL_CARDS, CARD_MAP, makeInstance, shuffle } = require('./cards');
 
 const MAX_RESOURCE = 999;
 const MAX_MINES    = 99;
@@ -101,11 +101,20 @@ function convertResource(state, from, to) {
 }
 
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
-const TICK_AURAS = new Set(['MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE']);
+const TICK_AURAS = new Set(['MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
 const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
-  BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163' };
+  BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
+  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174' };
+/** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
+const SKELETON_ID = '166';
+/** Věčný plamen při zahození: náhodná aura [druh, kola, hodnota] – stejně jako na kartách, ze kterých pochází (klient RANDOM_AURAS). */
+const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1], ['SHRINE', 3, 3], ['QUARRY', 3, 3]];
+/** Věčný plamen: tvé aury (ne kletby od soupeře, ne ward) vydrží o `turns` kol déle. */
+function extendAuras(state, turns) {
+  for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD') a.turnsLeft += turns;
+}
 /** Aury, jejichž účinek trvá celý tah – po posledním tiku zůstanou s 0 až do konce tahu vlastníka. */
 const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE']);
 /** Konec tahu vlastníka: aury s počtem kol 0 dosloužily. */
@@ -131,6 +140,10 @@ function applyAuraTicks(fired, self, opponent) {
     else if (a.kind === 'CRIPPLE') self.attackBonusTurn = (self.attackBonusTurn || 0) - (a.amount || 0);
     else if (a.kind === 'BONFIRE') self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount);
     else if (a.kind === 'FORGE') self.resources.ATTACK = Math.min(MAX_RESOURCE, (self.resources.ATTACK || 0) + a.amount);
+    else if (a.kind === 'SHRINE') self.resources.MAGIC = Math.min(MAX_RESOURCE, (self.resources.MAGIC || 0) + a.amount);
+    else if (a.kind === 'QUARRY') self.resources.STONES = Math.min(MAX_RESOURCE, (self.resources.STONES || 0) + a.amount);
+    else if (a.kind === 'ALTAR') { self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount); self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount + 1)); }
+    else if (a.kind === 'LEGION') applyEffects([{ type: 'AttackPlayer', amount: a.amount }, { type: 'AddCardsToDeck', cardId: SKELETON_ID, count: 1 }], self, opponent, CARD_MAP, null);
     else if (a.kind === 'SINKHOLE') { if (!isWarded(self)) self.wallHP = Math.max(0, self.wallHP - a.amount); }
     // OBSERVATORY: líz provede GameSession (auraExtraDraw)
     else if (a.kind === 'MASONS') self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount));
@@ -391,6 +404,19 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         break;
       }
 
+      case 'AddCardsToHand': {
+        // Vyvolání nemrtvých: kopie rovnou do ruky, co se nevejde, jde do odhazovacího balíčku
+        const tmpl = (cardMap && cardMap.get(fx.cardId)) || CARD_MAP.get(fx.cardId);
+        if (tmpl) {
+          for (let i = 0; i < fx.count; i++) {
+            const card = { ...makeInstance(tmpl), isGenerated: true };
+            if (self.hand.length < (self.maxHandSize || 7)) self.hand.push(card);
+            else self.discardPile.push(card);
+          }
+        }
+        break;
+      }
+
       case 'AddToOpponentDeck': {
         const tmpl = cardMap && cardMap.get(fx.cardId);
         if (tmpl) {
@@ -551,7 +577,8 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'AttackPerDiscard': {
         // Nekromant: útok za počet karet v odhazovacím balíčku (včetně právě zahrané)
-        const total = Math.max(0, (self.discardPile || []).length * (fx.perCard || 1) + attackBonus(self));
+        // every > 1: počítá se jen každá N-tá karta, base = útok navíc (Kostěný drak: 10 + 1 za každé 2)
+        const total = Math.max(0, (fx.base || 0) + Math.floor((self.discardPile || []).length / Math.max(1, fx.every || 1)) * (fx.perCard || 1) + attackBonus(self));
         const wallDmg = Math.min(total, opponent.wallHP);
         opponent.wallHP -= wallDmg;
         if (total > wallDmg) opponent.castleHP -= total - wallDmg;
@@ -566,6 +593,14 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         // Průzkumník: zruš soupeři náhodnou auru (ne kletbu, kterou na něj seslal hrající)
         const own = (opponent.auras || []).filter(a => !CURSE_AURAS.has(a.kind));
         if (own.length) { const a = own[Math.floor(Math.random() * own.length)]; opponent.auras = opponent.auras.filter(x => x !== a); }
+        break;
+      }
+      case 'ExtendAuras':
+        extendAuras(self, fx.turns || 2);
+        break;
+      case 'RandomAura': {
+        const [k, t, n] = RANDOM_AURAS[Math.floor(Math.random() * RANDOM_AURAS.length)];
+        addAura(self, k, t, n);
         break;
       }
       case 'DecisionDispelAura':

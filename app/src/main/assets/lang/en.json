@@ -94,6 +94,10 @@
     "logNoteDamage": "Damage: %d",
     "logAuraCastle": "%s: %s castle +%d",
     "logAuraForge": "%s: %s attack +%d",
+    "logAuraMagic": "%s: %s magic +%d",
+    "logAuraStone": "%s: %s stone +%d",
+    "logAuraLegion": "%s: %s attacks for %d and shuffles a Skeleton into the deck",
+    "logAuraAltar": "%s: %s castle +%d, walls +%d",
     "logAuraDraw": "%s: %s draws %d",
     "logAuraSink": "%s: %s walls −%d",
     "logAuraCripple": "%s: %s attacks this turn −%d",
@@ -291,7 +295,7 @@
     "tutWaitingOpponent": "Opponent is playing…",
     "tutGoal": "Welcome! There are two ways to win: build your castle to %d, or destroy the enemy castle. Your castle is on the left, the enemy one on the right.",
     "tutCastle": "A wall stands in front of each castle. A normal attack breaks the wall first and only then the castle – so building it pays off. Some cards hit the castle directly, though.",
-    "tutResources": "You pay for cards with resources: Magic, Attack and Stone. The white number on the right of the left panel shows how much of each you have right now. A card's colour tells you what it costs.",
+    "tutResources": "You pay for cards with resources: Magic, Attack, Stone and Chaos. The white number on the right of the left panel shows how much of each you have right now. A card's colour tells you what it costs.",
     "tutMines": "The gold number on the left of each resource is your mines. That is how much of it you gain at the start of every round.",
     "tutPlayCard": "Now play a card: tap one in your hand below that you can afford (it is lit). Hold your finger on a card to look at it first.",
     "tutOpponentTurn": "Most cards end your turn when played. Now the opponent plays – the card they played appears in the middle of the battlefield.",
@@ -305,13 +309,14 @@
     "tutOpponentAgain": "It is the opponent's turn again.",
     "tutWallHit": "The opponent damaged your wall. While it stands, your castle is safe. Now you will strengthen your castle – and learn about auras.",
     "tutPlayPalisade": "Play %s: for 2 Stone it adds 6 wall.",
-    "tutResourcesArena": "You pay for cards with resources: magic, attack and stone. The big number under each resource in the top left shows how much you have. A card's colour tells you what it costs.",
-    "tutMinesArena": "The green +N under each resource are your mines. That much of the resource is added at the start of every round.",
+    "tutResourcesArena": "You pay for cards with resources: magic, attack, stone and chaos. The big number under each resource in the top left shows how much you have. A card's colour tells you what it costs.",
+    "tutMinesArena": "The green +X under each resource are your mines. That much of the resource is added at the start of every round.",
     "tutPlayMobilizeDrag": "Play %s: grab it in your hand and drag it up onto the battlefield. It costs 1 Magic and gives you 3 Attack. It is a Combo, so your turn goes on.",
     "tutDiscardMercDrag": "%s has a skull: discard it and you get 3 Attack. Grab the card and drag it down below your hand. You can discard one card per round and it does not end your turn.",
     "tutPlayAura": "Play %s: it adds castle +4 right away. It also has **Aura (2)** – a lasting effect that triggers at the start of your next two turns (castle +3 each time). Active auras show as round badges by your panel; the number tells how many turns are left.",
     "tutAuraTick": "At the start of your turn the Watchfire aura triggered: castle +3. Its badge now shows 1. Tap the badge to read what the aura does. Careful – the opponent can also remove auras.",
     "tutOpponentCombo": "The opponent played two cards in one turn – the first was a Combo. Your wall held. You draw one card at the start of each round.",
+    "tutPileLog": "Played and discarded cards pile up in the middle of the battlefield. Grab the top card and drag it sideways to slide out the older ones. The whole game history is in the log (the LOG button bottom left).",
     "tutDiscardMerc": "%s has a skull: discard it and you gain 3 Attack. Grab the card and drag it up. You can discard one card per round and it does not end your turn.",
     "tutPlayQuick": "You have 5 Attack. Play %s – it is a Combo.",
     "tutPlayOgre": "And right after it play %s: it attacks for 9.",
@@ -638,6 +643,8 @@
     "presetDefender2": "🏰 Defender 2",
     "presetCardsmith": "📚 Card Sharp",
     "presetSaboteur": "🕵️ Saboteur",
+    "presetNecro": "💀 Necromancer",
+    "presetAuras": "✨ Auras",
     "presetAttacker2": "⚔️ Attacker 2"
   },
   "cards": {
@@ -1540,6 +1547,42 @@
     "165": {
       "name": "Chronicler of Ages",
       "desc": "**Decision:** pick a card from your discard pile, shuffle 2 copies of it into your deck."
+    },
+    "166": {
+      "name": "Skeleton",
+      "desc": "Attack for 4.\n[Combo]"
+    },
+    "167": {
+      "name": "Raise the Dead",
+      "desc": "Add 3 **Skeletons** to your hand. | **Discard:** shuffle 2 Skeletons into your deck."
+    },
+    "168": {
+      "name": "Undead Legion",
+      "desc": "**Aura (3):** attack for 3 and shuffle 1 Skeleton into your deck."
+    },
+    "169": {
+      "name": "Bone Dragon",
+      "desc": "Attack for 10 + 1 for every 2 cards in your discard pile. | **Discard:** shuffle 2 Skeletons into your deck."
+    },
+    "170": {
+      "name": "Book of Enchantments",
+      "desc": "**Decision:** choose 1 aura card from the game. It costs 2 less. [Combo]"
+    },
+    "171": {
+      "name": "Shrine",
+      "desc": "**Aura (3):** +3 Magic."
+    },
+    "172": {
+      "name": "Stonemason's Lodge",
+      "desc": "**Aura (3):** +3 Stone."
+    },
+    "173": {
+      "name": "Eternal Flame",
+      "desc": "Your auras last 2 more rounds. [Combo] | **Discard:** gain a random aura."
+    },
+    "174": {
+      "name": "Altar of Light",
+      "desc": "Castle +6. **Aura (3):** castle +2, walls +3."
     }
   },
   "abilities": {

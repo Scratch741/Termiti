@@ -158,6 +158,8 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.AttackPerDiscard          -> "⚔️"
     is CardEffect.Ward                      -> "🛡️"
     is CardEffect.AddAura                   -> "⏳"
+    is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "⏳"
+    is CardEffect.AddCardsToHand            -> "💀"
     is CardEffect.DecisionDispelAura        -> "✨"
     is CardEffect.DecisionChooseEffect      -> "⚖️"
     is CardEffect.DecisionDiscardCopies     -> "♻️"
@@ -541,9 +543,9 @@ fun xPreviewSuffix(card: Card, available: Int?): String {
     if (available == null) return ""
     val effects = card.fxSource().effects
     if (!card.isXCost) {
-        val per = effects.firstNotNullOfOrNull { (it as? CardEffect.AttackPerDiscard)?.perCard }
+        val per = effects.firstNotNullOfOrNull { it as? CardEffect.AttackPerDiscard }
         return when {
-            per != null -> " **(${available * per})**"
+            per != null -> " **(${per.damage(available)})**"
             effects.any { it is CardEffect.WallStrike } -> " **($available)**"
             else -> ""
         }

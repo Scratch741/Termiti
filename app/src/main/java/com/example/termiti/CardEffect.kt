@@ -38,6 +38,8 @@ sealed class CardEffect {
     data class AddCardsToDeck(val cardId: String, val count: Int = 1) : CardEffect()
     /** Přidá count kopií karty s daným id do balíčku SOUPEŘE (zamíchá). */
     data class AddToOpponentDeck(val cardId: String, val count: Int = 1) : CardEffect()
+    /** Přidá count kopií karty s daným id rovnou do vlastní ruky (Vyvolání nemrtvých); co se nevejde, jde do odhazovacího balíčku. */
+    data class AddCardsToHand(val cardId: String, val count: Int = 1) : CardEffect()
     /** Pasca: při líznutí (ne při zahraní) se ihned spustí [effect] na hráče, který lízl, a karta je zahozena. */
     data class TrapOnDraw(val effect: CardEffect) : CardEffect()
     /** Líže count karet z vlastního balíčku do ruky (přebytečné shoří). */
@@ -131,8 +133,14 @@ sealed class CardEffect {
     data class Breakthrough(val draw: Int = 1) : CardEffect()
     /** Živá hradba: zaútočí za tolik, kolik má hrající hradeb (nejdřív do hradeb, pak hradu); jeho hradby pak padnou na 0. */
     object WallStrike : CardEffect()
-    /** Nekromant: zaútočí za [perCard] × počet karet v odhazovacím balíčku hrajícího (včetně právě zahrané). */
-    data class AttackPerDiscard(val perCard: Int = 1) : CardEffect()
+    /**
+     * Nekromant: zaútočí za [perCard] × počet karet v odhazovacím balíčku hrajícího (včetně právě zahrané).
+     * [every] > 1 = počítá se jen každá [every]-tá karta, [base] = útok navíc (Kostěný drak: 10 + 1 za každé 2 karty).
+     */
+    data class AttackPerDiscard(val perCard: Int = 1, val every: Int = 1, val base: Int = 0) : CardEffect() {
+        /** Útok (bez bonusů aur) při [discard] kartách v odhazovacím balíčku. */
+        fun damage(discard: Int): Int = base + discard / every.coerceAtLeast(1) * perCard
+    }
     /**
      * Neprůrazná magie: trvající efekt (aura) – dokud trvá, nemůže hrající přijít o hrad ani hradby.
      * [turns] = kolik začátků vlastního tahu vydrží (1 = do začátku příštího tahu).
@@ -151,6 +159,10 @@ sealed class CardEffect {
     data class DecisionDiscardCopies(val copies: Int = 2, val picks: Int = 4) : CardEffect()
     /** Průzkumník: zruš soupeři náhodnou auru (jeho posilu, ne kletbu, kterou na něj seslal hrající). */
     object DispelRandomAura : CardEffect()
+    /** Věčný plamen: všechny tvé aury (ne kletby od soupeře) vydrží o [turns] kol déle. */
+    data class ExtendAuras(val turns: Int = 2) : CardEffect()
+    /** Věčný plamen při zahození: dostaneš náhodnou auru z [RANDOM_AURAS]. */
+    object RandomAura : CardEffect()
     /** Kámen mudrců: Rozhodnutí ve dvou krocích – vyber surovinu, kterou dáš, a pak tu, na kterou se celá přemění. */
     object DecisionConvertResource : CardEffect()
     /** +1 suroviny [type] za každých [per] vlastních hradeb (Živá hradba při zahození). */

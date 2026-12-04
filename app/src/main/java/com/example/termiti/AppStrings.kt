@@ -135,6 +135,10 @@ class AppStrings(
     val logNoteDamage: String by values
     val logAuraCastle: String by values
     val logAuraForge: String by values
+    val logAuraMagic: String by values
+    val logAuraStone: String by values
+    val logAuraLegion: String by values
+    val logAuraAltar: String by values
     val logAuraDraw: String by values
     val logAuraSink: String by values
     val logAuraCripple: String by values
@@ -359,6 +363,7 @@ class AppStrings(
     val tutPlayAura: String by values
     val tutAuraTick: String by values
     val tutOpponentCombo: String by values
+    val tutPileLog: String by values
     val tutDiscardMerc: String by values
     val tutPlayQuick: String by values
     val tutPlayOgre: String by values
@@ -711,6 +716,8 @@ class AppStrings(
     val presetDefender2: String by values
     val presetCardsmith: String by values
     val presetSaboteur: String by values
+    val presetNecro: String by values
+    val presetAuras: String by values
     val presetAttacker2: String by values
 }
 

@@ -110,6 +110,7 @@ object CardRepository {
         "StealCard"           -> CardEffect.StealCard(obj.optInt("count", 1))
         "BurnCard"            -> CardEffect.BurnCard(obj.optInt("count", 1))
         "AddCardsToDeck"      -> CardEffect.AddCardsToDeck(obj.getString("cardId"), obj.optInt("count", 1))
+        "AddCardsToHand"      -> CardEffect.AddCardsToHand(obj.getString("cardId"), obj.optInt("count", 1))
         "AddToOpponentDeck"   -> CardEffect.AddToOpponentDeck(obj.getString("cardId"), obj.optInt("count", 1))
         "TrapOnDraw"          -> CardEffect.TrapOnDraw(parseEffect(obj.getJSONObject("effect")))
         "DrawCard"            -> CardEffect.DrawCard(obj.optInt("count", 1))
@@ -172,12 +173,14 @@ object CardRepository {
         "Breakthrough"          -> CardEffect.Breakthrough(obj.optInt("draw", 1))
         "NextCardIsCombo"       -> CardEffect.NextCardIsCombo
         "WallStrike"            -> CardEffect.WallStrike
-        "AttackPerDiscard"      -> CardEffect.AttackPerDiscard(obj.optInt("perCard", 1))
+        "AttackPerDiscard"      -> CardEffect.AttackPerDiscard(obj.optInt("perCard", 1), obj.optInt("every", 1), obj.optInt("base", 0))
         "Ward"                  -> CardEffect.Ward(obj.optInt("turns", 1))
         "DecisionDispelAura"    -> CardEffect.DecisionDispelAura
         "DecisionChooseEffect"  -> obj.getJSONArray("options").let { o -> CardEffect.DecisionChooseEffect((0 until o.length()).map { parseEffects(o.getJSONArray(it)) }) }
         "DecisionDiscardCopies" -> CardEffect.DecisionDiscardCopies(obj.optInt("copies", 2), obj.optInt("picks", 4))
         "DispelRandomAura"      -> CardEffect.DispelRandomAura
+        "ExtendAuras"           -> CardEffect.ExtendAuras(obj.optInt("turns", 2))
+        "RandomAura"            -> CardEffect.RandomAura
         "AddAura"               -> CardEffect.AddAura(obj.getString("kind"), obj.optInt("turns", 1), obj.optInt("amount", 0), obj.optBoolean("onOpponent", false))
         "DecisionConvertResource" -> CardEffect.DecisionConvertResource
         "ResourcePerWall"       -> CardEffect.ResourcePerWall(ResourceType.valueOf(obj.getString("resType")), obj.optInt("per", 5))

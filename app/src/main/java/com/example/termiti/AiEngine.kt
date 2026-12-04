@@ -197,7 +197,11 @@ fun aiChooseAction(
         else when (fx) {
         is CardEffect.WallStrike       -> if (ai.wallHP <= 0) -10
                                           else scoreEffect(CardEffect.AttackPlayer(ai.wallHP)) + scoreEffect(CardEffect.BuildWall(-ai.wallHP))
-        is CardEffect.AttackPerDiscard -> scoreEffect(CardEffect.AttackPlayer((ai.discardPile.size + 1) * fx.perCard))
+        is CardEffect.AttackPerDiscard -> scoreEffect(CardEffect.AttackPlayer(fx.damage(ai.discardPile.size + 1)))
+        // Kostlivci do ruky: každý = levný útok 4 s Combem
+        is CardEffect.AddCardsToHand   -> (7 - ai.hand.size).coerceIn(0, fx.count) * 5
+        is CardEffect.ExtendAuras      -> ai.auras.filter { it.kind !in CURSE_AURAS && it.kind != AURA_WARD }.sumOf { a -> auraWorth(a) / a.turnsLeft.coerceAtLeast(1) * fx.turns } - 1
+        is CardEffect.RandomAura       -> 8
         is CardEffect.Ward             -> if (ai.warded) -5 else if (aiLowHp) 20 else 7
         is CardEffect.DecisionDispelAura -> bestDispel(ai, opponent)?.let { id ->
             val a = (if (id.startsWith("__aura_me_")) ai.auras else opponent.auras).firstOrNull { "__aura_me_${it.kind}" == id || "__aura_opp_${it.kind}" == id }
@@ -216,6 +220,10 @@ fun aiChooseAction(
             AURA_OBSERVATORY -> if (ai.deck.isEmpty()) -4 else fx.amount * fx.turns * 4
             AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
             AURA_CRIPPLE    -> if (opponent.auras.any { it.kind == AURA_CRIPPLE }) 0 else 4 + (if (aiLowHp) 10 else 0)
+            AURA_LEGION     -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) + fx.turns * 2 - 3
+            AURA_SHRINE     -> scoreEffect(CardEffect.AddResource(ResourceType.MAGIC, fx.amount * fx.turns * 3 / 4)) - 1
+            AURA_QUARRY     -> scoreEffect(CardEffect.AddResource(ResourceType.STONES, fx.amount * fx.turns * 3 / 4)) - 1
+            AURA_ALTAR      -> scoreEffect(CardEffect.BuildCastle(fx.amount * fx.turns * 3 / 4)) + scoreEffect(CardEffect.BuildWall((fx.amount + 1) * fx.turns * 3 / 4)) - 3
             else            -> 0
         }
         is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, opponent))?.sumOf { scoreEffect(it) } ?: 4

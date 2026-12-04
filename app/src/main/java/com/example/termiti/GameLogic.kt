@@ -148,6 +148,14 @@ fun applyEffects(
             }
         }
 
+        is CardEffect.AddCardsToHand -> {
+            val template = allCards.find { it.id == effect.cardId }
+            if (template != null) repeat(effect.count) {
+                val card = template.copy(id = "${template.id}_${java.util.UUID.randomUUID()}", isGenerated = true)
+                if (self.hand.size < (maxHandSize ?: 7)) self.hand.add(card) else self.discardPile.add(card)
+            }
+        }
+
         is CardEffect.AddToOpponentDeck -> {
             val template = allCards.find { it.id == effect.cardId }
             if (template != null) {
@@ -327,7 +335,7 @@ fun applyEffects(
         }
 
         is CardEffect.AttackPerDiscard -> {
-            val total = (self.discardPile.size * effect.perCard + self.attackBonus).coerceAtLeast(0)
+            val total = (effect.damage(self.discardPile.size) + self.attackBonus).coerceAtLeast(0)
             val dmg   = total.coerceAtMost(opponent.wallHP)
             opponent.wallHP -= dmg
             if (total > dmg) opponent.castleHP -= total - dmg
@@ -337,6 +345,8 @@ fun applyEffects(
 
         is CardEffect.DispelRandomAura ->
             opponent.auras.filter { it.kind !in CURSE_AURAS }.randomOrNull()?.let { opponent.auras.remove(it) }
+        is CardEffect.ExtendAuras -> extendAuras(self, effect.turns)
+        is CardEffect.RandomAura -> RANDOM_AURAS.random().let { (k, t, n) -> self.addAura(k, t, n) }
         is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
         is CardEffect.DecisionChooseEffect, is CardEffect.DecisionDiscardCopies -> { /* řeší ViewModel */ }
 
@@ -411,10 +421,21 @@ fun applyEffects(
  * Spustí aury na začátku tahu [self] (vrací je [PlayerState.generateResources]):
  * Krvavý měsíc útoky v tomto tahu +N, Cech stavitelů hradby +N, Polní tábor zaútočí za N (s Krvavým měsícem, proti wardu nic), Mor hrad −N.
  */
-fun applyAuraTicks(fired: List<Aura>, self: PlayerState, opponent: PlayerState) {
+fun applyAuraTicks(fired: List<Aura>, self: PlayerState, opponent: PlayerState, allCards: List<Card> = CardRepository.allCards) {
     if (fired.isNotEmpty()) { self.auraTickSeq++; self.lastAuraTick = fired.map { it.kind } }
     applyAuraBonuses(fired, self)
-    for (a in fired) applyAuraTick(a, self, opponent)
+    for (a in fired) applyAuraTick(a, self, opponent, allCards)
+}
+
+/** Karta s aurou (trvajícím efektem) – Kniha zaklínadel ji nabízí v Rozhodnutí. */
+val Card.isAuraCard: Boolean get() = effects.any { it is CardEffect.AddAura || it is CardEffect.Ward }
+/** Rozhodnutí „vyber kartu typu…“: typ karty (Stavba, Útok…), nebo [CHOOSE_AURA] = libovolná karta s aurou. */
+fun Card.matchesChooseType(cardType: String): Boolean = if (cardType == CHOOSE_AURA) isAuraCard else type == cardType
+const val CHOOSE_AURA = "AURA"
+
+/** Věčný plamen: tvé aury (ne kletby, které na tebe seslal soupeř) vydrží o [turns] kol déle. */
+fun extendAuras(self: PlayerState, turns: Int) {
+    for (a in self.auras) if (a.kind !in CURSE_AURAS && a.kind != AURA_WARD) a.turnsLeft += turns
 }
 
 /** Bonusy k útokům (Krvavý měsíc, Ochromení) – vždy před ostatními tiky, platí i pro tik Polního tábora. */
@@ -426,8 +447,12 @@ fun applyAuraBonuses(fired: List<Aura>, self: PlayerState) {
 }
 
 /** Účinek jednoho tiku (bez bonusů k útokům – ty řeší [applyAuraBonuses]). */
-fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState) {
+fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState, allCards: List<Card> = CardRepository.allCards) {
     when (a.kind) {
+        AURA_LEGION -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount), CardEffect.AddCardsToDeck(SKELETON_ID, 1)), self, opponent, allCards)
+        AURA_SHRINE -> self.resources[ResourceType.MAGIC] = ((self.resources[ResourceType.MAGIC] ?: 0) + a.amount).coerceAtMost(MAX_RESOURCE)
+        AURA_QUARRY -> self.resources[ResourceType.STONES] = ((self.resources[ResourceType.STONES] ?: 0) + a.amount).coerceAtMost(MAX_RESOURCE)
+        AURA_ALTAR  -> { self.castleHP = (self.castleHP + a.amount).coerceAtMost(MAX_CASTLE); self.wallHP = (self.wallHP + a.amount + 1).coerceIn(0, self.maxWall) }
         AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount

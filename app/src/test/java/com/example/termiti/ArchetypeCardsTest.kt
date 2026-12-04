@@ -1,0 +1,82 @@
+package com.example.termiti
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Archetypy Nekromant (Kostlivec, Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak) a Aury (Kniha zaklínadel, Svatyně, Kamenolom, Věčný plamen, Oltář světla). */
+class ArchetypeCardsTest {
+    private val allCards: List<Card> by lazy {
+        val f = listOf("src/main/assets/cards.json", "app/src/main/assets/cards.json").map(::File).first { it.exists() }
+        CardRepository.parseCardsJson(f.readText())
+    }
+    private fun card(id: String) = allCards.first { it.id == id }
+    private fun startTurn(p: PlayerState, opp: PlayerState): List<Aura> = p.generateResources().also { applyAuraTicks(it, p, opp, allCards) }
+    private fun filler(n: Int) = List(n) { Card(id = "f$it", name = "f", description = "", cost = 1, costType = ResourceType.MAGIC, effects = emptyList()) }
+
+    @Test fun raiseDeadPutsThreeSkeletonsInHandAndDiscardShufflesTwo() {
+        val me = PlayerState(); val opp = PlayerState()
+        applyEffects(card("167").effects, me, opp, allCards, maxHandSize = 7)
+        assertEquals(3, me.hand.count { it.baseId == SKELETON_ID })
+        assertTrue(me.hand.all { it.isGenerated && it.isCombo })
+        val deck0 = me.deck.size
+        applyEffects(card("167").discardEffects, me, opp, allCards)
+        assertEquals(deck0 + 2, me.deck.size)
+    }
+
+    @Test fun raiseDeadOverflowGoesToDiscardPile() {
+        val me = PlayerState().also { it.hand.addAll(filler(6)) }; val opp = PlayerState()
+        applyEffects(card("167").effects, me, opp, allCards, maxHandSize = 7)
+        assertEquals(7, me.hand.size)
+        assertEquals(2, me.discardPile.count { it.baseId == SKELETON_ID })
+    }
+
+    @Test fun boneDragonAttacksForTenPlusHalfOfDiscardPile() {
+        val me = PlayerState().also { it.discardPile.addAll(filler(9)) }; val opp = PlayerState(wallHP = 0, castleHP = 40)
+        applyEffects(card("169").effects, me, opp, allCards)
+        assertEquals(40 - (10 + 4), opp.castleHP)
+    }
+
+    @Test fun legionTicksAttackAndShuffleSkeleton() {
+        val me = PlayerState(); val opp = PlayerState(wallHP = 0, castleHP = 30)
+        applyEffects(card("168").effects, me, opp, allCards)
+        repeat(4) { startTurn(me, opp) }                                 // aura (3) tikne třikrát
+        assertEquals(30 - 3 * 3, opp.castleHP)
+        assertEquals(3, me.deck.count { it.baseId == SKELETON_ID })
+    }
+
+    @Test fun shrineQuarryAndAltarTick() {
+        val me = PlayerState(castleHP = 20, wallHP = 0); val opp = PlayerState()
+        applyEffects(card("171").effects + card("172").effects + card("174").effects, me, opp, allCards)
+        assertEquals(26, me.castleHP)
+        val mag0 = me.resources[ResourceType.MAGIC] ?: 0; val st0 = me.resources[ResourceType.STONES] ?: 0
+        startTurn(me, opp)
+        assertEquals(mag0 + 3 + (me.mines[ResourceType.MAGIC] ?: 0), me.resources[ResourceType.MAGIC])
+        assertEquals(st0 + 3 + (me.mines[ResourceType.STONES] ?: 0), me.resources[ResourceType.STONES])
+        assertEquals(28, me.castleHP); assertEquals(3, me.wallHP)
+    }
+
+    @Test fun eternalFlameExtendsOwnAurasButNotCurses() {
+        val me = PlayerState(); val opp = PlayerState()
+        applyEffects(listOf(CardEffect.AddAura(AURA_FORGE, 3, 3)), me, opp, emptyList())
+        applyEffects(listOf(CardEffect.AddAura(AURA_PLAGUE, 3, 3, onOpponent = true)), opp, me, emptyList())
+        applyEffects(card("173").effects, me, opp, allCards)
+        assertEquals(5, me.auras.first { it.kind == AURA_FORGE }.turnsLeft)
+        assertEquals(3, me.auras.first { it.kind == AURA_PLAGUE }.turnsLeft)
+    }
+
+    @Test fun eternalFlameDiscardGivesRandomAura() {
+        val me = PlayerState(); val opp = PlayerState()
+        applyEffects(card("173").discardEffects, me, opp, allCards)
+        assertEquals(1, me.auras.size)
+        assertTrue(me.auras[0].kind in RANDOM_AURAS.map { it.first })
+    }
+
+    @Test fun bookOfEnchantmentsOffersOnlyAuraCards() {
+        val fx = card("170").effects.single() as CardEffect.DecisionChooseType
+        val opts = decisionOptions(fx, PlayerState(), PlayerState(), allCards) { _, _ -> card("001") }
+        assertEquals(4, opts.size)
+        assertTrue(opts.all { it.isAuraCard && it.costModifier == -2 })
+    }
+}

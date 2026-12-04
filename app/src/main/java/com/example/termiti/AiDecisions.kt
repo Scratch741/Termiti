@@ -213,7 +213,7 @@ internal fun CardEffect.hurtsOpponent(): Boolean = this is CardEffect.AttackPlay
 /** Dynamický útok (Živá hradba, Nekromant) převedený na obyčejný útok podle stavu hrajícího – pro odhady AI. */
 internal fun CardEffect.asPlainAttack(self: PlayerState): CardEffect = when (this) {
     is CardEffect.WallStrike       -> CardEffect.AttackPlayer(self.wallHP)
-    is CardEffect.AttackPerDiscard -> CardEffect.AttackPlayer((self.discardPile.size + 1) * perCard)
+    is CardEffect.AttackPerDiscard -> CardEffect.AttackPlayer(damage(self.discardPile.size + 1))
     else -> this
 }
 
@@ -234,7 +234,7 @@ internal fun decisionOptions(
     resourceCard: (ResourceType, Int) -> Card
 ): List<Card> = when (fx) {
     is CardEffect.DecisionBurnOpponent -> opponent.deck.filter { !it.isPileJunk }.shuffled().take(fx.picks)
-    is CardEffect.DecisionChooseType   -> allCards.filter { it.type == fx.cardType && !it.isPlaceholder }.shuffled().take(fx.picks)
+    is CardEffect.DecisionChooseType   -> allCards.filter { it.matchesChooseType(fx.cardType) && !it.isPlaceholder }.shuffled().take(fx.picks)
         .map { if (fx.costReduction > 0) it.copy(costModifier = -fx.costReduction) else it }
     is CardEffect.DecisionFromDiscard  -> self.discardPile.filter { it.id != excludeId && !it.isPileJunk }.shuffled().take(fx.picks)
     is CardEffect.DecisionFromDeck     -> self.deck.filter { !it.isPileJunk }.shuffled().take(fx.picks)
@@ -348,6 +348,9 @@ internal fun auraWorth(a: Aura): Int = when (a.kind) {
     AURA_OBSERVATORY -> 4 * a.turnsLeft
     AURA_SINKHOLE   -> -a.amount * a.turnsLeft / 2
     AURA_CRIPPLE    -> -a.amount * a.turnsLeft * 2
+    AURA_LEGION     -> (a.amount + 2) * a.turnsLeft
+    AURA_SHRINE, AURA_QUARRY -> a.amount * a.turnsLeft / 2
+    AURA_ALTAR      -> (2 * a.amount + 1) * a.turnsLeft
     else            -> 0
 }
 

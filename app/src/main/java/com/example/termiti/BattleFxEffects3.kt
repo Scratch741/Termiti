@@ -431,3 +431,141 @@ internal fun BattleFx.cripple() {
     at(.8) { var t = 0.0; cust({ g -> val k = clamp(t / .3) * clamp((1.1 - t) / .4); g.add { g.alpha = .5 * k; g.blit(glow(0x5A8CFF), ex, ey, 220); for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * 2; g.alpha = k; g.blit(glow(0xC8DCFF), ex + cos(a) * 110, ey + sin(a) * 34, 18) } } }) { dt -> t += dt; t < 1.1 } }
     at(1.6) { dimTo = 0.0 }
 }
+
+// ── Archetypy Nekromant a Aury (2026-12-04) ─────────────────────────────────
+
+/** Vyvolání nemrtvých: nad zemí se vznáší kostěná maska, ze země vytrysknou zelené duše a tři z nich odletí do ruky (Kostlivci). */
+internal fun BattleFx.raiseDead() {
+    val p = spot3(205.0); val zh = 170.0; dimTo = .55; val h = hand3(true)
+    relic(I.maska, p, zh, 1.9, 0x50FF78, more = { g, t, k ->
+        g.add { val b = clamp((t - .3) / .3) * k; g.alpha = b * (.6 + .3 * sin(T * 14)); g.blit(glow(0x78FF96), p.x - zh * .12, p.y - zh * .08, 40); g.blit(glow(0x78FF96), p.x + zh * .12, p.y - zh * .08, 40) }
+    }, step = { t, dt -> if (t > .2 && t < 1.4 && R() < dt * 40) { val x = p.x + rnd(-150, 150); smoke(x, p.y + zh * .55, rnd(-20, 20), rnd(-120, -60), 24, rnd(70, 110), rnd(.7, 1.1), .5, I.green) } })
+    at(.1) { snd(FxSnd.TEMNY, .7) }
+    for (i in 0..2) at(.65 + i * .2) { snd(FxSnd.KOUZLO, .35); wisp(p.x + (i - 1) * 70, p.y + zh * .45, h.x + (i - 1) * 60, h.y, .5, 0x50FF78, 34.0, bow = -120.0 + i * 60) }
+    at(1.7) { dimTo = 0.0 }
+}
+
+/** Nemrtvá legie: z mlhy u vlastního hradu se zvedne přízračné vojsko, chvíli stojí a rozplyne se v zelený dým. */
+internal fun BattleFx.legion() {
+    val s = src(); val d = dir; val w = 380.0; val hh = w * I.armada.h / I.armada.w; val x0 = s.cx + d * (s.side * .5 + 230); val ghost = I.armada.tint(0x8CC8A0, 0x08200C)
+    var t = 0.0; val E = 2.1; dimTo = .55; val l = light(x0, GY - 70, 380, 0, 0x50FF78)
+    snd(FxSnd.TEMNY, .8); at(.5) { snd(FxSnd.ROH, .5) }
+    cust({ g ->
+        val rise = eo(clamp(t / .7)); val k = rise * clamp((E - t) / .5)
+        if (k <= 0) return@cust
+        g.add { g.alpha = .5 * k; g.blit(glow(0x3CC864), x0, GY - 30, w * 1.5, 120) }
+        g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (GY + 14).toFloat())
+        g.alpha = .78 * k; g.at(x0 + sin(T * 2) * 4, GY + 12 + (1 - rise) * hh, 0.0, d < 0) { g.img(ghost, -w / 2, -hh, w, hh) }
+        g.c.restore()
+        g.add { for (i in 0..4) { g.alpha = k * .55 * rnd(.8, 1.0); g.blit(glow(0x78FF96), x0 + (i - 2) * w * .2, GY - hh * .75 + sin(T * 7 + i) * 6, 46) } }
+    }) { dt ->
+        t += dt; l.i = .6 * clamp(t / .4) * clamp((E - t) / .5)
+        if (t < E - .3 && R() < dt * 30) smoke(x0 + rnd(-w * .55, w * .55), GY + 2, rnd(-20, 20), rnd(-50, -15), 30, rnd(90, 140), rnd(.9, 1.4), .5, I.green, ay = -6)
+        if (t > E - .6 && R() < dt * 60) spark(x0 + rnd(-w * .5, w * .5), GY - rnd(0, hh), rnd(-40, 40), rnd(-140, -40), pickC(0x78FF96, 0xC8FFD2), rnd(.4, .8), -30)
+        if (t > E - .5) dimTo = 0.0
+        if (t > E) { l.dead = true; false } else true
+    }
+}
+
+/** Kniha zaklínadel: kniha se otevře, nad stránkami se zvednou tři kruhy aur (zlatý, modrý, fialový) a jeden odletí do ruky. */
+internal fun BattleFx.grimoire() {
+    val p = spot3(210.0); val zh = 120.0; dimTo = .5; val cols = intArrayOf(0xFFD25A, 0x5AA0FF, 0xB46EFF)
+    relic(I.kniha, p, zh, 1.8, 0xFFD28C, more = { g, t, k ->
+        g.add { for (j in 0..2) { val b = clamp((t - .3 - j * .15) / .3) * k; if (b > 0) { val y = p.y - zh * .45 - j * 44 - 20 * b; g.alpha = .9 * b; g.at(p.x, y, sy = .32) { g.arc(0, 0, 70.0 - j * 8, T * (2 + j), T * (2 + j) + 5.4, cols[j], 5.0) }; g.alpha = .3 * b; g.blit(glow(cols[j]), p.x, y, 170) } } }
+    })
+    at(.1) { snd(FxSnd.LIST, .8) }; at(.45) { snd(FxSnd.KOUZLO, .5) }; at(.75) { snd(FxSnd.KRYSTAL, .5) }
+    at(1.15) { val h = hand3(true); wisp(p.x, p.y - zh * .45 - 88, h.x, h.y, .5, 0xB46EFF, 40.0, bow = 80.0) }
+    at(1.7) { dimTo = 0.0 }
+}
+
+/** Svatyně: modrý krystal se vznáší, kolem něj stoupají modré jiskry a světlo. */
+internal fun BattleFx.shrine() {
+    val p = spot3(210.0); val zh = 150.0; dimTo = .5
+    relic(I.kristal.tint(0x9CC8FF, 0x001030), p, zh, 1.7, 0x5AA0FF, more = { g, t, k ->
+        g.add { for (i in 0 until 16) { val q = (i / 16.0 + t * .6) % 1.0; val a = i * 2.4 + T * 1.5; val r = 70 + 30 * sin(i * 1.3); g.alpha = k * sin(q * PI) * .9; g.blit(glow(if (i % 3 == 0) 0xFFFFFF else 0x8CC8FF), p.x + cos(a) * r, p.y + zh * .5 - q * zh * 1.4, 16) } }
+    })
+    at(.1) { snd(FxSnd.KRYSTAL, .7) }; at(.6) { snd(FxSnd.KOUZLO, .5) }
+    at(1.7) { dimTo = 0.0 }
+}
+
+/** Kamenická huť: krumpáč dvakrát udeří, odletují úlomky kamene a prach. */
+internal fun BattleFx.quarry() {
+    val p = spot3(205.0); val zh = 110.0; val hits = doubleArrayOf(.45, .85); dimTo = .4
+    relic(I.krumpac, p, zh, 1.5, 0xD2B48C, dir < 0, rot = { t -> val q = hits.minOf { kotlin.math.abs(t - it) }; lerp(.35, -.9, clamp(q / .18)) })
+    for (h in hits) at(h) { snd(FxSnd.KAMEN, .8); shake = max(shake, 5.0); dust(p.x + dir * 30, p.y + zh * .4, 4, .8); repeat(16) { stone(p.x + dir * 30, p.y + zh * .35, rnd(-220, 220), rnd(-380, -80), rnd(3, 9), pickC(0xC8B48C, 0xA89070, 0xE0D0B0)) } }
+    at(1.5) { dimTo = 0.0 }
+}
+
+/** Věčný plamen: zlatý plamen bez paliva vyšlehne a kolem něj se roztočí prstence (aury vydrží déle). */
+internal fun BattleFx.eternalFlame() {
+    val p = spot3(205.0); var t = 0.0; val E = 1.9; dimTo = .55; val l = light(p.x, p.y, 380, 0, 0xFFC850)
+    snd(FxSnd.OHEN, .7); at(.5) { snd(FxSnd.KOUZLO, .6) }
+    cust({ g ->
+        val k = env(t, .3, E, .4); if (k <= 0) return@cust
+        g.add {
+            g.alpha = .5 * k; g.blit(glow(0xFF9628), p.x, p.y, 260)
+            for (q in 0..2) { val z = (150 - q * 35) * (1 + .06 * sin(T * 11 + q)); g.alpha = k * (.85 - q * .15); g.blit(I.swirl[((T * 14).toInt() + q) % 4], p.x, p.y - 20 - q * 22, z * .7, z, T * (3 + q) * (if (q % 2 == 0) 1 else -1)) }
+            g.alpha = k; g.blit(glow(0xFFF0B4), p.x, p.y - 10, 70)
+            for (j in 0..1) { val b = clamp((t - .4 - j * .25) / .3); g.alpha = .85 * k * b; g.at(p.x, p.y + 10, sy = .3) { g.arc(0, 0, 90.0 + j * 40, -T * (2 + j), -T * (2 + j) + 5.6, 0xFFDC82, 4.0) } }
+        }
+    }) { dt ->
+        t += dt; l.i = .7 * env(t, .3, E, .4)
+        if (t < E - .3 && R() < dt * 40) spark(p.x + rnd(-30, 30), p.y + rnd(-20, 20), rnd(-40, 40), rnd(-220, -80), pickC(0xFFDC82, 0xFFB450, 0xFFFFFF), rnd(.5, 1.0), -60)
+        if (t > E - .3) dimTo = 0.0
+        if (t > E) { l.dead = true; false } else true
+    }
+}
+
+/** Oltář světla: z nebe sestoupí sloup světla na vlastní hrad, nad ním se rozsvítí svatozář. */
+internal fun BattleFx.altarLight() {
+    val s = src(); val x = s.cx; val top = GY - s.s * s.hv; var t = 0.0; val E = 2.0; dimTo = .45; val l = light(x, top, 420, 0, 0xFFF0B4); var hit = false
+    snd(FxSnd.ZARE, .8); at(.45) { snd(FxSnd.ZVON, .45) }
+    cust({ g ->
+        val k = env(t, .35, E, .5); if (k <= 0) return@cust
+        g.add {
+            g.alpha = .35 * k; g.img(glow(0xFFF5D2), x - s.side * .45, -40.0, s.side * .9, top + 120)
+            g.alpha = .55 * k; g.img(glow(0xFFFFFF), x - s.side * .16, -40.0, s.side * .32, top + 100)
+            for (j in 0..1) { g.alpha = .9 * k * clamp((t - .3 - j * .2) / .3); g.at(x, top - 60 - j * 30, sy = .28) { g.arc(0, 0, 80.0 + j * 26, 0.0, FX_TAU, 0xFFE6A0, 5.0 - j * 2) } }
+        }
+    }) { dt ->
+        t += dt; l.i = .8 * env(t, .35, E, .5)
+        if (t < E - .4 && R() < dt * 36) spark(x + rnd(-s.side * .4, s.side * .4), rnd(0, top), rnd(-10, 10), rnd(60, 160), pickC(0xFFF0B4, 0xFFFFFF), rnd(.5, .9), 0)
+        if (!hit && t > .6) { hit = true; onHit(1.0) }
+        if (t > E - .4) dimTo = 0.0
+        if (t > E) { l.dead = true; false } else true
+    }
+}
+
+/** Tik Nemrtvé legie: od vlastního hradu vyletí tři zelené duše a zakousnou se do cíle. */
+internal fun BattleFx.legionTick() {
+    val b = target; val s = src(); val d = dir; snd(FxSnd.TEMNY, .5)
+    for (i in 0..2) at(.1 + i * .18) {
+        val x0 = s.cx + d * rnd(60, 160); val y0 = GY - rnd(10, 40); val (u, v) = b.surf(.3, .7, .3, .75); val (x1, y1) = b.P(u, v)
+        var t = 0.0; val F = .6; val bow = rnd(100, 200); var x = x0; var y = y0
+        cust({ g -> g.add { g.alpha = .7; g.blit(glow(0x50FF78), x, y, 64); g.alpha = 1.0; g.blit(glow(0xDCFFE6), x, y, 18) } }) { dt ->
+            t += dt; val e = clamp(t / F); x = lerp(x0, x1, e); y = lerp(y0, y1, e) - bow * 4 * e * (1 - e)
+            if (R() < dt * 40) smoke(x, y, rnd(-20, 20), rnd(-30, 0), 12, rnd(36, 54), rnd(.4, .7), .5, I.green)
+            if (e >= 1) { b.shake = max(b.shake, 5.0); repeat(10) { spark(x1, y1, rnd(-200, 200), rnd(-260, 40), pickC(0x78FF96, 0xC8FFD2), rnd(.3, .6)) }; onHit((i + 1.0) / 3); false } else true
+        }
+    }
+}
+
+/** Tik Svatyně: nad vlastním hradem se zvednou modré jiskry magie. */
+internal fun BattleFx.shrineTick() {
+    val s = src(); val x = s.cx; val y = GY - s.s * 1.1; var t = 0.0; val E = 1.3; snd(FxSnd.KRYSTAL, .5)
+    cust({ g -> val k = clamp(t / .3) * clamp((E - t) / .4)
+        g.add { g.alpha = .35 * k; g.blit(glow(0x5AA0FF), x, y, 200); for (i in 0 until 12) { val q = (i / 12.0 + t * .8) % 1.0; val a = i * 2.39; g.alpha = k * sin(q * PI); g.blit(glow(if (i % 3 == 0) 0xFFFFFF else 0x8CC8FF), x + cos(a) * 60, y + 60 - q * 120, 14) } } }) { dt -> t += dt; t < E }
+}
+
+/** Tik Kamenické huti: u paty vlastního hradu dvakrát cvakne krumpáč a odletí úlomky. */
+internal fun BattleFx.quarryTick() {
+    val s = src(); val x = s.cx + dir * s.s * .55; val y = GY - 8
+    for (i in 0..1) at(.1 + i * .3) { snd(FxSnd.KAMEN, .5); dust(x, y, 2, .6); repeat(10) { stone(x, y, rnd(-160, 160), rnd(-300, -80), rnd(3, 7), pickC(0xC8B48C, 0xA89070)) } }
+}
+
+/** Tik Oltáře světla: krátký sloup světla na vlastní hrad. */
+internal fun BattleFx.altarTick() {
+    val s = src(); val x = s.cx; val top = GY - s.s * s.hv; var t = 0.0; val E = 1.2; snd(FxSnd.ZARE, .45)
+    cust({ g -> val k = clamp(t / .25) * clamp((E - t) / .45)
+        g.add { g.alpha = .3 * k; g.img(glow(0xFFF5D2), x - s.side * .4, -40.0, s.side * .8, top + 100); g.alpha = .8 * k; g.at(x, top - 50, sy = .28) { g.arc(0, 0, 80.0, 0.0, FX_TAU, 0xFFE6A0, 4.0) } } }) { dt -> t += dt; t < E }
+}

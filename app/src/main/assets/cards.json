@@ -5267,5 +5267,209 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "165"
+  },
+  {
+    "id": "166",
+    "name": "Kostlivec",
+    "cost": 1,
+    "costType": "ATTACK",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 4
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "166"
+  },
+  {
+    "id": "167",
+    "name": "Vyvolání nemrtvých",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddCardsToHand",
+        "cardId": "166",
+        "count": 3
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "AddCardsToDeck",
+        "cardId": "166",
+        "count": 2
+      }
+    ],
+    "baseId": "167"
+  },
+  {
+    "id": "168",
+    "name": "Nemrtvá legie",
+    "cost": 5,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "LEGION",
+        "turns": 3,
+        "amount": 3
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "168"
+  },
+  {
+    "id": "169",
+    "name": "Kostěný drak",
+    "cost": 8,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPerDiscard",
+        "perCard": 1,
+        "every": 2,
+        "base": 10
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "AddCardsToDeck",
+        "cardId": "166",
+        "count": 2
+      }
+    ],
+    "baseId": "169"
+  },
+  {
+    "id": "170",
+    "name": "Kniha zaklínadel",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "DecisionChooseType",
+        "cardType": "AURA",
+        "picks": 4,
+        "costReduction": 2
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "170"
+  },
+  {
+    "id": "171",
+    "name": "Svatyně",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "SHRINE",
+        "turns": 3,
+        "amount": 3
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "171"
+  },
+  {
+    "id": "172",
+    "name": "Kamenická huť",
+    "cost": 3,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "QUARRY",
+        "turns": 3,
+        "amount": 3
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "172"
+  },
+  {
+    "id": "173",
+    "name": "Věčný plamen",
+    "cost": 2,
+    "costType": "MAGIC",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "ExtendAuras",
+        "turns": 2
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "RandomAura"
+      }
+    ],
+    "baseId": "173"
+  },
+  {
+    "id": "174",
+    "name": "Oltář světla",
+    "cost": 6,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 6
+      },
+      {
+        "type": "AddAura",
+        "kind": "ALTAR",
+        "turns": 3,
+        "amount": 2
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "174"
   }
 ]

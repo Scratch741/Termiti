@@ -247,4 +247,41 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "026" to 2,
         "011" to 2,
     ),
+
+    // Nekromant: zahazování plní odhazovací balíček (Nekromant, Kostěný drak), kostlivci z Vyvolání nemrtvých a Nemrtvé legie
+    "💀 Nekromant" to mapOf(
+        "167" to 2,   // Vyvolání nemrtvých
+        "168" to 2,   // Nemrtvá legie
+        "169" to 2,   // Kostěný drak
+        "152" to 2,   // Nekromant
+        "110" to 1,   // Vzpomínka
+        "165" to 1,   // Kronikář věků
+        "137" to 3,   // Zapomenutá poznámka
+        "150" to 2,   // Tajná zásoba
+        "132" to 3,   // Zoufalý žold
+        "136" to 2,   // Poslední výpad
+        "035" to 2,   // Základní kámen
+        "048" to 2,   // Upír
+        "012" to 2,   // Mobilizace
+        "038" to 2,   // Vojenský rozkaz
+        "010" to 2,   // Palisáda
+    ),
+
+    // Aury: trvalé efekty se zdroji (Svatyně, Kamenická huť, Kovárna), Věčný plamen je prodlužuje, Kniha zaklínadel je dohledá
+    "✨ Aury" to mapOf(
+        "171" to 3,   // Svatyně
+        "172" to 3,   // Kamenická huť
+        "173" to 2,   // Věčný plamen
+        "170" to 2,   // Kniha zaklínadel
+        "174" to 2,   // Oltář světla
+        "160" to 3,   // Strážní oheň
+        "161" to 3,   // Kovárna
+        "162" to 2,   // Hvězdná observatoř
+        "157" to 2,   // Cech stavitelů
+        "158" to 2,   // Polní tábor
+        "156" to 1,   // Neprůrazná magie
+        "163" to 1,   // Ochromení
+        "007" to 2,   // Silný úder
+        "003" to 2,   // Ohnivá koule
+    ),
 )

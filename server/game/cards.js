@@ -51,7 +51,10 @@ const dmine= ()          => ({ type:'DecisionMine' });
 const sj   = ()          => ({ type:'SmartJoker' });
 const brk  = (n=1)       => ({ type:'Breakthrough', draw:n });
 const ws   = ()          => ({ type:'WallStrike' });                       // útok za vlastní hradby, ty padnou na 0
-const apd  = (n=1)       => ({ type:'AttackPerDiscard', perCard:n });      // útok za počet karet v odhazovacím balíčku
+const apd  = (n=1,every=1,base=0) => ({ type:'AttackPerDiscard', perCard:n, ...(every > 1 ? {every} : {}), ...(base ? {base} : {}) }); // útok za počet karet v odhazovacím balíčku (every = za každé N, base = útok navíc)
+const ach  = (id,n)      => ({ type:'AddCardsToHand', cardId:id, count:n });                 // kopie karty rovnou do ruky
+const exa  = (t=2)       => ({ type:'ExtendAuras', turns:t });                               // tvé aury vydrží o t kol déle
+const rau  = ()          => ({ type:'RandomAura' });                                         // náhodná aura (RANDOM_AURAS v engine.js)
 const wrd  = (t=1)       => ({ type:'Ward', turns:t });                    // aura: nemůžeš přijít o hrad ani hradby
 const dcv  = ()          => ({ type:'DecisionConvertResource' });          // Kámen mudrců: celá zásoba suroviny → jiná
 const dda  = ()          => ({ type:'DecisionDispelAura' });               // Očista: vyber auru a zruš ji
@@ -378,6 +381,16 @@ const RAW = [
   ['163','Ochromení',      3,'MAGIC', 0,[aura('CRIPPLE',2,3,true)], 'RARE'],
   ['164','Válečná rada',   3,'ATTACK',1,[dce([ap(6)], [bw(8)], [ar('ATTACK',5)])], 'RARE'],
   ['165','Kronikář věků',  3,'MAGIC', 0,[ddc(2)], 'RARE'],
+  // 0.10.9 – archetypy Nekromant (kostlivci) a Aury
+  ['166','Kostlivec',      1,'ATTACK',1,[ap(4)], 'COMMON', false, 0,         true,  []], // placeholder – vkládá Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak
+  ['167','Vyvolání nemrtvých',3,'MAGIC',0,[ach('166',3)], 'RARE', false, undefined, false, [ad('166',2)]],
+  ['168','Nemrtvá legie',  5,'MAGIC', 0,[aura('LEGION',3,3)], 'EPIC'],
+  ['169','Kostěný drak',   8,'ATTACK',0,[apd(1,2,10)], 'EPIC',   false, undefined, false, [ad('166',2)]],
+  ['170','Kniha zaklínadel',3,'MAGIC',1,[dct('AURA',4,2)], 'RARE'],
+  ['171','Svatyně',        3,'MAGIC', 0,[aura('SHRINE',3,3)], 'COMMON'],
+  ['172','Kamenická huť',  3,'STONES',0,[aura('QUARRY',3,3)], 'COMMON'],
+  ['173','Věčný plamen',   2,'MAGIC', 1,[exa(2)], 'RARE',   false, undefined, false, [rau()]],
+  ['174','Oltář světla',   6,'STONES',0,[bc(6), aura('ALTAR',3,2)], 'EPIC'],
 ];
 
 // ── Sestavení mapy ────────────────────────────────────────────────────────────

@@ -1547,6 +1547,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 AURA_OBSERVATORY -> ls.logAuraDraw.format(name, who, a.amount)
                 AURA_SINKHOLE -> ls.logAuraSink.format(name, who, a.amount)
                 AURA_CRIPPLE  -> ls.logAuraCripple.format(name, who, a.amount)
+                AURA_SHRINE   -> ls.logAuraMagic.format(name, who, a.amount)
+                AURA_QUARRY   -> ls.logAuraStone.format(name, who, a.amount)
+                AURA_LEGION   -> ls.logAuraLegion.format(name, who, (a.amount + self.attackBonus).coerceAtLeast(0))
+                AURA_ALTAR    -> ls.logAuraAltar.format(name, who, a.amount, a.amount + 1)
                 else        -> ls.logAuraMoon.format(name, who, a.amount)
             })
         }
@@ -2379,7 +2383,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun necroNote(card: Card, p: PlayerState): String? {
         // Zrcadlo / Klon / Shapeshifter: efekty kopírované karty
         val fx = card.fxSource().effects.filterIsInstance<CardEffect.AttackPerDiscard>().firstOrNull() ?: return null
-        return ls.logNoteDamage.format((p.discardPile.size * fx.perCard + p.attackBonus).coerceAtLeast(0))
+        return ls.logNoteDamage.format((fx.damage(p.discardPile.size) + p.attackBonus).coerceAtLeast(0))
     }
 
     /**

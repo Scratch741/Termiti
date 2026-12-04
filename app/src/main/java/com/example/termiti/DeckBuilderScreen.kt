@@ -106,7 +106,9 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.Ward              -> "Obrana"
     is CardEffect.DecisionDispelAura -> "Rozhodnutí"
     is CardEffect.DispelRandomAura  -> "Útok"
-    is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY -> "Zdroje"; else -> "Útok" }
+    is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE, AURA_ALTAR -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY, AURA_SHRINE, AURA_QUARRY -> "Zdroje"; else -> "Útok" }
+    is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "Zdroje"
+    is CardEffect.AddCardsToHand    -> "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
     is CardEffect.BuildCastle       -> if (this.amount > 0) "Obrana" else "Útok"
     is CardEffect.ConvertWallToCastle -> "Obrana"
@@ -151,6 +153,8 @@ fun localizedDeckName(name: String): String {
         "🏰 Obránce2" -> return s.presetDefender2
         "📚 Kartář"   -> return s.presetCardsmith
         "🕵️ Sabotér"  -> return s.presetSaboteur
+        "💀 Nekromant" -> return s.presetNecro
+        "✨ Aury"     -> return s.presetAuras
     }
     val m = DEFAULT_DECK_NAME.find(name) ?: return name
     return s.deckDefaultName.format(m.groupValues[1].toInt())
@@ -1847,6 +1851,7 @@ private fun ActionCounter(
 /** Id karet, které efekt vloží do balíčku (náhled v deckbuilderu). */
 private fun CardEffect.spawnIds(): List<String> = when (this) {
     is CardEffect.AddCardsToDeck    -> listOf(cardId)
+    is CardEffect.AddCardsToHand    -> listOf(cardId)
     is CardEffect.AddToOpponentDeck -> listOf(cardId)
     is CardEffect.ConditionalEffect -> effect.spawnIds()
     is CardEffect.TrapOnDraw        -> effect.spawnIds()
