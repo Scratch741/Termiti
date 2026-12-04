@@ -1,0 +1,20 @@
+[
+  {"art": "art_kostlivec", "title": "Kostlivec", "count": 4,
+   "prompt": "Close-up of a single skeleton warrior clawing its way out of a cracked grave, rusty notched sword raised, tattered chainmail, pale green light burning in the empty eye sockets, cold full moon behind, soil and pebbles falling. Dominant colours: bone white, mossy green and cold night blue. No text, no border"},
+  {"art": "art_vyvolani_nemrtvych", "title": "Vyvolání nemrtvých", "count": 4,
+   "prompt": "Low angle view of a dark graveyard at night: three bony skeletal hands burst out of the earth between leaning tombstones, a swirling spiral of glowing green souls pours down into the graves from a hooded necromancer's raised hand at the top edge. Dominant colours: sickly green, deep violet and black. No text, no border"},
+  {"art": "art_nemrtva_legie", "title": "Nemrtvá legie", "count": 4,
+   "prompt": "Wide shot of an endless army of skeleton soldiers with shields and spears marching through thick fog across a dead plain towards a distant castle, tattered black banners, green ghost-fire torches, crows circling. Dominant colours: ash grey, pale bone and ghostly green. No text, no border"},
+  {"art": "art_kosteny_drak", "title": "Kostěný drak", "count": 4,
+   "prompt": "A colossal dragon made entirely of ancient bones, huge ribcage with emerald soul fire burning inside, torn membrane wings spread wide, roaring skull with glowing green eyes, perched on a ruined castle tower under a stormy sky. Dominant colours: ivory bone, emerald fire, charcoal black. No text, no border"},
+  {"art": "art_kniha_zaklinadel", "title": "Kniha zaklínadel", "count": 4,
+   "prompt": "Macro close-up of an ancient open grimoire on a carved wooden lectern, three glowing circular aura sigils of different colours (gold, blue and violet) float and rotate above the pages, ink runes lifting off the paper, candles and dark library behind. Dominant colours: warm gold, deep blue and violet. No text, no letters, no border"},
+  {"art": "art_svatyne", "title": "Svatyně", "count": 4,
+   "prompt": "A small serene stone shrine with a tiled roof in a misty pine forest on a mountain slope, a glowing blue crystal on the altar inside, soft light rays through the mist, rows of small candles and offering bowls on the steps. Dominant colours: soft blue, silver mist and warm candle gold. No people. No text, no border"},
+  {"art": "art_kamenicka_hut", "title": "Kamenická huť", "count": 4,
+   "prompt": "Wide sunny view down into a busy medieval stone quarry carved into a pale cliff, workers splitting huge blocks with wedges, wooden treadwheel crane lifting a block, ox carts loaded with stone on a dusty road, dust in warm light. Dominant colours: warm sandstone, ochre and clear blue sky. No text, no border"},
+  {"art": "art_vecny_plamen", "title": "Věčný plamen", "count": 4,
+   "prompt": "A single tall golden flame burning without any fuel above a black stone pedestal in a dark circular temple, the fire curling into the silhouette of a rising phoenix, rings of light slowly orbiting around it, sparks drifting upward. Dominant colours: brilliant gold, amber and deep black. No people. No text, no border"},
+  {"art": "art_oltar_svetla", "title": "Oltář světla", "count": 4,
+   "prompt": "A white marble altar with golden ornaments on a grassy hilltop at dawn, a wide beam of holy light descends from parted clouds onto it, glowing halo rings hover above the altar, castle walls in the valley below are touched by the light. Dominant colours: white, pale gold and soft sky blue. No people. No text, no border"}
+]
