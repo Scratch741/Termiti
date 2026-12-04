@@ -71,7 +71,7 @@ internal fun BattleFx.gateBreaker() {
         if (big) {
             snd(FxSnd.DREVO, 1.0); repeat(30) { stone(ix, y + rnd(-50, 50), d * rnd(-260, 440), rnd(-480, 20), rnd(4, 14)) }; repeat(26) { stone(b.cx, GY - 70, d * rnd(120, 620), rnd(-460, -60), rnd(4, 12), 0x6A4A2C) }
             repeat(7) { dust(b.cx + rnd(-.5, .5) * b.side, GY - 4, 1, .9) }; dimTo = 0.0; onHit(1.0)
-        } else { snd(FxSnd.KAMEN, .7); repeat(10) { stone(ix, y + rnd(-40, 40), -d * rnd(-80, 260), rnd(-360, 20), rnd(3, 8)) }; onHit(.55) }
+        } else { snd(FxSnd.DREVO, .7); repeat(10) { stone(ix, y + rnd(-40, 40), -d * rnd(-80, 260), rnd(-360, 20), rnd(3, 8)) }; onHit(.55) }
     }
     cust({ g ->
         val al = clamp(age / .25) * clamp((E - age) / .4); val x = edge + d * pos(); val hk = heat()
@@ -91,7 +91,7 @@ internal fun BattleFx.gateBreaker() {
         if (hits == 1 && age > T4) { hits = 2; strike(true) }
         if (age > E) { l.dead = true; false } else true
     }
-    at(T4 + .24) { snd(FxSnd.KAMEN, .7); shake = max(shake, 10.0); c.shake = 10.0; val (x, y) = c.spot(.3, .6, .4, .8); repeat(14) { stone(x, y, rnd(-160, 160), rnd(-260, 20), rnd(4, 10)) }; dust(x, y, 5, .9) }
+    at(T4 + .24) { snd(FxSnd.TEZKY, .7); shake = max(shake, 10.0); c.shake = 10.0; val (x, y) = c.spot(.3, .6, .4, .8); repeat(14) { stone(x, y, rnd(-160, 160), rnd(-260, 20), rnd(4, 10)) }; dust(x, y, 5, .9) }
 }
 
 /** Meteor: z rudě rozžhavených mraků se šikmo řítí hořící balvan s ohonem plamenů a kouře, dopad rozmetá oheň a kamení. */
@@ -208,7 +208,7 @@ internal fun BattleFx.rift() {
             if (R() < dt * 46) { val (x, y) = b.spot(); spark(x, y, (cx - x) * 2.4, (cy - y) * 2.4, pickC(0xFF8C28, 0xFFC86E), .42, 0, drag = 0) }
         }
         if (n < 4 && t > .55 + n * .36) {
-            n++; snd(FxSnd.KAMEN, .8); stop = .04; shake = max(shake, 13.0); b.shake = 14.0; val (x, y) = b.spot(.25, .75, .2, .8)
+            n++; snd(FxSnd.VYBUCH, .8); stop = .04; shake = max(shake, 13.0); b.shake = 14.0; val (x, y) = b.spot(.25, .75, .2, .8)
             repeat(11) { stone(x, y, (cx - x) * rnd(1.2, 2.6) + rnd(-60, 60), (cy - y) * rnd(1.2, 2.6) - 160, rnd(4, 12)) }; spr(glow(0xFF8C32), x, y, 40, 170, .22, add = true, rot = 0.0, layer = 2, ease = 1)
             val (u, v) = b.inv(x, y); crack(b, u, v, if (b.wall) .6 else .34, 3.0); onHit(n / 4.0)
         }
@@ -311,7 +311,7 @@ internal fun BattleFx.livingWall() {
     repeat(6) { dust(w.cx + rnd(-40, 40), GY - 4, 1, 1.0) }
     for (i in 0 until n) at(i * .1) {
         val (u, v) = w.surf(.2, .8, .15, .8); val p = w.P(u, v)
-        crack(w, u, v, .35); w.shake = max(w.shake, 6.0); snd(FxSnd.KAMEN, .35)
+        crack(w, u, v, .35); w.shake = max(w.shake, 6.0); snd(FxSnd.TEZKY, .35)
         repeat(4) { stone(p.x, p.y, d * rnd(-40, 160), rnd(-220, -20), rnd(2, 5), 0x8A8478) }
         hurl(0.0, rnd(.85, 1.05), rnd(-.12, .12), (i + 1.0) / n, I.cihla, from = V(p.x + d * 20, p.y - 10))
     }

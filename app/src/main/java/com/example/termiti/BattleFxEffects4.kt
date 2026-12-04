@@ -109,7 +109,7 @@ internal fun BattleFx.earthwork(wall: Boolean = true) {
     val b = if (wall) ownW() else ownC(); var t = 0.0; val E = 1.5; val w = b.hw * 2.1; var done = false; snd(FxSnd.TEZKY, .5)
     cust({ g -> val k = eo(clamp(t / .8)); val a = clamp((E - t) / .45); for (i in 0 until 9) { val u = (i - 4) / 4.0; val h = b.ht * .5 * k * (1 - u * u * .75) * (.86 + .14 * sin(i * 2.4)); g.alpha = a; g.oval(b.cx + u * w * .62, GY + 8 - h * .5, w * .24, h * .56 + 6, if (i % 2 == 0) 0x4E3A26 else 0x5E4730); g.alpha = a * .5; g.oval(b.cx + u * w * .62 - 5, GY + 2 - h * .72, w * .13, h * .2 + 3, 0x7A6040) } }) { dt ->
         t += dt; if (t < .85) { shake = max(shake, 3.0); b.shake = max(b.shake, 2.0); if (R() < dt * 60) stone(b.cx + rnd(-w, w) * .7, GY, rnd(-90, 90), rnd(-380, -140), rnd(3, 8), pickC(0x6A5038, 0x57422C, 0x8A8478)); if (R() < dt * 26) dust(b.cx + rnd(-w, w) * .7, GY - 2, 1, .8) }
-        if (t > .9 && !done) { done = true; shake = max(shake, 8.0); snd(FxSnd.KAMEN, .8); poof(b, 10); built(RepairKind.SCAFFOLD, b) }
+        if (t > .9 && !done) { done = true; shake = max(shake, 8.0); snd(FxSnd.ZEDNIK, .8); poof(b, 10); built(RepairKind.SCAFFOLD, b) }
         t < E
     }
 }
@@ -130,7 +130,7 @@ internal fun BattleFx.crane(vararg bs: Bld) {
     cust({ g -> val k = clamp(t / .25) * clamp((E - t) / .3); val e = clamp((t - .2) / (F - .2)); val y = lerp(top + bh * 1.1, rest, e * e * (3 - 2 * e)); val sw = sin(t * 5) * .05 * (1 - e); g.alpha = k; g.at(x, GY + 6, 0.0, d > 0) { g.img(im, -w / 2, -zh, w, zh) }
         val hx = b.cx + sin(sw) * (y - top); if (t < F + .1) { g.alpha = k; g.line(b.cx, top, hx, y - bh / 2, 0x2A2018, 3.0); g.line(hx, y - bh * .9, hx - bw * .4, y - bh * .4, 0x2A2018, 2.0); g.line(hx, y - bh * .9, hx + bw * .4, y - bh * .4, 0x2A2018, 2.0); g.at(hx, y, sw) { g.img(I.kvadr, -bw / 2, -bh / 2, bw, bh) } } }) { dt ->
         t += dt; if (t < .7) snd(FxSnd.JERAB, .8)
-        if (t >= F && !done) { done = true; shake = max(shake, 6.0); snd(FxSnd.KAMEN, .9); snd(FxSnd.TEZKY, .4); repeat(10) { smoke(b.cx + rnd(-bw, bw) * .5, rest + bh * .4, rnd(-110, 110), rnd(-40, 10), 26, 90, rnd(.7, 1.1), .55, I.dustS) }; built(RepairKind.SCAFFOLD, *bs) }
+        if (t >= F && !done) { done = true; shake = max(shake, 6.0); snd(FxSnd.ZEDNIK, .9); snd(FxSnd.TEZKY, .4); repeat(10) { smoke(b.cx + rnd(-bw, bw) * .5, rest + bh * .4, rnd(-110, 110), rnd(-40, 10), 26, 90, rnd(.7, 1.1), .55, I.dustS) }; built(RepairKind.SCAFFOLD, *bs) }
         t < E
     }
 }
@@ -142,7 +142,7 @@ internal fun BattleFx.bricks(wall: Boolean, n: Int) {
     for (i in 0 until n) at(i * gap) {
         var t = 0.0; val v = i / n.toDouble(); val p = V(b.cx + rnd(-.7, .7) * b.hw, GY - b.ht * (.08 + .75 * v)); val bow = -rnd(40, 130); val r0 = rnd(0, 6); if (i % 2 == 0) snd(FxSnd.SVIST, .2)
         cust({ g -> val e = clamp(t / F); val q = e * e * (3 - 2 * e); g.alpha = 1.0; g.at(lerp(c.x, p.x, q), lerp(c.y, p.y, q) + sin(q * PI) * bow, r0 * (1 - q)) { g.img(I.cihla, -z / 2, -zh / 2, z, zh) } }) { dt ->
-            t += dt; if (t < F) true else { left--; snd(FxSnd.KAMEN, .35); b.shake = max(b.shake, 2.5); repeat(2) { smoke(p.x, p.y, rnd(-50, 50), rnd(-30, 10), 12, 44, .6, .5, I.dustS) }; repeat(4) { spark(p.x, p.y, rnd(-120, 120), rnd(-120, 40), 0xE6C8A0, .3, 400, 1.2) }; if (left == 0) { snd(FxSnd.KOV, .5); built(RepairKind.SCAFFOLD, b) }; false }
+            t += dt; if (t < F) true else { left--; snd(FxSnd.ZEDNIK, .35); b.shake = max(b.shake, 2.5); repeat(2) { smoke(p.x, p.y, rnd(-50, 50), rnd(-30, 10), 12, 44, .6, .5, I.dustS) }; repeat(4) { spark(p.x, p.y, rnd(-120, 120), rnd(-120, 40), 0xE6C8A0, .3, 400, 1.2) }; if (left == 0) { snd(FxSnd.KOV, .5); built(RepairKind.SCAFFOLD, b) }; false }
         }
     }
 }
@@ -211,7 +211,7 @@ internal fun BattleFx.crates(wall: Boolean, n: Int) {
     val b = if (wall) ownW() else ownC(); val c = slot ?: V(W / 2, GY - 190); val z = if (wall) 46.0 else 58.0; val gap = .12; val F = .5; val end = n * gap + F
     for (i in 0 until n) at(i * gap) {
         var t = 0.0; val row = if (i < (n + 1) / 2) 0 else 1; val k0 = if (row == 0) i else i - (n + 1) / 2; val cnt = if (row == 0) (n + 1) / 2 else n / 2; val x1 = b.cx + (k0 - (cnt - 1) / 2.0) * z * 1.04; val y1 = GY - z * .45 - row * z * .86; val stay = end - i * gap + .25; var hit = false; val r0 = rnd(-5, 5); snd(FxSnd.SVIST, .25)
-        cust({ g -> val e = clamp(t / F); val q = e * e * (3 - 2 * e); g.alpha = clamp((stay + .25 - t) / .25); g.at(lerp(c.x, x1, q), lerp(c.y, y1, q) - sin(q * PI) * 110, r0 * (1 - q)) { g.img(I.bedna, -z / 2, -z / 2, z, z) } }) { dt -> t += dt; if (!hit && t >= F) { hit = true; snd(FxSnd.KAMEN, .5); dust(x1, y1 + z * .4, 2, .5); shake = max(shake, 2.5) }; t < stay + .25 }
+        cust({ g -> val e = clamp(t / F); val q = e * e * (3 - 2 * e); g.alpha = clamp((stay + .25 - t) / .25); g.at(lerp(c.x, x1, q), lerp(c.y, y1, q) - sin(q * PI) * 110, r0 * (1 - q)) { g.img(I.bedna, -z / 2, -z / 2, z, z) } }) { dt -> t += dt; if (!hit && t >= F) { hit = true; snd(FxSnd.DREVO, .5); dust(x1, y1 + z * .4, 2, .5); shake = max(shake, 2.5) }; t < stay + .25 }
     }
     at(end) { snd(FxSnd.KOV, .4); poof(b, 5); built(RepairKind.SCAFFOLD, b) }
 }
@@ -228,7 +228,7 @@ internal fun BattleFx.alliance() {
 /** Plány: svitek a pak lešení na stavbě. */
 internal fun BattleFx.plans(vararg bs: Bld) {
     blueprint()
-    at(1.05) { snd(FxSnd.KAMEN, .5); built(RepairKind.SCAFFOLD, *bs); bs.forEach { poof(it, 5) } }
+    at(1.05) { snd(FxSnd.LIST, .5); built(RepairKind.SCAFFOLD, *bs); bs.forEach { poof(it, 5) } }
 }
 internal fun BattleFx.plansWall() = plans(ownW())
 /** Jen svitek vedle karty; hrad povyroste výchozí opravou. */
@@ -281,7 +281,7 @@ internal fun BattleFx.absorb() {
     val bw = ownW(); val bc = ownC(); val n = 16; val F = .6; var left = n; dimTo = .35; bw.shake = max(bw.shake, 12.0); shake = max(shake, 6.0); snd(FxSnd.TEZKY, .7); poof(bw, 12)
     for (i in 0 until n) at(.12 + i * .055) {
         val a = V(bw.cx + rnd(-1, 1) * bw.hw, GY - rnd(.05, .95) * bw.ht); val z = V(bc.cx + rnd(-.7, .7) * bc.hw, GY - bc.ht * (.08 + .8 * i / n)); var t = 0.0; val w = rnd(26, 42); val h = w * I.kvadr.h / I.kvadr.w; val r0 = rnd(-5, 5); dust(a.x, a.y, 1, .5)
-        cust({ g -> val e = clamp(t / F); val q = e * e * (3 - 2 * e); val x = lerp(a.x, z.x, q); val y = lerp(a.y, z.y, q) - sin(q * PI) * 130; g.add { g.alpha = .4; g.blit(glow(0xFFB464), x, y, w * 2) }; g.alpha = 1.0; g.at(x, y, r0 * (1 - q)) { g.img(I.kvadr, -w / 2, -h / 2, w, h) } }) { dt -> t += dt; if (t < F) true else { left--; snd(FxSnd.KAMEN, .4); bc.shake = max(bc.shake, 3.0); repeat(2) { smoke(z.x, z.y, rnd(-50, 50), rnd(-30, 10), 14, 50, .6, .5, I.dustS) }; if (left == 0) { dimTo = 0.0; snd(FxSnd.TEZKY, .6); built(RepairKind.RUNES, bc); riseWave(bc, 0xFFC878) }; false } }
+        cust({ g -> val e = clamp(t / F); val q = e * e * (3 - 2 * e); val x = lerp(a.x, z.x, q); val y = lerp(a.y, z.y, q) - sin(q * PI) * 130; g.add { g.alpha = .4; g.blit(glow(0xFFB464), x, y, w * 2) }; g.alpha = 1.0; g.at(x, y, r0 * (1 - q)) { g.img(I.kvadr, -w / 2, -h / 2, w, h) } }) { dt -> t += dt; if (t < F) true else { left--; snd(FxSnd.ZEDNIK, .4); bc.shake = max(bc.shake, 3.0); repeat(2) { smoke(z.x, z.y, rnd(-50, 50), rnd(-30, 10), 14, 50, .6, .5, I.dustS) }; if (left == 0) { dimTo = 0.0; snd(FxSnd.TEZKY, .6); built(RepairKind.RUNES, bc); riseWave(bc, 0xFFC878) }; false } }
     }
 }
 /** Kamenný příval: ze surovin se vyvalí lavina kamení a nakupí se do hradu. */

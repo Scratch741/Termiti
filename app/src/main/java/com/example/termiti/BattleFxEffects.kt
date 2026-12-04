@@ -310,7 +310,7 @@ internal fun BattleFx.snipe() {
     }) { dt ->
         age += dt; if (fired) tr += dt
         if (!fired && age > A) {
-            fired = true; at(.04) { snd(FxSnd.KAMEN, .6) }; val (x, y) = mz(w * .68); flash = .05; flashC = 0xFFDCAA; stop = .06; shake = 13.0; b.shake = 11.0; dimTo = 0.0; light(x, y, 360, 1.2, 0xFFBE6E, 7)
+            fired = true; at(.04) { snd(FxSnd.SIP, .6) }; val (x, y) = mz(w * .68); flash = .05; flashC = 0xFFDCAA; stop = .06; shake = 13.0; b.shake = 11.0; dimTo = 0.0; light(x, y, 360, 1.2, 0xFFBE6E, 7)
             spr(I.boom[1], x + d * 16, y, 30, 120, .16, ease = 2, fo = .5, layer = 2, key = true); spr(glow(0xFFEBBE), x, y, 60, 190, .12, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
             repeat(9) { smoke(x + d * rnd(0, 30), y + rnd(-8, 8), d * rnd(30, 190), rnd(-40, 8), 24, rnd(90, 150), rnd(.9, 1.7), .8, I.smoke) }; repeat(16) { spark(x, y, d * rnd(120, 560), rnd(-130, 110), life = rnd(.2, .5)) }
             light(x1, y1, 260, 1, 0xFFD7A0, 6); spr(glow(0xFFF5DC), x1, y1, 40, 170, .13, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
@@ -354,7 +354,7 @@ internal fun BattleFx.hurl(t0: Double, k: Double, off: Double, frac: Double, im:
             t += dt; val e = clamp(t / TF); val px = x; val py = y; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - ap * 4 * e * (1 - e) * (1 - .2 * e); r += d * dt * 7
             if (R() < dt * 26) smoke(lerp(px, x, R()), lerp(py, y, R()), rnd(-10, 10), rnd(-10, 10), z * .4, z * .9, rnd(.4, .7), .28, I.dustS)
             if (e < 1) true else {
-                snd(FxSnd.KAMEN, if (brick) .5 else 1.0); stop = .05 * k; shake = max(shake, 15 * k); b.shake = 13 * k; light(x1, y1, 200 * k, .5, 0xFFDCAA, 7)
+                snd(FxSnd.TEZKY, if (brick) .5 else 1.0); stop = .05 * k; shake = max(shake, 15 * k); b.shake = 13 * k; light(x1, y1, 200 * k, .5, 0xFFDCAA, 7)
                 repeat((12 * k).toInt()) { smoke(x1 + rnd(-20, 20), y1 + rnd(-20, 20), -d * rnd(-40, 130) * k + rnd(-50, 50), rnd(-90, 30) * k, rnd(34, 56) * k, rnd(120, 180) * k, rnd(.8, 1.5), .75, I.dustS) }
                 repeat((28 * k).toInt()) { stone(x1 + rnd(-16, 16), y1 + rnd(-16, 16), -d * rnd(-120, 360) + rnd(-60, 60), rnd(-430, 40), rnd(3, 11) * k) }; repeat((20 * k).toInt()) { spark(x1, y1, -d * rnd(-100, 420), rnd(-320, 60), 0xFFE1B4, rnd(.2, .5)) }
                 repeat(4) { stone(x1, y1, -d * rnd(40, 200), rnd(-240, -60), rnd(13, 19) * k, if (brick) 0xB0482C else 0x5A544E) }
@@ -409,7 +409,7 @@ private fun BattleFx.cannonBall(x0: Double, y0: Double, b: Bld, d: Int, frac: Do
     val (u, v) = b.surf(.3, .7, .25, .68); val (x1, y1) = b.P(u, v); val F = .34; val z = 36.0; var t = 0.0; var x = x0; var y = y0
     cust({ g -> g.img(I.koule, x - z / 2, y - z / 2, z, z); g.add { g.alpha = .28; g.blit(glow(0xFF9646), x, y, z * 2.2) } }) { dt ->
         t += dt; val e = clamp(t / F); val px = x; val py = y; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - 58 * 4 * e * (1 - e); smoke(lerp(px, x, R()), lerp(py, y, R()), rnd(-8, 8), rnd(-12, 4), 14, rnd(34, 48), rnd(.35, .6), .45, I.smoke)
-        if (e < 1) true else { snd(FxSnd.VYBUCH, .65); snd(FxSnd.KAMEN, .7); stop = .04; shake = max(shake, 13.0); b.shake = 12.0; explosion(x1, y1, if (b.wall) .34 else .42); scorch(b, x1, y1, if (b.wall) .4 else .2); repeat(14) { stone(x1, y1, -d * rnd(-100, 340), rnd(-400, 20), rnd(4, 12)) }; repeat(5) { smoke(x1, y1, -d * rnd(-20, 120), rnd(-70, 20), 36, rnd(120, 170), rnd(.9, 1.4), .75, I.dustS) }; onHit(frac); false }
+        if (e < 1) true else { snd(FxSnd.VYBUCH, .65); snd(FxSnd.TEZKY, .7); stop = .04; shake = max(shake, 13.0); b.shake = 12.0; explosion(x1, y1, if (b.wall) .34 else .42); scorch(b, x1, y1, if (b.wall) .4 else .2); repeat(14) { stone(x1, y1, -d * rnd(-100, 340), rnd(-400, 20), rnd(4, 12)) }; repeat(5) { smoke(x1, y1, -d * rnd(-20, 120), rnd(-70, 20), 36, rnd(120, 170), rnd(.9, 1.4), .75, I.dustS) }; onHit(frac); false }
     }
 }
 

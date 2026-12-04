@@ -119,7 +119,7 @@ internal fun BattleFx.stomp() {
         // dva vzdálené kroky
         if (n < 2 && age > .08 + n * .4) { n++; shake = max(shake, 6.0 + n * 2); snd(FxSnd.TEZKY, .25 + n * .12); repeat(5) { dust(rnd(0, W), GY + rnd(0, 20), 1, .6) }; val (u, v) = b.spot(); repeat(6) { stone(u + rnd(-30, 30), v, rnd(-40, 40), rnd(-60, 10), rnd(2, 6)) } }
         if (!hit && age > T3) {
-            hit = true; snd(FxSnd.TEZKY); snd(FxSnd.KAMEN, .8); stop = .15; shake = 34.0; b.shake = 20.0; dimTo = .08; l.i = 1.3; flash = .06; flashC = 0xFFE6C8
+            hit = true; snd(FxSnd.TEZKY); snd(FxSnd.VYBUCH, .8); stop = .15; shake = 34.0; b.shake = 20.0; dimTo = .08; l.i = 1.3; flash = .06; flashC = 0xFFE6C8
             spr(glow(0xFFEBD2), x, GY - 20, 160, 480, .16, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
             spr(glow(0xFFC896), x, GY + 4, 240, 1100, .45, sx = .12, wide = true, add = true, al = .5, rot = 0.0, layer = 1, ease = 1)
             repeat(26) { val a = rnd(-PI, 0); smoke(x + rnd(-120, 120), GY - rnd(0, 30), cos(a) * rnd(140, 460), sin(a) * rnd(20, 150), 60, rnd(170, 270), rnd(1.1, 2), .85, I.dustS) }
@@ -458,7 +458,7 @@ internal fun BattleFx.plunge() {
         g.at(x, y, PI / 2 + wb) { g.alpha = al; g.img(I.mec, -ln, -h / 2, ln, h); g.add { g.alpha = al * .4; g.img(glow(0xFFC878), -ln, -h * .9, ln, h * 1.8) } }
     }) { dt ->
         age += dt; l.i = if (age < T2) .5 * clamp(age / T1) else max(0.0, l.i - dt * 1.1)
-        if (!hit && age > T2) { hit = true; snd(FxSnd.KAMEN, .6); stop = .12; shake = 24.0; b.shake = 16.0; dimTo = .05; l.i = 1.5; flash = .06; flashC = 0xFFDCA0; spr(glow(0xFFE6B4), x, GY, 300, 1100, .5, sx = .14, wide = true, add = true, al = .8, rot = 0.0, layer = 1, ease = 1); repeat(44) { val a = rnd(-PI, 0); spark(x, GY, cos(a) * rnd(120, 680), sin(a) * rnd(100, 560), pickC(0xFFDC96, 0xFFB45A)) }; repeat(30) { stone(x + rnd(-50, 50), GY - rnd(0, 120), rnd(-340, 340), rnd(-520, -80), rnd(4, 13)) }; repeat(9) { dust(x + rnd(-150, 150), GY - 3, 1, 1.1) }; val (u, v) = b.inv(x, GY - b.s * .36); gash(b, V(u, v - .22), V(u + .01, v + .2), .015, 0.0, 2.4); onHit(1.0) }
+        if (!hit && age > T2) { hit = true; snd(FxSnd.TEZKY, .6); stop = .12; shake = 24.0; b.shake = 16.0; dimTo = .05; l.i = 1.5; flash = .06; flashC = 0xFFDCA0; spr(glow(0xFFE6B4), x, GY, 300, 1100, .5, sx = .14, wide = true, add = true, al = .8, rot = 0.0, layer = 1, ease = 1); repeat(44) { val a = rnd(-PI, 0); spark(x, GY, cos(a) * rnd(120, 680), sin(a) * rnd(100, 560), pickC(0xFFDC96, 0xFFB45A)) }; repeat(30) { stone(x + rnd(-50, 50), GY - rnd(0, 120), rnd(-340, 340), rnd(-520, -80), rnd(4, 13)) }; repeat(9) { dust(x + rnd(-150, 150), GY - 3, 1, 1.1) }; val (u, v) = b.inv(x, GY - b.s * .36); gash(b, V(u, v - .22), V(u + .01, v + .2), .015, 0.0, 2.4); onHit(1.0) }
         if (age > E) { l.dead = true; false } else true
     }
 }
@@ -762,7 +762,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
     "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { warcry() }, "C50" to hp { poison() }, "176" to res { leechTick() }, "177" to hp { poison() },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
-    "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "164" to res { horn() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 1) }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
+    "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "164" to res { horn() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0) }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
     "149" to build { temple() }, "150" to build { crates(true, 5) },
     "C05" to hp { chaosBurst() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { slash(dir, 1.05, .5) }, "C44" to hp { chaosTax() }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
     "065" to res { steal(listOf(1 to 4), .12, "thief") }, "066" to res { steal(listOf(2 to 4), .14, "path") }, "069" to res { steal(listOf(0 to 3, 1 to 3), .1, "agent") }, "071" to res { steal(listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), .2, "spy") },

@@ -210,7 +210,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         for (e in fxs) when (e) {
             is CardEffect.AddMine           -> mp[resIdx(e.type)] += e.amount
-            is CardEffect.AddCardsToDeck    -> if (card.fxId != "175") mine += e.count   // Lich: bez „vysátí“ karet po seku
+            is CardEffect.AddCardsToDeck    -> mine += e.count
             is CardEffect.AddToOpponentDeck -> his += e.count
             is CardEffect.AddResource   -> if (e.amount > 0) plus[resIdx(e.type)] += e.amount else lost[resIdx(e.type)] -= e.amount
             is CardEffect.XScaledDualResource -> { val n = resPrev[me + resIdx(card.costType)] / e.divisor; plus[resIdx(e.typeA)] += n; plus[resIdx(e.typeB)] += n }

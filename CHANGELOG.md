@@ -19,6 +19,12 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Změněno
+- Zvuk „ťukání kamene“ (stejný jako u zvýšení dolu) zůstal jen u dolů, lomu a padajících kvádrů; ostatní animace mají zvuk podle děje (dřevo u beden a brány, papír u plánů, zedník u stavby, šíp u Odstřelovače, těžký úder u dopadů).
+
+### Opraveno
+- Lich: sek obyčejným mečem bez červeného krvavého švihu; Kostlivci se do balíčku zase zamíchají s animací (v 0.10.10 omylem chyběli).
+
 ---
 
 ## [0.10.10] – 2026-12-04

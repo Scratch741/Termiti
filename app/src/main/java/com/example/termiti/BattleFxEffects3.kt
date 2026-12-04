@@ -445,7 +445,7 @@ internal fun BattleFx.raiseDead() {
         val x0 = s.cx + d * (s.side * .5 + 95 + i * 105); val t0 = .12 + i * .26; val E = t0 + 1.55
         var t = 0.0; val tilt = rnd(-.12, .12) * d; val flip = (i % 2 == 1) == (d > 0)
         at(t0) {
-            snd(FxSnd.KAMEN, .45); shake = max(shake, 3.0)
+            snd(FxSnd.TEMNY, .45); shake = max(shake, 3.0)
             light(x0, GY - 30, 190, .8, 0x50FF78, 1.2)
             repeat(12) { stone(x0 + rnd(-ww * .35, ww * .35), GY - 2, rnd(-130, 130), rnd(-330, -120), rnd(2.0, 4.5), 0x5A4632) }
             repeat(7) { smoke(x0 + rnd(-40, 40), GY, rnd(-30, 30), rnd(-70, -25), 26, rnd(70, 110), rnd(.7, 1.1), .45, I.green) }
