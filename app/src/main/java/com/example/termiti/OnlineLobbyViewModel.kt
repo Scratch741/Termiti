@@ -109,7 +109,6 @@ data class OnlinePlayerState(
     val maxWall          : Int                       = MAX_WALL,      // strop hradeb (constructed 40); starý server ho neposílá
     val resources        : Map<String, Int>          = emptyMap(),
     val mines            : Map<String, Int>          = emptyMap(),
-    val mineBlockedTurns : Map<String, Int>          = emptyMap(),
     val pendingResources : List<OnlinePendingResource> = emptyList(), // jen myState
     val hand             : List<Card>                = emptyList(),   // jen myState
     val handSize         : Int                       = 0,             // jen oppState
@@ -1461,15 +1460,11 @@ class OnlineLobbyViewModel(
 
         val resources        = mutableMapOf<String, Int>()
         val mines            = mutableMapOf<String, Int>()
-        val mineBlockedTurns = mutableMapOf<String, Int>()
         obj.optJSONObject("resources")?.let { r ->
             for (key in r.keys()) resources[key] = r.optInt(key, 0)
         }
         obj.optJSONObject("mines")?.let { m ->
             for (key in m.keys()) mines[key] = m.optInt(key, 0)
-        }
-        obj.optJSONObject("mineBlockedTurns")?.let { b ->
-            for (key in b.keys()) mineBlockedTurns[key] = b.optInt(key, 0)
         }
 
         val pendingResources: List<OnlinePendingResource> = if (isMe) {
@@ -1506,7 +1501,6 @@ class OnlineLobbyViewModel(
             maxWall          = obj.optInt("maxWall",     MAX_WALL),
             resources        = resources,
             mines            = mines,
-            mineBlockedTurns = mineBlockedTurns,
             pendingResources = pendingResources,
             auras            = obj.optJSONArray("auras")?.let { arr ->
                 (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { Aura(it.optString("kind"), it.optInt("turnsLeft", 0), it.optInt("amount", 0)) } }

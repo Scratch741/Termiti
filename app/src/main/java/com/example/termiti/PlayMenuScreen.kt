@@ -33,7 +33,6 @@ private val PmMuted     = Color(0xFF7A6E5F)
 fun PlayMenuScreen(
     onOwnDeck:     () -> Unit,
     onSuperRandom: () -> Unit,
-    onArena:       () -> Unit,
     onRoguelike:   () -> Unit = {},
     onCampaign:    () -> Unit,
     onBack:        () -> Unit,
@@ -124,7 +123,6 @@ fun PlayMenuScreen(
                     Spacer(Modifier.height(menuTitleSpace(centerW)))
                     Spacer(Modifier.height(H * 0.01f))
                     // Volby jako nápisy jako v hlavním menu; otazník s pravidly za nápisem.
-                    // Aréna dočasně skryta (nevejde se; ponechána jako záloha – onArena/routing zůstává)
                     val optW = centerW * 0.95f
                     Column(Modifier.menuVeil(), horizontalAlignment = Alignment.CenterHorizontally) {
                         // Oddělovače jen mezi volbami, stejně jako v hlavním menu – sloupec je pak

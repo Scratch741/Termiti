@@ -6,15 +6,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Druh rozehrané offline hry (roguelike má vlastní ukládání, viz [RogueSaveManager]). */
-enum class MatchMode { GAME, GAME_RANDOM, GAME_SUPER, CAMPAIGN, ARENA }
+enum class MatchMode { GAME, GAME_RANDOM, GAME_SUPER, CAMPAIGN }
 
 /** Rozehraná offline hra na disku: herní stav ([battle]) + vzhled a souvislosti obrazovky. */
 data class MatchSave(
     val mode       : MatchMode,
     val battle     : String,             // RogueBattleCodec JSON
     val opponentId : String?,            // soupeř kampaně
-    val arenaDraft : List<String>,
-    val arenaWins  : Int,
     val avatar     : String,
     val passives   : List<String>,
     // vzhled soupeře a bojiště – jména drawable (čísla zdrojů se mezi buildy mění)
@@ -25,7 +23,7 @@ data class MatchSave(
 )
 
 /**
- * Rozehraná offline hra (rychlá hra, kampaň, aréna). ViewModel nepřežije zabití procesu –
+ * Rozehraná offline hra (rychlá hra, kampaň). ViewModel nepřežije zabití procesu –
  * systém hru na pozadí vypne, když mu dochází paměť – a hráč se dřív probudil v menu.
  */
 object MatchSaveManager {
@@ -45,8 +43,6 @@ object MatchSaveManager {
             put("mode", m.mode.name)
             put("battle", m.battle)
             m.opponentId?.let { put("opp", it) }
-            put("draft", JSONArray(m.arenaDraft))
-            put("wins", m.arenaWins)
             put("avatar", m.avatar)
             put("passives", JSONArray(m.passives))
             put("bg", m.background); put("castle", m.castle); put("wall", m.wall); put("back", m.cardBack)
@@ -63,8 +59,6 @@ object MatchSaveManager {
                 mode       = MatchMode.valueOf(o.getString("mode")),
                 battle     = o.getString("battle"),
                 opponentId = if (o.has("opp")) o.getString("opp") else null,
-                arenaDraft = strings("draft"),
-                arenaWins  = o.optInt("wins", 0),
                 avatar     = o.optString("avatar", "enemy_icon_1"),
                 passives   = strings("passives"),
                 background = o.optString("bg"),

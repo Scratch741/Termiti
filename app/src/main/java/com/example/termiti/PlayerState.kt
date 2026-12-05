@@ -72,6 +72,18 @@ const val AURA_FOREMAN = "FOREMAN"
 const val AURA_BLEED = "BLEED"
 /** Strážní věže (kletba na soupeři): na začátku tahu vlastníka ztratí amount útoku. */
 const val AURA_WATCH = "WATCH"
+/** Kletby blokující doly (dřív „zablokuj důl na X kol“): každá karta má svou, Velká sabotáž blokuje 2 doly jednou kletbou. */
+const val AURA_SHELLING = "SHELLING"            // Dělostřelectvo – důl kamene
+const val AURA_TUNNELS = "TUNNELS"              // Tunely – důl útoku
+const val AURA_SABOTAGE = "SABOTAGE"            // Sabotáž – důl magie
+const val AURA_QUARRY_WRECK = "QUARRY_WRECK"    // Ničení kamenolomu – důl kamene
+const val AURA_TREACHERY = "TREACHERY"          // Zákeřnost – důl útoku
+const val AURA_GREAT_SABOTAGE = "GREAT_SABOTAGE" // Velká sabotáž – doly magie a kamene
+/** Které doly kletba blokuje (dokud trvá, důl na začátku tahu nevyrábí). */
+val MINE_BLOCK_AURAS: Map<String, List<ResourceType>> = mapOf(
+    AURA_SHELLING to listOf(ResourceType.STONES), AURA_TUNNELS to listOf(ResourceType.ATTACK),
+    AURA_SABOTAGE to listOf(ResourceType.MAGIC), AURA_QUARRY_WRECK to listOf(ResourceType.STONES),
+    AURA_TREACHERY to listOf(ResourceType.ATTACK), AURA_GREAT_SABOTAGE to listOf(ResourceType.MAGIC, ResourceType.STONES))
 /** Lich: trvalá aura (neubývá, Věčný plamen ji neprodlužuje) – tvoji Kostlivci útočí o amount víc, dokud trvá. */
 const val AURA_LICH = "LICH"
 /** Aury bez odpočtu kol: platí, dokud je nezruší Očista / Průzkumník nebo nevypadnou jako nejstarší. */
@@ -82,14 +94,15 @@ const val SKELETON_ID = "166"
 val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), Triple(AURA_OBSERVATORY, 3, 1),
     Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3))
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
-val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH)
+val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH) + MINE_BLOCK_AURAS.keys
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
 val RANDOM_CURSES = listOf(Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 2))
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
     AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
-    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183")
+    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183",
+    AURA_SHELLING to "021", AURA_TUNNELS to "061", AURA_SABOTAGE to "C13", AURA_QUARRY_WRECK to "C14", AURA_TREACHERY to "C15", AURA_GREAT_SABOTAGE to "C16")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
 val TICK_AURAS = setOf(AURA_HEX, AURA_PRICE, AURA_LEECH, AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE,
@@ -139,8 +152,6 @@ class PlayerState(
         ResourceType.STONES to 1
         // CHAOS záměrně chybí – žádný výchozí důl
     ),
-    /** Zbývající kola zablokování produkce pro každý typ dolu. */
-    var mineBlockedTurns: MutableMap<ResourceType, Int> = mutableMapOf(),
     /** Suroviny, které dojdou příští kola (hrané karty s AddResourceDelayed). */
     var pendingResources: MutableList<PendingResource> = mutableListOf(),
     val deck: MutableList<Card> = mutableListOf(),
@@ -216,7 +227,11 @@ class PlayerState(
     /** Neprůrazná magie: hrad ani hradby teď nemohou klesnout. */
     val warded: Boolean get() = auras.any { it.kind == AURA_WARD && it.turnsLeft > 0 }
 
-    /** Přidá auru; stejný druh jen obnoví počet kol, nad [MAX_AURAS] vypadne nejstarší. */
+    /** Kolik kol ještě je který důl zablokovaný kletbou ([MINE_BLOCK_AURAS]); jen pro zobrazení. */
+    val mineBlockedTurns: Map<ResourceType, Int> get() = buildMap {
+        for (a in auras) if (a.turnsLeft > 0) MINE_BLOCK_AURAS[a.kind]?.forEach { t -> put(t, maxOf(get(t) ?: 0, a.turnsLeft)) }
+    }
+
     /** Posílení útoku karty [baseId]: trvalé ([cardAttackBoost]) + aura Licha pro Kostlivce. */
     fun attackBoostFor(baseId: String): Int =
         (cardAttackBoost[baseId] ?: 0) + (if (baseId == SKELETON_ID) auras.filter { it.kind == AURA_LICH && it.turnsLeft > 0 }.sumOf { it.amount } else 0)
@@ -225,11 +240,16 @@ class PlayerState(
         putAll(cardAttackBoost)
         attackBoostFor(SKELETON_ID).takeIf { it > 0 }?.let { put(SKELETON_ID, it) }
     }
-    fun addAura(kind: String, turns: Int, amount: Int = 0) {
+    /**
+     * Přidá auru/kletbu. Aury a kletby na hráči sdílí [MAX_AURAS] míst: stejný druh jen obnoví
+     * počet kol (a hodnotu), nový druh se při plných místech nevejde a propadne (vrací false).
+     */
+    fun addAura(kind: String, turns: Int, amount: Int = 0): Boolean {
         auras.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { i ->
-            val a = auras[i]; auras[i] = Aura(kind, maxOf(a.turnsLeft, turns), maxOf(a.amount, amount)); return }
+            val a = auras[i]; auras[i] = Aura(kind, maxOf(a.turnsLeft, turns), maxOf(a.amount, amount)); return true }
+        if (auras.size >= MAX_AURAS) return false
         auras.add(Aura(kind, turns, amount))
-        while (auras.size > MAX_AURAS) auras.removeAt(0)
+        return true
     }
 
     /** Konec tahu vlastníka: aury s počtem kol 0 (Krvavý měsíc, Ochromení) dosloužily. */
@@ -241,7 +261,6 @@ class PlayerState(
         maxWall                  = maxWall,
         resources                = resources.toMutableMap(),
         mines                    = mines.toMutableMap(),
-        mineBlockedTurns         = mineBlockedTurns.toMutableMap(),
         pendingResources         = pendingResources.map { it.copy() }.toMutableList(),
         deck                     = deck.toMutableList(),
         hand                     = hand.toMutableList(),
@@ -267,7 +286,7 @@ class PlayerState(
     /**
      * Volá se na začátku každého tahu hráče:
      * 1. Aplikuje odložené suroviny, které dozrály (turnsLeft → 0).
-     * 2. Generuje produkci dolů (přeskočí zablokované a sníží čítač).
+     * 2. Generuje produkci dolů (přeskočí doly zablokované kletbou).
      * Vrací aury, které se na začátku tahu spouštějí ([TICK_AURAS]) – volající je
      * provede přes [applyAuraTicks] (Polní tábor potřebuje soupeře).
      */
@@ -275,6 +294,8 @@ class PlayerState(
         // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
         attackBonusTurn = 0; damageMalusTurn = 0
         auras.removeAll { it.turnsLeft <= 0 }   // pojistka: aura „0“ z minula (expireAuras se nezavolalo)
+        // Kletby na doly platí v tomto tahu, pokud trvaly na jeho začátku (Kletba (1) = 1 tah bez produkce)
+        val blockedNow = auras.flatMap { MINE_BLOCK_AURAS[it.kind].orEmpty() }.toSet()
         val fired = auras.filter { it.kind in TICK_AURAS && it.turnsLeft > 0 }.map { it.copy() }
         auras.forEach { if (it.kind !in PERMANENT_AURAS) it.turnsLeft-- }
         // Krvavý měsíc / Ochromení po posledním tiku platí ještě celý tah → zůstanou s 0 do konce tahu
@@ -290,14 +311,9 @@ class PlayerState(
             }
         }
 
-        // 2. Produkce dolů (s kontrolou blokády)
+        // 2. Produkce dolů (zablokované kletbou nevyrábí)
         for ((type, amount) in mines) {
-            val blocked = mineBlockedTurns[type] ?: 0
-            if (blocked > 0) {
-                mineBlockedTurns[type] = blocked - 1
-            } else {
-                resources[type] = ((resources[type] ?: 0) + amount).coerceAtMost(MAX_RESOURCE)
-            }
+            if (type !in blockedNow) resources[type] = ((resources[type] ?: 0) + amount).coerceAtMost(MAX_RESOURCE)
         }
         return fired
     }

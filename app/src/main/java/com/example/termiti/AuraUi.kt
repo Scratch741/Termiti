@@ -93,6 +93,12 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_FOREMAN    -> AuraInfo("178", Color(0xFFE6B450))
     AURA_BLEED      -> AuraInfo("179", Color(0xFFC81E28))
     AURA_WATCH      -> AuraInfo("183", Color(0xFFE07050))
+    AURA_SHELLING   -> AuraInfo("021", Color(0xFFA0A0A0))
+    AURA_TUNNELS    -> AuraInfo("061", Color(0xFFB08A5A))
+    AURA_SABOTAGE   -> AuraInfo("C13", Color(0xFF5A8CFF))
+    AURA_QUARRY_WRECK -> AuraInfo("C14", Color(0xFF9A8A70))
+    AURA_TREACHERY  -> AuraInfo("C15", Color(0xFFD05050))
+    AURA_GREAT_SABOTAGE -> AuraInfo("C16", Color(0xFFFF8C3C))
     else      -> null
 }
 

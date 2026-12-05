@@ -117,7 +117,6 @@ fun NewTopBar(
     isPlayerTurn: Boolean,
     isComboTurn: Boolean,
     currentTurn: Int,
-    arenaWins: Int = -1,
     playerLabel: String = "Hráč",
     playerAvatar: String = "player_icon_1",
     playerLevel: Int = -1,
@@ -235,21 +234,6 @@ fun NewTopBar(
                 paddingH  = 0.dp,
                 paddingV  = 0.dp,
             )
-
-            if (arenaWins >= 0) {
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(Gold.copy(alpha = 0.07f))
-                        .border(1.dp, Gold.copy(alpha = 0.28f), RoundedCornerShape(5.dp))
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Image(painterResource(R.drawable.utok_icon), contentDescription = null, modifier = Modifier.size(10.dp))
-                        Text("$arenaWins", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Canvas(Modifier.size(7.dp)) {

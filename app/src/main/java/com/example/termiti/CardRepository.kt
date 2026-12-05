@@ -106,7 +106,6 @@ object CardRepository {
         "DrainResource"       -> CardEffect.DrainResource(resType(obj), obj.getInt("amount"))
         "StealCastle"         -> CardEffect.StealCastle(obj.getInt("amount"))
         "DestroyMine"         -> CardEffect.DestroyMine(resType(obj), obj.optInt("amount", 1))
-        "BlockMine"           -> CardEffect.BlockMine(resType(obj), obj.getInt("turns"))
         "StealCard"           -> CardEffect.StealCard(obj.optInt("count", 1))
         "BurnCard"            -> CardEffect.BurnCard(obj.optInt("count", 1))
         "AddCardsToDeck"      -> CardEffect.AddCardsToDeck(obj.getString("cardId"), obj.optInt("count", 1))

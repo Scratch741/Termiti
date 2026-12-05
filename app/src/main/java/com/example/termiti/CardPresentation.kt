@@ -120,7 +120,7 @@ object CardPresentation {
         "020" to CardPres("Poškodí hradby −12.\n[Combo]",
             R.drawable.art_beranidlo, "Útok",
             artScale = 0.80f, soundResId = R.raw.beranidlo),   // čtvercový art 512×512 (2026-11-18)
-        "021" to CardPres("Zaútočí za 15. Zablokuj soupeřův důl kamene na 1 kolo.",
+        "021" to CardPres("Zaútočí za 15. **Kletba (1):** soupeřův důl kamene nevyrábí.",
             R.drawable.art_delostrelectvo, "Útok",
             artScale = 0.80f, soundResId = R.raw.delostrelectvo),   // čtvercový art 512×512 (2026-11-19)
         "022" to CardPres("Poškodí hrad −8.",
@@ -254,7 +254,7 @@ object CardPresentation {
         "060" to CardPres("Hrad +18, kámen +2.",
             R.drawable.art_chram, "Stavba",
             artScale = 0.80f, soundResId = R.raw.chram),
-        "061" to CardPres("Hrad +4. Zablokuj soupeřův důl útoku na 1 kolo.",
+        "061" to CardPres("Hrad +4. **Kletba (1):** soupeřův důl útoku nevyrábí.",
             R.drawable.art_tunely, "Stavba",
             artScale = 0.80f, soundResId = R.raw.tunely),
         "062" to CardPres("Hradby +7, hrad +5, kámen +2.",
@@ -649,16 +649,16 @@ object CardPresentation {
             artScale = 0.80f, soundResId = R.raw.anarchie),
 
         // ── Chaos – ničení dolů ───────────────────────────────────────────────
-        "C13" to CardPres("Znič 1 důl magie (min. 1). Zablokuj ho na 2 kola.",
+        "C13" to CardPres("Znič 1 důl magie (min. 1). **Kletba (2):** soupeřův důl magie nevyrábí.",
             R.drawable.art_sabotaz, "Chaos",
             artScale = 0.80f, soundResId = R.raw.sabotaz),
-        "C14" to CardPres("Znič 1 důl kamene (min. 1). Zablokuj ho na 2 kola.",
+        "C14" to CardPres("Znič 1 důl kamene (min. 1). **Kletba (2):** soupeřův důl kamene nevyrábí.",
             R.drawable.art_niceni_kamenolomu, "Chaos",
             artScale = 0.80f, soundResId = R.raw.niceni_kamenolomu),
-        "C15" to CardPres("Znič 1 důl útoku (min. 1). Zablokuj ho na 2 kola.",
+        "C15" to CardPres("Znič 1 důl útoku (min. 1). **Kletba (2):** soupeřův důl útoku nevyrábí.",
             R.drawable.art_zakernost, "Chaos",
             artScale = 0.80f, soundResId = R.raw.zakernost),
-        "C16" to CardPres("Znič 1 důl magie a 1 důl kamene (min. 1). Zablokuj je na 3 kola.",
+        "C16" to CardPres("Znič 1 důl magie a 1 důl kamene (min. 1). **Kletba (3):** soupeřovy doly magie a kamene nevyrábí.",
             R.drawable.art_velka_sabotaz, "Chaos",
             artScale = 0.80f, soundResId = R.raw.velka_sabotaz),
 

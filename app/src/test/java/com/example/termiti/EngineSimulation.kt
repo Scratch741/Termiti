@@ -826,11 +826,10 @@ class EngineSimulation {
             "ADA" -> CardEffect.AddResourceDelayed(ResourceType.ATTACK, a)
             "ADS" -> CardEffect.AddResourceDelayed(ResourceType.STONES, a)
             "ADC" -> CardEffect.AddResourceDelayed(ResourceType.CHAOS, a)
-            // Zablokování soupeřova dolu na N kol: BMM magie, BMA útok, BMS kámen, BMC chaos
-            "BMM" -> CardEffect.BlockMine(ResourceType.MAGIC, a)
-            "BMA" -> CardEffect.BlockMine(ResourceType.ATTACK, a)
-            "BMS" -> CardEffect.BlockMine(ResourceType.STONES, a)
-            "BMC" -> CardEffect.BlockMine(ResourceType.CHAOS, a)
+            // Kletba (a) na soupeřův důl: BMM magie, BMA útok, BMS kámen (druhy kleteb Sabotáže, Zákeřnosti, Ničení kamenolomu)
+            "BMM" -> CardEffect.AddAura(AURA_SABOTAGE, a, 0, onOpponent = true)
+            "BMA" -> CardEffect.AddAura(AURA_TREACHERY, a, 0, onOpponent = true)
+            "BMS" -> CardEffect.AddAura(AURA_QUARRY_WRECK, a, 0, onOpponent = true)
             "DC"  -> CardEffect.DrawCard(a)                       // lízni a karet
             "WS"  -> CardEffect.WallStrike                        // WS0: útok za vlastní hradby
             "APD" -> CardEffect.AttackPerDiscard(a)               // útok a × odhazovací balíček

@@ -217,7 +217,12 @@ fun aiChooseAction(
         is CardEffect.CleanseCurses    -> ai.auras.filter { it.kind in CURSE_AURAS }.let { if (it.isEmpty()) -4 else 4 - it.sumOf { a -> auraWorth(a) } }
         is CardEffect.DispelRandomAura -> opponent.auras.filter { it.kind !in CURSE_AURAS }.let { if (it.isEmpty()) 0 else 2 + it.sumOf { a -> auraWorth(a) } / it.size }
         // Aury: celkový účinek přes všechna kola, srážka za zpoždění (a za to, že nemusí doběhnout)
-        is CardEffect.AddAura          -> when (fx.kind) {
+        // Plná místa na cíli a jiný druh → aura/kletba propadne (PlayerState.addAura)
+        is CardEffect.AddAura          -> if ((if (fx.onOpponent) opponent else ai).let { t -> t.auras.size >= MAX_AURAS && t.auras.none { it.kind == fx.kind } }) 0
+                                          else if (fx.kind in MINE_BLOCK_AURAS) MINE_BLOCK_AURAS.getValue(fx.kind).sumOf { t ->
+                                              // blokovat důl dává smysl jen pokud ho soupeř má; 2 kola = 14, 3 kola = 21
+                                              if ((opponent.mines[t] ?: 0) == 0) -6 else fx.turns * 7 }
+                                          else when (fx.kind) {
             AURA_MASONS     -> scoreEffect(CardEffect.BuildWall(fx.amount * fx.turns * 3 / 4)) - 2
             AURA_CAMP       -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) - 4
             AURA_PLAGUE     -> 6 + fx.amount * fx.turns * 3 / 4 / 4 + (if (oppLowHp) 10 else 0)
@@ -317,11 +322,6 @@ fun aiChooseAction(
             val minMines = if (fx.type == ResourceType.CHAOS) 0 else 1
             if (oppMines <= minMines) -8   // pod minimem – efekt se nevyvolá, zbytečné
             else 8 + (oppMines - minMines) * 2   // čím víc dolů, tím hodnotnější zničení
-        }
-        is CardEffect.BlockMine           -> {
-            // Blokovat důl dává smysl jen pokud soupeř ten důl má
-            val oppMines = opponent.mines[fx.type] ?: 0
-            if (oppMines == 0) -6 else fx.turns * 7   // 2 kola = 14, 3 kola = 21
         }
         is CardEffect.StealCard           -> {
             // Krást kartu má smysl jen pokud ji skutečně dostaneme do ruky

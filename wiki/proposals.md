@@ -87,6 +87,8 @@ Lešení (Kámen 1, C: hradby +5 / zahození kámen +2), Podpěra (Kámen 1, R: 
 **Rejected** (user: "stavební návrhy za 5 jsou katastrofa"): Kamenný golem (hradby +10, útok 4), Hradní pokladnice (hradby +8, `rpw('STONES',4)`), Hradní zahrada at Kámen 5.
 
 ### Mine blocks → Kletba (X)
+**Implemented 2026-12-06** – one curse kind per card (badge shows that card), Velká sabotáž = one curse blocking magic + stone (user). Slot rule implemented the same day.
+
 All `BlockMine` cards become curses: Dělostřelectvo `"021"`, Tunely `"061"`, Sabotáž `"C13"`, Ničení kamenolomu `"C14"`, Zákeřnost `"C15"`, Velká sabotáž `"C16"` (two curses). One curse kind per mine type (magic / attack / stones). Visible as a badge, removable by Očista and Hradní kaple. Same kind no longer adds turns (today blocks sum up to 5). `mineBlockedTurns` today goes through online state, GameHUD, ArenaLayout and the roguelike save – derive it from the curse or remove it everywhere.
 
 ### Aura/curse slot rule (user decision)

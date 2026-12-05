@@ -22,7 +22,7 @@ for (type in ResourceType.values()) {
 
 ## Blocking mines
 
-`BlockMine(type, turns)` — blocks opponent's mine production for N turns. A blocked mine does not produce, but its level is unchanged.
+Mine blocking is a **curse** since 2026-12-06 (was `BlockMine(type, turns)`): `AddAura(kind, turns, onOpponent)` with a kind from `MINE_BLOCK_AURAS` (Dělostřelectvo, Tunely, Sabotáž, Ničení kamenolomu, Zákeřnost, Velká sabotáž – one curse for magic + stone). While the curse lasts, the mine does not produce at the start of the victim's turn; its level is unchanged. It takes one of the 3 shared aura slots and Očista / Hradní kaple remove it. See [[mechanics/auras]].
 
 Cards: Sabotáž `C13` (MAGIC, 2 turns), Ničení kamenolomu `C14` (STONES), Zákeřnost `C15` (ATTACK), Velká sabotáž `C16` (MAGIC + STONES, 3 turns).
 
@@ -83,4 +83,5 @@ Cards: Sabotáž `C13` (MAGIC, 2 turns), Ničení kamenolomu `C14` (STONES), Zá
 - [[systems/ai]] — AI mine evaluation
 
 ## Changelog
+- 2026-12-06: `BlockMine` removed – mine blocks are curses (`MINE_BLOCK_AURAS`), see [[mechanics/auras]].
 - 2026-05-21: Page created

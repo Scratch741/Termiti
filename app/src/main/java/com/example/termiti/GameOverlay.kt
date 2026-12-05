@@ -236,7 +236,7 @@ fun MulliganOverlay(
     onSkip: () -> Unit,
     submitted: Boolean = false,
     goesFirst: Boolean? = null,
-    secondsLeft: Int? = null,     // null = bez timeru (offline / WiFi)
+    secondsLeft: Int? = null,     // null = bez timeru (offline)
     /**
      * Zbývající sekundy SOUPEŘOVA rozhodnutí – zobrazí se v závorce za
      * „Čekám na soupeře…" poté, co jsme sami potvrdili. null = neznámé
@@ -964,83 +964,6 @@ fun GameOverDialog(result: GameResult, onRestart: () -> Unit, onMenu: () -> Unit
                 buttonRes = R.drawable.button_iron,
                 onClick   = onMenu
             )
-        }
-    }
-}
-
-// ─── Arena Game Over Dialog ───────────────────────────────────────────────────
-@Composable
-fun ArenaGameOverDialog(
-    result: GameResult,
-    wins: Int,
-    isPlayerWin: Boolean,
-    onNextBattle: () -> Unit,
-    onEndArena: () -> Unit
-) {
-    val (title, sub) = when (result) {
-        GameResult.PLAYER_CASTLE_DESTROYED -> LocalStrings.current.arenaYouLost  to LocalStrings.current.resultYourCastleDestroyed
-        GameResult.AI_CASTLE_DESTROYED     -> LocalStrings.current.arenaVictory   to LocalStrings.current.resultCastleDestroyed
-        GameResult.PLAYER_CASTLE_BUILT     -> LocalStrings.current.arenaVictory   to LocalStrings.current.resultCastleBuilt
-        GameResult.AI_CASTLE_BUILT         -> LocalStrings.current.arenaYouLost  to LocalStrings.current.resultEnemyCastleBuilt
-        GameResult.PLAYER_HP_WINS          -> LocalStrings.current.arenaVictory   to LocalStrings.current.resultHpWins
-        GameResult.AI_HP_WINS              -> LocalStrings.current.arenaYouLost  to LocalStrings.current.resultHpLose
-        GameResult.PLAYER_HP_WINS_TURN_LIMIT -> LocalStrings.current.arenaVictory to LocalStrings.current.resultHpWinsTurnLimit
-        GameResult.AI_HP_WINS_TURN_LIMIT   -> LocalStrings.current.arenaYouLost  to LocalStrings.current.resultHpLoseTurnLimit
-        GameResult.DRAW                    -> LocalStrings.current.arenaDraw       to LocalStrings.current.resultDrawEqual
-        GameResult.DRAW_BOTH_DEAD          -> LocalStrings.current.arenaDraw       to LocalStrings.current.resultBothDead
-    }
-
-    GameDialog(onDismissRequest = {}) {
-        DialogPanel(
-            bottomPadding = 28.dp,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val isDraw = result == GameResult.DRAW || result == GameResult.DRAW_BOTH_DEAD
-            DialogTitle(
-                title,
-                fontSize = 24.sp,
-                gradient = when { isPlayerWin -> TitleGold; isDraw -> TitleSilver; else -> TitleBlood }
-            )
-            Text(sub, color = TextPrimary, fontSize = 12.sp, textAlign = TextAlign.Center)
-
-            // Win counter
-            Box(
-                Modifier.clip(RoundedCornerShape(8.dp))
-                    .background(Gold.copy(alpha = 0.08f))
-                    .border(1.dp, Gold.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    LocalStrings.current.arenaWinsCount.format(wins),
-                    color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            if (isPlayerWin) {
-                PlainButton(
-                    text      = LocalStrings.current.arenaNextBattle,
-                    modifier  = Modifier.fillMaxWidth(),
-                    textColor = TealLight,
-                    fontSize  = 12.sp,
-                    paddingH  = 0.dp,
-                    paddingV  = 10.dp,
-                    buttonRes = R.drawable.plain_button_longer,
-                    onClick   = onNextBattle
-                )
-            } else {
-                PlainButton(
-                    text      = LocalStrings.current.arenaEnd,
-                    modifier  = Modifier.fillMaxWidth(),
-                    textColor = Crimson,
-                    fontSize  = 12.sp,
-                    paddingH  = 0.dp,
-                    paddingV  = 10.dp,
-                    buttonRes = R.drawable.plain_button_longer,
-                    onClick   = onEndArena
-                )
-            }
         }
     }
 }

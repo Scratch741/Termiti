@@ -29,7 +29,6 @@ const FX = {
   StealResource:             e => ({ t: 'SR', r: e.resType, a: e.amount }),
   DrainResource:             e => ({ t: 'DR', r: e.resType, a: e.amount }),
   DestroyMine:               e => ({ t: 'DM', r: e.resType, a: e.amount }),
-  BlockMine:                 e => ({ t: 'BLK', r: e.resType, turns: e.turns }),
   DrawCard:                  e => ({ t: 'DC', a: e.count }),
   DrawBoth:                  e => ({ t: 'DB', a: e.count }),
   StealCard:                 e => ({ t: 'StealC', a: e.count }),

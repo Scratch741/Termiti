@@ -110,12 +110,6 @@ fun applyEffects(
             if (curFrom > floor) self.mines[effect.from] = curFrom - 1
         }
 
-        is CardEffect.BlockMine     -> {
-            // Přičti blokovací kola (stackuje se, ale max 5 kol)
-            val current = opponent.mineBlockedTurns[effect.type] ?: 0
-            opponent.mineBlockedTurns[effect.type] = (current + effect.turns).coerceAtMost(5)
-        }
-
         is CardEffect.StealCard     -> repeat(effect.count) {
             if (opponent.hand.isNotEmpty()) {
                 val stolen = opponent.hand.random()

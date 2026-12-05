@@ -28,7 +28,6 @@
     "exit": "KONEC",
     "ownDeck": "CONSTRUCTED",
     "superRandom": "SUPER NÁHODNÝ MÓD",
-    "arena": "Aréna",
     "campaign": "KAMPAŇ",
     "yourTurn": "TVŮJ TAH",
     "arenaDropPlay": "Pusť – zahrát",
@@ -189,9 +188,6 @@
     "dbInDeck": "V BALÍČKU",
     "dbConfirm": "Potvrdit",
     "dbDone": "Hotovo",
-    "arenaDraft": "DRAFT ARÉNY",
-    "arenaPickCard": "Vyber kartu",
-    "arenaWins": "%d výher",
     "mulliganTitle": "MULLIGAN",
     "mulliganSubtitle": "Vyber karty k **výměně**",
     "mulliganConfirm": "Potvrdit",
@@ -556,25 +552,6 @@
     "handCount": "RUKA (%d)",
     "actionWait": "Čekat",
     "logGameStarts": "— Hra začíná —",
-    "arenaTitleDraft": "ARÉNA — DRAFT",
-    "arenaPickOne": "Vyber jednu kartu",
-    "arenaPick": "VYBRAT",
-    "arenaDeckComposition": "SLOŽENÍ BALÍČKU",
-    "arenaEffects": "Efekty",
-    "arenaRecentPicks": "Poslední výběry",
-    "arenaEnded": "ARÉNA UKONČENA",
-    "arenaWinsWord": "vítězství",
-    "arenaRank0": "Příště to vyjde!",
-    "arenaRank1": "Dobrý začátek.",
-    "arenaRank2": "Solidní výkon!",
-    "arenaRank3": "Výborně! Jsi silný protivník.",
-    "arenaRank4": "Legenda arény!",
-    "arenaWinsCount": "Vítězství: %d",
-    "arenaNextBattle": "DALŠÍ BITVA",
-    "arenaEnd": "UKONČIT ARÉNU",
-    "arenaYouLost": "Prohrál jsi",
-    "arenaVictory": "Vítězství!",
-    "arenaDraw": "Remíza",
     "resultYourCastleDestroyed": "Tvůj hrad byl zničen.",
     "resultEnemyCastleBuilt": "Nepřítel dokončil svůj hrad.",
     "resultDrawEqual": "Balíčky došly – hrady jsou stejně vysoké.",
@@ -740,7 +717,7 @@
     },
     "021": {
       "name": "Dělostřelectvo",
-      "desc": "Zaútočí za 15. Zablokuj soupeřův důl kamene na 1 kolo."
+      "desc": "Zaútočí za 15. **Kletba (1):** soupeřův důl kamene nevyrábí."
     },
     "022": {
       "name": "Přímý zásah",
@@ -904,7 +881,7 @@
     },
     "061": {
       "name": "Tunely",
-      "desc": "Hrad +4. Zablokuj soupeřův důl útoku na 1 kolo."
+      "desc": "Hrad +4. **Kletba (1):** soupeřův důl útoku nevyrábí."
     },
     "062": {
       "name": "Obranná aliance",
@@ -1112,19 +1089,19 @@
     },
     "C13": {
       "name": "Sabotáž",
-      "desc": "Znič 1 důl magie (min. 1). Zablokuj ho na 2 kola."
+      "desc": "Znič 1 důl magie (min. 1). **Kletba (2):** soupeřův důl magie nevyrábí."
     },
     "C14": {
       "name": "Ničení kamenolomu",
-      "desc": "Znič 1 důl kamene (min. 1). Zablokuj ho na 2 kola."
+      "desc": "Znič 1 důl kamene (min. 1). **Kletba (2):** soupeřův důl kamene nevyrábí."
     },
     "C15": {
       "name": "Zákeřnost",
-      "desc": "Znič 1 důl útoku (min. 1). Zablokuj ho na 2 kola."
+      "desc": "Znič 1 důl útoku (min. 1). **Kletba (2):** soupeřův důl útoku nevyrábí."
     },
     "C16": {
       "name": "Velká sabotáž",
-      "desc": "Znič 1 důl magie a 1 důl kamene (min. 1). Zablokuj je na 3 kola."
+      "desc": "Znič 1 důl magie a 1 důl kamene (min. 1). **Kletba (3):** soupeřovy doly magie a kamene nevyrábí."
     },
     "C17": {
       "name": "Telekineze",

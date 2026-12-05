@@ -19,7 +19,6 @@
 | `DrainResource` | type, amount | Destroys opponent's resources (no gain for self) |
 | `StealCastle` | amount | Steals HP from opponent's castle and adds to own |
 | `DestroyMine` | type, amount=1 | Reduces opponent's mine (min 1) |
-| `BlockMine` | type, turns | Blocks opponent's mine production for N turns |
 | `StealCard` | count=1 | Steals random cards from opponent's hand |
 | `BurnCard` | count=1 | Destroys random cards from opponent's hand |
 | `AddCardsToDeck` | cardId, count | Adds copies of a card to own deck (shuffled in) |
@@ -108,6 +107,7 @@ Implementation: server charges in `GameSession._handlePlayCard` (cloneSrc branch
 - [[architecture]] — where effects are implemented
 
 ## Changelog
+- 2026-12-06: `BlockMine` removed – mine blocks are curses (`MINE_BLOCK_AURAS`), see [[mechanics/auras]].
 - 2026-05-21: Page created
 - 2026-05-26: Added missing effects: GiveRandomCard, TrapOnDraw, AddToOpponentDeck, ModifyHandCost, RandomizeHands, SmartJoker
 - 2026-05-28: Documented DecisionChooseResource, PeekAndStealHand, MomentumAttack

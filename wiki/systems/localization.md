@@ -81,7 +81,7 @@ Every user-visible string goes through `AppStrings` — never a literal in a com
 
 Read it with `LocalStrings.current.myKey` inside a composable, or `LanguageManager.currentStrings.myKey` outside one (ViewModels, coroutines inside `LaunchedEffect`, enum getters). Parameters use `%d`/`%s` + `.format(...)`.
 
-Keep **internal keys** Czech when code compares them (deck-builder/arena effect categories `"Útok"`, `"Obrana"`, …; card `type`; `LogEntry` actor `"Hráč"`) and translate only at the display point — e.g. `arenaCategoryLabel(cat)`, `Card.displayType`, `Rarity.displayLabel`, `localizedDeckName(name)` (which also maps the stored Czech starter/template deck names).
+Keep **internal keys** Czech when code compares them (deck-builder effect categories `"Útok"`, `"Obrana"`, …; card `type`; `LogEntry` actor `"Hráč"`) and translate only at the display point — e.g. `Card.displayType`, `Rarity.displayLabel`, `localizedDeckName(name)` (which also maps the stored Czech starter/template deck names).
 
 **Known gap:** the online server (`server/game/GameSession.js`, `server/server.js`) still sends Czech text — the online game-log lines (`_log`/`_logFor`) and `ERROR`/`GAME_ERROR` messages — so those stay Czech for English players. Fixing it needs the server to send codes + params instead of prose. `VERSION_MISMATCH` is already handled client-side (the server text is ignored).
 

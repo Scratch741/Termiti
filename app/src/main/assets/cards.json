@@ -425,9 +425,11 @@
         "amount": 15
       },
       {
-        "type": "BlockMine",
-        "resType": "STONES",
-        "turns": 1
+        "type": "AddAura",
+        "kind": "SHELLING",
+        "turns": 1,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "EPIC",
@@ -1424,9 +1426,11 @@
         "amount": 4
       },
       {
-        "type": "BlockMine",
-        "resType": "ATTACK",
-        "turns": 1
+        "type": "AddAura",
+        "kind": "TUNNELS",
+        "turns": 1,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "EPIC",
@@ -2663,9 +2667,11 @@
         "amount": 1
       },
       {
-        "type": "BlockMine",
-        "resType": "MAGIC",
-        "turns": 2
+        "type": "AddAura",
+        "kind": "SABOTAGE",
+        "turns": 2,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "EPIC",
@@ -2688,9 +2694,11 @@
         "amount": 1
       },
       {
-        "type": "BlockMine",
-        "resType": "STONES",
-        "turns": 2
+        "type": "AddAura",
+        "kind": "QUARRY_WRECK",
+        "turns": 2,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "EPIC",
@@ -2713,9 +2721,11 @@
         "amount": 1
       },
       {
-        "type": "BlockMine",
-        "resType": "ATTACK",
-        "turns": 2
+        "type": "AddAura",
+        "kind": "TREACHERY",
+        "turns": 2,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "EPIC",
@@ -2738,19 +2748,16 @@
         "amount": 1
       },
       {
-        "type": "BlockMine",
-        "resType": "MAGIC",
-        "turns": 3
-      },
-      {
         "type": "DestroyMine",
         "resType": "STONES",
         "amount": 1
       },
       {
-        "type": "BlockMine",
-        "resType": "STONES",
-        "turns": 3
+        "type": "AddAura",
+        "kind": "GREAT_SABOTAGE",
+        "turns": 3,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "LEGENDARY",

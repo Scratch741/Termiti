@@ -1448,7 +1448,7 @@ private fun AmbienceScope.wastelandScene() {
 // ─── Bojiště – pozadí ─────────────────────────────────────────────────────────
 
 /**
- * Pool pozadí pro běžné (nekampaňové) hry – offline, WiFi MP, online, aréna, roguelike.
+ * Pool pozadí pro běžné (nekampaňové) hry – offline, online, roguelike.
  * Plameny (torch sconces) jsou nafitované jen na castle_background – ostatní pozadí je
  * proto vždy zobrazují BEZ plamenů (viz NewBattlefield).
  */
@@ -1933,7 +1933,6 @@ fun AiHandRow(
     lastPlayed: Card?,
     currentTurn: Int,
     onMenu: () -> Unit,
-    arenaWins: Int = -1,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -1971,25 +1970,12 @@ fun AiHandRow(
             }
         }
 
-        // Vpravo: arena badge nebo čítač kol
+        // Vpravo: čítač kol
         Row(
             Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (arenaWins >= 0) {
-                Box(
-                    Modifier.clip(RoundedCornerShape(5.dp))
-                        .background(Gold.copy(alpha = 0.1f))
-                        .border(1.dp, Gold.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Image(painterResource(R.drawable.utok_icon), contentDescription = null, modifier = Modifier.size(11.dp))
-                        Text("$arenaWins", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
             PlainButton(
                 text      = LocalStrings.current.roundN.format(currentTurn),
                 buttonRes = R.drawable.plain_button,

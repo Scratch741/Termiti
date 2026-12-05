@@ -23,8 +23,6 @@ function createPlayerState(deckCards, startCastle = 30, maxWall = MAX_WALL) {
     maxWall,
     resources: { MAGIC: 0, ATTACK: 0, STONES: 0, CHAOS: 0 },
     mines:     { MAGIC: 1, ATTACK: 1, STONES: 1 },
-    /** Zbývající kola blokády produkce pro každý typ dolu. */
-    mineBlockedTurns: { MAGIC: 0, ATTACK: 0, STONES: 0 },
     /** Odložené suroviny – aplikují se po N kolech. */
     pendingResources: [],
     deck:  [...deckCards],
@@ -83,13 +81,26 @@ function deriveCardType(card) {
 const MAX_AURAS = 3;
 /** Neprůrazná magie: hrad ani hradby teď nemohou klesnout. */
 function isWarded(state) { return (state.auras || []).some(a => a.kind === 'WARD' && a.turnsLeft > 0); }
-/** Přidá auru; stejný druh jen obnoví kola, nad MAX_AURAS vypadne nejstarší. */
+/**
+ * Přidá auru/kletbu. Aury a kletby na hráči sdílí MAX_AURAS míst: stejný druh jen obnoví kola
+ * (a hodnotu), nový druh se při plných místech nevejde a propadne (vrací false). Klient PlayerState.addAura.
+ */
 function addAura(state, kind, turns, amount = 0) {
   state.auras = state.auras || [];
   const a = state.auras.find(x => x.kind === kind);
-  if (a) { a.turnsLeft = Math.max(a.turnsLeft, turns); a.amount = Math.max(a.amount || 0, amount); return; }
+  if (a) { a.turnsLeft = Math.max(a.turnsLeft, turns); a.amount = Math.max(a.amount || 0, amount); return true; }
+  if (state.auras.length >= MAX_AURAS) return false;
   state.auras.push({ kind, turnsLeft: turns, amount });
-  while (state.auras.length > MAX_AURAS) state.auras.shift();
+  return true;
+}
+/** Kletby blokující doly (dřív BlockMine): druh → blokované doly. Klient MINE_BLOCK_AURAS. */
+const MINE_BLOCK_AURAS = { SHELLING: ['STONES'], TUNNELS: ['ATTACK'], SABOTAGE: ['MAGIC'], QUARRY_WRECK: ['STONES'],
+  TREACHERY: ['ATTACK'], GREAT_SABOTAGE: ['MAGIC', 'STONES'] };
+/** Kolik kol je který důl ještě zablokovaný kletbou – jen pro zobrazení (starší klienti čtou mineBlockedTurns). */
+function mineBlockedTurns(state) {
+  const out = { MAGIC: 0, ATTACK: 0, STONES: 0 };
+  for (const a of state.auras || []) if (a.turnsLeft > 0) for (const t of MINE_BLOCK_AURAS[a.kind] || []) out[t] = Math.max(out[t] || 0, a.turnsLeft);
+  return out;
 }
 /** Kámen mudrců: celá zásoba suroviny from → to (1:1). */
 function convertResource(state, from, to) {
@@ -103,7 +114,8 @@ function convertResource(state, from, to) {
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
 const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'WATCH']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
-const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH']);
+const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH',
+  'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE']);
 /** Prokletý idol: náhodná kletba na soupeře – klient RANDOM_CURSES. */
 const RANDOM_CURSES = [['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 2]];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
@@ -111,7 +123,8 @@ const PERMANENT_AURAS = new Set(['LICH']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
-  FOREMAN: '178', BLEED: '179', WATCH: '183' };
+  FOREMAN: '178', BLEED: '179', WATCH: '183',
+  SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
@@ -173,6 +186,8 @@ function generateResources(state) {
   state.attackBonusTurn = 0;
   state.damageMalusTurn = 0;
   state.auras = (state.auras || []).filter(a => a.turnsLeft > 0);   // pojistka: aura „0“ z minula
+  // Kletby na doly platí v tomto tahu, pokud trvaly na jeho začátku (Kletba (1) = 1 tah bez produkce)
+  const blockedNow = new Set(state.auras.flatMap(a => MINE_BLOCK_AURAS[a.kind] || []));
   const fired = state.auras.filter(a => TICK_AURAS.has(a.kind) && a.turnsLeft > 0).map(a => ({ ...a }));
   // Krvavý měsíc / Ochromení po posledním tiku platí celý tah → zůstanou s 0 do konce tahu (expireAuras)
   state.auras = state.auras.filter(a => PERMANENT_AURAS.has(a.kind) || --a.turnsLeft > 0 || LINGER_AURAS.has(a.kind));
@@ -186,14 +201,9 @@ function generateResources(state) {
     return true; // nechej v seznamu
   });
 
-  // 2. Produkce dolů (s kontrolou blokády)
+  // 2. Produkce dolů (zablokované kletbou nevyrábí)
   for (const [type, amount] of Object.entries(state.mines)) {
-    const blocked = state.mineBlockedTurns[type] || 0;
-    if (blocked > 0) {
-      state.mineBlockedTurns[type] = blocked - 1;
-    } else {
-      state.resources[type] = Math.min(MAX_RESOURCE, (state.resources[type] || 0) + amount);
-    }
+    if (!blockedNow.has(type)) state.resources[type] = Math.min(MAX_RESOURCE, (state.resources[type] || 0) + amount);
   }
   return fired;
 }
@@ -372,14 +382,6 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         const curFrom = self.mines[fx.from] || 0;
         self.mines[fx.to] = Math.min(MAX_MINES, (self.mines[fx.to] || 0) + 1);
         if (curFrom > floor) self.mines[fx.from] = curFrom - 1;
-        break;
-      }
-
-      case 'BlockMine': {
-        // Zablokuj produkci dolu na N kol (stackuje se, max 5)
-        opponent.mineBlockedTurns = opponent.mineBlockedTurns || {};
-        const current = opponent.mineBlockedTurns[fx.resType] || 0;
-        opponent.mineBlockedTurns[fx.resType] = Math.min(5, current + fx.turns);
         break;
       }
 
@@ -856,7 +858,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, convertResource, applyAuraTicks, AURA_SOURCE, auraExtraDraw, expireAuras, undoTurnBonus,
+  isWarded, addAura, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters

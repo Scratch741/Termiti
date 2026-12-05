@@ -39,7 +39,6 @@
 - **`CardRepository.kt`** — parses `cards.json` → `List<Card>`
 - **`OnlineLobbyViewModel.kt`** — WebSocket client, online lobby, online Decision handling, `PROTOCOL_VERSION`
 - **`DeckBuilderScreen.kt`** — deck builder UI
-- **`ArenaDraftScreen.kt`** — arena draft UI
 
 ### Localization (see [[systems/localization]])
 - **`Language.kt`** — pack identity (code, name, flag, author, version)

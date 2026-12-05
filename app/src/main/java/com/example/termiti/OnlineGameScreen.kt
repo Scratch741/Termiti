@@ -74,11 +74,6 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
     // CHAOS důl přidáme jen pokud existuje – výchozí hodnota je 0 (nezobrazovat),
     // ale jakmile ho hráč postaví, server ho posílá a musíme ho mapovat.
     mines["CHAOS"]?.let { if (it > 0) mineMap[ResourceType.CHAOS] = it }
-    val blockedMap = mutableMapOf<ResourceType, Int>()
-    for ((key, value) in mineBlockedTurns) {
-        val rt = runCatching { ResourceType.valueOf(key) }.getOrNull()
-        if (rt != null && value > 0) blockedMap[rt] = value
-    }
     val pendingList = pendingResources.mapNotNull { p ->
         val rt = runCatching { ResourceType.valueOf(p.type) }.getOrNull() ?: return@mapNotNull null
         PendingResource(rt, p.amount, p.turnsLeft)
@@ -98,7 +93,6 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
         maxWall          = maxWall,
         resources        = resMap,
         mines            = mineMap,
-        mineBlockedTurns = blockedMap,
         pendingResources = pendingList,
         deck             = MutableList(deckSize) { dummyCard },
         hand             = handList,

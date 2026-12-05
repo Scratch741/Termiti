@@ -62,10 +62,6 @@ import kotlinx.coroutines.launch
 fun GameScreen(
     viewModel: GameViewModel = viewModel(),
     onBackToMenu: () -> Unit = {},
-    isArena: Boolean = false,
-    arenaWins: Int = 0,
-    onArenaWin: () -> Unit = {},
-    onArenaLose: () -> Unit = {},
     onGameEnd: ((win: Boolean) -> Unit)? = null,
     randomDeck: Boolean = false,
     superRandom: Boolean = false,
@@ -439,7 +435,6 @@ fun GameScreen(
                 isPlayerTurn   = state.activePlayer == ActivePlayer.PLAYER,
                 isComboTurn    = isComboTurn,
                 currentTurn    = state.currentTurn,
-                arenaWins      = if (isArena) arenaWins else -1,
                 playerLabel    = PlayerProfileManager.profile?.name   ?: LocalStrings.current.logActorPlayer,
                 playerAvatar   = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
                 playerLevel    = PlayerProfileManager.profile?.level  ?: -1,
@@ -635,22 +630,12 @@ fun GameScreen(
             LaunchedEffect(result) { onGameEnd?.invoke(isPlayerWin) }
             // V kampani dialog nezobrazujeme – onGameEnd naviguje na CampaignResultScreen
             if (!reviewMode && campaignOpponent == null) {
-                if (isArena) {
-                    ArenaGameOverDialog(
-                        result       = result,
-                        wins         = if (isPlayerWin) arenaWins + 1 else arenaWins,
-                        isPlayerWin  = isPlayerWin,
-                        onNextBattle = { onArenaWin() },
-                        onEndArena   = { onArenaLose() }
-                    )
-                } else {
-                    GameOverDialog(
-                        result    = result,
-                        onRestart = { viewModel.restartGame(randomDeck = randomDeck, superRandom = superRandom) },
-                        onMenu    = { viewModel.restartGame(); onBackToMenu() },
-                        onReview  = { reviewMode = true }
-                    )
-                }
+                GameOverDialog(
+                    result    = result,
+                    onRestart = { viewModel.restartGame(randomDeck = randomDeck, superRandom = superRandom) },
+                    onMenu    = { viewModel.restartGame(); onBackToMenu() },
+                    onReview  = { reviewMode = true }
+                )
             }
         }
 

@@ -17,7 +17,6 @@ const sr = (t,n)    => ({ type:'StealResource',      resType:t, amount:n });
 const dr = (t,n)    => ({ type:'DrainResource',      resType:t, amount:n });
 const cd = (c,e)    => ({ type:'ConditionalEffect',  condition:c, effect:e });
 const dm = (t,n=1)  => ({ type:'DestroyMine',        resType:t, amount:n });
-const bm = (t,turns)=> ({ type:'BlockMine',          resType:t, turns });
 const sc = (n=1)    => ({ type:'StealCard',          count:n });
 const bn = (n=1)    => ({ type:'BurnCard',           count:n });
 const ad = (id,n)   => ({ type:'AddCardsToDeck',     cardId:id, count:n });
@@ -114,7 +113,7 @@ const RAW = [
   // ── Útok – rozšíření ─────────────────────────────────────────────────────
   ['019','Zápalné šípy',   1,'ATTACK',1,[aw(5)],               'COMMON'],
   ['020','Beranidlo',      3,'ATTACK',1,[aw(12)],              'RARE'],
-  ['021','Dělostřelectvo', 6,'ATTACK',0,[ap(15), bm('STONES',1)], 'EPIC'],
+  ['021','Dělostřelectvo', 6,'ATTACK',0,[ap(15), aura('SHELLING',1,0,true)], 'EPIC'],
   ['022','Přímý zásah',    3,'ATTACK',0,[ac(8)],               'RARE'],
   ['023','Dvojitý úder',   5,'ATTACK',0,[ac(7), ap(7)],        'EPIC'],
   ['024','Berserk',        4,'ATTACK',0,[cd(wB(5), ac(12))],   'RARE'],
@@ -165,7 +164,7 @@ const RAW = [
   ['058','Obranný val',    0,'STONES',1,[bw(4)],               'EPIC'],
   ['059','Pevnostní hrad', 4,'STONES',0,[bw(4), bc(6), dr('ATTACK',1)], 'RARE'],
   ['060','Chrám',         10,'STONES',0,[bc(18), ar('STONES',2)], 'EPIC'],
-  ['061','Tunely',         2,'STONES',0,[bc(4), bm('ATTACK',1)], 'EPIC'],
+  ['061','Tunely',         2,'STONES',0,[bc(4), aura('TUNNELS',1,0,true)], 'EPIC'],
   ['062','Obranná aliance',5,'STONES',0,[bw(7), bc(5), ar('STONES',2)], 'EPIC'],
   ['063','Věž strážní',    5,'STONES',0,[bw(11), am('STONES',1)],      'RARE'],
   ['064','Zásobník',       3,'STONES',0,[cd(cB(40), bc(10))],  'EPIC'],
@@ -227,10 +226,10 @@ const RAW = [
   ['C12','Anarchie',        8,'CHAOS',0,[sr('MAGIC',5), sr('ATTACK',5), sr('STONES',5), sr('CHAOS',5)], 'LEGENDARY'],
 
   // ── Chaos – ničení dolů ───────────────────────────────────────────────────
-  ['C13','Sabotáž',         5,'CHAOS',0,[dm('MAGIC',1),  bm('MAGIC',2)],                           'EPIC'],
-  ['C14','Ničení kamenolomu',5,'CHAOS',0,[dm('STONES',1), bm('STONES',2)],                          'EPIC'],
-  ['C15','Zákeřnost',       5,'CHAOS',0,[dm('ATTACK',1), bm('ATTACK',2)],                           'EPIC'],
-  ['C16','Velká sabotáž',   7,'CHAOS',0,[dm('MAGIC',1),  bm('MAGIC',3), dm('STONES',1), bm('STONES',3)], 'LEGENDARY'],
+  ['C13','Sabotáž',         5,'CHAOS',0,[dm('MAGIC',1),  aura('SABOTAGE',2,0,true)],                           'EPIC'],
+  ['C14','Ničení kamenolomu',5,'CHAOS',0,[dm('STONES',1), aura('QUARRY_WRECK',2,0,true)],                          'EPIC'],
+  ['C15','Zákeřnost',       5,'CHAOS',0,[dm('ATTACK',1), aura('TREACHERY',2,0,true)],                           'EPIC'],
+  ['C16','Velká sabotáž',   7,'CHAOS',0,[dm('MAGIC',1), dm('STONES',1), aura('GREAT_SABOTAGE',3,0,true)], 'LEGENDARY'],
 
   // ── Chaos – krádež karet ──────────────────────────────────────────────────
   ['C17','Telekineze',      3,'CHAOS',0,[sc(1)],               'EPIC'],

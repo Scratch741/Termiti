@@ -29,7 +29,7 @@ import com.example.termiti.ui.theme.TermitiTheme
 
 private enum class Screen {
     PROFILE_SETUP,
-    MENU, PLAY_MENU, GAME, DECK_BUILDER, ARENA, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
+    MENU, PLAY_MENU, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
     CAMPAIGN_MAP, CAMPAIGN_LOCATION, CAMPAIGN_GAME, CAMPAIGN_RESULT, CAMPAIGN_REVIEW,
     SHOP, LEADERBOARD
 }
@@ -77,8 +77,6 @@ class MainActivity : ComponentActivity() {
                     var screen      by rememberSaveable { mutableStateOf(initialScreen) }
                     var gameRandom  by rememberSaveable { mutableStateOf(false) }
                     var gameSuperRandom by rememberSaveable { mutableStateOf(false) }
-                    val arenaPhase by viewModel.arenaPhase
-                    val arenaWins  by viewModel.arenaWins
                     val roguePhase by viewModel.roguePhase
 
                     // Hlášení o změně limitů kopií se zobrazuje až v deck builderu
@@ -113,7 +111,6 @@ class MainActivity : ComponentActivity() {
                         if (mode == MatchMode.CAMPAIGN) campaignLocationId = viewModel.activeCampaignLocation()?.id
                         screen = when (mode) {
                             MatchMode.CAMPAIGN -> Screen.CAMPAIGN_GAME
-                            MatchMode.ARENA    -> Screen.ARENA
                             else               -> Screen.GAME
                         }
                         return true
@@ -122,8 +119,8 @@ class MainActivity : ComponentActivity() {
                     var offerResume by remember { mutableStateOf(false) }
                     remember {
                         when (screen) {
-                            Screen.GAME, Screen.CAMPAIGN_GAME, Screen.ARENA, Screen.CAMPAIGN_RESULT, Screen.CAMPAIGN_REVIEW ->
-                                if (!viewModel.matchInMemory && viewModel.arenaPhase.value == null && !resumeMatch()) screen = Screen.MENU
+                            Screen.GAME, Screen.CAMPAIGN_GAME, Screen.CAMPAIGN_RESULT, Screen.CAMPAIGN_REVIEW ->
+                                if (!viewModel.matchInMemory && !resumeMatch()) screen = Screen.MENU
                             Screen.ROGUELIKE -> if (viewModel.roguePhase.value == null) {
                                 if (viewModel.hasRogueSave()) viewModel.resumeRoguelike() else screen = Screen.MENU
                             }
@@ -140,8 +137,7 @@ class MainActivity : ComponentActivity() {
                             Screen.CAMPAIGN_MAP      -> Screen.PLAY_MENU
                             Screen.CAMPAIGN_LOCATION -> Screen.CAMPAIGN_MAP
                             Screen.CAMPAIGN_RESULT   -> Screen.CAMPAIGN_LOCATION
-                            // rozestavěný výběr arény ani běžící run se tlačítkem Zpět nezahodí
-                            Screen.ARENA -> if (arenaPhase == ArenaPhase.ENDED) { viewModel.exitArena(); Screen.PLAY_MENU } else Screen.ARENA
+                            // běžící run se tlačítkem Zpět nezahodí
                             Screen.ROGUELIKE -> when (roguePhase) {
                                 RoguePhase.REWARD -> Screen.PLAY_MENU
                                 RoguePhase.BATTLE -> Screen.ROGUELIKE
@@ -186,7 +182,6 @@ class MainActivity : ComponentActivity() {
                         Screen.PLAY_MENU -> PlayMenuScreen(
                             onOwnDeck     = { withFullDeck { gameRandom = false; gameSuperRandom = false; viewModel.restartGame(randomDeck = false); screen = Screen.GAME } },
                             onSuperRandom = { gameRandom = false; gameSuperRandom = true;  viewModel.restartGame(randomDeck = false, superRandom = true); screen = Screen.GAME },
-                            onArena       = { viewModel.startArena(); screen = Screen.ARENA },
                             onRoguelike   = {
                                 when {
                                     viewModel.roguePhase.value != null -> { /* run běží v paměti → jen zobraz */ }
@@ -326,30 +321,6 @@ class MainActivity : ComponentActivity() {
                             startInReview = true,
                             onExitReview  = { screen = Screen.CAMPAIGN_RESULT }
                         )
-
-                        // ── Aréna ─────────────────────────────────────────────
-                        Screen.ARENA -> when (arenaPhase) {
-                            ArenaPhase.DRAFT -> ArenaDraftScreen(
-                                viewModel = viewModel,
-                                onBack    = { viewModel.exitArena(); screen = Screen.PLAY_MENU }
-                            )
-                            ArenaPhase.BATTLE -> GameScreen(
-                                viewModel    = viewModel,
-                                onBackToMenu = { viewModel.exitArena(); screen = Screen.PLAY_MENU },
-                                isArena      = true,
-                                arenaWins    = arenaWins,
-                                onArenaWin   = { viewModel.onArenaWin() },
-                                onArenaLose  = { viewModel.onArenaLose() },
-                                onGameEnd    = { win ->
-                                    PlayerProfileManager.recordGameResult(win = win, online = false)
-                                }
-                            )
-                            ArenaPhase.ENDED -> ArenaEndScreen(
-                                wins   = arenaWins,
-                                onBack = { viewModel.exitArena(); screen = Screen.PLAY_MENU }
-                            )
-                            null -> { screen = Screen.PLAY_MENU }
-                        }
 
                         // ── Roguelike ─────────────────────────────────────────
                         Screen.ROGUELIKE -> when (roguePhase) {

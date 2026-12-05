@@ -28,7 +28,6 @@
     "exit": "EXIT",
     "ownDeck": "CONSTRUCTED",
     "superRandom": "SUPER RANDOM MODE",
-    "arena": "Arena",
     "campaign": "CAMPAIGN",
     "yourTurn": "YOUR TURN",
     "arenaDropPlay": "Release to play",
@@ -189,9 +188,6 @@
     "dbInDeck": "IN DECK",
     "dbConfirm": "Confirm",
     "dbDone": "Done",
-    "arenaDraft": "ARENA DRAFT",
-    "arenaPickCard": "Pick a card",
-    "arenaWins": "%d wins",
     "mulliganTitle": "MULLIGAN",
     "mulliganSubtitle": "Select cards to **swap**",
     "mulliganConfirm": "Confirm",
@@ -556,25 +552,6 @@
     "handCount": "HAND (%d)",
     "actionWait": "Wait",
     "logGameStarts": "— Game starts —",
-    "arenaTitleDraft": "ARENA — DRAFT",
-    "arenaPickOne": "Pick one card",
-    "arenaPick": "PICK",
-    "arenaDeckComposition": "DECK COMPOSITION",
-    "arenaEffects": "Effects",
-    "arenaRecentPicks": "Recent picks",
-    "arenaEnded": "ARENA OVER",
-    "arenaWinsWord": "wins",
-    "arenaRank0": "Better luck next time!",
-    "arenaRank1": "A good start.",
-    "arenaRank2": "Solid performance!",
-    "arenaRank3": "Excellent! You are a strong opponent.",
-    "arenaRank4": "Arena legend!",
-    "arenaWinsCount": "Wins: %d",
-    "arenaNextBattle": "NEXT BATTLE",
-    "arenaEnd": "END ARENA",
-    "arenaYouLost": "You lost",
-    "arenaVictory": "Victory!",
-    "arenaDraw": "Draw",
     "resultYourCastleDestroyed": "Your castle was destroyed.",
     "resultEnemyCastleBuilt": "The enemy completed their castle.",
     "resultDrawEqual": "Decks ran out – the castles are equally tall.",
@@ -740,7 +717,7 @@
     },
     "021": {
       "name": "Artillery",
-      "desc": "Attack for 15. Block the opponent's Stone mine for 1 turn."
+      "desc": "Attack for 15. **Curse (1):** the opponent's Stone mine produces nothing."
     },
     "022": {
       "name": "Direct Hit",
@@ -904,7 +881,7 @@
     },
     "061": {
       "name": "Tunnels",
-      "desc": "Castle +4. Block the opponent's Attack mine for 1 turn."
+      "desc": "Castle +4. **Curse (1):** the opponent's Attack mine produces nothing."
     },
     "062": {
       "name": "Defensive Alliance",
@@ -1112,19 +1089,19 @@
     },
     "C13": {
       "name": "Sabotage",
-      "desc": "Destroy 1 Magic mine (min. 1). Block its production for 2 turns."
+      "desc": "Destroy 1 Magic mine (min. 1). **Curse (2):** the opponent's Magic mine produces nothing."
     },
     "C14": {
       "name": "Quarry Destruction",
-      "desc": "Destroy 1 Stone mine (min. 1). Block its production for 2 turns."
+      "desc": "Destroy 1 Stone mine (min. 1). **Curse (2):** the opponent's Stone mine produces nothing."
     },
     "C15": {
       "name": "Treachery",
-      "desc": "Destroy 1 Attack mine (min. 1). Block its production for 2 turns."
+      "desc": "Destroy 1 Attack mine (min. 1). **Curse (2):** the opponent's Attack mine produces nothing."
     },
     "C16": {
       "name": "Grand Sabotage",
-      "desc": "Destroy 1 Magic and 1 Stone mine (min. 1). Block both for 3 turns."
+      "desc": "Destroy 1 Magic and 1 Stone mine (min. 1). **Curse (3):** the opponent's Magic and Stone mines produce nothing."
     },
     "C17": {
       "name": "Telekinesis",

@@ -78,7 +78,6 @@ object RogueBattleCodec {
         if (p.maxWall != MAX_WALL) put("maxWall", p.maxWall)
         put("res",    resMapToJson(p.resources))
         put("mines",  resMapToJson(p.mines))
-        put("blocked", resMapToJson(p.mineBlockedTurns))
         put("pending", JSONArray().apply {
             p.pendingResources.forEach { put(JSONObject().put("t", it.type.name).put("a", it.amount).put("tl", it.turnsLeft)) }
         })
@@ -114,7 +113,6 @@ object RogueBattleCodec {
             maxWall  = o.optInt("maxWall", MAX_WALL),
             resources        = resMapFromJson(o.optJSONObject("res")),
             mines            = resMapFromJson(o.optJSONObject("mines")),
-            mineBlockedTurns = resMapFromJson(o.optJSONObject("blocked"))
         )
         o.optJSONArray("pending")?.let { arr ->
             for (i in 0 until arr.length()) {

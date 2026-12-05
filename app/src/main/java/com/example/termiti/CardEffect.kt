@@ -28,8 +28,6 @@ sealed class CardEffect {
     data class ConditionalEffect(val condition: Condition, val effect: CardEffect) : CardEffect()
     /** Sníží těžbu soupeře daného typu o amount (min 1 – nelze zničit poslední důl). */
     data class DestroyMine(val type: ResourceType, val amount: Int = 1) : CardEffect()
-    /** Zablokuje produkci soupeřova dolu daného typu na [turns] kol. */
-    data class BlockMine(val type: ResourceType, val turns: Int) : CardEffect()
     /** Ukradne count náhodných karet ze soupeřovy ruky do vlastní ruky. */
     data class StealCard(val count: Int = 1) : CardEffect()
     /** Zničí count náhodných karet ze soupeřovy ruky (odejdou do jeho odpadního balíčku). */

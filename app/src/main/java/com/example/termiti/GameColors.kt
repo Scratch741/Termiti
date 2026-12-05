@@ -37,7 +37,7 @@ internal fun resourceIconRes(type: ResourceType): Int = when (type) {
 
 /**
  * Sdílená paleta barev pro celou aplikaci.
- * Používá se v GameScreen, DeckBuilderScreen, ArenaDraftScreen, MenuScreen a dalších.
+ * Používá se v GameScreen, DeckBuilderScreen, MenuScreen a dalších.
  * Přidání nové barvy: stačí ji definovat zde — dostupná ve všech souborech stejného balíčku.
  */
 

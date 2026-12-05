@@ -28,6 +28,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Strážní věže (epická, 5 kamenů): hradby +10, **Kletba (3):** soupeř ztratí 3 útoku.
 
 ### Změněno
+- Blokace dolů jsou kletby: Dělostřelectvo a Tunely **Kletba (1)**, Sabotáž, Ničení kamenolomu a Zákeřnost **Kletba (2)**, Velká sabotáž **Kletba (3)** na doly magie i kamene jako jedna kletba. Ukážou se jako odznak, Očista a Hradní kaple je zruší; stejná kletba se už nesčítá, jen obnoví.
+- Aury a kletby: když má hráč obsazená všechna 3 místa, nová aura nebo kletba propadne (dřív vytlačila nejstarší); stejná se obnoví.
+- Draft aréna odstraněna.
 - Šablona Nekromant podle návrhu hráče: rozjezd magie, obrana a dorážka Nekromantem, Kostěným drakem a Kostlivci (simulace 51 % výher, dřív 24 %).
 - Zvuk „ťukání kamene“ (stejný jako u zvýšení dolu) zůstal jen u dolů, lomu a padajících kvádrů; ostatní animace mají zvuk podle děje (dřevo u beden a brány, papír u plánů, zedník u stavby, šíp u Odstřelovače, těžký úder u dopadů).
 

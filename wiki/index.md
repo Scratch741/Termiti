@@ -50,7 +50,7 @@
 ## Missing pages (TODO)
 
 - `cards/list.md` — full list of all 176 cards with IDs and effects
-- `systems/deck-builder.md` — deck builder, arena draft, starter deck
+- `systems/deck-builder.md` — deck builder, starter deck
 - `mechanics/passive-abilities.md` — passive abilities (extra_castle, extra_hand_card)
 - `systems/rating.md` — online rating system
 - `cards/history.md` — card change log (rarity changes, new cards)

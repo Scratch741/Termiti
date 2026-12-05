@@ -33,7 +33,7 @@ wiki/
   systems/
     ai.md                ← AiEngine — heuristics, scoring, penalties
     online.md            ← online multiplayer, GameSession.js, WebSocket
-    deck-builder.md      ← deck builder, arena draft, grantStarterDeck
+    deck-builder.md      ← deck builder, grantStarterDeck
   raw/                   ← source files (immutable — LLM reads only)
 ```
 

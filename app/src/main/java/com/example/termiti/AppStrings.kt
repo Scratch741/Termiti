@@ -63,7 +63,6 @@ class AppStrings(
     // ── Play menu ────────────────────────────────────────────────────────────
     val ownDeck: String by values
     val superRandom: String by values
-    val arena: String by values
     val campaign: String by values
 
     // ── Game HUD ─────────────────────────────────────────────────────────────
@@ -239,10 +238,6 @@ class AppStrings(
     val dbConfirm: String by values
     val dbDone: String by values
 
-    // ── Arena ────────────────────────────────────────────────────────────────
-    val arenaDraft: String by values
-    val arenaPickCard: String by values
-    val arenaWins: String by values                // String.format(s.arenaWins, count)
 
     // ── Mulligan ─────────────────────────────────────────────────────────────
     val mulliganTitle: String by values
@@ -629,25 +624,6 @@ class AppStrings(
     val handCount: String by values
     val actionWait: String by values
     val logGameStarts: String by values
-    val arenaTitleDraft: String by values
-    val arenaPickOne: String by values
-    val arenaPick: String by values
-    val arenaDeckComposition: String by values
-    val arenaEffects: String by values
-    val arenaRecentPicks: String by values
-    val arenaEnded: String by values
-    val arenaWinsWord: String by values
-    val arenaRank0: String by values
-    val arenaRank1: String by values
-    val arenaRank2: String by values
-    val arenaRank3: String by values
-    val arenaRank4: String by values
-    val arenaWinsCount: String by values
-    val arenaNextBattle: String by values
-    val arenaEnd: String by values
-    val arenaYouLost: String by values
-    val arenaVictory: String by values
-    val arenaDraw: String by values
     val resultYourCastleDestroyed: String by values
     val resultEnemyCastleBuilt: String by values
     val resultDrawEqual: String by values

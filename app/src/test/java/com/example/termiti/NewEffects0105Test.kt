@@ -47,8 +47,9 @@ class NewEffects0105Test {
         val p = PlayerState()
         p.addAura("A", 1); p.addAura("B", 2); p.addAura("C", 1); p.addAura("A", 3)
         assertEquals(3, p.auras.size); assertEquals(3, p.auras.first { it.kind == "A" }.turnsLeft)
-        p.addAura("D", 1)
-        assertEquals(listOf("B", "C", "D"), p.auras.map { it.kind })
+        // plná místa: nový druh propadne, stávající zůstanou
+        assertFalse(p.addAura("D", 1))
+        assertEquals(listOf("A", "B", "C"), p.auras.map { it.kind })
     }
 
     @Test fun convertMovesWholeStock() {

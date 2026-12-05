@@ -515,7 +515,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Pozadí aktuálního bojiště – vybráno JEDNOU při startu hry (restartGame/
-     * startCampaignBattle/startArenaBattle/startRoguelike), ne odvozeno reaktivně
+     * startCampaignBattle/startRoguelike), ne odvozeno reaktivně
      * v Composable, aby se neměnilo při každé rekompozici. Náhodné mimo kampaň,
      * u kampaně dané lokací (jinak default).
      */
@@ -2765,94 +2765,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    // ── Aréna ─────────────────────────────────────────────────────────────────
-    var arenaPhase  = androidx.compose.runtime.mutableStateOf<ArenaPhase?>(null)
-        private set
-    val arenaDraft  = androidx.compose.runtime.mutableStateListOf<Card>()
-    var arenaOffers = androidx.compose.runtime.mutableStateOf<List<Card>>(emptyList())
-        private set
-    var arenaWins   = androidx.compose.runtime.mutableStateOf(0)
-        private set
-
-    fun startArena() {
-        arenaDraft.clear()
-        arenaWins.value  = 0
-        arenaPhase.value = ArenaPhase.DRAFT
-        generateArenaOffers()
-    }
-
-    private fun generateArenaOffers() {
-        arenaOffers.value = allCards.filter { !it.isPlaceholder && !it.isGenerated }.shuffled().take(3)
-    }
-
-    fun pickArenaCard(card: Card) {
-        arenaDraft.add(card)
-        if (arenaDraft.size >= 30) startArenaBattle() else generateArenaOffers()
-    }
-
-    private fun startArenaBattle() {
-        cancelGameJobs()
-        matchMode = MatchMode.ARENA
-        matchInMemory = true
-        arenaPhase.value = ArenaPhase.BATTLE
-        activeCampaignOpponent.value = null
-        randomOpponentAvatar.value   = randomEnemyAvatar()
-        battleBackgroundResId.value  = randomBattleBackground()
-        opponentCardBackResId.value  = R.drawable.card_back_frame
-        replayFrames.clear()
-        val ps = PlayerState().also {
-            it.deck.addAll(arenaDraft.toList().withUniqueIds().shuffled())
-            it.drawCards(4)
-        }
-        val ai = PlayerState().also {
-            it.deck.addAll(balancedDeck().withUniqueIds().shuffled())
-            it.drawCards(4)
-        }
-        gameState.value         = GameState(playerState = ps, aiState = ai)
-        gameOver.value          = null
-        lastCard.value          = null
-        lastCardAction.value    = CardAction.PLAYED
-        lastCardIsPlayer.value  = true
-        revealedAiCard.value    = null
-        revealedAiCardIdx.value = null
-        cardHistory.value       = emptyList()
-        lostToOpponent.value    = emptyList()
-        aiHandLossLog.value     = emptyList()
-        isPlayerComboTurn.value = false
-        playerDiscardUsed.value = false
-        awaitingDecisionOverlay = false
-        quickDrawUsed           = false
-        cancelDecisionTimer()
-        pendingDecision.value   = null
-        decisionPlayer          = null
-        decisionAi              = null
-        decisionOld             = null
-        decisionEffect          = null
-        decisionIsCombo         = false
-        decisionPendingDraws    = 0
-        isMulligan.value        = true
-        mulliganSelected.value  = emptySet()
-        log.value               = emptyList()
-        snapshotRogueBattle("MULLIGAN")
-    }
-
-    fun onArenaWin() {
-        arenaWins.value++
-        startArenaBattle()
-    }
-
-    fun onArenaLose() {
-        arenaPhase.value = ArenaPhase.ENDED
-    }
-
-    fun exitArena() {
-        cancelGameJobs()
-        endMatch()
-        arenaPhase.value = null
-        arenaDraft.clear()
-        arenaWins.value  = 0
-    }
-
     // ── Roguelike ───────────────────────────────────────────────────────────────
     var roguePhase   = androidx.compose.runtime.mutableStateOf<RoguePhase?>(null); private set
     var rogueRun     = androidx.compose.runtime.mutableStateOf<RogueRun?>(null);   private set
@@ -3133,8 +3045,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             mode       = mode,
             battle     = battle,
             opponentId = if (mode == MatchMode.CAMPAIGN) activeCampaignOpponent.value?.id else null,
-            arenaDraft = if (mode == MatchMode.ARENA) arenaDraft.map { it.baseId } else emptyList(),
-            arenaWins  = arenaWins.value,
             avatar     = randomOpponentAvatar.value,
             passives   = aiPassiveAbilities.value.map { it.id },
             background = resName(battleBackgroundResId.value),
@@ -3204,12 +3114,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         opponentWallResId.value      = resId(m.wall, R.drawable.wall_player2)
         opponentCardBackResId.value  = resId(m.cardBack, R.drawable.card_back_frame)
         aiPassiveAbilities.value     = m.passives.mapNotNull { PassiveAbility.fromId(it) }
-        if (m.mode == MatchMode.ARENA) {
-            arenaDraft.clear()
-            arenaDraft.addAll(m.arenaDraft.mapNotNull { id -> allCards.find { it.baseId == id } })
-            arenaWins.value  = m.arenaWins
-            arenaPhase.value = ArenaPhase.BATTLE
-        }
         applyBattleSave(b)
         return m.mode
     }
@@ -3530,7 +3434,7 @@ fun detectCardSound(card: Card): CardSound {
     val hasAttack = allEffects.any { e ->
         e is CardEffect.AttackPlayer        || e is CardEffect.AttackCastle  ||
         e is CardEffect.AttackWall          || e is CardEffect.StealResource ||
-        e is CardEffect.DrainResource       || e is CardEffect.BlockMine     ||
+        e is CardEffect.DrainResource       || (e is CardEffect.AddAura && e.kind in MINE_BLOCK_AURAS) ||
         e is CardEffect.BurnCard            || e is CardEffect.StealCard     ||
         e is CardEffect.StealCastle         ||
         e is CardEffect.XScaledAttackPlayer || e is CardEffect.XScaledAttackCastle

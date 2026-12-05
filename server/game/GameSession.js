@@ -8,7 +8,7 @@ const {
 } = require('./cards');
 const {
   MAX_RESOURCE, MAX_CASTLE,
-  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE, auraExtraDraw, expireAuras, undoTurnBonus,
+  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
@@ -863,7 +863,7 @@ class GameSession {
     const oppHpBefore = (opp.wallHP || 0) + (opp.castleHP || 0);
     // Očista: které kletby na hrajícím zruší (do logu jako u offline poznámky)
     if (card.effects.some(fx => fx.type === 'CleanseCurses')) {
-      const names = (self.auras || []).filter(a => ['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH'].includes(a.kind)).map(a => (CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind);
+      const names = (self.auras || []).filter(a => CURSE_AURAS.has(a.kind)).map(a => (CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind);
       this._log(names.length ? `${this.name[side]} – Očista: zrušené kletby ${names.join(', ')}` : `${this.name[side]} – Očista: žádná kletba ke zrušení`);
     }
     // Zrcadlo / Klon hrají efekty jiné karty (soupeřovy / mé poslední) – Nekromant přes ně také
@@ -1874,7 +1874,7 @@ class GameSession {
       maxWall:         opp.maxWall || 40,
       resources:       { ...opp.resources },
       mines:           { ...opp.mines },
-      mineBlockedTurns:{ ...opp.mineBlockedTurns },
+      mineBlockedTurns: mineBlockedTurns(opp),
       handSize:        opp.hand.length,
       deckSize:        opp.deck.length,
       discardSize:     opp.discardPile.length,
@@ -1907,7 +1907,7 @@ class GameSession {
         maxWall:         my.maxWall || 40,
         resources:       { ...my.resources },
         mines:           { ...my.mines },
-        mineBlockedTurns:{ ...my.mineBlockedTurns },
+        mineBlockedTurns: mineBlockedTurns(my),
         pendingResources: (my.pendingResources || []).map(p => ({ ...p })),
         hand:            this._serializeHand(mySide),
         deckSize:        my.deck.length,
