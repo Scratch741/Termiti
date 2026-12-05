@@ -460,6 +460,11 @@ fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState, allCards: L
         AURA_MASONS -> self.wallHP = (self.wallHP + a.amount).coerceIn(0, self.maxWall)
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
+        AURA_BLEED  -> if (!self.warded) self.castleHP -= a.amount
+        // Strážní věže: oběť ztratí útok
+        AURA_WATCH  -> self.resources[ResourceType.ATTACK] = ((self.resources[ResourceType.ATTACK] ?: 0) - a.amount).coerceAtLeast(0)
+        // Stavbyvedoucí: náhodná karta STAVBA v ruce zlevní o 1
+        AURA_FOREMAN -> applyEffects(listOf(CardEffect.DiscountRandomCard(delta = 1, count = a.amount, cardType = "Stavba")), self, opponent, emptyList())
         // Prokletí: oběť ztratí útok a kámen
         AURA_HEX    -> for (t in listOf(ResourceType.ATTACK, ResourceType.STONES)) self.resources[t] = ((self.resources[t] ?: 0) - a.amount).coerceAtLeast(0)
         // Kletba cen: karty v ruce oběti zdraží

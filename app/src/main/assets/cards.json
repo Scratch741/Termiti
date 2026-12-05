@@ -5510,6 +5510,153 @@
     "baseId": "177"
   },
   {
+    "id": "178",
+    "name": "Stavbyvedoucí",
+    "cost": 1,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 3
+      },
+      {
+        "type": "AddAura",
+        "kind": "FOREMAN",
+        "turns": 3,
+        "amount": 1
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "178"
+  },
+  {
+    "id": "179",
+    "name": "Krvácení",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 4
+      },
+      {
+        "type": "AddAura",
+        "kind": "BLEED",
+        "turns": 2,
+        "amount": 2,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "179"
+  },
+  {
+    "id": "180",
+    "name": "Krysí doupě",
+    "cost": 2,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 4
+      },
+      {
+        "type": "AddToOpponentDeck",
+        "cardId": "134",
+        "count": 1
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "180"
+  },
+  {
+    "id": "181",
+    "name": "Kostlivý vojevůdce",
+    "cost": 5,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 11
+      },
+      {
+        "type": "AddCardsToHand",
+        "cardId": "166",
+        "count": 2
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "181"
+  },
+  {
+    "id": "182",
+    "name": "Hradní kaple",
+    "cost": 5,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 9
+      },
+      {
+        "type": "CleanseCurses"
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "182"
+  },
+  {
+    "id": "183",
+    "name": "Strážní věže",
+    "cost": 5,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 10
+      },
+      {
+        "type": "AddAura",
+        "kind": "WATCH",
+        "turns": 3,
+        "amount": 3,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "183"
+  },
+  {
     "id": "175",
     "name": "Lich",
     "cost": 7,

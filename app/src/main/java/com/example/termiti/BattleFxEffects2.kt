@@ -761,6 +761,8 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "156" to res { wardRise() }, "C47" to hp { rift() },
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
     "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { warcry() }, "C50" to hp { poison() }, "176" to res { leechTick() }, "177" to hp { poison() },
+    "178" to build { plansOnly() }, "179" to hp { slash(dir, .9, 0.0, 1) }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2) },
+    "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch(); at(1.1) { volley(12, true) } },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
     "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "164" to res { horn() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0) }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
     "149" to build { temple() }, "150" to build { crates(true, 5) },

@@ -19,6 +19,14 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Stavbyvedoucí (obyčejná, 1 kámen): hrad +3, **Aura (3):** zlevní 1 kartu STAVBA v ruce o 1.
+- Krvácení (vzácná, 2 útoku): zaútočí za 4, **Kletba (2):** hrad −2 – běží souběžně s Morem.
+- Krysí doupě (obyčejná, 2 chaosu): poškodí hrad −4, zamíchá 1 Zamořenou krysu do soupeřova balíčku.
+- Kostlivý vojevůdce (epická, 5 útoku): zaútočí za 11, dostaneš 2 Kostlivce do ruky.
+- Hradní kaple (vzácná, 5 kamenů): hrad +9, zruší všechny kletby na tobě.
+- Strážní věže (epická, 5 kamenů): hradby +10, **Kletba (3):** soupeř ztratí 3 útoku.
+
 ### Změněno
 - Šablona Nekromant podle návrhu hráče: rozjezd magie, obrana a dorážka Nekromantem, Kostěným drakem a Kostlivci (simulace 51 % výher, dřív 24 %).
 - Zvuk „ťukání kamene“ (stejný jako u zvýšení dolu) zůstal jen u dolů, lomu a padajících kvádrů; ostatní animace mají zvuk podle děje (dřevo u beden a brány, papír u plánů, zedník u stavby, šíp u Odstřelovače, těžký úder u dopadů).

@@ -1,0 +1,14 @@
+[
+  {"art": "art_stavbyvedouci", "title": "Stavbyvedoucí", "count": 4,
+   "prompt": "Medium shot from behind and slightly above: a stocky grey-bearded master builder in a leather apron stands on a wooden scaffold holding an unrolled parchment plan and pointing with a brass measuring rod, below him masons lift fresh stone blocks onto a half-built castle wall, golden dawn light and dust in the air. Dominant colours: warm gold, sandstone ochre and soft morning blue. Painterly, not a close-up. No text, no border"},
+  {"art": "art_krvaceni", "title": "Krvácení", "count": 4,
+   "prompt": "Extreme macro close-up of a jagged serrated black iron arrowhead embedded in a cracked castle stone block, thick drops of dark red blood running down the stone in thin streams and dripping, shallow depth of field, a few drops frozen mid-air. Dominant colours: deep crimson, black iron and cold grey stone. No people. No text, no border"},
+  {"art": "art_krysi_doupe", "title": "Krysí doupě", "count": 4,
+   "prompt": "Low angle view into a dark sewer tunnel under a castle: a writhing nest of many plague rats with glowing orange eyes pours out of a broken brick drain, crackling bright orange chaos lightning and orange sparks run along the wet walls, sickly orange smoke. Strong contrast of glowing orange chaos against cold dark teal. No humans. No text, no border"},
+  {"art": "art_kostlivy_vojevudce", "title": "Kostlivý vojevůdce", "count": 4,
+   "prompt": "Low angle shot of a skeleton warlord in rusted black plate armour and a horned helmet riding a skeletal warhorse, pointing a broad notched greatsword forward to order a charge, a ragged crimson cape and banner streaming behind him, a blood red sunset sky and smoke of burning fields behind, small skeleton soldiers charging at his sides. Warm red rim light along the rider so he clearly stands out from the background. Dominant colours: blood red, burnt orange and bone ivory. No green. No text, no border"},
+  {"art": "art_hradni_kaple", "title": "Hradní kaple", "count": 4,
+   "prompt": "Wide shot of a small white stone chapel with a slender bell tower inside a snowy castle courtyard at night, warm golden light shines from its tall stained-glass windows and open door, dark purple curse mist curls away and dissolves where the light touches it, snow falling. Dominant colours: snow white, warm gold and dark violet. No people. No text, no border"},
+  {"art": "art_strazni_veze", "title": "Strážní věže", "count": 4,
+   "prompt": "Wide view from the outside at dusk: two tall stone watchtowers on a long castle wall with blazing signal fires on top, a volley of arrows rains down from them onto an enemy siege camp in the foreground, broken tents and abandoned siege ladders, cold moonlit blue sky with orange firelight on the stone. Dominant colours: cold moonlight blue, warm signal-fire orange and grey stone. Tiny figures only. No text, no border"}
+]

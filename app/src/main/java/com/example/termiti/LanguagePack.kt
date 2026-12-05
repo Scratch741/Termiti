@@ -199,6 +199,8 @@ data class LanguagePack(
                 "logAuraLeech" to str("logAuraLeech", "%s: %s hrad −%d, soupeř hrad +%d"),
                 "logAuraPrice" to str("logAuraPrice", "%s: %s karty v ruce dražší o %d"),
                 "logAuraHex" to str("logAuraHex", "%s: %s útok −%d, kámen −%d"),
+                "logAuraWatch" to str("logAuraWatch", "%s: %s útok −%d"),
+                "logAuraForeman" to str("logAuraForeman", "%s: %s zlevní kartu STAVBA o %d"),
                 "logAuraCripple" to str("logAuraCripple", "%s: %s poškození v tomto tahu −%d"),
                 "decisionWarTitle" to str("decisionWarTitle", "VÁLEČNÁ RADA"),
                 "decisionWar" to str("decisionWar", "Vyber **jednu** možnost"),

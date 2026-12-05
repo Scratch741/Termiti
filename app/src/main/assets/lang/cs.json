@@ -107,6 +107,8 @@
     "logAuraLeech": "%s: %s hrad −%d, soupeř hrad +%d",
     "logAuraPrice": "%s: %s karty v ruce dražší o %d",
     "logAuraHex": "%s: %s útok −%d, kámen −%d",
+    "logAuraWatch": "%s: %s útok −%d",
+    "logAuraForeman": "%s: %s zlevní kartu STAVBA o %d",
     "logAuraCripple": "%s: %s poškození v tomto tahu −%d",
     "decisionWarTitle": "VÁLEČNÁ RADA",
     "decisionWar": "Vyber **jednu** možnost",
@@ -1603,6 +1605,30 @@
     "175": {
       "name": "Lich",
       "desc": "Zaútočí za 8, zamíchá 3 Kostlivce. **Aura (∞):** útok Kostlivců +4."
+    },
+    "178": {
+      "name": "Stavbyvedoucí",
+      "desc": "Hrad +3. **Aura (3):** zlevní 1 kartu **STAVBA** v ruce o 1."
+    },
+    "179": {
+      "name": "Krvácení",
+      "desc": "Zaútočí za 4. **Kletba (2):** hrad −2."
+    },
+    "180": {
+      "name": "Krysí doupě",
+      "desc": "Poškodí hrad −4. Zamíchá **1× Zamořená Krysa** do soupeřova balíčku."
+    },
+    "181": {
+      "name": "Kostlivý vojevůdce",
+      "desc": "Zaútočí za 11. Dostaneš 2 **Kostlivce** do ruky."
+    },
+    "182": {
+      "name": "Hradní kaple",
+      "desc": "Hrad +9. Zruší všechny kletby na tobě."
+    },
+    "183": {
+      "name": "Strážní věže",
+      "desc": "Hradby +10. **Kletba (3):** soupeř ztratí 3 útoku."
     }
   },
   "abilities": {

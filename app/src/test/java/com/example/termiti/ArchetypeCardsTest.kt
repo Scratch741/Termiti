@@ -111,6 +111,41 @@ class ArchetypeCardsTest {
         assertEquals(3, card("161").cost)   // Kovárna za 3 jako Svatyně a Kamenická huť
     }
 
+    @Test fun foremanBleedingAndWatchtowersTick() {
+        val me = PlayerState(castleHP = 30); val opp = PlayerState(castleHP = 40, wallHP = 0)
+        // Stavbyvedoucí: hrad +3 hned, pak každý můj tah zlevní 1 kartu STAVBA v ruce o 1
+        me.hand.add(card("182")); me.hand.add(card("001"))
+        applyEffects(card("178").effects, me, opp, allCards)
+        assertEquals(33, me.castleHP)
+        repeat(3) { startTurn(me, opp) }
+        assertEquals(-3, me.hand.first { it.baseId == "182" }.costModifier)
+        assertEquals(0, me.hand.first { it.baseId == "001" }.costModifier)
+        // Krvácení a Mor jsou různé kletby → běží současně
+        applyEffects(card("179").effects + card("C50").effects, me, opp, allCards)
+        assertEquals(40 - 4 - 5, opp.castleHP)
+        assertEquals(setOf(AURA_BLEED, AURA_PLAGUE), opp.auras.map { it.kind }.toSet())
+        startTurn(opp, me)
+        assertEquals(31 - 2 - 3, opp.castleHP)
+        // Strážní věže: hradby +10, soupeř každý tah ztratí 3 útoku
+        val o2 = PlayerState().also { it.mines.clear(); it.resources[ResourceType.ATTACK] = 5 }; val m2 = PlayerState(wallHP = 0)
+        applyEffects(card("183").effects, m2, o2, allCards)
+        assertEquals(10, m2.wallHP)
+        startTurn(o2, m2)
+        assertEquals(2, o2.resources[ResourceType.ATTACK])
+        // Hradní kaple ruší kletby
+        applyEffects(card("182").effects, o2, m2, allCards)
+        assertTrue(o2.auras.none { it.kind in CURSE_AURAS })
+    }
+
+    @Test fun ratDenAndSkeletonWarlord() {
+        val me = PlayerState(); val opp = PlayerState(castleHP = 40, wallHP = 10)
+        applyEffects(card("180").effects, me, opp, allCards)
+        assertEquals(36, opp.castleHP)
+        assertEquals(1, opp.deck.count { it.baseId == "134" })
+        applyEffects(card("181").effects, me, opp, allCards, maxHandSize = 7)
+        assertEquals(2, me.hand.count { it.baseId == SKELETON_ID })
+    }
+
     @Test fun priceCurseAndHexTickOnVictimsTurn() {
         val me = PlayerState(); val opp = PlayerState()
         opp.hand.addAll(filler(3))

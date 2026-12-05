@@ -1,0 +1,9 @@
+{"out": "design/zvuky_dalsi/karty_mezery", "count": 3,
+ "items": [
+  {"name": "stavbyvedouci", "dur": 1.6, "prompt": "Short sound effect: a few crisp hammer taps on stone, a creaking wooden scaffold and a parchment plan unrolling, medieval construction site, no music."},
+  {"name": "krvaceni", "dur": 1.4, "prompt": "Short sound effect: a sharp sword slash cutting flesh followed by a wet blood splatter and dripping, dark and visceral, no music."},
+  {"name": "krysi_doupe", "dur": 1.8, "prompt": "Short sound effect: a swarm of squeaking rats scurrying through a wet stone sewer with crackling electric sparks, no music."},
+  {"name": "kostlivy_vojevudce", "dur": 2.2, "prompt": "Short sound effect: rattling bones and clanking rusty armour, a skeletal warhorse neighing and stomping, a heavy sword drawn from its sheath, dark, no music."},
+  {"name": "hradni_kaple", "dur": 2.0, "prompt": "Short sound effect: a single deep church bell strike with a soft angelic choir chord and a shimmering holy chime, reverb, peaceful."},
+  {"name": "strazni_veze", "dur": 1.8, "prompt": "Short sound effect: a volley of many arrows released from bows, whooshing through the air and hitting wood, signal fire crackling, no music."}
+ ]}

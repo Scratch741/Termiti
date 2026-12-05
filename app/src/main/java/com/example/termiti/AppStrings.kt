@@ -149,6 +149,8 @@ class AppStrings(
     val logAuraLeech: String by values
     val logAuraPrice: String by values
     val logAuraHex: String by values
+    val logAuraWatch: String by values
+    val logAuraForeman: String by values
     val logAuraCripple: String by values
     val decisionWarTitle: String by values
     val decisionWar: String by values

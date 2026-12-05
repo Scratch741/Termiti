@@ -101,16 +101,17 @@ function convertResource(state, from, to) {
 }
 
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
-const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR']);
+const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'WATCH']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
-const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX']);
+const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH']);
 /** Prokletý idol: náhodná kletba na soupeře – klient RANDOM_CURSES. */
 const RANDOM_CURSES = [['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 2]];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
 const PERMANENT_AURAS = new Set(['LICH']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
-  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107' };
+  LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
+  FOREMAN: '178', BLEED: '179', WATCH: '183' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
@@ -157,6 +158,9 @@ function applyAuraTicks(fired, self, opponent) {
     else if (a.kind === 'MASONS') self.wallHP = Math.min(self.maxWall || MAX_WALL, Math.max(0, self.wallHP + a.amount));
     else if (a.kind === 'CAMP') applyEffects([{ type: 'AttackPlayer', amount: a.amount }], self, opponent, new Map(), null);
     else if (a.kind === 'PLAGUE' && !isWarded(self)) self.castleHP -= a.amount;
+    else if (a.kind === 'BLEED' && !isWarded(self)) self.castleHP -= a.amount;
+    else if (a.kind === 'WATCH') self.resources.ATTACK = Math.max(0, (self.resources.ATTACK || 0) - (a.amount || 0));
+    else if (a.kind === 'FOREMAN') applyEffects([{ type: 'DiscountRandomCard', delta: 1, count: a.amount || 1, cardType: 'Stavba' }], self, opponent, new Map(), null);
     else if (a.kind === 'HEX') { for (const t of ['ATTACK', 'STONES']) self.resources[t] = Math.max(0, (self.resources[t] || 0) - (a.amount || 0)); }
     else if (a.kind === 'PRICE') self.hand = self.hand.map(c => ({ ...c, costModifier: (c.costModifier || 0) + (a.amount || 0) }));
     else if (a.kind === 'LEECH' && !isWarded(self)) { const n = Math.min(a.amount || 0, Math.max(0, self.castleHP)); self.castleHP -= n; opponent.castleHP = Math.min(MAX_CASTLE, opponent.castleHP + n); }

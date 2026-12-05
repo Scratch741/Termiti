@@ -168,6 +168,20 @@ internal fun BattleFx.plagueTick() {
     }
 }
 
+/** Tik Krvácení: z hradu oběti stékají rudé kapky a stříká krev (hrad −N). */
+internal fun BattleFx.bleedTick() {
+    val b = target; var t = 0.0; val E = 1.6; var hit = false; dimTo = .25
+    val c = b.spot(.4, .6, .35, .55); val l = light(c.x, c.y, 280, 0, 0xFF2A2A)
+    snd(FxSnd.KREV, .7); at(.15) { snd(FxSnd.TEMNY, .35) }
+    cust({ _ -> }) { dt ->
+        t += dt; l.i = .4 * clamp(t / .3) * clamp((E - t) / .5)
+        if (t < 1.1 && R() < dt * 30) { val (q, w) = b.spot(.2, .8, .15, .7); spark(q, w, rnd(-12, 12), rnd(40, 120), pickC(0xC81E28, 0xFF5050), rnd(.5, .9), 260, rnd(2, 4), 1.5) }
+        if (!hit && t > .45) { hit = true; b.shake = 5.0; shake = max(shake, 3.0); repeat(3) { val (sx, sy) = b.spot(.25, .75, .3, .85); scorch(b, sx, sy, if (b.wall) .4 else .26, I.blood[(0..3).random()], .01) }; onHit(1.0) }
+        if (t > E - .4) dimTo = 0.0
+        if (t > E) { l.dead = true; false } else true
+    }
+}
+
 /** Očista: nad oběma hrady se rozzáří bílomodré kruhy a rozpustí se v jiskrách (zrušená aura). */
 internal fun BattleFx.cleanse() {
     var t = 0.0; val E = 1.5; dimTo = .2

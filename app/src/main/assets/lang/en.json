@@ -107,6 +107,8 @@
     "logAuraLeech": "%s: %s castle −%d, opponent castle +%d",
     "logAuraPrice": "%s: %s cards in hand cost %d more",
     "logAuraHex": "%s: %s Attack −%d, Stone −%d",
+    "logAuraWatch": "%s: %s Attack −%d",
+    "logAuraForeman": "%s: %s BUILD card costs %d less",
     "logAuraCripple": "%s: %s damage this turn −%d",
     "decisionWarTitle": "WAR COUNCIL",
     "decisionWar": "Choose **one** option",
@@ -1603,6 +1605,30 @@
     "175": {
       "name": "Lich",
       "desc": "Attack for 8, shuffle in 3 Skeletons. **Aura (∞):** Skeleton attack +4."
+    },
+    "178": {
+      "name": "Foreman",
+      "desc": "Castle +3. **Aura (3):** 1 **BUILD** card in hand costs 1 less."
+    },
+    "179": {
+      "name": "Bleeding",
+      "desc": "Attack for 4. **Curse (2):** castle −2."
+    },
+    "180": {
+      "name": "Rat Den",
+      "desc": "Castle damage −4. Shuffles **1× Infested Rat** into the opponent's deck."
+    },
+    "181": {
+      "name": "Skeleton Warlord",
+      "desc": "Attack for 11. Put 2 **Skeletons** into your hand."
+    },
+    "182": {
+      "name": "Castle Chapel",
+      "desc": "Castle +9. Removes all curses on you."
+    },
+    "183": {
+      "name": "Watchtowers",
+      "desc": "Walls +10. **Curse (3):** opponent loses 3 Attack."
     }
   },
   "abilities": {

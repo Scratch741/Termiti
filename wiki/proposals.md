@@ -66,6 +66,38 @@ Earlier lists from 2026-10-02 (not recorded in detail here): 11 cards to reach 2
 
 ---
 
+## Cards for thin cost slots + aura/curse slot rule (2026-12-05)
+
+**Status:** design · discussed with the user 2026-12-05. Gaps from [[cards/catalog]]: Útok 5 (3 cards), Kámen 5 (4), Chaos 3 (4 playable), Útok 2 (6 playable), Chaos 2 (4), Kámen 1 (2). Numbers are starting guesses – measure in `EngineSimulation` (via spec, not cards.json) before adding.
+
+### Approved by the user – implemented 2026-12-05 as `"178"`–`"183"` (see [[mechanics/auras]], wiki/log.md)
+
+| Card | Cost / rarity | Text (CZ) | Effects | Note |
+|---|---|---|---|---|
+| **Stavbyvedoucí** | Kámen 1, C | „Hrad +3. Aura (3): na začátku tahu zlevní 1 náhodnou kartu STAVBA v ruce o 1." | `bc(3), aura('FOREMAN',3,1)` | User's idea. New aura kind, tick = `costModifier −1` on a random Stavba in hand (base exists from Kletba cen). Wasted tick if no Stavba in hand. |
+| **Krvácení** | Útok 2, R | „Zaútočí za 4. Kletba (2): hrad −2." | `ap(4), aura('BLEED',2,2,true)` | Own curse kind `BLEED` (not PLAGUE) so it runs together with Mor. ≈ 9.2 b. – top of the 2-cost attack range. |
+| **Krysí doupě** | Chaos 2, C | „Poškodí hrad −4. Zamíchá 1 Zamořenou krysu do soupeřova balíčku." | `ac(4), aod('134',1)` | Existing effects. |
+| **Kostlivý vojevůdce** | Útok 5, E | „Zaútočí za 11. Dostaneš 2 Kostlivce do ruky." | `ap(11), ach('166',2)` | User raised attack 7 → 11. With skeletons 19 dmg for 7 attack, with Lich 27. |
+| **Hradní kaple** | Kámen 5, R | „Hrad +9. Zruší všechny kletby na tobě." | `bc(9), ccl()` | First curse answer outside Magie. |
+| **Strážní věže** | Kámen 5, E | „Hradby +10. Kletba (3): soupeř ztratí 3 útoku." | `bw(10), aura('<new>',3,3,true)` | New curse kind: drain a resource each tick. |
+
+### Proposed, no reaction yet
+Lešení (Kámen 1, C: hradby +5 / zahození kámen +2), Podpěra (Kámen 1, R: <10 hradeb → hradby +7), Zedníkův učeň (Kámen 1, R ⚡: hrad +2, toto kolo Stavba → hrad +2), Vrhací sekera (Útok 2, C: zaútočí 3, hrad −3), Pochodeň (Útok 2, C ⚡: hradby −6, zaútočí 2), Zkřivení (Chaos 2, R ⚡: ukradni 3 hradu, soupeř −3 magie), Ďáblova sázka (Chaos 2, E, new CoinFlip: soupeřův hrad −10, nebo oba hrady −3), Pekelná jiskra (Chaos 3, C: hrad −8), Rozvrat (Chaos 3, R: zaútočí 6, soupeř −2 od každého zdroje), Prokletý amulet (see above), Těžká jízda (Útok 5, C: zaútočí 11 / zahození útok +4), Lovec mágů (Útok 5, R: zaútočí 9, zruš náhodnou auru, lízni 1), Kamenný obr (Kámen 5, E: hradby +6, zaútočí za ½ hradeb).
+
+**Rejected** (user: "stavební návrhy za 5 jsou katastrofa"): Kamenný golem (hradby +10, útok 4), Hradní pokladnice (hradby +8, `rpw('STONES',4)`), Hradní zahrada at Kámen 5.
+
+### Mine blocks → Kletba (X)
+All `BlockMine` cards become curses: Dělostřelectvo `"021"`, Tunely `"061"`, Sabotáž `"C13"`, Ničení kamenolomu `"C14"`, Zákeřnost `"C15"`, Velká sabotáž `"C16"` (two curses). One curse kind per mine type (magic / attack / stones). Visible as a badge, removable by Očista and Hradní kaple. Same kind no longer adds turns (today blocks sum up to 5). `mineBlockedTurns` today goes through online state, GameHUD, ArenaLayout and the roguelike save – derive it from the curse or remove it everywhere.
+
+### Aura/curse slot rule (user decision)
+- **Shared 3 slots** for own auras and curses on the player (as today) – the user chose shared over separate 3 + 3, knowing that 3 curses block own auras and 3 auras block curses.
+- **Full = does not fit:** a new aura/curse into 3 occupied slots fizzles (today the oldest is pushed out). The card is still playable, its other effects apply. Applies to RandomAura / RandomCurse too.
+- **Same kind refreshes:** turns and amount = max of old and new (as today).
+- **Different kinds coexist** (Mor + Krvácení both tick).
+- To do with it: hint on the card in hand when its aura/curse would not fit, AI scoring for the fizzle, client + server `addAura`.
+
+---
+
 ## Balance TODO: Archmág (128) – lízací smyčka
 
 **Status:** design · noted 2026-10-20 at the user's request, **to be changed later**
@@ -86,3 +118,4 @@ Considered and rejected: Momentum legendary (Archmág finds a single copy anyway
 ## Changelog
 - 2026-09-28: Page created; first proposal: dual-colour cards.
 - 2026-10-05: Seven new-mechanic card ideas (Proroctví, Prokletý amulet, Semínko zloby, Hradní zahrada, Váhy osudu; backup Obětní oltář, Fénix).
+- 2026-12-05: Cards for thin cost slots, mine blocks → curses, shared aura/curse slot rule (full = fizzle, same kind refreshes).

@@ -562,6 +562,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_SHRINE     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { shrineTick() } }
             AURA_QUARRY     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { quarryTick() } }
             AURA_ALTAR      -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { altarTick() } }
+            AURA_FOREMAN    -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { priceTick(0xFFC83C, 0xFFF0A0) } }
+            AURA_BLEED      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { bleedTick() } }
+            AURA_WATCH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick(0xE04040, 0xFF9C9C) } }
         } }
         running = true
     }

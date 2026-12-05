@@ -66,6 +66,12 @@ const val AURA_LEECH = "LEECH"
 const val AURA_PRICE = "PRICE"
 /** Prokletí (kletba na soupeři): na začátku tahu vlastníka ztratí amount útoku a amount kamene. */
 const val AURA_HEX = "HEX"
+/** Stavbyvedoucí: na začátku tahu vlastníka zlevní amount náhodnou kartu STAVBA v ruce o 1. */
+const val AURA_FOREMAN = "FOREMAN"
+/** Krvácení (kletba na soupeři): na začátku tahu vlastníka hrad −amount (samostatný druh, běží souběžně s Morem). */
+const val AURA_BLEED = "BLEED"
+/** Strážní věže (kletba na soupeři): na začátku tahu vlastníka ztratí amount útoku. */
+const val AURA_WATCH = "WATCH"
 /** Lich: trvalá aura (neubývá, Věčný plamen ji neprodlužuje) – tvoji Kostlivci útočí o amount víc, dokud trvá. */
 const val AURA_LICH = "LICH"
 /** Aury bez odpočtu kol: platí, dokud je nezruší Očista / Průzkumník nebo nevypadnou jako nejstarší. */
@@ -76,17 +82,18 @@ const val SKELETON_ID = "166"
 val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), Triple(AURA_OBSERVATORY, 3, 1),
     Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3))
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
-val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX)
+val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH)
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
 val RANDOM_CURSES = listOf(Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 2))
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
-    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107")
+    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
+    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
 val TICK_AURAS = setOf(AURA_HEX, AURA_PRICE, AURA_LEECH, AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE,
-    AURA_LEGION, AURA_SHRINE, AURA_QUARRY, AURA_ALTAR)
+    AURA_LEGION, AURA_SHRINE, AURA_QUARRY, AURA_ALTAR, AURA_FOREMAN, AURA_BLEED, AURA_WATCH)
 /**
  * Aury, jejichž účinek trvá celý tah (bonus k útokům). Po posledním tiku zůstanou s počtem kol 0
  * (odznak „0“ = platí do konce tahu) a smažou se až na konci tahu vlastníka ([PlayerState.expireAuras]).

@@ -3,7 +3,7 @@
 > Generováno `node tools/card_catalog.js` ze `server/game/cards.js` + `assets/lang/cs.json`. **Neupravovat ručně** – po změně karet přegenerovat.
 > Před návrhem nové karty nebo změny balancu VŽDY porovnat s kartami stejné suroviny a ceny tady.
 
-Karet: 236 (útok 54, magie 81, kámen 55, chaos 46). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
+Karet: 242 (útok 56, magie 81, kámen 58, chaos 47). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
 
 ## Kolik efektu dá 1 surovina (jednoduché karty)
 
@@ -43,6 +43,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 125 | Válečný zápal ⚡ | 2 | R | Zaútočí za 4. Toto kolo: každá karta ÚTOK přidá 2 chaosu. [Combo] |  |
 | 132 | Zoufalý žold | 2 | C | Zaútočí za 6. / Zahození: útok +3. | 6.0 |
 | 155 | Hlava hydry ⚡ *(jen vložená)* | 2 | C | Zaútočí za 8. [Combo] | 9.5 |
+| 179 | Krvácení | 2 | R | Zaútočí za 4. Kletba (2): hrad −2. |  |
 | D04 | Bojová taktika | 2 | C | Zaútočí za 4. Lízni 1 kartu. | 7.0 |
 | 006 | Převaha síly | 3 | R | Pokud máš více útoku než soupeř, poškodí hrad −10. |  |
 | 020 | Beranidlo ⚡ | 3 | R | Poškodí hradby −12. [Combo] | 7.5 |
@@ -72,6 +73,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 023 | Dvojitý úder | 5 | E | Poškodí hrad −7, zaútočí za 7. | 16.1 |
 | 054 | Válečný pochod | 5 | E | Zaútočí za 13, útok +2. | 14.0 |
 | 079 | Obléhání | 5 | E | Zaútočí za 14, soupeř ztratí 3 magie, chaos +2. | 16.2 |
+| 181 | Kostlivý vojevůdce | 5 | E | Zaútočí za 11. Dostaneš 2 Kostlivce do ruky. |  |
 | 021 | Dělostřelectvo | 6 | E | Zaútočí za 15. Zablokuj soupeřův důl kamene na 1 kolo. |  |
 | 100 | Krvavý úder | 6 | R | Zaútočí za 7, ukradni 4 hradu. | 15.0 |
 | 146 | Lámač bran | 6 | R | Poškodí hradby −18, pak zaútočí za 6. | 15.0 |
@@ -179,6 +181,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 102 | Kamenný příval | X | L | Spotřebuje veškerý kámen. Hrad +X/2. |  |
 | 028 | Záplata ⚡ | 1 | C | Hrad +3. [Combo] | 4.8 |
 | 129 | Příprava | 1 | E | Hradby +2, hrad +2. Zlevní náhodnou kartu STAVBA v ruce o 2. |  |
+| 178 | Stavbyvedoucí | 1 | C | Hrad +3. Aura (3): zlevní 1 kartu STAVBA v ruce o 1. |  |
 | 005 | Posila hradu | 2 | C | Hrad +5. | 5.5 |
 | 010 | Palisáda | 2 | C | Hradby +6, kámen +1. | 4.7 |
 | 029 | Opevnění | 2 | C | Hradby +6, hrad +3. | 7.5 |
@@ -216,6 +219,8 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 062 | Obranná aliance | 5 | E | Hradby +7, hrad +5, kámen +2. | 11.4 |
 | 063 | Věž strážní | 5 | R | Hradby +11, důl kamene +1. | 12.2 |
 | 086 | Zednická rota | 5 | R | Hradby +8, hrad +6. | 12.2 |
+| 182 | Hradní kaple | 5 | R | Hrad +9. Zruší všechny kletby na tobě. |  |
+| 183 | Strážní věže | 5 | E | Hradby +10. Kletba (3): soupeř ztratí 3 útoku. |  |
 | 032 | Citadela | 6 | E | Hrad +13. | 14.3 |
 | 082 | Masivní zeď | 6 | R | Hradby +18. | 12.6 |
 | 087 | Pevnost | 6 | E | Hradby +10, hrad +8. | 15.8 |
@@ -246,6 +251,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C48 | Krvavý pakt ⚡ | 1 | C | Vlastní hrad −4, chaos +4. Lízni 1 kartu. [Combo] | 2.1 |
 | 116 | Chaotická replikace ⚡ | 2 | E | Toto kolo: příští karta, co zahraješ, se 2× zkopíruje do balíčku. [Combo] |  |
 | 121 | Kletba cen | 2 | R | Kletba (1): karty v ruce zdraží o 1. |  |
+| 180 | Krysí doupě | 2 | C | Poškodí hrad −4. Zamíchá 1× Zamořená Krysa do soupeřova balíčku. |  |
 | C22 | Chaos manufaktura | 2 | E | Přidej 2 kopie 'Chaotický výbuch' do svého balíčku. |  |
 | C35 | Chaotická přeměna | 2 | E | Přemění 1 tvůj DŮL MAGIE na DŮL CHAOSU (min. 1). |  |
 | 108 | Likvidace | 3 | E | Rozhodnutí: Nahlédni do soupeřova balíku a zahoď 1 kartu. |  |
