@@ -248,25 +248,26 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "011" to 2,
     ),
 
-    // Nekromant: Vyvolání nemrtvých (3 Kostlivci do ruky) a Nemrtvá legie plní odhazovací balíček,
-    // Nekromant a Kostěný drak z něj berou sílu; levné útoky (Zoufalý žold, Berserk, Přímý zásah)
-    // a Rozmach magie (Rychlá magie, Vojenská základna) drží tempo, Pevnost a Velká oprava obranu.
-    // Simulace (EngineSimulation round robin, 200 her/dvojici, 2026-12-04): 30,7 % (dřívější verze 13,8 %).
+    // Nekromant (návrh hráče, 2026-12-05): rozjezd magie (Magie, Rychlá magie, Velký pramen, Vojenská základna,
+    // Archmág, Hvězdná observatoř), obrana (Velká oprava, Pevnost, Oltář světla, Stavební plány) a dorážka
+    // Nekromantem, Kostěným drakem a Kostlivci (Vyvolání nemrtvých, Lich).
+    // Simulace (round robin, 400 her/dvojici): 51,4 % (dřívější verze 24,0 %); výhry z 57 % Nekromant, 24 % Kostěný drak.
     "💀 Nekromant" to mapOf(
-        "167" to 2,   // Vyvolání nemrtvých
-        "168" to 2,   // Nemrtvá legie
-        "152" to 2,   // Nekromant
-        "169" to 1,   // Kostěný drak
-        "137" to 2,   // Zapomenutá poznámka
+        "004" to 2,   // Magie
         "037" to 2,   // Rychlá magie
-        "132" to 3,   // Zoufalý žold
-        "022" to 2,   // Přímý zásah
-        "026" to 2,   // Odstřelovač
-        "024" to 2,   // Berserk
-        "003" to 2,   // Ohnivá koule
-        "100" to 2,   // Krvavý úder
+        "162" to 2,   // Hvězdná observatoř
+        "167" to 2,   // Vyvolání nemrtvých
+        "016" to 2,   // Velký pramen
         "076" to 2,   // Vojenská základna
+        "175" to 1,   // Lich
+        "128" to 1,   // Archmág
+        "152" to 2,   // Nekromant
+        "D04" to 3,   // Bojová taktika
+        "048" to 2,   // Upír
+        "169" to 2,   // Kostěný drak
+        "D05" to 2,   // Stavební plány
         "084" to 2,   // Velká oprava
+        "174" to 1,   // Oltář světla
         "087" to 2,   // Pevnost
     ),
 

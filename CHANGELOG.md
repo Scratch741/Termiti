@@ -20,6 +20,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Změněno
+- Šablona Nekromant podle návrhu hráče: rozjezd magie, obrana a dorážka Nekromantem, Kostěným drakem a Kostlivci (simulace 51 % výher, dřív 24 %).
 - Zvuk „ťukání kamene“ (stejný jako u zvýšení dolu) zůstal jen u dolů, lomu a padajících kvádrů; ostatní animace mají zvuk podle děje (dřevo u beden a brány, papír u plánů, zedník u stavby, šíp u Odstřelovače, těžký úder u dopadů).
 
 ### Opraveno
