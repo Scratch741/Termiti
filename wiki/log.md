@@ -2675,3 +2675,4 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - 2026-12-06 — efekty: Krvácení `"179"` a Válečný kněz `"187"` mají červený meč bez toku krve zpět k útočníkovi (nová varianta `slash` kd 7; kd 1 = upíří meč s krádeží hradu, beze změny).
 - 2026-12-06 — Pijavice `"176"` za 5 magie (místo 4), Kletba (3): ukradne 4 hradu beze změny.
 - 2026-12-06 — návrh (idea): aura imunity vůči kletbám – wiki/proposals.md.
+- 2026-12-06 — Krvácení `"179"` za 4 útoku (místo 3), Zaútočí za 4 + Kletba (3): hrad −3 beze změny.

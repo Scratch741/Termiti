@@ -5544,7 +5544,7 @@
   {
     "id": "179",
     "name": "Krvácení",
-    "cost": 3,
+    "cost": 4,
     "costType": "ATTACK",
     "isCombo": false,
     "effects": [

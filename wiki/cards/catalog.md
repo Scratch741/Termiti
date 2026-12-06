@@ -60,7 +60,6 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 144 | Průlom | 3 | E | Zaútočí za 7. Pokud zasáhne hrad, lízni 1 kartu a [Combo]. |  |
 | 161 | Kovárna | 3 | C | Aura (3): útok +3. |  |
 | 164 | Válečná rada ⚡ | 3 | R | Rozhodnutí: zaútočí za 6, hradby +8, nebo útok +5. [Combo] |  |
-| 179 | Krvácení | 3 | R | Zaútočí za 4. Kletba (3): hrad −3. |  |
 | 007 | Silný úder | 4 | C | Zaútočí za 12. | 12.0 |
 | 017 | Válečný sekyrník | 4 | C | Zaútočí za 8, ukradni 2 útoku. | 9.8 |
 | 024 | Berserk | 4 | R | Pokud máš <5 hradeb, poškodí hrad −12. |  |
@@ -69,6 +68,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 104 | Válečný trénink | 4 | E | Zaútočí za 5, důl útoku +1. | 9.5 |
 | 119 | Válečný pokřik ⚡ | 4 | E | Zaútočí za 7. Dostaneš náhodnou kartu ÚTOK do ruky. [Combo] |  |
 | 158 | Polní tábor | 4 | R | Zaútočí za 5. Aura (2): zaútočí za 5. |  |
+| 179 | Krvácení | 4 | R | Zaútočí za 4. Kletba (3): hrad −3. |  |
 | D06 | Elitní zvěd | 4 | C | Zaútočí za 8. Lízni 1 kartu. | 11.0 |
 | 023 | Dvojitý úder | 5 | E | Poškodí hrad −7, zaútočí za 7. | 16.1 |
 | 054 | Válečný pochod | 5 | E | Zaútočí za 13, útok +2. | 14.0 |

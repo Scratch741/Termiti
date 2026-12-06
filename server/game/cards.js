@@ -398,7 +398,7 @@ const RAW = [
   ['177','Prokletý idol',  2,'CHAOS', 0,[ap(3), rcu()], 'EPIC'],
   // 0.10.11 – karty do slabých cen (Kámen 1, Útok 2, Chaos 2, Útok 5, Kámen 5)
   ['178','Stavbyvedoucí',  1,'STONES',0,[bc(3), aura('FOREMAN',3,1)], 'COMMON'],
-  ['179','Krvácení',       3,'ATTACK',0,[ap(4), aura('BLEED',3,3,true)], 'RARE'],
+  ['179','Krvácení',       4,'ATTACK',0,[ap(4), aura('BLEED',3,3,true)], 'RARE'],
   ['180','Krysí doupě',    2,'CHAOS', 0,[ac(4), aod('134',1)], 'COMMON'],
   ['181','Kostlivý vojevůdce',5,'ATTACK',0,[ap(11), ach('166',2)], 'EPIC'],
   ['182','Hradní kaple',   5,'STONES',0,[bc(9), ccl()], 'RARE'],
