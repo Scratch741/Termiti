@@ -116,8 +116,12 @@ const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE',
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
 const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH',
   'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE']);
-/** Prokletý idol: náhodná kletba na soupeře – klient RANDOM_CURSES. */
-const RANDOM_CURSES = [['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 2]];
+/** Náhodná kletba na soupeře (Prokletý idol, Sinister) – všech 14 kleteb s hodnotami karet, které je sesílají. Klient RANDOM_CURSES. */
+const RANDOM_CURSES = [
+  ['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 2], ['PRICE', 1, 1], ['HEX', 2, 2], ['BLEED', 2, 2],
+  ['WATCH', 3, 3], ['SHELLING', 1, 0], ['TUNNELS', 1, 0], ['SABOTAGE', 2, 0], ['QUARRY_WRECK', 2, 0], ['TREACHERY', 2, 0],
+  ['GREAT_SABOTAGE', 3, 0],
+];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
 const PERMANENT_AURAS = new Set(['LICH']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
@@ -628,7 +632,10 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         extendAuras(self, fx.turns || 2);
         break;
       case 'RandomCurse': {
-        const [k, t, n] = RANDOM_CURSES[Math.floor(Math.random() * RANDOM_CURSES.length)];
+        // Přednostně kletba, kterou soupeř ještě nemá (Sinister jich sesílá 3 – jinak by se často jen obnovila)
+        const fresh = RANDOM_CURSES.filter(([k]) => !(opponent.auras || []).some(a => a.kind === k));
+        const pool  = fresh.length ? fresh : RANDOM_CURSES;
+        const [k, t, n] = pool[Math.floor(Math.random() * pool.length)];
         addAura(opponent, k, t, n);
         break;
       }

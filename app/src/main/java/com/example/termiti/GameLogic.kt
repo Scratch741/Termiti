@@ -344,7 +344,9 @@ fun applyEffects(
         is CardEffect.ExtendAuras -> extendAuras(self, effect.turns)
         is CardEffect.CleanseCurses -> self.auras.removeAll { it.kind in CURSE_AURAS }
         is CardEffect.RandomAura -> RANDOM_AURAS.random().let { (k, t, n) -> self.addAura(k, t, n) }
-        is CardEffect.RandomCurse -> RANDOM_CURSES.random().let { (k, t, n) -> opponent.addAura(k, t, n) }
+        // Přednostně kletba, kterou soupeř ještě nemá (Sinister jich sesílá 3 – jinak by se často jen obnovila)
+        is CardEffect.RandomCurse -> (RANDOM_CURSES.filter { c -> opponent.auras.none { it.kind == c.first } }.ifEmpty { RANDOM_CURSES })
+            .random().let { (k, t, n) -> opponent.addAura(k, t, n) }
         is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
         is CardEffect.DecisionChooseEffect, is CardEffect.DecisionDiscardCopies -> { /* řeší ViewModel */ }
 

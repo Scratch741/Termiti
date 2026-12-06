@@ -5149,7 +5149,7 @@
   {
     "id": "162",
     "name": "Hvězdná observatoř",
-    "cost": 3,
+    "cost": 4,
     "costType": "MAGIC",
     "isCombo": false,
     "effects": [
@@ -5497,7 +5497,7 @@
   {
     "id": "177",
     "name": "Prokletý idol",
-    "cost": 4,
+    "cost": 2,
     "costType": "CHAOS",
     "isCombo": false,
     "effects": [
@@ -5662,6 +5662,34 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "183"
+  },
+  {
+    "id": "184",
+    "name": "Sinister",
+    "cost": 6,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 8
+      },
+      {
+        "type": "RandomCurse"
+      },
+      {
+        "type": "RandomCurse"
+      },
+      {
+        "type": "RandomCurse"
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "184"
   },
   {
     "id": "175",

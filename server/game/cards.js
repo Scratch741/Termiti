@@ -378,7 +378,7 @@ const RAW = [
   ['C50','Mor',            4,'CHAOS', 0,[ac(5), aura('PLAGUE',3,3,true)], 'RARE'],
   ['160','Strážní oheň',   3,'STONES',0,[bc(4), aura('BONFIRE',2,3)], 'COMMON'],
   ['161','Kovárna',        3,'ATTACK',0,[aura('FORGE',3,3)], 'COMMON'],
-  ['162','Hvězdná observatoř',3,'MAGIC',0,[aura('OBSERVATORY',3,1)], 'RARE'],
+  ['162','Hvězdná observatoř',4,'MAGIC',0,[aura('OBSERVATORY',3,1)], 'RARE'],
   ['C51','Propadlina',     4,'CHAOS', 0,[ac(6), aura('SINKHOLE',3,6,true)], 'RARE'],
   ['163','Ochromení',      3,'MAGIC', 0,[aura('CRIPPLE',2,3,true)], 'RARE'],
   ['164','Válečná rada',   3,'ATTACK',1,[dce([ap(6)], [bw(8)], [ar('ATTACK',5)])], 'RARE'],
@@ -394,7 +394,7 @@ const RAW = [
   ['173','Věčný plamen',   2,'MAGIC', 1,[exa(2)], 'RARE',   false, undefined, false, [rau()]],
   ['174','Oltář světla',   6,'STONES',0,[bc(6), aura('ALTAR',3,3)], 'EPIC'],
   ['176','Pijavice',       2,'MAGIC', 0,[aura('LEECH',3,2,true)], 'RARE'],
-  ['177','Prokletý idol',  4,'CHAOS', 0,[ap(3), rcu()], 'EPIC'],
+  ['177','Prokletý idol',  2,'CHAOS', 0,[ap(3), rcu()], 'EPIC'],
   // 0.10.11 – karty do slabých cen (Kámen 1, Útok 2, Chaos 2, Útok 5, Kámen 5)
   ['178','Stavbyvedoucí',  1,'STONES',0,[bc(3), aura('FOREMAN',3,1)], 'COMMON'],
   ['179','Krvácení',       2,'ATTACK',0,[ap(4), aura('BLEED',2,2,true)], 'RARE'],
@@ -402,6 +402,8 @@ const RAW = [
   ['181','Kostlivý vojevůdce',5,'ATTACK',0,[ap(11), ach('166',2)], 'EPIC'],
   ['182','Hradní kaple',   5,'STONES',0,[bc(9), ccl()], 'RARE'],
   ['183','Strážní věže',   5,'STONES',0,[bw(10), aura('WATCH',3,3,true)], 'EPIC'],
+  // Sinister – hlavní záporák hráčovy staré hry „Sinister – Chaos a tma“ (Minecraft RPG server)
+  ['184','Sinister',       6,'CHAOS', 0,[ap(8), rcu(), rcu(), rcu()], 'LEGENDARY'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 

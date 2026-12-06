@@ -718,7 +718,7 @@
     },
     "021": {
       "name": "Dělostřelectvo",
-      "desc": "Zaútočí za 15. **Kletba (1):** soupeřův důl kamene nevyrábí."
+      "desc": "Zaútočí za 15.\n**Kletba (1):** soupeřův důl kamene nevyrábí."
     },
     "022": {
       "name": "Přímý zásah",
@@ -1607,6 +1607,10 @@
     "183": {
       "name": "Strážní věže",
       "desc": "Hradby +10. **Kletba (3):** soupeř ztratí 3 útoku."
+    },
+    "184": {
+      "name": "Sinister",
+      "desc": "Zaútočí za 8. Sešle na soupeře 3 náhodné kletby."
     }
   },
   "abilities": {

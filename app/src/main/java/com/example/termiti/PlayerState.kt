@@ -96,7 +96,13 @@ val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), 
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
 val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH) + MINE_BLOCK_AURAS.keys
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
-val RANDOM_CURSES = listOf(Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 2))
+/** Náhodná kletba (Prokletý idol, Sinister): všech 14 kleteb s hodnotami karet, které je sesílají. Server RANDOM_CURSES v engine.js. */
+val RANDOM_CURSES = listOf(
+    Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 2),
+    Triple(AURA_PRICE, 1, 1), Triple(AURA_HEX, 2, 2), Triple(AURA_BLEED, 2, 2), Triple(AURA_WATCH, 3, 3),
+    Triple(AURA_SHELLING, 1, 0), Triple(AURA_TUNNELS, 1, 0), Triple(AURA_SABOTAGE, 2, 0), Triple(AURA_QUARRY_WRECK, 2, 0),
+    Triple(AURA_TREACHERY, 2, 0), Triple(AURA_GREAT_SABOTAGE, 3, 0),
+)
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",

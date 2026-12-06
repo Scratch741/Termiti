@@ -1518,14 +1518,30 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      */
     val playerTurnBanner = androidx.compose.runtime.mutableIntStateOf(0)
 
+    /**
+     * [before] = aury před [PlayerState.generateResources] (odečet kol). Odznak aury, na kterou tik
+     * ještě nedošel, drží v zobrazeném stavu předchozí podobu – kolo ubude / odznak zmizí až
+     * se začátkem její animace, ne všem naráz v 1. kroku.
+     */
     private suspend fun runAuraTicksSeq(fired: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean,
+                                        before: List<Aura> = emptyList(),
                                         snapshot: () -> GameState): Pair<GameResult, GameState>? {
         applyAuraBonuses(fired, self)
         for ((i, a) in fired.withIndex()) {
             self.auraTickSeq++; self.lastAuraTick = listOf(a.kind)
             applyAuraTick(a, self, opp)
             logAuraTicks(listOf(a), self, isPlayer)
-            val st = snapshot(); gameState.value = st
+            val waiting = fired.drop(i + 1).map { it.kind }.toSet()
+            val real = self.auras.toList()
+            val override = waiting.isNotEmpty() && before.isNotEmpty()
+            if (override) {   // jen do zveřejněného snímku, skutečný stav se hned vrátí
+                val shown = before.mapNotNull { b -> if (b.kind in waiting) b.copy() else real.find { it.kind == b.kind } } +
+                    real.filter { r -> before.none { it.kind == r.kind } }
+                self.auras.clear(); self.auras.addAll(shown)
+            }
+            val st = snapshot()
+            if (override) { self.auras.clear(); self.auras.addAll(real) }
+            gameState.value = st
             st.checkWinCondition()?.let { return it to st }
             delay(if (i < fired.lastIndex) 1000L else 700L)
         }
@@ -1678,9 +1694,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // ── Tah AI ────────────────────────────────────────────────────────
             // AI dostane zdroje a líže 1 kartu na ZAČÁTKU svého tahu
             player.expireAuras()   // konec hráčova tahu: aury „0“ (Krvavý měsíc, Ochromení) dosloužily
+            val aiAurasBefore = ai.auras.map { it.copy() }
             val aiTicks = ai.generateResources()
             if (aiTicks.isNotEmpty()) {
-                runAuraTicksSeq(aiTicks, ai, player, isPlayer = false) {
+                runAuraTicksSeq(aiTicks, ai, player, isPlayer = false, before = aiAurasBefore) {
                     old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
                 }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
             }
@@ -2133,12 +2150,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
             // ── Konec kola: příprava hráčova tahu ────────────────────────────
             ai.expireAuras()       // konec tahu AI: aury „0“ dosloužily
+            val playerAurasBefore = player.auras.map { it.copy() }
             val playerTicks = player.generateResources()
             if (playerTicks.isNotEmpty()) {
                 // Nejdřív banner „Tvůj tah“, aury na něj plynule navážou, jak dozní
                 playerTurnBanner.intValue++
                 delay(TURN_BANNER_LEAD_MS)
-                runAuraTicksSeq(playerTicks, player, ai, isPlayer = true) {
+                runAuraTicksSeq(playerTicks, player, ai, isPlayer = true, before = playerAurasBefore) {
                     s2.copy(playerState = player.deepCopy(), aiState = ai.deepCopy())
                 }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
             }

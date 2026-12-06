@@ -120,7 +120,7 @@ object CardPresentation {
         "020" to CardPres("Poškodí hradby −12.\n[Combo]",
             R.drawable.art_beranidlo, "Útok",
             artScale = 0.80f, soundResId = R.raw.beranidlo),   // čtvercový art 512×512 (2026-11-18)
-        "021" to CardPres("Zaútočí za 15. **Kletba (1):** soupeřův důl kamene nevyrábí.",
+        "021" to CardPres("Zaútočí za 15.\n**Kletba (1):** soupeřův důl kamene nevyrábí.",
             R.drawable.art_delostrelectvo, "Útok",
             artScale = 0.80f, soundResId = R.raw.delostrelectvo),   // čtvercový art 512×512 (2026-11-19)
         "022" to CardPres("Poškodí hrad −8.",
@@ -585,6 +585,10 @@ object CardPresentation {
         "183" to CardPres("Hradby +10. **Kletba (3):** soupeř ztratí 3 útoku.",
             R.drawable.art_strazni_veze, "Stavba",
             artScale = 0.80f, soundResId = R.raw.strazni_veze),
+        // Sinister – záporák hráčovy staré hry „Sinister – Chaos a tma“; art tools/art_batches/sinister.json (v6)
+        "184" to CardPres("Zaútočí za 8. Sešle na soupeře 3 náhodné kletby.",
+            R.drawable.art_sinister, "Chaos",
+            artScale = 0.80f),
 
         "108" to CardPres("**Rozhodnutí:** Nahlédni do soupeřova balíku a zahoď 1 kartu.",
             R.drawable.art_likvidace, "Chaos",

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
@@ -104,9 +105,14 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
 
 /** Řada odznaků aur (max 3). [alignEnd] = zrcadlově u soupeře. */
 @Composable
-fun AuraBadges(auras: List<Aura>, modifier: Modifier = Modifier, alignEnd: Boolean = false) {
+fun AuraBadges(
+    auras: List<Aura>, modifier: Modifier = Modifier, alignEnd: Boolean = false,
+    /** Počítadlo a druhy tiků aur ([PlayerState.auraTickSeq] / [PlayerState.lastAuraTick]) – viz [staggeredAuras]. */
+    tickSeq: Int = -1, ticks: List<String> = emptyList(), isPlayer: Boolean = !alignEnd
+) {
+    val src = staggeredAuras(auras, tickSeq, ticks, isPlayer)
     // Aura „0“ (Krvavý měsíc, Ochromení po posledním tiku) platí ještě do konce tahu → zobrazit
-    val shown = auras.filter { (it.turnsLeft > 0 || it.kind in LINGER_AURAS) && auraInfo(it.kind) != null }
+    val shown = src.filter { (it.turnsLeft > 0 || it.kind in LINGER_AURAS) && auraInfo(it.kind) != null }
     // Odznaky, které právě zmizely (zrušení Očistou/Průzkumníkem nebo vypršení): chvíli zůstanou
     // na svém místě a rozpadnou se (AuraBadgeVanish), pak se vyřadí.
     val last = remember { mutableStateListOf<Aura>() }
@@ -124,6 +130,38 @@ fun AuraBadges(auras: List<Aura>, modifier: Modifier = Modifier, alignEnd: Boole
             key(a.kind, gone) { if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd) }
         }
     }
+}
+
+/**
+ * Online přijdou všechny tiky aur jednoho tahu v jednom stavu (počet kol už odečtený, vypršené aury
+ * pryč), ale animace běží postupně po 1 s (BattleFxHost.auraTicks). Odznak každé tikající aury proto
+ * drží předchozí podobu, dokud nezačne její animace – teprve pak ubude kolo nebo odznak zmizí.
+ * Netikající změny (kletby na doly, Neprůrazná magie…) se ukážou hned. Offline jde každý tik
+ * zvlášť (GameViewModel.runAuraTicksSeq), takže tady se jen převezme stav.
+ */
+@Composable
+private fun staggeredAuras(auras: List<Aura>, tickSeq: Int, ticks: List<String>, isPlayer: Boolean): List<Aura> {
+    var shown by remember { mutableStateOf(auras) }
+    var seenSeq by remember { mutableIntStateOf(tickSeq) }
+    val lead = if (isPlayer && LocalBattleFx.current?.onlineTurnLead == true) TURN_BANNER_MS + 80L else 0L
+    LaunchedEffect(auras, tickSeq) {
+        val order = ticks.distinct()
+        if (tickSeq <= seenSeq || order.size < 2 && lead == 0L) { seenSeq = tickSeq; shown = auras; return@LaunchedEffect }
+        seenSeq = tickSeq
+        val prev = shown
+        fun build(done: Int): List<Aura> {
+            val waiting = order.drop(done).toSet()
+            return prev.mapNotNull { p -> if (p.kind in waiting) p else auras.find { it.kind == p.kind } } +
+                auras.filter { a -> prev.none { it.kind == a.kind } }
+        }
+        shown = build(0)
+        delay(lead)
+        for (i in order.indices) {
+            if (i > 0) delay(1000L)
+            shown = build(i + 1)
+        }
+    }
+    return shown
 }
 
 /** Zmizelá aura: odznak se rozzáří, mírně zvětší a rozprskne na jiskry v barvě aury (~0,85 s). */

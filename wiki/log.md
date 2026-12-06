@@ -2638,3 +2638,12 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Přelíznutí: spálená karta jde do `deckBurns` / `deckBurnLog` → `BurnFromDeck` (miniatura hoří u balíčku jako po Likvidaci); offline centrálně v `addCardLog(overdraw = true)`.
 - Lich: `CardPreview.oppBoost` / `oppBoostIds` – posílení soupeřových Kostlivců se ukáže i u soupeřových karet (online: zahraná karta a log, offline: karty AI).
 - Šablona Nekromant podle balíčku hráče (viz výš). Wiki: systems/online.
+
+## [2026-12-06] art | dávka sinister (tools/art_batch.py)
+
+- Sinister (`"184"`): detail kápě se zlatými pruhy, ze tmy svítí dvě zelené oči, před ní růžová krystalová čepel, pekelné pozadí s lávou a jiskrami (alt 1 „close-up portrait“, krea, varianta 6, seed 82083527738) + reflektor. Podle obrázků hráčovy staré hry; zkoušená úprava s holí v rukou (Qwen Edit, 4 varianty) – hráč nechal originál.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+- 2026-12-06 — karta Sinister `"184"` (legendární, 9 chaosu): `[ap(10), rcu(), rcu(), rcu()]` – zaútočí za 10, 3 náhodné kletby na soupeře. `RandomCurse` (server `engine.js`, klient `GameLogic.kt`) teď volí přednostně kletbu, kterou soupeř ještě nemá (dřív se mohla opakovat a jen obnovit); test `SinisterTest`. Katalog a deckbuilder (EMBEDDED_CARDS, ART_MAP) přegenerovány; simulátor v deckbuilderu kartu nemá (stejně jako 175–183, `regen_sim_db.js` končí na neznámých efektech). Mechanika zatím bez simulace balancu.
+- 2026-12-06 — Sinister `"184"` upraven podle hráče: 6 chaosu, zaútočí za 8. Prokletý idol `"177"` za 2 (dřív 4), Hvězdná observatoř `"162"` za 4 (dřív 3) – simulace šablon Nekromant/Aury (obě mají Observatoř) jsou tím zastaralé. `RANDOM_CURSES` (server i klient) = všech 14 kleteb s hodnotami jejich karet (dřív 4); Sinister dá 3 různé. Dělostřelectvo: Kletba na novém řádku.
+- 2026-12-06 — odznaky aur: tik ubere kolo / odznak zmizí až se začátkem animace té aury. Offline `runAuraTicksSeq(before = …)` drží ve zveřejněném snímku předchozí podobu aur, na které tik ještě nedošel; online `staggeredAuras` v `AuraUi.kt` (tiky přijdou ze serveru naráz, animace jdou po 1 s, u mě po banneru „Tvůj tah“).
+- 2026-12-06 — animace Sinistera: `storm()` (útok) a po ní 3 víry kleteb `priceTick` nad soupeřovým hradem (fialový, zelený, purpurový), zvukový cue jako Bouře chaosu; `BattleFxTest` (limit 4,5 s) prošel.

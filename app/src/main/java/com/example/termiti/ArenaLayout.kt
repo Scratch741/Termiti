@@ -510,6 +510,7 @@ private fun ArenaUnderPanel(
     deckSize: Int, @DrawableRes cardBackResId: Int,
     handSize: Int, maxHand: Int, passives: List<PassiveAbility>, isPlayer: Boolean,
     auras: List<Aura> = emptyList(),
+    tickSeq: Int = -1, ticks: List<String> = emptyList(),
     glowAuras: Boolean = false
 ) {
     Row(
@@ -523,14 +524,14 @@ private fun ArenaUnderPanel(
         if (isPlayer) {
             Column(plate) {
                 ArenaStatLine(handSize, maxHand, passives, alignEnd = false)
-                AuraBadges(auras, Modifier.padding(top = 5.dp).tutorialGlow(glowAuras, corner = 22.dp))
+                AuraBadges(auras, Modifier.padding(top = 5.dp).tutorialGlow(glowAuras, corner = 22.dp), tickSeq = tickSeq, ticks = ticks, isPlayer = true)
             }
             ArenaDeck(deckSize, cardBackResId, true, deck)
         } else {
             ArenaDeck(deckSize, cardBackResId, false, deck)
             Column(plate, horizontalAlignment = Alignment.End) {
                 ArenaStatLine(handSize, maxHand, passives, alignEnd = true)
-                AuraBadges(auras, Modifier.padding(top = 5.dp), alignEnd = true)
+                AuraBadges(auras, Modifier.padding(top = 5.dp), alignEnd = true, tickSeq = tickSeq, ticks = ticks, isPlayer = false)
             }
         }
     }
@@ -566,6 +567,7 @@ fun ArenaPlayerCorner(
                 glowMines   = TutTarget.RES_MINES in tutorialTargets,
             )
             ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true, auras = state.auras,
+                            tickSeq = state.auraTickSeq, ticks = state.lastAuraTick,
                             glowAuras = TutTarget.AURAS in tutorialTargets)
         }
     }
@@ -583,7 +585,8 @@ fun ArenaOpponentCorner(
     Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ArenaResources(state, isPlayer = false, modifier = Modifier.arenaTablet())
-            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false, auras = state.auras)
+            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false, auras = state.auras,
+                            tickSeq = state.auraTickSeq, ticks = state.lastAuraTick)
         }
         Box {
             ArenaBanner(bannerSkinDrawable(bannerSkin), mirrored = true, modifier = Modifier.align(Alignment.TopCenter))

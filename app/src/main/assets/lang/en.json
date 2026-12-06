@@ -718,7 +718,7 @@
     },
     "021": {
       "name": "Artillery",
-      "desc": "Attack for 15. **Curse (1):** the opponent's Stone mine produces nothing."
+      "desc": "Attack for 15.\n**Curse (1):** the opponent's Stone mine produces nothing."
     },
     "022": {
       "name": "Direct Hit",
@@ -1607,6 +1607,10 @@
     "183": {
       "name": "Watchtowers",
       "desc": "Walls +10. **Curse (3):** opponent loses 3 Attack."
+    },
+    "184": {
+      "name": "Sinister",
+      "desc": "Attack for 8. Put 3 random curses on the opponent."
     }
   },
   "abilities": {
