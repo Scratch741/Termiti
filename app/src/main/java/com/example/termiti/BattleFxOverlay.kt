@@ -534,7 +534,11 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     /** Poslední viděné počítadlo tiků aur (hráč, soupeř); −1 = ještě nic. */
     private val tickSeen = IntArray(2) { -1 }
     /** Aury spuštěné na začátku tahu ([PlayerState.auraTickSeq] vzrostl) → krátká animace. */
-    fun auraTicks(isPlayer: Boolean, seq: Int, kinds: List<String>) {
+    /**
+     * @param watchAmount síla tiku Strážních věží na [isPlayer] (3, s Prokletou korunou sesílatele 6) a
+     * @param attackMine důl útoku oběti – z nich odhad ztráty útoku, aby počítadlo ubývalo až s dopady šípů.
+     */
+    fun auraTicks(isPlayer: Boolean, seq: Int, kinds: List<String>, watchAmount: Int = 0, attackMine: Int = 0) {
         val i = if (isPlayer) 0 else 1
         val prev = tickSeen[i]; tickSeen[i] = seq
         if (prev < 0 || seq <= prev || !enabled || fx.art == null || !sync()) return
@@ -564,7 +568,14 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_ALTAR      -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { altarTick() } }
             AURA_FOREMAN    -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { priceTick(0xFFC83C, 0xFFF0A0) } }
             AURA_BLEED      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { bleedTick() } }
-            AURA_WATCH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick(0xE04040, 0xFF9C9C) } }
+            AURA_WATCH      -> {
+                // počítadlo útoku oběti drží původní hodnotu, každý zásah šípu ubere díl (landRes)
+                val k = (if (isPlayer) 0 else 4) + 1
+                val n = minOf(watchAmount, resPrev[k] + attackMine).coerceAtLeast(0)
+                val loss = listOf(1 to n)
+                if (n > 0) holdRes(isPlayer, loss, -1)
+                fx.start(FxRun(bld(!isPlayer, true).takeIf { it.ready } ?: bld(!isPlayer, false), d)) { at(w) { watchTick(isPlayer, n) { landRes(isPlayer, 1) } }; if (n > 0) at(w + 2.5) { releaseRes(isPlayer, loss) } }
+            }
         } }
         running = true
     }
@@ -679,8 +690,9 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
         *IntArray(8) { k -> (if (k < 4) player else ai).mines[FX_RES[k % 4]] ?: 0 }, player.hand.size, ai.hand.size)
     host.turnGains = if (player.deck.any { it.id == "__dummy__" } || ai.deck.any { it.id == "__dummy__" }) null
                      else listOf(player.gainResourcePerCardPlayed.toList(), ai.gainResourcePerCardPlayed.toList())
-    host.auraTicks(true, player.auraTickSeq, player.lastAuraTick)
-    host.auraTicks(false, ai.auraTickSeq, ai.lastAuraTick)
+    fun watchAmt(caster: PlayerState) = if (caster.auras.any { it.kind == AURA_CROWN }) 6 else 3
+    host.auraTicks(true, player.auraTickSeq, player.lastAuraTick, watchAmt(ai), player.mines[ResourceType.ATTACK] ?: 0)
+    host.auraTicks(false, ai.auraTickSeq, ai.lastAuraTick, watchAmt(player), ai.mines[ResourceType.ATTACK] ?: 0)
     val shown = host.observe(v, res, card, action, byPlayer)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }

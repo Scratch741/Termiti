@@ -1577,7 +1577,7 @@
     },
     "176": {
       "name": "Pijavice",
-      "desc": "**Kletba (3):** ukradne 2 hradu."
+      "desc": "**Kletba (3):** ukradne 4 hradu."
     },
     "177": {
       "name": "Prokletý idol",
@@ -1593,7 +1593,7 @@
     },
     "179": {
       "name": "Krvácení",
-      "desc": "Zaútočí za 4. **Kletba (2):** hrad −2."
+      "desc": "Zaútočí za 4. **Kletba (3):** hrad −3."
     },
     "180": {
       "name": "Krysí doupě",
@@ -1609,7 +1609,7 @@
     },
     "183": {
       "name": "Strážní věže",
-      "desc": "Hradby +10. **Kletba (3):** soupeř ztratí 3 útoku."
+      "desc": "Hradby +13. **Kletba (2):** soupeř ztratí 3 útoku."
     },
     "184": {
       "name": "Sinister",
@@ -1621,7 +1621,7 @@
     },
     "186": {
       "name": "Prokletá koruna",
-      "desc": "Sešle na soupeře náhodnou kletbu, zamíchá 3 karty kleteb do balíčku.\n**Aura (∞):** tvé kletby jsou 2× silnější."
+      "desc": "Sešle na soupeře kletbu. Zamíchá 3 kletby do balíčku.\n**Aura (∞):** tvé kletby jsou 2× silnější."
     },
     "187": {
       "name": "Válečný kněz",

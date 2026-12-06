@@ -100,7 +100,7 @@ class ArchetypeCardsTest {
         applyEffects(card("176").effects, me, opp, allCards)
         assertEquals(AURA_LEECH, opp.auras.single().kind)
         repeat(4) { startTurn(opp, me) }                                  // kletba (3) tikne třikrát
-        assertEquals(40 - 6, opp.castleHP); assertEquals(40 + 6, me.castleHP)
+        assertEquals(40 - 12, opp.castleHP); assertEquals(40 + 12, me.castleHP)   // 3× ukradne 4
         assertTrue(opp.auras.none { it.kind == AURA_LEECH })
         // Prokletý idol: útok 3 a vždy kletba na soupeře, nikdy aura na sebe
         repeat(20) {
@@ -125,11 +125,11 @@ class ArchetypeCardsTest {
         assertEquals(40 - 4 - 5, opp.castleHP)
         assertEquals(setOf(AURA_BLEED, AURA_PLAGUE), opp.auras.map { it.kind }.toSet())
         startTurn(opp, me)
-        assertEquals(31 - 2 - 3, opp.castleHP)
-        // Strážní věže: hradby +10, soupeř každý tah ztratí 3 útoku
+        assertEquals(31 - 3 - 3, opp.castleHP)   // Krvácení −3, Mor −3
+        // Strážní věže: hradby +13, soupeř každý tah ztratí 3 útoku (2 kola)
         val o2 = PlayerState().also { it.mines.clear(); it.resources[ResourceType.ATTACK] = 5 }; val m2 = PlayerState(wallHP = 0)
         applyEffects(card("183").effects, m2, o2, allCards)
-        assertEquals(10, m2.wallHP)
+        assertEquals(13, m2.wallHP)
         startTurn(o2, m2)
         assertEquals(2, o2.resources[ResourceType.ATTACK])
         // Hradní kaple ruší kletby

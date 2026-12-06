@@ -18,6 +18,11 @@ Open decisions:
 - Players without Play Games: no online at all, or a guest mode (today's name + deviceId) without rating?
 - Migration of existing ratings keyed by `deviceId`.
 
+### Friends (after Google sign-in; user request 2026-12-06)
+- A friend system like Hearthstone: friend list with online status, **1v1 challenge** of a friend (a private match outside the ranked queue), **text messages** between friends.
+- Depends on Step 1: friends must be bound to the verified account id, not to `deviceId` or nickname (both can change or be faked).
+- Server side: friend requests (send / accept / decline / remove), presence from the lobby connection, challenge = invite → accept → `MATCH_FOUND` for just those two (no rating change, or a separate mode), message delivery + storage for offline friends. Moderation hooks (block a player, report) and the existing `/admin` bans apply.
+
 ## Step 2 — Progress and economy on the server (cloud save)
 
 - Balance (gold, gems, dust), collection and decks stored per account on the server; the phone keeps a local copy for offline play and syncs when connected.

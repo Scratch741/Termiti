@@ -331,3 +331,41 @@ internal fun BattleFx.bigTower() {
 internal fun BattleFx.tunnel() { caveIn(1); mason(false, 3) }
 /** Cihla na cihlu: řada cihel a na konci se po hradu rozběhne teplá vlna. */
 internal fun BattleFx.brickByBrick() { bricks(false, 9); at(1.2) { riseWave(ownC(), 0xFFB478) } }
+
+/**
+ * Prokletá koruna: zčernalá koruna s fialovou září sestoupí nad hrad sesílatele, z ní se svalí fialová mlha,
+ * přeteče bojiště a zamoří soupeřův hrad (seslaná kletba). Karty kleteb do balíčku létají samy (shuffleIn).
+ */
+internal fun BattleFx.cursedCrown() {
+    val b = ownC(); val foe = if (dir > 0) ec else pc; val d = dir
+    // zlato → zčernalé železo s fialovým nádechem
+    val im = I.koruna.matrix(.16f, .16f, .05f, 0f, 18f, .08f, .08f, .03f, 0f, 0f, .2f, .2f, .08f, 0f, 30f, 0f, 0f, 0f, 1f, 0f)
+    val w = 160.0; val h = w * im.h / im.w; val y1 = max(h * .6, b.topY(this) - h * .35); var t = 0.0; val F = .75; val E = 2.9; dimTo = .55
+    var landed = false; var hitFoe = false; val l = light(b.cx, y1, 460, 0, 0x8C3CE6)
+    val fx0 = b.cx; val fx1 = foe.cx; val fyG = GY - 12
+    snd(FxSnd.TEMNY, .8)
+    cust({ g ->
+        val e = eo(clamp(t / F)); val k = clamp(t * 4) * clamp((E - t) / .45); val y = lerp(y1 - 160, y1, e) + sin(t * 2.4) * 4
+        val f = clamp((t - F) / .3)
+        g.add { for (i in 0 until 10) { val a = i / 10.0 * FX_TAU - T * .3; g.alpha = .2 * k * f; g.at(b.cx, y, a) { g.img(glow(0xB46EFF), 26, -9, 130 * f, 18) } }; g.alpha = .65 * k; g.blit(glow(0x8C3CE6), b.cx, y, w * 1.9) }
+        g.alpha = k; g.img(im, b.cx - w / 2, y - h / 2, w, h)
+        // drahokamy pulzují
+        g.add { g.alpha = (.5 + .5 * sin(T * 7)) * k * f; for (q in listOf(-.28, 0.0, .28)) g.blit(glow(0xE04CFF), b.cx + q * w, y + h * .08, 30) }
+    }) { dt ->
+        t += dt; l.i = clamp(t / F) * clamp((E - t) / .5)
+        if (!landed && t >= F) { landed = true; snd(FxSnd.ZARE, .6); snd(FxSnd.TEMNY, .7); flash = max(flash, .06); flashC = 0x8C3CE6; ring(b, 0xA050FF, 1.1); shake = max(shake, 3.0) }
+        // mlha: valí se z koruny dolů a pak po zemi k soupeři
+        if (t > F && t < E - .7) {
+            if (R() < dt * 26) smoke(b.cx + rnd(-50, 50), y1 + rnd(0, 30), rnd(-20, 20), rnd(60, 140), rnd(40, 60), rnd(110, 170), rnd(.9, 1.3), .5, ay = 60)
+            val front = clamp((t - F - .3) / 1.1)
+            if (front > 0 && R() < dt * 30) {
+                val x = lerp(fx0, fx1, front * rnd(.2, 1.0))
+                spr(glow(0x7A2EC8), x, fyG - rnd(0, 50), rnd(70, 110), rnd(170, 240), rnd(1.0, 1.5), d * rnd(80, 180), rnd(-12, 4), add = true, al = .32, drag = .6)
+                smoke(x, fyG - rnd(0, 30), d * rnd(60, 140), rnd(-20, 0), rnd(50, 70), rnd(130, 190), rnd(1.0, 1.4), .38)
+            }
+            if (!hitFoe && front >= 1) { hitFoe = true; snd(FxSnd.TEMNY, .6); ring(foe, 0x9646E6, 1.0, .8); foe.shake = max(foe.shake, 4.0); repeat(16) { val a = rnd(-PI, 0); val v = rnd(60, 260); spark(foe.cx + rnd(-30, 30), GY - foe.s * .5, cos(a) * v, sin(a) * v, pickC(0xB46EFF, 0xE04CFF), rnd(.4, .8), 200) } }
+        }
+        if (t > E - .6) dimTo = 0.0
+        if (t < E) true else { l.dead = true; false }
+    }
+}

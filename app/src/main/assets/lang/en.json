@@ -1577,7 +1577,7 @@
     },
     "176": {
       "name": "Leech",
-      "desc": "**Curse (3):** steal 2 castle."
+      "desc": "**Curse (3):** steal 4 castle."
     },
     "177": {
       "name": "Cursed Idol",
@@ -1593,7 +1593,7 @@
     },
     "179": {
       "name": "Bleeding",
-      "desc": "Attack for 4. **Curse (2):** castle −2."
+      "desc": "Attack for 4. **Curse (3):** castle −3."
     },
     "180": {
       "name": "Rat Den",
@@ -1609,7 +1609,7 @@
     },
     "183": {
       "name": "Watchtowers",
-      "desc": "Walls +10. **Curse (3):** opponent loses 3 Attack."
+      "desc": "Walls +13. **Curse (2):** opponent loses 3 Attack."
     },
     "184": {
       "name": "Sinister",
@@ -1621,7 +1621,7 @@
     },
     "186": {
       "name": "Cursed Crown",
-      "desc": "Put a random curse on the opponent, shuffle 3 curse cards into your deck.\n**Aura (∞):** your curses are twice as strong."
+      "desc": "Put a curse on the opponent. Shuffle 3 curses into your deck.\n**Aura (∞):** your curses are twice as strong."
     },
     "187": {
       "name": "War Priest",

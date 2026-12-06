@@ -5475,7 +5475,7 @@
   {
     "id": "176",
     "name": "Pijavice",
-    "cost": 2,
+    "cost": 4,
     "costType": "MAGIC",
     "isCombo": false,
     "effects": [
@@ -5483,7 +5483,7 @@
         "type": "AddAura",
         "kind": "LEECH",
         "turns": 3,
-        "amount": 2,
+        "amount": 4,
         "onOpponent": true
       }
     ],
@@ -5544,7 +5544,7 @@
   {
     "id": "179",
     "name": "Krvácení",
-    "cost": 2,
+    "cost": 3,
     "costType": "ATTACK",
     "isCombo": false,
     "effects": [
@@ -5555,8 +5555,8 @@
       {
         "type": "AddAura",
         "kind": "BLEED",
-        "turns": 2,
-        "amount": 2,
+        "turns": 3,
+        "amount": 3,
         "onOpponent": true
       }
     ],
@@ -5646,12 +5646,12 @@
     "effects": [
       {
         "type": "BuildWall",
-        "amount": 10
+        "amount": 13
       },
       {
         "type": "AddAura",
         "kind": "WATCH",
-        "turns": 3,
+        "turns": 2,
         "amount": 3,
         "onOpponent": true
       }

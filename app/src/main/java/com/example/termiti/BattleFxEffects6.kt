@@ -248,3 +248,33 @@ internal fun BattleFx.crippleTick() {
     cust({ g -> val k = clamp(t / .3) * clamp((E - t) / .4)
         g.add { g.alpha = .4 * k; g.blit(glow(0x5A8CFF), x, y, 200); for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * 2.5; g.alpha = k; g.blit(glow(0xC8DCFF), x + cos(a) * 100, y + sin(a) * 30, 16) } } }) { dt -> t += dt; t < E }
 }
+
+/**
+ * Tik Strážních věží: z věží (hradby) sesílatele vyletí salva šípů na počítadlo útoku oběti
+ * ([victimIsPlayer]); prvních [n] zásahů postupně ubere útok ([onHit] = dopad žetonu, viz BattleFxHost.holdRes).
+ */
+internal fun BattleFx.watchTick(victimIsPlayer: Boolean, n: Int, onHit: () -> Unit) {
+    val s = target; val k0 = (if (victimIsPlayer) 0 else 4) + 1
+    val z = tiles[k0] ?: FxTile(if (victimIsPlayer) 40.0 + 92 else W - 400 + 92, 14.0, 84.0, 66.0).also { tiles[k0] = it }
+    val cx = z.x + z.w / 2; val cy = z.y + z.h / 2; val cnt = max(n, 3).coerceAtMost(6)
+    snd(FxSnd.SVIST, .8)
+    for (i in 0 until cnt) at(.04 + i * .13) {
+        val x0 = s.cx + rnd(-.35, .35) * s.s; val y0 = GY - s.s * rnd(.55, .8); val x1 = cx + rnd(-.3, .3) * z.w; val y1 = cy + rnd(-.15, .25) * z.h
+        val TF = rnd(.55, .65); val ap = rnd(110, 170); val len = 70.0; var t = 0.0; var x = x0; var y = y0; var r = 0.0
+        val tx = DoubleArray(6) { x0 }; val ty = DoubleArray(6) { y0 }
+        if (i % 2 == 0) snd(FxSnd.SVIST, .5)
+        cust({ g ->
+            g.add { g.alpha = .22; g.line(tx[0], ty[0], x, y, 0xE1D7C8, 1.6) }
+            g.alpha = 1.0; g.at(x, y, r) { g.img(I.sip, -len * .9, -len * .055, len * .94, len * .11) }
+        }) { dt ->
+            t += dt; val e = clamp(t / TF); val px = x; val py = y; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - ap * 4 * e * (1 - e); if (x != px || y != py) r = atan2(y - py, x - px)
+            for (q in 0 until 5) { tx[q] = tx[q + 1]; ty[q] = ty[q + 1] }; tx[5] = px; ty[5] = py
+            if (e < 1) true else {
+                snd(FxSnd.SIP, rnd(.6, .9)); z.sh = max(z.sh, 7.0); z.gl = .7; z.gc = 0xFF3A28; z.crack = max(z.crack, .5)
+                repeat(8) { spark(x1, y1, -cos(r) * rnd(40, 220) + rnd(-80, 80), rnd(-180, 30), pickC(0xEBDCBE, 0xFF5A3C), rnd(.2, .45), w = rnd(1, 2)) }
+                if (i < n) onHit()
+                false
+            }
+        }
+    }
+}
