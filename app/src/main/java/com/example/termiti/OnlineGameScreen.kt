@@ -351,7 +351,10 @@ private fun OnlineGameplay(
     // combo karty / NextCardIsCombo boost - nekombo karta vždy rovnou ukončí tah
     // (viz GameSession.js _advanceTurn). Takže pokud jsem po svém zahrání pořád
     // na tahu, jde vždy o combo řetěz – ekvivalent offline isPlayerComboTurn.
-    val isComboTurn = gs.isMyTurn && lastCardByMe
+    val handLocked by vm.handLocked
+    // Smí hrát teď: na tahu, tah nekončí (mezistav po poslední kartě) a nečeká se na odpověď na kartu
+    val canAct = gs.isMyTurn && !gs.turnEnding && !handLocked
+    val isComboTurn = gs.isMyTurn && !gs.turnEnding && lastCardByMe
     val oppPlayedFromHand = !lastCardByMe &&
         (lastCardAction == CardAction.PLAYED || lastCardAction == CardAction.DISCARDED)
 
@@ -520,7 +523,7 @@ private fun OnlineGameplay(
         val arenaUi = GameSettings.arenaLayout
         if (arenaUi) {
             val viewingOppHand = isGameOver && showOppHand
-            val myTurn         = gs.isMyTurn && !isGameOver
+            val myTurn         = canAct && !isGameOver
             OnlineArena(
                 gs = gs, myPs = myPs, oppPs = oppPs, flight = flight, battleFx = battleFx,
                 displayHand = if (viewingOppHand) oppPs.hand else myPs.hand,
@@ -698,9 +701,9 @@ private fun OnlineGameplay(
                                     else         -> s.waitingTurn
                                 },
                                 color     = btnColor,
-                                active    = gs.isMyTurn,
+                                active    = canAct,
                                 glowColor = btnGlow,
-                                onClick   = if (gs.isMyTurn) {
+                                onClick   = if (canAct) {
                                     {
                                         SoundManager.playMenuTap()
                                         if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0)
@@ -733,7 +736,7 @@ private fun OnlineGameplay(
             val handOpp   = if (viewingOppHand) myPs else oppPs
             HandPanel(
                 hand             = displayHand,
-                isPlayerTurn     = gs.isMyTurn && !isGameOver,
+                isPlayerTurn     = canAct && !isGameOver,
                 isComboTurn      = isComboTurn && !isGameOver,
                 playerResources  = handOwner.resources,
                 onPlayCard       = { card -> vm.playCard(card.id) },

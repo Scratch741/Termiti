@@ -1655,7 +1655,9 @@ class GameSession {
     // Tah ukončila zahraná karta → nejdřív pošli stav jen s jejím účinkem, teprve pak
     // začátek dalšího tahu (lízání, suroviny, tiky aur, přelíznutí). Klient tak další
     // zprávu podrží, dokud nedoběhne animace karty, a nový tah nezačne uprostřed ní.
-    if (keepLastPlayed) this._sendStateBoth();
+    // turnEnding: v tomhle mezistavu je hrající pořád „na tahu“, ale hrát už nesmí (klient zamkne ruku;
+    // jinak šlo během animace na pomalejším zařízení zahrát další kartu, kterou server pak odmítl).
+    if (keepLastPlayed) { this._turnEnding = true; try { this._sendStateBoth(); } finally { this._turnEnding = false; } }
 
     // Reset per-card-played efektů pro hráče, který právě skončil tah
     const prevState = this.state[this.activeSide];
@@ -1929,6 +1931,7 @@ class GameSession {
       background: this.background, // stejné pro oba hráče – vybráno serverem při matchmakingu
       activeSide: this.activeSide,
       isMyTurn:   this.activeSide === side,
+      turnEnding: !!this._turnEnding,   // tah právě skončil zahranou kartou, začátek dalšího přijde vzápětí
       turnNumber: this.turnNumber,
       myState: {
         castleHP:        my.castleHP,

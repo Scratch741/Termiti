@@ -131,6 +131,8 @@ data class OnlinePlayerState(
 data class OnlineGameState(
     val activeSide       : String            = "A",
     val isMyTurn         : Boolean           = false,
+    /** Mezistav po kartě, která ukončila tah: ještě „na tahu“, ale hrát už nejde (server turnEnding). */
+    val turnEnding       : Boolean           = false,
     val turnNumber       : Int               = 1,
     val myState          : OnlinePlayerState = OnlinePlayerState(),
     val oppState         : OnlinePlayerState = OnlinePlayerState(),
@@ -574,11 +576,28 @@ class OnlineLobbyViewModel(
 
     // ── Herní akce ────────────────────────────────────────────────────────────
 
+    /**
+     * Ruka zamčená od odeslání karty do odpovědi serveru (další GAME_STATE / GAME_ERROR): bez toho šlo
+     * na pomalejším zařízení během animace poslat další kartu, kterou server odmítl. Pojistka 6 s.
+     */
+    var handLocked = mutableStateOf(false); private set
+    private var handLockJob: Job? = null
+    private fun lockHand() {
+        handLocked.value = true
+        handLockJob?.cancel()
+        handLockJob = viewModelScope.launch { delay(6_000L); handLocked.value = false }
+    }
+    private fun unlockHand() { handLockJob?.cancel(); handLockJob = null; handLocked.value = false }
+
     fun playCard(cardId: String) {
+        if (handLocked.value || gameState.value.turnEnding) return
+        lockHand()
         sendAction("PLAY_CARD", JSONObject().apply { put("cardId", cardId) })
     }
 
     fun discardCard(cardId: String) {
+        if (handLocked.value || gameState.value.turnEnding) return
+        lockHand()
         sendAction("DISCARD_CARD", JSONObject().apply { put("cardId", cardId) })
     }
 
@@ -942,6 +961,7 @@ class OnlineLobbyViewModel(
                 }
 
                 "GAME_STATE" -> {
+                    unlockHand()
                     if (bombQueued != 0 to 0) {
                         bombShown.value = (bombShown.value.first + bombQueued.first) to (bombShown.value.second + bombQueued.second)
                         bombQueued = 0 to 0
@@ -1376,6 +1396,7 @@ class OnlineLobbyViewModel(
 
                 "GAME_ERROR" -> {
                     // Dočasná chyba hry (špatná akce) – zobraz jako zprávu, nepřeruš hru
+                    unlockHand()
                     val msg = json.optString("msg", "Chyba")
                     gameLog.appendLog("⚠️ $msg")
                 }
@@ -1608,6 +1629,7 @@ class OnlineLobbyViewModel(
         return OnlineGameState(
             activeSide      = json.optString("activeSide", "A"),
             isMyTurn        = json.optBoolean("isMyTurn", false),
+            turnEnding      = json.optBoolean("turnEnding", false),
             turnNumber      = json.optInt("turnNumber", 1),
             myState         = myParsed,
             oppState        = oppParsed,
