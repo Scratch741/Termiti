@@ -390,10 +390,18 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Karty, které tahle karta vytváří (Hlava hydry, Bomba, krysy…) – menší náhled vlevo, max 2
+                    // Karty, které tahle karta vytváří (Hlava hydry, Bomba, krysy…) i další kroky řetězu
+                    // (Prastarý kolos → Probuzení → Úder kolosu) – menší náhled vlevo, max 2, nejdřív přímé
                     val spawned = remember(card.id) {
-                        (card.effects + card.discardEffects).flatMap { it.spawnIds() }.distinct()
-                            .mapNotNull { id -> viewModel.allCards.find { it.id == id } }.take(2)
+                        val found = mutableListOf<Card>()
+                        var level = listOf(card)
+                        while (level.isNotEmpty() && found.size < 2) {
+                            level = level.flatMap { c -> (c.effects + c.discardEffects).flatMap { it.spawnIds() } }.distinct()
+                                .mapNotNull { id -> viewModel.allCards.find { it.id == id } }
+                                .filter { c -> c.id != card.id && found.none { it.id == c.id } }
+                            found += level
+                        }
+                        found.take(2)
                     }
                     if (spawned.isNotEmpty()) Column(
                         verticalArrangement = Arrangement.spacedBy(10.dp),

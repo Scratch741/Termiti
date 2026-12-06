@@ -219,7 +219,7 @@ fun aiChooseAction(
         is CardEffect.DispelRandomAura -> opponent.auras.filter { it.kind !in CURSE_AURAS }.let { if (it.isEmpty()) 0 else 2 + it.sumOf { a -> auraWorth(a) } / it.size }
         // Aury: celkový účinek přes všechna kola, srážka za zpoždění (a za to, že nemusí doběhnout)
         // Plná místa na cíli a jiný druh → aura/kletba propadne (PlayerState.addAura)
-        is CardEffect.AddAura          -> if ((if (fx.onOpponent) opponent else ai).let { t -> t.auras.size >= MAX_AURAS && t.auras.none { it.kind == fx.kind } }) 0
+        is CardEffect.AddAura          -> if ((if (fx.onOpponent) opponent else ai).let { t -> !t.hasAuraSlot(fx.kind) && t.auras.none { it.kind == fx.kind } }) 0
                                           else if (fx.kind in MINE_BLOCK_AURAS) MINE_BLOCK_AURAS.getValue(fx.kind).sumOf { t ->
                                               // blokovat důl dává smysl jen pokud ho soupeř má; 2 kola = 14, 3 kola = 21
                                               if ((opponent.mines[t] ?: 0) == 0) -6 else fx.turns * 7 }

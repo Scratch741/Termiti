@@ -92,7 +92,7 @@ Lešení (Kámen 1, C: hradby +5 / zahození kámen +2), Podpěra (Kámen 1, R: 
 All `BlockMine` cards become curses: Dělostřelectvo `"021"`, Tunely `"061"`, Sabotáž `"C13"`, Ničení kamenolomu `"C14"`, Zákeřnost `"C15"`, Velká sabotáž `"C16"` (two curses). One curse kind per mine type (magic / attack / stones). Visible as a badge, removable by Očista and Hradní kaple. Same kind no longer adds turns (today blocks sum up to 5). `mineBlockedTurns` today goes through online state, GameHUD, ArenaLayout and the roguelike save – derive it from the curse or remove it everywhere.
 
 ### Aura/curse slot rule (user decision)
-- **Shared 3 slots** for own auras and curses on the player (as today) – the user chose shared over separate 3 + 3, knowing that 3 curses block own auras and 3 auras block curses.
+- ~~Shared 3 slots~~ → since 2026-12-06 **separate 3 auras + 3 curses** (user decision, two badge rows).
 - **Full = does not fit:** a new aura/curse into 3 occupied slots fizzles (today the oldest is pushed out). The card is still playable, its other effects apply. Applies to RandomAura / RandomCurse too.
 - **Same kind refreshes:** turns and amount = max of old and new (as today).
 - **Different kinds coexist** (Mor + Krvácení both tick).

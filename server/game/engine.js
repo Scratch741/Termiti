@@ -78,18 +78,19 @@ function deriveCardType(card) {
  * 1. Aplikuje odložené suroviny, které dozrály (turnsLeft → 0).
  * 2. Generuje produkci dolů (přeskočí zablokované a sníží čítač).
  */
-const MAX_AURAS = 3;
+const MAX_AURAS = 3;   // zvlášť aury a zvlášť kletby (CURSE_AURAS): každých nejvýš 3
 /** Neprůrazná magie: hrad ani hradby teď nemohou klesnout. */
 function isWarded(state) { return (state.auras || []).some(a => a.kind === 'WARD' && a.turnsLeft > 0); }
 /**
- * Přidá auru/kletbu. Aury a kletby na hráči sdílí MAX_AURAS míst: stejný druh jen obnoví kola
+ * Přidá auru/kletbu. Aury a kletby na hráči mají každé svých MAX_AURAS míst: stejný druh jen obnoví kola
  * (a hodnotu), nový druh se při plných místech nevejde a propadne (vrací false). Klient PlayerState.addAura.
  */
 function addAura(state, kind, turns, amount = 0) {
   state.auras = state.auras || [];
   const a = state.auras.find(x => x.kind === kind);
   if (a) { a.turnsLeft = Math.max(a.turnsLeft, turns); a.amount = Math.max(a.amount || 0, amount); return true; }
-  if (state.auras.length >= MAX_AURAS) return false;
+  const curse = CURSE_AURAS.has(kind);
+  if (state.auras.filter(x => CURSE_AURAS.has(x.kind) === curse).length >= MAX_AURAS) return false;
   state.auras.push({ kind, turnsLeft: turns, amount });
   return true;
 }
@@ -107,7 +108,7 @@ function castCurse(self, opponent, kind, turns, amount = 0) {
 const CURSE_CARD_EXCLUDE = new Set(['185', '186']);
 function curseCardPool() {
   return ALL_CARDS.filter(c => !c.isPlaceholder && !CURSE_CARD_EXCLUDE.has(c.id) &&
-    c.effects.some(e => (e.type === 'AddAura' && e.onOpponent && CURSE_AURAS.has(e.kind)) || e.type === 'RandomCurse'));
+    c.effects.some(e => (e.type === 'AddAura' && e.onOpponent && CURSE_AURAS.has(e.kind))));
 }
 
 /** Kletby blokující doly (dřív BlockMine): druh → blokované doly. Klient MINE_BLOCK_AURAS. */

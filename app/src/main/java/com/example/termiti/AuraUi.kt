@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -127,9 +129,17 @@ fun AuraBadges(
     }
     if (shown.isEmpty() && leaving.isEmpty()) return
     val all = shown.map { it to false } + leaving.map { it to true }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp, if (alignEnd) Alignment.End else Alignment.Start)) {
-        (if (alignEnd) all.reversed() else all).forEach { (a, gone) ->
-            key(a.kind, gone) { if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd) }
+    // První řada aury, pod ní kletby (každých max [MAX_AURAS])
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
+        for (curses in listOf(false, true)) {
+            val row = all.filter { (it.first.kind in CURSE_AURAS) == curses }
+            // Bez aur zůstane jejich řada prázdná, aby kletby byly vždy ve druhé řadě
+            if (row.isEmpty()) { if (!curses && all.isNotEmpty()) Spacer(Modifier.height(44.dp)); continue }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp, if (alignEnd) Alignment.End else Alignment.Start)) {
+                (if (alignEnd) row.reversed() else row).forEach { (a, gone) ->
+                    key(a.kind, gone) { if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd) }
+                }
+            }
         }
     }
 }
@@ -137,7 +147,7 @@ fun AuraBadges(
 /**
  * Online přijdou všechny tiky aur jednoho tahu v jednom stavu (počet kol už odečtený, vypršené aury
  * pryč), ale animace běží postupně po 1 s (BattleFxHost.auraTicks). Odznak každé tikající aury proto
- * drží předchozí podobu, dokud nezačne její animace – teprve pak ubude kolo nebo odznak zmizí.
+ * drží předchozí podobu, dokud její animace nedoběhne – teprve pak ubude kolo nebo odznak zmizí.
  * Netikající změny (kletby na doly, Neprůrazná magie…) se ukážou hned. Offline jde každý tik
  * zvlášť (GameViewModel.runAuraTicksSeq), takže tady se jen převezme stav.
  */
@@ -145,10 +155,11 @@ fun AuraBadges(
 private fun staggeredAuras(auras: List<Aura>, tickSeq: Int, ticks: List<String>, isPlayer: Boolean): List<Aura> {
     var shown by remember { mutableStateOf(auras) }
     var seenSeq by remember { mutableIntStateOf(tickSeq) }
-    val lead = if (isPlayer && LocalBattleFx.current?.onlineTurnLead == true) TURN_BANNER_MS + 80L else 0L
+    val online = LocalBattleFx.current?.onlineTurnLead == true
+    val lead = if (isPlayer && online) TURN_BANNER_MS + 80L else 0L
     LaunchedEffect(auras, tickSeq) {
         val order = ticks.distinct()
-        if (tickSeq <= seenSeq || order.size < 2 && lead == 0L) { seenSeq = tickSeq; shown = auras; return@LaunchedEffect }
+        if (tickSeq <= seenSeq || order.isEmpty() || !online) { seenSeq = tickSeq; shown = auras; return@LaunchedEffect }
         seenSeq = tickSeq
         val prev = shown
         fun build(done: Int): List<Aura> {
@@ -156,10 +167,11 @@ private fun staggeredAuras(auras: List<Aura>, tickSeq: Int, ticks: List<String>,
             return prev.mapNotNull { p -> if (p.kind in waiting) p else auras.find { it.kind == p.kind } } +
                 auras.filter { a -> prev.none { it.kind == a.kind } }
         }
+        // Kolo ubude (nebo odznak zmizí) až po dohrání animace dané aury: animace i začíná v lead + i s
         shown = build(0)
         delay(lead)
         for (i in order.indices) {
-            if (i > 0) delay(1000L)
+            delay(if (i < order.lastIndex) 1000L else 900L)
             shown = build(i + 1)
         }
     }
@@ -208,6 +220,25 @@ private fun AuraBadgeVanish(aura: Aura, onDone: () -> Unit) {
     }
 }
 
+private val CURSE_RIM = Color(0xFF9646E6)
+
+/** Kletba: fialová záře a 10 trnů kolem odznaku. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.curseThorns(pulse: Float) {
+    val c = Offset(size.width / 2, size.height / 2); val r = 20.dp.toPx()
+    drawCircle(Color(0xFF8C3CE6).copy(alpha = .28f * pulse), radius = r + 5.dp.toPx(), center = c)
+    for (i in 0 until 10) {
+        val a = i / 10.0 * 2 * PI - PI / 2; val w = .2
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(c.x + cos(a).toFloat() * (r + 5.dp.toPx()), c.y + sin(a).toFloat() * (r + 5.dp.toPx()))
+            lineTo(c.x + cos(a - w).toFloat() * (r - 1.dp.toPx()), c.y + sin(a - w).toFloat() * (r - 1.dp.toPx()))
+            lineTo(c.x + cos(a + w).toFloat() * (r - 1.dp.toPx()), c.y + sin(a + w).toFloat() * (r - 1.dp.toPx()))
+            close()
+        }
+        drawPath(path, Color(0xFF3A144E))
+        drawPath(path, Color(0xFFB06EFF), style = Stroke(width = 1.dp.toPx()))
+    }
+}
+
 @Composable
 private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
     val info = auraInfo(aura.kind) ?: return
@@ -217,6 +248,7 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
         0.55f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "aura_pulse"
     )
     val last = aura.turnsLeft <= 0   // poslední tah účinku – odznak ztlumený
+    val curse = aura.kind in CURSE_AURAS   // kletba: fialový rám s trny
     // Změna počtu kol (tik −1, Věčný plamen +2…) – letící „+N“ / „−N“ jako u surovin
     var prevTurns by remember { mutableIntStateOf(aura.turnsLeft) }
     val turnFloats = remember { mutableStateListOf<Pair<Long, Int>>() }
@@ -229,6 +261,7 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
         Modifier
             .size(44.dp)
             .graphicsLayer { alpha = if (last) .72f else 1f }
+            .then(if (curse) Modifier.drawBehind { curseThorns(pulse) } else Modifier)
             .clickable(remember { MutableInteractionSource() }, indication = null) { open = !open }
     ) {
         Box(
@@ -238,6 +271,7 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
                 .clip(CircleShape)
                 .background(Color(0xFF120E14))
                 .border(2.5.dp, info.color.copy(alpha = pulse), CircleShape)
+                .then(if (curse) Modifier.border(1.5.dp, CURSE_RIM, CircleShape) else Modifier)
         ) {
             val art = pres?.artResId
             if (art != null) Image(

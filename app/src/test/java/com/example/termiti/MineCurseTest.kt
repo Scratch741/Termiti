@@ -45,9 +45,13 @@ class MineCurseTest {
 
     @Test fun curseFizzlesWhenSlotsAreFullAndCleanseRemovesIt() {
         val me = PlayerState(); val opp = PlayerState()
-        opp.addAura(AURA_PLAGUE, 3, 3); opp.addAura(AURA_BONFIRE, 2, 3); opp.addAura(AURA_FORGE, 3, 3)
+        // 3 aury + 3 kletby zvlášť: plné aury kletbu nezablokují, plné kletby ano
+        opp.addAura(AURA_BONFIRE, 2, 3); opp.addAura(AURA_FORGE, 3, 3); opp.addAura(AURA_SHRINE, 3, 3)
+        org.junit.Assert.assertFalse(opp.addAura(AURA_QUARRY, 3, 3))
+        opp.addAura(AURA_PLAGUE, 3, 3); opp.addAura(AURA_BLEED, 2, 2); opp.addAura(AURA_LEECH, 3, 2)
+        assertEquals(6, opp.auras.size)
         applyEffects(listOf(curse(AURA_SABOTAGE, 2)), me, opp, emptyList())
-        assertEquals(listOf(AURA_PLAGUE, AURA_BONFIRE, AURA_FORGE), opp.auras.map { it.kind })
+        assertEquals(listOf(AURA_BONFIRE, AURA_FORGE, AURA_SHRINE, AURA_PLAGUE, AURA_BLEED, AURA_LEECH), opp.auras.map { it.kind })
         assertTrue(opp.mineBlockedTurns.isEmpty())
         val opp2 = PlayerState()
         applyEffects(listOf(curse(AURA_TREACHERY, 2)), me, opp2, emptyList())

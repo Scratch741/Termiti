@@ -1,0 +1,5 @@
+{"out": "design/zvuky_dalsi/kosteny_drak", "count": 4,
+ "items": [
+  {"name": "rev", "dur": 2.4, "prompt": "Short sound effect: one huge monstrous undead dragon roar, a single long sustained deep bellowing roar from a massive throat, powerful and clean, rising then fading with a cavernous echo, rattling bones underneath. Continuous roar without pauses, no gurgling, no choking, no music."},
+  {"name": "rev_hluboky", "dur": 2.4, "prompt": "Short sound effect: a giant dragon lets out a thunderous low-pitched roar, deep rumbling bass growl swelling into a loud sustained bellow, epic fantasy creature, smooth continuous roar, no gurgle, no music."}
+ ]}

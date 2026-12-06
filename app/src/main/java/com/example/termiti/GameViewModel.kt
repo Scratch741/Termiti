@@ -1433,6 +1433,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (pendingDrawCount > 0 || traps.isNotEmpty()) {
             // Postupný líz: každá karta dolízne zvlášť se zvukem + animací
             val isComboCard = card.isCombo || nextComboBoost
+            // Předchozí karta ještě čeká na animaci / hraje → líz až za frontou animací (i této karty)
+            val fxQueued = BattleFxClock.pending > 0
             gameScope.launch(crashHandler) {
                 // Zamkni hráče během lízání
                 if (traps.isEmpty()) gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
@@ -1442,6 +1444,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     val s = old.copy(playerState = player, aiState = ai)
                     s.checkWinCondition()?.let { result -> isPlayerComboTurn.value = false; scheduleGameEnd(result, s); return@launch }
                 }
+                if (fxQueued && pendingDrawCount > 0) BattleFxClock.awaitIdle()
                 repeat(pendingDrawCount) {
                     // Odstup mezi líznutími; zvuk hraje animace příletu karty (HandPanel)
                     delay(500L)
@@ -1527,11 +1530,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                         before: List<Aura> = emptyList(),
                                         snapshot: () -> GameState): Pair<GameResult, GameState>? {
         applyAuraBonuses(fired, self)
-        for ((i, a) in fired.withIndex()) {
-            self.auraTickSeq++; self.lastAuraTick = listOf(a.kind)
-            applyAuraTick(a, self, opp)
-            logAuraTicks(listOf(a), self, isPlayer)
-            val waiting = fired.drop(i + 1).map { it.kind }.toSet()
+        // Odznak aury ukazuje původní počet kol, dokud její animace nedoběhne: ve snímku tiku i
+        // čekají aury i, i+1, …; kolo ubude (nebo odznak zmizí) až se snímkem dalšího tiku / na konci.
+        fun publish(waiting: Set<String>): GameState {
             val real = self.auras.toList()
             val override = waiting.isNotEmpty() && before.isNotEmpty()
             if (override) {   // jen do zveřejněného snímku, skutečný stav se hned vrátí
@@ -1542,9 +1543,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             val st = snapshot()
             if (override) { self.auras.clear(); self.auras.addAll(real) }
             gameState.value = st
-            st.checkWinCondition()?.let { return it to st }
-            delay(if (i < fired.lastIndex) 1000L else 700L)
+            return st
         }
+        for ((i, a) in fired.withIndex()) {
+            self.auraTickSeq++; self.lastAuraTick = listOf(a.kind)
+            applyAuraTick(a, self, opp)
+            logAuraTicks(listOf(a), self, isPlayer)
+            val st = publish(fired.drop(i).map { it.kind }.toSet())
+            st.checkWinCondition()?.let { return it to st }
+            delay(if (i < fired.lastIndex) 1000L else 900L)
+        }
+        publish(emptySet())   // poslední aura dohrála → její kolo ubude
+        delay(250L)
         return null
     }
 

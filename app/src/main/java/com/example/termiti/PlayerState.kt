@@ -126,6 +126,7 @@ val LINGER_AURAS = setOf(AURA_BLOOD_MOON, AURA_CRIPPLE)
 /** Kolik karet navíc líznout kvůli Hvězdné observatoři (z aur vrácených [PlayerState.generateResources]). */
 fun auraExtraDraw(fired: List<Aura>): Int = fired.filter { it.kind == AURA_OBSERVATORY }.sumOf { it.amount }
 /** Kolik aur může mít hráč najednou (při další vypadne nejstarší). */
+/** Nejvíc aur a zvlášť nejvíc kleteb na hráči. */
 const val MAX_AURAS = 3
 
 data class PendingResource(
@@ -252,16 +253,19 @@ class PlayerState(
         attackBoostFor(SKELETON_ID).takeIf { it > 0 }?.let { put(SKELETON_ID, it) }
     }
     /**
-     * Přidá auru/kletbu. Aury a kletby na hráči sdílí [MAX_AURAS] míst: stejný druh jen obnoví
+     * Přidá auru/kletbu. Aury a kletby na hráči mají každé svých [MAX_AURAS] míst: stejný druh jen obnoví
      * počet kol (a hodnotu), nový druh se při plných místech nevejde a propadne (vrací false).
      */
     fun addAura(kind: String, turns: Int, amount: Int = 0): Boolean {
         auras.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { i ->
             val a = auras[i]; auras[i] = Aura(kind, maxOf(a.turnsLeft, turns), maxOf(a.amount, amount)); return true }
-        if (auras.size >= MAX_AURAS) return false
+        if (!hasAuraSlot(kind)) return false
         auras.add(Aura(kind, turns, amount))
         return true
     }
+
+    /** Vejde se nová aura/kletba druhu [kind]? Aury a kletby ([CURSE_AURAS]) mají každé [MAX_AURAS] míst. */
+    fun hasAuraSlot(kind: String): Boolean = auras.count { (it.kind in CURSE_AURAS) == (kind in CURSE_AURAS) } < MAX_AURAS
 
     /** Konec tahu vlastníka: aury s počtem kol 0 (Krvavý měsíc, Ochromení) dosloužily. */
     fun expireAuras() { auras.removeAll { it.turnsLeft <= 0 } }
@@ -406,5 +410,5 @@ fun castCurse(self: PlayerState, opponent: PlayerState, kind: String, turns: Int
 private val CURSE_CARD_EXCLUDE = setOf("185", "186")
 fun curseCardPool(allCards: List<Card>): List<Card> = allCards.filter { c ->
     !c.isPlaceholder && c.id !in CURSE_CARD_EXCLUDE &&
-        c.effects.any { (it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS) || it is CardEffect.RandomCurse }
+        c.effects.any { it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS }
 }
