@@ -225,7 +225,7 @@ object CardPresentation {
         "051" to CardPres("Zaútočí za 14, poškodí hrad −8, chaos +3.",
             R.drawable.art_drak, "Útok",
             artScale = 0.80f, soundResId = R.raw.dragon_breath),   // čtvercový art 512×512 (2026-11-19)
-        "052" to CardPres("Poškodí hrad −16. Chaos +4.",
+        "052" to CardPres("Poškodí hrad −18. Chaos +4.",
             R.drawable.art_demon, "Útok",
             artScale = 0.80f, soundResId = R.raw.demon_laugh),   // čtvercový art 512×512 (2026-11-19)
         "053" to CardPres("Poškodí hradby −10, útok +2.",

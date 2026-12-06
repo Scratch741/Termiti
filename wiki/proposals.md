@@ -100,6 +100,22 @@ All `BlockMine` cards become curses: Dělostřelectvo `"021"`, Tunely `"061"`, S
 
 ---
 
+## Aura/curse tutors: play straight from the deck (idea, 2026-12-06)
+
+**Status: idea.** User request: cards for the aura and curse archetypes that pull aura / curse cards from the deck and **play them at once**, like Hearthstone's *Mysterious Challenger* (puts one of each different Secret from your deck into play).
+
+Sketches (values not balanced yet, compare with [[cards/catalog]] before choosing):
+- **Aura version** – e.g. "Plays 2 different aura cards from your deck." Only cards whose effect is an own aura (`AddAura` without `onOpponent`), different kinds, for free; their other effects happen too.
+- **Curse version** – e.g. "Plays 2 different curse cards (Kletba (X)) from your deck on the opponent." Pool = `curseCardPool` (cards with "Kletba (X)", without Temný kodex / Prokletá koruna).
+- A legendary "challenger" that does both (1 aura + 1 curse) is possible too.
+
+Open questions:
+- Played for free, or only the aura/curse part of the card (without attacks / builds)?
+- Do the played cards count as "played this turn" (Momentum, per-card triggers, combo)?
+- Slot limits: 3 auras + 3 curses – a played card whose aura does not fit still goes to the discard pile?
+- Super random mode: the deck may have no such card → fallback (draw a card? random aura/curse?) so the card is not dead.
+- Online: needs a new server effect (e.g. `PlayFromDeck { filter, count }`) + client animation (card flies from the deck to the slot, then its own FX), and AI scoring.
+
 ## Balance TODO: Archmág (128) – lízací smyčka
 
 **Status:** design · noted 2026-10-20 at the user's request, **to be changed later**

@@ -2670,3 +2670,5 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - 2026-12-06 — plán: friend systém jako v Hearthstone (seznam přátel, 1v1 výzva, textové zprávy) až po přihlášení přes Google – zapsáno v wiki/systems/roadmap-accounts-monetization.md.
 - 2026-12-06 — oprava online: po nekombo kartě šlo na pomalejším zařízení (tablet) během animace zahrát další kartu (server ji odmítl, z ruky jen zmizela). Příčina: mezistav z `_advanceTurn(keepLastPlayed)` má `isMyTurn: true` a klient další stav drží do konce animací. Server teď v mezistavu posílá `turnEnding: true`; klient (`OnlineGameState.turnEnding`, `canAct` v OnlineGameScreen) v něm ruku i Konec tahu zamkne a navíc zamkne ruku od odeslání karty do další odpovědi serveru (`handLocked`, pojistka 6 s).
 - 2026-12-06 — Velká sabotáž `"C16"`: Kletba (3) → Kletba (2) (`aura('GREAT_SABOTAGE',2,0,true)`, RANDOM_CURSES klient i server).
+- 2026-12-06 — Démon `"052"`: poškození hradu −16 → −18 (`ac(18)`).
+- 2026-12-06 — návrh (idea): karty archetypů aur a kleteb, které zahrají aury/kletby rovnou z balíčku (jako Mysterious Challenger) – wiki/proposals.md.

@@ -154,7 +154,7 @@ const RAW = [
   ['049','Jed',            3,'ATTACK',0,[ap(3), dr('MAGIC',3), ar('CHAOS',2)], 'RARE'],
   ['050','Podkopání hradeb',4,'ATTACK',0,[ap(8), dr('STONES',4)],       'RARE'],
   ['051','Drak',          11,'ATTACK',0,[ap(14), ac(8), ar('CHAOS',3)],'LEGENDARY'],
-  ['052','Démon',         14,'ATTACK',0,[ac(16), ar('CHAOS',4)],       'LEGENDARY'],
+  ['052','Démon',         14,'ATTACK',0,[ac(18), ar('CHAOS',4)],       'LEGENDARY'],
   ['053','Plamenomet',     3,'ATTACK',0,[aw(10), ar('ATTACK',2)],      'RARE'],
   ['054','Válečný pochod', 5,'ATTACK',0,[ap(13), ar('ATTACK',2)],      'EPIC'],
   ['055','Poslední vzdor', 2,'ATTACK',0,[ap(3), ar('ATTACK',1), cd(wB(5), ac(8))], 'EPIC'],

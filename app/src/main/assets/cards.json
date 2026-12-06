@@ -1198,7 +1198,7 @@
     "effects": [
       {
         "type": "AttackCastle",
-        "amount": 16
+        "amount": 18
       },
       {
         "type": "AddResource",

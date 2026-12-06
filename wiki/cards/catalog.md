@@ -85,7 +85,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 169 | Kostěný drak | 8 | E | Zaútočí za 10 + ½ odhazovacího balíčku. |  |
 | 078 | Upíří drak | 10 | L | Poškodí hrad −10, ukradni 4 magie a 4 útoku, chaos +3. | 21.7 |
 | 051 | Drak | 11 | L | Zaútočí za 14, poškodí hrad −8, chaos +3. | 25.9 |
-| 052 | Démon | 14 | L | Poškodí hrad −16. Chaos +4. | 22.8 |
+| 052 | Démon | 14 | L | Poškodí hrad −18. Chaos +4. | 25.4 |
 | 142 | Úder kolosu *(jen vložená)* | 20 | L | Zaútočí za 70. | 70.0 |
 
 ## Magie
