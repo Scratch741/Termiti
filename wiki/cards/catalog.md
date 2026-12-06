@@ -283,7 +283,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C46 | Entropická vlna | 6 | R | Poškodí hrad −7, soupeř ztratí 3 od každého zdroje. | 13.9 |
 | 186 | Prokletá koruna | 7 | L | Sešle na soupeře kletbu. Zamíchá 3 kletby do balíčku. Aura (∞): tvé kletby jsou 2× silnější. |  |
 | C09 | Chaotická krize | 7 | L | Soupeř ztratí 6 od každého zdroje. | 9.6 |
-| C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (3): soupeřovy doly magie a kamene nevyrábí. |  |
+| C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (2): soupeřovy doly magie a kamene nevyrábí. |  |
 | C20 | Prázdná mysl | 7 | L | Znič 3 náhodné karty ze soupeřovy ruky. |  |
 | C39 | Velký zmatek | 7 | L | Oba hráči zahodí celou ruku a líznou stejný počet nových karet. |  |
 | C12 | Anarchie | 8 | L | Ukradni 5 od každého zdroje. | 18.0 |

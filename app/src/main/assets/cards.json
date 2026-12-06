@@ -2755,7 +2755,7 @@
       {
         "type": "AddAura",
         "kind": "GREAT_SABOTAGE",
-        "turns": 3,
+        "turns": 2,
         "amount": 0,
         "onOpponent": true
       }

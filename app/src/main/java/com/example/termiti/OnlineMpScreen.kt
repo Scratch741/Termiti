@@ -526,17 +526,34 @@ private fun LobbyPanel(
     ) { centerW, H ->
         MenuHeader(centerW, H, "Online lobby") {
             if (errorMsg.isNotBlank()) HeaderNote(errorMsg, H, OnRed)
-            else if (maintActive) {
-                val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(maintAt))
-                val mins = ((maintAt - now + 59_999) / 60_000).toInt()
-                val left = if (mins >= 60) "${mins / 60} h ${mins % 60} min" else "$mins min"
-                HeaderNote((if (queueClosed) s.onlineMaintenanceClosed else s.onlineMaintenanceSoon).format(clock, left) +
-                    (if (maintNote.isNotBlank()) " $maintNote" else ""), H, if (queueClosed) OnRed else Gold)
-            }
         }
         MenuBody(centerW, H) {
             // Volby jako nápisy a otazníky s pravidly stejně jako v hlavním menu a v nabídce Hrát
             val optW = centerW * 0.95f
+            // Upozornění na údržbu: vlastní tmavý box nad volbami (v hlavičce s pevnou výškou se nevešel)
+            if (maintActive && errorMsg.isBlank()) {
+                val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(maintAt))
+                val mins = ((maintAt - now + 59_999) / 60_000).toInt()
+                val left = if (mins >= 60) "${mins / 60} h ${mins % 60} min" else "$mins min"
+                val accent = if (queueClosed) OnRed else Gold
+                Box(
+                    Modifier
+                        .padding(bottom = H * 0.012f)
+                        .width(centerW * 0.9f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xE6120D0A))
+                        .border(1.5.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        (if (queueClosed) s.onlineMaintenanceClosed else s.onlineMaintenanceSoon).format(clock, left) +
+                            (if (maintNote.isNotBlank()) " $maintNote" else ""),
+                        color = accent, fontSize = (H.value * 0.026f).sp, fontWeight = FontWeight.Bold,
+                        lineHeight = (H.value * 0.033f).sp, textAlign = TextAlign.Center, maxLines = 3
+                    )
+                }
+            }
             Column(Modifier.menuVeil(), horizontalAlignment = Alignment.CenterHorizontally) {
                 MenuTextOption(s.ownDeck, H, optW, enabled = !queueClosed, onHelp = { rules = s.ownDeck to s.rulesOnlineConstructed }, onClick = { vm.joinQueue(superRandom = false) })
                 MenuOptionDivider(centerW * 0.55f)

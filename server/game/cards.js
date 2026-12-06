@@ -230,7 +230,7 @@ const RAW = [
   ['C13','Sabotáž',         5,'CHAOS',0,[dm('MAGIC',1),  aura('SABOTAGE',2,0,true)],                           'EPIC'],
   ['C14','Ničení kamenolomu',5,'CHAOS',0,[dm('STONES',1), aura('QUARRY_WRECK',2,0,true)],                          'EPIC'],
   ['C15','Zákeřnost',       5,'CHAOS',0,[dm('ATTACK',1), aura('TREACHERY',2,0,true)],                           'EPIC'],
-  ['C16','Velká sabotáž',   7,'CHAOS',0,[dm('MAGIC',1), dm('STONES',1), aura('GREAT_SABOTAGE',3,0,true)], 'LEGENDARY'],
+  ['C16','Velká sabotáž',   7,'CHAOS',0,[dm('MAGIC',1), dm('STONES',1), aura('GREAT_SABOTAGE',2,0,true)], 'LEGENDARY'],
 
   // ── Chaos – krádež karet ──────────────────────────────────────────────────
   ['C17','Telekineze',      3,'CHAOS',0,[sc(1)],               'EPIC'],

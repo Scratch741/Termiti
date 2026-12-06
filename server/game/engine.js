@@ -138,7 +138,7 @@ const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 
 const RANDOM_CURSES = [
   ['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 4], ['PRICE', 1, 1], ['HEX', 2, 2], ['BLEED', 3, 3],
   ['WATCH', 2, 3], ['SHELLING', 1, 0], ['TUNNELS', 1, 0], ['SABOTAGE', 2, 0], ['QUARRY_WRECK', 2, 0], ['TREACHERY', 2, 0],
-  ['GREAT_SABOTAGE', 3, 0],
+  ['GREAT_SABOTAGE', 2, 0],
 ];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
 const PERMANENT_AURAS = new Set(['LICH', 'CODEX', 'CROWN']);

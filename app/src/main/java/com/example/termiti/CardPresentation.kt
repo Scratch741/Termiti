@@ -672,7 +672,7 @@ object CardPresentation {
         "C15" to CardPres("Znič 1 důl útoku.\n**Kletba (2):** soupeřův důl útoku nevyrábí.",
             R.drawable.art_zakernost, "Chaos",
             artScale = 0.80f, soundResId = R.raw.zakernost),
-        "C16" to CardPres("Znič 1 důl magie a 1 důl kamene. **Kletba (3):** soupeřovy doly magie a kamene nevyrábí.",
+        "C16" to CardPres("Znič 1 důl magie a 1 důl kamene. **Kletba (2):** soupeřovy doly magie a kamene nevyrábí.",
             R.drawable.art_velka_sabotaz, "Chaos",
             artScale = 0.80f, soundResId = R.raw.velka_sabotaz),
 

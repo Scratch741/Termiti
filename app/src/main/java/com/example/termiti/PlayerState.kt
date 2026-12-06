@@ -106,7 +106,7 @@ val RANDOM_CURSES = listOf(
     Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 4),
     Triple(AURA_PRICE, 1, 1), Triple(AURA_HEX, 2, 2), Triple(AURA_BLEED, 3, 3), Triple(AURA_WATCH, 2, 3),
     Triple(AURA_SHELLING, 1, 0), Triple(AURA_TUNNELS, 1, 0), Triple(AURA_SABOTAGE, 2, 0), Triple(AURA_QUARRY_WRECK, 2, 0),
-    Triple(AURA_TREACHERY, 2, 0), Triple(AURA_GREAT_SABOTAGE, 3, 0),
+    Triple(AURA_TREACHERY, 2, 0), Triple(AURA_GREAT_SABOTAGE, 2, 0),
 )
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
