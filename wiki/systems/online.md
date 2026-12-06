@@ -174,6 +174,22 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 - **Unknown cards show as placeholders.** A client older than the server used to drop unknown card IDs (`continue` in `parseCardArray`), so the card was invisible though the server had it in hand. Now `unknownCard()` builds a placeholder from the server-sent `name`, `cost`, `costType`, `rarity`, `isCombo`, with the description `onlineUnknownCardDesc` ("update the app") and no effects; it can be played, the server resolves it. Used for hand, decision options, `lastPlayedCard` and `CARD_LOST`. The server therefore sends `isCombo` in `_serializeHand` and the card face (`cardFace()`) in every `CARD_LOST`. Unknown aura/curse kinds are still not shown.
 - Small fixes: the Očista log reads `CARD_MAP.get(...)` (it is a `Map`), `DecisionChooseResource` caps at `MAX_RESOURCE`, copy/stolen card IDs get a counter suffix (`Date.now()` alone could repeat).
 
+## Scheduled maintenance (2026-12-06)
+
+- Admin plans it: `GET /admin/maintenance?key=<admin key>&in=<minutes>&msg=<text>` (or `&at=<ISO time>`, max 7 days ahead), `?cancel=1` cancels, no parameters = current state (JSON). After opening `/?key=...` once the cookie is enough.
+- Every connected player gets `{ type:"MAINTENANCE", at, closeAt, msg, serverTimeMs }` (also right after `WELCOME`; `at: 0` = cancelled). New clients show a countdown banner in the online lobby (`OnlineLobbyViewModel.maintenanceAt`, `LobbyPanel`); times are shifted to the local clock via `serverTimeMs`.
+- `MAINTENANCE_CLOSE_MIN` (30) minutes before: the queue closes. Waiting players are removed with `ERROR code MAINTENANCE` (older clients show it as a warning in the lobby), new `QUEUE_JOIN` is refused, the lobby buttons are disabled and the banner turns red. Running games finish normally.
+- The plan is stored in `server/data/maintenance.json` and survives a restart; a plan whose time has passed is deleted on startup (= the maintenance happened). `/status` shows `maintenanceAt` and `queueClosed`.
+- Typical use: `in=45` → 15 min of warning with open queue, then 30 min for running games to finish, then deploy.
+
+## Admin page: bans, player deletion, seasons (2026-12-06)
+
+- `GET /admin` (admin key / cookie): maintenance (plan / cancel), current season + archive, ban list, player table (leaderboard players + connected players who never played; search `?q=`). Actions are POST forms to `/admin/action` (`action` = maint, maintcancel, ban, unban, delete, season), answered with a 303 redirect back to `/admin?ok=|err=`. Logic in `server.js` `adminAction()`, storage `game/AdminStore.js`, HTML `game/AdminPage.js`.
+- **Ban** (`data/bans.json`): by deviceId and/or nickname (case-insensitive), reason, days (empty = permanent); expired bans drop out on read. Checked right before a new lobby join in `JOIN` and in `QUEUE_JOIN` → `ERROR code BANNED` with the reason and end time. Reconnect into a running game still passes (the game finishes), the queue is then refused. Banning an online player removes them from the queue and, if not in a game, sends the error at once.
+- **Delete player**: `ratingSystem.deletePlayer` removes the entry (previous file stays in `ratings.json.bak`). If the device plays again, a fresh entry is created – combine with a ban to keep someone out.
+- **New season**: confirm by typing „NOVÁ SEZÓNA“. Writes `data/seasons/season-N.json` (final leaderboards, public at `/season?n=N`, list at `/season`) and `season-N-ratings.json` (full backup), then `resetAllModes()` (names stay, all ratings back to 1000) and `data/season.json` → N+1. `WELCOME` carries `season` (client ignores it for now).
+- `/` links to `/season` and, for the admin, to `/admin`.
+
 ## Related pages
 - [[architecture]] — technical architecture, versioning
 - [[cards/decisions]] — Decision mechanic

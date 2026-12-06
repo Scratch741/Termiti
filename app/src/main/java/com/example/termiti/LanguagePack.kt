@@ -297,6 +297,8 @@ data class LanguagePack(
                 "mulliganWaitingOpponentTimer" to str("mulliganWaitingOpponentTimer", "Čekám na soupeře… (%d s)"),
                 "mulliganInstruction" to str("mulliganInstruction",     "Klikni na karty, které chceš **vyměnit** za nové z balíčku"),
                 "onlineUnknownCardDesc" to str("onlineUnknownCardDesc", "Tuhle kartu tvoje verze hry nezná. Aktualizuj aplikaci, ať vidíš, co dělá."),
+                "onlineMaintenanceSoon" to str("onlineMaintenanceSoon", "🔧 Údržba serveru v %1$s (za %2$s). Fronta se zavře 30 min předem."),
+                "onlineMaintenanceClosed" to str("onlineMaintenanceClosed", "🔧 Údržba serveru v %1$s (za %2$s). Nové hry teď nejde začít."),
                 "mulliganSelected" to str("mulliganSelected",        "**Vybráno: %d** — klikni znovu pro zrušení"),
                 "mulliganPlayNoSwap" to str("mulliganPlayNoSwap",      "Hrát bez výměny"),
                 "mulliganSwap" to str("mulliganSwap",            "Vyměnit"),

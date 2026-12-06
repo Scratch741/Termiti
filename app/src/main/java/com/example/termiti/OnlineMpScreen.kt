@@ -492,6 +492,15 @@ private fun LobbyPanel(
     val s               = LocalStrings.current
     val selectedDeckIdx by vm.selectedDeckIndex
     val errorMsg        by vm.errorMsg
+    val maintAt         by vm.maintenanceAt
+    val maintCloseAt    by vm.maintenanceCloseAt
+    val maintNote       by vm.maintenanceNote
+    // Odpočet do údržby (obnova po 15 s); po jejím čase banner zmizí
+    val now by produceState(System.currentTimeMillis(), maintAt) {
+        while (maintAt > 0) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(15_000L) }
+    }
+    val maintActive = maintAt > now
+    val queueClosed = maintActive && now >= maintCloseAt
     var pickingDeck     by remember { mutableStateOf(false) }
     var rules           by remember { mutableStateOf<Pair<String, String>?>(null) }
 
@@ -517,14 +526,21 @@ private fun LobbyPanel(
     ) { centerW, H ->
         MenuHeader(centerW, H, "Online lobby") {
             if (errorMsg.isNotBlank()) HeaderNote(errorMsg, H, OnRed)
+            else if (maintActive) {
+                val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(maintAt))
+                val mins = ((maintAt - now + 59_999) / 60_000).toInt()
+                val left = if (mins >= 60) "${mins / 60} h ${mins % 60} min" else "$mins min"
+                HeaderNote((if (queueClosed) s.onlineMaintenanceClosed else s.onlineMaintenanceSoon).format(clock, left) +
+                    (if (maintNote.isNotBlank()) " $maintNote" else ""), H, if (queueClosed) OnRed else Gold)
+            }
         }
         MenuBody(centerW, H) {
             // Volby jako nápisy a otazníky s pravidly stejně jako v hlavním menu a v nabídce Hrát
             val optW = centerW * 0.95f
             Column(Modifier.menuVeil(), horizontalAlignment = Alignment.CenterHorizontally) {
-                MenuTextOption(s.ownDeck, H, optW, onHelp = { rules = s.ownDeck to s.rulesOnlineConstructed }, onClick = { vm.joinQueue(superRandom = false) })
+                MenuTextOption(s.ownDeck, H, optW, enabled = !queueClosed, onHelp = { rules = s.ownDeck to s.rulesOnlineConstructed }, onClick = { vm.joinQueue(superRandom = false) })
                 MenuOptionDivider(centerW * 0.55f)
-                MenuTextOption(s.superRandom, H, optW, onHelp = { rules = s.superRandom to s.rulesOnlineSuperRandom }, onClick = { vm.joinQueue(superRandom = true) })
+                MenuTextOption(s.superRandom, H, optW, enabled = !queueClosed, onHelp = { rules = s.superRandom to s.rulesOnlineSuperRandom }, onClick = { vm.joinQueue(superRandom = true) })
                 MenuOptionDivider(centerW * 0.55f)
                 MenuTextOption(
                     "${s.mpDeckLabel} · ", H, optW,

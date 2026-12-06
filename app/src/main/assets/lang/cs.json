@@ -197,6 +197,8 @@
     "mulliganWaitingOpponentTimer": "Čekám na soupeře… (%d s)",
     "mulliganInstruction": "Klikni na karty, které chceš **vyměnit** za nové z balíčku",
     "onlineUnknownCardDesc": "Tuhle kartu tvoje verze hry nezná. Aktualizuj aplikaci, ať vidíš, co dělá.",
+    "onlineMaintenanceSoon": "🔧 Údržba serveru v %1$s (za %2$s). Fronta se zavře 30 min předem.",
+    "onlineMaintenanceClosed": "🔧 Údržba serveru v %1$s (za %2$s). Nové hry teď nejde začít.",
     "mulliganSelected": "**Vybráno: %d** — klikni znovu pro zrušení",
     "mulliganPlayNoSwap": "Hrát bez výměny",
     "mulliganSwap": "Vyměnit",

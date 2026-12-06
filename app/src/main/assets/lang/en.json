@@ -197,6 +197,8 @@
     "mulliganWaitingOpponentTimer": "Waiting for opponent… (%ds)",
     "mulliganInstruction": "Tap the cards you want to **swap** for new ones from your deck",
     "onlineUnknownCardDesc": "Your version of the game doesn't know this card. Update the app to see what it does.",
+    "onlineMaintenanceSoon": "🔧 Server maintenance at %1$s (in %2$s). The queue closes 30 min before.",
+    "onlineMaintenanceClosed": "🔧 Server maintenance at %1$s (in %2$s). New games can't be started now.",
     "mulliganSelected": "**Selected: %d** — tap again to deselect",
     "mulliganPlayNoSwap": "Play without swapping",
     "mulliganSwap": "Swap",

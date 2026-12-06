@@ -178,6 +178,10 @@ class OnlineLobbyViewModel(
     var onlineCount  = mutableStateOf(0);  private set
     var queueSize    = mutableStateOf(0);  private set
     var statusMsg    = mutableStateOf(""); private set
+    /** Naplánovaná údržba serveru (místní čas, ms; 0 = žádná) a kdy se zavře fronta – zpráva MAINTENANCE. */
+    var maintenanceAt      = mutableStateOf(0L); private set
+    var maintenanceCloseAt = mutableStateOf(0L); private set
+    var maintenanceNote    = mutableStateOf(""); private set
     var errorMsg     = mutableStateOf(""); private set
     var matchInfo    = mutableStateOf<OnlineMatchInfo?>(null); private set
     /** Pozadí bojiště pro tenhle zápas – vybráno JEDNOU při MATCH_FOUND, online hra nikdy není kampaň. */
@@ -778,6 +782,7 @@ class OnlineLobbyViewModel(
             when (json.optString("type")) {
 
                 "WELCOME" -> {
+                    maintenanceAt.value = 0L   // platný plán server pošle hned po WELCOME (MAINTENANCE)
                     onlineCount.value    = json.optInt("online", 0)
                     queueSize.value      = json.optInt("queue",  0)
                     // Načti statistiky ze všech módů (ratings = { normal: {...}, super_random: {...} })
@@ -824,6 +829,15 @@ class OnlineLobbyViewModel(
                 "COUNT" -> {
                     onlineCount.value = json.optInt("online", 0)
                     queueSize.value   = json.optInt("queue",  0)
+                }
+
+                // Plán údržby (at = 0 → zrušeno); časy převedené na místní hodiny podle serverTimeMs
+                "MAINTENANCE" -> {
+                    val at = json.optLong("at", 0L)
+                    val shift = System.currentTimeMillis() - json.optLong("serverTimeMs", System.currentTimeMillis())
+                    maintenanceAt.value      = if (at > 0) at + shift else 0L
+                    maintenanceCloseAt.value = if (at > 0) json.optLong("closeAt", at) + shift else 0L
+                    maintenanceNote.value    = json.optString("msg", "")
                 }
 
                 "QUEUE_OK" -> {

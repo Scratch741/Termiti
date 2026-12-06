@@ -177,6 +177,35 @@ class RatingSystem {
       .map((p, i) => ({ rank: i + 1, ...p }));
   }
 
+  // ── Správa (stránka /admin) ────────────────────────────────────────────────
+
+  /** Všichni hráči pro správce: [{ deviceId, name, lastSeen, modes }], naposledy viděné první. */
+  listPlayers() {
+    return Object.entries(this._data)
+      .map(([deviceId, d]) => ({ deviceId, name: d.name, lastSeen: d.lastSeen, modes: d.modes || {} }))
+      .sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)));
+  }
+
+  /** Smaže hráče ze žebříčku. Předchozí stav zůstane v ratings.json.bak. @returns smazaný záznam nebo null */
+  deletePlayer(deviceId) {
+    const d = this._data[deviceId];
+    if (!d) return null;
+    delete this._data[deviceId];
+    this._save();
+    console.log(`[Rating] Hráč "${d.name}" (${deviceId}) smazán správcem`);
+    return d;
+  }
+
+  /** Kopie všech dat (záloha při konci sezóny). */
+  exportAll() { return JSON.parse(JSON.stringify(this._data)); }
+
+  /** Nová sezóna: všem hráčům smaže statistiky módů (rating znovu od BASE_RATING); jména zůstanou. */
+  resetAllModes() {
+    for (const d of Object.values(this._data)) d.modes = {};
+    this._save();
+    console.log(`[Rating] Ratingy vynulovány (nová sezóna), hráčů: ${Object.keys(this._data).length}`);
+  }
+
   /**
    * Vrátí celkový počet unikátních hráčů ve všech módech.
    */

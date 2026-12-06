@@ -13,12 +13,13 @@
  *   { type:"PING" }
  *
  * Server → Klient:
- *   { type:"WELCOME",           online:N, queue:N }
+ *   { type:"WELCOME",           online:N, queue:N, ratings:{...}, season:N }
  *   { type:"COUNT",             online:N, queue:N }
  *   { type:"QUEUE_OK" }
  *   { type:"MATCH_FOUND",       gameId:"...", opponentName:"...", opponentAvatar:"...", opponentCastleSkin:"...", opponentWallSkin:"...", background:"...", side:"A"|"B" }
  *   { type:"VERSION_MISMATCH",  server:N, client:N, msg:"..." }
- *   { type:"ERROR",             msg:"..." }
+ *   { type:"ERROR",             msg:"...", code?:"DECK_INVALID"|"MAINTENANCE"|"BANNED" }
+ *   { type:"MAINTENANCE",       at:ms (0 = zrušeno), closeAt:ms, msg:"...", serverTimeMs }
  *   { type:"PONG" }
  *
  * ── Game protokol ────────────────────────────────────────────────────────────
@@ -53,6 +54,8 @@ const { validateDeckIds } = require('./game/cards');
 const { ratingSystem } = require('./game/RatingSystem');
 const { cleanupOldLogs } = require('./game/GameLogger');
 const { parseReplay, listReplays, buildListHtml, buildViewerHtml, isFinished, publicReplay } = require('./game/ReplayViewer');
+const adminStore = require('./game/AdminStore');
+const { buildAdminHtml, buildSeasonHtml } = require('./game/AdminPage');
 
 // Smaž staré logy při startu + jednou denně
 cleanupOldLogs();
@@ -200,6 +203,8 @@ const httpServer = http.createServer((req, res) => {
       games:        games.size,
       totalPlayers: ratingSystem.getTotalPlayers(),
       serverTimeMs: Date.now(),
+      maintenanceAt: maintenance ? maintenance.at : 0,
+      queueClosed:  queueClosed(),
     }));
     return;
   }
@@ -213,6 +218,62 @@ const httpServer = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'image/webp');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     fs.createReadStream(full).pipe(res);
+    return;
+  }
+
+  // ── GET /admin → stránka správy (jen správce) ──────────────────────────
+  if (path === '/admin') {
+    if (!requireAdmin(req, res, url)) return;
+    const online = new Map();
+    for (const p of players.values()) online.set(p.deviceId || p.name, { name: p.name, deviceId: p.deviceId, gameId: p.gameId });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(buildAdminHtml({
+      q: url.searchParams.get('q'), ok: url.searchParams.get('ok'), err: url.searchParams.get('err'),
+      players: ratingSystem.listPlayers(), online, bans: adminStore.listBans(), findBan: adminStore.findBan,
+      maintenance, closeAt: maintenanceCloseAt(), queueClosed: queueClosed(), closeMin: MAINTENANCE_CLOSE_MIN,
+      season: adminStore.currentSeason(), seasons: adminStore.listSeasons(),
+    }));
+    return;
+  }
+
+  // ── POST /admin/action → akce ze stránky správy (formuláře) ────────────
+  if (path === '/admin/action' && req.method === 'POST') {
+    if (!requireAdmin(req, res, url)) return;
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 8192) req.destroy(); });
+    req.on('end', () => {
+      const f = new URLSearchParams(body);
+      let ok = '', err = '';
+      try { ok = adminAction(f); } catch (e) { err = e.message; }
+      res.writeHead(303, { Location: '/admin?' + new URLSearchParams(err ? { err } : { ok }).toString() });
+      res.end();
+    });
+    return;
+  }
+
+  // ── GET /season?n=N → veřejný archiv uzavřené sezóny ────────────────────
+  if (path === '/season') {
+    const n = parseInt(url.searchParams.get('n') || '', 10);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(buildSeasonHtml(Number.isInteger(n) ? adminStore.readSeason(n) : null, adminStore.listSeasons()));
+    return;
+  }
+
+  // ── GET /admin/maintenance → plán údržby (jen správce) ──────────────────
+  //   ?in=<minuty> nebo ?at=<ISO čas>, volitelně &msg=<text>; ?cancel=1 zruší; bez parametrů jen stav
+  if (path === '/admin/maintenance') {
+    if (!requireAdmin(req, res, url)) return;
+    const q = url.searchParams;
+    let err = null;
+    if (q.get('cancel')) setMaintenance(null);
+    else if (q.get('in') || q.get('at')) {
+      const at = q.get('in') ? Date.now() + Math.round(parseFloat(q.get('in')) * 60_000) : Date.parse(q.get('at'));
+      if (!Number.isFinite(at) || at <= Date.now() || at > Date.now() + 7 * 86_400_000) err = 'Čas musí být v budoucnu (nejvýš 7 dní).';
+      else setMaintenance({ at, msg: String(q.get('msg') || '').slice(0, 200) });
+    }
+    res.writeHead(err ? 400 : 200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: err || undefined, maintenance, closeAt: maintenanceCloseAt() || undefined, queueClosed: queueClosed(), closeMinutesBefore: MAINTENANCE_CLOSE_MIN }, null, 2));
     return;
   }
 
@@ -461,6 +522,8 @@ const httpServer = http.createServer((req, res) => {
         <a class="btn btn-gold" href="/">🏆 Žebříček</a>
         <a class="btn btn-teal" href="/replays">🎬 Replaye</a>
         <a class="btn btn-muted" href="/crash-logs">🐛 Crash logy</a>
+        <a class="btn btn-teal" href="/season">📜 Sezóny</a>
+        ${isAdmin(req, url) ? '<a class="btn btn-gold" href="/admin">⚙️ Správa</a>' : ''}
       </div>
       <p><span class="badge">🟢 ${players ? players.size : 0} online</span></p>
       ${replayRows ? `
@@ -572,6 +635,105 @@ const superQueue = [];        // super náhodný (50 karet, 15/15/15/5)
 
 // Aktivní hry: Map<gameId, GameSession>
 const games = new Map();
+
+// ── Plánovaná údržba ──────────────────────────────────────────────────────────
+// Správce naplánuje údržbu (/admin/maintenance?in=<min>&msg=...), všichni připojení dostanou
+// MAINTENANCE a nové verze klienta ukážou banner. MAINTENANCE_CLOSE_MIN před začátkem se zavře
+// fronta: čekající se z ní vyřadí s ERROR code MAINTENANCE (starší klienti ho ukážou v lobby
+// jako varování) a nové vstupy se odmítnou. Rozehrané hry doběhnou. Plán se ukládá do
+// data/maintenance.json; po startu serveru po čase údržby se smaže (údržba proběhla).
+const MAINTENANCE_CLOSE_MIN = 30;
+const MAINTENANCE_FILE = nodePath.join(__dirname, 'data', 'maintenance.json');
+let maintenance = null;   // { at: ms, msg: string } | null
+let maintenanceTimer = null;
+try {
+  const m = JSON.parse(fs.readFileSync(MAINTENANCE_FILE, 'utf8'));
+  if (m && m.at > Date.now()) maintenance = { at: m.at, msg: String(m.msg || '') };
+  else fs.rmSync(MAINTENANCE_FILE, { force: true });
+} catch (e) { /* žádná naplánovaná */ }
+
+function maintenanceCloseAt() { return maintenance ? maintenance.at - MAINTENANCE_CLOSE_MIN * 60_000 : 0; }
+/** Fronta je zavřená (blíží se údržba). */
+function queueClosed() { return !!maintenance && Date.now() >= maintenanceCloseAt(); }
+/** Zpráva pro klienty; at = 0 → údržba zrušena. */
+function maintenanceMsg() {
+  return maintenance
+    ? { type: 'MAINTENANCE', at: maintenance.at, closeAt: maintenanceCloseAt(), msg: maintenance.msg, serverTimeMs: Date.now() }
+    : { type: 'MAINTENANCE', at: 0, closeAt: 0, msg: '', serverTimeMs: Date.now() };
+}
+function queueClosedText() {
+  const t = new Date(maintenance.at).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Prague' });
+  return `Blíží se údržba serveru (${t}). Nové hry teď nejde začít.` + (maintenance.msg ? ' ' + maintenance.msg : '');
+}
+/** Zavře frontu: čekající vyřadí s vysvětlením. */
+function closeQueueForMaintenance() {
+  maintenanceTimer = null;
+  if (!queueClosed()) return;
+  for (const ws of [...queue, ...superQueue]) {
+    removeFromQueue(ws);
+    send(ws, { type: 'ERROR', code: 'MAINTENANCE', msg: queueClosedText() });
+  }
+  log('MAINT', 'Fronta zavřena před údržbou');
+  broadcastCount();
+}
+function setMaintenance(m) {
+  maintenance = m;
+  if (maintenanceTimer) { clearTimeout(maintenanceTimer); maintenanceTimer = null; }
+  try {
+    if (m) { fs.mkdirSync(nodePath.dirname(MAINTENANCE_FILE), { recursive: true }); fs.writeFileSync(MAINTENANCE_FILE, JSON.stringify(m)); }
+    else fs.rmSync(MAINTENANCE_FILE, { force: true });
+  } catch (e) { console.error('[MAINT] Plán nejde uložit:', e.message); }
+  if (m) maintenanceTimer = setTimeout(closeQueueForMaintenance, Math.max(0, maintenanceCloseAt() - Date.now()));
+  const msg = JSON.stringify(maintenanceMsg());
+  for (const ws of players.keys()) if (ws.readyState === WebSocket.OPEN) ws.send(msg);
+  log('MAINT', m ? `Údržba naplánována na ${new Date(m.at).toISOString()}${m.msg ? ' – ' + m.msg : ''}` : 'Údržba zrušena');
+}
+/** Akce ze stránky /admin. Vrací text potvrzení, chybu hází. */
+function adminAction(f) {
+  const action = f.get('action');
+  if (action === 'maint') {
+    const mins = parseFloat(f.get('in'));
+    if (!Number.isFinite(mins) || mins <= 0 || mins > 7 * 24 * 60) throw new Error('Zadej počet minut (nejvýš 7 dní).');
+    setMaintenance({ at: Date.now() + Math.round(mins * 60_000), msg: String(f.get('msg') || '').slice(0, 200) });
+    return `Údržba naplánována za ${mins} min.`;
+  }
+  if (action === 'maintcancel') { setMaintenance(null); return 'Údržba zrušena.'; }
+  if (action === 'ban') {
+    const ban = adminStore.addBan({ deviceId: f.get('deviceId'), name: f.get('name'), reason: f.get('reason'), days: f.get('days') });
+    // připojení hráči: z fronty ven a zpráva; rozehraná hra doběhne
+    for (const [ws, p] of players) {
+      if (adminStore.findBan(p.deviceId, p.name) !== ban) continue;
+      if (p.inQueue) removeFromQueue(ws);
+      if (!p.gameId) send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(ban) });
+    }
+    broadcastCount();
+    log('ADMIN', `Ban: ${ban.name || '-'} / ${ban.deviceId || '-'} (${ban.until ? 'do ' + new Date(ban.until).toISOString() : 'trvale'}) ${ban.reason}`);
+    return `Hráč ${ban.name || ban.deviceId} zabanován.`;
+  }
+  if (action === 'unban') {
+    if (!adminStore.removeBan(String(f.get('id') || ''))) throw new Error('Ban nenalezen.');
+    log('ADMIN', 'Ban zrušen ' + f.get('id'));
+    return 'Ban zrušen.';
+  }
+  if (action === 'delete') {
+    const d = ratingSystem.deletePlayer(String(f.get('deviceId') || ''));
+    if (!d) throw new Error('Hráč nenalezen.');
+    leaderboardCache.clear();
+    log('ADMIN', `Smazán hráč "${d.name}"`);
+    return `Hráč ${d.name} smazán ze žebříčku.`;
+  }
+  if (action === 'season') {
+    if (String(f.get('confirm') || '').trim().toUpperCase() !== 'NOVÁ SEZÓNA') throw new Error('Pro potvrzení napiš NOVÁ SEZÓNA.');
+    const r = adminStore.startNewSeason(ratingSystem, ['normal', 'super_random']);
+    leaderboardCache.clear();
+    log('ADMIN', `Sezóna ${r.ended} uzavřena, začíná ${r.current}`);
+    return `Sezóna ${r.ended} uzavřena a archivována, začala sezóna ${r.current}.`;
+  }
+  throw new Error('Neznámá akce.');
+}
+
+// Plán přežil restart → časovač zavření fronty znovu
+if (maintenance) maintenanceTimer = setTimeout(closeQueueForMaintenance, Math.max(0, maintenanceCloseAt() - Date.now()));
 
 // ── Reconnect ─────────────────────────────────────────────────────────────────
 // Hráči, kteří se odpojili uprostřed hry a čekají na reconnect
@@ -995,6 +1157,13 @@ wss.on('connection', (ws, req) => {
         const activeAbilities = rawAbilities
           .filter(a => typeof a === 'string' && KNOWN_ABILITIES.has(a))
           .slice(0, 2);
+        // Zabanovaný hráč se do lobby nedostane (návrat do rozehrané hry výš projde, fronta ho pak odmítne)
+        const ban = adminStore.findBan(deviceId, name);
+        if (ban) {
+          log('JOIN', `Odmítnut (ban): "${name}"`);
+          send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(ban) });
+          return;
+        }
         players.set(ws, { id: uuidv4(), name, avatar, cardBackSkin, castleSkin, wallSkin, bannerSkin, level, deviceId, activeAbilities, inQueue: false, gameId: null, side: null });
         log('JOIN', `${name} (online: ${players.size})`);
 
@@ -1005,7 +1174,9 @@ wss.on('connection', (ws, req) => {
           online: players.size,
           queue:  queue.length,
           ratings: playerStats ? playerStats.modes : {},
+          season: adminStore.currentSeason().current,
         });
+        if (maintenance) send(ws, maintenanceMsg());
         broadcastCount();
         break;
       }
@@ -1020,6 +1191,9 @@ wss.on('connection', (ws, req) => {
           player.side   = null;
         }
         if (player.inQueue || player.gameId) return;
+        if (queueClosed()) { send(ws, { type: 'ERROR', code: 'MAINTENANCE', msg: queueClosedText() }); return; }
+        const qBan = adminStore.findBan(player.deviceId, player.name);
+        if (qBan) { send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(qBan) }); return; }
 
         const mode = msg.mode === 'super_random' ? 'super_random' : 'normal';
 
