@@ -295,4 +295,30 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "139" to 1,   // Pohlcení hradeb
         "097" to 1,   // Obnova království
     ),
+
+    // Kletby: stavební jádro z Aur (Obchod s kamenem, Velký kamenolom, Zednická rota, Pevnost, Královská obnova,
+    // Pohlcení hradeb) a kletby za magii a kámen (Pijavice, Prokletí, Strážní věže, Tunely); Temný rituál dá chaos
+    // na Mor, Temný kodex a Prokletou korunu. Kletby soupeře oslabí, vyhrává se stavbou.
+    // Simulace (round robin 14 balíčků, 500 her/dvojici, 2026-12-06): 60,9 % (3. po AI Obránci 79,7 % a Aurách 66,7 %),
+    // 81 % výher stavbou. Zkoušené varianty: na kostře AI Chaos 40 %, s Ochromením 58–59 %, se Sinisterem 55 %.
+    "🕯️ Kletby" to mapOf(
+        "037" to 2,   // Rychlá magie
+        "C24" to 2,   // Temný rituál
+        "095" to 3,   // Obchod s kamenem
+        "176" to 2,   // Pijavice
+        "061" to 1,   // Tunely
+        "107" to 2,   // Prokletí
+        "089" to 1,   // Architekt
+        "122" to 2,   // Stavební posila
+        "C50" to 1,   // Mor
+        "042" to 2,   // Velký kamenolom
+        "185" to 1,   // Temný kodex
+        "183" to 2,   // Strážní věže
+        "086" to 2,   // Zednická rota
+        "087" to 2,   // Pevnost
+        "186" to 1,   // Prokletá koruna
+        "085" to 2,   // Královská obnova
+        "139" to 1,   // Pohlcení hradeb
+        "097" to 1,   // Obnova království
+    ),
 )

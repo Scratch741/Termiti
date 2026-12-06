@@ -122,7 +122,9 @@ data class OnlinePlayerState(
     val auras            : List<Aura>                = emptyList(),   // trvající efekty (Neprůrazná magie…)
     val auraTickSeq      : Int                       = 0,             // počítadlo spuštěných aur (animace tiku)
     val lastAuraTick     : List<String>              = emptyList(),
-    val cardAttackBoost  : Map<String, Int>          = emptyMap()      // Lich: trvalé posílení útoku karet (baseId → +N)
+    val cardAttackBoost  : Map<String, Int>          = emptyMap(),     // Lich: trvalé posílení útoku karet (baseId → +N)
+    val attackCardsThisTurn: Int                     = 0,             // jen myState: útočné karty v tomto tahu (Momentum)
+    val damageBonus      : Int                       = 0              // jen myState: bonus − malus poškození (Krvavý měsíc, Ochromení)
 )
 
 // ─── Herní stav (pro GAME_STATE zprávy) ──────────────────────────────────────
@@ -1568,6 +1570,8 @@ class OnlineLobbyViewModel(
             auraTickSeq      = obj.optInt("auraTickSeq", 0),
             lastAuraTick     = obj.optJSONArray("lastAuraTick")?.let { arr -> (0 until arr.length()).map { arr.optString(it) } } ?: emptyList(),
             cardAttackBoost  = obj.optJSONObject("cardAttackBoost")?.let { b -> b.keys().asSequence().associateWith { b.optInt(it, 0) } } ?: emptyMap(),
+            attackCardsThisTurn = obj.optInt("attackCardsThisTurn", 0),
+            damageBonus      = obj.optInt("damageBonus", 0),
             hand             = hand,
             handSize         = if (isMe) hand.size else obj.optInt("handSize", 0),
             deckSize         = obj.optInt("deckSize",    0),

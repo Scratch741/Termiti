@@ -705,6 +705,7 @@ class AppStrings(
     val presetSaboteur: String by values
     val presetNecro: String by values
     val presetAuras: String by values
+    val presetCurses: String by values
     val presetAttacker2: String by values
 }
 

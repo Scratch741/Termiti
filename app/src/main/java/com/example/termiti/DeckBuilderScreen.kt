@@ -160,6 +160,7 @@ fun localizedDeckName(name: String): String {
         "🕵️ Sabotér"  -> return s.presetSaboteur
         "💀 Nekromant" -> return s.presetNecro
         "✨ Aury"     -> return s.presetAuras
+        "🕯️ Kletby"  -> return s.presetCurses
     }
     val m = DEFAULT_DECK_NAME.find(name) ?: return name
     return s.deckDefaultName.format(m.groupValues[1].toInt())

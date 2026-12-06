@@ -1946,6 +1946,9 @@ class GameSession {
         auras:           (my.auras || []).map(a => ({ ...a })),
         auraTickSeq:     my.auraTickSeq || 0,
         lastAuraTick:    my.lastAuraTick || [],
+        // Momentum: náhled poškození v popisu karty (útočné karty v tomto tahu, bonus/malus poškození)
+        attackCardsThisTurn: my.attackCardsThisTurn || 0,
+        damageBonus:     (my.attackBonusTurn || 0) - (my.damageMalusTurn || 0),
         cardAttackBoost: { ...(my.cardAttackBoost || {}) }
       },
       oppState:     oppStatePayload,

@@ -534,6 +534,8 @@ internal fun PlayedCardSlot(card: Card) {
  */
 object CardPreview {
     var discard = 0; var wall = 0
+    /** Momentum: útočné karty zahrané v tomto tahu a bonus − malus poškození (Krvavý měsíc, Ochromení). */
+    var attacks = 0; var dmgBonus = 0
     /** Posílení útoku mých karet (baseId → +N, Lich) a id mých karet (ruka, balíček, odhazovací balíček), kterých se týká. */
     var boost: Map<String, Int> = emptyMap(); var boostIds: Set<String> = emptySet()
     /** Totéž pro karty soupeře (jeho Lich posiluje jeho Kostlivce – ukázat i mně). */
@@ -564,6 +566,7 @@ fun cardPreviewInput(card: Card, resources: Map<ResourceType, Int>): Int? {
         card.isXCost -> resources[card.costType] ?: 0
         fx.any { it is CardEffect.AttackPerDiscard } -> CardPreview.discard + 1   // i Nekromant sám půjde do odhazovacího
         fx.any { it is CardEffect.WallStrike } -> CardPreview.wall
+        fx.any { it is CardEffect.MomentumAttack } -> CardPreview.attacks
         else -> null
     }
 }
@@ -576,6 +579,8 @@ fun xPreviewSuffix(card: Card, available: Int?): String {
         return when {
             per != null -> " **(${per.damage(available)})**"
             effects.any { it is CardEffect.WallStrike } -> " **($available)**"
+            effects.any { it is CardEffect.MomentumAttack } -> effects.firstNotNullOf { it as? CardEffect.MomentumAttack }
+                .let { m -> " **(${(m.base + available * m.bonusPerAttack + CardPreview.dmgBonus).coerceAtLeast(0)})**" }
             else -> ""
         }
     }

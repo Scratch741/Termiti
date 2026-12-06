@@ -742,6 +742,7 @@ data class LanguagePack(
                 "presetSaboteur" to str("presetSaboteur", "🕵️ Sabotér"),
                 "presetNecro" to str("presetNecro", "💀 Nekromant"),
                 "presetAuras" to str("presetAuras", "✨ Aury"),
+                "presetCurses" to str("presetCurses", "🕯️ Kletby"),
                 "presetAttacker2" to str("presetAttacker2", "⚔️ Útočník2"),
             ))
         }

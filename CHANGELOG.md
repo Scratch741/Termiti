@@ -29,7 +29,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Sinister (legendární, 6 chaosu): zaútočí za 8, sešle na soupeře 3 různé náhodné kletby – záporák ze staré hry „Sinister – Chaos a tma“.
 - Temný kodex (legendární, 5 chaosu): **Aura (∞):** tvé kletby vydrží o 1 kolo déle, 2 náhodné karty kleteb do ruky.
 - Prokletá koruna (legendární, 7 chaosu): **Aura (∞):** tvé kletby jsou 2× silnější, sešle náhodnou kletbu, 3 náhodné karty kleteb do balíčku.
-- Válečný kněz (epická, 5 útoku): zaútočí za 9, získáš náhodnou auru.
+- Válečný kněz (epická, 5 útoku): zaútočí za 9, sešle na tebe náhodnou auru.
+- Šablona 🕯️ Kletby: stavba s kletbami za magii a kámen, Temný kodex a Prokletá koruna (simulace 60,9 % výher).
+- Momentum: na konci popisu v ruce ukáže, za kolik teď zaútočí.
 
 ### Změněno
 - Prokletý idol stojí 2 chaosu (dřív 4), Hvězdná observatoř 4 magie (dřív 3).
