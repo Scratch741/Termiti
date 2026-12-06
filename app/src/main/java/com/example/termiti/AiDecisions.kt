@@ -359,6 +359,8 @@ internal fun auraWorth(a: Aura): Int = when (a.kind) {
     AURA_SHRINE, AURA_QUARRY -> a.amount * a.turnsLeft / 2
     AURA_ALTAR      -> 2 * a.amount * a.turnsLeft
     AURA_LICH       -> a.amount * 4
+    AURA_CODEX      -> 6 * a.amount
+    AURA_CROWN      -> 10
     else            -> 0
 }
 

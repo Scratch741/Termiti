@@ -208,6 +208,7 @@ fun aiChooseAction(
         is CardEffect.ExtendAuras      -> ai.auras.filter { it.kind !in CURSE_AURAS && it.kind != AURA_WARD }.sumOf { a -> auraWorth(a) / a.turnsLeft.coerceAtLeast(1) * fx.turns } - 1
         is CardEffect.RandomAura       -> 8
         is CardEffect.RandomCurse      -> if (opponent.warded) 2 else 10
+        is CardEffect.RandomCurseCards -> fx.count * (if (fx.toHand) 6 else 3)
         is CardEffect.Ward             -> if (ai.warded) -5 else if (aiLowHp) 20 else 7
         is CardEffect.DecisionDispelAura -> bestDispel(ai, opponent)?.let { id ->
             val a = (if (id.startsWith("__aura_me_")) ai.auras else opponent.auras).firstOrNull { "__aura_me_${it.kind}" == id || "__aura_opp_${it.kind}" == id }
@@ -248,6 +249,9 @@ fun aiChooseAction(
             AURA_LICH       -> if (ai.auras.any { it.kind == AURA_LICH }) 0
                                else (fx.amount * ((ai.hand + ai.deck).count { it.baseId == SKELETON_ID } + 3) * 2 / 3).coerceAtMost(30)
             AURA_ALTAR      -> scoreEffect(CardEffect.BuildCastle(fx.amount * fx.turns * 3 / 4)) + scoreEffect(CardEffect.BuildWall(fx.amount * fx.turns * 3 / 4)) - 3
+            // Temný kodex / Prokletá koruna: cena podle toho, kolik kleteb ještě sešle (karty kleteb v ruce a balíčku)
+            AURA_CODEX      -> if (ai.auras.any { it.kind == AURA_CODEX }) 0 else 3 + curseCards(ai) * 3
+            AURA_CROWN      -> if (ai.auras.any { it.kind == AURA_CROWN }) 0 else 4 + curseCards(ai) * 4
             else            -> 0
         }
         is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, opponent))?.sumOf { scoreEffect(it) } ?: 4
@@ -936,3 +940,8 @@ fun aiChooseAction(
 
     return AiAction.Play(best)
 }
+
+/** Kolik karet sesílajících kletbu má [p] v ruce a balíčku (hodnota Temného kodexu / Prokleté koruny), max 6. */
+private fun curseCards(p: PlayerState): Int = (p.hand + p.deck).count { c ->
+    c.effects.any { (it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS) || it is CardEffect.RandomCurse || it is CardEffect.RandomCurseCards }
+}.coerceAtMost(6)

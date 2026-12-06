@@ -1611,6 +1611,18 @@
     "184": {
       "name": "Sinister",
       "desc": "Attack for 8. Put 3 random curses on the opponent."
+    },
+    "185": {
+      "name": "Dark Codex",
+      "desc": "**Aura (∞):** your curses last 1 turn longer. Get 2 random curse cards in your hand."
+    },
+    "186": {
+      "name": "Cursed Crown",
+      "desc": "**Aura (∞):** your curses are twice as strong. Put a random curse on the opponent, shuffle 3 random curse cards into your deck."
+    },
+    "187": {
+      "name": "War Priest",
+      "desc": "Attack for 9. Gain a random aura."
     }
   },
   "abilities": {

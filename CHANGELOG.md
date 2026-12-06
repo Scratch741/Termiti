@@ -27,6 +27,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Hradní kaple (vzácná, 5 kamenů): hrad +9, zruší všechny kletby na tobě.
 - Strážní věže (epická, 5 kamenů): hradby +10, **Kletba (3):** soupeř ztratí 3 útoku.
 - Sinister (legendární, 6 chaosu): zaútočí za 8, sešle na soupeře 3 různé náhodné kletby – záporák ze staré hry „Sinister – Chaos a tma“.
+- Temný kodex (legendární, 5 chaosu): **Aura (∞):** tvé kletby vydrží o 1 kolo déle, 2 náhodné karty kleteb do ruky.
+- Prokletá koruna (legendární, 7 chaosu): **Aura (∞):** tvé kletby jsou 2× silnější, sešle náhodnou kletbu, 3 náhodné karty kleteb do balíčku.
+- Válečný kněz (epická, 5 útoku): zaútočí za 9, získáš náhodnou auru.
 
 ### Změněno
 - Prokletý idol stojí 2 chaosu (dřív 4), Hvězdná observatoř 4 magie (dřív 3).
@@ -49,6 +52,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Karta spálená přelíznutím hoří u balíčku stejně jako po Likvidaci (online i offline).
 - Kostlivci posílení soupeřovým Lichem ukazují i u soupeře posílený útok (dřív za 4).
 - Náhodná kletba (Prokletý idol, Sinister) se losuje ze všech 14 kleteb a přednostně volí druh, který soupeř ještě nemá.
+- Náhodná aura (Věčný plamen, Válečný kněz) se losuje ze všech 11 běžných aur a přednostně volí druh, který hráč ještě nemá.
 - Odznaky aur a kleteb ubývají a mizí postupně, každý až se začátkem své animace (dřív všechny naráz).
 - Lich: sek obyčejným mečem bez červeného krvavého švihu; Kostlivci se do balíčku zase zamíchají s animací (v 0.10.10 omylem chyběli).
 

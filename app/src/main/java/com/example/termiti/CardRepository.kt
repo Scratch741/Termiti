@@ -183,6 +183,7 @@ object CardRepository {
         "ExtendAuras"           -> CardEffect.ExtendAuras(obj.optInt("turns", 2))
         "RandomAura"            -> CardEffect.RandomAura
         "RandomCurse"           -> CardEffect.RandomCurse
+        "RandomCurseCards"      -> CardEffect.RandomCurseCards(obj.optInt("count", 1), obj.optBoolean("toHand", false))
         "AddAura"               -> CardEffect.AddAura(obj.getString("kind"), obj.optInt("turns", 1), obj.optInt("amount", 0), obj.optBoolean("onOpponent", false))
         "DecisionConvertResource" -> CardEffect.DecisionConvertResource
         "ResourcePerWall"       -> CardEffect.ResourcePerWall(ResourceType.valueOf(obj.getString("resType")), obj.optInt("per", 5))

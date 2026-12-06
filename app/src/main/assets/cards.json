@@ -5692,6 +5692,82 @@
     "baseId": "184"
   },
   {
+    "id": "185",
+    "name": "Temný kodex",
+    "cost": 5,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "CODEX",
+        "turns": 1,
+        "amount": 1
+      },
+      {
+        "type": "RandomCurseCards",
+        "count": 2,
+        "toHand": true
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "185"
+  },
+  {
+    "id": "186",
+    "name": "Prokletá koruna",
+    "cost": 7,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "CROWN",
+        "turns": 1,
+        "amount": 2
+      },
+      {
+        "type": "RandomCurse"
+      },
+      {
+        "type": "RandomCurseCards",
+        "count": 3
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "186"
+  },
+  {
+    "id": "187",
+    "name": "Válečný kněz",
+    "cost": 5,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 9
+      },
+      {
+        "type": "RandomAura"
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "187"
+  },
+  {
     "id": "175",
     "name": "Lich",
     "cost": 7,

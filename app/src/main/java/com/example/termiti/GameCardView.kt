@@ -163,6 +163,7 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.AddAura                   -> "⏳"
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "⏳"
     is CardEffect.RandomCurse               -> "⏳"
+    is CardEffect.RandomCurseCards          -> "🃏"
     is CardEffect.AddCardsToHand            -> "💀"
     is CardEffect.BoostCardAttack           -> "💀"
     is CardEffect.DecisionDispelAura        -> "✨"

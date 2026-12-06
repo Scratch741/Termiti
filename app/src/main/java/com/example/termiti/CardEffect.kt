@@ -170,6 +170,8 @@ sealed class CardEffect {
     object RandomAura : CardEffect()
     /** Prokletý idol: sešle na soupeře náhodnou kletbu z [RANDOM_CURSES]. */
     object RandomCurse : CardEffect()
+    /** Temný kodex (do ruky) / Prokletá koruna (do balíčku): [count] náhodných karet, které sesílají kletbu ([curseCardPool]). */
+    data class RandomCurseCards(val count: Int = 1, val toHand: Boolean = false) : CardEffect()
     /** Kámen mudrců: Rozhodnutí ve dvou krocích – vyber surovinu, kterou dáš, a pak tu, na kterou se celá přemění. */
     object DecisionConvertResource : CardEffect()
     /** +1 suroviny [type] za každých [per] vlastních hradeb (Živá hradba při zahození). */

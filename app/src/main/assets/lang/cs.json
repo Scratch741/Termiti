@@ -1611,6 +1611,18 @@
     "184": {
       "name": "Sinister",
       "desc": "Zaútočí za 8. Sešle na soupeře 3 náhodné kletby."
+    },
+    "185": {
+      "name": "Temný kodex",
+      "desc": "**Aura (∞):** tvé kletby vydrží o 1 kolo déle. Dostaneš 2 náhodné karty kleteb do ruky."
+    },
+    "186": {
+      "name": "Prokletá koruna",
+      "desc": "**Aura (∞):** tvé kletby jsou 2× silnější. Sešle na soupeře náhodnou kletbu, zamíchá do balíčku 3 náhodné karty kleteb."
+    },
+    "187": {
+      "name": "Válečný kněz",
+      "desc": "Zaútočí za 9. Získáš náhodnou auru."
     }
   },
   "abilities": {

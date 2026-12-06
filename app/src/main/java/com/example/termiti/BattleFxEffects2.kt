@@ -765,6 +765,8 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch(); at(1.1) { volley(12, true) } },
     // Sinister: bouře chaosu (útok), pak nad soupeřovým hradem 3 víry kleteb v jeho barvách (fialová, zelená, purpurová)
     "184" to hp { storm(); at(1.9) { priceTick(0xB46EFF, 0xE0B4FF) }; at(2.25) { priceTick(0x50DC78, 0xB4FFC8) }; at(2.6) { priceTick(0xFF3CC8, 0xFFB4F0) } },
+    // Temný kodex: listující kniha; Prokletá koruna: maska kletby nad soupeřem; Válečný kněz: sek a roh (získaná aura)
+    "185" to res { memory() }, "186" to hp { curse() }, "187" to hp { slash(dir, 1.0, 0.0, 1); at(1.0) { horn() } },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
     "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "164" to res { horn() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0) }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
     "149" to build { temple() }, "150" to build { crates(true, 5) },

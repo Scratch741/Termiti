@@ -87,12 +87,17 @@ val MINE_BLOCK_AURAS: Map<String, List<ResourceType>> = mapOf(
 /** Lich: trvalá aura (neubývá, Věčný plamen ji neprodlužuje) – tvoji Kostlivci útočí o amount víc, dokud trvá. */
 const val AURA_LICH = "LICH"
 /** Aury bez odpočtu kol: platí, dokud je nezruší Očista / Průzkumník nebo nevypadnou jako nejstarší. */
-val PERMANENT_AURAS = setOf(AURA_LICH)
+/** Temný kodex: trvalá aura – kletby, které hráč sešle, vydrží o amount kol déle. */
+const val AURA_CODEX = "CODEX"
+/** Prokletá koruna: trvalá aura – kletby, které hráč sešle, jsou 2× silnější (amount kletby ×2). */
+const val AURA_CROWN = "CROWN"
+val PERMANENT_AURAS = setOf(AURA_LICH, AURA_CODEX, AURA_CROWN)
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
 const val SKELETON_ID = "166"
-/** Věčný plamen při zahození: náhodná aura (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
+/** Náhodná aura (Věčný plamen, Válečný kněz): všech 11 běžných aur s hodnotami jejich karet. Server RANDOM_AURAS. */
 val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), Triple(AURA_OBSERVATORY, 3, 1),
-    Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3))
+    Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3), Triple(AURA_MASONS, 3, 7), Triple(AURA_CAMP, 2, 5),
+    Triple(AURA_BLOOD_MOON, 2, 3), Triple(AURA_LEGION, 3, 5), Triple(AURA_ALTAR, 3, 3), Triple(AURA_FOREMAN, 3, 1))
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
 val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH) + MINE_BLOCK_AURAS.keys
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
@@ -106,7 +111,7 @@ val RANDOM_CURSES = listOf(
 /** Karta, ze které aura pochází (art, název a popis v nabídce Očisty a v odznaku). */
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
-    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
+    AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_CODEX to "185", AURA_CROWN to "186", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
     AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183",
     AURA_SHELLING to "021", AURA_TUNNELS to "061", AURA_SABOTAGE to "C13", AURA_QUARRY_WRECK to "C14", AURA_TREACHERY to "C15", AURA_GREAT_SABOTAGE to "C16")
 
@@ -385,3 +390,21 @@ data class DrawResult(
 /** Vrátí balíček s unikátními instanceID, aby LazyRow neměl duplicitní klíče. */
 fun List<Card>.withUniqueIds(): List<Card> =
     map { it.copy(id = "${it.id}_${UUID.randomUUID()}") }
+
+/**
+ * Sešle kletbu [kind] na [opponent] za hráče [self]: Temný kodex ([AURA_CODEX], ∞) přidá kola,
+ * Prokletá koruna ([AURA_CROWN], ∞) zdvojí sílu (kletby na doly sílu nemají). Server castCurse v engine.js.
+ */
+fun castCurse(self: PlayerState, opponent: PlayerState, kind: String, turns: Int, amount: Int): Boolean {
+    val own = self.auras.filter { it.turnsLeft > 0 }
+    val extra = own.filter { it.kind == AURA_CODEX }.sumOf { it.amount }
+    val mult = if (own.any { it.kind == AURA_CROWN }) 2 else 1
+    return opponent.addAura(kind, turns + extra, amount * mult)
+}
+
+/** Karty, které sesílají kletbu – pro Temný kodex / Prokletou korunu (bez nich samých). Server curseCardPool. */
+private val CURSE_CARD_EXCLUDE = setOf("185", "186")
+fun curseCardPool(allCards: List<Card>): List<Card> = allCards.filter { c ->
+    !c.isPlaceholder && c.id !in CURSE_CARD_EXCLUDE &&
+        c.effects.any { (it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS) || it is CardEffect.RandomCurse }
+}

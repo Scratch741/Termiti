@@ -589,6 +589,16 @@ object CardPresentation {
         "184" to CardPres("Zaútočí za 8. Sešle na soupeře 3 náhodné kletby.",
             R.drawable.art_sinister, "Chaos",
             artScale = 0.80f),
+        // Archetyp kleteb a aur (2026-12-06); arty tools/art_batches/kletby_aury.json
+        "185" to CardPres("**Aura (∞):** tvé kletby vydrží o 1 kolo déle. Dostaneš 2 náhodné karty kleteb do ruky.",
+            R.drawable.art_temny_kodex, "Chaos",
+            artScale = 0.80f),
+        "186" to CardPres("**Aura (∞):** tvé kletby jsou 2× silnější. Sešle na soupeře náhodnou kletbu, zamíchá do balíčku 3 náhodné karty kleteb.",
+            R.drawable.art_prokleta_koruna, "Chaos",
+            artScale = 0.80f),
+        "187" to CardPres("Zaútočí za 9. Získáš náhodnou auru.",
+            R.drawable.art_valecny_knez, "Útok",
+            artScale = 0.80f),
 
         "108" to CardPres("**Rozhodnutí:** Nahlédni do soupeřova balíku a zahoď 1 kartu.",
             R.drawable.art_likvidace, "Chaos",

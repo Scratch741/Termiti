@@ -93,6 +93,23 @@ function addAura(state, kind, turns, amount = 0) {
   state.auras.push({ kind, turnsLeft: turns, amount });
   return true;
 }
+/**
+ * Sešle kletbu [kind] na [opponent] za hráče [self]. Temný kodex (aura CODEX, ∞) přidá kola,
+ * Prokletá koruna (CROWN, ∞) zdvojí sílu (amount; kletby na doly sílu nemají). Klient castCurse.
+ */
+function castCurse(self, opponent, kind, turns, amount = 0) {
+  const own = (self.auras || []).filter(a => a.turnsLeft > 0);
+  const extra = own.filter(a => a.kind === 'CODEX').reduce((n, a) => n + (a.amount || 0), 0);
+  const mult  = own.some(a => a.kind === 'CROWN') ? 2 : 1;
+  return addAura(opponent, kind, turns + extra, amount * mult);
+}
+/** Karty, které sesílají kletbu – pro Temný kodex / Prokletou korunu (bez nich samých). Klient curseCardPool. */
+const CURSE_CARD_EXCLUDE = new Set(['185', '186']);
+function curseCardPool() {
+  return ALL_CARDS.filter(c => !c.isPlaceholder && !CURSE_CARD_EXCLUDE.has(c.id) &&
+    c.effects.some(e => (e.type === 'AddAura' && e.onOpponent && CURSE_AURAS.has(e.kind)) || e.type === 'RandomCurse'));
+}
+
 /** Kletby blokující doly (dřív BlockMine): druh → blokované doly. Klient MINE_BLOCK_AURAS. */
 const MINE_BLOCK_AURAS = { SHELLING: ['STONES'], TUNNELS: ['ATTACK'], SABOTAGE: ['MAGIC'], QUARRY_WRECK: ['STONES'],
   TREACHERY: ['ATTACK'], GREAT_SABOTAGE: ['MAGIC', 'STONES'] };
@@ -123,18 +140,19 @@ const RANDOM_CURSES = [
   ['GREAT_SABOTAGE', 3, 0],
 ];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
-const PERMANENT_AURAS = new Set(['LICH']);
+const PERMANENT_AURAS = new Set(['LICH', 'CODEX', 'CROWN']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
-  FOREMAN: '178', BLEED: '179', WATCH: '183',
+  FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186',
   SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
 const SKELETON_ID = '166';
-/** Věčný plamen při zahození: náhodná aura [druh, kola, hodnota] – stejně jako na kartách, ze kterých pochází (klient RANDOM_AURAS). */
-const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1], ['SHRINE', 3, 3], ['QUARRY', 3, 3]];
+/** Náhodná aura (Věčný plamen při zahození, Válečný kněz): všech 11 běžných aur [druh, kola, hodnota] s hodnotami jejich karet – bez trvalých (Lich, Temný kodex, Prokletá koruna) a Neprůrazné magie. Klient RANDOM_AURAS. */
+const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1], ['SHRINE', 3, 3], ['QUARRY', 3, 3],
+  ['MASONS', 3, 7], ['CAMP', 2, 5], ['BLOOD_MOON', 2, 3], ['LEGION', 3, 5], ['ALTAR', 3, 3], ['FOREMAN', 3, 1]];
 /** Věčný plamen: tvé aury (ne kletby od soupeře, ne ward) vydrží o `turns` kol déle. */
 function extendAuras(state, turns) {
   for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD' && !PERMANENT_AURAS.has(a.kind)) a.turnsLeft += turns;
@@ -636,11 +654,14 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         const fresh = RANDOM_CURSES.filter(([k]) => !(opponent.auras || []).some(a => a.kind === k));
         const pool  = fresh.length ? fresh : RANDOM_CURSES;
         const [k, t, n] = pool[Math.floor(Math.random() * pool.length)];
-        addAura(opponent, k, t, n);
+        castCurse(self, opponent, k, t, n);
         break;
       }
       case 'RandomAura': {
-        const [k, t, n] = RANDOM_AURAS[Math.floor(Math.random() * RANDOM_AURAS.length)];
+        // Přednostně aura, kterou hráč ještě nemá (jinak by se jen obnovila)
+        const freshA = RANDOM_AURAS.filter(([k]) => !(self.auras || []).some(a => a.kind === k));
+        const poolA  = freshA.length ? freshA : RANDOM_AURAS;
+        const [k, t, n] = poolA[Math.floor(Math.random() * poolA.length)];
         addAura(self, k, t, n);
         break;
       }
@@ -651,8 +672,22 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'AddAura':
         // Cech stavitelů / Polní tábor / Krvavý měsíc na sebe, Mor (onOpponent) na soupeře
-        addAura(fx.onOpponent ? opponent : self, fx.kind, fx.turns || 1, fx.amount || 0);
+        if (fx.onOpponent && CURSE_AURAS.has(fx.kind)) castCurse(self, opponent, fx.kind, fx.turns || 1, fx.amount || 0);
+        else addAura(fx.onOpponent ? opponent : self, fx.kind, fx.turns || 1, fx.amount || 0);
         break;
+
+      case 'RandomCurseCards': {
+        // Temný kodex (do ruky) / Prokletá koruna (do balíčku): náhodné karty, které sesílají kletbu
+        const pool = curseCardPool();
+        for (let i = 0; i < (fx.count || 1) && pool.length; i++) {
+          const card = { ...makeInstance(pool[Math.floor(Math.random() * pool.length)]), isGenerated: true };
+          if (!fx.toHand) self.deck.push(card);
+          else if (self.hand.length < (self.maxHandSize || 7)) self.hand.push(card);
+          else self.discardPile.push(card);
+        }
+        if (!fx.toHand) shuffle(self.deck);
+        break;
+      }
 
       case 'ResourcePerWall':
         // +1 suroviny za každých `per` vlastních hradeb (Živá hradba při zahození)

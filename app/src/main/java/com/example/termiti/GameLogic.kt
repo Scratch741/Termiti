@@ -343,14 +343,32 @@ fun applyEffects(
             opponent.auras.filter { it.kind !in CURSE_AURAS }.randomOrNull()?.let { opponent.auras.remove(it) }
         is CardEffect.ExtendAuras -> extendAuras(self, effect.turns)
         is CardEffect.CleanseCurses -> self.auras.removeAll { it.kind in CURSE_AURAS }
-        is CardEffect.RandomAura -> RANDOM_AURAS.random().let { (k, t, n) -> self.addAura(k, t, n) }
+        // Přednostně aura, kterou hráč ještě nemá (jinak by se jen obnovila)
+        is CardEffect.RandomAura -> (RANDOM_AURAS.filter { c -> self.auras.none { it.kind == c.first } }.ifEmpty { RANDOM_AURAS })
+            .random().let { (k, t, n) -> self.addAura(k, t, n) }
         // Přednostně kletba, kterou soupeř ještě nemá (Sinister jich sesílá 3 – jinak by se často jen obnovila)
         is CardEffect.RandomCurse -> (RANDOM_CURSES.filter { c -> opponent.auras.none { it.kind == c.first } }.ifEmpty { RANDOM_CURSES })
-            .random().let { (k, t, n) -> opponent.addAura(k, t, n) }
+            .random().let { (k, t, n) -> castCurse(self, opponent, k, t, n) }
+
+        is CardEffect.RandomCurseCards -> {
+            val pool = curseCardPool(allCards)
+            if (pool.isNotEmpty()) repeat(effect.count) {
+                val tmpl = pool.random()
+                val card = tmpl.copy(id = "${tmpl.id}_${java.util.UUID.randomUUID()}", isGenerated = true)
+                when {
+                    !effect.toHand -> self.deck.add(card)
+                    self.hand.size < (maxHandSize ?: 7) -> self.hand.add(card)
+                    else -> self.discardPile.add(card)
+                }
+            }
+            if (!effect.toHand) self.deck.shuffle()
+        }
         is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
         is CardEffect.DecisionChooseEffect, is CardEffect.DecisionDiscardCopies -> { /* řeší ViewModel */ }
 
-        is CardEffect.AddAura -> (if (effect.onOpponent) opponent else self).addAura(effect.kind, effect.turns, effect.amount)
+        is CardEffect.AddAura ->
+            if (effect.onOpponent && effect.kind in CURSE_AURAS) castCurse(self, opponent, effect.kind, effect.turns, effect.amount)
+            else (if (effect.onOpponent) opponent else self).addAura(effect.kind, effect.turns, effect.amount)
 
         is CardEffect.ResourcePerWall ->
             self.resources[effect.type] = ((self.resources[effect.type] ?: 0) + self.wallHP / effect.per.coerceAtLeast(1)).coerceAtMost(MAX_RESOURCE)

@@ -111,6 +111,7 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE, AURA_ALTAR -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY, AURA_SHRINE, AURA_QUARRY -> "Zdroje"; else -> "Útok" }
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "Zdroje"
     is CardEffect.RandomCurse       -> "Útok"
+    is CardEffect.RandomCurseCards  -> "Chaos"
     is CardEffect.AddCardsToHand    -> "Útok"
     is CardEffect.BoostCardAttack   -> "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()

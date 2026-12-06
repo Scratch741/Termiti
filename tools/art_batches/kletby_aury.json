@@ -1,0 +1,30 @@
+[
+  {
+    "art": "art_temny_kodex",
+    "title": "Temný kodex",
+    "count": 4,
+    "prompt": "Extreme close-up still life: an ancient heavy black leather grimoire bound with rusted iron chains and a bone clasp lies open on a stone altar in a dark crypt; its yellowed pages are covered in glowing sickly green curse runes, thin wisps of green smoke and crackling orange chaos sparks rise from the pages and curl upward. Single object as the clear subject, centered composition. Palette: black, sickly emerald green and bright orange chaos glow, no teal. No people, no hands, no text.",
+    "alt": [
+      "Top-down view onto an open cursed codex lying on a ritual circle drawn in glowing green chalk on a dark stone floor, black candles burning at the edges, the book's pages glow with green curse sigils that float up as small glowing symbols, crackling orange chaos lightning arcs between the candles. Palette: black, emerald green and orange, no teal. No people, no text."
+    ]
+  },
+  {
+    "art": "art_prokleta_koruna",
+    "title": "Prokletá koruna",
+    "count": 4,
+    "prompt": "Low angle close-up of a jagged black iron crown with sharp thorny spikes and deep magenta gems, resting on a cracked skull on a dark pedestal; thick violet curse smoke pours down from the crown like a waterfall, bright orange chaos lightning crackles around its spikes, embers float in the air. Single object as the clear subject, centered composition. Palette: black, royal purple, magenta and bright orange chaos glow, dull gold accents, no teal. No people, no text.",
+    "alt": [
+      "A tarnished gold and black iron crown with thorn-like spikes floats in mid-air above an empty dark throne, glowing magenta gems pulsing, a ring of violet curse sigils spins around it and orange chaos lightning strikes down from it into the floor. Palette: purple, magenta, dull gold and orange, no teal. No people, no text."
+    ]
+  },
+  {
+    "art": "art_valecny_knez",
+    "title": "Válečný kněz",
+    "count": 4,
+    "styles": ["darkmage", "card"],
+    "prompt": "Medium shot from a low angle: a grizzled bald war priest with a thick grey beard and a scar across his cheek, wearing dented chainmail under a white tabard with a golden sun emblem, charges forward swinging a heavy flanged mace; his other raised hand holds a glowing golden holy symbol that surrounds him with a radiant golden aura of light and floating runes. Background: a smoky battlefield at dusk with red sky and distant fires. Warm golden rim light, the figure clearly readable. Palette: crimson red, gold and warm white light, no teal. Single figure, no text.",
+    "alt": [
+      "Side view, mid-motion: a grizzled bald war priest in chainmail and a white tabard with a golden sun emblem smashes his glowing mace down onto an enemy shield, a burst of golden aura light and sparks explodes from the impact, a halo of golden runes circles his shoulders. Background: battlefield dust and red evening sky. Palette: red, gold and warm white, no teal. Single main figure, no text."
+    ]
+  }
+]

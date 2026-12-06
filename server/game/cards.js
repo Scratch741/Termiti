@@ -55,6 +55,7 @@ const apd  = (n=1,every=1,base=0) => ({ type:'AttackPerDiscard', perCard:n, ...(
 const ach  = (id,n)      => ({ type:'AddCardsToHand', cardId:id, count:n });                 // kopie karty rovnou do ruky
 const exa  = (t=2)       => ({ type:'ExtendAuras', turns:t });                               // tvé aury vydrží o t kol déle
 const rau  = ()          => ({ type:'RandomAura' });
+const rcc  = (n,hand)     => ({ type:'RandomCurseCards', count:n, ...(hand ? {toHand:true} : {}) });       // n náhodných karet kleteb do ruky / balíčku
 const rcu  = ()          => ({ type:'RandomCurse' });                                        // náhodná kletba na soupeře (RANDOM_CURSES)                                         // náhodná aura (RANDOM_AURAS v engine.js)
 const wrd  = (t=1)       => ({ type:'Ward', turns:t });                    // aura: nemůžeš přijít o hrad ani hradby
 const dcv  = ()          => ({ type:'DecisionConvertResource' });          // Kámen mudrců: celá zásoba suroviny → jiná
@@ -404,6 +405,10 @@ const RAW = [
   ['183','Strážní věže',   5,'STONES',0,[bw(10), aura('WATCH',3,3,true)], 'EPIC'],
   // Sinister – hlavní záporák hráčovy staré hry „Sinister – Chaos a tma“ (Minecraft RPG server)
   ['184','Sinister',       6,'CHAOS', 0,[ap(8), rcu(), rcu(), rcu()], 'LEGENDARY'],
+  // Archetyp kleteb: trvalé aury (∞) posilující kletby, které hráč sešle (castCurse v engine.js)
+  ['185','Temný kodex',    5,'CHAOS', 0,[aura('CODEX',1,1), rcc(2,true)], 'LEGENDARY'],
+  ['186','Prokletá koruna',7,'CHAOS', 0,[aura('CROWN',1,2), rcu(), rcc(3,false)], 'LEGENDARY'],
+  ['187','Válečný kněz',   5,'ATTACK',0,[ap(9), rau()], 'EPIC'],   // archetyp aur: útok + náhodná aura (hratelný i sám v Super náhodném)
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 
