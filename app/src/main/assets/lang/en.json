@@ -196,6 +196,7 @@
     "mulliganWaitingOpponent": "Waiting for opponent…",
     "mulliganWaitingOpponentTimer": "Waiting for opponent… (%ds)",
     "mulliganInstruction": "Tap the cards you want to **swap** for new ones from your deck",
+    "onlineUnknownCardDesc": "Your version of the game doesn't know this card. Update the app to see what it does.",
     "mulliganSelected": "**Selected: %d** — tap again to deselect",
     "mulliganPlayNoSwap": "Play without swapping",
     "mulliganSwap": "Swap",
@@ -965,7 +966,7 @@
     },
     "131": {
       "name": "Invasion",
-      "desc": "Attack for 9. Destroy 1 Stone mine (min. 1)."
+      "desc": "Attack for 9. Destroy 1 Stone mine."
     },
     "129": {
       "name": "Preparation",
@@ -1089,19 +1090,19 @@
     },
     "C13": {
       "name": "Sabotage",
-      "desc": "Destroy 1 Magic mine (min. 1). **Curse (2):** the opponent's Magic mine produces nothing."
+      "desc": "Destroy 1 Magic mine.\n**Curse (2):** the opponent's Magic mine produces nothing."
     },
     "C14": {
       "name": "Quarry Destruction",
-      "desc": "Destroy 1 Stone mine (min. 1). **Curse (2):** the opponent's Stone mine produces nothing."
+      "desc": "Destroy 1 Stone mine. **Curse (2):** the opponent's Stone mine produces nothing."
     },
     "C15": {
       "name": "Treachery",
-      "desc": "Destroy 1 Attack mine (min. 1). **Curse (2):** the opponent's Attack mine produces nothing."
+      "desc": "Destroy 1 Attack mine.\n**Curse (2):** the opponent's Attack mine produces nothing."
     },
     "C16": {
       "name": "Grand Sabotage",
-      "desc": "Destroy 1 Magic and 1 Stone mine (min. 1). **Curse (3):** the opponent's Magic and Stone mines produce nothing."
+      "desc": "Destroy 1 Magic and 1 Stone mine. **Curse (3):** the opponent's Magic and Stone mines produce nothing."
     },
     "C17": {
       "name": "Telekinesis",

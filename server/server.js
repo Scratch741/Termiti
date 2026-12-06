@@ -49,6 +49,7 @@ const WebSocket = require('ws');
 // zranitelnost (týkala se jen v3/v5/v6, server používal v4).
 const { randomUUID: uuidv4 } = require('crypto');
 const { GameSession } = require('./game/GameSession');
+const { validateDeckIds } = require('./game/cards');
 const { ratingSystem } = require('./game/RatingSystem');
 const { cleanupOldLogs } = require('./game/GameLogger');
 const { parseReplay, listReplays, buildListHtml, buildViewerHtml, isFinished, publicReplay } = require('./game/ReplayViewer');
@@ -884,10 +885,10 @@ wss.on('connection', (ws, req) => {
           log('RECONNECT', `Path1 "${name}" – session=${!!session} phase=${session?.phase}`);
           if (session && session.phase !== 'ended') {
             // Přepojit hráče
-            players.set(ws, { id: dp.id, name, avatar: dp.avatar, level: dp.level,
-                              deviceId, activeAbilities: dp.activeAbilities ?? [],
-                              inQueue: false, gameId: dp.gameId, side: dp.side,
-                              reconnectDeadline: dp.reconnectDeadline });  // ← deadline přežije další disconnect
+            // Celý záznam hráče včetně vzhledu a schopností – dřív se tu skládal ručně
+            // a vzhled se ztratil, takže další zápas v témže spojení měl výchozí skiny.
+            // reconnectDeadline je v dp taky → přežije další disconnect.
+            players.set(ws, { ...dp, name, deviceId, inQueue: false });
             send(ws, { type: 'WELCOME', online: players.size, queue: queue.length });
             session.resendStateTo(dp.side, ws);
             // Informovat soupeře
@@ -928,8 +929,9 @@ wss.on('connection', (ws, req) => {
               log('RECONNECT', `Path2 "${name}" – session=${!!session} phase=${session?.phase}`);
               if (session && session.phase !== 'ended') {
                 // Přepoj hráče do existující hry
-                players.set(ws, { id: p.id, name, avatar: p.avatar ?? 'player_icon_1', level: p.level ?? 1, deviceId, inQueue: false,
-                                  gameId: p.gameId, side: p.side });
+                // Převezmi celý záznam (vzhled, schopnosti, lhůtu) – dřív se tu ztrácely
+                // skiny i pasivní schopnosti pro další zápas v témže spojení.
+                players.set(ws, { ...p, name, deviceId, inQueue: false });
                 send(ws, { type: 'WELCOME', online: players.size, queue: queue.length });
                 session.resendStateTo(p.side, ws);
                 log('RECONNECT', `"${name}" se vrátil do hry ${p.gameId}`);
@@ -1023,7 +1025,16 @@ wss.on('connection', (ws, req) => {
         } else {
           // Normální fronta
           console.log(`[QUEUE_JOIN] ${player.name}: deckIds type=${typeof msg.deckIds}, isArray=${Array.isArray(msg.deckIds)}, length=${Array.isArray(msg.deckIds) ? msg.deckIds.length : 'N/A'}, raw=${JSON.stringify(msg.deckIds)?.slice(0,80)}`);
-          player.deckIds = Array.isArray(msg.deckIds) ? msg.deckIds : null;
+          const deckIds = Array.isArray(msg.deckIds) ? msg.deckIds : null;
+          // Neplatný balíček odmítni hned s důvodem. Dřív se ve hře potichu nahradil
+          // náhodným a hráč nevěděl, proč hraje s cizími kartami.
+          const deckProblem = deckIds ? validateDeckIds(deckIds) : null;
+          if (deckProblem) {
+            log('QUEUE', `${player.name}: balíček odmítnut – ${deckProblem}`);
+            send(ws, { type: 'ERROR', code: 'DECK_INVALID', msg: deckProblem });
+            return;
+          }
+          player.deckIds = deckIds;
           player.inQueue = true;
           queue.push(ws);
           log('QUEUE', `${player.name} čeká (${queue.length} ve frontě)${player.deckIds ? ' [vlastní balíček]' : ''}`);
@@ -1125,10 +1136,9 @@ wss.on('connection', (ws, req) => {
             const timeoutSec  = Math.ceil(remainingMs / 1000);
 
             disconnectedPlayers.set(player.name, {
-              id: player.id, name: player.name, avatar: player.avatar,
-              level: player.level, deviceId: player.deviceId,
+              ...player,            // i vzhled (rub, hrad, hradba) a schopnosti
               activeAbilities: player.activeAbilities ?? [],
-              gameId: player.gameId, side: player.side,
+              inQueue: false,
               reconnectDeadline,    // ← přenášíme deadline dál
             });
 

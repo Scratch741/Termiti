@@ -15,6 +15,16 @@ const {
 
 const DECISION_TYPES = new Set(['DecisionChooseEffect', 'DecisionDiscardCopies', 'DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
 const RES_TYPES = ['MAGIC', 'ATTACK', 'STONES', 'CHAOS'];
+// Počítadlo pro jedinečná ID kopií a ukradených karet (Date.now() samo se mohlo opakovat).
+let _genCounter = 0;
+
+/**
+ * Jméno, cena, surovina a rarita karty pro zprávy klientovi. Klient, který kartu nezná
+ * (starší verze než server), z nich sestaví zástupnou kartu místo toho, aby ji vynechal.
+ */
+function cardFace(c) {
+  return { name: c.name, cost: c.cost, costType: c.costType, rarity: c.rarity, isCombo: !!c.isCombo };
+}
 
 /**
  * Ohodnotí vhodnost karty pro aktuální herní situaci.
@@ -584,12 +594,14 @@ class GameSession {
     }
 
     if (this.phase === 'mulligan') {
-      // Resetuj mulliganDone pro reconnectujícího hráče – klient dostane GAME_MULLIGAN
-      // znovu a musí mít možnost znovu odeslat svůj výběr.
-      this.mulliganDone[side] = false;
+      // Hotový mulligan se NEresetuje: dřív šlo odpojením a návratem vyměnit karty
+      // podruhé, a protože se jeho časovač už nespustil, hra mohla v mulliganu uvíznout.
+      // Klient dostane ruku s příznakem done → ukáže jen čekání na soupeře.
+      // Nehotový mulligan dál hlídá původní časovač z _startMulligan.
       const mulliganElapsed   = this._mulliganStartedAt ? (Date.now() - this._mulliganStartedAt) : MULLIGAN_TIMEOUT_MS;
       const mulliganRemaining = Math.max(3000, MULLIGAN_TIMEOUT_MS - mulliganElapsed);
-      this._send(side, { type: 'GAME_MULLIGAN', hand: this._serializeHand(side), timeoutMs: mulliganRemaining });
+      this._send(side, { type: 'GAME_MULLIGAN', hand: this._serializeHand(side), timeoutMs: mulliganRemaining,
+                         done: this.mulliganDone[side] });
       // Pokud soupeř už svůj mulligan dokončil, informuj reconnectujícího hráče,
       // aby věděl, že stačí jen potvrdit svůj vlastní výběr.
       const other = side === 'A' ? 'B' : 'A';
@@ -598,6 +610,9 @@ class GameSession {
         this._send(side, { type: 'OPPONENT_MULLIGAN_DONE' });
       }
     } else if (this.phase === 'playing') {
+      // Stavy čekající ve frontě jsou starší než ten aktuální → pošli je před ním,
+      // ať po něm nedorazí a nepřepíšou ho.
+      this._flushRevealQueue(side);
       this._send(side, this._buildStateFor(side));
 
       // Pokud čekáme na Decision odpověď od tohoto hráče, znovu pošli DECISION_REQUEST.
@@ -797,9 +812,9 @@ class GameSession {
       const { burned: drawBurned, traps: drawTraps } = drawCards(self, 1, self.maxHandSize || 7);
       const oppSideForDrawBurn = side === 'A' ? 'B' : 'A';
       for (const bc of drawBurned) {
-        this._send(side, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id,
+        this._send(side, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id, ...cardFace(bc),
           action: 'BURNED', isGenerated: bc.isGenerated || false, ownCard: true, fromOverdraw: true });
-        this._send(oppSideForDrawBurn, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id,
+        this._send(oppSideForDrawBurn, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id, ...cardFace(bc),
           action: 'BURNED', isGenerated: bc.isGenerated || false, causedBySelf: true, fromOverdraw: true });
         this._log(`${this.name[side]} přetáhl – ${bc.name} shořela.`);
       }
@@ -930,6 +945,7 @@ class GameSession {
         type:        'CARD_LOST',
         cardId:      lc.id,
         baseId:      lc.baseId || lc.id,
+        ...cardFace(lc),
         action,
         isGenerated: lc.isGenerated || false,
         // StealCard i BurnCard berou vždy z opponent.hand (engine.js) → útočníkův
@@ -954,6 +970,7 @@ class GameSession {
         type:        'CARD_LOST',
         cardId:      lc.id,
         baseId:      lc.baseId || lc.id,
+        ...cardFace(lc),
         action,
         isGenerated: lc.isGenerated || false,
         ownCard:     true,  // příznak: hráč přišel o vlastní kartu (ne soupeřovu)
@@ -1324,7 +1341,7 @@ class GameSession {
           const orig = self.deck.find(c => c.id === chosenId);
           if (orig) {
             // Kopie – originál zůstane v balíčku, do ruky přijde kopie s novým ID
-            const copy = { ...orig, id: `${orig.baseId || orig.id}_copy_${Date.now()}`, isGenerated: true };
+            const copy = { ...orig, id: `${orig.baseId || orig.id}_copy_${Date.now()}_${++_genCounter}`, isGenerated: true };
             if (self.hand.length < maxH) {
               self.hand.push(copy);
               this._logFor(side, `${this.name[side]} zkopíroval z balíčku: ${orig.name}.`);
@@ -1384,7 +1401,7 @@ class GameSession {
             // Shapeshifter: vlož čerstvou instanci C34 (bez displayBaseId) – bude se znovu transformovat
             const stolenBase = stolen.baseId === 'C34'
               ? { ...makeInstance(CARD_MAP.get('C34') || stolen) }
-              : { ...stolen, id: `${stolen.baseId || stolen.id}_stolen_${Date.now()}` };
+              : { ...stolen, id: `${stolen.baseId || stolen.id}_stolen_${Date.now()}_${++_genCounter}` };
             stolenBase.isGenerated = true;
             if (self.hand.length < maxH) {
               self.hand.push(stolenBase);
@@ -1426,7 +1443,7 @@ class GameSession {
         const gone = (owner.auras || []).find(a => a.kind === kind);
         if (gone && mine) undoTurnBonus(self, gone);
         owner.auras = (owner.auras || []).filter(a => a.kind !== kind);
-        if (owner.auras.length < before) this._log(`${this.name[side]} – Očista: zrušená aura ${(CARD_MAP[AURA_SOURCE[kind]] || {}).name || kind}.`);
+        if (owner.auras.length < before) this._log(`${this.name[side]} – Očista: zrušená aura ${(CARD_MAP.get(AURA_SOURCE[kind]) || {}).name || kind}.`);
         break;
       }
       case 'DecisionConvertResource': {
@@ -1444,7 +1461,7 @@ class GameSession {
           opp.resources[chosen.resType] = Math.max(0, (opp.resources[chosen.resType] || 0) - chosen.amount);
           this._logFor(side, `Soupeř ztrácí ${chosen.amount}× ${chosen.resType.toLowerCase()}.`);
         } else if (chosen) {
-          self.resources[chosen.resType] = Math.min(999, (self.resources[chosen.resType] || 0) + chosen.amount);
+          self.resources[chosen.resType] = Math.min(MAX_RESOURCE, (self.resources[chosen.resType] || 0) + chosen.amount);
           this._logFor(side, `${this.name[side]} si vybral ${chosen.amount}× ${chosen.resType.toLowerCase()}.`);
         }
         break;
@@ -1678,9 +1695,9 @@ class GameSession {
 
     const oppSideForOverdraw = this.activeSide === 'A' ? 'B' : 'A';
     for (const bc of burned) {
-      this._send(this.activeSide, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id,
+      this._send(this.activeSide, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id, ...cardFace(bc),
         action: 'BURNED', isGenerated: bc.isGenerated || false, ownCard: true, fromOverdraw: true });
-      this._send(oppSideForOverdraw, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id,
+      this._send(oppSideForOverdraw, { type: 'CARD_LOST', cardId: bc.id, baseId: bc.baseId || bc.id, ...cardFace(bc),
         action: 'BURNED', isGenerated: bc.isGenerated || false, causedBySelf: true, fromOverdraw: true });
       this._log(`${this.name[this.activeSide]} přetáhl – ${bc.name} shořela.`);
     }
@@ -1768,6 +1785,11 @@ class GameSession {
     );
     // ratingResult = { deltaA, deltaB, newRatingA, newRatingB } | null
 
+    // Čekající stavy z combo řetězce odešli hned teď – jinak by mohly dorazit až po
+    // GAME_OVER a přepsat finální stav (s odhalenou rukou) starším.
+    this._flushRevealQueue('A');
+    this._flushRevealQueue('B');
+
     // Finální stav – odhal soupeřovu ruku pro review mód
     this._send('A', this._buildStateFor('A', true));
     this._send('B', this._buildStateFor('B', true));
@@ -1824,7 +1846,8 @@ class GameSession {
       costType:     c.costType,
       rarity:       c.rarity,
       isGenerated:  c.isGenerated  || false,
-      costModifier: c.costModifier || 0
+      costModifier: c.costModifier || 0,
+      isCombo:      !!c.isCombo           // pro zástupnou kartu u klienta, který kartu nezná
     }));
   }
 

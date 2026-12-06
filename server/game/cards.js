@@ -580,33 +580,34 @@ function randomDeck() {
   return pool.slice(0, 30).map(c => makeInstance(c));
 }
 
-/** Validuj a postav balíček z předaných base ID. Při chybě vrátí náhodný. */
-function buildDeckFromIds(baseIds) {
-  if (!Array.isArray(baseIds) || baseIds.length !== 30) {
-    console.warn(`[buildDeckFromIds] FAIL: not array or length=${Array.isArray(baseIds) ? baseIds.length : 'N/A'}, fallback na náhodný`);
-    return randomDeck();
-  }
+/**
+ * Ověří balíček od klienta. Vrací null, když je v pořádku, jinak důvod (česky, pro hráče).
+ * Kontroluje 30 karet, známá ID, jen karty, které jdou dát do balíčku, a maxCopies.
+ */
+function validateDeckIds(baseIds) {
+  if (!Array.isArray(baseIds) || baseIds.length !== 30) return 'Balíček musí mít přesně 30 karet.';
   const counts = {};
-  const cards = [];
   for (const id of baseIds) {
     const tmpl = CARD_MAP.get(id);
-    if (!tmpl) {
-      console.warn(`[buildDeckFromIds] FAIL: neznámé ID "${id}", fallback na náhodný`);
-      return randomDeck();
-    }
+    if (!tmpl) return 'Balíček obsahuje kartu, kterou server nezná. Aktualizuj aplikaci.';
     // Jen karty, které jdou dát do balíčku v klientu (DeckBuilderScreen): žádné zástupné /
     // nesbíratelné (fáze rituálu 141/142, Krysa, Explodovaná bomba…) ani pasti (TrapOnDraw).
-    if (tmpl.isPlaceholder || tmpl.effects.some(fx => fx.type === 'TrapOnDraw')) {
-      console.warn(`[buildDeckFromIds] FAIL: ID "${id}" není karta do balíčku, fallback na náhodný`);
-      return randomDeck();
-    }
+    if (tmpl.isPlaceholder || tmpl.effects.some(fx => fx.type === 'TrapOnDraw'))
+      return `Karta ${tmpl.name} nejde dát do balíčku.`;
     counts[id] = (counts[id] || 0) + 1;
-    if (counts[id] > tmpl.maxCopies) {
-      console.warn(`[buildDeckFromIds] FAIL: ID "${id}" překročilo maxCopies=${tmpl.maxCopies} (count=${counts[id]}), fallback na náhodný`);
-      return randomDeck();
-    }
-    cards.push(makeInstance(tmpl));
+    if (counts[id] > tmpl.maxCopies) return `Karta ${tmpl.name} je v balíčku víckrát, než je dovoleno (max. ${tmpl.maxCopies}).`;
   }
+  return null;
+}
+
+/** Sestaví balíček z ID. Neplatný (neměl by projít QUEUE_JOIN) → náhodný jako pojistka. */
+function buildDeckFromIds(baseIds) {
+  const problem = validateDeckIds(baseIds);
+  if (problem) {
+    console.warn(`[buildDeckFromIds] FAIL: ${problem} → fallback na náhodný`);
+    return randomDeck();
+  }
+  const cards = baseIds.map(id => makeInstance(CARD_MAP.get(id)));
   shuffle(cards);
   console.log(`[buildDeckFromIds] OK: sestaven balíček ${cards.length} karet`);
   return cards;
@@ -625,4 +626,4 @@ function shuffle(arr) {
   return arr;
 }
 
-module.exports = { ALL_CARDS, CARD_MAP, isPileJunk, randomDeck, balancedDeck, superBalancedDeck, buildDeckFromIds, makeInstance, shuffle, MAX_COPIES };
+module.exports = { ALL_CARDS, CARD_MAP, isPileJunk, randomDeck, balancedDeck, superBalancedDeck, buildDeckFromIds, validateDeckIds, makeInstance, shuffle, MAX_COPIES };

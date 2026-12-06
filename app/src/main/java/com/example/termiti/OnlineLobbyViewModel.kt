@@ -878,7 +878,9 @@ class OnlineLobbyViewModel(
                     val timeoutMs  = json.optInt("timeoutMs", 30_000)
                     mulliganHand.value         = parseCardArray(handJson)
                     mulliganSelected.value     = emptySet()
-                    mulliganSubmitted.value    = false
+                    // done = po návratu do hry: mulligan už proběhl, jen čekáme na soupeře
+                    // (server druhou výměnu nedovolí). Odpočet pak jen ukazuje soupeřův čas.
+                    mulliganSubmitted.value    = json.optBoolean("done", false)
                     opponentMulliganDone.value = false
                     lastPlayedCard.value       = null   // čistý stav pro novou hru
                     lastPlayedByMe.value       = false
@@ -978,7 +980,8 @@ class OnlineLobbyViewModel(
                         val baseId      = lpc.optString("baseId", "")
                         // displayBaseId: kopírovaná karta (Shapeshifter/Zrcadlo/Klon) – pro art + popis + typ
                         val displayBaseId = lpc.optString("displayBaseId", "").takeIf { it.isNotEmpty() }
-                        val realTemplate  = allCards.find { it.id == baseId }
+                        // Neznámá karta (novější server) → zástupná místo zmizení ze slotu i logu
+                        val realTemplate  = allCards.find { it.id == baseId } ?: unknownCard(lpc, lpc.optString("id", baseId))
                         // Vizuální template: kopírovaná karta (art, popis, typ, rarita), jinak vlastní
                         val visTemplate   = displayBaseId?.let { did -> allCards.find { it.id == did } } ?: realTemplate
                         if (realTemplate != null && visTemplate != null) {
@@ -1059,7 +1062,7 @@ class OnlineLobbyViewModel(
                     // Přelíznutí: karta shořela tomu, komu přetekla ruka – on je v logu aktérem,
                     // i když líznutí vyvolala karta druhého hráče (Studna vědomostí apod.).
                     val fromOverdraw = json.optBoolean("fromOverdraw", false)
-                    val template    = allCards.find { it.id == baseId } ?: return@launch
+                    val template    = allCards.find { it.id == baseId } ?: unknownCard(json, cardId)
                     val card        = template.copy(id = cardId, isGenerated = isGenerated)
                     val turn        = gameState.value.turnNumber
                     val myName      = playerName.value
@@ -1355,6 +1358,13 @@ class OnlineLobbyViewModel(
                         OnlinePhase.LOBBY -> {
                             phase.value = OnlinePhase.ERROR
                         }
+                        // Server odmítl vstup do fronty (např. neplatný balíček) → zpět do lobby s důvodem
+                        OnlinePhase.QUEUING -> {
+                            isSuperRandom.value = false
+                            phase.value     = OnlinePhase.LOBBY
+                            statusMsg.value = "⚠️ $msg"
+                            errorMsg.value  = ""
+                        }
                         OnlinePhase.GAME_MULLIGAN,
                         OnlinePhase.GAME_PLAYING -> {
                             // Server nás vyhodil z herní fáze (např. po restartu hra neexistuje).
@@ -1373,6 +1383,29 @@ class OnlineLobbyViewModel(
 
     // ── Parsování JSON → datové třídy ─────────────────────────────────────────
 
+    /**
+     * Zástupná karta pro ID, které klient nezná (starší verze aplikace než server).
+     * Jméno, cenu, surovinu a raritu bere z toho, co poslal server; popis vyzve
+     * k aktualizaci. Efekty nemá – hrát ji jde, efekt vyhodnotí server.
+     * localizationId "__unknown__" v jazykovém balíčku není → zobrazí se name/description.
+     */
+    private fun unknownCard(obj: JSONObject, instanceId: String): Card {
+        val baseId = obj.optString("realBaseId", obj.optString("baseId", instanceId.substringBefore('_')))
+        return Card(
+            id             = instanceId.ifEmpty { baseId },
+            name           = obj.optString("name", "").ifBlank { "? $baseId" },
+            description    = LanguageManager.currentStrings.onlineUnknownCardDesc,
+            cost           = obj.optInt("cost", 0),
+            costType       = ResourceType.entries.find { it.name == obj.optString("costType") } ?: ResourceType.MAGIC,
+            rarity         = Rarity.entries.find { it.name == obj.optString("rarity") } ?: Rarity.COMMON,
+            effects        = emptyList(),
+            isCombo        = obj.optBoolean("isCombo", false),
+            isGenerated    = obj.optBoolean("isGenerated", false),
+            costModifier   = obj.optInt("costModifier", 0),
+            localizationId = "__unknown__"
+        )
+    }
+
     private fun parseCardArray(arr: JSONArray?): List<Card> {
         if (arr == null) return emptyList()
         val result = mutableListOf<Card>()
@@ -1387,7 +1420,11 @@ class OnlineLobbyViewModel(
 
             // displayTemplate = co se vykresluje (art/popis/typ); pro Shapeshifter/Mirror/Klon
             // je to transformovaná/kopírovaná karta, jinak normální karta.
-            val displayTemplate = allCards.find { it.id == displayId } ?: continue
+            // Kartu, kterou tahle verze nezná (server je novější), dřív klient potichu
+            // vynechal – hráč ji neviděl, ale server ji v ruce měl. Teď ukáže zástupnou.
+            val displayTemplate = allCards.find { it.id == displayId }
+                ?: allCards.find { it.id == realId }
+                ?: run { result.add(unknownCard(obj, instanceId)); continue }
             val realTemplate    = allCards.find { it.id == realId } ?: displayTemplate
             val noSource        = displayId == realId  // morph bez zdroje → vykresli normální kartu
 

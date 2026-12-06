@@ -196,6 +196,7 @@
     "mulliganWaitingOpponent": "Čekám na soupeře…",
     "mulliganWaitingOpponentTimer": "Čekám na soupeře… (%d s)",
     "mulliganInstruction": "Klikni na karty, které chceš **vyměnit** za nové z balíčku",
+    "onlineUnknownCardDesc": "Tuhle kartu tvoje verze hry nezná. Aktualizuj aplikaci, ať vidíš, co dělá.",
     "mulliganSelected": "**Vybráno: %d** — klikni znovu pro zrušení",
     "mulliganPlayNoSwap": "Hrát bez výměny",
     "mulliganSwap": "Vyměnit",
@@ -965,7 +966,7 @@
     },
     "131": {
       "name": "Invaze",
-      "desc": "Zaútočí za 9. Znič 1 důl kamene (min. 1)."
+      "desc": "Zaútočí za 9. Znič 1 důl kamene."
     },
     "129": {
       "name": "Příprava",
@@ -1089,19 +1090,19 @@
     },
     "C13": {
       "name": "Sabotáž",
-      "desc": "Znič 1 důl magie (min. 1). **Kletba (2):** soupeřův důl magie nevyrábí."
+      "desc": "Znič 1 důl magie.\n**Kletba (2):** soupeřův důl magie nevyrábí."
     },
     "C14": {
       "name": "Ničení kamenolomu",
-      "desc": "Znič 1 důl kamene (min. 1). **Kletba (2):** soupeřův důl kamene nevyrábí."
+      "desc": "Znič 1 důl kamene. **Kletba (2):** soupeřův důl kamene nevyrábí."
     },
     "C15": {
       "name": "Zákeřnost",
-      "desc": "Znič 1 důl útoku (min. 1). **Kletba (2):** soupeřův důl útoku nevyrábí."
+      "desc": "Znič 1 důl útoku.\n**Kletba (2):** soupeřův důl útoku nevyrábí."
     },
     "C16": {
       "name": "Velká sabotáž",
-      "desc": "Znič 1 důl magie a 1 důl kamene (min. 1). **Kletba (3):** soupeřovy doly magie a kamene nevyrábí."
+      "desc": "Znič 1 důl magie a 1 důl kamene. **Kletba (3):** soupeřovy doly magie a kamene nevyrábí."
     },
     "C17": {
       "name": "Telekineze",

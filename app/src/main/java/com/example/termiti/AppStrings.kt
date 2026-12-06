@@ -248,6 +248,7 @@ class AppStrings(
     val mulliganWaitingOpponent: String by values
     val mulliganWaitingOpponentTimer: String by values   // formát s %d (zbývající sekundy soupeře)
     val mulliganInstruction: String by values
+    val onlineUnknownCardDesc: String by values   // popis zástupné karty, kterou klient nezná (starší verze)
     val mulliganSelected: String by values       // formát s %d (počet vybraných karet)
     val mulliganPlayNoSwap: String by values
     val mulliganSwap: String by values

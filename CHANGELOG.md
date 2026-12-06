@@ -17,7 +17,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
-## [Nevydáno]
+## [0.10.11] – 2026-12-06
 
 ### Přidáno
 - Stavbyvedoucí (obyčejná, 1 kámen): hrad +3, **Aura (3):** zlevní 1 kartu STAVBA v ruce o 1.
@@ -35,6 +35,11 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Zvuk „ťukání kamene“ (stejný jako u zvýšení dolu) zůstal jen u dolů, lomu a padajících kvádrů; ostatní animace mají zvuk podle děje (dřevo u beden a brány, papír u plánů, zedník u stavby, šíp u Odstřelovače, těžký úder u dopadů).
 
 ### Opraveno
+- Online: po návratu do hry se už neztratí vzhled hradu, hradby a rubu karet ani pasivní schopnosti pro další zápas.
+- Online: odpojením v mulliganu už nejde vyměnit karty podruhé a hra v mulliganu neuvízne.
+- Online: po konci hry už nedorazí starší stav, který přepsal finální.
+- Online: neplatný balíček server odmítne s důvodem (dřív ho potichu nahradil náhodným).
+- Online: kartu, kterou starší verze aplikace nezná, ukáže jako zástupnou s výzvou k aktualizaci (dřív zmizela).
 - Lich: sek obyčejným mečem bez červeného krvavého švihu; Kostlivci se do balíčku zase zamíchají s animací (v 0.10.10 omylem chyběli).
 
 ---

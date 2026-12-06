@@ -78,7 +78,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 100 | Krvavý úder | 6 | R | Zaútočí za 7, ukradni 4 hradu. | 15.0 |
 | 146 | Lámač bran | 6 | R | Poškodí hradby −18, pak zaútočí za 6. | 15.0 |
 | 154 | Hydra | 6 | E | Zaútočí za 15. / Zahození: zamíchej do balíčku 3 Hlavy hydry. | 15.0 |
-| 131 | Invaze | 7 | E | Zaútočí za 9. Znič 1 důl kamene (min. 1). |  |
+| 131 | Invaze | 7 | E | Zaútočí za 9. Znič 1 důl kamene. |  |
 | 145 | Žoldnéřská skupina | 7 | R | Zaútočí za 17. / Zahození: útok +3. | 17.0 |
 | 143 | Velké zemětřesení | 8 | L | Zničí všechny hradby – soupeřovy i tvoje. Pak zaútočí za 10. | 2.0 |
 | 169 | Kostěný drak | 8 | E | Zaútočí za 10 + ½ odhazovacího balíčku. |  |
@@ -271,15 +271,15 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C50 | Mor | 4 | R | Poškodí hrad −5. Kletba (3): hrad −3. |  |
 | C51 | Propadlina | 4 | R | Poškodí hrad −6. Kletba (3): hradby −6. |  |
 | C08 | Zázrak chaosu | 5 | L | Hrad +15. | 16.5 |
-| C13 | Sabotáž | 5 | E | Znič 1 důl magie (min. 1). Kletba (2): soupeřův důl magie nevyrábí. |  |
-| C14 | Ničení kamenolomu | 5 | E | Znič 1 důl kamene (min. 1). Kletba (2): soupeřův důl kamene nevyrábí. |  |
-| C15 | Zákeřnost | 5 | E | Znič 1 důl útoku (min. 1). Kletba (2): soupeřův důl útoku nevyrábí. |  |
+| C13 | Sabotáž | 5 | E | Znič 1 důl magie. Kletba (2): soupeřův důl magie nevyrábí. |  |
+| C14 | Ničení kamenolomu | 5 | E | Znič 1 důl kamene. Kletba (2): soupeřův důl kamene nevyrábí. |  |
+| C15 | Zákeřnost | 5 | E | Znič 1 důl útoku. Kletba (2): soupeřův důl útoku nevyrábí. |  |
 | C18 | Krádež osudu | 5 | L | Ukradni 2 náhodné karty ze soupeřovy ruky. |  |
 | C05 | Chaotický výbuch | 6 | E | Poškodí hrad −14. | 18.2 |
 | C06 | Bouře chaosu | 6 | E | Zaútočí za 20. | 20.0 |
 | C46 | Entropická vlna | 6 | R | Poškodí hrad −7, soupeř ztratí 3 od každého zdroje. | 13.9 |
 | C09 | Chaotická krize | 7 | L | Soupeř ztratí 6 od každého zdroje. | 9.6 |
-| C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene (min. 1). Kletba (3): soupeřovy doly magie a kamene nevyrábí. |  |
+| C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (3): soupeřovy doly magie a kamene nevyrábí. |  |
 | C20 | Prázdná mysl | 7 | L | Znič 3 náhodné karty ze soupeřovy ruky. |  |
 | C39 | Velký zmatek | 7 | L | Oba hráči zahodí celou ruku a líznou stejný počet nových karet. |  |
 | C12 | Anarchie | 8 | L | Ukradni 5 od každého zdroje. | 18.0 |

@@ -2615,3 +2615,13 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Efekt `BlockMine` a pole `mineBlockedTurns` zrušeny (klient, server, simulace). Nové druhy kleteb `MINE_BLOCK_AURAS`: SHELLING `"021"`, TUNNELS `"061"`, SABOTAGE `"C13"`, QUARRY_WRECK `"C14"`, TREACHERY `"C15"`, GREAT_SABOTAGE `"C16"`. `mineBlockedTurns` je odvozený pohled (HUD); server ho dál posílá kvůli starším klientům.
 - `addAura` (klient i server) vrací false a novou auru při plných místech zahodí; AI takové auře dává 0.
 - Texty cs/en/CardPresentation, deckbuilder (sim DB ručně – `regen_sim_db.js` končí na neznámých efektech), catalog, test `MineCurseTest`, upraven `aurasCapAtThreeAndRefresh`. Wiki: auras, mines, effects, proposals.
+- 2026-12-06 — Z textů ničení dolů (131, C13–C16, cs/en/CardPresentation) odstraněno „(min. 1)“ (uživatel); u přeměny dolu C35 zůstává. EN záloha 131 opravena na útok 9.
+- 2026-12-06 — Sabotáž a Zákeřnost: Kletba na novém řádku (uživatel).
+
+## [2026-12-06] ingest | Opravy online hry po kontrole kódu
+- Reconnect (Path1 i Path2) přenáší celý záznam hráče – dřív se ztrácel vzhled a u Path2 i pasivní schopnosti.
+- Mulligan se po návratu do hry nenuluje (`GAME_MULLIGAN.done`); dřív šlo vyměnit karty podruhé a hra mohla uvíznout.
+- `_endGame` a `resendStateTo` vyprázdní frontu paced stavů; starý stav už nepřepíše finální.
+- Neplatný balíček odmítnut při `QUEUE_JOIN` (`validateDeckIds`, `ERROR` s `code: DECK_INVALID`), klient se vrátí do lobby s důvodem.
+- Neznámá karta (starší klient) = zástupná karta (`unknownCard`, text `onlineUnknownCardDesc`); server posílá `isCombo` v ruce a jméno/cenu v `CARD_LOST`.
+- Drobnosti: log Očisty (`CARD_MAP.get`), `MAX_RESOURCE`, jedinečná ID kopií. Wiki: systems/online.

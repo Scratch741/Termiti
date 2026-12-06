@@ -165,6 +165,15 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 
 `COUNT` (players online / in queue) used to be sent to **every** player on every join, leave and queue change. A mass reconnect (e.g. after a server restart) cost O(N²): measured on a PC, 1000 bots joining at once waited 33 s for `WELCOME` at 100 % CPU. Since 2026-10-21 `COUNT` goes out at most once per `COUNT_INTERVAL_MS` (1 s) with current numbers; joins now cost linearly (~27 ms per player on the VM, bots included). `WELCOME` still carries the counts immediately to the joining player.
 
+## Reconnect, mulligan and unknown cards (2026-12-06)
+
+- **Reconnect keeps the whole player record.** Both reconnect paths in `server.js` (Path1 via `disconnectedPlayers` after a grace-period disconnect, Path2 via a live/dead connection with the same `deviceId`) now copy the full record (`{ ...dp }` / `{ ...p }`). Before, they rebuilt it by hand and lost `cardBackSkin`, `castleSkin`, `wallSkin` (Path2 also `activeAbilities`), so the next match in the same connection used default skins and no passives.
+- **Mulligan is not reset on reconnect.** `resendStateTo` used to set `mulliganDone[side] = false`: a player could disconnect and swap cards a second time, and because the side's mulligan timer was already cleared, a silent client stalled the game. Now `GAME_MULLIGAN` carries `done: true` for a finished mulligan; the client sets `mulliganSubmitted` from it and only shows "waiting for opponent". An unfinished mulligan is still guarded by the original timer.
+- **Reveal queue is flushed before `GAME_OVER` and before a reconnect state.** `_endGame` and `resendStateTo` (phase `playing`) call `_flushRevealQueue` first, so a paced older `GAME_STATE` can no longer arrive after the final state and overwrite it.
+- **Invalid deck is rejected at `QUEUE_JOIN`.** `validateDeckIds` (`cards.js`) returns a Czech reason; the server answers `ERROR` with `code: 'DECK_INVALID'` and does not queue the player. The client in `QUEUING` returns to the lobby with the reason. `buildDeckFromIds` keeps the random-deck fallback only as a safety net.
+- **Unknown cards show as placeholders.** A client older than the server used to drop unknown card IDs (`continue` in `parseCardArray`), so the card was invisible though the server had it in hand. Now `unknownCard()` builds a placeholder from the server-sent `name`, `cost`, `costType`, `rarity`, `isCombo`, with the description `onlineUnknownCardDesc` ("update the app") and no effects; it can be played, the server resolves it. Used for hand, decision options, `lastPlayedCard` and `CARD_LOST`. The server therefore sends `isCombo` in `_serializeHand` and the card face (`cardFace()`) in every `CARD_LOST`. Unknown aura/curse kinds are still not shown.
+- Small fixes: the Očista log reads `CARD_MAP.get(...)` (it is a `Map`), `DecisionChooseResource` caps at `MAX_RESOURCE`, copy/stolen card IDs get a counter suffix (`Date.now()` alone could repeat).
+
 ## Related pages
 - [[architecture]] — technical architecture, versioning
 - [[cards/decisions]] — Decision mechanic
@@ -182,3 +191,4 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 - 2026-10-21: Connection limits and anti-bot protection (maxPayload, MAX_PLAYERS, per-IP limits, JOIN timeout, flood disconnect)
 - 2026-10-23: Replays only for finished games without deviceId, admin key for replay list and crash logs, atomic ratings.json with .bak
 - 2026-10-31: `GET /status` endpoint for the desk display
+- 2026-12-06: Reconnect keeps skins and abilities, no second mulligan after reconnect (`done` in `GAME_MULLIGAN`), reveal queue flushed before `GAME_OVER`, invalid deck rejected at `QUEUE_JOIN`, placeholder for unknown cards

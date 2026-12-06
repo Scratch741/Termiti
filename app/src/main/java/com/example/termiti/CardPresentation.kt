@@ -319,10 +319,10 @@ object CardPresentation {
             artScale = 0.80f, soundResId = R.raw.velkovyroba),
 
         // ── Stavba – nové posily (STONES buff) ───────────────────────────────
-        "131" to CardPres("Zaútočí za 9. Znič 1 důl kamene (min. 1).",
+        "131" to CardPres("Zaútočí za 9. Znič 1 důl kamene.",
             R.drawable.art_invaze, "Útok",
             artScale = 0.80f,   // čtvercový art 512×512 (2026-11-19)
-            descriptionEn = "Attack for 8. Destroy 1 of the opponent's Stone mines (min. 1).",
+            descriptionEn = "Attack for 9. Destroy 1 of the opponent's Stone mines.",
             nameAccusative = "Invazi", soundResId = R.raw.invaze),
         "130" to CardPres("Útok +2, kámen −2.\n[Combo]",
             R.drawable.art_rabovani, "Útok",
@@ -649,16 +649,16 @@ object CardPresentation {
             artScale = 0.80f, soundResId = R.raw.anarchie),
 
         // ── Chaos – ničení dolů ───────────────────────────────────────────────
-        "C13" to CardPres("Znič 1 důl magie (min. 1). **Kletba (2):** soupeřův důl magie nevyrábí.",
+        "C13" to CardPres("Znič 1 důl magie.\n**Kletba (2):** soupeřův důl magie nevyrábí.",
             R.drawable.art_sabotaz, "Chaos",
             artScale = 0.80f, soundResId = R.raw.sabotaz),
-        "C14" to CardPres("Znič 1 důl kamene (min. 1). **Kletba (2):** soupeřův důl kamene nevyrábí.",
+        "C14" to CardPres("Znič 1 důl kamene. **Kletba (2):** soupeřův důl kamene nevyrábí.",
             R.drawable.art_niceni_kamenolomu, "Chaos",
             artScale = 0.80f, soundResId = R.raw.niceni_kamenolomu),
-        "C15" to CardPres("Znič 1 důl útoku (min. 1). **Kletba (2):** soupeřův důl útoku nevyrábí.",
+        "C15" to CardPres("Znič 1 důl útoku.\n**Kletba (2):** soupeřův důl útoku nevyrábí.",
             R.drawable.art_zakernost, "Chaos",
             artScale = 0.80f, soundResId = R.raw.zakernost),
-        "C16" to CardPres("Znič 1 důl magie a 1 důl kamene (min. 1). **Kletba (3):** soupeřovy doly magie a kamene nevyrábí.",
+        "C16" to CardPres("Znič 1 důl magie a 1 důl kamene. **Kletba (3):** soupeřovy doly magie a kamene nevyrábí.",
             R.drawable.art_velka_sabotaz, "Chaos",
             artScale = 0.80f, soundResId = R.raw.velka_sabotaz),
 
