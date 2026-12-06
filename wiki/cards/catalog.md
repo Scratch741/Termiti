@@ -74,7 +74,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 054 | Válečný pochod | 5 | E | Zaútočí za 13, útok +2. | 14.0 |
 | 079 | Obléhání | 5 | E | Zaútočí za 14, soupeř ztratí 3 magie, chaos +2. | 16.2 |
 | 181 | Kostlivý vojevůdce | 5 | E | Zaútočí za 11. Dostaneš 2 Kostlivce do ruky. |  |
-| 187 | Válečný kněz | 5 | E | Zaútočí za 9. Získáš náhodnou auru. |  |
+| 187 | Válečný kněz | 5 | E | Zaútočí za 9. Sešle na tebe náhodnou auru. |  |
 | 021 | Dělostřelectvo | 6 | E | Zaútočí za 15. Kletba (1): soupeřův důl kamene nevyrábí. |  |
 | 100 | Krvavý úder | 6 | R | Zaútočí za 7, ukradni 4 hradu. | 15.0 |
 | 146 | Lámač bran | 6 | R | Poškodí hradby −18, pak zaútočí za 6. | 15.0 |
@@ -271,7 +271,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C49 | Krvavý měsíc | 4 | E | Zaútočí za 8. Aura (2): poškození +3. |  |
 | C50 | Mor | 4 | R | Poškodí hrad −5. Kletba (3): hrad −3. |  |
 | C51 | Propadlina | 4 | R | Poškodí hrad −6. Kletba (3): hradby −6. |  |
-| 185 | Temný kodex | 5 | L | Aura (∞): tvé kletby vydrží o 1 kolo déle. Dostaneš 2 náhodné karty kleteb do ruky. |  |
+| 185 | Temný kodex | 5 | L | Dostaneš do ruky 2 náhodné karty kleteb. Aura (∞): tvé kletby vydrží o 1 kolo déle. |  |
 | C08 | Zázrak chaosu | 5 | L | Hrad +15. | 16.5 |
 | C13 | Sabotáž | 5 | E | Znič 1 důl magie. Kletba (2): soupeřův důl magie nevyrábí. |  |
 | C14 | Ničení kamenolomu | 5 | E | Znič 1 důl kamene. Kletba (2): soupeřův důl kamene nevyrábí. |  |
@@ -281,7 +281,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C05 | Chaotický výbuch | 6 | E | Poškodí hrad −14. | 18.2 |
 | C06 | Bouře chaosu | 6 | E | Zaútočí za 20. | 20.0 |
 | C46 | Entropická vlna | 6 | R | Poškodí hrad −7, soupeř ztratí 3 od každého zdroje. | 13.9 |
-| 186 | Prokletá koruna | 7 | L | Aura (∞): tvé kletby jsou 2× silnější. Sešle na soupeře náhodnou kletbu, zamíchá do balíčku 3 náhodné karty kleteb. |  |
+| 186 | Prokletá koruna | 7 | L | Sešle na soupeře náhodnou kletbu, zamíchá 3 karty kleteb do balíčku. Aura (∞): tvé kletby jsou 2× silnější. |  |
 | C09 | Chaotická krize | 7 | L | Soupeř ztratí 6 od každého zdroje. | 9.6 |
 | C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (3): soupeřovy doly magie a kamene nevyrábí. |  |
 | C20 | Prázdná mysl | 7 | L | Znič 3 náhodné karty ze soupeřovy ruky. |  |

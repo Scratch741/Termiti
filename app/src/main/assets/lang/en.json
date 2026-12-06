@@ -1614,15 +1614,15 @@
     },
     "185": {
       "name": "Dark Codex",
-      "desc": "**Aura (∞):** your curses last 1 turn longer. Get 2 random curse cards in your hand."
+      "desc": "Get 2 random curse cards in your hand.\n**Aura (∞):** your curses last 1 turn longer."
     },
     "186": {
       "name": "Cursed Crown",
-      "desc": "**Aura (∞):** your curses are twice as strong. Put a random curse on the opponent, shuffle 3 random curse cards into your deck."
+      "desc": "Put a random curse on the opponent, shuffle 3 curse cards into your deck.\n**Aura (∞):** your curses are twice as strong."
     },
     "187": {
       "name": "War Priest",
-      "desc": "Attack for 9. Gain a random aura."
+      "desc": "Attack for 9. Put a random aura on yourself."
     }
   },
   "abilities": {
