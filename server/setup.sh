@@ -53,6 +53,8 @@ copy_if_different "$SRC/game/GameSession.js"  "$APP_DIR/game/GameSession.js"
 copy_if_different "$SRC/game/RatingSystem.js" "$APP_DIR/game/RatingSystem.js"
 copy_if_different "$SRC/game/GameLogger.js"   "$APP_DIR/game/GameLogger.js"
 copy_if_different "$SRC/game/ReplayViewer.js" "$APP_DIR/game/ReplayViewer.js"
+copy_if_different "$SRC/game/AdminStore.js"   "$APP_DIR/game/AdminStore.js"
+copy_if_different "$SRC/game/AdminPage.js"    "$APP_DIR/game/AdminPage.js"
 copy_if_different "$SRC/game/card_data.json"  "$APP_DIR/game/card_data.json"
 
 # Art thumbnails (WebP, 80×112px)
