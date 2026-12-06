@@ -180,7 +180,8 @@ internal fun BattleFx.bomb() {
 // ── Zbraně: 0 meč, 1 krvavý meč, 2 sekera, 3 kyj, 4 kladivo, 5 ohnivá sekera, 6 drápy ──
 internal fun BattleFx.slash(d: Int, kk: Double, t0: Double, kd: Int = 0, frac: Double = 1.0, to: Bld = target) = if (t0 <= 0) slash0(d, kk, kd, frac, to) else at(t0) { slash0(d, kk, kd, frac, to) }
 private fun BattleFx.slash0(d: Int, kk: Double, kd: Int, frac: Double, to: Bld) {
-    val bl = kd == 1; val im = arrayOf(I.mec, I.mecK, I.sekera, I.kyj, I.kladivo, I.sekera, I.drapy)[kd]; val claw = kd == 6; val fast = kd == 2 || claw; val blunt = kd == 3 || kd == 4; val hot = kd == 5
+    // kd 1 = krvavý meč, který krev táhne zpět k útočníkovi (krádež hradu); kd 7 = týž červený meč bez toku zpět
+    val bl = kd == 1 || kd == 7; val im = arrayOf(I.mec, I.mecK, I.sekera, I.kyj, I.kladivo, I.sekera, I.drapy, I.mecK)[kd]; val claw = kd == 6; val fast = kd == 2 || claw; val blunt = kd == 3 || kd == 4; val hot = kd == 5
     val b = to; val s0 = src(); val (cx, cy) = b.P(.5, b.gv - b.hv * .46); val k = (if (b.wall) .62 else 1.0) * kk; val ln = 385 * k; val px = (cx - d * 212 * k).coerceIn(90.0, max(91.0, W - 90)); val py = cy + 74 * k
     val up = -70 * D; val back = -118 * D; val end = 20 * D; var age = 0.0; var a = up; var al = 0.0; var hit = false
     val hist = ArrayList<V>(); dimTo = .4
@@ -247,7 +248,7 @@ private fun BattleFx.slash0(d: Int, kk: Double, kd: Int, frac: Double, to: Bld) 
             if (bl) {
                 repeat(40) { val (x, y) = tip(rr, lerp(a1, a2, R())); spark(x, y, -d * rnd(-200, 420) + rnd(-80, 80), rnd(-420, 60), pickC(0xBE0808, 0x960406, 0xE61E18), rnd(.5, 1.1), 900, rnd(2, 4.5)) }
                 repeat(7) { val (x, y) = tip(rr, lerp(a1, a2, R())); spr(pick(I.blood), x, y, rnd(60, 90), rnd(140, 200), rnd(.5, .9), -d * rnd(0, 140), rnd(-120, 60), drag = 2, al = .95, vr = rnd(-2, 2), fi = .05) }
-                stream(b, s0, .3, .8, 24.0, false); at(1.2) { onHeal() }
+                if (kd == 1) { stream(b, s0, .3, .8, 24.0, false); at(1.2) { onHeal() } }
             }
             val (tx, ty) = tip(rr, -20 * D); light(tx, ty, 360, .9, 0xFFBE82, 5)
             repeat(40) { val an = lerp(a1, a2, R()); val (x, y) = tip(rr * rnd(.94, 1.06), an); val v = rnd(160, 820); spark(x, y, -d * sin(an) * v + rnd(-130, 130), cos(an) * v + rnd(-160, 90), if (bl) pickC(0xFF5A46, 0xFF281E, 0xFFC8B4) else pickC(0xFFEBBE, 0xFFBE64, 0xFFFFF0), rnd(.3, .9), w = rnd(1.4, 3)) }

@@ -5475,7 +5475,7 @@
   {
     "id": "176",
     "name": "Pijavice",
-    "cost": 4,
+    "cost": 5,
     "costType": "MAGIC",
     "isCombo": false,
     "effects": [

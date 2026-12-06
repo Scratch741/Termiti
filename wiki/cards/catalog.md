@@ -150,13 +150,13 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 074 | Tržiště ⚡ | 4 | R | Magie +3, útok +3, kámen +3. [Combo] | 6.0 |
 | 118 | Magický žolík ⚡ | 4 | L | Rozhodnutí: Vyber si kartu, která se hodí do situace. [Combo] |  |
 | 162 | Hvězdná observatoř | 4 | R | Aura (3): lízni 1 kartu. |  |
-| 176 | Pijavice | 4 | R | Kletba (3): ukradne 4 hradu. |  |
 | C31 | Chaotický výměník | 4 | E | Chaos +4, soupeř ztratí 2 od každého zdroje. | 5.2 |
 | 016 | Velký pramen | 5 | E | Doly magie +2. | 9.0 |
 | 042 | Velký kamenolom | 5 | E | Doly kamene +2. | 9.0 |
 | 043 | Výcvikové centrum | 5 | E | Doly útoku +2. | 9.0 |
 | 156 | Neprůrazná magie | 5 | E | Do začátku tvého dalšího tahu nemůžeš přijít o hrad ani hradby. |  |
 | 168 | Nemrtvá legie | 5 | E | Aura (3): zaútočí za 5 a zamíchá do balíčku 1 Kostlivce. |  |
+| 176 | Pijavice | 5 | R | Kletba (3): ukradne 4 hradu. |  |
 | C29 | Bouřlivá mysl | 5 | E | Chaos +3, důl chaosu +1. | 6.0 |
 | D03 | Kronika | 5 | E | Lízni 3 karty. | 9.0 |
 | D07 | Tajná knihovna | 5 | E | Lízni 2 karty. Důl magie +1. | 10.5 |
