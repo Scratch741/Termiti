@@ -116,6 +116,23 @@ Open questions:
 - Super random mode: the deck may have no such card → fallback (draw a card? random aura/curse?) so the card is not dead.
 - Online: needs a new server effect (e.g. `PlayFromDeck { filter, count }`) + client animation (card flies from the deck to the slot, then its own FX), and AI scoring.
 
+## Aura of curse immunity (idea, 2026-12-06)
+
+**Status: idea.** User request: an aura that makes the player immune to curses – a counter to the curse archetype (Sinister, Pijavice, Prokletá koruna) besides Hradní kaple `"182"` (one-time cleanse).
+
+Sketch (values not balanced, compare with [[cards/catalog]] first):
+- Working name e.g. **Svatá pečeť** / **Amulet očisty**, MAGIC or STONES, cost ~4, rare/epic.
+- "**Aura (3):** kletby na tebe nepůsobí." New curses on the owner fizzle (`addAura` refuses a kind in `CURSE_AURAS` while the aura is active); optionally existing curses do not tick either (skip in `applyAuraTicks` / `applyAuraTick`).
+- Variant with an instant part so it is not dead without curses in play (super random): e.g. "Hrad +4. **Aura (3):** kletby na tebe nepůsobí." or "Zruší kletby na tobě. **Aura (2):** …".
+
+Open questions:
+- Block new curses only, or also freeze the ones already on the player? Do frozen curses still count down?
+- Mine-block curses (Dělostřelectvo, Tunely, Sabotáž…) included? (They are in `CURSE_AURAS`, so by default yes.)
+- Interaction with Prokletá koruna / Temný kodex (the caster's curses are simply blocked) and with the random curse of Sinister / Prokletý idol (fizzles = card loses part of its value).
+- Takes one of the 3 own aura slots – fine as the cost of protection.
+- Visual: shield/halo on the castle while active; a blocked curse shows a short "deflected" effect instead of its icon.
+- Online: same check on the server (`addAura` in `engine.js`) and client (`PlayerState.addAura`), AI scoring (value grows with the opponent's curse cards).
+
 ## Balance TODO: Archmág (128) – lízací smyčka
 
 **Status:** design · noted 2026-10-20 at the user's request, **to be changed later**
