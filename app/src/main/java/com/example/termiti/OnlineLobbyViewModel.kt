@@ -87,6 +87,8 @@ data class OnlineMatchInfo(
     val opponentCardBackSkin  : String       = "card_back_frame",
     val opponentCastleSkin    : String       = "castle_player",
     val opponentWallSkin      : String       = "wall_player",
+    /** Prapor soupeře ze serveru; null = starší server → klient ho vylosuje podle jména. */
+    val opponentBannerSkin    : String?      = null,
     val opponentLevel         : Int          = -1,
     val opponentAbilities     : List<String> = emptyList(),
     val side                  : String,  // "A" nebo "B"
@@ -210,8 +212,8 @@ class OnlineLobbyViewModel(
         selectedDeckIndex.value = index
         _pendingDeckIds = deckIds
         android.util.Log.d("DECK", "setDeckChoice: index=$index, deckIds=${deckIds?.size ?: "null"}")
-        // Ukáže v lobby UI kolik karet bude posláno
-        statusMsg.value = if (deckIds != null) LanguageManager.currentStrings.lobbyDeckReady.format(deckIds.size) else LanguageManager.currentStrings.lobbyDeckRandom
+        // Ukáže v lobby UI kolik karet bude posláno (předvýběr běží i během připojování / ve hře)
+        if (phase.value == OnlinePhase.LOBBY) statusMsg.value = if (deckIds != null) LanguageManager.currentStrings.lobbyDeckReady.format(deckIds.size) else LanguageManager.currentStrings.lobbyDeckRandom
     }
 
     // ── Herní stav ────────────────────────────────────────────────────────────
@@ -633,6 +635,7 @@ class OnlineLobbyViewModel(
                 put("cardBackSkin",     PlayerProfileManager.profile?.cardBackSkin  ?: "card_back_frame")
                 put("castleSkin",       playerCastleSet().castle)
                 put("wallSkin",         playerCastleSet().wall)
+                put("bannerSkin",       playerBannerSkin())
                 put("level",            PlayerProfileManager.profile?.level  ?: 1)
                 put("activeAbilities",  abilitiesArr)
                 put("deviceId",         deviceId)
@@ -722,14 +725,26 @@ class OnlineLobbyViewModel(
         delay(if (behind) 200L else if (any && BattleFxClock.shortGap) BattleFxClock.SHORT_GAP_MS else ANIM_GAP_MS)
     }
 
+    /** Jako [waitAnimations], ale pauza jen tehdy, když nějaká animace opravdu běžela. */
+    private suspend fun waitRunningAnimations() {
+        val behind = queued.get() > 4
+        if (cardLostRevealJob?.isActive == true) kotlinx.coroutines.withTimeoutOrNull(4000L) { cardLostRevealJob?.join() }
+        if (BattleFxClock.awaitIdle(if (behind) 1500L else 9000L) && !behind) delay(BattleFxClock.SHORT_GAP_MS)
+    }
+
     private suspend fun processGameMessage(json: JSONObject) {
         val isState = json.optString("type") == "GAME_STATE"
         val lpc  = if (isState) json.optJSONObject("lastPlayedCard")?.optString("id") else null
         val new  = lpc != null && lpc != lastGateCardId
         val mine = json.optBoolean("lastPlayedByMe", false)
         val oppCard = new && !mine
+        // Předání tahu bez nové karty (server posílá kartu, která tah ukončila, zvlášť a hned
+        // po ní začátek dalšího tahu): lízání, suroviny a tiky aur až po doběhnutí animací,
+        // i mé vlastní karty. Když nic neběží, nečeká se.
+        val turnChange = isState && !new && json.optBoolean("isMyTurn", false) != gameState.value.isMyTurn
         // Moje vlastní další karta nikdy nečeká
         if (holdForOpp && !(new && mine) || oppCard) waitAnimations()
+        else if (turnChange) waitRunningAnimations()
         holdForOpp = false
         if (new) lastGateCardId = lpc
         val wasMine = gameState.value.isMyTurn
@@ -845,6 +860,7 @@ class OnlineLobbyViewModel(
                         opponentCardBackSkin = json.optString("opponentCardBackSkin", "card_back_frame"),
                         opponentCastleSkin   = json.optString("opponentCastleSkin",   "castle_player"),
                         opponentWallSkin     = json.optString("opponentWallSkin",     "wall_player"),
+                        opponentBannerSkin   = json.optString("opponentBannerSkin", "").takeIf { it.isNotEmpty() },
                         opponentLevel        = json.optInt("opponentLevel", -1),
                         opponentAbilities    = oppAbilities,
                         side                 = json.optString("side", "A"),
@@ -960,6 +976,7 @@ class OnlineLobbyViewModel(
                                 opponentCardBackSkin = "card_back_frame",
                                 opponentCastleSkin   = oppState?.optString("castleSkin", "castle_player") ?: "castle_player",
                                 opponentWallSkin     = oppState?.optString("wallSkin", "wall_player") ?: "wall_player",
+                                opponentBannerSkin   = oppState?.optString("bannerSkin", "")?.takeIf { it.isNotEmpty() },
                                 opponentLevel        = -1,
                                 side                 = recoveredSide
                             )
@@ -1079,6 +1096,12 @@ class OnlineLobbyViewModel(
                     val overdraw = if (json.has("fromOverdraw")) fromOverdraw
                                    else causedBySelf || (ownCard && action == CardAction.BURNED && !isBomb)
                     val applyCardLost: suspend () -> Unit = {
+                        // Přelíznutí: karta shoří u balíčku stejně jako po Likvidaci (miniatura hoří u balíčku).
+                        // Čí balíček: vlastní karta (ownCard) nebo moje přelíznutí způsobené soupeřem (else) = můj.
+                        if (overdraw && action == CardAction.BURNED && !isBomb) {
+                            val myDeck = ownCard || (!causedBySelf && !causedByMe)
+                            deckBurns.value = deckBurns.value + CardHistoryEntry(card, action, isMine = myDeck)
+                        }
                         when {
                             isBomb -> {
                                 bombExploded(bombMine)

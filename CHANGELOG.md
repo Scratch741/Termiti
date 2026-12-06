@@ -40,6 +40,11 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Online: po konci hry už nedorazí starší stav, který přepsal finální.
 - Online: neplatný balíček server odmítne s důvodem (dřív ho potichu nahradil náhodným).
 - Online: kartu, kterou starší verze aplikace nezná, ukáže jako zástupnou s výzvou k aktualizaci (dřív zmizela).
+- Online: soupeř vidí tvůj skutečný prapor (dřív si každý telefon soupeřův prapor vylosoval sám).
+- Online: „Hrát znovu“ po výpadku spojení hraje s tvým balíčkem (dřív dostal náhodný).
+- Online: začátek tahu (lízání, suroviny, aury) až po doběhnutí animace karty, která tah ukončila.
+- Karta spálená přelíznutím hoří u balíčku stejně jako po Likvidaci (online i offline).
+- Kostlivci posílení soupeřovým Lichem ukazují i u soupeře posílený útok (dřív za 4).
 - Lich: sek obyčejným mečem bez červeného krvavého švihu; Kostlivci se do balíčku zase zamíchají s animací (v 0.10.10 omylem chyběli).
 
 ---

@@ -248,22 +248,24 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "011" to 2,
     ),
 
-    // Nekromant (návrh hráče, 2026-12-05): rozjezd magie (Magie, Rychlá magie, Velký pramen, Vojenská základna,
-    // Archmág, Hvězdná observatoř), obrana (Velká oprava, Pevnost, Oltář světla, Stavební plány) a dorážka
-    // Nekromantem, Kostěným drakem a Kostlivci (Vyvolání nemrtvých, Lich).
-    // Simulace (round robin, 400 her/dvojici): 51,4 % (dřívější verze 24,0 %); výhry z 57 % Nekromant, 24 % Kostěný drak.
+    // Nekromant (návrh hráče, 2026-12-05, úprava 2026-12-06): rozjezd magie (Magie, Rychlá magie, Velký pramen,
+    // Vojenská základna, Archmág, Hvězdná observatoř), obrana (Velká oprava, Pevnost, Oltář světla, Stavební plány)
+    // a dorážka Nekromantem, Kostěným drakem a Kostlivci (Vyvolání nemrtvých, Kostlivý vojevůdce, Lich).
+    // Simulace (round robin, 400 her/dvojici, 2026-12-06): 56,5 % (předchozí verze 48,9 %, vzájemně 53,9 %);
+    // výhry z 49 % Nekromant, 28 % Kostěný drak, 12 % Kostlivec.
     "💀 Nekromant" to mapOf(
         "004" to 2,   // Magie
         "037" to 2,   // Rychlá magie
         "162" to 2,   // Hvězdná observatoř
-        "167" to 2,   // Vyvolání nemrtvých
+        "167" to 1,   // Vyvolání nemrtvých
         "016" to 2,   // Velký pramen
         "076" to 2,   // Vojenská základna
         "175" to 1,   // Lich
         "128" to 1,   // Archmág
         "152" to 2,   // Nekromant
-        "D04" to 3,   // Bojová taktika
+        "D04" to 2,   // Bojová taktika
         "048" to 2,   // Upír
+        "181" to 2,   // Kostlivý vojevůdce
         "169" to 2,   // Kostěný drak
         "D05" to 2,   // Stavební plány
         "084" to 2,   // Velká oprava

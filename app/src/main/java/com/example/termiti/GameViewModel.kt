@@ -2376,6 +2376,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         val turn = gameState.value.currentTurn
         log.value = (log.value + LogEntry.CardEvent(actorName, card, action, isMe, turn, paidCost, asCombo, overdraw, note)).takeLast(50)
+        // Přelíznutí: miniatura shoří u balíčku jako po Likvidaci. U přelíznutí je isMe = majitel karty.
+        if (overdraw && action == CardAction.BURNED)
+            deckBurnLog.value = deckBurnLog.value + CardHistoryEntry(card, CardAction.BURNED, isMine = isMe)
     }
 
     /** Doplní výsledek k poslední zahrané kartě dané strany (Očista: kterou auru zrušila). */

@@ -178,6 +178,7 @@ fun GameScreen(
     val battleFx = rememberBattleFx()
     CardPreview.discard = state.playerState.discardPile.size; CardPreview.wall = state.playerState.wallHP
     CardPreview.boost = state.playerState.attackBoosts(); CardPreview.boostIds = state.playerState.let { p -> (p.hand.asSequence() + p.deck + p.discardPile).mapTo(HashSet()) { it.id } }
+    CardPreview.oppBoost = state.aiState.attackBoosts(); CardPreview.oppBoostIds = state.aiState.let { p -> (p.hand.asSequence() + p.deck + p.discardPile).mapTo(HashSet()) { it.id } }
     CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
 

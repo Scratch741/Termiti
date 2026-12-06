@@ -1652,6 +1652,11 @@ class GameSession {
    *   (_handleEndTurn/_handleSkipTurn), nechávají false.
    */
   _advanceTurn(keepLastPlayed = false) {
+    // Tah ukončila zahraná karta → nejdřív pošli stav jen s jejím účinkem, teprve pak
+    // začátek dalšího tahu (lízání, suroviny, tiky aur, přelíznutí). Klient tak další
+    // zprávu podrží, dokud nedoběhne animace karty, a nový tah nezačne uprostřed ní.
+    if (keepLastPlayed) this._sendStateBoth();
+
     // Reset per-card-played efektů pro hráče, který právě skončil tah
     const prevState = this.state[this.activeSide];
     prevState.drawCardOnPlay = [];
@@ -1905,6 +1910,7 @@ class GameSession {
       lastPlayedIdx:   this.lastPlayedBySide === oppSide ? this.lastPlayedCardIdx : null,
       castleSkin:      this.castleSkin[oppSide],
       wallSkin:        this.wallSkin[oppSide],
+      bannerSkin:      (this.bannerSkin || {})[oppSide] || null,   // prapor soupeře (nastavuje server.js)
       auras:           (opp.auras || []).map(a => ({ ...a })),
       auraTickSeq:     opp.auraTickSeq || 0,
       lastAuraTick:    opp.lastAuraTick || [],

@@ -2625,3 +2625,16 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Neplatný balíček odmítnut při `QUEUE_JOIN` (`validateDeckIds`, `ERROR` s `code: DECK_INVALID`), klient se vrátí do lobby s důvodem.
 - Neznámá karta (starší klient) = zástupná karta (`unknownCard`, text `onlineUnknownCardDesc`); server posílá `isCombo` v ruce a jméno/cenu v `CARD_LOST`.
 - Drobnosti: log Očisty (`CARD_MAP.get`), `MAX_RESOURCE`, jedinečná ID kopií. Wiki: systems/online.
+
+## [2026-12-06] ingest | Šablona Nekromant podle balíčku hráče v telefonu
+- Balíček hráče „Nekromant“ (přečten ze snímků obrazovky): oproti šabloně 1× Vyvolání nemrtvých (dřív 2), 2× Bojová taktika (dřív 3), nově 2× Kostlivý vojevůdce `"181"`.
+- `EngineSimulation.roundRobinOfPresets`, `ENGINE_SIM_EXTRA_DECK`, 400 her na dvojici, 14 balíčků: hráčův 56,5 %, šablona 48,9 %, vzájemně 53,9 % pro hráčův. Dokončení hry: Nekromant 49 %, Kostěný drak 28 %, Kostlivec 12 %, Kostlivý vojevůdce 2 %.
+- `PresetDecks.kt` „💀 Nekromant“ nahrazen hráčovým balíčkem.
+
+## [2026-12-06] ingest | Online: prapory, Hrát znovu, začátek tahu po animacích, přelíznutí, Lich u soupeře
+- Prapor: klient posílá `bannerSkin` v JOIN, server ho ověří (`KNOWN_BANNERS`) a posílá `opponentBannerSkin` v MATCH_FOUND a `oppState.bannerSkin` v GAME_STATE (`session.bannerSkin` nastavuje server.js). Dřív si klient soupeřův prapor losoval podle jména (`opponentBannerSkin(seed)`), takže každý viděl jiný; losování zůstává jen pro starší server.
+- „Hrát znovu“ po výpadku: ViewModel po obnově hry neměl vybraný balíček (předvýběr běžel jen ve fázi LOBBY) → fronta bez balíčku → náhodný. Předvýběr aktivního balíčku teď v `OnlineMpScreen` běží v každé fázi.
+- Začátek tahu: `_advanceTurn(keepLastPlayed = true)` nejdřív pošle stav s účinkem karty a až pak stav nového tahu; klient zprávu se změnou tahu bez nové karty podrží, dokud běží animace (`waitRunningAnimations`). Offline už na animace čekalo (`afterEffects`).
+- Přelíznutí: spálená karta jde do `deckBurns` / `deckBurnLog` → `BurnFromDeck` (miniatura hoří u balíčku jako po Likvidaci); offline centrálně v `addCardLog(overdraw = true)`.
+- Lich: `CardPreview.oppBoost` / `oppBoostIds` – posílení soupeřových Kostlivců se ukáže i u soupeřových karet (online: zahraná karta a log, offline: karty AI).
+- Šablona Nekromant podle balíčku hráče (viz výš). Wiki: systems/online.

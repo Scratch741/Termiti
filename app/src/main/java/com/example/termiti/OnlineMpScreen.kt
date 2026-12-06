@@ -79,8 +79,10 @@ fun OnlineMpScreen(
 
     // V lobby je předvybraný aktivní balíček (je-li úplný) – bez toho by rychlý zápas
     // bez ručního výběru hrál s náhodným balíčkem. Výběr nuluje disconnect(), proto podle fáze.
+    // V jakékoli fázi, ne jen v lobby: po výpadku a obnově hry (nový ViewModel, rovnou ve hře)
+    // se do lobby vůbec nešlo a „Hrát znovu“ pak poslalo frontu bez balíčku → náhodný.
     LaunchedEffect(phase) {
-        if (phase == OnlinePhase.LOBBY && vm.selectedDeckIndex.value < 0) {
+        if (vm.selectedDeckIndex.value < 0) {
             val idx = if (decks.getOrNull(activeDeckIndex)?.isValid == true) activeDeckIndex
                       else decks.indexOfFirst { it.isValid }
             if (idx >= 0) vm.setDeckChoice(idx, decks[idx].cardIdList())

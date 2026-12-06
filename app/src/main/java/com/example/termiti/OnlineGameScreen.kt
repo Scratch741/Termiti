@@ -337,6 +337,12 @@ private fun OnlineGameplay(
     gs.myState.hand.forEach { myCardIds.add(it.id) }
     CardPreview.boostIds = myCardIds
     val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize).also { it.castleHP += bombs.second * vm.bombDamage }
+    // Soupeřovy karty, které jsem viděl (zahraná karta, záznamy v logu): jeho Lich posiluje jeho
+    // Kostlivce – dřív jsem je u něj (slot, odhazovací balíček, log) viděl s útokem za 4.
+    val oppCardIds = remember(matchInfo?.gameId) { HashSet<String>() }
+    if (!lastCardByMe) lastCard?.let { oppCardIds.add(it.id) }
+    vm.gameLog.value.forEach { e -> if (e is LogEntry.CardEvent && !e.isMe) oppCardIds.add(e.card.id) }
+    CardPreview.oppBoost = oppPs.attackBoosts(); CardPreview.oppBoostIds = oppCardIds
     // Server nechává tah aktivní (isMyTurn zůstane true po MÉM zahrání) jen pro
     // combo karty / NextCardIsCombo boost - nekombo karta vždy rovnou ukončí tah
     // (viz GameSession.js _advanceTurn). Takže pokud jsem po svém zahrání pořád
@@ -519,7 +525,8 @@ private fun OnlineGameplay(
                 viewingOppHand = viewingOppHand, myTurn = myTurn, isGameOver = isGameOver,
                 isComboTurn = isComboTurn && !isGameOver,
                 opponentName = opponentName, opponentAvatar = matchInfo?.opponentAvatar ?: "enemy_icon_1",
-                opponentBanner = remember(opponentName) { opponentBannerSkin(opponentName) },
+                // Skutečný prapor soupeře ze serveru; bez něj (starší server) vylosovaný podle jména
+                opponentBanner = remember(opponentName, matchInfo?.opponentBannerSkin) { matchInfo?.opponentBannerSkin ?: opponentBannerSkin(opponentName) },
                 oppCardBack = cardBackSkinDrawable(matchInfo?.opponentCardBackSkin ?: "card_back_frame"),
                 playerPassives = playerPassives, opponentPassives = opponentPassives,
                 myTimer = timerText(isMe = true) to timerColor(isMe = true), oppTimer = timerText(isMe = false) to timerColor(isMe = false),

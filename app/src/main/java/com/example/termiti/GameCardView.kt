@@ -535,6 +535,8 @@ object CardPreview {
     var discard = 0; var wall = 0
     /** Posílení útoku mých karet (baseId → +N, Lich) a id mých karet (ruka, balíček, odhazovací balíček), kterých se týká. */
     var boost: Map<String, Int> = emptyMap(); var boostIds: Set<String> = emptySet()
+    /** Totéž pro karty soupeře (jeho Lich posiluje jeho Kostlivce – ukázat i mně). */
+    var oppBoost: Map<String, Int> = emptyMap(); var oppBoostIds: Set<String> = emptySet()
 }
 
 /**
@@ -543,8 +545,12 @@ object CardPreview {
  */
 fun boostedDescription(card: Card): String {
     val desc = card.displayDescription
-    val b = CardPreview.boost[card.baseId] ?: 0
-    if (b == 0 || card.id !in CardPreview.boostIds) return desc
+    val b = when (card.id) {
+        in CardPreview.boostIds    -> CardPreview.boost[card.baseId] ?: 0
+        in CardPreview.oppBoostIds -> CardPreview.oppBoost[card.baseId] ?: 0
+        else -> 0
+    }
+    if (b == 0) return desc
     val base = card.effects.filterIsInstance<CardEffect.AttackPlayer>().firstOrNull()?.amount ?: return desc
     return Regex("(?<![0-9*])$base(?![0-9])").replaceFirst(desc, "**${base + b}**")
 }

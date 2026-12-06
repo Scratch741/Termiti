@@ -702,8 +702,8 @@ function tryMatchFromQueue(q, mode) {
     // Pozadí bojiště – vybráno jednou serverem, posláno oběma, aby ho měli stejné.
     const background = pickBattleBackground();
 
-    send(wsA, { type: 'MATCH_FOUND', gameId, opponentName: pB.name, opponentAvatar: pB.avatar ?? '👺', opponentCardBackSkin: pB.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pB.castleSkin ?? 'castle_player', opponentWallSkin: pB.wallSkin ?? 'wall_player', opponentLevel: pB.level ?? 1, opponentRating: ratingB, myRating: ratingA, myStats: statsA, opponentStats: statsB, opponentActiveAbilities: pB.activeAbilities ?? [], side: 'A', mode, background });
-    send(wsB, { type: 'MATCH_FOUND', gameId, opponentName: pA.name, opponentAvatar: pA.avatar ?? '👺', opponentCardBackSkin: pA.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pA.castleSkin ?? 'castle_player', opponentWallSkin: pA.wallSkin ?? 'wall_player', opponentLevel: pA.level ?? 1, opponentRating: ratingA, myRating: ratingB, myStats: statsB, opponentStats: statsA, opponentActiveAbilities: pA.activeAbilities ?? [], side: 'B', mode, background });
+    send(wsA, { type: 'MATCH_FOUND', gameId, opponentName: pB.name, opponentAvatar: pB.avatar ?? '👺', opponentCardBackSkin: pB.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pB.castleSkin ?? 'castle_player', opponentWallSkin: pB.wallSkin ?? 'wall_player', opponentBannerSkin: pB.bannerSkin ?? null, opponentLevel: pB.level ?? 1, opponentRating: ratingB, myRating: ratingA, myStats: statsA, opponentStats: statsB, opponentActiveAbilities: pB.activeAbilities ?? [], side: 'A', mode, background });
+    send(wsB, { type: 'MATCH_FOUND', gameId, opponentName: pA.name, opponentAvatar: pA.avatar ?? '👺', opponentCardBackSkin: pA.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pA.castleSkin ?? 'castle_player', opponentWallSkin: pA.wallSkin ?? 'wall_player', opponentBannerSkin: pA.bannerSkin ?? null, opponentLevel: pA.level ?? 1, opponentRating: ratingA, myRating: ratingB, myStats: statsB, opponentStats: statsA, opponentActiveAbilities: pA.activeAbilities ?? [], side: 'B', mode, background });
 
     const onGameEnd = (gid) => {
       // Vyčisti přes přímou WS referenci (standard)
@@ -723,6 +723,7 @@ function tryMatchFromQueue(q, mode) {
       pA.activeAbilities || [], pB.activeAbilities || [], pA.deviceId || null, pB.deviceId || null,
       pA.castleSkin || 'castle_player', pA.wallSkin || 'wall_player',
       pB.castleSkin || 'castle_player', pB.wallSkin || 'wall_player', background);
+    session.bannerSkin = { A: pA.bannerSkin ?? null, B: pB.bannerSkin ?? null };   // prapory do GAME_STATE (obnova po restartu appky)
     games.set(gameId, session);
     try {
       session.start();
@@ -978,6 +979,12 @@ wss.on('connection', (ws, req) => {
           'wall_player7', 'wall_player8', 'wall_player9', 'wall_player10', 'wall_player11',
           'wall_player12', 'wall_player13', 'wall_player14', 'wall_player15', 'wall_player16', 'wall_player17', 'wall_player18', 'wall_player19', 'wall_player20']);
         const wallSkin = KNOWN_WALL_SKINS.has(msg.wallSkin) ? msg.wallSkin : 'wall_player';
+        // Prapor (Profil → Vzhled) – přijmi jen povolené; neznámý = null → klient soupeři vylosuje
+        const KNOWN_BANNERS = new Set(['banner_blue', 'banner_red', 'banner_green', 'banner_purple', 'banner_black',
+          'banner_gold', 'banner_white', 'banner_orange', 'banner_wolf', 'banner_lion', 'banner_serpent', 'banner_sun',
+          'banner_raven', 'banner_stag', 'banner_kraken', 'banner_rose', 'banner_eye',
+          'banner_goblins', 'banner_swamp', 'banner_dwarves', 'banner_citadel', 'banner_dragon']);
+        const bannerSkin = KNOWN_BANNERS.has(msg.bannerSkin) ? msg.bannerSkin : null;
         // Pasivní schopnosti – přijmi max 2 známá ID, ignoruj neznámá (anti-cheat)
         const KNOWN_ABILITIES = new Set([
           'extra_castle','extra_wall','extra_magic','extra_attack','extra_stones','extra_chaos',
@@ -988,7 +995,7 @@ wss.on('connection', (ws, req) => {
         const activeAbilities = rawAbilities
           .filter(a => typeof a === 'string' && KNOWN_ABILITIES.has(a))
           .slice(0, 2);
-        players.set(ws, { id: uuidv4(), name, avatar, cardBackSkin, castleSkin, wallSkin, level, deviceId, activeAbilities, inQueue: false, gameId: null, side: null });
+        players.set(ws, { id: uuidv4(), name, avatar, cardBackSkin, castleSkin, wallSkin, bannerSkin, level, deviceId, activeAbilities, inQueue: false, gameId: null, side: null });
         log('JOIN', `${name} (online: ${players.size})`);
 
         // Pošli hráči jeho aktuální rating pro všechny módy

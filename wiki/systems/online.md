@@ -192,3 +192,4 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 - 2026-10-23: Replays only for finished games without deviceId, admin key for replay list and crash logs, atomic ratings.json with .bak
 - 2026-10-31: `GET /status` endpoint for the desk display
 - 2026-12-06: Reconnect keeps skins and abilities, no second mulligan after reconnect (`done` in `GAME_MULLIGAN`), reveal queue flushed before `GAME_OVER`, invalid deck rejected at `QUEUE_JOIN`, placeholder for unknown cards
+- 2026-12-06: Opponent banner sent by the server (`bannerSkin` in JOIN, `opponentBannerSkin`, `oppState.bannerSkin`); a card that ends the turn is sent as its own state before the next turn starts, the client holds the turn change until animations finish
