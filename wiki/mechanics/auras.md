@@ -19,7 +19,7 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `QUARRY` | Kamenická huť (`"172"`, 3 kámen, C) | na sobě | na začátku tahu kámen +N | 3 |
 | `ALTAR` | Oltář světla (`"174"`, 6 kámen, E; hned hrad +6) | na sobě | na začátku tahu hrad +N, hradby +N (N = 3) | 3 |
 | `LICH` | Lich (`"175"`, 7 magie, L; hned útok 8 a 3 Kostlivci do balíčku) | na sobě | **trvalá** (`PERMANENT_AURAS`): neubývá, `ExtendAuras` ji neprodlužuje; dokud trvá, Kostlivci (`"166"`) útočí o N víc (`PlayerState.attackBoostFor`, server `playEffects`) | ∞ (turns 1) |
-| `LEECH` | Pijavice (`"176"`, 2 magie, R) | **kletba** na soupeři | na začátku tahu oběti: hrad −N, ten, kdo kletbu seslal, hrad +N (Neprůrazná magie chrání) | 3 |
+| `LEECH` | Pijavice (`"176"`, 5 magie, R, N = 3) | **kletba** na soupeři | na začátku tahu oběti: hrad −N, ten, kdo kletbu seslal, hrad +N (Neprůrazná magie chrání) | 3 |
 | `PRICE` | Kletba cen (`"121"`, 2 chaos, R) | **kletba** na soupeři | na začátku tahu oběti: karty v ruce `costModifier` +N | 1 |
 | `HEX` | Prokletí (`"107"`, 3 magie, E; hned útok 3, chaos +2) | **kletba** na soupeři | na začátku tahu oběti: útok −N, kámen −N | 2 |
 | `FOREMAN` | Stavbyvedoucí (`"178"`, 1 kámen, C; hned hrad +3) | na sobě | na začátku tahu zlevní N (1) náhodnou kartu STAVBA v ruce o 1 (`DiscountRandomCard`, sleva zůstává i po konci aury; bez stavby v ruce tik propadne) | 3 |

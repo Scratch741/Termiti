@@ -100,7 +100,7 @@ class ArchetypeCardsTest {
         applyEffects(card("176").effects, me, opp, allCards)
         assertEquals(AURA_LEECH, opp.auras.single().kind)
         repeat(4) { startTurn(opp, me) }                                  // kletba (3) tikne třikrát
-        assertEquals(40 - 12, opp.castleHP); assertEquals(40 + 12, me.castleHP)   // 3× ukradne 4
+        assertEquals(40 - 9, opp.castleHP); assertEquals(40 + 9, me.castleHP)   // 3× ukradne 3
         assertTrue(opp.auras.none { it.kind == AURA_LEECH })
         // Prokletý idol: útok 3 a vždy kletba na soupeře, nikdy aura na sebe
         repeat(20) {

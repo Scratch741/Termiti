@@ -394,7 +394,7 @@ const RAW = [
   ['172','Kamenická huť',  3,'STONES',0,[aura('QUARRY',3,3)], 'COMMON'],
   ['173','Věčný plamen',   2,'MAGIC', 1,[exa(2)], 'RARE',   false, undefined, false, [rau()]],
   ['174','Oltář světla',   6,'STONES',0,[bc(6), aura('ALTAR',3,3)], 'EPIC'],
-  ['176','Pijavice',       5,'MAGIC', 0,[aura('LEECH',3,4,true)], 'RARE'],
+  ['176','Pijavice',       5,'MAGIC', 0,[aura('LEECH',3,3,true)], 'RARE'],
   ['177','Prokletý idol',  2,'CHAOS', 0,[ap(3), rcu()], 'EPIC'],
   // 0.10.11 – karty do slabých cen (Kámen 1, Útok 2, Chaos 2, Útok 5, Kámen 5)
   ['178','Stavbyvedoucí',  1,'STONES',0,[bc(3), aura('FOREMAN',3,1)], 'COMMON'],

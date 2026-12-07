@@ -103,7 +103,7 @@ val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AU
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
 /** Náhodná kletba (Prokletý idol, Sinister): všech 14 kleteb s hodnotami karet, které je sesílají. Server RANDOM_CURSES v engine.js. */
 val RANDOM_CURSES = listOf(
-    Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 4),
+    Triple(AURA_PLAGUE, 3, 3), Triple(AURA_SINKHOLE, 3, 6), Triple(AURA_CRIPPLE, 2, 3), Triple(AURA_LEECH, 3, 3),
     Triple(AURA_PRICE, 1, 1), Triple(AURA_HEX, 2, 2), Triple(AURA_BLEED, 3, 3), Triple(AURA_WATCH, 2, 3),
     Triple(AURA_SHELLING, 1, 0), Triple(AURA_TUNNELS, 1, 0), Triple(AURA_SABOTAGE, 2, 0), Triple(AURA_QUARRY_WRECK, 2, 0),
     Triple(AURA_TREACHERY, 2, 0), Triple(AURA_GREAT_SABOTAGE, 2, 0),

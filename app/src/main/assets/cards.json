@@ -5483,7 +5483,7 @@
         "type": "AddAura",
         "kind": "LEECH",
         "turns": 3,
-        "amount": 4,
+        "amount": 3,
         "onOpponent": true
       }
     ],

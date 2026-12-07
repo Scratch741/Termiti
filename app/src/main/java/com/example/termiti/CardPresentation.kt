@@ -557,7 +557,7 @@ object CardPresentation {
         "174" to CardPres("Hrad +6. **Aura (3):** hrad +3, hradby +3.",
             R.drawable.art_oltar_svetla, "Stavba",
             artScale = 0.80f, soundResId = R.raw.oltar_svetla),
-        "176" to CardPres("**Kletba (3):** ukradne 4 hradu.",
+        "176" to CardPres("**Kletba (3):** ukradne 3 hradu.",
             R.drawable.art_pijavice, "Magie",
             artScale = 0.80f, soundResId = R.raw.pijavice),
         "177" to CardPres("Zaútočí za 3. Sešle na soupeře náhodnou kletbu.",

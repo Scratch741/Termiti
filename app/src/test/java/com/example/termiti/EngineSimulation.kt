@@ -415,6 +415,7 @@ class EngineSimulation {
         assumeTrue("Ablace se spouští jen s ENGINE_SIM_ABLATION", spec != null)
         val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 1000
         val deckName = System.getenv("ENGINE_SIM_DECK") ?: "🌀 AI Chaos"
+        overrides = globalOverrides()   // ENGINE_SIM_OVERRIDE platí pro všechny balíčky
         val base = presetDecks.first { it.first == deckName }.second
         val others = presetDecks.filter { it.first != deckName }
         fun avg(deck: Map<String, Int>): Double = others.sumOf { (_, opp) ->
@@ -807,6 +808,14 @@ class EngineSimulation {
             return if (kind == "DECK") CardEffect.AddCardsToDeck(id, n.toInt())
                    else CardEffect.AddToOpponentDeck(id, n.toInt())
         }
+        // Libovolná aura: AU.<druh>.<kola>.<síla>[.O] (O = kletba na soupeře), např. AU.LEECH.3.4.O
+        if (code.startsWith("AU.")) {
+            val p = code.split('.')
+            return CardEffect.AddAura(p[1], p[2].toInt(), p[3].toInt(), onOpponent = p.getOrNull(4) == "O")
+        }
+        // RCU = sešle náhodnou kletbu, RCC.<n> = zamíchá n karet s kletbou do balíčku
+        if (code == "RCU") return CardEffect.RandomCurse
+        if (code.startsWith("RCC.")) return CardEffect.RandomCurseCards(code.substringAfter('.').toInt())
         val t = code.takeWhile { it.isLetter() }
         val a = code.drop(t.length).toInt()
         return when (t) {

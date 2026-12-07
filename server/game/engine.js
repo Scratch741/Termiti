@@ -136,7 +136,7 @@ const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 
   'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE']);
 /** Náhodná kletba na soupeře (Prokletý idol, Sinister) – všech 14 kleteb s hodnotami karet, které je sesílají. Klient RANDOM_CURSES. */
 const RANDOM_CURSES = [
-  ['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 4], ['PRICE', 1, 1], ['HEX', 2, 2], ['BLEED', 3, 3],
+  ['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 3], ['PRICE', 1, 1], ['HEX', 2, 2], ['BLEED', 3, 3],
   ['WATCH', 2, 3], ['SHELLING', 1, 0], ['TUNNELS', 1, 0], ['SABOTAGE', 2, 0], ['QUARRY_WRECK', 2, 0], ['TREACHERY', 2, 0],
   ['GREAT_SABOTAGE', 2, 0],
 ];

@@ -2676,3 +2676,5 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - 2026-12-06 — Pijavice `"176"` za 5 magie (místo 4), Kletba (3): ukradne 4 hradu beze změny.
 - 2026-12-06 — návrh (idea): aura imunity vůči kletbám – wiki/proposals.md.
 - 2026-12-06 — Krvácení `"179"` za 4 útoku (místo 3), Zaútočí za 4 + Kletba (3): hrad −3 beze změny.
+- 2026-12-07 — sim: hráčův balíček Kletby (30 karet z telefonu) 80,9 % v round robinu proti 14 presetům (400 her/dvojici), 41 % výher dokončí kletby. Ablace (600 her): nejvíc táhne Prokletá koruna (−12,5 na kopii) a Pijavice (−11,0), nejméně Temný kodex (−0,9) a Strážní věže (−1,6). Varianty (1000 her): Pijavice za 6 → 77,1 %, Kletba (3) krade 3 → 71,3 %, Kletba (2) krade 4 → 72,3 %; Koruna za 8/9 → 79,1/78,0 %, bez seslání kletby 77,9 % – cena skoro nic nedělá, síla Koruny je ve zdvojení.
+- 2026-12-07 — Pijavice `"176"`: Kletba (3): ukradne **3** hradu (místo 4), cena 5; `RANDOM_CURSES` LEECH [3,3] v engine.js i PlayerState.kt. EngineSimulation: kódy `AU.…`, `RCU`, `RCC.n`, ablace bere `ENGINE_SIM_OVERRIDE`.

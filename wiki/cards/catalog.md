@@ -156,7 +156,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 043 | Výcvikové centrum | 5 | E | Doly útoku +2. | 9.0 |
 | 156 | Neprůrazná magie | 5 | E | Do začátku tvého dalšího tahu nemůžeš přijít o hrad ani hradby. |  |
 | 168 | Nemrtvá legie | 5 | E | Aura (3): zaútočí za 5 a zamíchá do balíčku 1 Kostlivce. |  |
-| 176 | Pijavice | 5 | R | Kletba (3): ukradne 4 hradu. |  |
+| 176 | Pijavice | 5 | R | Kletba (3): ukradne 3 hradu. |  |
 | C29 | Bouřlivá mysl | 5 | E | Chaos +3, důl chaosu +1. | 6.0 |
 | D03 | Kronika | 5 | E | Lízni 3 karty. | 9.0 |
 | D07 | Tajná knihovna | 5 | E | Lízni 2 karty. Důl magie +1. | 10.5 |
