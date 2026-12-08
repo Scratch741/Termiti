@@ -2684,3 +2684,10 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - 2026-12-07 — sim (superDeckVariants, 50/100/40, 4000 her): kratší balíčky s posunem k útoku/stavbě – 50 karet (C5 M5 A20 S20 ×0,4) 39 kol, 41/19/38 %; 55 karet (C5 M6 A22 S22 ×0,4) 40,6 kol, 55/18/26 %, skill 55 %; 60 karet ×0,25 40 kol, 61/24/15 %. 70 karet uživatel zamítl (hra nekončí).
 - 2026-12-07 — sim (superDeckVariants, 55 karet, 50/100/40): páky na skill. Základ 54,9 %; 2 kopie (32 různých karet) 55,2 % a vyšší hrad 44 %; 3 kopie 55,6 %; ruka 5/7 55,3 %; 5/8 54,9 %; 6/8 55,4 %; 2 kopie + 5/8 55,5 % – vše v šumu ±1,6 pb, skill se nehne. Kopie navíc zhoršují konce (víc porovnání hradů). DeckGenerator: volitelný parametr `copies`; EngineSimulation: `startHand`/`maxHand` jako proměnné. Nic ve hře nezměněno.
 - 2026-12-07 — sim (randomModeSkill, 50/100/40, 4000 her, plná AI proti AI s 15/30/50 % náhodných tahů): constructed (dva různé presety) 52,0/54,0/56,6 %, mirror (stejný preset) 52,1/55,9/57,0 %, supernáhodný 56,4/59,4/63,9 %. Comeback (prohrává po 8. kole o ≥ 15): constructed 36 %, mirror 35 %, super 46 %. Měřítko je málo citlivé – i AI s polovinou náhodných tahů vyhrává 36–44 %; skill v constructed vyšel nižší než v supernáhodném. EngineSimulation: `ENGINE_SIM_MODE=constructed|mirror`.
+
+## [2026-12-08] fix | AI počítá s aurami: Ochromení a Hvězdná observatoř
+
+- `AiEngine.scoreEffect`: útoky (`AttackPlayer`, `AttackCastle`, `AttackWall`, X-útoky) se hodnotí s modifikátorem tahu `dmgMod = attackBonus − damageMalus` (Krvavý měsíc / Ochromení), stejně jako je uplatňuje `GameLogic`. Útok, který po postihu dá 0, má −8 (karta jen spálí suroviny); oslabený útok přichází o úměrnou část základu. Kontrola smrtícího tahu (`isLethal`) počítá taky s upraveným poškozením.
+- `NextCardIsCombo` (Nájezd): 6, když má AI v ruce další hned zahratelnou kartu, jinak 0 (dřív vždy 3).
+- Hvězdná observatoř: s rukou, která by na začátku příštího tahu přetekla (ruka po zahrání + líz 1 + líz aury > 7), záporné hodnocení; s 5+ kartami menší.
+- Test `AiAuraAwarenessTest` (5).

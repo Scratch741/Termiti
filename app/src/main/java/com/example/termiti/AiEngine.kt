@@ -190,6 +190,11 @@ fun aiChooseAction(
     val oppWall       = opponent.wallHP
     val oppHasWall    = oppWall > 0
     val oppResources  = opponent.resources
+    // Krvavý měsíc (+) a Ochromení (−) mění v tomto tahu každý útok AI – stejně jako GameLogic.applyEffects
+    val dmgMod = ai.attackBonus - ai.damageMalus
+    fun dmg(n: Int) = (n + dmgMod).coerceAtLeast(0)
+    // Pod Ochromením útok za 0 nic neudělá – karta jen spálí suroviny
+    val WASTED_ATTACK = -8
 
     fun scoreEffect(fx: CardEffect, xVal: Int = 0, ownerId: String? = null): Int =
         // Neprůrazná magie: soupeř teď o hrad ani hradby nepřijde – útok by přišel vniveč
@@ -231,7 +236,11 @@ fun aiChooseAction(
                                else 2 + ai.hand.count { c -> c.effects.any { it is CardEffect.AttackPlayer } } * fx.amount
             AURA_BONFIRE    -> scoreEffect(CardEffect.BuildCastle(fx.amount * fx.turns * 3 / 4)) - 2
             AURA_FORGE      -> scoreEffect(CardEffect.AddResource(ResourceType.ATTACK, fx.amount * fx.turns * 3 / 4)) - 1
-            AURA_OBSERVATORY -> if (ai.deck.isEmpty()) -4 else fx.amount * fx.turns * 4
+            // Líz navíc na začátku tahu: s (téměř) plnou rukou karty shoří – ruka po zahrání + běžný líz 1 + líz aury
+            AURA_OBSERVATORY -> {
+                val burn = (ai.hand.size - 1 + 1 + fx.amount - 7).coerceAtLeast(0)
+                if (ai.deck.isEmpty()) -4 else if (burn > 0) -4 - burn * 6 else fx.amount * fx.turns * 4 - (if (ai.hand.size >= 5) 4 else 0)
+            }
             AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
             AURA_HEX        -> 2 + fx.amount * fx.turns
             AURA_BLEED      -> 6 + fx.amount * fx.turns * 3 / 4 / 4 + (if (oppLowHp) 10 else 0)
@@ -251,24 +260,27 @@ fun aiChooseAction(
             AURA_ALTAR      -> scoreEffect(CardEffect.BuildCastle(fx.amount * fx.turns * 3 / 4)) + scoreEffect(CardEffect.BuildWall(fx.amount * fx.turns * 3 / 4)) - 3
             // Temný kodex / Prokletá koruna: cena podle toho, kolik kleteb ještě sešle (karty kleteb v ruce a balíčku)
             AURA_CODEX      -> if (ai.auras.any { it.kind == AURA_CODEX }) 0 else 3 + curseCards(ai) * 3
-            AURA_CROWN      -> if (ai.auras.any { it.kind == AURA_CROWN }) 0 else 4 + curseCards(ai) * 4
+            AURA_CROWN      -> if (ai.auras.any { it.kind == AURA_CROWN }) 0 else 4 + curseCards(ai) * 4 + opponent.auras.filter { it.kind in CURSE_AURAS && it.amount > 0 }.sumOf { it.amount * it.turnsLeft.coerceAtMost(3) }   // zesílí i kletby, které už na soupeři jsou
             else            -> 0
         }
         is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, opponent))?.sumOf { scoreEffect(it) } ?: 4
         is CardEffect.DecisionDiscardCopies -> bestChronicle(ai, null)?.let { 4 + it.cost / 2 } ?: -6
         is CardEffect.ResourcePerWall  -> ai.wallHP / fx.per.coerceAtLeast(1) * 2
         is CardEffect.DecisionConvertResource -> convertGain(ai).let { if (it <= 0) -6 else 4 + it }
-        is CardEffect.AttackPlayer -> {
+        is CardEffect.AttackPlayer -> if (fx.amount > 0 && dmg(fx.amount) == 0) WASTED_ATTACK else {
             // Pokud soupeř nemá hradby, útok jde přímo na hrad → vyšší hodnota
+            val amt       = dmg(fx.amount)
             val wallBonus = if (!oppHasWall) 4 else 0
-            val urgency   = if (oppLowHp) 20 else if (oppCloseToWin) 6 else 8
-            urgency + fx.amount / 4 + wallBonus
+            // Oslabený útok (Ochromení) nemá plný základ – jinak by i útok za 1 vypadal jako plnohodnotná karta
+            val urgency   = (if (oppLowHp) 20 else if (oppCloseToWin) 6 else 8).let { if (dmgMod < 0) it * amt / (amt - dmgMod).coerceAtLeast(1) else it }
+            urgency + amt / 4 + wallBonus
         }
-        is CardEffect.AttackCastle -> {
-            val urgency = if (oppLowHp) 22 else if (oppCloseToWin) 8 else 6
-            urgency + fx.amount / 5
+        is CardEffect.AttackCastle -> if (fx.amount > 0 && dmg(fx.amount) == 0) WASTED_ATTACK else {
+            val amt     = dmg(fx.amount)
+            val urgency = (if (oppLowHp) 22 else if (oppCloseToWin) 8 else 6).let { if (dmgMod < 0) it * amt / (amt - dmgMod).coerceAtLeast(1) else it }
+            urgency + amt / 5
         }
-        is CardEffect.AttackWall -> when {
+        is CardEffect.AttackWall -> if (fx.amount > 0 && dmg(fx.amount) == 0) WASTED_ATTACK else when {
             // Soupeř nemá hradby – karta je k ničemu, silně penalizuj
             !oppHasWall           -> -15
             // Zboření všech hradeb (Velké zemětřesení) – hodnota roste s tím, co padne
@@ -355,13 +367,13 @@ fun aiChooseAction(
         // X-kost efekty: skóruj proporcionálně k reálné hodnotě efektu
         // amt*2 = lineární bonus (stejná efektivita bez ohledu na výši xVal)
         is CardEffect.XScaledAttackPlayer -> {
-            val amt       = xVal / fx.divisor
+            val amt       = dmg(xVal / fx.divisor)
             val wallBonus = if (!oppHasWall) 4 else 0
             val urgency   = if (oppLowHp) 20 else if (oppCloseToWin) 6 else 8
             urgency + amt * 2 + wallBonus
         }
         is CardEffect.XScaledAttackCastle -> {
-            val amt = xVal / fx.divisor
+            val amt = dmg(xVal / fx.divisor)
             val urgency = if (oppLowHp) 22 else if (oppCloseToWin) 8 else 7
             urgency + amt * 2
         }
@@ -454,7 +466,8 @@ fun aiChooseAction(
                 else -> src.effects.sumOf { scoreEffect(it) }.coerceIn(2, 25)
             }
         }
-        is CardEffect.NextCardIsCombo -> 3  // dává příští kartě combo = slabý ale užitečný efekt
+        // Příští karta jako combo: má cenu, jen když AI má v ruce další kartu, kterou může hned zahrát
+        is CardEffect.NextCardIsCombo -> if (ai.hand.any { it.id != ownerId && !it.isPileJunk && (ai.resources[it.costType] ?: 0) >= it.effectiveCost }) 6 else 0
         is CardEffect.DiscountRandomCard -> fx.delta * fx.count  // okamžitá sleva na náhodnou kartu
     }
 
@@ -470,18 +483,18 @@ fun aiChooseAction(
             if (opponent.warded && fx !is CardEffect.BuildCastle && fx !is CardEffect.ConditionalEffect) return   // Neprůrazná magie: soupeř nic neztratí
             when (fx) {
                 is CardEffect.AttackPlayer -> {
-                    val pierce   = (fx.amount - wallLeft).coerceAtLeast(0)
-                    wallLeft     = (wallLeft - fx.amount).coerceAtLeast(0)
+                    val pierce   = (dmg(fx.amount) - wallLeft).coerceAtLeast(0)
+                    wallLeft     = (wallLeft - dmg(fx.amount)).coerceAtLeast(0)
                     castleDmg   += pierce
                 }
-                is CardEffect.AttackCastle        -> castleDmg += fx.amount
+                is CardEffect.AttackCastle        -> castleDmg += dmg(fx.amount)
                 is CardEffect.XScaledAttackPlayer -> {
-                    val amt      = xVal / fx.divisor
+                    val amt      = dmg(xVal / fx.divisor)
                     val pierce   = (amt - wallLeft).coerceAtLeast(0)
                     wallLeft     = (wallLeft - amt).coerceAtLeast(0)
                     castleDmg   += pierce
                 }
-                is CardEffect.XScaledAttackCastle -> castleDmg += xVal / fx.divisor
+                is CardEffect.XScaledAttackCastle -> castleDmg += dmg(xVal / fx.divisor)
                 is CardEffect.StealCastle         -> {
                     castleDmg      += fx.amount
                     selfCastleGain += fx.amount
