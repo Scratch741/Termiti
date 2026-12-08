@@ -439,7 +439,8 @@ fun applyEffects(
  * Spustí aury na začátku tahu [self] (vrací je [PlayerState.generateResources]):
  * Krvavý měsíc útoky v tomto tahu +N, Cech stavitelů hradby +N, Polní tábor zaútočí za N (s Krvavým měsícem, proti wardu nic), Mor hrad −N.
  */
-fun applyAuraTicks(fired: List<Aura>, self: PlayerState, opponent: PlayerState, allCards: List<Card> = CardRepository.allCards) {
+fun applyAuraTicks(fired0: List<Aura>, self: PlayerState, opponent: PlayerState, allCards: List<Card> = CardRepository.allCards) {
+    val fired = fired0.map { cursePower(it, opponent) }   // Prokletá koruna soupeře zesílí kletby na mně
     if (fired.isNotEmpty()) { self.auraTickSeq++; self.lastAuraTick = fired.map { it.kind } }
     applyAuraBonuses(fired, self)
     for (a in fired) applyAuraTick(a, self, opponent, allCards)
@@ -518,7 +519,7 @@ fun dispelChosenAura(chosenId: String, self: PlayerState, opponent: PlayerState)
     val owner = if (mine) self else opponent
     val a = owner.auras.firstOrNull { it.kind == kind } ?: return null
     owner.auras.remove(a)
-    if (mine) undoTurnBonus(self, a)
+    if (mine) undoTurnBonus(self, cursePower(a, opponent))
     return AURA_SOURCE[kind]?.let { LanguageManager.cardName(it, it) }
 }
 

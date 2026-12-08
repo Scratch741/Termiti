@@ -8,15 +8,28 @@ import org.junit.Test
 class CurseCrownCodexTest {
     private fun curse(kind: String, turns: Int, amount: Int) = CardEffect.AddAura(kind, turns, amount, onOpponent = true)
 
-    @Test fun codexAddsTurnAndCrownDoublesAmount() {
-        val me = PlayerState(); val opp = PlayerState()
+    @Test fun codexAddsTurnAndCrownDoublesTick() {
+        val me = PlayerState(); val opp = PlayerState(castleHP = 30)
         me.addAura(AURA_CODEX, 1, 1); me.addAura(AURA_CROWN, 1, 2)
         applyEffects(listOf(curse(AURA_PLAGUE, 3, 3)), me, opp, emptyList())
         val p = opp.auras.single()
-        assertEquals(4, p.turnsLeft); assertEquals(6, p.amount)
+        assertEquals(4, p.turnsLeft); assertEquals(3, p.amount)            // uložená síla je základní…
+        applyAuraTicks(opp.generateResources(), opp, me, emptyList())
+        assertEquals(24, opp.castleHP)                                      // …koruna ji zdvojí až při tiku
         // kletba na důl sílu nemá, jen se prodlouží
         applyEffects(listOf(curse(AURA_SHELLING, 1, 0)), me, opp, emptyList())
         assertEquals(2, opp.auras.first { it.kind == AURA_SHELLING }.turnsLeft)
+    }
+
+    @Test fun crownAlsoStrengthensCursesCastBeforeIt() {
+        val me = PlayerState(); val opp = PlayerState(castleHP = 30)
+        applyEffects(listOf(curse(AURA_PLAGUE, 3, 3)), me, opp, emptyList())
+        me.addAura(AURA_CROWN, 1, 2)                                        // koruna až po seslání Moru
+        applyAuraTicks(opp.generateResources(), opp, me, emptyList())
+        assertEquals(24, opp.castleHP)
+        me.auras.removeAll { it.kind == AURA_CROWN }                        // Očista zruší korunu → zpět na základní sílu
+        applyAuraTicks(opp.generateResources(), opp, me, emptyList())
+        assertEquals(21, opp.castleHP)
     }
 
     @Test fun permanentAurasDoNotExpire() {

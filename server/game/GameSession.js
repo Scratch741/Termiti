@@ -8,7 +8,7 @@ const {
 } = require('./cards');
 const {
   MAX_RESOURCE, MAX_CASTLE,
-  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
@@ -1441,7 +1441,7 @@ class GameSession {
         const owner = mine ? self : opp;
         const before = (owner.auras || []).length;
         const gone = (owner.auras || []).find(a => a.kind === kind);
-        if (gone && mine) undoTurnBonus(self, gone);
+        if (gone && mine) undoTurnBonus(self, cursePower(gone, opp));
         owner.auras = (owner.auras || []).filter(a => a.kind !== kind);
         if (owner.auras.length < before) this._log(`${this.name[side]} – Očista: zrušená aura ${(CARD_MAP.get(AURA_SOURCE[kind]) || {}).name || kind}.`);
         break;
@@ -1684,7 +1684,7 @@ class GameSession {
     const ticks = generateResources(next);
     if (ticks.length) {
       applyAuraTicks(ticks, next, this.state[this.activeSide === 'A' ? 'B' : 'A']);
-      for (const a of ticks) this._log(`${this.name[this.activeSide]}: aura ${a.kind} (${a.amount}).`);
+      for (const a of ticks) this._log(`${this.name[this.activeSide]}: aura ${a.kind} (${cursePower(a, this.state[this.activeSide === 'A' ? 'B' : 'A']).amount}).`);
     }
 
     // quick_draw: hráč B (jde druhý) dostane 1 kartu navíc na začátku svého 1. tahu

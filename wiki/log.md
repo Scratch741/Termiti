@@ -2691,3 +2691,9 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - `NextCardIsCombo` (Nájezd): 6, když má AI v ruce další hned zahratelnou kartu, jinak 0 (dřív vždy 3).
 - Hvězdná observatoř: s rukou, která by na začátku příštího tahu přetekla (ruka po zahrání + líz 1 + líz aury > 7), záporné hodnocení; s 5+ kartami menší.
 - Test `AiAuraAwarenessTest` (5).
+
+## [2026-12-08] balance | Prokletá koruna zesílí i aktuální kletby
+
+- Zdvojení síly kleteb Prokletou korunou (`"186"`, aura `CROWN`) se počítá až při tiku kletby, ne při seslání: nová `cursePower(a, caster)` (klient PlayerState.kt, server engine.js) – volají ji `applyAuraTicks` (klient i server), `GameViewModel.runAuraTicksSeq` (offline postupné tiky, log ukazuje zesílenou hodnotu) a Očista při vracení postihu Ochromení (`undoTurnBonus`). `castCurse` už sílu nenásobí (Temný kodex dál přidává kola při seslání).
+- Důsledek: koruna zesílí i kletby seslané před ní; když ji soupeř zruší (Očista), kletby tiknou zase základní silou. Uložená `amount` kletby je vždy základní.
+- AI: hodnota koruny navíc podle kleteb, které už na soupeři jsou. Test `CurseCrownCodexTest` upraven (+ `crownAlsoStrengthensCursesCastBeforeIt`). Server je potřeba nasadit.

@@ -1526,9 +1526,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      * ještě nedošel, drží v zobrazeném stavu předchozí podobu – kolo ubude / odznak zmizí až
      * se začátkem její animace, ne všem naráz v 1. kroku.
      */
-    private suspend fun runAuraTicksSeq(fired: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean,
+    private suspend fun runAuraTicksSeq(fired0: List<Aura>, self: PlayerState, opp: PlayerState, isPlayer: Boolean,
                                         before: List<Aura> = emptyList(),
                                         snapshot: () -> GameState): Pair<GameResult, GameState>? {
+        val fired = fired0.map { cursePower(it, opp) }   // Prokletá koruna soupeře zesílí kletby na mně (i dřív seslané)
         applyAuraBonuses(fired, self)
         // Odznak aury ukazuje původní počet kol, dokud její animace nedoběhne: ve snímku tiku i
         // čekají aury i, i+1, …; kolo ubude (nebo odznak zmizí) až se snímkem dalšího tiku / na konci.

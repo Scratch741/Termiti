@@ -396,15 +396,17 @@ fun List<Card>.withUniqueIds(): List<Card> =
     map { it.copy(id = "${it.id}_${UUID.randomUUID()}") }
 
 /**
- * Sešle kletbu [kind] na [opponent] za hráče [self]: Temný kodex ([AURA_CODEX], ∞) přidá kola,
- * Prokletá koruna ([AURA_CROWN], ∞) zdvojí sílu (kletby na doly sílu nemají). Server castCurse v engine.js.
+ * Sešle kletbu [kind] na [opponent] za hráče [self]: Temný kodex ([AURA_CODEX], ∞) přidá kola.
+ * Sílu Prokleté koruny řeší až tik ([cursePower]) – platí pak i pro kletby seslané dřív. Server castCurse v engine.js.
  */
 fun castCurse(self: PlayerState, opponent: PlayerState, kind: String, turns: Int, amount: Int): Boolean {
-    val own = self.auras.filter { it.turnsLeft > 0 }
-    val extra = own.filter { it.kind == AURA_CODEX }.sumOf { it.amount }
-    val mult = if (own.any { it.kind == AURA_CROWN }) 2 else 1
-    return opponent.addAura(kind, turns + extra, amount * mult)
+    val extra = self.auras.filter { it.turnsLeft > 0 && it.kind == AURA_CODEX }.sumOf { it.amount }
+    return opponent.addAura(kind, turns + extra, amount)
 }
+
+/** Prokletá koruna ([AURA_CROWN], ∞) u toho, kdo kletbu seslal ([caster]): kletba tikne 2× silněji (kletby na doly sílu nemají). Server cursePower v engine.js. */
+fun cursePower(a: Aura, caster: PlayerState): Aura =
+    if (a.kind in CURSE_AURAS && a.amount > 0 && caster.auras.any { it.kind == AURA_CROWN && it.turnsLeft > 0 }) a.copy(amount = a.amount * 2) else a
 
 /** Karty, které sesílají kletbu – pro Temný kodex / Prokletou korunu (bez nich samých). Server curseCardPool. */
 private val CURSE_CARD_EXCLUDE = setOf("185", "186")

@@ -95,14 +95,17 @@ function addAura(state, kind, turns, amount = 0) {
   return true;
 }
 /**
- * Sešle kletbu [kind] na [opponent] za hráče [self]. Temný kodex (aura CODEX, ∞) přidá kola,
- * Prokletá koruna (CROWN, ∞) zdvojí sílu (amount; kletby na doly sílu nemají). Klient castCurse.
+ * Sešle kletbu [kind] na [opponent] za hráče [self]. Temný kodex (aura CODEX, ∞) přidá kola.
+ * Sílu Prokleté koruny řeší až tik (cursePower) – platí i pro kletby seslané dřív. Klient castCurse.
  */
 function castCurse(self, opponent, kind, turns, amount = 0) {
-  const own = (self.auras || []).filter(a => a.turnsLeft > 0);
-  const extra = own.filter(a => a.kind === 'CODEX').reduce((n, a) => n + (a.amount || 0), 0);
-  const mult  = own.some(a => a.kind === 'CROWN') ? 2 : 1;
-  return addAura(opponent, kind, turns + extra, amount * mult);
+  const extra = (self.auras || []).filter(a => a.turnsLeft > 0 && a.kind === 'CODEX').reduce((n, a) => n + (a.amount || 0), 0);
+  return addAura(opponent, kind, turns + extra, amount);
+}
+/** Prokletá koruna (CROWN, ∞) u toho, kdo kletbu seslal (caster): kletba tikne 2× silněji (kletby na doly sílu nemají). Klient cursePower. */
+function cursePower(a, caster) {
+  return (CURSE_AURAS.has(a.kind) && (a.amount || 0) > 0 && ((caster && caster.auras) || []).some(x => x.kind === 'CROWN' && x.turnsLeft > 0))
+    ? { ...a, amount: a.amount * 2 } : a;
 }
 /** Karty, které sesílají kletbu – pro Temný kodex / Prokletou korunu (bez nich samých). Klient curseCardPool. */
 const CURSE_CARD_EXCLUDE = new Set(['185', '186']);
@@ -176,7 +179,8 @@ function auraExtraDraw(fired) { return (fired || []).filter(a => a.kind === 'OBS
 /** Úprava každého poškození v tomto tahu: Krvavý měsíc (+), Ochromení (−). */
 function attackBonus(state) { return (state.attackBonusTurn || 0) - (state.damageMalusTurn || 0); }
 /** Provede aury vrácené z generateResources (stejně jako klient applyAuraTicks). */
-function applyAuraTicks(fired, self, opponent) {
+function applyAuraTicks(fired0, self, opponent) {
+  const fired = (fired0 || []).map(a => cursePower(a, opponent));   // Prokletá koruna soupeře zesílí kletby na mně
   if (fired && fired.length) { self.auraTickSeq = (self.auraTickSeq || 0) + 1; self.lastAuraTick = fired.map(a => a.kind); }
   // Bonusy k útokům (Krvavý měsíc, Ochromení) nejdřív – platí i pro tik Polního tábora
   const first = k => (k === 'BLOOD_MOON' || k === 'CRIPPLE') ? 0 : 1;
@@ -901,7 +905,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  isWarded, addAura, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters
