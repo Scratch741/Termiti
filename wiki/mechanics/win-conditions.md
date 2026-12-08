@@ -22,7 +22,7 @@
 | Mode | Start castle | Win target (build) | Start wall | Wall cap |
 |------|--------------|--------------------|------------|----------|
 | Constructed – own deck offline, online `normal` | 50 (`CONSTRUCTED_START_CASTLE`) | 100 (`CONSTRUCTED_WIN_TARGET`) | 15 | 40 (`CONSTRUCTED_MAX_WALL`) |
-| Random balanced, super-random (offline and online `super_random`) | 30 | 70 | 15 | 50 (`MAX_WALL`) |
+| Random balanced, super-random (offline and online `super_random`) | 30 | 70 | 15 | 40 (`MAX_WALL`, since 0.6.4 the same in all modes) |
 | Campaign, roguelike, arena | per opponent / run | per opponent / run | | |
 
 The constructed wall cap went from 50 to 40 later on 2026-10-02 (35 was tried first; measurements in wiki/log.md).
@@ -63,5 +63,6 @@ A skip counts as *passive* only when the player did nothing that turn. The clien
 - [[systems/online]] — online resolution
 
 ## Changelog
+- 2026-12-07: Wall cap of the random modes corrected to 40 (the table still said 50). Sim of super-random with constructed values (50/100/40): games decided on castle height 25 % -> 56 %, kept 30/70.
 - 2026-05-21: Page created; 99-round limit added
 - 2026-07-12: Empty-deck skip rule documented + fix: SKIP_TURN after playing cards (combo) no longer counts as a passive skip — game ended prematurely instead of starting the next turn

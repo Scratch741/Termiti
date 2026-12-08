@@ -23,8 +23,8 @@ private fun cardWeight(card: Card) = when (card.cost) {
     else    -> 0.55   // 5+
 }
 
-private fun weightedShuffle(pool: List<Card>): List<Card> =
-    pool.map { it to Random.nextDouble() * cardWeight(it) }
+private fun weightedShuffle(pool: List<Card>, extraWeight: (Card) -> Double = { 1.0 }): List<Card> =
+    pool.map { it to Random.nextDouble() * cardWeight(it) * extraWeight(it) }
         .sortedByDescending { it.second }
         .map { it.first }
 
@@ -41,7 +41,9 @@ private fun buildDeck(
     quota      : Map<ResourceType, Int>,   // costType → target počet karet
     totalTarget: Int,
     rarityCaps : Map<Rarity, Int>,         // celkový strop dle vzácnosti v celém balíčku
-    banned     : Set<String> = emptySet()
+    banned     : Set<String> = emptySet(),
+    extraWeight: (Card) -> Double = { 1.0 },  // násobí váhu výběru (simulace složení balíčku)
+    copies     : Int = 1                      // kolik kopií přidat najednou při výběru karty (KROK 3–4)
 ): Map<String, Int> {
 
     val cards = allCards.filterNot { it.id.startsWith("T") || it.isPlaceholder || it.id in banned }
@@ -88,14 +90,14 @@ private fun buildDeck(
     // rarity-strop celého balíčku je naplněn.
 
     for ((ct, target) in quota) {
-        val pool = weightedShuffle(cards.filter { it.costType == ct })
+        val pool = weightedShuffle(cards.filter { it.costType == ct }, extraWeight)
         if (pool.isEmpty()) continue
 
         for (pass in 0 until Rarity.COMMON.maxCopies) {
             if (countByCT(ct) >= target || total() >= totalTarget) break
             for (c in pool) {
                 if (countByCT(ct) >= target || total() >= totalTarget) break
-                tryAdd(c)
+                repeat(copies) { if (countByCT(ct) < target) tryAdd(c) }
             }
         }
     }
@@ -103,12 +105,12 @@ private fun buildDeck(
     // ── KROK 4: Filler do cíle (kdyby některý bucket nestačil) ───────────────
 
     if (total() < totalTarget) {
-        val filler = weightedShuffle(cards)
+        val filler = weightedShuffle(cards, extraWeight)
         for (pass in 0 until Rarity.COMMON.maxCopies) {
             if (total() >= totalTarget) break
             for (c in filler) {
                 if (total() >= totalTarget) break
-                tryAdd(c)
+                repeat(copies) { tryAdd(c) }
             }
         }
     }
@@ -147,21 +149,29 @@ fun buildBalancedDeck(allCards: List<Card>): Map<String, Int> = buildDeck(
  * Rarity stropy v celém balíčku:
  *   LEGENDARY ≤ 4 · EPIC ≤ 10 · RARE ≤ 20 · COMMON: zbytek
  */
-fun buildSuperRandomDeck(allCards: List<Card>): Map<String, Int> = buildDeck(
+fun buildSuperRandomDeck(
+    allCards   : List<Card>,
+    quota      : Map<ResourceType, Int>? = null,       // jen simulace: jiné rozložení surovin
+    extraWeight: (Card) -> Double = { 1.0 },           // jen simulace: váha výběru karty
+    total      : Int = 50,                             // jen simulace: velikost balíčku
+    copies     : Int = 1                               // jen simulace: kopií na výběr
+): Map<String, Int> = buildDeck(
     allCards    = allCards,
+    copies      = copies,
+    extraWeight = extraWeight,
     // CHAOS jde první – jeho karty jsou výhradně RARE/EPIC/LEGENDARY,
     // takže musí dostat prioritu než ostatní buckety spotřebují rarity stropy.
-    quota       = mapOf(
+    quota       = quota ?: mapOf(
         ResourceType.CHAOS  to 5,
         ResourceType.MAGIC  to 15,
         ResourceType.ATTACK to 15,
         ResourceType.STONES to 15
     ),
-    totalTarget = 50,
+    totalTarget = total,
     rarityCaps  = mapOf(
-        Rarity.LEGENDARY to 8,
-        Rarity.EPIC      to 16,
-        Rarity.RARE      to 24
+        Rarity.LEGENDARY to 8 * total / 50,
+        Rarity.EPIC      to 16 * total / 50,
+        Rarity.RARE      to 24 * total / 50
         // COMMON: bez stropu
     ),
     banned      = SUPER_RANDOM_BANNED

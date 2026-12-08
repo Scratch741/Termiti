@@ -41,7 +41,8 @@ class EngineSimulation {
     private val startCastleConstructed = System.getenv("ENGINE_SIM_START")?.toIntOrNull() ?: CONSTRUCTED_START_CASTLE
     /** Start hradeb (ENGINE_SIM_STARTWALL, výchozí 15). */
     private val startWall = System.getenv("ENGINE_SIM_STARTWALL")?.toIntOrNull() ?: 15
-    private val maxHand   = 7
+    @Volatile private var maxHand   = 7
+    @Volatile private var startHand = 4
 
     private val allCards: List<Card> by lazy {
         val f = listOf("src/main/assets/cards.json", "app/src/main/assets/cards.json")
@@ -102,7 +103,7 @@ class EngineSimulation {
             List(n) { if (id == "BLANK") blank else overrides[id] ?: byId.getValue(id) }
         }.withUniqueIds())
         s.deck.shuffle()
-        s.drawCards(4)
+        s.drawCards(startHand)
     }
 
     private fun playGame(deckA: Map<String, Int>, deckB: Map<String, Int>,
@@ -197,6 +198,17 @@ class EngineSimulation {
 
     private class TurnEnd(val waited: Boolean = false, val result: GameResult? = null, val finisher: String? = null)
 
+    /** Oslabená strana (měření skillu): s pravděpodobností [weakP] místo volby AI zahraje náhodnou zahratelnou kartu. */
+    private val weakSide = ThreadLocal<PlayerState?>()
+    @Volatile private var weakP = 0.0
+
+    private fun chooseAction(me: PlayerState, opp: PlayerState, gs: GameState, canDiscard: Boolean, oppWaited: Boolean): AiAction {
+        val c = aiChooseAction(me, opp, gs.playerWinTarget, gs.aiWinTarget, canDiscard = canDiscard, playerWaited = oppWaited)
+        if (c !is AiAction.Play || weakSide.get() !== me || Random.nextDouble() >= weakP) return c
+        val playable = me.hand.filter { !it.isPlaceholder && (it.isXCost || (me.resources[it.costType] ?: 0) >= it.effectiveCost) }
+        return if (playable.isEmpty()) c else AiAction.Play(playable.random())
+    }
+
     /** Port AI tahu z GameViewModel.finishTurn (od transformShapeShifters po konec smyčky). */
     private fun playTurn(me: PlayerState, opp: PlayerState, gs: GameState, oppWaited: Boolean,
                          onAction: (card: Card, played: Boolean) -> Unit = { _, _ -> }): TurnEnd {
@@ -208,8 +220,7 @@ class EngineSimulation {
         var discardUsed = false
         while (true) {
             transformShapeShifters(me.hand, allCards, onlyNew = true)
-            val choice = pending ?: aiChooseAction(me, opp, gs.playerWinTarget, gs.aiWinTarget,
-                                                   canDiscard = !discardUsed, playerWaited = oppWaited)
+            val choice = pending ?: chooseAction(me, opp, gs, !discardUsed, oppWaited)
             pending = null
             when (choice) {
                 is AiAction.Play -> {
@@ -272,8 +283,7 @@ class EngineSimulation {
 
                     gs.checkWinCondition()?.let { return TurnEnd(result = it, finisher = card.name) }
                     if (card.isCombo || comboBoost || me.brokeThrough) {
-                        pending = aiChooseAction(me, opp, gs.playerWinTarget, gs.aiWinTarget,
-                                                 canDiscard = !discardUsed, playerWaited = oppWaited)
+                        pending = chooseAction(me, opp, gs, !discardUsed, oppWaited)
                     } else {
                         return TurnEnd()
                     }
@@ -728,6 +738,207 @@ class EngineSimulation {
         out.appendLine("  karta X zahrána aspoň jednou v ${"%.1f".format(100.0 * played[0] / n)} % her, zahozena ${"%.2f".format(disc[0].toDouble() / n)}× na hru")
         println(out)
         File("build").takeIf { it.isDirectory }?.let { File(it, "engine-diag.txt").writeText(out.toString()) }
+    }
+
+    /**
+     * Nastavení hradu v náhodném módu: pro každé nastavení „hrad/cíl/strop hradeb“ odehraje
+     * [n] her se stejným generovaným balíčkem pro obě strany a vypíše délku her, jak končí
+     * a které karty hru dokončí.
+     *   ENGINE_SIM_SETTINGS="30/70/50;50/100/40" (+ ENGINE_SIM_MODE=super|balanced, ENGINE_SIM_GAMES)
+     * Výsledek: app/build/engine-settings.txt
+     */
+    @Test
+    fun randomModeSettings() {
+        val spec = System.getenv("ENGINE_SIM_SETTINGS"); assumeTrue("Spouští se jen s ENGINE_SIM_SETTINGS", spec != null)
+        val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 4000
+        val mode = System.getenv("ENGINE_SIM_MODE") ?: "super"
+        val out = StringBuilder()
+        out.appendLine("Nastavení hradu v módu '$mode', $n her na nastavení, hradby na startu $startWall")
+        for (cfg in spec!!.split(';').filter { it.isNotBlank() }) {
+            val (castle, target, wallCap) = cfg.trim().split('/').map { it.toInt() }
+            val ends = java.util.concurrent.ConcurrentHashMap<String, Int>()
+            val finishers = java.util.concurrent.ConcurrentHashMap<String, Int>()
+            val rounds = java.util.concurrent.atomic.AtomicLong()
+            val by10 = java.util.concurrent.atomic.AtomicInteger()
+            val threads = Runtime.getRuntime().availableProcessors()
+            val pool = Executors.newFixedThreadPool(threads)
+            try {
+                (0 until threads).map { t ->
+                    pool.submit {
+                        repeat(n / threads + if (t < n % threads) 1 else 0) {
+                            val a = if (mode == "balanced") buildBalancedDeck(allCards) else buildSuperRandomDeck(allCards)
+                            val b = if (mode == "balanced") buildBalancedDeck(allCards) else a
+                            val o = playGame(a, b, startCastle = castle, target = target, wallCap = wallCap)
+                            ends.merge(o.result.name.substringAfter('_'), 1, Int::plus)
+                            rounds.addAndGet(o.rounds.toLong())
+                            if (o.rounds <= 10) by10.incrementAndGet()
+                            o.finisher?.let { finishers.merge(it, 1, Int::plus) }
+                        }
+                    }
+                }.forEach { it.get() }
+            } finally { pool.shutdown() }
+            out.appendLine()
+            out.appendLine("hrad $castle, cíl $target, strop hradeb $wallCap: průměr ${"%.1f".format(rounds.get().toDouble() / n)} kol, " +
+                           "do 10. kola skončí ${"%.1f".format(100.0 * by10.get() / n)} %")
+            ends.entries.sortedByDescending { it.value }.forEach { (k, v) -> out.appendLine(String.format("  %-24s %5.1f %%", k, 100.0 * v / n)) }
+            val fin = finishers.values.sum().coerceAtLeast(1)
+            out.appendLine("  dokončí: " + finishers.entries.sortedByDescending { it.value }.take(10)
+                .joinToString(", ") { "${it.key} ${"%.1f".format(100.0 * it.value / fin)} %" })
+        }
+        println(out)
+        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-settings.txt").writeText(out.toString()) }
+    }
+
+    /** Útočná karta = aspoň jeden efekt ničí hrad / hradby; obranná = staví hrad nebo hradby. */
+    private fun isDamageCard(c: Card) = c.effects.any { it is CardEffect.AttackPlayer || it is CardEffect.AttackCastle ||
+        it is CardEffect.AttackWall || it is CardEffect.StealCastle || it is CardEffect.AttackPerDiscard ||
+        it is CardEffect.XScaledAttackPlayer || it is CardEffect.XScaledAttackCastle || it is CardEffect.MomentumAttack }
+    private fun isBuildCard(c: Card) = c.effects.any { (it is CardEffect.BuildCastle && it.amount > 0) ||
+        (it is CardEffect.BuildWall && it.amount > 0) || it is CardEffect.XScaledBuildCastle }
+
+    /**
+     * Složení supernáhodného balíčku: pro každou variantu odehraje [n] her plná AI proti plné
+     * (délka, konce, comebacky) a [n] her plná AI proti AI s 30 % náhodných tahů (skill).
+     *   ENGINE_SIM_DECKGEN="popis=C5,M15,A15,S15,w1;popis2=C5,M5,A20,S20,w0.4"
+     *   (C/M/A/S = kvóta chaos/magie/útok/kámen, w = váha karet, které neútočí ani nestaví)
+     *   ENGINE_SIM_SETUP="30/70/40" (hrad/cíl/strop hradeb), ENGINE_SIM_GAMES
+     * Výsledek: app/build/engine-deckgen.txt
+     */
+    @Test
+    fun superDeckVariants() {
+        val spec = System.getenv("ENGINE_SIM_DECKGEN"); assumeTrue("Spouští se jen s ENGINE_SIM_DECKGEN", spec != null)
+        val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 4000
+        val (castle, target, wallCap) = (System.getenv("ENGINE_SIM_SETUP") ?: "30/70/40").split('/').map { it.toInt() }
+        fun <T> parallel(task: () -> T): List<T> {
+            val threads = Runtime.getRuntime().availableProcessors()
+            val pool = Executors.newFixedThreadPool(threads)
+            try {
+                return (0 until threads).map { t -> pool.submit<List<T>> {
+                    List(n / threads + if (t < n % threads) 1 else 0) { task() } } }.flatMap { it.get() }
+            } finally { pool.shutdown() }
+        }
+        val out = StringBuilder()
+        out.appendLine("Složení supernáhodného balíčku, hrad $castle / cíl $target / strop hradeb $wallCap, $n her na měření (±${"%.1f".format(200 * Math.sqrt(0.25 / n))} pb)")
+        for (v in spec!!.split(';').filter { it.isNotBlank() }) {
+            val (label, params) = v.split('=', limit = 2)
+            val quota = mutableMapOf<ResourceType, Int>(); var w = 1.0; var size = 50; var copies = 1; startHand = 4; maxHand = 7
+            for (p in params.split(',').map { it.trim() }) when (p[0]) {
+                'C' -> quota[ResourceType.CHAOS] = p.drop(1).toInt()
+                'M' -> quota[ResourceType.MAGIC] = p.drop(1).toInt()
+                'A' -> quota[ResourceType.ATTACK] = p.drop(1).toInt()
+                'S' -> quota[ResourceType.STONES] = p.drop(1).toInt()
+                'w' -> w = p.drop(1).toDouble()
+                'N' -> size = p.drop(1).toInt()
+                'K' -> copies = p.drop(1).toInt()
+                'H' -> startHand = p.drop(1).toInt()
+                'X' -> maxHand = p.drop(1).toInt()
+            }
+            // pořadí kvót jako ve hře: chaos první
+            val q = linkedMapOf<ResourceType, Int>().apply {
+                for (r in listOf(ResourceType.CHAOS, ResourceType.MAGIC, ResourceType.ATTACK, ResourceType.STONES)) quota[r]?.let { put(r, it) } }
+            fun deck() = buildSuperRandomDeck(allCards, q, extraWeight = { c -> if (isDamageCard(c) || isBuildCard(c)) 1.0 else w }, total = size, copies = copies)
+            // složení
+            var dmg = 0; var bld = 0; var tot = 0
+            repeat(300) { deck().forEach { (id, k) -> val c = byId.getValue(id); tot += k; if (isDamageCard(c)) dmg += k; if (isBuildCard(c)) bld += k } }
+            // plná proti plné
+            val games = parallel {
+                val d = deck()
+                val o = playGame(d, d, startCastle = castle, target = target, wallCap = wallCap)
+                val c = o.track.castles.getOrNull(7)
+                val behind = if (c == null || kotlin.math.abs(c[0] - c[1]) < 9) 0
+                             else if ((c[0] < c[1] && isWinA(o.result)) || (c[0] > c[1] && isWinB(o.result))) 2 else 1
+                Triple(o.result, o.rounds, behind)
+            }
+            weakP = 0.3
+            val skill = parallel {
+                val d = deck()
+                val a = newSide(d, castle, wallCap); val b = newSide(d, castle, wallCap)
+                weakSide.set(b)
+                try { playStates(a, b, target).result.let { r -> if (isWinA(r)) 1.0 else if (isWinB(r)) 0.0 else 0.5 } }
+                finally { weakSide.set(null) }
+            }.sum()
+            weakP = 0.0
+            val ends = games.groupingBy { it.first.name.substringAfter('_') }.eachCount()
+            val beh = games.count { it.third > 0 }
+            out.appendLine()
+            val uniq = List(100) { deck().size }.average()
+            out.appendLine("$label  (ruka $startHand/$maxHand, různých karet ${"%.1f".format(uniq)}; útočných ${"%.1f".format(size.toDouble() * dmg / tot)}, stavebních ${"%.1f".format(size.toDouble() * bld / tot)} z $size)")
+            out.appendLine("  průměr ${"%.1f".format(games.map { it.second }.average())} kol, do 15. kola ${"%.1f".format(100.0 * games.count { it.second <= 15 } / n)} %, do 20. ${"%.1f".format(100.0 * games.count { it.second <= 20 } / n)} %")
+            out.appendLine("  " + listOf("CASTLE_DESTROYED" to "zboření", "CASTLE_BUILT" to "dostavění", "HP_WINS" to "vyšší hrad")
+                .joinToString(", ") { (k, l) -> "$l ${"%.1f".format(100.0 * (ends[k] ?: 0) / n)} %" })
+            out.appendLine("  po 8. kole prohrává o ≥ 9: ${"%.1f".format(100.0 * beh / n)} % her, z nich vyhraje ${"%.1f".format(100.0 * games.count { it.third == 2 } / beh.coerceAtLeast(1))} %")
+            out.appendLine("  skill: plná AI proti 30 % náhodných tahů vyhrává ${"%.1f".format(100 * skill / n)} %")
+        }
+        println(out)
+        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-deckgen.txt").writeText(out.toString()) }
+    }
+
+    /**
+     * Skill v náhodném módu: plná AI (A) proti oslabené AI (B), která s pravděpodobností p
+     * zahraje náhodnou zahratelnou kartu. Čím víc vyhrává A, tím víc rozhoduje hra, ne náhoda.
+     * Navíc ve hrách plná AI proti plné: jak často vyhraje strana, která po 8. kole prohrává
+     * na hradu o ≥ 15, resp. o ≥ 30 % startovního hradu.
+     *   ENGINE_SIM_SKILL="30/70/40;50/100/40", ENGINE_SIM_SKILL_P="0.15,0.3" (+ MODE, GAMES)
+     * Výsledek: app/build/engine-skill.txt
+     */
+    @Test
+    fun randomModeSkill() {
+        val spec = System.getenv("ENGINE_SIM_SKILL"); assumeTrue("Spouští se jen s ENGINE_SIM_SKILL", spec != null)
+        val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 4000
+        val mode = System.getenv("ENGINE_SIM_MODE") ?: "super"
+        val ps = (System.getenv("ENGINE_SIM_SKILL_P") ?: "0.15,0.3").split(',').map { it.trim().toDouble() }
+        // constructed = dva různé náhodné presety, mirror = stejný preset na obou stranách
+        fun decks(): Pair<Map<String, Int>, Map<String, Int>> = when (mode) {
+            "constructed" -> presetDecks.shuffled().take(2).let { it[0].second to it[1].second }
+            "mirror"      -> presetDecks.random().second.let { it to it }
+            "balanced"    -> buildBalancedDeck(allCards) to buildBalancedDeck(allCards)
+            else          -> buildSuperRandomDeck(allCards).let { it to it }
+        }
+        fun <T> parallel(task: () -> T): List<T> {
+            val threads = Runtime.getRuntime().availableProcessors()
+            val pool = Executors.newFixedThreadPool(threads)
+            try {
+                return (0 until threads).map { t -> pool.submit<List<T>> {
+                    List(n / threads + if (t < n % threads) 1 else 0) { task() } } }.flatMap { it.get() }
+            } finally { pool.shutdown() }
+        }
+        val out = StringBuilder()
+        out.appendLine("Skill v módu '$mode', $n her na řádek (±${"%.1f".format(100 * Math.sqrt(0.25 / n) * 2)} pb, 95 %)")
+        for (cfg in spec!!.split(';').filter { it.isNotBlank() }) {
+            val (castle, target, wallCap) = cfg.trim().split('/').map { it.toInt() }
+            out.appendLine()
+            out.appendLine("hrad $castle, cíl $target, strop hradeb $wallCap:")
+            for (p in ps) {
+                weakP = p
+                val pts = parallel {
+                    val (da, db) = decks()
+                    val a = newSide(da, castle, wallCap); val b = newSide(db, castle, wallCap)
+                    weakSide.set(b)
+                    try { playStates(a, b, target).result.let { r -> if (isWinA(r)) 1.0 else if (isWinB(r)) 0.0 else 0.5 } }
+                    finally { weakSide.set(null) }
+                }.sum()
+                out.appendLine(String.format("  plná AI proti AI s %2.0f %% náhodných tahů: výhry plné AI %5.1f %%", p * 100, 100 * pts / n))
+            }
+            weakP = 0.0
+            // Comeback ve hrách plná AI proti plné
+            val rows = parallel {
+                val (da, db) = decks()
+                val o = playGame(da, db, startCastle = castle, target = target, wallCap = wallCap)
+                val c = o.track.castles.getOrNull(7)
+                if (c == null) null else {
+                    val diff = c[0] - c[1]   // > 0 = A vede
+                    val winA = isWinA(o.result); val winB = isWinB(o.result)
+                    intArrayOf(kotlin.math.abs(diff), if ((diff < 0 && winA) || (diff > 0 && winB)) 1 else 0)
+                }
+            }.filterNotNull()
+            for ((label, thr) in listOf("≥ 15" to 15, "≥ 30 % startu (${castle * 3 / 10})" to castle * 3 / 10)) {
+                val sel = rows.filter { it[0] >= thr }
+                out.appendLine(String.format("  po 8. kole prohrává o %-18s %5.1f %% her, z nich vyhraje %5.1f %%",
+                    label, 100.0 * sel.size / n, if (sel.isEmpty()) 0.0 else 100.0 * sel.count { it[1] == 1 } / sel.size))
+            }
+        }
+        println(out)
+        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-skill.txt").writeText(out.toString()) }
     }
 
     /**
