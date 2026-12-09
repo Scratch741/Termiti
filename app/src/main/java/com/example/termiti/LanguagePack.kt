@@ -370,6 +370,8 @@ data class LanguagePack(
                 "cardEffectsOn" to str("cardEffectsOn", "Zapnuto"),
                 "cardEffectsOff" to str("cardEffectsOff", "Vypnuto"),
                 "cardEffectsHint" to str("cardEffectsHint", "Útoky, krádeže a sabotáže na bojišti. Vypni, pokud hra na tvém telefonu trhá."),
+                "hapticsLabel" to str("hapticsLabel", "Vibrace při zásahu"),
+                "hapticsHint" to str("hapticsHint", "Telefon zavibruje, když útok zasáhne hrad nebo hradby. Čím větší zásah, tím silněji."),
                 "fxQualityLabel" to str("fxQualityLabel", "Kvalita efektů"),
                 "fxQualityAuto" to str("fxQualityAuto", "Automaticky"),
                 "fxQualityFull" to str("fxQualityFull", "Plná"),

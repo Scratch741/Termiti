@@ -278,6 +278,8 @@
     "cardEffectsOn": "Zapnuto",
     "cardEffectsOff": "Vypnuto",
     "cardEffectsHint": "Útoky, krádeže a sabotáže na bojišti. Vypni, pokud hra na tvém telefonu trhá.",
+    "hapticsLabel": "Vibrace při zásahu",
+    "hapticsHint": "Telefon zavibruje, když útok zasáhne hrad nebo hradby. Čím větší zásah, tím silněji.",
     "fxQualityLabel": "Kvalita efektů",
     "fxQualityAuto": "Automaticky",
     "fxQualityFull": "Plná",

@@ -20,6 +20,7 @@ object GameSettings {
     private const val KEY_BADGES_LEFT  = "card_badges_left"
     private const val KEY_CARD_EFFECTS = "card_effects"
     private const val KEY_FX_QUALITY   = "fx_quality"
+    private const val KEY_HAPTICS      = "haptics"
     private var prefs: SharedPreferences? = null
 
     /**
@@ -53,6 +54,15 @@ object GameSettings {
     var fxQuality by mutableStateOf(FX_QUALITY_AUTO)
         private set
 
+    /** Vibrace při zásahu hradu/hradby (viz [Haptics]). */
+    var haptics by mutableStateOf(true)
+        private set
+
+    fun updateHaptics(value: Boolean) {
+        haptics = value
+        prefs?.edit()?.putBoolean(KEY_HAPTICS, value)?.apply()
+    }
+
     fun updateFxQuality(value: Int) {
         fxQuality = value
         prefs?.edit()?.putInt(KEY_FX_QUALITY, value)?.apply()
@@ -65,6 +75,8 @@ object GameSettings {
         cardEffects = prefs!!.getBoolean(KEY_CARD_EFFECTS, true)
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
         cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, true)
+        haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
+        Haptics.init(context)
     }
 
     fun updateArenaLayout(value: Boolean) {

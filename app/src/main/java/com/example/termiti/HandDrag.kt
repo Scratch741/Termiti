@@ -155,7 +155,8 @@ internal fun Modifier.cardDragToPlay(
                     release(base.translate(a.value)) { discard() }
                 }
                 else -> scope.launch {
-                    // Návrat do ruky
+                    // Návrat do ruky; puštěná nad bojištěm, ale nejde zahrát (suroviny) → vibrace „ne“
+                    if (zone == DragZone.PLAY) Haptics.deny()
                     val a = Animatable(off, Offset.VectorConverter)
                     a.animateTo(Offset.Zero, tween(200, easing = FastOutSlowInEasing)) {
                         flight.dragGhost = DragGhost(card, base.translate(value), DragZone.NONE, playOk, rot0, grab, cond, xVal)

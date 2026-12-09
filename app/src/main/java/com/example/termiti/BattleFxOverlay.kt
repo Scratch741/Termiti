@@ -672,7 +672,7 @@ private val FX_RES = listOf(ResourceType.MAGIC, ResourceType.ATTACK, ResourceTyp
 @Composable
 internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, action: CardAction?, byPlayer: Boolean, oppBack: Int): IntArray {
     val v = intArrayOf(player.castleHP, player.wallHP, ai.castleHP, ai.wallHP)
-    val host = LocalBattleFx.current ?: return v
+    val host = LocalBattleFx.current ?: return v.also { hitHaptics(it, card) }
     val flight = LocalFlightOverlay.current
     host.flight = flight
     val myBack = playerCardBackResId()
@@ -696,7 +696,26 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
     val shown = host.observe(v, res, card, action, byPlayer)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }
+    hitHaptics(shown, card)
     return shown
+}
+
+/**
+ * Vibrace, když na bojišti ubude hrad/hradba (zobrazené hodnoty → s efekty v okamžiku dopadu,
+ * bez nich hned). Nová hra ([card] == null) jen srovná výchozí stav.
+ */
+@Composable
+private fun hitHaptics(shown: IntArray, card: Card?) {
+    val prev = androidx.compose.runtime.remember { IntArray(4) { -1 } }
+    val now = shown.copyOf()
+    androidx.compose.runtime.SideEffect {
+        if (card != null && prev[0] >= 0) {
+            val me = (prev[0] - now[0]).coerceAtLeast(0) + (prev[1] - now[1]).coerceAtLeast(0)
+            val opp = (prev[2] - now[2]).coerceAtLeast(0) + (prev[3] - now[3]).coerceAtLeast(0)
+            if (me > 0) Haptics.hit(me, mine = true) else if (opp > 0) Haptics.hit(opp, mine = false)
+        }
+        now.copyInto(prev)
+    }
 }
 
 /** Vrstva za stavbami (ztmavení, světlo na zemi) – do bojiště před hrady. */

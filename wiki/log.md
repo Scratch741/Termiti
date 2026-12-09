@@ -2697,3 +2697,10 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Zdvojení síly kleteb Prokletou korunou (`"186"`, aura `CROWN`) se počítá až při tiku kletby, ne při seslání: nová `cursePower(a, caster)` (klient PlayerState.kt, server engine.js) – volají ji `applyAuraTicks` (klient i server), `GameViewModel.runAuraTicksSeq` (offline postupné tiky, log ukazuje zesílenou hodnotu) a Očista při vracení postihu Ochromení (`undoTurnBonus`). `castCurse` už sílu nenásobí (Temný kodex dál přidává kola při seslání).
 - Důsledek: koruna zesílí i kletby seslané před ní; když ji soupeř zruší (Očista), kletby tiknou zase základní silou. Uložená `amount` kletby je vždy základní.
 - AI: hodnota koruny navíc podle kleteb, které už na soupeři jsou. Test `CurseCrownCodexTest` upraven (+ `crownAlsoStrengthensCursesCastBeforeIt`). Server je potřeba nasadit.
+
+## [2026-12-09] feature | Vibrace při zásahu
+
+- Nový `Haptics.kt`: když na bojišti ubude hrad nebo hradba, telefon zavibruje. Délka a síla rostou s poškozením (`pulse`: 18 + 7 × dmg ms, max 180; amplituda 50 + 14 × dmg, max 255), zásah soupeře je na 60 %, od 15 poškození úder + dozvuk. Víc dopadů do 40 ms = jedna vibrace.
+- Napojeno v `battleFxHp` (`hitHaptics`) na zobrazené životy → s efekty v okamžiku dopadu (i postupně u víc zásahů), bez efektů hned; offline i online, včetně tiků kleteb.
+- Nastavení „Vibrace při zásahu“ (`GameSettings.haptics`, výchozí zapnuto; při zapnutí ukázková vibrace), texty cs/en, oprávnění `VIBRATE`. Test `HapticsTest` (3).
+- Vibrace „ne“ (`Haptics.deny`, dvě krátká ťuknutí): karta tažená nad bojiště, kterou nejde zahrát (chybí suroviny, v tutoriálu jiná karta), se vrací do ruky (`HandDrag.cardDragToPlay`). Řídí se stejným přepínačem.

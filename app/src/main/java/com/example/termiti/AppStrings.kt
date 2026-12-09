@@ -328,6 +328,8 @@ class AppStrings(
     val cardEffectsOn: String by values
     val cardEffectsOff: String by values
     val cardEffectsHint: String by values
+    val hapticsLabel: String by values
+    val hapticsHint: String by values
     val fxQualityLabel: String by values
     val fxQualityAuto: String by values
     val fxQualityFull: String by values

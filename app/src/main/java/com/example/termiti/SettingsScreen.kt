@@ -165,6 +165,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             onSelect = { GameSettings.updateCardEffects(it) }
                         )
                         if (GameSettings.cardEffects) FxQualityToggle(GameSettings.fxQuality) { GameSettings.updateFxQuality(it) }
+                        HapticsToggle(GameSettings.haptics) { GameSettings.updateHaptics(it) }
                         // Rozložení bojiště: Aréna (výchozí) / Klasické (texty zatím natvrdo česky)
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             SectionLabel("Bojiště")
@@ -277,6 +278,20 @@ private fun CardEffectsToggle(on: Boolean, onSelect: (Boolean) -> Unit) {
         SectionLabel(s.cardEffectsLabel)
         Segmented(listOf(true to s.cardEffectsOn, false to s.cardEffectsOff), on, onSelect)
         Text(s.cardEffectsHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
+    }
+}
+
+/** Vibrace při zásahu (viz [GameSettings.haptics]). */
+@Composable
+private fun HapticsToggle(on: Boolean, onSelect: (Boolean) -> Unit) {
+    val s = LocalStrings.current
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        SectionLabel(s.hapticsLabel)
+        Segmented(listOf(true to s.cardEffectsOn, false to s.cardEffectsOff), on) { v ->
+            onSelect(v)
+            if (v) Haptics.hit(10, mine = true)   // ukázka síly
+        }
+        Text(s.hapticsHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

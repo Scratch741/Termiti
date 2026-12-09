@@ -278,6 +278,8 @@
     "cardEffectsOn": "On",
     "cardEffectsOff": "Off",
     "cardEffectsHint": "Attacks, thefts and sabotage on the battlefield. Turn off if the game stutters on your phone.",
+    "hapticsLabel": "Vibration on hit",
+    "hapticsHint": "The phone vibrates when an attack hits a castle or wall. The bigger the hit, the stronger.",
     "fxQualityLabel": "Effect quality",
     "fxQualityAuto": "Auto",
     "fxQualityFull": "Full",
