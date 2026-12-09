@@ -18,4 +18,9 @@ class HapticsTest {
         val (ms, a) = Haptics.pulse(60, mine = true)
         assertTrue(ms <= 180 && a <= 255)
     }
+    @Test fun strengthScalesPulse() {
+        val (msW, aW) = Haptics.pulse(8, mine = true, g = 0.5)
+        val (msS, aS) = Haptics.pulse(8, mine = true, g = 1.5)
+        assertTrue(msW < msS && aW < aS)
+    }
 }

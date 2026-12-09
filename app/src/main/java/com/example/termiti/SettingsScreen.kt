@@ -291,6 +291,15 @@ private fun HapticsToggle(on: Boolean, onSelect: (Boolean) -> Unit) {
             onSelect(v)
             if (v) Haptics.hit(10, mine = true)   // ukázka síly
         }
+        if (on) {
+            // Ukázka při tažení: nejvýš 4× za sekundu, ať telefon nebzučí nepřetržitě
+            var lastDemo by remember { mutableLongStateOf(0L) }
+            SettingsSlider(s.hapticsStrength, GameSettings.hapticsStrength, format = { "${(it * 200).roundToInt()} %" }) { v ->
+                GameSettings.updateHapticsStrength(v)
+                val now = android.os.SystemClock.uptimeMillis()
+                if (now - lastDemo > 250) { lastDemo = now; Haptics.hit(10, mine = true) }
+            }
+        }
         Text(s.hapticsHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
@@ -310,6 +319,7 @@ private fun CardBadgesToggle(left: Boolean, onSelect: (Boolean) -> Unit) {
 private fun SettingsSlider(
     label: String,
     value: Float,
+    format: (Float) -> String = { "${(it * 100).roundToInt()} %" },
     onValueChange: (Float) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -319,7 +329,7 @@ private fun SettingsSlider(
             verticalAlignment = Alignment.CenterVertically
         ) {
             SectionLabel(label)
-            Text("${(value * 100).roundToInt()} %", style = obsLabelStyle(13.sp, ObsText))
+            Text(format(value), style = obsLabelStyle(13.sp, ObsText))
         }
         GameSlider(value, onValueChange)
     }

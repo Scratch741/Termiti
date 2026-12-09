@@ -2,18 +2,25 @@ package com.example.termiti
 
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
 /**
- * Vibrace při zásahu hradu/hradby. Síla roste s poškozením; zásah do mého hradu je silnější než
- * do soupeřova. Vypíná se v nastavení ([GameSettings.haptics]).
+ * Vibrace při zásahu hradu/hradby a při větší stavbě. Síla roste s poškozením; zásah do mého hradu
+ * je silnější než do soupeřova. Vypíná se v nastavení ([GameSettings.haptics]), sílu násobí
+ * [GameSettings.hapticsStrength] (posuvník 0–200 %).
  */
 object Haptics {
     private var vibrator: Vibrator? = null
     private var last = 0L
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+
+    /** Stavba (hrad + hradby jednoho kroku) od této hodnoty zavibruje – jen významnější karty. */
+    const val BUILD_MIN = 8
 
     fun init(context: Context) {
         vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
@@ -21,39 +28,56 @@ object Haptics {
         else @Suppress("DEPRECATION") (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)
     }
 
-    /** Délka (ms) a síla (1–255) vibrace pro [damage]; [mine] = zásah mě. Veřejné kvůli testu. */
-    fun pulse(damage: Int, mine: Boolean): Pair<Long, Int> {
+    /** Násobek síly z nastavení (posuvník 0–1 → 0–2×, výchozí 0,5 = 1×). */
+    private val gain get() = (GameSettings.hapticsStrength * 2f).toDouble().coerceIn(0.05, 2.0)
+
+    /** Délka (ms) a síla (1–255) vibrace pro [damage]; [mine] = zásah mě; [g] = násobek síly. Veřejné kvůli testu. */
+    fun pulse(damage: Int, mine: Boolean, g: Double = 1.0): Pair<Long, Int> {
         val k = if (mine) 1.0 else 0.6
-        val ms = ((18 + damage * 7) * k).toLong().coerceIn(12, 180)
-        val amp = ((50 + damage * 14) * k).toInt().coerceIn(30, 255)
+        val ms = (((18 + damage * 7) * k).coerceIn(12.0, 180.0) * (0.4 + 0.6 * g)).toLong().coerceAtLeast(8)
+        val amp = ((50 + damage * 14) * k * g).toInt().coerceIn(1, 255)
         return ms to amp
+    }
+
+    private fun play(times: LongArray, amps: IntArray) {
+        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        val effect = if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(times, amps, -1)
+                     else VibrationEffect.createWaveform(times, -1)
+        runCatching { v.vibrate(effect) }
     }
 
     /** „Ne“: kartu nejde zahrát (dvě krátká ťuknutí). */
     fun deny() {
         if (!GameSettings.haptics) return
-        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
-        val t = longArrayOf(0, 28, 70, 28)
-        val effect = if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(t, intArrayOf(0, 140, 0, 140), -1)
-                     else VibrationEffect.createWaveform(t, -1)
-        runCatching { v.vibrate(effect) }
+        val a = (140 * gain).toInt().coerceIn(1, 255)
+        play(longArrayOf(0, 28, 70, 28), intArrayOf(0, a, 0, a))
     }
 
-    /** Zásah za [damage] (součet hradu a hradby jednoho kroku animace). */
-    fun hit(damage: Int, mine: Boolean) {
+    /** Zásah za [damage] (součet hradu a hradby jednoho kroku animace); [delayMs] = až s dopadem animace. */
+    fun hit(damage: Int, mine: Boolean, delayMs: Long = 0) {
         if (damage <= 0 || !GameSettings.haptics) return
-        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        if (delayMs > 0) { main.postDelayed({ hit(damage, mine) }, delayMs); return }
         // Víc dopadů ve stejném okamžiku (hrad + hradba, obě strany) → jedna vibrace
         val now = SystemClock.uptimeMillis()
         if (now - last < 40) return
         last = now
-        val (ms, amp) = pulse(damage, mine)
-        val effect = if (damage >= 15) {
-            // Velký zásah: úder + dozvuk
-            val tail = (ms * 0.8).toLong()
-            if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(longArrayOf(0, ms, 60, tail), intArrayOf(0, amp, 0, amp / 2), -1)
-            else VibrationEffect.createWaveform(longArrayOf(0, ms, 60, tail), -1)
-        } else VibrationEffect.createOneShot(ms, if (v.hasAmplitudeControl()) amp else VibrationEffect.DEFAULT_AMPLITUDE)
-        runCatching { v.vibrate(effect) }
+        val (ms, amp) = pulse(damage, mine, gain)
+        // Velký zásah: úder + dozvuk
+        if (damage >= 15) play(longArrayOf(0, ms, 60, (ms * 0.8).toLong()), intArrayOf(0, amp, 0, amp / 2))
+        else play(longArrayOf(0, ms), intArrayOf(0, amp))
+    }
+
+    /** Stavba za [amount] (od [BUILD_MIN]): tři krátká stoupající ťuknutí jako kladené kameny. */
+    fun build(amount: Int, delayMs: Long = 0) {
+        if (amount < BUILD_MIN || !GameSettings.haptics) return
+        if (delayMs > 0) { main.postDelayed({ build(amount) }, delayMs); return }
+        val now = SystemClock.uptimeMillis()
+        if (now - last < 40) return
+        last = now
+        val g = gain
+        val base = ((30 + amount * 4) * g).toInt().coerceIn(1, 200)
+        val ms = (22 * (0.5 + 0.5 * g)).toLong().coerceAtLeast(10)
+        play(longArrayOf(0, ms, 55, ms, 55, ms + 8),
+             intArrayOf(0, (base * .6).toInt().coerceAtLeast(1), 0, (base * .8).toInt().coerceAtLeast(1), 0, base))
     }
 }

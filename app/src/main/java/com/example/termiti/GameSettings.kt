@@ -21,6 +21,7 @@ object GameSettings {
     private const val KEY_CARD_EFFECTS = "card_effects"
     private const val KEY_FX_QUALITY   = "fx_quality"
     private const val KEY_HAPTICS      = "haptics"
+    private const val KEY_HAPTICS_STR  = "haptics_strength"
     private var prefs: SharedPreferences? = null
 
     /**
@@ -58,6 +59,15 @@ object GameSettings {
     var haptics by mutableStateOf(true)
         private set
 
+    /** Síla vibrací – posuvník 0–1, ukazuje se jako 0–200 %; 0,5 = 100 % (původní síla). */
+    var hapticsStrength by mutableStateOf(0.5f)
+        private set
+
+    fun updateHapticsStrength(value: Float) {
+        hapticsStrength = value.coerceIn(0f, 1f)
+        prefs?.edit()?.putFloat(KEY_HAPTICS_STR, hapticsStrength)?.apply()
+    }
+
     fun updateHaptics(value: Boolean) {
         haptics = value
         prefs?.edit()?.putBoolean(KEY_HAPTICS, value)?.apply()
@@ -76,6 +86,7 @@ object GameSettings {
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
         cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, true)
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
+        hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, 0.5f)
         Haptics.init(context)
     }
 

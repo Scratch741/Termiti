@@ -99,4 +99,18 @@ class BattleFxTest {
             println("FXHIT $id ${hits.distinct()}")
         }
     }
+
+    /** Okamžik dopadu tiků aur (první zásah nebo otřes cíle) – podklad pro AURA_HIT_MS (vibrace). */
+    @Test fun printAuraTickHits() {
+        val ticks: List<Pair<String, BattleFx.() -> Unit>> = listOf("CAMP" to { campTick() }, "PLAGUE" to { plagueTick() }, "LEECH" to { leechTick() },
+            "PRICE" to { priceTick() }, "BLEED" to { bleedTick() }, "SINKHOLE" to { sinkholeTick() }, "LEGION" to { legionTick() }, "CRIPPLE" to { crippleTick() },
+            "WATCH" to { watchTick(false, 3) {} }, "MASONS" to { masonsTick() }, "BONFIRE" to { bonfireTick() }, "ALTAR" to { altarTick() }, "SHRINE" to { shrineTick() })
+        for ((k, f) in ticks) {
+            val e = engine(); var t = 0.0; var hit = -1.0; var shake = -1.0
+            e.dir = 1; e.target = e.ec; e.onHit = { if (hit < 0) hit = t }
+            e.f()
+            while (e.acting && t < 5) { t += 1 / 60.0; e.step(1 / 60.0); if (shake < 0 && listOf(e.ec, e.ew, e.pc, e.pw).any { it.shake > 2 }) shake = t }
+            println("AURAHIT %s zásah %.2f otřes %.2f konec %.2f".format(k, hit, shake, t))
+        }
+    }
 }

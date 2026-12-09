@@ -390,7 +390,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
-            } else if (card == null) { holds.clear(); fresh.clear(); seq++; resPending.fill(0); resTokens.fill(0); resTick++ }
+            } else if (card == null) { holds.clear(); fresh.clear(); auraHolds.clear(); seq++; resPending.fill(0); resTokens.fill(0); resTick++ }
             if (card == null || action == CardAction.PLAYED) { choice = null; war = null }
             if (card == null) gainSeen.forEach { it.clear() } else gainSeen[if (isPlayer) 1 else 0].clear()
             if (!first && enabled && fx.art != null && card != null && action == CardAction.PLAYED) { watchChoice(card, isPlayer); watchWar(card, isPlayer) }
@@ -408,6 +408,15 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             }
             if (card != null && action == CardAction.PLAYED) gainSeen[if (isPlayer) 0 else 1].addAll(card.fxSource().effects.filterIsInstance<CardEffect.GainResourcePerCardPlayed>())
         }
+        // Tik aury: životy se změnily hned, na bojišti se ukážou až s dopadem animace
+        if (auraHoldUntil > 0) {
+            val until = auraHoldUntil; auraHoldUntil = 0
+            if (lastKey != "-" && !values.contentEquals(actual)) {
+                auraHolds.add(AuraHold(actual.copyOf(), values.copyOf(), until))
+                mainHandler.postDelayed({ hpTick++ }, (until - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0) + 16)
+            }
+        }
+        auraHolds.removeAll { it.until <= android.os.SystemClock.uptimeMillis() }
         values.copyInto(actual)
         checkChoice(res)
         checkWar(res)
@@ -418,6 +427,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         res.copyInto(handPrev, 0, 18, 20)
         return IntArray(4) { i ->
             var v = actual[i].toDouble()
+            for (a in auraHolds) v += a.from[i] - a.to[i]
             for (h in holds) {
                 v += loss(h, i) * (1 - h.fracOf(i))
                 if (h.healLate && !h.healed) v -= change(h, i).coerceAtLeast(0)
@@ -555,6 +565,17 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         running = true
     }
 
+    /**
+     * Do kdy (SystemClock.uptimeMillis) odložit vibraci: tik aury mění životy hned, ale zásah
+     * v animaci dopadne až za chvíli ([AURA_HIT_S]). Nastavuje [auraTicks], čte [hitHaptics].
+     */
+    var hapticAt = 0L
+    /** Tik aury v tomto složení: do kdy podržet jeho změnu životů (0 = žádný nový tik). */
+    private var auraHoldUntil = 0L
+    /** Podržené změny životů z tiků aur: před tikem, po tiku, do kdy (uptime ms). */
+    private class AuraHold(val from: IntArray, val to: IntArray, val until: Long)
+    private val auraHolds = ArrayList<AuraHold>()
+    private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
     /** Online hra: vlastní tiky aur čekají na banner „Tvůj tah“ (viz [auraTicks]). */
     var onlineTurnLead = false
     /** Poslední viděné počítadlo tiků aur (hráč, soupeř); −1 = ještě nic. */
@@ -575,6 +596,11 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         // Online: moje aury na začátku mého tahu navážou na banner „Tvůj tah“ (ten se ukáže
         // se stejným stavem); offline čeká na banner už GameViewModel, tady tedy bez odkladu.
         val lead = if (isPlayer && onlineTurnLead) (TURN_BANNER_MS + 80L) / 1000.0 else 0.0
+        // Vibrace až s dopadem první aury (životy se mění hned, animace dopadne později)
+        kinds.distinct().firstOrNull()?.let { k ->
+            hapticAt = android.os.SystemClock.uptimeMillis() + ((lead + (AURA_HIT_S[k] ?: .3)) * 1000).toLong()
+            auraHoldUntil = hapticAt
+        }
         for ((i, k) in kinds.distinct().withIndex()) { val w = lead + i * 1.0; when (k) {
             AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { masonsTick() } }
             AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { campTick() } }
@@ -653,6 +679,11 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     }
 }
 
+/** Okamžik dopadu animace tiku aury od jejího začátku (s) – měří BattleFxTest.printAuraTickHits. */
+private val AURA_HIT_S = mapOf(
+    AURA_CAMP to .82, AURA_PLAGUE to .57, AURA_LEECH to .05, AURA_PRICE to .2, AURA_HEX to .2, AURA_BLEED to .47,
+    AURA_SINKHOLE to .37, AURA_LEGION to .70, AURA_MASONS to .23, AURA_WATCH to .5)
+
 /** Efekty mířící na karty v ruce (oběti / hrajícího). */
 private val HAND_FX = setOf("121", "120")
 /** Efekty, které kromě bojiště kreslí i nad ruku (Archmág: zlevnění karet). */
@@ -698,7 +729,7 @@ private val FX_RES = listOf(ResourceType.MAGIC, ResourceType.ATTACK, ResourceTyp
 @Composable
 internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, action: CardAction?, byPlayer: Boolean, oppBack: Int): IntArray {
     val v = intArrayOf(player.castleHP, player.wallHP, ai.castleHP, ai.wallHP)
-    val host = LocalBattleFx.current ?: return v.also { hitHaptics(it, card) }
+    val host = LocalBattleFx.current ?: return v.also { hitHaptics(it, card, null) }
     val flight = LocalFlightOverlay.current
     host.flight = flight
     val myBack = playerCardBackResId()
@@ -722,23 +753,28 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
     val shown = host.observe(v, res, card, action, byPlayer)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }
-    hitHaptics(shown, card)
+    hitHaptics(shown, card, host)
     return shown
 }
 
 /**
- * Vibrace, když na bojišti ubude hrad/hradba (zobrazené hodnoty → s efekty v okamžiku dopadu,
- * bez nich hned). Nová hra ([card] == null) jen srovná výchozí stav.
+ * Vibrace, když na bojišti ubude hrad/hradba, nebo mi přibude aspoň [Haptics.BUILD_MIN] (stavba).
+ * Zobrazené hodnoty → s efekty v okamžiku dopadu, bez nich hned; tik aury až s dopadem jeho animace
+ * ([BattleFxHost.hapticAt]). Nová hra ([card] == null) jen srovná výchozí stav.
  */
 @Composable
-private fun hitHaptics(shown: IntArray, card: Card?) {
+private fun hitHaptics(shown: IntArray, card: Card?, host: BattleFxHost?) {
     val prev = androidx.compose.runtime.remember { IntArray(4) { -1 } }
     val now = shown.copyOf()
     androidx.compose.runtime.SideEffect {
         if (card != null && prev[0] >= 0) {
             val me = (prev[0] - now[0]).coerceAtLeast(0) + (prev[1] - now[1]).coerceAtLeast(0)
             val opp = (prev[2] - now[2]).coerceAtLeast(0) + (prev[3] - now[3]).coerceAtLeast(0)
-            if (me > 0) Haptics.hit(me, mine = true) else if (opp > 0) Haptics.hit(opp, mine = false)
+            val built = (now[0] - prev[0]).coerceAtLeast(0) + (now[1] - prev[1]).coerceAtLeast(0)
+            val wait = ((host?.hapticAt ?: 0L) - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L)
+            if (me > 0) Haptics.hit(me, mine = true, delayMs = wait)
+            else if (opp > 0) Haptics.hit(opp, mine = false, delayMs = wait)
+            else if (built > 0) Haptics.build(built, delayMs = wait)
         }
         now.copyInto(prev)
     }
