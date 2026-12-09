@@ -17,6 +17,27 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [0.10.12] – 2026-12-09
+
+### Přidáno
+- Vibrace při zásahu: telefon zavibruje, když ubude hrad nebo hradba – čím větší zásah, tím silněji (zásah soupeře slabší). Dvě krátká ťuknutí, když taženou kartu nejde zahrát. Vypíná se v Nastavení.
+- Online: plánovaná údržba – v lobby banner s odpočtem, fronta se 30 min předem zavře.
+
+### Změněno
+- Aury a kletby mají zvlášť 3 + 3 místa; odznaky ve dvou řadách (kletby pod aurami, fialový rám s trny).
+- Prokletá koruna zesílí i kletby seslané před ní (zdvojení platí při každém tiku); po zrušení koruny tikají kletby zase základní silou. Nový vzhled efektu koruny.
+- Temný kodex a Prokletá koruna rozdávají jen karty s „Kletba (X)“.
+- Pijavice (5 magie): **Kletba (3):** ukradne 3 hradu. Krvácení (4 útoku): zaútočí za 4, **Kletba (3):** hrad −3. Strážní věže: hradby +13, **Kletba (2)**. Velká sabotáž **Kletba (2)**. Démon poškodí hrad −18.
+- AI počítá s aurami a kletbami: pod Ochromením nehraje útoky, které by nic nezpůsobily, Nájezd hraje jen s další zahratelnou kartou a Hvězdnou observatoř ne, když by přelízla.
+- Náhled karty ukazuje i další krok řetězu (Prastarý kolos → Probuzení → Úder kolosu).
+- Kostěný drak má nový řev.
+
+### Opraveno
+- Odznaky aur: na začátku tahu kolo ubylo, na chvíli se vrátilo a ubylo znovu.
+- Tiky aur: kolo ubude / odznak zmizí až po dohrání animace dané aury.
+- Líz z karty počká, až doběhnou animace předchozích karet.
+- Online: po kartě, která ukončila tah, už nejde na pomalejším telefonu zahrát další.
+
 ## [0.10.11] – 2026-12-06
 
 ### Přidáno

@@ -2709,3 +2709,7 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 
 - Příčina: `finishTurn` zveřejnil na začátku tahu AI živé objekty `player`/`ai` (bez `deepCopy`). `staggeredAuras` (AuraUi.kt) si offline pamatoval seznam aur a při dalších snímcích se stejným obsahem ho nevyměnil → držel živé objekty. `generateResources` na začátku hráčova tahu odečetl kola na místě, překreslení pod bannerem „Tvůj tah“ ukázalo −1, první snímek tiku (`runAuraTicksSeq`, drží původní počet) +1 a po animaci znovu −1.
 - Oprava: `finishTurn` zveřejňuje `deepCopy()` obou hráčů; `staggeredAuras` offline vrací přímo aktuální `auras` (zapamatovaný seznam jen online).
+
+## [2026-12-09] release | v0.10.12
+
+- versionCode 43, versionName 0.10.12; CHANGELOG: vibrace, aury/kletby 3+3, Prokletá koruna při tiku, úpravy kleteb, AI s aurami, oprava odznaků aur, údržba serveru.
