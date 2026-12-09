@@ -282,6 +282,31 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         if (!card.isXCost && !e.drain) base[resIdx(card.costType)] -= card.effectiveCost
         choice = Choice(byPlayer, base, e.options.map { resIdx(it.type) to it.amount }, e.drain)
     }
+    /** Válečná rada čeká na výběr: životy a útok hrajícího (po zaplacení) před výběrem. */
+    private class War(val card: Card, val byPlayer: Boolean, val from: IntArray, val attackBase: Int, val avail: IntArray)
+    private var war: War? = null
+    private fun watchWar(card: Card, byPlayer: Boolean) {
+        if (card.fxId != "164") return
+        val me = if (byPlayer) 0 else 4
+        val atk = resPrev[me + 1] - (if (!card.isXCost && card.costType == ResourceType.ATTACK) card.effectiveCost else 0)
+        war = War(card, byPlayer, actual.copyOf(), atk, resPrev.copyOfRange(if (byPlayer) 4 else 0, if (byPlayer) 8 else 4))
+    }
+    /** Podle změny po výběru pustí efekt zvolené možnosti: útok na soupeře, hradby, nebo surovina útoku. */
+    private fun checkWar(res: IntArray) {
+        val w = war ?: return
+        val me = if (w.byPlayer) 0 else 2; val opp = 2 - me
+        val i = when {
+            w.from[opp] + w.from[opp + 1] > actual[opp] + actual[opp + 1] -> 0
+            actual[me + 1] > w.from[me + 1]                                -> 1
+            res[(if (w.byPlayer) 0 else 4) + 1] - w.attackBase >= 5        -> 2
+            else -> return
+        }
+        war = null
+        val h = Hold(WAR_COUNCIL_FX[i], w.card, CardAction.PLAYED, w.byPlayer, w.from, w.avail)
+        holds.add(h); fresh.add(h); seq++
+        if (w.byPlayer) enqueue(h.ticket)
+        BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
+    }
     private fun checkChoice(res: IntArray) {
         val c = choice ?: return
         if (c.drain) {
@@ -366,9 +391,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
             } else if (card == null) { holds.clear(); fresh.clear(); seq++; resPending.fill(0); resTokens.fill(0); resTick++ }
-            if (card == null || action == CardAction.PLAYED) choice = null
+            if (card == null || action == CardAction.PLAYED) { choice = null; war = null }
             if (card == null) gainSeen.forEach { it.clear() } else gainSeen[if (isPlayer) 1 else 0].clear()
-            if (!first && enabled && fx.art != null && card != null && action == CardAction.PLAYED) watchChoice(card, isPlayer)
+            if (!first && enabled && fx.art != null && card != null && action == CardAction.PLAYED) { watchChoice(card, isPlayer); watchWar(card, isPlayer) }
             if (!first && enabled && fx.art != null && card != null && (action == CardAction.PLAYED || action == CardAction.DISCARDED)) resourceChange(card, isPlayer, cf, action == CardAction.DISCARDED)?.let { r ->
                 r.hold = if (cf != null) holds.lastOrNull() else null
                 r.gain?.let { holdRes(it.first, it.second, 1) }
@@ -385,6 +410,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         values.copyInto(actual)
         checkChoice(res)
+        checkWar(res)
         turnGains?.let { gainPrev = it }
         res.copyInto(resPrev, 0, 0, 8)
         clonePrev[0] = res[8]; clonePrev[1] = res[9]
@@ -641,7 +667,7 @@ private val BOMBS = setOf("C37", "C38")
 private fun cardFx(card: Card, action: CardAction?): CardFx? = when {
     card.baseId in BOMBS                                               -> fxOf(card.baseId)
     action == CardAction.PLAYED                                        -> fxOf(card.fxId)
-    action == CardAction.DISCARDED && card.discardEffects.isNotEmpty() -> fxOf(card.fxId)?.takeIf { it.aim != FxAim.NONE }
+    action == CardAction.DISCARDED && card.discardEffects.isNotEmpty() -> DISCARD_FX[card.fxId] ?: fxOf(card.fxId)?.takeIf { it.aim != FxAim.NONE }
     else                                                               -> null
 }
 

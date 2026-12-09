@@ -761,14 +761,14 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "156" to res { wardRise() }, "C47" to hp { rift() },
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
     "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { warcry() }, "C50" to hp { poison() }, "176" to res { leechTick() }, "177" to hp { poison() },
-    "178" to build { plansOnly() }, "179" to hp { slash(dir, .9, 0.0, 7) }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2) },
+    "178" to build { plansOnly() }, "179" to hp { slash(dir, .9, 0.0, 7) }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2); at(2.1) { snd(FxSnd.SEK, .9); snd(FxSnd.TEZKY, .6) } },
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch() },
     // Sinister: bouře chaosu (útok), pak nad soupeřovým hradem 3 víry kleteb v jeho barvách (fialová, zelená, purpurová)
     "184" to hp { storm(); at(1.9) { priceTick(0xB46EFF, 0xE0B4FF) }; at(2.25) { priceTick(0x50DC78, 0xB4FFC8) }; at(2.6) { priceTick(0xFF3CC8, 0xFFB4F0) } },
     // Temný kodex: listující kniha; Prokletá koruna: zčernalá koruna a fialová mlha k soupeři (res – nikoho hned nezraní, hp efekt by se přeskočil); Válečný kněz: sek a roh (získaná aura)
     "185" to res { memory() }, "186" to res { cursedCrown() }, "187" to hp { slash(dir, 1.0, 0.0, 7); at(1.0) { horn() } },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
-    "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "164" to res { horn() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0) }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
+    "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0); at(1.9) { snd(FxSnd.SEK, .9); snd(FxSnd.KOV, .7) } }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
     "149" to build { temple() }, "150" to build { crates(true, 5) },
     "C05" to hp { chaosBurst() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { slash(dir, 1.05, .5) }, "C44" to hp { chaosTax() }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
     "065" to res { steal(listOf(1 to 4), .12, "thief") }, "066" to res { steal(listOf(2 to 4), .14, "path") }, "069" to res { steal(listOf(0 to 3, 1 to 3), .1, "agent") }, "071" to res { steal(listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), .2, "spy") },
@@ -791,4 +791,14 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "122" to build { plansOnly() }, "138" to build { earthwork() }, "139" to build { absorb() }, "140" to build { titan() }, "102" to build { avalanche() }
 )
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]
+/** Efekt zahození, který nemíří na stavby (jinak se zahození bez zásahu nepřehrává). */
+internal val DISCARD_FX: Map<String, CardFx> = mapOf("173" to res { eternalEmber() })
+/**
+ * Válečná rada (164): efekt až po výběru možnosti (BattleFxHost.checkWar) – zaútočí za 6 / hradby +8 / útok +5.
+ * Pořadí odpovídá možnostem karty.
+ */
+internal val WAR_COUNCIL_FX: List<CardFx> = listOf(
+    hp { slash(dir, 1.0, 0.0, 6); at(.62) { snd(FxSnd.KOV, .7) } },
+    build { stakes(8) },
+    res { horn() })
 internal val FX_CARD_IDS get() = CARD_FX.keys

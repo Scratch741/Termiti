@@ -46,8 +46,10 @@ class BattleFxTest {
 
     @Test fun everyEffectEndsAndReleases() {
         val c = Canvas(); val bad = ArrayList<String>()
-        for (id in FX_CARD_IDS) for (d in listOf(1, -1)) for (wall in listOf(false, true)) {
-            val e = engine(); val cf = fxOf(id)!!; val tag = "$id d=$d wall=$wall"
+        // + efekty zahození a Válečné rady (podle volby), které v CARD_FX nejsou
+        val all = FX_CARD_IDS.map { it to fxOf(it)!! } + DISCARD_FX.map { "zahození ${it.key}" to it.value } + WAR_COUNCIL_FX.mapIndexed { i, f -> "164/$i" to f }
+        for ((id, cf) in all) for (d in listOf(1, -1)) for (wall in listOf(false, true)) {
+            val e = engine(); val tag = "$id d=$d wall=$wall"
             e.dir = d; e.target = if (d > 0) { if (wall) e.ew else e.ec } else { if (wall) e.pw else e.pc }
             var f = 0.0; var t = 0.0
             e.onHit = { if (it > f) f = it }

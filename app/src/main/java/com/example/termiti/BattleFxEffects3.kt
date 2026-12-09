@@ -150,7 +150,7 @@ internal fun BattleFx.horn() {
     relic(I.roh, p, zh, 1.5, 0xFFB45A, d < 0, { -.18 - .06 * sin(it * 22) * (if (it > .25 && it < 1.1) 1 else 0) }, more = { g, t, k ->
         g.add { for (i in 0..3) { val q = ((t - .25) * 1.3 - i * .25); if (q > 0 && q < 1 && t < 1.3) { g.alpha = (1 - q) * .8 * k; g.at(p.x + d * w * .44, p.y - zh * .1, 0.0, d < 0) { g.arc(0, 0, 20 + 170 * q, -.75, .45, 0xFFD296, 7 * (1 - q) + 1) } } } }
     }, step = { t, dt -> if (t > .25 && t < 1.1) { blow += dt; if (R() < dt * 20) smoke(p.x + d * w * .46, p.y - zh * .12, d * rnd(80, 220), rnd(-50, 20), 20, rnd(60, 90), .7, .4, I.dustS) } })
-    at(.22) { snd(FxSnd.ROH, .9) }; at(.3) { shake = max(shake, 3.0) }
+    at(.22) { snd(FxSnd.ROH, 1.0) }; at(.3) { shake = max(shake, 3.0) }
     for (i in 0..5) at(.4 + i * .11) { dust(src().cx + d * (90 + i * 46), GY, 2, .6); shake = max(shake, 2.0) }
 }
 /** Vzpomínka: přesýpací hodiny se otočí a písek teče zpátky vzhůru. */
@@ -474,7 +474,7 @@ internal fun BattleFx.raiseDead() {
 internal fun BattleFx.legion() {
     val s = src(); val d = dir; val w = 380.0; val hh = w * I.armada.h / I.armada.w; val x0 = s.cx + d * (s.side * .5 + 230); val ghost = I.armadaKostry.tint(0xB4E6C0, 0x0A2810)
     var t = 0.0; val E = 2.1; dimTo = .55; val l = light(x0, GY - 70, 380, 0, 0x50FF78)
-    snd(FxSnd.TEMNY, .8); at(.5) { snd(FxSnd.ROH, .5) }
+    snd(FxSnd.TEMNY, .8); at(.5) { snd(FxSnd.ROH, .8) }
     cust({ g ->
         val rise = eo(clamp(t / .7)); val k = rise * clamp((E - t) / .5)
         if (k <= 0) return@cust
@@ -539,6 +539,37 @@ internal fun BattleFx.eternalFlame() {
         if (t > E - .3) dimTo = 0.0
         if (t > E) { l.dead = true; false } else true
     }
+}
+
+/**
+ * Věčný plamen zahozený: karta vzplane zlatým ohněm, z plamene vylétne jiskra k vlastnímu hradu
+ * a nad ním se rozzáří prstenec (získaná náhodná aura).
+ */
+internal fun BattleFx.eternalEmber() {
+    val c = card3(); val s = src(); val (u, v) = s.surf(.4, .6, .55, .8); val (x1, y1) = s.P(u, v)
+    var t = 0.0; val E = 1.9; dimTo = .4; val l = light(c.x, c.y, 320, 0, 0xFFB450)
+    snd(FxSnd.OHEN, .7)
+    cust({ g ->
+        val k = env(t, .15, .8, .3); if (k <= 0) return@cust
+        g.add {
+            g.alpha = .55 * k; g.blit(glow(0xFF8C28), c.x, c.y, 230)
+            for (q in 0..1) { val z = (130 - q * 40) * (1 + .08 * sin(T * 13 + q)); g.alpha = k * (.9 - q * .2); g.blit(I.swirl[((T * 16).toInt() + q) % 4], c.x, c.y - 10 - q * 20, z * .7, z, T * (4 + q) * (if (q == 0) 1 else -1)) }
+            g.alpha = k; g.blit(glow(0xFFF0B4), c.x, c.y, 60)
+        }
+    }) { dt ->
+        t += dt; l.i = .7 * env(t, .15, .8, .3)
+        if (t < .7 && R() < dt * 60) spark(c.x + rnd(-40, 40), c.y + rnd(-50, 40), rnd(-60, 60), rnd(-260, -90), pickC(0xFFDC82, 0xFFB450, 0xFF7828), rnd(.4, .8), -60)
+        if (t > E) { l.dead = true; false } else true
+    }
+    at(.55) {
+        snd(FxSnd.KOUZLO, .6)
+        wisp(c.x, c.y - 20, x1, y1, .65, 0xFFC850, z = 46.0, bow = -dir * 140.0) {
+            snd(FxSnd.ZARE, .5)
+            var r = 0.0
+            cust({ g -> val k = clamp((.9 - r) / .4); g.add { for (j in 0..1) { g.alpha = .9 * k * clamp((r - j * .15) / .2); g.at(x1, y1, sy = .32) { g.arc(0, 0, 50.0 + j * 30 + r * 40, -T * (3 + j), -T * (3 + j) + 5.4, 0xFFDC82, 4.0 - j) } } } }) { dt -> r += dt; r < .9 }
+        }
+    }
+    at(1.5) { dimTo = 0.0 }
 }
 
 /** Oltář světla: z nebe sestoupí sloup světla na vlastní hrad, nad ním se rozsvítí svatozář. */

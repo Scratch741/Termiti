@@ -11,8 +11,9 @@
 
 ## Sladění s efekty karet
 - Karta s efektem na bojišti (`CARD_FX`) má řádek v `CARD_CUES` (`BattleFxSound.kt`): `cue(okamžik v efektu, okamžik v nahrávce)`. Zvuk se pustí o rozdíl později (nebo dřív, nejvýš o 0,3 s před začátkem efektu), navíc o `AUDIO_LATENCY` dřív kvůli zpoždění přehrávače. Třetí a další čísla = opakované přehrání (další rána).
-- Dopady, které v nahrávce nejsou, pouští efekt sám přes `snd(FxSnd.…)`. Soubory `fxs_*.wav` sestaví `python tools/fx_sounds.py <knihovny>`.
+- Dopady, které v nahrávce nejsou, pouští efekt sám přes `snd(FxSnd.…)`. Soubory `fxs_*.wav` sestaví `python tools/fx_sounds.py <knihovny>`. **Výjimka:** `fxs_roh.wav` (vikinský roh) a `fxs_zvon.wav` jsou od 2026-12-08 nahrané ručně (podklady v `design/zvuky/`) – po spuštění fx_sounds.py je vrať z gitu.
 - Po změně nahrávky nebo tempa efektu uprav `CARD_CUES`; časy zásahů vypíše test `BattleFxTest.printFirstHits`.
+- Efekty mimo `CARD_FX` (bez řádku v `CARD_CUES`, zvuk karty hraje běžně při zahrání): `DISCARD_FX` – efekt zahození, který nemíří na stavby (Věčný plamen `"173"`: `eternalEmber`); `WAR_COUNCIL_FX` – Válečná rada `"164"` pustí efekt až po výběru možnosti (`BattleFxHost.watchWar`/`checkWar` pozná volbu ze změny: soupeř přišel o životy → sek, vlastní hradby přibyly → kůly, útok +5 → roh). Funguje offline i online. Test `everyEffectEndsAndReleases` je prochází taky.
 - Když efekt neproběhne (útok nic neubral), zvuk se pustí sám nejpozději zhruba 0,6 s po zahrání.
 
 ## Formát a úroveň

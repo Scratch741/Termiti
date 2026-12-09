@@ -2713,3 +2713,6 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-09] release | v0.10.12
 
 - versionCode 43, versionName 0.10.12; CHANGELOG: vibrace, aury/kletby 3+3, Prokletá koruna při tiku, úpravy kleteb, AI s aurami, oprava odznaků aur, údržba serveru.
+- 2026-12-08 — Efekty: Věčný plamen při zahození (karta vzplane, jiskra k vlastnímu hradu, prstenec = nová aura; `DISCARD_FX`, `eternalEmber`); Válečná rada má efekt podle zvolené možnosti až po výběru (útok za 6 → sek na soupeře, hradby +8 → kůly, útok +5 → roh; `WAR_COUNCIL_FX`, `BattleFxHost.checkWar`), „164“ vyřazena z `CARD_FX`/`CARD_CUES`. Viz [[systems/card-sounds]].
+- 2026-12-08 — Zvuky: nové `fxs_roh.wav` (vikinský roh, 2,2 s – všechny efekty s rohem: Rekrut, Polní tábor, Válečný kněz, Válečná rada, Nemrtvá legie), `fxs_zvon.wav` (vyšší zvon, zrychlený 1,15×, 2,35 s), `nahla_smrt.wav` (tmavší úder, 1,45 s; cue "101" (1.10, 0.00)). Nahráno z výstupu PC (loopback, Python `soundcard`), upraveno skriptem (výřez, převzorkování 44,1 kHz, hlasitost, doznění). Originály a nahrávky v `design/zvuky/`. Kostlivý vojevůdce "181": sek sekyrou má zvuk (SEK + TEZKY v 2,1 s, zásah efektu).
+- 2026-12-08 — Roh hlasitější (fxs_roh RMS 0,30, ve hře ROH 1,0 / legie 0,8); Lich "175": sek mečem má zvuk (SEK + KOV v 1,9 s, zásah 1,88 s).
