@@ -175,7 +175,9 @@ private fun staggeredAuras(auras: List<Aura>, tickSeq: Int, ticks: List<String>,
             shown = build(i + 1)
         }
     }
-    return shown
+    // Offline rovnou aktuální stav: zapamatovaný seznam mohl patřit živému PlayerState, kterému
+    // generateResources odečte kola na místě (odznak pak ukázal −1, +1, −1).
+    return if (online) shown else auras
 }
 
 /** Zmizelá aura: odznak se rozzáří, mírně zvětší a rozprskne na jiskry v barvě aury (~0,85 s). */

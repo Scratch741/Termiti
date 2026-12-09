@@ -1685,10 +1685,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // Nové kolo = zahození opět k dispozici
         playerDiscardUsed.value = false
 
-        // Zablokuj hráče – AI je na tahu
+        // Zablokuj hráče – AI je na tahu. Kopie: player/ai se během tahu AI mění na místě
+        // (odpočet kol aur v generateResources) a UI nesmí držet živé objekty.
         gameState.value = old.copy(
-            playerState  = player,
-            aiState      = ai,
+            playerState  = player.deepCopy(),
+            aiState      = ai.deepCopy(),
             activePlayer = ActivePlayer.AI
         )
         // Roguelike snapshot: čistý bod „po hráčově akci, začátek tahu AI".

@@ -2704,3 +2704,8 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Napojeno v `battleFxHp` (`hitHaptics`) na zobrazené životy → s efekty v okamžiku dopadu (i postupně u víc zásahů), bez efektů hned; offline i online, včetně tiků kleteb.
 - Nastavení „Vibrace při zásahu“ (`GameSettings.haptics`, výchozí zapnuto; při zapnutí ukázková vibrace), texty cs/en, oprávnění `VIBRATE`. Test `HapticsTest` (3).
 - Vibrace „ne“ (`Haptics.deny`, dvě krátká ťuknutí): karta tažená nad bojiště, kterou nejde zahrát (chybí suroviny, v tutoriálu jiná karta), se vrací do ruky (`HandDrag.cardDragToPlay`). Řídí se stejným přepínačem.
+
+## [2026-12-09] fix | Odznaky aur: kolo ubylo, vrátilo se a ubylo znovu (offline)
+
+- Příčina: `finishTurn` zveřejnil na začátku tahu AI živé objekty `player`/`ai` (bez `deepCopy`). `staggeredAuras` (AuraUi.kt) si offline pamatoval seznam aur a při dalších snímcích se stejným obsahem ho nevyměnil → držel živé objekty. `generateResources` na začátku hráčova tahu odečetl kola na místě, překreslení pod bannerem „Tvůj tah“ ukázalo −1, první snímek tiku (`runAuraTicksSeq`, drží původní počet) +1 a po animaci znovu −1.
+- Oprava: `finishTurn` zveřejňuje `deepCopy()` obou hráčů; `staggeredAuras` offline vrací přímo aktuální `auras` (zapamatovaný seznam jen online).
