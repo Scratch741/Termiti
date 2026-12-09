@@ -38,9 +38,9 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 166 | Kostlivec ⚡ | 1 | C | Zaútočí za 4. [Combo] | 5.5 |
 | C43 | Nájezd ⚡ | 1 | R | Zaútočí za 2. Příští karta, kterou zahraješ, se chová jako [Combo]. [Combo] |  |
 | 001 | Rychlý útok ⚡ | 2 | C | Zaútočí za 6. [Combo] | 7.5 |
-| 027 | Válečné bubny ⚡ | 2 | R | Zaútočí za 4. Toto kolo: za každou zahranou kartu ÚTOK útok +2. [Combo] |  |
+| 027 | Válečné bubny | 2 | R | Zaútočí za 3. Aura (2): za každou zahranou kartu ÚTOK útok +2. |  |
 | 055 | Poslední vzdor | 2 | E | Zaútočí za 3, útok +1. Pokud máš <5 hradeb, poškodí hrad −8. |  |
-| 125 | Válečný zápal ⚡ | 2 | R | Zaútočí za 4. Toto kolo: každá karta ÚTOK přidá 2 chaosu. [Combo] |  |
+| 125 | Válečný zápal | 2 | R | Zaútočí za 5. Aura (2): za každou zahranou kartu ÚTOK chaos +2. |  |
 | 132 | Zoufalý žold | 2 | C | Zaútočí za 6. / Zahození: útok +3. | 6.0 |
 | 155 | Hlava hydry ⚡ *(jen vložená)* | 2 | C | Zaútočí za 8. [Combo] | 9.5 |
 | D04 | Bojová taktika | 2 | C | Zaútočí za 4. Lízni 1 kartu. | 7.0 |
@@ -113,7 +113,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 117 | Průzkum dolů ⚡ | 2 | E | Rozhodnutí: Vyber si 1 ze 4 různých dolů. [Combo] |  |
 | 120 | Hromadná sleva | 2 | E | Všechny karty v tvé ruce zlevní o 1. |  |
 | 124 | Alchymistova volba ⚡ | 2 | R | Rozhodnutí: magie, útok, kámen nebo chaos +4. [Combo] |  |
-| 126 | Magický proud ⚡ | 2 | E | Chaos +2. Toto kolo: každá zahraná karta MAGIE přidá 2 chaosu. [Combo] |  |
+| 126 | Magický proud | 2 | E | Chaos +3. Aura (2): za každou zahranou kartu MAGIE chaos +2. |  |
 | 153 | Kámen mudrců ⚡ | 2 | L | Přeměň celou zásobu jedné suroviny na jinou. [Combo] |  |
 | 159 | Očista | 2 | R | Zruší všechny kletby na tobě. / Zahození: magie +2. |  |
 | 173 | Věčný plamen ⚡ | 2 | R | Tvé aury vydrží o 2 kola déle. [Combo] / Zahození: získáš náhodnou auru. |  |

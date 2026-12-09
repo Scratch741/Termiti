@@ -748,7 +748,7 @@
     },
     "027": {
       "name": "War Drums",
-      "desc": "Attack for 4. **This turn:** +2 Attack per **ATTACK** card played. [Combo]"
+      "desc": "Attack for 3. **Aura (2):** +2 Attack per **ATTACK** card played."
     },
     "028": {
       "name": "Patch",
@@ -1352,11 +1352,11 @@
     },
     "125": {
       "name": "War Zeal",
-      "desc": "Attack for 4. **This turn:** each **ATTACK** card played adds 2 Chaos. [Combo]"
+      "desc": "Attack for 5. **Aura (2):** +2 Chaos per **ATTACK** card played."
     },
     "126": {
       "name": "Magic Current",
-      "desc": "+2 Chaos. **This turn:** each **MAGIC** card played adds 2 Chaos. [Combo]"
+      "desc": "+3 Chaos. **Aura (2):** +2 Chaos per **MAGIC** card played."
     },
     "127": {
       "name": "Pyroblast",

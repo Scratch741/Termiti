@@ -113,4 +113,15 @@ class BattleFxTest {
             println("AURAHIT %s zásah %.2f otřes %.2f konec %.2f".format(k, hit, shake, t))
         }
     }
+
+    /** Stavby: okamžik dopadu (otřes obrazovky / mé stavby, vibrace BattleFxHost.buildImpact) a ukázání přírůstku (onHeal). */
+    @Test fun printBuildImpacts() {
+        for (id in FX_CARD_IDS) { val cf = fxOf(id)!!; if (!cf.build) continue
+            val e = engine(); var t = 0.0; var jolt = -1.0; var heal = -1.0; var last = 0.0
+            e.dir = 1; e.target = e.ec; e.onHeal = { if (heal < 0) heal = t }
+            cf.run(e)
+            while (e.acting && t < 5) { t += 1 / 60.0; e.step(1 / 60.0); val j = maxOf(e.shake, e.pc.shake, e.pw.shake); if (jolt < 0 && t > BUILD_JOLT_SKIP && j > last + 2.0) jolt = t; last = j }
+            println("BUILDHIT %s dopad %.2f přírůstek %.2f".format(id, jolt, heal))
+        }
+    }
 }

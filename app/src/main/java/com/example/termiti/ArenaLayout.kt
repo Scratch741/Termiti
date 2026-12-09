@@ -314,6 +314,11 @@ private fun ArenaResources(
             val amount  = (state.resources[t] ?: 0).let { LocalBattleFx.current?.shownRes(isPlayer, t, it) ?: it }
             val mine    = (state.mines[t] ?: 0).let { LocalBattleFx.current?.shownMine(isPlayer, t, it) ?: it }
             val mineBump = remember { Animatable(1f) }
+            // Moje surovina přibyla → šimrání (žetony dopadají po jednom, každý zvlášť)
+            if (isPlayer) {
+                var amountWas by remember { mutableIntStateOf(amount) }
+                LaunchedEffect(amount) { if (amount > amountWas) Haptics.tickle(); amountWas = amount }
+            }
             var mineWas by remember { mutableIntStateOf(mine) }
             LaunchedEffect(mine) { if (mine != mineWas) { mineWas = mine; mineBump.snapTo(1.9f); mineBump.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 380f)) } }
             val blocked = (state.mineBlockedTurns[t] ?: 0) > 0

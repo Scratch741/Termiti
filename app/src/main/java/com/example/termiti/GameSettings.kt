@@ -14,6 +14,9 @@ const val FX_QUALITY_AUTO = 0
 const val FX_QUALITY_FULL = 1
 const val FX_QUALITY_LOW  = 2
 
+/** Výchozí síla vibrací: 0,175 = 35 % na posuvníku. */
+const val HAPTICS_DEFAULT = 0.175f
+
 object GameSettings {
     private const val KEY_DRAG_TO_PLAY = "drag_to_play"
     private const val KEY_ARENA_LAYOUT = "arena_layout"
@@ -59,8 +62,8 @@ object GameSettings {
     var haptics by mutableStateOf(true)
         private set
 
-    /** Síla vibrací – posuvník 0–1, ukazuje se jako 0–200 %; 0,5 = 100 % (původní síla). */
-    var hapticsStrength by mutableStateOf(0.5f)
+    /** Síla vibrací – posuvník 0–1, ukazuje se jako 0–200 %; 0,5 = 100 % (původní síla). Výchozí 35 % (odladěno na telefonu 2026-12-09). */
+    var hapticsStrength by mutableStateOf(HAPTICS_DEFAULT)
         private set
 
     fun updateHapticsStrength(value: Float) {
@@ -86,7 +89,7 @@ object GameSettings {
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
         cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, true)
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
-        hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, 0.5f)
+        hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, HAPTICS_DEFAULT)
         Haptics.init(context)
     }
 

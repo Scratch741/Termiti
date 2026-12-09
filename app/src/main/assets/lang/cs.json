@@ -748,7 +748,7 @@
     },
     "027": {
       "name": "Válečné bubny",
-      "desc": "Zaútočí za 4. **Toto kolo:** za každou zahranou kartu **ÚTOK** útok +2. [Combo]"
+      "desc": "Zaútočí za 3. **Aura (2):** za každou zahranou kartu **ÚTOK** útok +2."
     },
     "028": {
       "name": "Záplata",
@@ -1352,11 +1352,11 @@
     },
     "125": {
       "name": "Válečný zápal",
-      "desc": "Zaútočí za 4. **Toto kolo:** každá karta **ÚTOK** přidá 2 chaosu. [Combo]"
+      "desc": "Zaútočí za 5. **Aura (2):** za každou zahranou kartu **ÚTOK** chaos +2."
     },
     "126": {
       "name": "Magický proud",
-      "desc": "Chaos +2. **Toto kolo:** každá zahraná karta **MAGIE** přidá 2 chaosu. [Combo]"
+      "desc": "Chaos +3. **Aura (2):** za každou zahranou kartu **MAGIE** chaos +2."
     },
     "127": {
       "name": "Pyroblast",

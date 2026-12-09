@@ -138,7 +138,7 @@ object CardPresentation {
         "026" to CardPres("Poškodí hrad −5. Pokud máš >5 útoku, další −5.",
             R.drawable.art_ostrelovac, "Útok",
             artScale = 0.80f, soundResId = R.raw.ostrelovac),   // čtvercový art 512×512 (2026-11-19)
-        "027" to CardPres("Zaútočí za 4. **Toto kolo:** za každou zahranou kartu **ÚTOK** útok +2. [Combo]",
+        "027" to CardPres("Zaútočí za 3. **Aura (2):** za každou zahranou kartu **ÚTOK** útok +2.",
             R.drawable.art_valecne_bubny, "Útok",
             artScale = 0.80f, soundResId = R.raw.drums_of_war),   // čtvercový art 512×512 (2026-11-18)
 
@@ -842,17 +842,17 @@ object CardPresentation {
             nameAccusative = "Alchymistovu volbu"
         , soundResId = R.raw.alchymistova_volba),
         "125" to CardPres(
-            "Zaútočí za 4. **Toto kolo:** každá karta **ÚTOK** přidá 2 chaosu. [Combo]",
+            "Zaútočí za 5. **Aura (2):** za každou zahranou kartu **ÚTOK** chaos +2.",
             R.drawable.art_valecny_zapal, "Útok",
             artScale = 0.80f,   // čtvercový art 512×512 (2026-11-18)
-            descriptionEn = "Attack for 4. **This turn:** each **ATTACK**\ncard played adds 2 Chaos. [Combo]",
+            descriptionEn = "Attack for 5. **Aura (2):** +2 Chaos per **ATTACK** card played.",
             nameAccusative = "Válečný zápal"
         , soundResId = R.raw.valecny_zapal),
         "126" to CardPres(
-            "Chaos +2. **Toto kolo:** každá zahraná karta **MAGIE** přidá 2 chaosu. [Combo]",
+            "Chaos +3. **Aura (2):** za každou zahranou kartu **MAGIE** chaos +2.",
             R.drawable.art_magicky_proud, "Magie",
             artScale = 0.80f,
-            descriptionEn = "Chaos +2. **This turn:** each Magic card adds 2 chaos. [Combo]",
+            descriptionEn = "+3 Chaos. **Aura (2):** +2 Chaos per **MAGIC** card played.",
             nameAccusative = "Magický proud"
         , soundResId = R.raw.magicky_proud),
         "127" to CardPres(

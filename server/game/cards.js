@@ -120,7 +120,7 @@ const RAW = [
   ['024','Berserk',        4,'ATTACK',0,[cd(wB(5), ac(12))],   'RARE'],
   ['025','Protiútok',      3,'ATTACK',0,[cd(wB(10), ac(10))],  'RARE'],
   ['026','Odstřelovač',     3,'ATTACK',0,[ac(5), cd(rA('ATTACK',5), ac(5))], 'EPIC'],
-  ['027','Válečné bubny',  2,'ATTACK',1,[ap(4), grp('ATTACK',2,'Útok')], 'RARE'],
+  ['027','Válečné bubny',  2,'ATTACK',0,[ap(3), aura('DRUMS',2,2)], 'RARE'],
 
   // ── Stavba – rozšíření ───────────────────────────────────────────────────
   ['028','Záplata',        1,'STONES',1,[bc(3)],               'COMMON'],
@@ -303,8 +303,8 @@ const RAW = [
 
   // ── Nové karty (2026) ─────────────────────────────────────────────────────
   ['124','Alchymistova volba', 2,'MAGIC', 1,[dcr([{resType:'MAGIC',amount:4},{resType:'ATTACK',amount:4},{resType:'STONES',amount:4},{resType:'CHAOS',amount:4}])], 'RARE'],
-  ['125','Válečný zápal',      2,'ATTACK',1,[ap(4),grp('CHAOS',2,'Útok')], 'RARE'],
-  ['126','Magický proud',      2,'MAGIC', 1,[ar('CHAOS',2), grp('CHAOS',2,'Magie')], 'EPIC'],
+  ['125','Válečný zápal',      2,'ATTACK',0,[ap(5), aura('ZEAL',2,2)], 'RARE'],
+  ['126','Magický proud',      2,'MAGIC', 0,[ar('CHAOS',3), aura('FLOW',2,2)], 'EPIC'],
   ['127','Pyroblast',          6,'MAGIC', 0,[ac(10),dr('MAGIC',2)],         'EPIC'],
   ['128','Archmág',            9,'MAGIC', 1,[dc(3),mhc(-2)],         'LEGENDARY'],
 

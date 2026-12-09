@@ -92,12 +92,27 @@ const val AURA_CODEX = "CODEX"
 /** Prokletá koruna: trvalá aura – kletby, které hráč sešle, jsou 2× silnější (amount kletby ×2). */
 const val AURA_CROWN = "CROWN"
 val PERMANENT_AURAS = setOf(AURA_LICH, AURA_CODEX, AURA_CROWN)
+/** Válečné bubny: dokud trvá, za každou zahranou kartu ÚTOK útok +amount. */
+const val AURA_DRUMS = "DRUMS"
+/** Válečný zápal: dokud trvá, za každou zahranou kartu ÚTOK chaos +amount. */
+const val AURA_ZEAL = "ZEAL"
+/** Magický proud: dokud trvá, za každou zahranou kartu MAGIE chaos +amount. */
+const val AURA_FLOW = "FLOW"
+/** Aury „za každou zahranou kartu typu X dostaneš surovinu“: druh → (surovina, typ karty). Server PER_CARD_AURAS. */
+val PER_CARD_AURAS: Map<String, Pair<ResourceType, String>> = mapOf(
+    AURA_DRUMS to (ResourceType.ATTACK to "Útok"), AURA_ZEAL to (ResourceType.CHAOS to "Útok"), AURA_FLOW to (ResourceType.CHAOS to "Magie"))
+/** Zisky za zahranou kartu: „toto kolo“ ([PlayerState.gainResourcePerCardPlayed]) + z aktivních aur [PER_CARD_AURAS]. Server perCardGains. */
+fun PlayerState.perCardGains(): List<CardEffect.GainResourcePerCardPlayed> = gainResourcePerCardPlayed + auraCardGains()
+/** Jen zisky z aur [PER_CARD_AURAS] (trvají přes víc tahů). */
+fun PlayerState.auraCardGains(): List<CardEffect.GainResourcePerCardPlayed> =
+    auras.filter { it.turnsLeft > 0 }.mapNotNull { a -> PER_CARD_AURAS[a.kind]?.let { (r, t) -> CardEffect.GainResourcePerCardPlayed(r, a.amount, t) } }
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
 const val SKELETON_ID = "166"
 /** Náhodná aura (Věčný plamen, Válečný kněz): všech 11 běžných aur s hodnotami jejich karet. Server RANDOM_AURAS. */
 val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), Triple(AURA_OBSERVATORY, 3, 1),
     Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3), Triple(AURA_MASONS, 3, 7), Triple(AURA_CAMP, 2, 5),
-    Triple(AURA_BLOOD_MOON, 2, 3), Triple(AURA_LEGION, 3, 5), Triple(AURA_ALTAR, 3, 3), Triple(AURA_FOREMAN, 3, 1))
+    Triple(AURA_BLOOD_MOON, 2, 3), Triple(AURA_LEGION, 3, 5), Triple(AURA_ALTAR, 3, 3), Triple(AURA_FOREMAN, 3, 1),
+    Triple(AURA_DRUMS, 2, 2), Triple(AURA_ZEAL, 2, 2), Triple(AURA_FLOW, 2, 2))
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
 val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH) + MINE_BLOCK_AURAS.keys
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
@@ -112,7 +127,7 @@ val RANDOM_CURSES = listOf(
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
     AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_CODEX to "185", AURA_CROWN to "186", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
-    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183",
+    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183", AURA_DRUMS to "027", AURA_ZEAL to "125", AURA_FLOW to "126",
     AURA_SHELLING to "021", AURA_TUNNELS to "061", AURA_SABOTAGE to "C13", AURA_QUARRY_WRECK to "C14", AURA_TREACHERY to "C15", AURA_GREAT_SABOTAGE to "C16")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */

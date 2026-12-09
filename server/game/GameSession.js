@@ -8,7 +8,7 @@ const {
 } = require('./cards');
 const {
   MAX_RESOURCE, MAX_CASTLE,
-  createPlayerState, generateResources, drawCards, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  createPlayerState, generateResources, drawCards, perCardGains, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
@@ -837,7 +837,7 @@ class GameSession {
       }
     }
     // GainResourcePerCardPlayed: přidej zdroje nastavené předchozí kartou (s filtrem typu)
-    for (const grp of (self.gainResourcePerCardPlayed || [])) {
+    for (const grp of perCardGains(self)) {   // + aury Válečné bubny / zápal / Magický proud
       if (!grp.cardType || grp.cardType === cardType) {
         self.resources[grp.resType] = Math.min(MAX_RESOURCE, (self.resources[grp.resType] || 0) + grp.amount);
       }

@@ -158,6 +158,10 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         /** Efekt začal (nebo se konat nebude) – čekají na něj suroviny téže karty. */
         val began = kotlinx.coroutines.CompletableDeferred<Unit>()
         var victimHand: () -> List<androidx.compose.ui.geometry.Rect> = { emptyList() }
+        /** Stavba: už zavibrovala při dopadu efektu ([BattleFxHost.buildImpact]). */
+        var buzzed = false
+        /** Čas enginu ([BattleFx.T]) při startu efektu – otřes hned na začátku není dopad. */
+        var startT = 0.0
         /** Ukradené suroviny, které se ukazují po koulích krádeže (surovina, počet). */
         var steal: List<Pair<Int, Int>>? = null
     }
@@ -205,7 +209,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         var mine = if (discarded) 0 else clonePrev[if (byPlayer) 0 else 1]; var his = 0
         if (!discarded) {
             val side = if (byPlayer) 0 else 1
-            val act = if (turnGains != null) gainPrev[side] else gainSeen[side]
+            val act = (if (turnGains != null) gainPrev[side] else gainSeen[side]) + auraGainsPrev[side]
             for (g in act) if (g.cardType == null || g.cardType == card.type) plus[resIdx(g.type)] += g.amount
         }
         for (e in fxs) when (e) {
@@ -238,6 +242,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     var turnGains: List<List<CardEffect.GainResourcePerCardPlayed>>? = null
     private var gainPrev: List<List<CardEffect.GainResourcePerCardPlayed>> = listOf(emptyList(), emptyList())
     private val gainSeen = arrayOf(ArrayList<CardEffect.GainResourcePerCardPlayed>(), ArrayList())
+    /** Zisky za kartu z aur (Válečné bubny, zápal, Magický proud) – hráč, soupeř; ze stavu, takže i online. */
+    var auraGains: List<List<CardEffect.GainResourcePerCardPlayed>> = listOf(emptyList(), emptyList())
+    private var auraGainsPrev: List<List<CardEffect.GainResourcePerCardPlayed>> = listOf(emptyList(), emptyList())
     /** Doly: minulý stav a hodnota, která se drží do konce ražby (−1 = nedrží se). Hráč 0–3, soupeř 4–7. */
     private val minePrev = IntArray(8)
     /** Počet karet v ruce: hráč, soupeř (minulé složení). */
@@ -421,6 +428,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         checkChoice(res)
         checkWar(res)
         turnGains?.let { gainPrev = it }
+        auraGainsPrev = auraGains
         res.copyInto(resPrev, 0, 0, 8)
         clonePrev[0] = res[8]; clonePrev[1] = res[9]
         res.copyInto(minePrev, 0, 10, 18)
@@ -545,6 +553,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         run.onHeal = { if (!h.healed) { h.healed = true; hpTick++ } }
         fx.slot = slotPos()
+        h.startT = fx.T
         // Kletba cen a Hromadná sleva míří na karty v ruce → kreslí se nad ní
         val eng = if (h.card.fxId in HAND_FX) hi else fx
         val handRects = { h.victimHand().map { r -> android.graphics.RectF((r.left - origin.x) / fx.scale, (r.top - origin.y) / fx.scale, (r.right - origin.x) / fx.scale, (r.bottom - origin.y) / fx.scale) } }
@@ -570,6 +579,25 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
      * v animaci dopadne až za chvíli ([AURA_HIT_S]). Nastavuje [auraTicks], čte [hitHaptics].
      */
     var hapticAt = 0L
+    /** Do kdy nevibrovat za přírůstek stavby – vibrovalo už při dopadu jejího efektu. */
+    var buildBuzzedUntil = 0L
+    private var lastJolt = 0.0
+    /**
+     * Moje stavba: vibrace přesně v okamžiku, kdy efekt „dopadne“ (otřes obrazovky nebo mé stavby
+     * vyskočí), síla podle přírůstku hradu + hradeb. Bez otřesu zůstává vibrace při ukázání přírůstku.
+     */
+    private fun buildImpact() {
+        val j = maxOf(fx.shake, fx.pc.shake, fx.pw.shake)
+        val jump = j > lastJolt + 2.0
+        lastJolt = j
+        if (!jump) return
+        val h = holds.firstOrNull { it.cf.build && it.byPlayer && !it.buzzed && it.run != null && fx.T - it.startT > BUILD_JOLT_SKIP } ?: return
+        h.buzzed = true
+        val amount = change(h, 0).coerceAtLeast(0) + change(h, 1).coerceAtLeast(0)
+        if (amount <= 0) return
+        Haptics.impact(amount)
+        buildBuzzedUntil = android.os.SystemClock.uptimeMillis() + 3000
+    }
     /** Tik aury v tomto složení: do kdy podržet jeho změnu životů (0 = žádný nový tik). */
     private var auraHoldUntil = 0L
     /** Podržené změny životů z tiků aur: před tikem, po tiku, do kdy (uptime ms). */
@@ -668,6 +696,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (fx.ql > qlMax) fx.ql = qlMax
             sync()
             fx.step(raw.coerceIn(.001, .034))
+            buildImpact()
             hi.ql = fx.ql; hi.step(raw.coerceIn(.001, .034))
             BattleFxClock.acting = fx.acting || hi.acting
             tick++
@@ -678,6 +707,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         tick++
     }
 }
+
+/** Otřes v prvních desetinách sekundy stavebního efektu se za dopad nepočítá (některé efekty začínají zachvěním). */
+internal const val BUILD_JOLT_SKIP = .12
 
 /** Okamžik dopadu animace tiku aury od jejího začátku (s) – měří BattleFxTest.printAuraTickHits. */
 private val AURA_HIT_S = mapOf(
@@ -745,6 +777,7 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
         r(ai, ResourceType.MAGIC), r(ai, ResourceType.ATTACK), r(ai, ResourceType.STONES), r(ai, ResourceType.CHAOS),
         player.cloneNextPlayed ?: 0, ai.cloneNextPlayed ?: 0,
         *IntArray(8) { k -> (if (k < 4) player else ai).mines[FX_RES[k % 4]] ?: 0 }, player.hand.size, ai.hand.size)
+    host.auraGains = listOf(player.auraCardGains(), ai.auraCardGains())
     host.turnGains = if (player.deck.any { it.id == "__dummy__" } || ai.deck.any { it.id == "__dummy__" }) null
                      else listOf(player.gainResourcePerCardPlayed.toList(), ai.gainResourcePerCardPlayed.toList())
     fun watchAmt(caster: PlayerState) = if (caster.auras.any { it.kind == AURA_CROWN }) 6 else 3
@@ -774,7 +807,7 @@ private fun hitHaptics(shown: IntArray, card: Card?, host: BattleFxHost?) {
             val wait = ((host?.hapticAt ?: 0L) - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L)
             if (me > 0) Haptics.hit(me, mine = true, delayMs = wait)
             else if (opp > 0) Haptics.hit(opp, mine = false, delayMs = wait)
-            else if (built > 0) Haptics.build(built, delayMs = wait)
+            else if (built > 0 && (host?.buildBuzzedUntil ?: 0L) < android.os.SystemClock.uptimeMillis()) Haptics.build(built, delayMs = wait)
         }
         now.copyInto(prev)
     }

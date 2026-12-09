@@ -249,7 +249,7 @@ class EngineSimulation {
                         me.cloneNextPlayed = null
                     }
                     repeat(me.drawCardOnPlay.count { it.isEmpty() || it == card.type }) { me.drawCards(1) }
-                    for (grp in me.gainResourcePerCardPlayed) {
+                    for (grp in me.perCardGains()) {
                         if (grp.cardType == null || grp.cardType == card.type)
                             me.resources[grp.type] = ((me.resources[grp.type] ?: 0) + grp.amount).coerceAtMost(MAX_RESOURCE)
                     }

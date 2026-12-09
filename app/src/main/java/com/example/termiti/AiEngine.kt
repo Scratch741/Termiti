@@ -154,7 +154,7 @@ fun aiChooseAction(
 
     // TOTO KOLO buffery – aktivní pokud AI již zahrála TOTO KOLO kartu tento tah
     val buffDrawActive     = ai.drawCardOnPlay.isNotEmpty()
-    val buffResourceActive = ai.gainResourcePerCardPlayed.isNotEmpty()
+    val buffResourceActive = ai.perCardGains().isNotEmpty()
     val buffCastleActive   = ai.gainCastlePerCardPlayed.isNotEmpty()
     val anyBuffActive      = buffDrawActive || buffResourceActive || buffCastleActive
 
@@ -254,6 +254,11 @@ fun aiChooseAction(
             AURA_LEGION     -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) + fx.turns * 2 * LEGION_SKELETONS - 3
             AURA_SHRINE     -> scoreEffect(CardEffect.AddResource(ResourceType.MAGIC, fx.amount * fx.turns * 3 / 4)) - 1
             AURA_QUARRY     -> scoreEffect(CardEffect.AddResource(ResourceType.STONES, fx.amount * fx.turns * 3 / 4)) - 1
+            // Za kartu typu X surovina: tento tah karty v ruce, příští tah zhruba další dvě
+            AURA_DRUMS, AURA_ZEAL, AURA_FLOW -> if (ai.auras.any { it.kind == fx.kind }) 0 else {
+                val m = matchingTypeCount(PER_CARD_AURAS.getValue(fx.kind).second, ownerId)
+                2 + (m + 2 * (fx.turns - 1)) * (fx.amount + 1)
+            }
             // Lich: Kostlivci +amount, dokud aura vydrží (v ruce, balíčku a ti, co přijdou)
             AURA_LICH       -> if (ai.auras.any { it.kind == AURA_LICH }) 0
                                else (fx.amount * ((ai.hand + ai.deck).count { it.baseId == SKELETON_ID } + 3) * 2 / 3).coerceAtMost(30)
@@ -661,7 +666,7 @@ fun aiChooseAction(
         val totoBuff = run {
             var bonus = 0
             bonus += 10 * ai.drawCardOnPlay.count { typeMatches(it, card.type) }   // každý aktivní líz zvlášť
-            if (ai.gainResourcePerCardPlayed.any { typeMatches(it.cardType, card.type) }) bonus += 6
+            if (ai.perCardGains().any { typeMatches(it.cardType, card.type) }) bonus += 6
             if (ai.gainCastlePerCardPlayed.any { typeMatches(it.cardType, card.type) }) bonus += 6
             bonus
         }

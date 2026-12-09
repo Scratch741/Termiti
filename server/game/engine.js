@@ -148,7 +148,7 @@ const PERMANENT_AURAS = new Set(['LICH', 'CODEX', 'CROWN']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
-  FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186',
+  FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126',
   SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
@@ -156,7 +156,16 @@ const LEGION_SKELETONS = 1;
 const SKELETON_ID = '166';
 /** Náhodná aura (Věčný plamen při zahození, Válečný kněz): všech 11 běžných aur [druh, kola, hodnota] s hodnotami jejich karet – bez trvalých (Lich, Temný kodex, Prokletá koruna) a Neprůrazné magie. Klient RANDOM_AURAS. */
 const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1], ['SHRINE', 3, 3], ['QUARRY', 3, 3],
-  ['MASONS', 3, 7], ['CAMP', 2, 5], ['BLOOD_MOON', 2, 3], ['LEGION', 3, 5], ['ALTAR', 3, 3], ['FOREMAN', 3, 1]];
+  ['MASONS', 3, 7], ['CAMP', 2, 5], ['BLOOD_MOON', 2, 3], ['LEGION', 3, 5], ['ALTAR', 3, 3], ['FOREMAN', 3, 1],
+  ['DRUMS', 2, 2], ['ZEAL', 2, 2], ['FLOW', 2, 2]];
+/** Aury „za každou zahranou kartu typu X dostaneš surovinu“: druh → [surovina, typ karty]. Klient PER_CARD_AURAS. */
+const PER_CARD_AURAS = { DRUMS: ['ATTACK', 'Útok'], ZEAL: ['CHAOS', 'Útok'], FLOW: ['CHAOS', 'Magie'] };
+/** GainResourcePerCardPlayed tohoto kola + z aktivních aur (Válečné bubny, Válečný zápal, Magický proud). Klient perCardGains. */
+function perCardGains(state) {
+  const fromAuras = (state.auras || []).filter(a => a.turnsLeft > 0 && PER_CARD_AURAS[a.kind])
+    .map(a => ({ type: 'GainResourcePerCardPlayed', resType: PER_CARD_AURAS[a.kind][0], amount: a.amount, cardType: PER_CARD_AURAS[a.kind][1] }));
+  return [...(state.gainResourcePerCardPlayed || []), ...fromAuras];
+}
 /** Věčný plamen: tvé aury (ne kletby od soupeře, ne ward) vydrží o `turns` kol déle. */
 function extendAuras(state, turns) {
   for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD' && !PERMANENT_AURAS.has(a.kind)) a.turnsLeft += turns;
@@ -905,7 +914,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  isWarded, addAura, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters

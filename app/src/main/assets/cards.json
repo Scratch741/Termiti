@@ -569,17 +569,17 @@
     "name": "Válečné bubny",
     "cost": 2,
     "costType": "ATTACK",
-    "isCombo": true,
+    "isCombo": false,
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 4
+        "amount": 3
       },
       {
-        "type": "GainResourcePerCardPlayed",
-        "resType": "ATTACK",
-        "amount": 2,
-        "cardType": "Útok"
+        "type": "AddAura",
+        "kind": "DRUMS",
+        "turns": 2,
+        "amount": 2
       }
     ],
     "rarity": "RARE",
@@ -3988,17 +3988,17 @@
     "name": "Válečný zápal",
     "cost": 2,
     "costType": "ATTACK",
-    "isCombo": true,
+    "isCombo": false,
     "effects": [
       {
         "type": "AttackPlayer",
-        "amount": 4
+        "amount": 5
       },
       {
-        "type": "GainResourcePerCardPlayed",
-        "resType": "CHAOS",
-        "amount": 2,
-        "cardType": "Útok"
+        "type": "AddAura",
+        "kind": "ZEAL",
+        "turns": 2,
+        "amount": 2
       }
     ],
     "rarity": "RARE",
@@ -4013,18 +4013,18 @@
     "name": "Magický proud",
     "cost": 2,
     "costType": "MAGIC",
-    "isCombo": true,
+    "isCombo": false,
     "effects": [
       {
         "type": "AddResource",
         "resType": "CHAOS",
-        "amount": 2
+        "amount": 3
       },
       {
-        "type": "GainResourcePerCardPlayed",
-        "resType": "CHAOS",
-        "amount": 2,
-        "cardType": "Magie"
+        "type": "AddAura",
+        "kind": "FLOW",
+        "turns": 2,
+        "amount": 2
       }
     ],
     "rarity": "EPIC",

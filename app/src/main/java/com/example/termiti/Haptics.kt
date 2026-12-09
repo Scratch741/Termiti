@@ -67,6 +67,53 @@ object Haptics {
         else play(longArrayOf(0, ms), intArrayOf(0, amp))
     }
 
+    /**
+     * Dopad stavebního efektu (štít Pevnosti dosedne, kvádr dopadne…) – úder jako zásah, síla podle
+     * přírůstku [amount] (slabší karta = slabší), u velké stavby s dozvukem.
+     */
+    fun impact(amount: Int) {
+        if (amount <= 0 || !GameSettings.haptics) return
+        val now = SystemClock.uptimeMillis()
+        if (now - last < 40) return
+        last = now
+        val (ms, amp) = pulse(amount, mine = true, g = gain * 0.85)
+        if (amount >= 12) play(longArrayOf(0, ms, 40, (ms * 1.2).toLong()), intArrayOf(0, amp, 0, amp / 3))
+        else play(longArrayOf(0, ms), intArrayOf(0, amp))
+    }
+
+    /**
+     * Zničený hrad soupeře se rozpadá: lehké doznívající chvění (~0,9 s). Začne až po vibraci
+     * posledního zásahu (ta by ho jinak přerušila).
+     */
+    fun crumble() {
+        if (!GameSettings.haptics) return
+        main.postDelayed({
+            val g = gain
+            val amps = intArrayOf(0, 90, 20, 70, 15, 55, 10, 40, 0, 25).map { (it * g).toInt().coerceIn(0, 255) }.toIntArray()
+            play(longArrayOf(0, 70, 40, 90, 40, 110, 50, 120, 60, 140), amps)
+            last = SystemClock.uptimeMillis()
+        }, 260)
+    }
+
+    /**
+     * Šimrání: přibyla mi surovina (každý dopadlý žeton / přírůstek na začátku tahu). Nejslabší možné
+     * ťuknutí; nepřeruší silnější vibraci, která právě běží.
+     */
+    fun tickle() {
+        if (!GameSettings.haptics) return
+        val now = SystemClock.uptimeMillis()
+        if (now - last < 160 || now - lastTickle < 45) return
+        lastTickle = now
+        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        val g = gain
+        val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK))
+            VibrationEffect.startComposition().addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, (0.3f * g.toFloat()).coerceIn(0.02f, 1f)).compose()
+        else if (v.hasAmplitudeControl()) VibrationEffect.createOneShot(12, (30 * g).toInt().coerceIn(3, 60))
+        else return   // bez řízení síly by „šimrání“ bylo plné bzučení
+        runCatching { v.vibrate(effect) }
+    }
+    private var lastTickle = 0L
+
     /** Stavba za [amount] (od [BUILD_MIN]): tři krátká stoupající ťuknutí jako kladené kameny. */
     fun build(amount: Int, delayMs: Long = 0) {
         if (amount < BUILD_MIN || !GameSettings.haptics) return

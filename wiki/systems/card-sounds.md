@@ -208,7 +208,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"111"` | Intuice | `intuice.wav` | GDC2026 Sonic Bat - Music Boxes – SBmb_Music Box A 013 | 1,5 s |
 | `"104"` | Válečný trénink | `valecny_trenink.wav` | GDC2026 344 Audio - Historical Weapons Vol. 2 – WEAPBlnt_Spear And Stick Impact, Wooden MKH 2_344 Audio_Medi<br>GDC2024 Justsoundeffects - Melee Weapons – WEAPArmr_Metal Shield Block Hits_JSE_MW | 1,27 s |
 | `"107"` | Prokletí | `prokleti.wav` | GDC2026 344 Audio - Ghostly Presences Vol. 1 – AMBDsgn_Evil Spell Ambience_344 Audio_Ghostly Presences | 1,4 s |
-| `"C01"` | Chaotická jiskra | `chaoticka_jiskra.wav` | Stable Audio 3 (ComfyUI), b varianta 4 | 0,9 s |
+| `"C01"` | Chaotická jiskra | `chaoticka_jiskra.wav` | Bluezone High Voltage (g027, výboj) + InMotionAudio Arc (g315) + Fantasy Game 2 (g294, třpyt); 2026-12-09, `map.tsv` | 1,5 s |
 | `"C02"` | Entropie | `entropie.wav` | GDC2026 Epic Stock Media - Elemental Mutation Whooshes and Impacts – GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ | 1,5 s |
 | `"C03"` | Chaotický důl | `chaoticky_dul.wav` | GDC2024 UberDuo - The Wood Stove Audio Prop Set – FIREMisc_Fire Crackling In A Woodstove_UberDuo_WOOD<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – FIREBurn_Loop Elements Fire Crackling Crunchy Flame Burn 03_ | 1,4 s |
 | `"C04"` | Krádež chaosu | `kradez_chaosu.wav` | GDC2024 Mechanical Wave - Cinematic Feel – WHSH_Sci-Fi Heavy Whoosh_MWSFX_CF 29<br>GDC2024 Mechanical Wave - Glass – GLASMisc_Glass Bottle Open_01_MWSFX_GL | 1,5 s |

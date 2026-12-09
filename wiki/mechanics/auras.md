@@ -23,6 +23,9 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `PRICE` | Kletba cen (`"121"`, 2 chaos, R) | **kletba** na soupeři | na začátku tahu oběti: karty v ruce `costModifier` +N | 1 |
 | `HEX` | Prokletí (`"107"`, 3 magie, E; hned útok 3, chaos +2) | **kletba** na soupeři | na začátku tahu oběti: útok −N, kámen −N | 2 |
 | `FOREMAN` | Stavbyvedoucí (`"178"`, 1 kámen, C; hned hrad +3) | na sobě | na začátku tahu zlevní N (1) náhodnou kartu STAVBA v ruce o 1 (`DiscountRandomCard`, sleva zůstává i po konci aury; bez stavby v ruce tik propadne) | 3 |
+| `DRUMS` | Válečné bubny (`"027"`, 2 útoku, R; hned zaútočí za 3) | na sobě | dokud trvá, za každou zahranou kartu ÚTOK útok +N (2); netiká, jen odpočítává kola | 2 |
+| `ZEAL` | Válečný zápal (`"125"`, 2 útoku, R; hned zaútočí za 5) | na sobě | dokud trvá, za každou zahranou kartu ÚTOK chaos +N (2) | 2 |
+| `FLOW` | Magický proud (`"126"`, 2 magie, E; hned chaos +3) | na sobě | dokud trvá, za každou zahranou kartu MAGIE chaos +N (2) | 2 |
 | `BLEED` | Krvácení (`"179"`, 2 útok, R; hned zaútočí za 4) | **kletba** na soupeři | na začátku tahu oběti hrad −N (2); vlastní druh, běží souběžně s Morem (Neprůrazná magie chrání) | 2 |
 | `WATCH` | Strážní věže (`"183"`, 5 kámen, E; hned hradby +10) | **kletba** na soupeři | na začátku tahu oběti útok (surovina) −N (3) | 3 |
 | `SHELLING` | Dělostřelectvo (`"021"`, 6 útok, E; hned zaútočí za 15) | **kletba** na soupeři | důl kamene oběti nevyrábí (`MINE_BLOCK_AURAS`) | 1 |
@@ -73,3 +76,4 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 - 2026-12-04: Kletby `PRICE` (Kletba cen) a `HEX` (Prokletí) – dřív jednorázové efekty, teď kletby (vidět, Očista je ruší, zabírají místo pro aury).
 - 2026-12-06: Blokace dolů předělány na kletby (6 druhů, Velká sabotáž = 1 kletba na 2 doly); pravidlo plných míst – nový druh propadne místo vytlačení nejstarší.
 - 2026-12-05: Aura `FOREMAN` (Stavbyvedoucí 178), kletby `BLEED` (Krvácení 179) a `WATCH` (Strážní věže 183); Hradní kaple (182) ruší kletby jako Očista.
+- 2026-12-09: Aury za zahranou kartu `DRUMS`, `ZEAL`, `FLOW` (dřív „toto kolo“ + combo na kartách 027, 125, 126). Aura (2) platí zbytek tahu, kdy byla zahraná, a celý další tah; karta, která ji seslala, se nepočítá. Zisky = `perCardGains()` (klient PlayerState.kt, server engine.js) = `gainResourcePerCardPlayed` + `PER_CARD_AURAS`. Jsou i mezi náhodnými aurami (`RANDOM_AURAS`).

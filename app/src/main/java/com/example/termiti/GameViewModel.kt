@@ -1290,7 +1290,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // DrawPerCardPlayed: efekty nastavené předchozími kartami → líz 1 za každý odpovídající filtr
         pendingDrawCount += player.drawCardOnPlay.count { it.isEmpty() || it == card.type }
         // GainResourcePerCardPlayed: přidej zdroje nastavené předchozí kartou (s filtrem typu)
-        for (grp in player.gainResourcePerCardPlayed) {
+        for (grp in player.perCardGains()) {   // + aury Válečné bubny / zápal / Magický proud
             if (grp.cardType == null || grp.cardType == card.type) {
                 player.resources[grp.type] = ((player.resources[grp.type] ?: 0) + grp.amount).coerceAtMost(MAX_RESOURCE)
             }
@@ -1801,7 +1801,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             r.burned.forEach { b -> cardHistory.appendHistory(b, CardAction.BURNED, isMine = false); addCardLog("AI", b, CardAction.BURNED, isMe = false, overdraw = true) }
                         }
                         // GainResourcePerCardPlayed: přidej zdroje nastavené předchozí kartou AI (s filtrem typu)
-                        for (grp in ai.gainResourcePerCardPlayed) {
+                        for (grp in ai.perCardGains()) {
                             if (grp.cardType == null || grp.cardType == aiCard.type) {
                                 ai.resources[grp.type] = ((ai.resources[grp.type] ?: 0) + grp.amount).coerceAtMost(MAX_RESOURCE)
                             }

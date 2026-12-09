@@ -428,6 +428,8 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
 
     LaunchedEffect(a, hp, maxHp) {
         val delta = hp - lastHp[0]
+        // Hrad soupeře právě padl → rozpad lehce zavibruje
+        if (!isPlayer && !wall && hp <= 0 && lastHp[0] > 0) Haptics.crumble()
         lastHp[0] = hp
         if (still || delta == 0) { if (!fx.busy || still) fx.init(frac, hp) }
         else { fx.change(frac, hp, delta); fx.updateMasks() }
