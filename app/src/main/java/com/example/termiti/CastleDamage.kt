@@ -406,7 +406,9 @@ internal class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Colo
 }
 
 @Composable
-internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer: Boolean, modifier: Modifier = Modifier, wall: Boolean = false) {
+internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer: Boolean, modifier: Modifier = Modifier, wall: Boolean = false,
+                               /** Prapor hráče na hradu (body [CASTLE_BANNERS] podle [buildingRes]); null = bez praporů. */
+                               bannerRes: Int? = null, buildingRes: Int = 0) {
     val context = LocalContext.current
     val still   = remember { isLowEndDevice(context) }     // slabé zařízení: jen obrázky stavů bez částic
     val art by produceState<StageArt?>(null, spec) { value = withContext(Dispatchers.Default) { loadStages(context.resources, spec) } }
@@ -453,6 +455,8 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
             withTransform({ if (!isPlayer) scale(-1f, 1f, center) }) { drawBuilding(fx, scaffold) }
         }
         if (!still && spec.lights.any { it.isNotEmpty() }) CandleLights(fx, isPlayer) { tick }
+        val anchors = if (wall || bannerRes == null) null else CASTLE_BANNERS[buildingRes]
+        if (anchors != null) CastleBanners(fx, isPlayer, anchors, bannerRes!!) { tick }
     }
 }
 

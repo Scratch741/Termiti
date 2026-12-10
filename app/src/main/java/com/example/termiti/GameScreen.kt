@@ -272,6 +272,7 @@ fun GameScreen(
             ) {
                 // Bojiště přes celou obrazovku: malba, ruka soupeře, hrady, zahraná karta
                 NewBattlefield(
+                    opponentBanner    = oppBanner,
                     playerState       = state.playerState,
                     aiState           = state.aiState,
                     lastCard          = lastCard,
@@ -489,6 +490,7 @@ fun GameScreen(
 
                 // ── Střed: bojiště ────────────────────────────────────────────
                 NewBattlefield(
+                    opponentBanner    = campaignOpponent?.aiBannerSkin ?: opponentBannerSkin(with(viewModel) { "${randomOpponentAvatar.value}${battleBackgroundResId.value}${opponentCastleResId.value}${opponentWallResId.value}${opponentCardBackResId.value}" }),
                     playerState       = state.playerState,
                     aiState           = state.aiState,
                     lastCard          = lastCard,

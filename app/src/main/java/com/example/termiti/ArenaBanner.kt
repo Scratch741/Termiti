@@ -39,8 +39,8 @@ private val BANNER_H = 124.dp
 private val BANNER_TOP = 50.dp
 
 // ── Vlnění ────────────────────────────────────────────────────────────────────
-private const val COLS = 5              // buňky sítě napříč
-private const val ROWS = 16             // buňky sítě dolů
+private const val COLS = BANNER_COLS    // buňky sítě napříč
+private const val ROWS = BANNER_ROWS    // buňky sítě dolů
 private const val ROD  = 0.16f          // horní část (tyč a poutka) se nehýbe
 private const val SWAY_DP  = 3.2f       // výchylka cípu do stran
 private const val LIFT_DP  = 1.0f       // zvlnění na výšku
@@ -81,10 +81,11 @@ internal fun ArenaBanner(@DrawableRes resId: Int, mirrored: Boolean, modifier: M
         }
     }
 
-    // Soupeřův prapor se vlní v jiné chvíli; skutečné žerdi (goblini) se ohýbají jen málo
+    // Soupeřův prapor se vlní v jiné chvíli; goblinský visí na žerdi uprostřed – ta se neohýbá, vlají cáry
     var t by remember { mutableFloatStateOf(0f) }
     val phase = if (mirrored) 2.1f else 0f
-    val stiff = if (resId == R.drawable.arena_banner_goblins) 0.35f else 1f
+    val pole  = isPoleBanner(resId)
+    val stiff = if (pole) 0.7f else 1f
     if (!still) LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
         while (true) t = (withFrameNanos { it } - start) / 1_000_000_000f
@@ -100,25 +101,8 @@ internal fun ArenaBanner(@DrawableRes resId: Int, mirrored: Boolean, modifier: M
         val time = t + phase
         // pomalé poryvy: vítr chvíli zesílí a zase poleví
         val gust = if (still) 0f else stiff * (0.75f + 0.25f * sin(time * 0.55f + phase))
-        val sway = SWAY_DP.dp.toPx() * gust
-        val lift = LIFT_DP.dp.toPx() * gust
-        val dir  = if (mirrored) -1f else 1f        // vítr fouká u obou praporů stejným směrem
-        var i = 0
-        for (r in 0..ROWS) {
-            val v = r / ROWS.toFloat()
-            val k = ((v - ROD) / (1f - ROD)).coerceAtLeast(0f).pow(1.25f)
-            for (c in 0..COLS) {
-                val u  = c / COLS.toFloat()
-                val ph = time * 2.3f - v * 5.2f - (if (mirrored) 1f - u else u) * 1.1f
-                val dx = sway * k * (0.25f + 0.7f * sin(ph) + 0.25f * sin(ph * 1.7f + 1.3f))
-                val dy = lift * k * cos(ph + 0.6f)
-                verts[i * 2]     = u * size.width + dir * dx
-                verts[i * 2 + 1] = v * size.height + dy
-                val lum = (255 * (1f - SHADE * gust * k * (0.5f + 0.5f * cos(ph)))).roundToInt().coerceIn(0, 255)
-                colors[i] = (0xFF shl 24) or (lum shl 16) or (lum shl 8) or lum
-                i++
-            }
-        }
+        bannerMesh(verts, colors, size.width, size.height, time, SWAY_DP.dp.toPx() * gust, LIFT_DP.dp.toPx() * gust,
+            gust, mirrored, ROD, SHADE, pole)
         drawIntoCanvas { cv ->
             val n = cv.nativeCanvas
             n.save()

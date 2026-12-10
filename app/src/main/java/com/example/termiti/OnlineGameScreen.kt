@@ -547,6 +547,7 @@ private fun OnlineGameplay(
                 onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
             ) {
                 NewBattlefield(
+                    opponentBanner        = matchInfo?.opponentBannerSkin ?: opponentBannerSkin(opponentName),
                     animateDraws          = !isGameOver,
                     playerState           = myPs,
                     aiState               = oppPs,
@@ -636,6 +637,7 @@ private fun OnlineGameplay(
 
                 // ── Bojiště ───────────────────────────────────────────────────
                 NewBattlefield(
+                    opponentBanner        = matchInfo?.opponentBannerSkin ?: opponentBannerSkin(opponentName),
                     animateDraws          = !isGameOver,
                     playerState           = myPs,
                     aiState               = oppPs,

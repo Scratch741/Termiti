@@ -163,7 +163,10 @@ fun NewBattlefield(
      * stojí po stranách ve výšce [ARENA_GROUND] s medailony životů u paty, zahraná karta
      * ve volném středu mezi rukama.
      */
-    arena: Boolean = false
+    arena: Boolean = false,
+    /** Prapory na hradech (Profil → Vzhled → Prapor; soupeř jeho / lokace); null = bez praporu. */
+    playerBanner: String? = playerBannerSkin(),
+    opponentBanner: String? = null
 ) {
     // Životy na bojišti: během efektu karty drží hodnotu z doby před zásahem (viz BattleFxOverlay)
     val fxHp = battleFxHp(playerState, aiState, lastCard, lastCardAction, lastCardIsPlayer, opponentCardBackResId)
@@ -611,6 +614,7 @@ fun NewBattlefield(
             scale       = if (arena) ARENA_CASTLE_SCALE else 1f,
             medallions  = arena,
             warded      = playerState.warded,
+            bannerRes   = playerBanner?.let(::bannerSkinDrawable),
             modifier    = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = if (arena) 18.dp else 8.dp, bottom = if (arena) ARENA_GROUND else 0.dp)
@@ -627,6 +631,7 @@ fun NewBattlefield(
             scale       = if (arena) ARENA_CASTLE_SCALE else 1f,
             medallions  = arena,
             warded      = aiState.warded,
+            bannerRes   = opponentBanner?.let(::bannerSkinDrawable),
             modifier    = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = if (arena) 18.dp else 8.dp, bottom = if (arena) ARENA_GROUND else 0.dp)
@@ -1513,6 +1518,8 @@ private fun NewCastleStructure(
     medallions: Boolean = false,
     /** Neprůrazná magie: přes stavbu se klene kopule ([wardDome]). */
     warded: Boolean = false,
+    /** Prapor majitele visící na hradu (null = bez praporů). */
+    bannerRes: Int? = null,
     modifier: Modifier = Modifier
 ) {
     val accentColor = if (isPlayer) Teal    else Crimson
@@ -1556,7 +1563,7 @@ private fun NewCastleStructure(
     ) {
         if (isPlayer) {
             Box(Modifier.tutorialGlow(glowCastle)) {
-                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = true,  winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac)
+                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = true,  winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes)
                 if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
             }
             Box(Modifier.tutorialGlow(glowWall)) {
@@ -1569,7 +1576,7 @@ private fun NewCastleStructure(
                 if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, R.drawable.wall_icon, 38.dp)
             }
             Box(Modifier.zIndex(-1f).tutorialGlow(glowCastle)) {
-                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = false, winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac)
+                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = false, winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes)
                 if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
             }
         }
@@ -1597,7 +1604,8 @@ private fun CastleTowerBlock(
     winTarget: Int = 60,
     castleResId: Int = R.drawable.castle_player,
     scale: Float = 1f,
-    minFrac: Float = 0.15f
+    minFrac: Float = 0.15f,
+    bannerRes: Int? = null
 ) {
     val castleFullH = 165.dp * scale
     val castleFullW = 110.dp * scale
@@ -1616,7 +1624,7 @@ private fun CastleTowerBlock(
     val spec = remember(castleResId) { damageSpec(castleResId) }
     if (spec != null) {
         Box(modifier = Modifier.size(castleFullW, castleFullH).hitShake(castleHp, enabled = scale != 1f)) {
-            CrumblingBuilding(spec, castleHp, visualMaxHp, isPlayer, Modifier.fillMaxSize())
+            CrumblingBuilding(spec, castleHp, visualMaxHp, isPlayer, Modifier.fillMaxSize(), bannerRes = bannerRes, buildingRes = castleResId)
             Box(Modifier.fillMaxSize().zIndex(1f)) {
                 HpFloats(castleHp, sizeSp = 17f * scale,
                     startOffsetY = (castleFullH - castleFullW * spec.heightPerWidth(castleHp, visualMaxHp)).coerceAtLeast(0.dp))

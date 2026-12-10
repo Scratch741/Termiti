@@ -2723,3 +2723,33 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - 2026-12-09 — Vibrace „šimrání“: když mi přibude surovina (každý dopadlý žeton, přírůstek dolů na začátku tahu), nejslabší ťuknutí (`Haptics.tickle`: PRIMITIVE_LOW_TICK se silou 0,3 × násobek, jinak 12 ms se silou 3–60; bez řízení síly nic). Nepřeruší silnější vibraci (160 ms), nejvýš 1× za 45 ms. Jen rozložení Aréna (`ArenaResources`), jen moje suroviny.
 - 2026-12-09 — Chaotická jiskra `"C01"`: nový zvuk ze Sonniss – varianta B ze 4 (g027 praskající výboj + g315 oblouk + g294 třpyt, `map.tsv`, 1,5 s, −12,5 LUFS). Varianty v `design/zvuky/chaoticka_jiskra/`, původní (0,2 s pípnutí, skoro neslyšné) v `design/zvuky/puvodni/`.
 - 2026-12-09 — Karty na aury (bez comba): Válečné bubny `"027"` zaútočí za 3 + Aura (2) za kartu ÚTOK útok +2; Válečný zápal `"125"` zaútočí za 5 + Aura (2) za kartu ÚTOK chaos +2; Magický proud `"126"` chaos +3 + Aura (2) za kartu MAGIE chaos +2. Nové aury `DRUMS`/`ZEAL`/`FLOW` (klient + server, `perCardGains`), AI je oceňuje, odznaky, animace žetonů surovin i online, přidány do náhodných aur. Test `PerCardAuraTest`. Viz [[mechanics/auras]].
+
+## [2026-12-10] balance | Vzácnosti 18 karet, odřádkování Vzpomínky a Strategické výstavby
+
+- Nově RARE: Stavbyvedoucí `"178"`, Zoufalý žold `"132"`, Krysí doupě `"180"`, Válečný sekyrník `"017"` (z COMMON); Obranný val `"058"`, Příprava `"129"`, Odraz magie `"C27"`, Válečný pochod `"054"`, Krize zásobování `"070"`, Hradní příkop `"036"`, Entropie `"C02"`, Tunely `"061"` (z EPIC). Nově EPIC: Krvavý pakt `"C48"` (z COMMON), Nepodařený experiment `"C23"`, Vyvolání nemrtvých `"167"`, Krvavý úder `"100"` (z RARE). Nově COMMON: Plamenomet `"053"`, Rychlá hradba `"081"` (z RARE).
+- Upraveno ručně (node není): `server/game/cards.js`, `cards.json` (rarity + maxCopies), `deckbuilder.html` EMBEDDED. Katalog a sim DB nepřegenerovány.
+- Z COMMON na vyšší vzácnost = max. 2 kopie místo 3: šablona 🔮 Mágik Zoufalý žold 3 → 2, Velká oprava 2 → 3. Uložené balíčky hráčů se 3 kopiemi těchto karet server po nasazení odmítne (`validateDeckIds`).
+- Vzpomínka `"110"` a Strategická výstavba `"092"`: zalomení za „**Rozhodnutí:**“ / „Hradby +5.“ (cs, en, CardPresentation).
+
+## [2026-12-10] balance | Chaotická krize = Zamrzlá ekonomika
+
+- Chaotická krize `"C09"` (7 chaosu, legendární): místo „soupeř ztratí 6 od každého zdroje“ **Kletba (2):** žádný soupeřův důl nevyrábí. Nová kletba na doly `FREEZE` (`AURA_FREEZE`) – blokuje doly magie, útoku, kamene i chaosu; klient `MINE_BLOCK_AURAS`/`AURA_SOURCE`, odznak AuraUi (ledově modrá), server engine.js `MINE_BLOCK_AURAS`/`CURSE_AURAS`/`AURA_SOURCE`, cards.js, cards.json, texty cs/en, deckbuilder (EMBEDDED, sim DB). Mezi náhodné kletby (Prokletý idol, Sinister) nepřidána – zůstává jen na kartě.
+- Animace: zásah všech čtyř dolů postupně (`mineHit` crystal), zvuk jako Velká sabotáž.
+- deckbuilder.html: chyběla definice `MINE_CURSES` (popis kleteb na doly a simulace na ní padaly) – doplněna i s `FREEZE`.
+- Test `MineCurseTest.chaosCrisisFreezesAllMinesForTwoTurns`. Server je potřeba nasadit.
+
+## [2026-12-10] feature | Avatary 31–35, kamenné sety hradů 28–30, prapory na hradech
+
+- Avatary `player_icon_31`–`35` (Gorgona, Kamenný golem, Mořská čarodějka, Fénix, Kat): dávka `tools/art_batches/avatary3.json` (14 motivů × 3, přehled `design/art_review/avatary3.png`), vybrané varianty přes reflektor (`art_batch.light`), 400 × 400, `ProfileScreen.AVATARS`/`avatarResId`. Server je bere podle vzoru `player_icon_NN`.
+- Kamenné sety bez „fancy“ motivů: dávka `tools/art_batches/sety3_kamenne.json` (6 setů × 3 varianty, přehled `design/art_review/sety3_kamenne.jpg`). Vybrány Normanský (`castle_player_28` + `wall_player21`), Gotický (`29` + `22`), Biskupský (`30` + `23`). Hradby vodorovně staženy na poměr 1,25 (generované 1,4–1,5 by byly na bojišti nízké). `CastleSets.kt`, texty `setNorman/setGothic/setBishop`, whitelist `server.js` (nasadit server), stavy poškození `tools/castle_damage.py`.
+- Prapory na hradech: prapor z profilu visí na hradu (soupeř svůj, v kampani prapor lokace). Body `tools/castle_banners.json` (1–2 na hrad, náhled `python tools/castle_banners.py [prapor]` → `design/hrad_prapory/`), `build` → `CastleBannerData.kt`. Vrstva `CastleBanners` (CastleBanners.kt) v `CrumblingBuilding` nad světly, vlní se (síť sdílená s `ArenaBanner` – `bannerMesh`), od stavu poškození 2 se rozplyne. `NewBattlefield(playerBanner, opponentBanner)`. Bez praporů: Citadela, Dračí hrad a Bažiny (prapory mají v artu), replay soupeře.
+- Goblinský prapor (žerď uprostřed): prostřední pruh sítě se nehýbe, vlají jen cáry (`isPoleBanner`, dřív se ohýbala celá žerď).
+- Prapory na hradech, oprava: body jen na reálných místech (z cimbuří hlavní věže / donjonu uprostřed stěny, nad bránou), `tools/castle_banners.json` má `[u, v, sklon]` – na šikmé stěně je prapor užší (×(1 − 0,7·|sklon|)) a jeho okraje klesají se stěnou (zkosená síť v `CastleBanners`). Náhled s mřížkou: `python tools/castle_banners.py <prapor> grid` → `design/hrad_prapory/mrizka_*.jpg`.
+- Stavy poškození setů 28–30: výběr v `castle_damage_pick.json`, hradby ve stavech 2–3 varianta s rozbitou nárožní věží (`castle_damage.py tower`). Pozor: `build` přestavěl i webp starších hradeb (wall_player15–19), vráceno z gitu.
+
+## [2026-12-10] update | Prapory na hradech znovu – podle toho, kde reálně visí
+- Každý prapor visí horním okrajem těsně pod cimbuřím / arkýřovou římsou (u nestavebních hradů pod okapem nebo z trámu), uprostřed rovné stěny věže nebo brány a celý leží na zdi; nejvýš 2 na hrad.
+- `tools/castle_banners.json`: bod má nově i šířku `[u, v, sklon, šířka]` (výška = 2× šířka), prapor tak odpovídá šířce stěny. `CastleBannerData.kt` generuje `CastleBannerSpot`; `CASTLE_BANNER_W/H` zrušeno.
+- Pirátská loď (`castle_player_23`) prapory nemá – má vlastní vlajky na stěžních.
+- Nový pomocník `tools/castle_banners_grid.py <složka> [prapor]` – zvětšený hrad s jemnou mřížkou 0.01 pro výběr míst.
+
