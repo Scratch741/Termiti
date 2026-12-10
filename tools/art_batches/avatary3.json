@@ -1,0 +1,128 @@
+[
+ {
+  "art": "player_icon_31",
+  "title": "Valkýra",
+  "prompt": "Front view of a fierce warrior woman wearing a steel helmet with large white feathered wings on its sides, braided pale hair, cold determined eyes. Palette: steel silver, pale gold rim light, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_32",
+  "title": "Alchymista",
+  "prompt": "Three-quarter view of an old alchemist with round brass goggles pushed on his forehead, holding a glowing amber flask close to his face, the light shining up on his wrinkled face. Palette: amber glow, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_33",
+  "title": "Gorgona",
+  "prompt": "Front view of a gorgon woman with living snakes instead of hair, glowing jade green eyes, scaled cheeks. Palette: jade green glow, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_34",
+  "title": "Barbar",
+  "prompt": "Front view of a wild barbarian warrior with a braided red beard, blue woad war paint across his eyes, a fur mantle and a bone necklace, shouting. Palette: woad blue, firelight orange, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_35",
+  "title": "Kamenný golem",
+  "prompt": "Front view of a massive stone golem head made of cracked boulders, glowing orange runes carved across its brow and eyes. Palette: rune orange glow, slate grey, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_36",
+  "title": "Elfí lučištnice",
+  "prompt": "Three-quarter view of a hooded elven archer woman with pointed ears, drawing an arrow beside her cheek, moonlight on her face. Palette: moonlight silver, muted forest green, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_37",
+  "title": "Kultista",
+  "prompt": "Front view of a cultist in a deep purple hood wearing a smooth white porcelain mask with a single painted eye symbol, faint violet candle light. Palette: violet glow, bone white, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_38",
+  "title": "Sova",
+  "prompt": "Front view of a great horned owl with huge glowing golden eyes, feathers ruffled, perched in darkness. Palette: golden eyes, dusk brown, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_39",
+  "title": "Lví král",
+  "prompt": "Front view of a regal warrior king wearing a golden lion mask helmet with a flowing mane crest and a crown, stern eyes. Palette: burnished gold, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_40",
+  "title": "Mořská čarodějka",
+  "prompt": "Three-quarter view of a sea witch with wet dark hair, coral and shells in her hair, dark tentacles curling around her shoulders, glowing aquamarine eyes. Palette: aquamarine glow, deep sea blue, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_41",
+  "title": "Šaman s parohy",
+  "prompt": "Front view of a shaman wearing a deer skull headdress with large antlers, face painted with white ash, smoke rising from a bundle of burning herbs. Palette: smoky amber, ash white, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_42",
+  "title": "Fénix",
+  "prompt": "Front view of a phoenix bird head with blazing feathers made of fire, piercing white-hot eyes, sparks drifting. Palette: fire orange and yellow, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_43",
+  "title": "Kat",
+  "prompt": "Front view of an executioner in a black leather hood with eye holes, a heavy axe resting on his shoulder, grim dim red light. Palette: dull blood red, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ },
+ {
+  "art": "player_icon_44",
+  "title": "Mnich bojovník",
+  "prompt": "Three-quarter view of a bald warrior monk with a calm face, prayer beads, holding a wooden staff, a soft white spirit glow around his raised hand. Palette: pale spirit white, saffron orange robe, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text.",
+  "styles": [
+   "darkmage"
+  ],
+  "count": 3
+ }
+]

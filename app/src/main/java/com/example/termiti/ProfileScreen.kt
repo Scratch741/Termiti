@@ -69,7 +69,12 @@ private val AVATARS = listOf(
     "player_icon_27" to 1,
     "player_icon_28" to 1,
     "player_icon_29" to 1,
-    "player_icon_30" to 1
+    "player_icon_30" to 1,
+    "player_icon_31" to 1,
+    "player_icon_32" to 1,
+    "player_icon_33" to 1,
+    "player_icon_34" to 1,
+    "player_icon_35" to 1
 )
 
 private val ENEMY_AVATARS = listOf("enemy_icon_1", "enemy_icon_2", "enemy_icon_3")
@@ -109,6 +114,11 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
     "player_icon_28" -> R.drawable.player_icon_28
     "player_icon_29" -> R.drawable.player_icon_29
     "player_icon_30" -> R.drawable.player_icon_30
+    "player_icon_31" -> R.drawable.player_icon_31
+    "player_icon_32" -> R.drawable.player_icon_32
+    "player_icon_33" -> R.drawable.player_icon_33
+    "player_icon_34" -> R.drawable.player_icon_34
+    "player_icon_35" -> R.drawable.player_icon_35
     "enemy_icon_1"   -> R.drawable.enemy_icon_1
     "enemy_icon_2"   -> R.drawable.enemy_icon_2
     "enemy_icon_3"   -> R.drawable.enemy_icon_3
