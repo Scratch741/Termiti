@@ -35,6 +35,20 @@ class MineCurseTest {
         assertEquals(m0 + 1, opp.resources[ResourceType.MAGIC]); assertEquals(s0 + 1, opp.resources[ResourceType.STONES])
     }
 
+    @Test fun chaosCrisisFreezesAllMinesForTwoTurns() {
+        val me = PlayerState(); val opp = PlayerState()
+        opp.mines[ResourceType.CHAOS] = 1
+        val f = listOf("src/main/assets/cards.json", "app/src/main/assets/cards.json").map { java.io.File(it) }.first { it.exists() }
+        val crisis = CardRepository.parseCardsJson(f.readText()).first { it.id == "C09" }
+        applyEffects(crisis.effects, me, opp, emptyList())
+        assertEquals(listOf(AURA_FREEZE), opp.auras.map { it.kind })
+        val r0 = ResourceType.values().associateWith { opp.resources[it] ?: 0 }
+        repeat(2) { opp.generateResources() }
+        for (t in ResourceType.values()) assertEquals(t.name, r0[t], opp.resources[t] ?: 0)   // 2 tahy nic
+        opp.generateResources()
+        for (t in ResourceType.values()) assertEquals(t.name, r0[t]!! + (opp.mines[t] ?: 0), opp.resources[t] ?: 0)
+    }
+
     @Test fun differentCursesOnSameMineRunSideBySideAndSameKindRefreshes() {
         val me = PlayerState(); val opp = PlayerState()
         applyEffects(listOf(curse(AURA_SHELLING, 1), curse(AURA_QUARRY_WRECK, 2)), me, opp, emptyList())

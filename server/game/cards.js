@@ -91,7 +91,7 @@ const RAW = [
   ['003','Ohnivá koule',   3,'MAGIC', 0,[ac(8)],               'RARE'],
   ['007','Silný úder',     4,'ATTACK',0,[ap(12)],              'COMMON'],
   ['006','Převaha síly',   3,'ATTACK',0,[cd(rMO('ATTACK'), ac(10))],   'RARE'],
-  ['017','Válečný sekyrník',4,'ATTACK',0,[ap(8),sr('ATTACK',2)],       'COMMON'],
+  ['017','Válečný sekyrník',4,'ATTACK',0,[ap(8),sr('ATTACK',2)],       'RARE'],
 
   // ── Stavba (platí STONES) ────────────────────────────────────────────────
   ['002','Kamenná zeď',    3,'STONES',0,[bw(9), ar('STONES',1)],'COMMON'],
@@ -131,7 +131,7 @@ const RAW = [
   ['033','Zemní val',      2,'STONES',0,[cd(wB(8), bw(11))],   'RARE'],
   ['034','Opravář',        3,'STONES',0,[cd(wA(15), bc(9))],   'RARE'],
   ['035','Základní kámen', 3,'STONES',0,[bw(6), bc(4)],        'COMMON',false,undefined,false,[ar('STONES',1)]],
-  ['036','Hradní příkop',  3,'STONES',0,[bw(7), cd(cB(35), bw(5))], 'EPIC'],
+  ['036','Hradní příkop',  3,'STONES',0,[bw(7), cd(cB(35), bw(5))], 'RARE'],
 
   // ── Zdroje – rozšíření ───────────────────────────────────────────────────
   ['037','Rychlá magie',   1,'MAGIC', 1,[ar('MAGIC',4)],       'RARE'],
@@ -155,17 +155,17 @@ const RAW = [
   ['050','Podkopání hradeb',4,'ATTACK',0,[ap(8), dr('STONES',4)],       'RARE'],
   ['051','Drak',          11,'ATTACK',0,[ap(14), ac(8), ar('CHAOS',3)],'LEGENDARY'],
   ['052','Démon',         14,'ATTACK',0,[ac(18), ar('CHAOS',4)],       'LEGENDARY'],
-  ['053','Plamenomet',     3,'ATTACK',0,[aw(10), ar('ATTACK',2)],      'RARE'],
-  ['054','Válečný pochod', 5,'ATTACK',0,[ap(13), ar('ATTACK',2)],      'EPIC'],
+  ['053','Plamenomet',     3,'ATTACK',0,[aw(10), ar('ATTACK',2)],      'COMMON'],
+  ['054','Válečný pochod', 5,'ATTACK',0,[ap(13), ar('ATTACK',2)],      'RARE'],
   ['055','Poslední vzdor', 2,'ATTACK',0,[ap(3), ar('ATTACK',1), cd(wB(5), ac(8))], 'EPIC'],
   ['056','Nájezdník',      3,'ATTACK',0,[sr('ATTACK',3), ap(4)],       'RARE'],
 
   // ── Stavba – Arcomage / Mravenci inspirace ────────────────────────────────
   ['057','Bašta',          3,'STONES',0,[bw(3), bc(5)],         'RARE'],
-  ['058','Obranný val',    0,'STONES',1,[bw(4)],               'EPIC'],
+  ['058','Obranný val',    0,'STONES',1,[bw(4)],               'RARE'],
   ['059','Pevnostní hrad', 4,'STONES',0,[bw(4), bc(6), dr('ATTACK',1)], 'RARE'],
   ['060','Chrám',         10,'STONES',0,[bc(18), ar('STONES',2)], 'EPIC'],
-  ['061','Tunely',         2,'STONES',0,[bc(4), aura('TUNNELS',1,0,true)], 'EPIC'],
+  ['061','Tunely',         2,'STONES',0,[bc(4), aura('TUNNELS',1,0,true)], 'RARE'],
   ['062','Obranná aliance',5,'STONES',0,[bw(7), bc(5), ar('STONES',2)], 'EPIC'],
   ['063','Věž strážní',    5,'STONES',0,[bw(11), am('STONES',1)],      'RARE'],
   ['064','Zásobník',       3,'STONES',0,[cd(cB(40), bc(10))],  'EPIC'],
@@ -176,7 +176,7 @@ const RAW = [
   ['067','Sabotér',        2,'MAGIC', 0,[ddr(['MAGIC','ATTACK','STONES','CHAOS'].map(r => ({ resType:r, amount:4 })))], 'RARE'],
   ['068','Demoralizace',   2,'MAGIC', 0,[dr('ATTACK',4), dc(1)], 'RARE'],
   ['069','Dvojitý agent',  4,'MAGIC', 0,[sr('MAGIC',3), sr('ATTACK',3), ar('CHAOS',2)], 'EPIC'],
-  ['070','Krize zásobování',4,'MAGIC',0,[dr('STONES',5), dr('ATTACK',5)], 'EPIC'],
+  ['070','Krize zásobování',4,'MAGIC',0,[dr('STONES',5), dr('ATTACK',5)], 'RARE'],
   ['071','Špión',          3,'MAGIC', 0,[sr('MAGIC',1), sr('ATTACK',1), sr('STONES',1), sr('CHAOS',1), ar('CHAOS',2)], 'EPIC'],
 
   // ── Zdroje + doly – Arcomage / Mravenci inspirace ──────────────────────────
@@ -191,8 +191,8 @@ const RAW = [
   ['080','Velkovýroba',   10,'MAGIC', 0,[am('MAGIC',2), am('ATTACK',2), am('STONES',2)], 'LEGENDARY'],
 
   // ── Stavba – nové posily (STONES buff) ─────────────────────────────────────
-  ['129','Příprava',       1,'STONES',0,[bw(2),bc(2),{ type:'DiscountRandomCard', delta:2, cardType:'Stavba', count:1 }], 'EPIC'],
-  ['081','Rychlá hradba',  2,'STONES',1,[bw(7)],               'RARE'],
+  ['129','Příprava',       1,'STONES',0,[bw(2),bc(2),{ type:'DiscountRandomCard', delta:2, cardType:'Stavba', count:1 }], 'RARE'],
+  ['081','Rychlá hradba',  2,'STONES',1,[bw(7)],               'COMMON'],
   ['082','Masivní zeď',    6,'STONES',0,[bw(18)],              'RARE'],
   ['083','Nouzové opevnění',3,'STONES',0,[cd(wB(10), bw(14))], 'RARE'],
   ['084','Velká oprava',   4,'STONES',0,[bw(5), bc(7)],        'COMMON'],
@@ -212,7 +212,7 @@ const RAW = [
 
   // ── Chaos (platí CHAOS) ──────────────────────────────────────────────────
   ['C01','Chaotická jiskra',0,'CHAOS',1,[ar('CHAOS',2)],       'RARE'],
-  ['C02','Entropie',        3,'MAGIC',0,[ar('CHAOS',5), dr('MAGIC',2)], 'EPIC'],
+  ['C02','Entropie',        3,'MAGIC',0,[ar('CHAOS',5), dr('MAGIC',2)], 'RARE'],
   ['C03','Chaotický důl',   3,'MAGIC',0,[am('CHAOS',1)],       'LEGENDARY'],
   ['C04','Krádež chaosu',   1,'MAGIC',1,[sr('CHAOS',3)],       'RARE'],
 
@@ -221,7 +221,7 @@ const RAW = [
   ['C06','Bouře chaosu',    6,'CHAOS',0,[ap(20)],              'EPIC'],
   ['C07','Chaotický štít',  4,'CHAOS',0,[bw(17)],              'EPIC'],
   ['C08','Zázrak chaosu',   5,'CHAOS',0,[bc(15)],              'LEGENDARY'],
-  ['C09','Chaotická krize', 7,'CHAOS',0,[dr('MAGIC',6), dr('ATTACK',6), dr('STONES',6), dr('CHAOS',6)], 'LEGENDARY'],
+  ['C09','Chaotická krize', 7,'CHAOS',0,[aura('FREEZE',2,0,true)], 'LEGENDARY'],
   ['C10','Chaotický drak', 11,'CHAOS',0,[ap(15), ac(12)],      'LEGENDARY'],
   ['C11','Chaos a řád',     4,'CHAOS',0,[bc(8), bw(8)],        'EPIC'],
   ['C12','Anarchie',        8,'CHAOS',0,[sr('MAGIC',5), sr('ATTACK',5), sr('STONES',5), sr('CHAOS',5)], 'LEGENDARY'],
@@ -250,13 +250,13 @@ const RAW = [
   // ── Chaos – přidání karet do balíčku ──────────────────────────────────────
   ['C21','Bezedný toulec',  1,'CHAOS',0,[ad('008',3)],         'RARE'],
   ['C22','Chaos manufaktura',2,'CHAOS',0,[ad('C05',2)],        'EPIC'],
-  ['C23','Nepodařený experiment',1,'CHAOS',0,[ad('C34',3)],    'RARE'],
+  ['C23','Nepodařený experiment',1,'CHAOS',0,[ad('C34',3)],    'EPIC'],
 
   // ── Chaos – nové generátory ───────────────────────────────────────────────
   ['C24','Temný rituál',    2,'MAGIC', 1,[ar('CHAOS',5)],       'RARE'],
   ['C25','Nestabilní vír',  1,'MAGIC', 1,[ar('CHAOS',2), ar('MAGIC',2)], 'RARE'],
   ['C26','Krvavá oběť',     1,'MAGIC', 1,[ar('CHAOS',3)],       'RARE'],
-  ['C27','Odraz magie',     2,'MAGIC', 0,[cd(rA('MAGIC',5), ar('CHAOS',7))], 'EPIC'],
+  ['C27','Odraz magie',     2,'MAGIC', 0,[cd(rA('MAGIC',5), ar('CHAOS',7))], 'RARE'],
   ['C28','Chaotická trofej',1,'MAGIC', 1,[sr('ATTACK',2), ar('CHAOS',2)], 'RARE'],
   ['C29','Bouřlivá mysl',   5,'MAGIC', 0,[ar('CHAOS',3), am('CHAOS',1)], 'EPIC'],
   ['C30','Chrám chaosu',    7,'MAGIC', 0,[am('CHAOS',2)],       'LEGENDARY'],
@@ -277,7 +277,7 @@ const RAW = [
   // ── Speciální útočné karty ────────────────────────────────────────────────
   ['098','Hod cihlou',     3,'ATTACK',0,[bw(-4), ap(11)],      'RARE'],
   ['099','Temný přenos',   8,'MAGIC', 0,[sca(10)],             'EPIC'],
-  ['100','Krvavý úder',    6,'ATTACK',0,[ap(7), sca(4)],       'RARE'],
+  ['100','Krvavý úder',    6,'ATTACK',0,[ap(7), sca(4)],       'EPIC'],
   ['104','Válečný trénink',4,'ATTACK',0,[ap(5), am('ATTACK',1)],'EPIC'],
   ['107','Prokletí',       3,'MAGIC', 0,[ap(3), ar('CHAOS',2), aura('HEX',2,2,true)], 'EPIC'],
   ['108','Likvidace',      3,'CHAOS', 0,[dbo()],               'EPIC'],
@@ -337,7 +337,7 @@ const RAW = [
   // ── Mechanika "Zahození" (testovací karty) ──────────────────────────────────
   // discardEffects (11. pozice) = alternativní efekt spuštěný MÍSTO effects,
   // pokud hráč kartu zahodí místo zahraje. Viz wiki/mechanics/discard.md.
-  ['132','Zoufalý žold',    2,'ATTACK',0,[ap(6)],              'COMMON', false, undefined, false, [ar('ATTACK',3)]],
+  ['132','Zoufalý žold',    2,'ATTACK',0,[ap(6)],              'RARE', false, undefined, false, [ar('ATTACK',3)]],
 
   // ── Mechanika "Zahození" (ostré karty) ───────────────────────────────────────
   ['133','Zamořené krysy',  3,'CHAOS', 0,[aod('134',3)],       'RARE',   false, undefined, false, []],
@@ -365,7 +365,7 @@ const RAW = [
   ['150','Tajná zásoba', 2,'STONES',0,[bw(6)], 'COMMON', false, undefined, false, [dc(1)]],
   ['C46','Entropická vlna', 6,'CHAOS',0,[ac(7), dr('MAGIC',3), dr('ATTACK',3), dr('STONES',3), dr('CHAOS',3)], 'RARE'],
   ['C47','Temná trhlina', 9,'CHAOS',0,[ap(16), sca(6)], 'EPIC'],
-  ['C48','Krvavý pakt',    1,'CHAOS',1,[bc(-4), ar('CHAOS',4), dc(1)], 'COMMON'],
+  ['C48','Krvavý pakt',    1,'CHAOS',1,[bc(-4), ar('CHAOS',4), dc(1)], 'EPIC'],
   ['151','Živá hradba',    7,'STONES',0,[ws()], 'LEGENDARY', false, undefined, false, [bw(-8)]],
   ['152','Nekromant',     10,'MAGIC', 0,[apd(1)], 'EPIC'],
   ['153','Kámen mudrců',   2,'MAGIC', 1,[dcv()], 'LEGENDARY'],
@@ -386,7 +386,7 @@ const RAW = [
   ['165','Kronikář věků',  3,'MAGIC', 0,[ddc(2)], 'RARE'],
   // 0.10.9 – archetypy Nekromant (kostlivci) a Aury
   ['166','Kostlivec',      1,'ATTACK',1,[ap(4)], 'COMMON'], // běžná karta (3 kopie); vkládají ji i Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak, Lich
-  ['167','Vyvolání nemrtvých',3,'MAGIC',0,[ach('166',3)], 'RARE', false, undefined, false, [ad('166',2)]],
+  ['167','Vyvolání nemrtvých',3,'MAGIC',0,[ach('166',3)], 'EPIC', false, undefined, false, [ad('166',2)]],
   ['168','Nemrtvá legie',  5,'MAGIC', 0,[aura('LEGION',3,5)], 'EPIC'],
   ['169','Kostěný drak',   8,'ATTACK',0,[apd(1,2,10)], 'EPIC'],
   ['170','Kniha zaklínadel',3,'MAGIC',1,[dct('AURA',4,2)], 'RARE'],
@@ -397,9 +397,9 @@ const RAW = [
   ['176','Pijavice',       5,'MAGIC', 0,[aura('LEECH',3,3,true)], 'RARE'],
   ['177','Prokletý idol',  2,'CHAOS', 0,[ap(3), rcu()], 'EPIC'],
   // 0.10.11 – karty do slabých cen (Kámen 1, Útok 2, Chaos 2, Útok 5, Kámen 5)
-  ['178','Stavbyvedoucí',  1,'STONES',0,[bc(3), aura('FOREMAN',3,1)], 'COMMON'],
+  ['178','Stavbyvedoucí',  1,'STONES',0,[bc(3), aura('FOREMAN',3,1)], 'RARE'],
   ['179','Krvácení',       4,'ATTACK',0,[ap(4), aura('BLEED',3,3,true)], 'RARE'],
-  ['180','Krysí doupě',    2,'CHAOS', 0,[ac(4), aod('134',1)], 'COMMON'],
+  ['180','Krysí doupě',    2,'CHAOS', 0,[ac(4), aod('134',1)], 'RARE'],
   ['181','Kostlivý vojevůdce',5,'ATTACK',0,[ap(11), ach('166',2)], 'EPIC'],
   ['182','Hradní kaple',   5,'STONES',0,[bc(9), ccl()], 'RARE'],
   ['183','Strážní věže',   5,'STONES',0,[bw(13), aura('WATCH',2,3,true)], 'EPIC'],

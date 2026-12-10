@@ -79,11 +79,13 @@ const val AURA_SABOTAGE = "SABOTAGE"            // Sabotáž – důl magie
 const val AURA_QUARRY_WRECK = "QUARRY_WRECK"    // Ničení kamenolomu – důl kamene
 const val AURA_TREACHERY = "TREACHERY"          // Zákeřnost – důl útoku
 const val AURA_GREAT_SABOTAGE = "GREAT_SABOTAGE" // Velká sabotáž – doly magie a kamene
+const val AURA_FREEZE = "FREEZE"                // Chaotická krize – všechny doly
 /** Které doly kletba blokuje (dokud trvá, důl na začátku tahu nevyrábí). */
 val MINE_BLOCK_AURAS: Map<String, List<ResourceType>> = mapOf(
     AURA_SHELLING to listOf(ResourceType.STONES), AURA_TUNNELS to listOf(ResourceType.ATTACK),
     AURA_SABOTAGE to listOf(ResourceType.MAGIC), AURA_QUARRY_WRECK to listOf(ResourceType.STONES),
-    AURA_TREACHERY to listOf(ResourceType.ATTACK), AURA_GREAT_SABOTAGE to listOf(ResourceType.MAGIC, ResourceType.STONES))
+    AURA_TREACHERY to listOf(ResourceType.ATTACK), AURA_GREAT_SABOTAGE to listOf(ResourceType.MAGIC, ResourceType.STONES),
+    AURA_FREEZE to listOf(ResourceType.MAGIC, ResourceType.ATTACK, ResourceType.STONES, ResourceType.CHAOS))
 /** Lich: trvalá aura (neubývá, Věčný plamen ji neprodlužuje) – tvoji Kostlivci útočí o amount víc, dokud trvá. */
 const val AURA_LICH = "LICH"
 /** Aury bez odpočtu kol: platí, dokud je nezruší Očista / Průzkumník nebo nevypadnou jako nejstarší. */
@@ -128,7 +130,7 @@ val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
     AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_CODEX to "185", AURA_CROWN to "186", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
     AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183", AURA_DRUMS to "027", AURA_ZEAL to "125", AURA_FLOW to "126",
-    AURA_SHELLING to "021", AURA_TUNNELS to "061", AURA_SABOTAGE to "C13", AURA_QUARRY_WRECK to "C14", AURA_TREACHERY to "C15", AURA_GREAT_SABOTAGE to "C16")
+    AURA_SHELLING to "021", AURA_TUNNELS to "061", AURA_SABOTAGE to "C13", AURA_QUARRY_WRECK to "C14", AURA_TREACHERY to "C15", AURA_GREAT_SABOTAGE to "C16", AURA_FREEZE to "C09")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
 val TICK_AURAS = setOf(AURA_HEX, AURA_PRICE, AURA_LEECH, AURA_MASONS, AURA_CAMP, AURA_PLAGUE, AURA_BLOOD_MOON, AURA_BONFIRE, AURA_FORGE, AURA_OBSERVATORY, AURA_SINKHOLE, AURA_CRIPPLE,

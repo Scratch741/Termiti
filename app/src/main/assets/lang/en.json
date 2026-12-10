@@ -1024,7 +1024,7 @@
     },
     "092": {
       "name": "Strategic Construction",
-      "desc": "Walls +5. Choose 1 of the top 4 cards of your deck and draw it."
+      "desc": "Walls +5.\nChoose 1 of the top 4 cards of your deck and draw it."
     },
     "093": {
       "name": "Brick by Brick",
@@ -1080,7 +1080,7 @@
     },
     "C09": {
       "name": "Chaos Crisis",
-      "desc": "Opponent loses 6 of each resource."
+      "desc": "**Curse (2):** none of the opponent's mines produce."
     },
     "C10": {
       "name": "Chaos Dragon",
@@ -1268,7 +1268,7 @@
     },
     "110": {
       "name": "Recollection",
-      "desc": "**Decision:** choose 1 card from your discard pile."
+      "desc": "**Decision:**\nchoose 1 card from your discard pile."
     },
     "111": {
       "name": "Intuition",

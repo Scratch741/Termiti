@@ -1024,7 +1024,7 @@
     },
     "092": {
       "name": "Strategická výstavba",
-      "desc": "Hradby +5. Vyber si 1 kartu z horních 4 karet svého balíčku."
+      "desc": "Hradby +5.\nVyber si 1 kartu z horních 4 karet svého balíčku."
     },
     "093": {
       "name": "Cihla na cihlu",
@@ -1080,7 +1080,7 @@
     },
     "C09": {
       "name": "Chaotická krize",
-      "desc": "Soupeř ztratí 6 od každého zdroje."
+      "desc": "**Kletba (2):** žádný soupeřův důl nevyrábí."
     },
     "C10": {
       "name": "Chaotický drak",
@@ -1268,7 +1268,7 @@
     },
     "110": {
       "name": "Vzpomínka",
-      "desc": "**Rozhodnutí:** Vyber si 1 kartu z odhazovacího balíčku."
+      "desc": "**Rozhodnutí:**\nVyber si 1 kartu z odhazovacího balíčku."
     },
     "111": {
       "name": "Intuice",

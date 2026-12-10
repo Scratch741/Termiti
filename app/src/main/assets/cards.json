@@ -118,8 +118,8 @@
         "amount": 2
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -792,7 +792,7 @@
         }
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1230,8 +1230,8 @@
         "amount": 2
       }
     ],
-    "rarity": "RARE",
-    "maxCopies": 2,
+    "rarity": "COMMON",
+    "maxCopies": 3,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -1254,7 +1254,7 @@
         "amount": 2
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1355,7 +1355,7 @@
         "amount": 4
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1433,7 +1433,7 @@
         "onOpponent": true
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1667,7 +1667,7 @@
         "amount": 5
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1987,7 +1987,7 @@
         "count": 1
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2006,8 +2006,8 @@
         "amount": 7
       }
     ],
-    "rarity": "RARE",
-    "maxCopies": 2,
+    "rarity": "COMMON",
+    "maxCopies": 3,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -2415,7 +2415,7 @@
         "amount": 2
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2546,24 +2546,11 @@
     "isCombo": false,
     "effects": [
       {
-        "type": "DrainResource",
-        "resType": "MAGIC",
-        "amount": 6
-      },
-      {
-        "type": "DrainResource",
-        "resType": "ATTACK",
-        "amount": 6
-      },
-      {
-        "type": "DrainResource",
-        "resType": "STONES",
-        "amount": 6
-      },
-      {
-        "type": "DrainResource",
-        "resType": "CHAOS",
-        "amount": 6
+        "type": "AddAura",
+        "kind": "FREEZE",
+        "turns": 2,
+        "amount": 0,
+        "onOpponent": true
       }
     ],
     "rarity": "LEGENDARY",
@@ -3026,7 +3013,7 @@
         "count": 3
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -3119,7 +3106,7 @@
         }
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -3509,7 +3496,7 @@
         "amount": 4
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -4310,8 +4297,8 @@
         "amount": 6
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [
@@ -4849,8 +4836,8 @@
         "count": 1
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "EPIC",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -5306,7 +5293,7 @@
         "count": 3
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -5534,8 +5521,8 @@
         "amount": 1
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -5584,8 +5571,8 @@
         "count": 1
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],

@@ -116,7 +116,7 @@ function curseCardPool() {
 
 /** Kletby blokující doly (dřív BlockMine): druh → blokované doly. Klient MINE_BLOCK_AURAS. */
 const MINE_BLOCK_AURAS = { SHELLING: ['STONES'], TUNNELS: ['ATTACK'], SABOTAGE: ['MAGIC'], QUARRY_WRECK: ['STONES'],
-  TREACHERY: ['ATTACK'], GREAT_SABOTAGE: ['MAGIC', 'STONES'] };
+  TREACHERY: ['ATTACK'], GREAT_SABOTAGE: ['MAGIC', 'STONES'], FREEZE: ['MAGIC', 'ATTACK', 'STONES', 'CHAOS'] };
 /** Kolik kol je který důl ještě zablokovaný kletbou – jen pro zobrazení (starší klienti čtou mineBlockedTurns). */
 function mineBlockedTurns(state) {
   const out = { MAGIC: 0, ATTACK: 0, STONES: 0 };
@@ -136,7 +136,7 @@ function convertResource(state, from, to) {
 const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'WATCH']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
 const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH',
-  'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE']);
+  'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE', 'FREEZE']);
 /** Náhodná kletba na soupeře (Prokletý idol, Sinister) – všech 14 kleteb s hodnotami karet, které je sesílají. Klient RANDOM_CURSES. */
 const RANDOM_CURSES = [
   ['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 3], ['PRICE', 1, 1], ['HEX', 2, 2], ['BLEED', 3, 3],
@@ -149,7 +149,7 @@ const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49'
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
   FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126',
-  SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16' };
+  SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16', FREEZE: 'C09' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
 /** Kostlivec – vkládaná karta (Vyvolání nemrtvých, Nemrtvá legie, Kostěný drak). */
