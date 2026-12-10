@@ -297,6 +297,9 @@ class AppStrings(
     val setSun: String by values
     val setEastern: String by values
     val setCelestial: String by values
+    val setNorman: String by values
+    val setGothic: String by values
+    val setBishop: String by values
     val skinBone: String by values
     val skinDwarven: String by values
     val skinViking: String by values

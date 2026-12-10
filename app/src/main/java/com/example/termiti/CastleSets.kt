@@ -30,7 +30,10 @@ val CASTLE_SETS = listOf(
     CastleSet("castle_player_24", R.drawable.castle_player_24, "wall_player17", R.drawable.wall_player17),
     CastleSet("castle_player_25", R.drawable.castle_player_25, "wall_player18", R.drawable.wall_player18),
     CastleSet("castle_player_26", R.drawable.castle_player_26, "wall_player19", R.drawable.wall_player19),
-    CastleSet("castle_player_27", R.drawable.castle_player_27, "wall_player20", R.drawable.wall_player20)
+    CastleSet("castle_player_27", R.drawable.castle_player_27, "wall_player20", R.drawable.wall_player20),
+    CastleSet("castle_player_28", R.drawable.castle_player_28, "wall_player21", R.drawable.wall_player21),
+    CastleSet("castle_player_29", R.drawable.castle_player_29, "wall_player22", R.drawable.wall_player22),
+    CastleSet("castle_player_30", R.drawable.castle_player_30, "wall_player23", R.drawable.wall_player23)
 )
 
 /** Sety lokací kampaně (hráč si je nevybírá). */
@@ -90,6 +93,9 @@ internal fun castleSetLabel(id: String): String {
         "castle_player_25" -> s.setSun
         "castle_player_26" -> s.setEastern
         "castle_player_27" -> s.setCelestial
+        "castle_player_28" -> s.setNorman
+        "castle_player_29" -> s.setGothic
+        "castle_player_30" -> s.setBishop
         else               -> s.castleClassic
     }
 }

@@ -1133,13 +1133,15 @@ wss.on('connection', (ws, req) => {
           'castle_player_11', 'castle_player_12', 'castle_player_13',
           'castle_player_14', 'castle_player_15', 'castle_player_16', 'castle_player_17', 'castle_player_18',
           'castle_player_19', 'castle_player_20', 'castle_player_21',
-          'castle_player_22', 'castle_player_23', 'castle_player_24', 'castle_player_25', 'castle_player_26', 'castle_player_27'
+          'castle_player_22', 'castle_player_23', 'castle_player_24', 'castle_player_25', 'castle_player_26', 'castle_player_27',
+          'castle_player_28', 'castle_player_29', 'castle_player_30'
         ]);
         const castleSkin = KNOWN_CASTLE_SKINS.has(msg.castleSkin) ? msg.castleSkin : 'castle_player';
         // Skin hradby – přijmi jen povolené hodnoty
         const KNOWN_WALL_SKINS = new Set(['wall_player', 'wall_player2', 'wall_player3', 'wall_player4', 'wall_player5', 'wall_player6',
           'wall_player7', 'wall_player8', 'wall_player9', 'wall_player10', 'wall_player11',
-          'wall_player12', 'wall_player13', 'wall_player14', 'wall_player15', 'wall_player16', 'wall_player17', 'wall_player18', 'wall_player19', 'wall_player20']);
+          'wall_player12', 'wall_player13', 'wall_player14', 'wall_player15', 'wall_player16', 'wall_player17', 'wall_player18', 'wall_player19', 'wall_player20',
+          'wall_player21', 'wall_player22', 'wall_player23']);
         const wallSkin = KNOWN_WALL_SKINS.has(msg.wallSkin) ? msg.wallSkin : 'wall_player';
         // Prapor (Profil → Vzhled) – přijmi jen povolené; neznámý = null → klient soupeři vylosuje
         const KNOWN_BANNERS = new Set(['banner_blue', 'banner_red', 'banner_green', 'banner_purple', 'banner_black',
