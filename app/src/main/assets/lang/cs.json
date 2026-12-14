@@ -1888,82 +1888,82 @@
     "cit_warrior": {
       "name": "Temný Válečník",
       "title": "Sekáč bez milosti",
-      "desc": "35 karet čistého útoku. Výstavba nestačí — zaútočíš nebo zemřeš."
+      "desc": "Bubny, sekery a krvácení. Zaútoč, nebo zemři."
     },
     "cit_guardian": {
       "name": "Temný Strážce",
       "title": "Pevná ruka temnoty",
-      "desc": "Útočí i brání. Výstavba na 90 je tvá jediná alternativa."
+      "desc": "Drží hradby a pomalu staví. Vyhraješ i výstavbou na 90."
     },
     "cit_saboteur": {
       "name": "Sabotér",
       "title": "Mistr sabotáže",
-      "desc": "Okrade tě ještě před startem. Ruka 3 karty, bez útoku a kamenů."
+      "desc": "Krade zdroje, boří doly. Ruka 3 karty, důl útoku −1."
     },
     "cit_dragon": {
       "name": "Ohnivý Drak",
       "title": "Dech zkázy",
-      "desc": "38 karet ohně. Startuje s 5 v ruce. Zabudovat nelze."
+      "desc": "Ohnivé koule na hrad, plameny na hradby. Zabudovat se nedá."
     },
     "cit_general": {
       "name": "Temný Generál",
       "title": "Pravá ruka Pána",
-      "desc": "42 karet, startuje se 6. Začínáš oslaben. Útočíš nebo prohraješ."
+      "desc": "Rekruti, bubny a polní tábor. Hrad −3, hradby −3."
     },
     "cit_lord": {
       "name": "Temný Pán",
       "title": "Vládce temnoty",
-      "desc": "48 karet, 7 startovních. Démon i Drak. Výstavba = smrt. Jednorázová odměna: 200 XP."
+      "desc": "Kletby, krádeže a Démon na konec. Hrad −3."
     },
     "drg_warden": {
       "name": "Dračí Strážce",
       "title": "Ochránce bran",
-      "desc": "Brána do říše. Útok a Chaos v jednom. Hrad −3."
+      "desc": "Brána do říše. Těžké údery zpoza pevné zdi."
     },
     "drg_shaman": {
       "name": "Dračí Šaman",
       "title": "Mistr chaosu",
-      "desc": "Kouzlí chaosem. Sabotoval tvůj útok – důl magie −1."
+      "desc": "Mění magii v chaos a chaos v plameny. Hrad −3."
     },
     "drg_rider": {
       "name": "Dračí Jezdec",
       "title": "Sedlo z plamenů",
-      "desc": "Startuje s 5 kartami. Hrad −3, hradby −3."
+      "desc": "Rychlé údery v řadě za sebou. Hrad −3, hradby −3."
     },
     "drg_saboteur": {
       "name": "Entropický Sabotér",
       "title": "Rozsévač chaosu",
-      "desc": "Zničil tvůj kamenolom a vyprázdnil zásoby. Důl kamene −1."
+      "desc": "Krade karty a zdražuje je. Důl kamene −1."
     },
     "drg_wyrm": {
       "name": "Starý Wyrm",
       "title": "Žijící rána",
-      "desc": "Přepadne tě dřív, než procitnete. Ruka 3, hrad −5."
+      "desc": "Rány po něm krvácejí celá kola. Přepadne tě s 3 kartami v ruce."
     },
     "drg_general": {
       "name": "Dračí Generál",
       "title": "Velitel spálené země",
-      "desc": "5 karet a 3 typy dolů. Útok nebo záhuba. Hrad −5, hradby −5."
+      "desc": "Spálí hradby i doly, pak pošle vojsko. Hrad −3."
     },
     "drg_venom": {
       "name": "Jedovatý Drak",
       "title": "Zkáza z dálky",
-      "desc": "Otráví tvůj výcvikový tábor. Důl útoku −1, hrad −5."
+      "desc": "Jed, krysy a kletba za kletbou. Hodí se Očista. Důl útoku −1."
     },
     "drg_tyrant": {
       "name": "Dračí Tyran",
       "title": "Ohnivý trůn",
-      "desc": "6 karet, 3 typy dolů. Legendy v balíčku. Hrad −5, hradby −5."
+      "desc": "Draci, lámači bran a sekery. Hrad −3, hradby −3."
     },
     "drg_archon": {
       "name": "Dračí Archon",
       "title": "Pravá ruka Impéria",
-      "desc": "6 karet, 3 doly navíc. Hrad −7, hradby −5, důl magie −1."
+      "desc": "Zatmění, zrcadla a neprůrazná magie. Hrad −5, hradby −5."
     },
     "drg_emperor": {
       "name": "Dračí Císař",
       "title": "Vládce věčného plamene",
-      "desc": "55 karet, 7 startovních. Drak, Démon i Chaos drak. Hrad −8, hradby −8. Jednorázová odměna: 200 XP."
+      "desc": "Čtyři druhy draků a aury, které nevyhasnou. Hrad −3."
     }
   }
 }

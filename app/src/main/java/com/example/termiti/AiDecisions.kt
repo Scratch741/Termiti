@@ -290,9 +290,13 @@ private fun resName(t: ResourceType, ls: AppStrings) = when (t) {
     ResourceType.MAGIC -> ls.resMagic; ResourceType.ATTACK -> ls.resAttack; ResourceType.STONES -> ls.resStone; ResourceType.CHAOS -> ls.resChaos
 }
 
+/** Arty voleb Válečné rady "164" v pořadí voleb: útok, hradby, surovina útok. */
+private val WAR_COUNCIL_ARTS = listOf(R.drawable.art_rada_utok, R.drawable.art_rada_hradby, R.drawable.art_rada_zbrane)
+
 /**
- * Válečná rada: volby jako karty (id `__eff_N`). Art podle efektu – útok = Silný úder, hradby = Kamenný val,
- * surovina = obrázek suroviny; jinak art karty, která rozhodnutí vyvolala. Sdílí offline i online nabídka.
+ * Válečná rada: volby jako karty (id `__eff_N`) s vlastními arty ([WAR_COUNCIL_ARTS]). Jiná karta se stejným
+ * efektem: art podle efektu – útok = Silný úder, hradby = Kamenný val, surovina = obrázek suroviny, jinak art
+ * karty, která rozhodnutí vyvolala. Sdílí offline i online nabídka.
  */
 fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>, ls: AppStrings): List<Card> {
     val src = allCards.firstOrNull { fx in it.effects }
@@ -305,17 +309,19 @@ fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>,
         } ?: src ?: return@mapIndexedNotNull null
         val text = effectOptionText(effs, ls)
         val res = first as? CardEffect.AddResource
+        val own = if (src?.baseId == "164") WAR_COUNCIL_ARTS.getOrNull(i) else null
         tmpl.copy(id = "__eff_$i", name = text.removeSuffix("."), description = text, localizationId = "__eff_$i",
             cost = 0, costModifier = 0, isCombo = false, effects = effs, discardEffects = emptyList(), isPlaceholder = true,
             costType = res?.type ?: tmpl.costType,
-            artResId = when (res?.type) {
+            artResId = own ?: when (res?.type) {
                 ResourceType.MAGIC  -> R.drawable.art_placeholder_magie
                 ResourceType.ATTACK -> R.drawable.art_placeholder_utok
                 ResourceType.STONES -> R.drawable.art_placeholder_kamen
                 ResourceType.CHAOS  -> R.drawable.art_placeholder_chaos
                 null -> tmpl.artResId
             },
-            artScale = if (res != null) 0.80f else tmpl.artScale, artBiasY = if (res != null) -0.5f else tmpl.artBiasY)
+            artScale = if (own != null) 1f else if (res != null) 0.80f else tmpl.artScale,
+            artBiasY = if (own != null) 0f else if (res != null) -0.5f else tmpl.artBiasY)
     }
 }
 

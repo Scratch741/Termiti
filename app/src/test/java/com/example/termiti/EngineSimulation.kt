@@ -115,9 +115,10 @@ class EngineSimulation {
     }
 
     /** Hra mezi připravenými stranami (balíček zamíchaný, ruka líznutá) – A = playerState. */
-    private fun playStates(a: PlayerState, b: PlayerState, target: Int): Outcome {
+    private fun playStates(a: PlayerState, b: PlayerState, target: Int, targetB: Int = target,
+                           onPlay: ((side: Int, card: Card, played: Boolean) -> Unit)? = null): Outcome {
         val gs = GameState(playerState = a, aiState = b, currentTurn = 1,
-                           playerWinTarget = target, aiWinTarget = target)
+                           playerWinTarget = target, aiWinTarget = targetB)
         val aStarts = Random.nextBoolean()
         var aTurn = aStarts
         var first = true
@@ -145,6 +146,7 @@ class EngineSimulation {
             val turn = if (me.hand.isEmpty() && me.deck.isEmpty()) TurnEnd(waited = true)
                        else playTurn(me, opp, gs, oppWaited) { card, played ->
                            val side = if (aTurn) 0 else 1
+                           onPlay?.invoke(side, card, played)
                            if (card.baseId == trackId) {
                                if (played) { if (track.playedRound[side] == 0) track.playedRound[side] = gs.currentTurn }
                                else track.discarded[side]++
@@ -203,7 +205,9 @@ class EngineSimulation {
     @Volatile private var weakP = 0.0
 
     private fun chooseAction(me: PlayerState, opp: PlayerState, gs: GameState, canDiscard: Boolean, oppWaited: Boolean): AiAction {
-        val c = aiChooseAction(me, opp, gs.playerWinTarget, gs.aiWinTarget, canDiscard = canDiscard, playerWaited = oppWaited)
+        // Cíle stavby se v kampani liší: první = můj, druhý = soupeřův
+        val (mine, his) = if (me === gs.aiState) gs.aiWinTarget to gs.playerWinTarget else gs.playerWinTarget to gs.aiWinTarget
+        val c = aiChooseAction(me, opp, mine, his, canDiscard = canDiscard, playerWaited = oppWaited)
         if (c !is AiAction.Play || weakSide.get() !== me || Random.nextDouble() >= weakP) return c
         val playable = me.hand.filter { !it.isPlaceholder && (it.isXCost || (me.resources[it.costType] ?: 0) >= it.effectiveCost) }
         return if (playable.isEmpty()) c else AiAction.Play(playable.random())
@@ -267,7 +271,7 @@ class EngineSimulation {
                         maxHandSize = maxHand,
                         opponentMaxHandSize = maxHand
                     )
-                    resolveDecisions(card, me, opp, gs.playerWinTarget)
+                    resolveDecisions(card, me, opp, if (me === gs.aiState) gs.aiWinTarget else gs.playerWinTarget)
                     me.preCostResources = null
                     if (card.costType == ResourceType.ATTACK) me.attackCardsThisTurn++
                     val prevLast = me.lastPlayedCard
@@ -1427,6 +1431,94 @@ class EngineSimulation {
         }
         println(out)
         File("build").takeIf { it.isDirectory }?.let { File(it, "engine-sim.txt").writeText(out.toString()) }
+    }
+
+    // ── Kampaň: obtížnost soupeřů ─────────────────────────────────────────────
+    /** Hráč proti soupeři kampaně – stejné sestavení jako GameViewModel.createCampaignState (bez pasivních schopností). */
+    private fun campaignGame(deck: Map<String, Int>, o: CampaignOpponent,
+                             onPlay: ((Int, Card, Boolean) -> Unit)? = null): Outcome {
+        fun cards(m: Map<String, Int>) = m.flatMap { (id, n) -> List(n) { byId.getValue(id) } }.withUniqueIds().shuffled()
+        val h = o.playerHandicap
+        val player = PlayerState(castleHP = (30 + h.extraCastle).coerceAtLeast(5), wallHP = (15 + h.extraWall).coerceAtLeast(0)).also {
+            it.resources[ResourceType.MAGIC]  = h.extraMagic.coerceAtLeast(0)
+            it.resources[ResourceType.ATTACK] = h.extraAttack.coerceAtLeast(0)
+            it.resources[ResourceType.STONES] = h.extraStones.coerceAtLeast(0)
+            for ((t, d) in h.extraMines) it.mines[t] = ((it.mines[t] ?: 0) + d).coerceAtLeast(0)
+            it.deck.addAll(cards(deck)); it.drawCards(o.playerStartHandSize.coerceIn(1, 7))
+        }
+        val ai = PlayerState(castleHP = o.aiCastle, wallHP = o.aiWall, maxWall = o.aiMaxWall).also {
+            for ((t, d) in o.aiExtraMines) it.mines[t] = ((it.mines[t] ?: 0) + d).coerceAtLeast(0)
+            it.resources[ResourceType.MAGIC] = o.aiStartMagic
+            it.resources[ResourceType.ATTACK] = o.aiStartAttack
+            it.resources[ResourceType.STONES] = o.aiStartStones
+            it.deck.addAll(cards(o.deckCardCounts)); it.drawCards(o.aiStartHandSize.coerceIn(1, 10))
+        }
+        return playStates(player, ai, o.winTarget, o.aiWinTarget, onPlay)
+    }
+
+    /**
+     * Křivka obtížnosti kampaně: každý soupeř proti všem presetům (hráče hraje AI – člověk hraje líp,
+     * čísla jsou pro POROVNÁNÍ soupeřů mezi sebou). Vypíše výhry hráče (průměr, 3 nejlepší šablony,
+     * nejhorší), délku hry a jak hry končí.
+     *   ENGINE_SIM_CAMPAIGN="loc_citadel" (začátek id lokace nebo soupeře, "all" = vše, víc přes čárku),
+     *   ENGINE_SIM_GAMES (her na šablonu, výchozí 200), ENGINE_SIM_CARDS=1 = i využití karet soupeře.
+     * Výsledek: app/build/engine-campaign.txt
+     */
+    @Test
+    fun campaignCurve() {
+        val want = System.getenv("ENGINE_SIM_CAMPAIGN")
+        assumeTrue("Spouští se jen s ENGINE_SIM_CAMPAIGN", want != null)
+        val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 200
+        val keys = want!!.split(',').map { it.trim() }
+        val showCards = System.getenv("ENGINE_SIM_CARDS") != null
+        val decks = presetDecks
+        val out = StringBuilder()
+        out.appendLine("Kampaň – výhry hráče (hraje AI) proti soupeři, ${decks.size} šablon × $n her")
+        out.appendLine(String.format("%-22s %6s %6s %6s %5s | %6s %6s | %6s %6s %6s", "soupeř", "průměr", "top 3", "nejhor", "kola", "H boří", "H staví", "S boří", "S staví", "hrad"))
+        val threads = Runtime.getRuntime().availableProcessors()
+        val pool = Executors.newFixedThreadPool(threads)
+        try {
+            for (loc in CampaignData.locations) {
+                val opps = loc.opponents.filter { o -> keys.any { it == "all" || loc.id.startsWith(it) || o.id.startsWith(it) } }
+                if (opps.isEmpty()) continue
+                out.appendLine("── ${loc.name}")
+                for (o in opps) {
+                    val plays = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicIntegerArray>()
+                    val perDeck = decks.map { (name, d) ->
+                        name to pool.submit<DoubleArray> {
+                            val r = DoubleArray(7)   // výhry, kola, H boří, H staví, S boří, S staví, na HP
+                            repeat(n) {
+                                val res = campaignGame(d, o) { side, card, played ->
+                                    if (showCards && side == 1) plays.computeIfAbsent(card.baseId) { java.util.concurrent.atomic.AtomicIntegerArray(2) }.incrementAndGet(if (played) 0 else 1)
+                                }
+                                if (isWinA(res.result)) r[0] += 1.0 else if (!isWinB(res.result)) r[0] += 0.5
+                                r[1] += res.rounds.toDouble()
+                                when (res.result) {
+                                    GameResult.AI_CASTLE_DESTROYED     -> r[2]++
+                                    GameResult.PLAYER_CASTLE_BUILT     -> r[3]++
+                                    GameResult.PLAYER_CASTLE_DESTROYED -> r[4]++
+                                    GameResult.AI_CASTLE_BUILT         -> r[5]++
+                                    else                               -> r[6]++
+                                }
+                            }
+                            r
+                        }
+                    }.map { (name, f) -> name to f.get() }
+                    val win = perDeck.map { it.first to 100 * it.second[0] / n }.sortedByDescending { it.second }
+                    fun avg(i: Int) = perDeck.sumOf { it.second[i] } / (decks.size * n)
+                    out.appendLine(String.format("%-22s %5.1f%% %5.1f%% %5.1f%% %5.1f | %5.0f%% %5.0f%% | %5.0f%% %5.0f%% %5.0f%%   %s",
+                        o.name, win.map { it.second }.average(), win.take(3).map { it.second }.average(), win.last().second, avg(1),
+                        100 * avg(2), 100 * avg(3), 100 * avg(4), 100 * avg(5), 100 * avg(6),
+                        "top: " + win.take(3).joinToString { it.first.substringAfter(' ') } + " | dno: " + win.last().first.substringAfter(' ')))
+                    if (showCards) out.appendLine("      " + o.deckCardCounts.keys.joinToString(", ") { id ->
+                        val a = plays[id]; val g = (decks.size * n).toDouble()
+                        "${byId.getValue(id).name} ${"%.2f".format((a?.get(0) ?: 0) / g)}/${"%.2f".format((a?.get(1) ?: 0) / g)}"
+                    })
+                }
+            }
+        } finally { pool.shutdown() }
+        println(out)
+        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-campaign.txt").writeText(out.toString()) }
     }
 
     // ── Roguelike: celé runy proti generovaným soupeřům ─────────────────────────

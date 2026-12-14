@@ -7,6 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
@@ -31,7 +35,40 @@ private enum class Screen {
     PROFILE_SETUP,
     MENU, PLAY_MENU, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
     CAMPAIGN_MAP, CAMPAIGN_LOCATION, CAMPAIGN_GAME, CAMPAIGN_RESULT, CAMPAIGN_REVIEW,
-    SHOP, LEADERBOARD
+    SHOP, LEADERBOARD;
+
+    /** Stránka menu (bez běžící hry): při přechodu může chvíli zůstat vykreslená pod novou. */
+    val isPage: Boolean get() = when (this) {
+        MENU, PLAY_MENU, DECK_BUILDER, ONLINE_MP, SETTINGS, PROFILE, SHOP, LEADERBOARD, CAMPAIGN_MAP, CAMPAIGN_LOCATION -> true
+        else -> false
+    }
+}
+
+private const val PAGE_FADE_MS = 170
+
+/**
+ * Krátký přechod mezi obrazovkami. Stránky menu se prolnou: stará zůstane pod novou, dokud se nová
+ * neobjeví (společné pozadí se tak ani nehne). Hra, výsledek a roguelike se jen rozsvítí z černé –
+ * stará obrazovka mizí hned, protože její stav (zápas, soupeř) už při odchodu neplatí. Stejně tak online:
+ * odchod ho odpojí a pod novou stránkou by probliklo „Připojování“ – menu se tam jen krátce rozjasní.
+ */
+@Composable
+private fun ScreenFade(screen: Screen, content: @Composable (Screen) -> Unit) {
+    val track = remember { arrayOf<Screen?>(null, null) }   // [0] = aktuální, [1] = předchozí
+    if (track[0] != screen) { track[1] = track[0]; track[0] = screen }
+    val from  = track[1]
+    val alpha = remember(screen) { Animatable(when (from) { null -> 1f; Screen.ONLINE_MP -> 0.5f; else -> 0f }) }
+    var done by remember(screen) { mutableStateOf(from == null) }
+    LaunchedEffect(screen) {
+        if (done) return@LaunchedEffect
+        withFrameNanos { }   // první snímek nové obrazovky bývá dlouhý – z přechodu by ukousl půlku
+        alpha.animateTo(1f, tween(PAGE_FADE_MS, easing = LinearOutSlowInEasing))
+        done = true
+    }
+    val under = from?.takeIf { !done && it.isPage && it != Screen.ONLINE_MP && screen.isPage }
+    for (s in listOfNotNull(under, screen)) key(s) {
+        Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = if (s == screen) alpha.value else 1f }) { content(s) }
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -150,7 +187,7 @@ class MainActivity : ComponentActivity() {
                     // Sleduj aktuální obrazovku pro crash reporting
                     CrashReporter.lastScreen = screen.name
 
-                    when (screen) {
+                    ScreenFade(screen) { shown -> when (shown) {
 
                         // ── Profil ────────────────────────────────────────────
                         Screen.PROFILE_SETUP -> ProfileSetupScreen(
@@ -349,7 +386,7 @@ class MainActivity : ComponentActivity() {
                             )
                             null -> { screen = Screen.PLAY_MENU }
                         }
-                    }
+                    } }
                     // Hláška o neúplném balíčku – nad obrazovkou, ze které se hra spouštěla
                     incompleteDeck?.let { deck ->
                         val s = LocalStrings.current

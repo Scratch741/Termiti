@@ -86,7 +86,11 @@ data class DragGhost(val card: Card, val rect: Rect, val zone: DragZone, val pla
     /** Místo držení (podíl šířky a výšky karty) – kolem něj se karta naklání. */
     val grab: Offset = Offset(0.5f, 0.35f),
     /** Splněná podmínka (fajfka / křížek) a hodnota X – stejně jako na kartě v ruce. */
-    val conditionMet: Boolean? = null, val xPreview: Int? = null)
+    val conditionMet: Boolean? = null, val xPreview: Int? = null,
+    /** Návrat do ruky: 0 = drží ji prst, 1 = leží přesně na své kartě v ruce ([landScale], [landRot]). */
+    val land: Float = 0f, val landScale: Float = 1f, val landRot: Float = 0f,
+    /** Prolnutí na konci návratu: 1 → 0, pod kopií už je vidět karta v ruce. */
+    val fade: Float = 1f)
 
 enum class DragZone { NONE, PLAY, DISCARD }
 
@@ -320,14 +324,22 @@ private fun DragGhostView(flight: FlightOverlayState, ghost: DragGhost) {
                     )
                 }
                 .requiredSize(100.dp, 140.dp)
+                // Návrat do ruky: kolem středu karty doroste do velikosti a natočení, jaké má ve vějíři
                 .graphicsLayer {
+                    val k = 1f + (ghost.landScale - 1f) * ghost.land
+                    scaleX = k; scaleY = k
+                    rotationZ = ghost.landRot * ghost.land
+                    alpha = ghost.fade
+                }
+                .graphicsLayer {
+                    val free = (1f - ghost.land).coerceIn(0f, 1f)     // náklon za pohybem při dosednutí odezní
                     if (DRAG_TILT_FULL) {
-                        rotationZ = tiltZ
-                        rotationY = tiltZ * 0.8f
-                        rotationX = tiltX
+                        rotationZ = tiltZ * free
+                        rotationY = tiltZ * 0.8f * free
+                        rotationX = tiltX * free
                         transformOrigin = TransformOrigin(ghost.grab.x, ghost.grab.y)   // otáčí se kolem prstu
                     } else {
-                        rotationY = tiltZ * 1.4f                          // jen otočení kolem svislé osy
+                        rotationY = tiltZ * 1.4f * free                          // jen otočení kolem svislé osy
                     }
                     cameraDistance = 10f * density
                 }

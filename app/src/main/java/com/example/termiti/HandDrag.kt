@@ -54,6 +54,8 @@ internal fun Modifier.cardDragToPlay(
     slopDp: androidx.compose.ui.unit.Dp? = null,
     /** Natočení karty v ruce (vějíř Arény) – tažená kopie se z něj narovná. */
     rotation: () -> Float = { 0f },
+    /** Zvětšení karty v ruce (vějíř Arény je menší) – na tuhle velikost se vracející se karta usadí. */
+    handScale: () -> Float = { 1f },
     /** Fajfka / křížek podmínky a hodnota X na tažené kopii. */
     conditionMet: Boolean? = null,
     xPreview: Int? = null
@@ -65,6 +67,10 @@ internal fun Modifier.cardDragToPlay(
     val natW = with(density) { 100.dp.toPx() }
     val natH = with(density) { 140.dp.toPx() }
     val scope  = rememberCoroutineScope()
+    // Běžící návrat do ruky – nové uchopení karty ho zruší
+    val back   = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    val rotNow   by rememberUpdatedState(rotation)
+    val scaleNow by rememberUpdatedState(handScale)
     val play     by rememberUpdatedState(onPlay)
     val discard  by rememberUpdatedState(onDiscard)
     val cond     by rememberUpdatedState(conditionMet)
@@ -120,6 +126,7 @@ internal fun Modifier.cardDragToPlay(
             } else awaitTouchSlopOrCancellation(down.id) { change, over ->
                 if (anyDirection || abs(over.y) > abs(over.x)) change.consume()
             } ?: return@awaitEachGesture
+            back[0]?.cancel()
             val src  = flight.sources[card.id] ?: return@awaitEachGesture
             val base = Rect(src.center.x - natW / 2f, src.center.y - natH / 2f, src.center.x + natW / 2f, src.center.y + natH / 2f)
 
@@ -154,13 +161,21 @@ internal fun Modifier.cardDragToPlay(
                     }
                     release(base.translate(a.value)) { discard() }
                 }
-                else -> scope.launch {
+                else -> back[0] = scope.launch {
                     // Návrat do ruky; puštěná nad bojištěm, ale nejde zahrát (suroviny) → vibrace „ne“
                     if (zone == DragZone.PLAY) Haptics.deny()
-                    val a = Animatable(off, Offset.VectorConverter)
-                    a.animateTo(Offset.Zero, tween(200, easing = FastOutSlowInEasing)) {
-                        flight.dragGhost = DragGhost(card, base.translate(value), DragZone.NONE, playOk, rot0, grab, cond, xVal)
+                    // Cíl se čte každý snímek z karty v ruce (vějíř se po puštění ještě rovná). Karta se cestou
+                    // zmenší a natočí přesně do své polohy a nakonec se s kartou v ruce prolne – bez skoku.
+                    fun mine() = flight.dragGhost.let { it == null || it.card.id == card.id }
+                    fun show(p: Float, fade: Float) {
+                        if (!mine()) return                                   // hráč mezitím chytil jinou kartu
+                        val to = flight.sources[card.id]?.center ?: base.center
+                        val c  = rect.center + (to - rect.center) * p
+                        flight.dragGhost = DragGhost(card, Rect(Offset(c.x - natW / 2f, c.y - natH / 2f), Size(natW, natH)),
+                            DragZone.NONE, playOk, rot0, grab, cond, xVal, land = p, landScale = scaleNow(), landRot = rotNow(), fade = fade)
                     }
+                    Animatable(0f).animateTo(1f, tween(260, easing = FastOutSlowInEasing)) { show(value, 1f) }
+                    Animatable(1f).animateTo(0f, tween(90)) { show(1f, value) }
                     if (flight.dragGhost?.card?.id == card.id) flight.dragGhost = null
                 }
             }
@@ -170,4 +185,4 @@ internal fun Modifier.cardDragToPlay(
 
 /** True, když kartu z ruky právě nahrazuje tažená kopie nebo už odešla (čeká na let). */
 internal fun FlightOverlayState.isHiddenByDrag(cardId: String): Boolean =
-    dragGhost?.card?.id == cardId || pinnedSources.containsKey(cardId)
+    dragGhost?.let { it.card.id == cardId && it.fade >= 1f } == true || pinnedSources.containsKey(cardId)

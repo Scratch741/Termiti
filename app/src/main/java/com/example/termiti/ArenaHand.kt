@@ -335,6 +335,7 @@ fun ArenaHand(
                             anyDirection = true,
                             slopDp       = HAND_DRAG_SLOP,
                             rotation     = { ar },
+                            handScale    = { asc },
                             conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
                             xPreview     = cardPreviewInput(card, playerResources)
                         ) else Modifier)

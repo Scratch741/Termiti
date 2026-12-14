@@ -2753,3 +2753,12 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Pirátská loď (`castle_player_23`) prapory nemá – má vlastní vlajky na stěžních.
 - Nový pomocník `tools/castle_banners_grid.py <složka> [prapor]` – zvětšený hrad s jemnou mřížkou 0.01 pro výběr míst.
 
+
+## [2026-12-13] feature | Kampaň: citadela 5–10 a Dračí impérium, arty Válečné rady, dosednutí karty
+
+- Kampaň: 16 soupeřů přestavěno (citadela od Temného Válečníka po Temného Pána, celé Dračí impérium) – balíčky, staty, popisy (cs/en, deckbuilder.html). Ručně dělaní soupeři a odměny beze změny. Nový test `EngineSimulation.campaignCurve`, simulace počítá s cílem výstavby každé strany zvlášť. Viz [[systems/campaign]].
+- deckbuilder.html: výchozí `aiMaxWall` 50 → 40 (jako v Kotlinu).
+- Válečná rada `"164"`: vlastní arty voleb `art_rada_utok`, `art_rada_hradby`, `art_rada_zbrane` (ComfyUI, Krea 2, `darkmage`; u útoku pušky figurek opraveny přes `comfy_edit`; `comfy_art_light`). `WAR_COUNCIL_ARTS` v AiDecisions.kt, server beze změny.
+- Tik aur Polní tábor / Nemrtvá legie: střela míří na hradbu nebo hrad podle toho, co opravdu ubylo (`BattleFx.auraTicks`, `attacked()`).
+- Návrat tažené karty do ruky: kopie dojede na aktuální místo karty ve vějíři, cestou převezme její velikost a natočení (260 ms) a prolne se s ní (90 ms); `DragGhost.land/landScale/landRot/fade`, `cardDragToPlay(handScale)`. Dřív skončila ve 100 % velikosti bez natočení a přeskočila.
+- Přechody obrazovek: `ScreenFade` v MainActivity.kt – stránky menu se prolnou (170 ms, stará zůstane pod novou), hra / výsledek / roguelike se jen rozsvítí z černé. Nová obrazovka bez běžící hry patří do `Screen.isPage`.

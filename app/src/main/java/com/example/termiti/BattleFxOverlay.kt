@@ -612,8 +612,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     /**
      * @param watchAmount síla tiku Strážních věží na [isPlayer] (3, s Prokletou korunou sesílatele 6) a
      * @param attackMine důl útoku oběti – z nich odhad ztráty útoku, aby počítadlo ubývalo až s dopady šípů.
+     * @param hp životy po tiku (hrad, hradby hráče, hrad, hradby soupeře); [actual] má ještě stav před ním.
      */
-    fun auraTicks(isPlayer: Boolean, seq: Int, kinds: List<String>, watchAmount: Int = 0, attackMine: Int = 0) {
+    fun auraTicks(isPlayer: Boolean, seq: Int, kinds: List<String>, hp: IntArray, watchAmount: Int = 0, attackMine: Int = 0) {
         val i = if (isPlayer) 0 else 1
         val prev = tickSeen[i]; tickSeen[i] = seq
         if (prev < 0 || seq <= prev || !enabled || fx.art == null || !sync()) return
@@ -629,9 +630,15 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             hapticAt = android.os.SystemClock.uptimeMillis() + ((lead + (AURA_HIT_S[k] ?: .3)) * 1000).toLong()
             auraHoldUntil = hapticAt
         }
+        // Útočící aury (Polní tábor, Legie) míří na to, čemu tik opravdu ubral víc – hradbu, která ránu
+        // pohltila, nebo hrad. Beze změny (Neprůrazná magie, útok 0) na hradbu, dokud stojí.
+        val o = if (isPlayer) 2 else 0
+        val lostCastle = actual[o] - hp[o]; val lostWall = actual[o + 1] - hp[o + 1]
+        val onWall = if (lostCastle > 0 || lostWall > 0) lostWall >= lostCastle else actual[o + 1] > 0
+        fun attacked() = bld(!isPlayer, onWall).takeIf { it.ready } ?: bld(!isPlayer, false)
         for ((i, k) in kinds.distinct().withIndex()) { val w = lead + i * 1.0; when (k) {
             AURA_MASONS     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { masonsTick() } }
-            AURA_CAMP       -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { campTick() } }
+            AURA_CAMP       -> fx.start(FxRun(attacked(), d)) { at(w) { campTick() } }
             AURA_BLOOD_MOON -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { moonTick() } }
             AURA_PLAGUE     -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { plagueTick() } }
             AURA_BONFIRE    -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { bonfireTick() } }
@@ -642,7 +649,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_LEECH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { leechTick() } }
             AURA_PRICE      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick() } }
             AURA_HEX        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick(0xB46EFF, 0xE0B4FF) } }
-            AURA_LEGION     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { legionTick() } }
+            AURA_LEGION     -> fx.start(FxRun(attacked(), d)) { at(w) { legionTick() } }
             AURA_SHRINE     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { shrineTick() } }
             AURA_QUARRY     -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { quarryTick() } }
             AURA_ALTAR      -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { altarTick() } }
@@ -781,8 +788,8 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
     host.turnGains = if (player.deck.any { it.id == "__dummy__" } || ai.deck.any { it.id == "__dummy__" }) null
                      else listOf(player.gainResourcePerCardPlayed.toList(), ai.gainResourcePerCardPlayed.toList())
     fun watchAmt(caster: PlayerState) = if (caster.auras.any { it.kind == AURA_CROWN }) 6 else 3
-    host.auraTicks(true, player.auraTickSeq, player.lastAuraTick, watchAmt(ai), player.mines[ResourceType.ATTACK] ?: 0)
-    host.auraTicks(false, ai.auraTickSeq, ai.lastAuraTick, watchAmt(player), ai.mines[ResourceType.ATTACK] ?: 0)
+    host.auraTicks(true, player.auraTickSeq, player.lastAuraTick, v, watchAmt(ai), player.mines[ResourceType.ATTACK] ?: 0)
+    host.auraTicks(false, ai.auraTickSeq, ai.lastAuraTick, v, watchAmt(player), ai.mines[ResourceType.ATTACK] ?: 0)
     val shown = host.observe(v, res, card, action, byPlayer)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }

@@ -17,6 +17,19 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ---
 
+## [Nevydáno]
+
+### Přidáno
+- Válečná rada: každá volba rozhodnutí má vlastní obrázek (útok, hradby, zbraně).
+
+### Změněno
+- Kampaň: noví soupeři v Temné citadele (5–10) a celém Dračím impériu (1–10) – tematické balíčky s novými kartami, aurami a kletbami, plynulejší obtížnost až k Dračímu Císaři.
+- Tažená karta puštěná zpět do ruky plynule dosedne na své místo (velikost, natočení a jemné prolnutí), bez škubnutí.
+- Krátké prolnutí při přechodu mezi stránkami menu; hra se při vstupu rozsvítí z černé.
+
+### Opraveno
+- Aura Polní tábor (a Nemrtvá legie) střílela v animaci do hradu, i když zásah pohltila hradba.
+
 ## [0.10.12] – 2026-12-09
 
 ### Přidáno

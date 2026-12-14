@@ -74,7 +74,7 @@ Each option is a `ResourceOption(type, amount)`. The overlay renders each option
 Title/subtitle come from `decisionAlchemyTitle` / `decisionAlchemySubtitle` (localized).
 
 ### `DecisionChooseEffect(options)` (2026-12-03)
-Each option is a whole list of effects; the chosen list is applied with `applyEffects`. Options are shown as cards built by `effectOptionCards` (AiDecisions.kt, shared offline/online): id `__eff_N`, text from `effectOptionText` (`effAttack` / `effWall` / `effCastle` / resource), art = Silný úder `"007"` for an attack, Kamenný val `"030"` for walls, resource placeholder art for a resource. AI: `bestEffectOption` (lethal attack › walls when low › resource when short). Server: options `__eff_N` with `baseId` = the card; the client rebuilds texts and art from its own card data.
+Each option is a whole list of effects; the chosen list is applied with `applyEffects`. Options are shown as cards built by `effectOptionCards` (AiDecisions.kt, shared offline/online): id `__eff_N`, text from `effectOptionText` (`effAttack` / `effWall` / `effCastle` / resource), art: Válečná rada has its own (`WAR_COUNCIL_ARTS`: `art_rada_utok`, `art_rada_hradby`, `art_rada_zbrane`); any other card falls back to Silný úder `"007"` for an attack, Kamenný val `"030"` for walls, resource placeholder art for a resource. AI: `bestEffectOption` (lethal attack › walls when low › resource when short). Server: options `__eff_N` with `baseId` = the card; the client rebuilds texts and art from its own card data.
 
 | Card | ID | Cost | Options |
 |------|----|------|---------|
