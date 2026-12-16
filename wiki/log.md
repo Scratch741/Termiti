@@ -2762,3 +2762,8 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Tik aur Polní tábor / Nemrtvá legie: střela míří na hradbu nebo hrad podle toho, co opravdu ubylo (`BattleFx.auraTicks`, `attacked()`).
 - Návrat tažené karty do ruky: kopie dojede na aktuální místo karty ve vějíři, cestou převezme její velikost a natočení (260 ms) a prolne se s ní (90 ms); `DragGhost.land/landScale/landRot/fade`, `cardDragToPlay(handScale)`. Dřív skončila ve 100 % velikosti bez natočení a přeskočila.
 - Přechody obrazovek: `ScreenFade` v MainActivity.kt – stránky menu se prolnou (170 ms, stará zůstane pod novou), hra / výsledek / roguelike se jen rozsvítí z černé. Nová obrazovka bez běžící hry patří do `Screen.isPage`.
+
+## [2026-12-15] lint | Kontrola pokynů pro Clauda (prompt-audit)
+
+- `wiki/CLAUDE.md`: `cards.json` se generuje při buildu (`syncCards`), ne ručně; strom složek bez neexistujících `cards/list.md`, `systems/deck-builder.md`, `raw/`, doplněn `cards/catalog.md` a odkaz na `index.md`; `GameViewModel.kt` (velikost písmen); u kroku Ingest bez odhadu „5–15 stránek“.
+- `CLAUDE.md`: styl `herolight` na PC v síti chybí – jeho text se píše do promptu.

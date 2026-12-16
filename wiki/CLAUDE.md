@@ -12,6 +12,7 @@ A structured knowledge base for the game **Termiti** — an Android card game (K
 
 ## Directory structure
 
+Main folders (the full page list is `index.md`):
 ```
 wiki/
   CLAUDE.md              ← this file (schema)
@@ -23,7 +24,7 @@ wiki/
     types.md             ← card types and costType
     effects.md           ← CardEffect sealed class — all effects
     decisions.md         ← Decision cards (Decision*) — special mechanic
-    list.md              ← full card list with IDs, costs, effects
+    catalog.md           ← all cards by resource and cost (node tools/card_catalog.js)
   mechanics/
     game-flow.md         ← turn flow, game states
     resources.md         ← resources (MAGIC, ATTACK, STONES, CHAOS)
@@ -33,8 +34,6 @@ wiki/
   systems/
     ai.md                ← AiEngine — heuristics, scoring, penalties
     online.md            ← online multiplayer, GameSession.js, WebSocket
-    deck-builder.md      ← deck builder, grantStarterDeck
-  raw/                   ← source files (immutable — LLM reads only)
 ```
 
 ---
@@ -71,7 +70,7 @@ Every wiki page follows this structure:
 ### Ingest (adding new knowledge)
 When the user adds a source document or describes a game change:
 1. Read the source
-2. Identify affected wiki pages (typically 5–15)
+2. Identify the wiki pages the change affects
 3. Update affected pages
 4. Update `index.md` if new pages were created
 5. Append to `log.md`: `## [YYYY-MM-DD] ingest | Description`
@@ -97,14 +96,14 @@ Periodically or on request:
 | File | Description |
 |------|-------------|
 | `app/src/main/java/com/example/termiti/CardEffect.kt` | Sealed class of all effects |
-| `app/src/main/java/com/example/termiti/Gameviewmodel.kt` | Offline game logic |
+| `app/src/main/java/com/example/termiti/GameViewModel.kt` | Offline game logic |
 | `app/src/main/java/com/example/termiti/AiEngine.kt` | AI heuristics |
 | `app/src/main/java/com/example/termiti/GameState.kt` | Game state, win conditions |
 | `app/src/main/java/com/example/termiti/CardPresentation.kt` | Card texts and art references |
 | `app/src/main/java/com/example/termiti/CardRepository.kt` | JSON → Card parsing |
 | `server/game/cards.js` | Card database (server) |
 | `server/game/GameSession.js` | Server-side game logic (online) |
-| `app/src/main/assets/cards.json` | Client card copy (manual sync!) |
+| `app/src/main/assets/cards.json` | Client card copy, generated from `server/game/cards.js` on every build (`syncCards`) |
 
 ---
 
