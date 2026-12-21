@@ -29,6 +29,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ### Opraveno
 - Aura Polní tábor (a Nemrtvá legie) střílela v animaci do hradu, i když zásah pohltila hradba.
+- Online: odmítnutá akce už nezastaví odpočet tahu, soupeř tak nezůstane čekat bez limitu.
+- Online: po výpadku spojení je na návrat v každé hře znovu plných 60 sekund.
 
 ## [0.10.12] – 2026-12-09
 

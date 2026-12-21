@@ -458,6 +458,8 @@ const httpServer = http.createServer((req, res) => {
 
   // ── GET / → HTML stats stránka ───────────────────────────────────────────
   if (path === '/' || path === '/stats') {
+    const admin  = isAdmin(req, url);
+    if (admin) rememberAdmin(res, url);   // /?key=<klíč> je přihlašovací odkaz ze setup.sh
     const modes  = ['normal', 'super_random'];
     const labels = { normal: 'Constructed', super_random: 'Super Náhodný' };
     let rows = '';
@@ -474,7 +476,7 @@ const httpServer = http.createServer((req, res) => {
       rows += '</table>';
     }
     // Poslední hry (a tím jejich ID) vidí jen správce; žebříček je veřejný
-    const recentReplays = isAdmin(req, url) ? listReplays().slice(0, 5) : [];
+    const recentReplays = admin ? listReplays().slice(0, 5) : [];
     const replayRows = recentReplays.map(r => {
       const winnerStr = r.winner === 'A' ? '🏆 ' + esc(r.nameA)
                       : r.winner === 'B' ? '🏆 ' + esc(r.nameB)
@@ -523,7 +525,7 @@ const httpServer = http.createServer((req, res) => {
         <a class="btn btn-teal" href="/replays">🎬 Replaye</a>
         <a class="btn btn-muted" href="/crash-logs">🐛 Crash logy</a>
         <a class="btn btn-teal" href="/season">📜 Sezóny</a>
-        ${isAdmin(req, url) ? '<a class="btn btn-gold" href="/admin">⚙️ Správa</a>' : ''}
+        ${admin ? '<a class="btn btn-gold" href="/admin">⚙️ Správa</a>' : ''}
       </div>
       <p><span class="badge">🟢 ${players ? players.size : 0} online</span></p>
       ${replayRows ? `
@@ -583,10 +585,15 @@ function requireAdmin(req, res, url) {
     res.end('Jen pro správce serveru (/?key=<správcovský klíč>).');
     return false;
   }
+  rememberAdmin(res, url);
+  return true;
+}
+
+/** Správce přišel s ?key= → ulož klíč do cookie. Volat jen po ověření přes isAdmin. */
+function rememberAdmin(res, url) {
   if (url.searchParams.get('key')) {
     res.setHeader('Set-Cookie', `termiti_admin=${encodeURIComponent(ADMIN_KEY)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000`);
   }
-  return true;
 }
 
 // ── WebSocket server (sdílí HTTP server) ──────────────────────────────────────
@@ -848,6 +855,8 @@ function tryMatchFromQueue(q, mode) {
     log('MATCH', `${pA.name} vs ${pB.name} | game ${gameId} [${mode}]`);
 
     pA.gameId = gameId; pB.gameId = gameId;
+    // Lhůta na návrat platí jen v rámci jedné hry – zbytek z minulé by hráči nechal jen 5 s
+    delete pA.reconnectDeadline; delete pB.reconnectDeadline;
     pA.side   = 'A';    pB.side   = 'B';
 
     const ratingA = pA.deviceId ? ratingSystem.getRating(pA.deviceId, mode) : null;
@@ -1156,7 +1165,7 @@ wss.on('connection', (ws, req) => {
           'extra_hand_card','iron_bastion'
         ]);
         const rawAbilities    = Array.isArray(msg.activeAbilities) ? msg.activeAbilities : [];
-        const activeAbilities = rawAbilities
+        const activeAbilities = [...new Set(rawAbilities)]   // stejná schopnost dvakrát by se sečetla
           .filter(a => typeof a === 'string' && KNOWN_ABILITIES.has(a))
           .slice(0, 2);
         // Zabanovaný hráč se do lobby nedostane (návrat do rozehrané hry výš projde, fronta ho pak odmítne)

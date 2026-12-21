@@ -679,7 +679,8 @@ class GameSession {
     // ── Čekáme na výběr Rozhodnutí ──────────────────────────────────────────
     if (this.pendingDecision) {
       if (action === 'DECISION_RESPONSE' && side === this.pendingDecision.side) {
-        this._handleDecisionResponse(side, data);
+        try { this._handleDecisionResponse(side, data); }
+        finally { this._ensureTurnTimer(0); }
       } else if (side === this.pendingDecision.side) {
         this._sendError(side, 'Nejdříve vyber kartu (Rozhodnutí).');
       }
@@ -705,14 +706,28 @@ class GameSession {
     this._consumeTimebank(side);  // odečti spotřebovaný timebank (pokud byl použit)
     this._clearTurnTimer();       // hráč reagoval – zastav odpočet
 
-    switch (action) {
-      case 'PLAY_CARD':    this._handlePlayCard(side, data); break;
-      case 'DISCARD_CARD': this._handleDiscardCard(side, data); break;
-      case 'END_TURN':     this._handleEndTurn(side); break;
-      case 'SKIP_TURN':    this._handleSkipTurn(side); break;
-      default:
-        this._sendError(side, `Neznámá akce: ${action}`);
+    try {
+      switch (action) {
+        case 'PLAY_CARD':    this._handlePlayCard(side, data); break;
+        case 'DISCARD_CARD': this._handleDiscardCard(side, data); break;
+        case 'END_TURN':     this._handleEndTurn(side); break;
+        case 'SKIP_TURN':    this._handleSkipTurn(side); break;
+        default:
+          this._sendError(side, `Neznámá akce: ${action}`);
+      }
+    } finally {
+      this._ensureTurnTimer(this._remainingTurnMsAtAction);
     }
+  }
+
+  /**
+   * Pojistka: běžící tah musí mít vždy odpočet. Odmítnutá akce (karta není v ruce, málo
+   * surovin…) nebo výjimka při zpracování skončí dřív, než se odpočet zase rozběhne –
+   * soupeř by pak čekal bez limitu. Pokračuje se jen se zbývajícím časem, nic navíc.
+   */
+  _ensureTurnTimer(remainingTurnMs) {
+    if (this.phase !== 'playing' || this.pendingDecision || this.turnPaused || this._turnTimer) return;
+    this._resumeTurnTimer(remainingTurnMs);
   }
 
   // ── Play card ──────────────────────────────────────────────────────────────

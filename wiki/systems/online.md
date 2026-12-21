@@ -115,6 +115,14 @@ The field is additive: an old server simply omits it, the queue stays empty, and
 
 **One lobby:** there is a single lobby with two queues (constructed and `super_random`). Players are paired into independent `GameSession` objects in memory; the number of simultaneous games is limited only by CPU and RAM.
 
+### Server tests (`server/test/`)
+
+`cd server && npm install && npm test` (about 10 s, Node's built-in runner). Tests work on a copy of the server in a temp folder, so real `data/` and `logs/` are never touched.
+
+- `session.test.js` – one `GameSession` without network: the turn clock keeps running after any rejected action, deck validation, 150 random games with state checks.
+- `server.test.js` – the whole server on a free port: reconnect grace period, duplicate abilities, admin login.
+- `data.test.js` – `cards.json` and `card_data.json` match `cards.js`.
+
 ### Load test (`server/loadtest.js`)
 
 Starts its **own** server instance from its folder on port `8766` (refuses `8765`) and connects N bots that play in pairs: mulligan without swap, end their turn after 2–4 s. Reports join time, server CPU, message-handling delay (event-loop lag) and memory. The instance writes `data/` and `logs/` next to itself, so run it from a clone, never from `/opt/termiti-server`:
@@ -209,3 +217,4 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 - 2026-10-31: `GET /status` endpoint for the desk display
 - 2026-12-06: Reconnect keeps skins and abilities, no second mulligan after reconnect (`done` in `GAME_MULLIGAN`), reveal queue flushed before `GAME_OVER`, invalid deck rejected at `QUEUE_JOIN`, placeholder for unknown cards
 - 2026-12-06: Opponent banner sent by the server (`bannerSkin` in JOIN, `opponentBannerSkin`, `oppState.bannerSkin`); a card that ends the turn is sent as its own state before the next turn starts, the client holds the turn change until animations finish
+- 2026-12-22: Server tests; rejected action no longer stops the turn clock, reconnect deadline reset per match, abilities deduplicated

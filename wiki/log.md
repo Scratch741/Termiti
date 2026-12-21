@@ -2767,3 +2767,10 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 
 - `wiki/CLAUDE.md`: `cards.json` se generuje při buildu (`syncCards`), ne ručně; strom složek bez neexistujících `cards/list.md`, `systems/deck-builder.md`, `raw/`, doplněn `cards/catalog.md` a odkaz na `index.md`; `GameViewModel.kt` (velikost písmen); u kroku Ingest bez odhadu „5–15 stránek“.
 - `CLAUDE.md`: styl `herolight` na PC v síti chybí – jeho text se píše do promptu.
+
+## [2026-12-22] fix | Server: odpočet tahu, lhůta na návrat, schopnosti, přihlášení správce; testy serveru
+
+- `GameSession.handleAction`: odmítnutá akce (karta není v ruce, málo surovin, druhé zahození) nebo výjimka zastavila odpočet tahu a nic ho nespustilo – soupeř čekal bez limitu. Nově `_ensureTurnTimer` pokračuje se zbývajícím časem.
+- `server.js`: `reconnectDeadline` se při novém zápasu maže (po návratu do jedné hry zbývalo v další jen 5 s místo 60). Stejná pasivní schopnost v JOIN se počítá jednou. `/?key=<klíč>` uloží správcovské cookie (dřív jen `/admin?key=`).
+- Rarity z 2026-12-10 doplněny do `server/game/card_data.json` a `cards/catalog.md`, popisy 3 karet v deckbuilder.html (vše přes `tools/regen_*.js` a `card_catalog.js`).
+- Testy serveru `server/test/` (`npm test`), viz [[systems/online]].
