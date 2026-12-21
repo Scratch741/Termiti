@@ -23,7 +23,7 @@ Sprity efektů (`FxArt.load` v `rememberBattleFx`, mimo hlavní vlákno, `prepar
 
 ### Pravděpodobné příčiny (z kódu, neměřeno)
 
-1. GPU pipeline se překládají až při prvním kreslení: sčítání (`PorterDuff.ADD`), `saveLayer` s maskou `DST_IN` a `MULTIPLY` v `FxEngine.drawBuilding`, `LightingColorFilter` / `ColorMatrix`, `drawBitmapMesh`, `SweepGradient` v `G.crescent`. Totéž rozpad zdiva v `CastleDamage.kt`.
+1. GPU pipeline se překládají až při prvním kreslení: sčítání (`PorterDuff.ADD`), `saveLayer` s maskou `DST_IN` a `MULTIPLY` v `BattleFx.drawBuilding`, `LightingColorFilter` / `ColorMatrix`, `drawBitmapMesh`, `SweepGradient` v `G.crescent`. Totéž rozpad zdiva v `CastleDamage.kt`.
 2. Textury nahrané přes `prepareToDraw` může systém uvolnit, když se delší dobu nekreslí.
 3. Studený kód efektů (aplikace nemá baseline profil); v ladicím sestavení výrazně horší. APK z GitHub Actions je ladicí.
 
