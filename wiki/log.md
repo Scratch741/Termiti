@@ -2774,3 +2774,7 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - `server.js`: `reconnectDeadline` se při novém zápasu maže (po návratu do jedné hry zbývalo v další jen 5 s místo 60). Stejná pasivní schopnost v JOIN se počítá jednou. `/?key=<klíč>` uloží správcovské cookie (dřív jen `/admin?key=`).
 - Rarity z 2026-12-10 doplněny do `server/game/card_data.json` a `cards/catalog.md`, popisy 3 karet v deckbuilder.html (vše přes `tools/regen_*.js` a `card_catalog.js`).
 - Testy serveru `server/test/` (`npm test`), viz [[systems/online]].
+
+## [2026-12-22] návrh | Škubnutí při prvním efektu karty
+
+- Rozbor příčin z kódu a postup měření a zahřívacího kola v [[proposals]]. Zatím nic neměřeno ani neimplementováno (telefon je u druhého PC).

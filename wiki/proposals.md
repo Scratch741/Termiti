@@ -13,6 +13,29 @@
 
 ---
 
+## Škubnutí při prvním efektu karty – zahřívací kolo
+
+**Status:** design · uživatel 2026-12-22 („občas se při prvním efektu lehce zaškubne telefon“) · nic není implementováno ani změřeno
+
+### Co už se připravuje předem
+
+Sprity efektů (`FxArt.load` v `rememberBattleFx`, mimo hlavní vlákno, `prepareToDraw`; 100 obrázků, ~37 MB), zvuky dopadů (`SoundManager.loadFx`), vrstvy karet (`PrewarmCardLayers`), stavy hradů (`loadStages`).
+
+### Pravděpodobné příčiny (z kódu, neměřeno)
+
+1. GPU pipeline se překládají až při prvním kreslení: sčítání (`PorterDuff.ADD`), `saveLayer` s maskou `DST_IN` a `MULTIPLY` v `FxEngine.drawBuilding`, `LightingColorFilter` / `ColorMatrix`, `drawBitmapMesh`, `SweepGradient` v `G.crescent`. Totéž rozpad zdiva v `CastleDamage.kt`.
+2. Textury nahrané přes `prepareToDraw` může systém uvolnit, když se delší dobu nekreslí.
+3. Studený kód efektů (aplikace nemá baseline profil); v ladicím sestavení výrazně horší. APK z GitHub Actions je ladicí.
+
+### Postup
+
+1. Telefon přes USB, `./gradlew installPerf` (balíček `com.example.termiti.debug`, data zůstanou). Neměřit ladicí sestavení.
+2. **Před úpravou:** studený start aplikace, hra proti AI; `adb shell dumpsys gfxinfo com.example.termiti.debug reset` těsně před první kartou s efektem, po doběhnutí `dumpsys gfxinfo com.example.termiti.debug framestats`. Totéž pro druhé zahrání podobné karty. Rozdíl první × druhý = cena prvního spuštění. Zopakovat aspoň 3× (každá hra je jiná), zapsat tepelný stav (`dumpsys thermalservice`).
+3. **Úprava:** během mulliganu vykreslit pod jeho oknem několik snímků se vzorky všech způsobů kreslení (výbuch, záře, kouř, trhlina a stopa na zdi, srpek, síť, padající zdivo) – bez zvuku, vibrací a vlivu na `BattleFxClock`, rozložené do více snímků. Průhlednost nesmí být 0, `G.raw` takové kreslení přeskočí. Offline i online, v úsporném režimu méně vzorků.
+4. **Po úpravě** stejné měření. Baseline profil přidat, jen pokud to nestačí.
+
+---
+
 ## Dual-colour cards (dvoubarevné karty)
 
 **Status:** idea · proposed by the user 2026-09-28
