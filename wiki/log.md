@@ -2971,3 +2971,4 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **Tutoriál (doladění):** `tutorialGlow` je eliptické světlo (obdélník kolem hradu a hradeb rušil), v mulliganu svítí jen karta k výměně, v ruce je barevná jen karta kroku.
 - **Balíčky (doladění):** líc karty je složený předem (obrázek po otočení nenaskakuje), záře legendární karty vychází z ní, světlo při puknutí nezhasne.
 - **Otevření balíčku bez výbuchu:** `drawShards` = poloviny se rozestoupí (`SPLIT_S` 0,38 s), kusy se uvolňují od spáry a padají na oltář (`ALTAR_DY`), kde vychladnou a zmizí. Nový zvuk `pack_open` / `SoundManager.playPackOpen()`; `pack_burst` už hraje jen `OnlineVersusIntro`. Ztmavení duplikátu má tvar karty.
+- [2026-12-23] návrhy | [[navrhy-2026-12-23]]: 18 návrhů, nic není implementováno. Měřeno: velikost zdrojů, vzorek WebP/OGG, šance balíčků, round robin 14 šablon (120 her na dvojici), roguelike 120 runů.
