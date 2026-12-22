@@ -1,21 +1,21 @@
 # Win Conditions
 
-> The game ends when a win condition is met or after round 99.
+> The game ends when a win condition is met or after round 60.
 
 ## Win conditions (GameState.checkWinCondition)
 
 | Condition | Result (GameResult) |
 |-----------|---------------------|
-| Round ≥ 99 | Resolved by castle height (resolveByHp) |
+| Round > 60 | Resolved by castle height (resolveByHp) |
 | Both castles ≤ 0 (simultaneous) | DRAW_BOTH_DEAD |
 | Both castles ≥ winTarget (simultaneous) | DRAW |
 | Player's castle ≤ 0 | PLAYER_CASTLE_DESTROYED |
 | AI castle ≤ 0 | AI_CASTLE_DESTROYED |
 | Player's castle ≥ playerWinTarget | PLAYER_CASTLE_BUILT |
 | AI castle ≥ aiWinTarget | AI_CASTLE_BUILT |
-| Higher castle after round 99 (player) | PLAYER_HP_WINS |
-| Higher castle after round 99 (AI) | AI_HP_WINS |
-| Equal castles after round 99 | DRAW |
+| Higher castle after round 60 (player) | PLAYER_HP_WINS |
+| Higher castle after round 60 (AI) | AI_HP_WINS |
+| Equal castles after round 60 | DRAW |
 
 ## Win target and starting castle
 
@@ -31,21 +31,21 @@ Constructed went from 35 / 70 to 50 / 100 on 2026-10-02 so that a weak draw does
 
 Passive abilities add **+5** to a target: `extra_castle` to its owner (and +5 start castle), `iron_bastion` to the opponent. Offline the two can stack for the AI (+10); online they do not (max +5). The castle cap is `MAX_CASTLE` = 150 (client `PlayerState.kt`, server `engine.js`) – it must stay above every target, otherwise a 105 target would be unreachable.
 
-## 99-round limit
+## 60-round limit
 
 Implemented on both sides:
 
 **Kotlin (GameState.kt):**
 ```kotlin
 fun checkWinCondition(): GameResult? {
-    if (currentTurn >= 99) return resolveByHp()
-    // ... other conditions
+    // ... other conditions first
+    currentTurn > ROUND_LIMIT -> resolveByHp()
 }
 ```
 
 **Node.js (GameSession.js):**
 ```javascript
-if (this.turnNumber >= 99) {
+if (this.turnNumber > ROUND_LIMIT) {
     this._endGame(resolveByHp(this.state.A, this.state.B));
     return;
 }
@@ -63,6 +63,7 @@ A skip counts as *passive* only when the player did nothing that turn. The clien
 - [[systems/online]] — online resolution
 
 ## Changelog
+- 2026-12-22: Limit 99 -> 60 rounds (`ROUND_LIMIT` in GameState.kt and GameSession.js); the server now also plays the last round out. Sim: 0 % of constructed and 0.02 % of super-random games last longer.
 - 2026-12-07: Wall cap of the random modes corrected to 40 (the table still said 50). Sim of super-random with constructed values (50/100/40): games decided on castle height 25 % -> 56 %, kept 30/70.
-- 2026-05-21: Page created; 99-round limit added
+- 2026-05-21: Page created; 60-round limit added
 - 2026-07-12: Empty-deck skip rule documented + fix: SKIP_TURN after playing cards (combo) no longer counts as a passive skip — game ended prematurely instead of starting the next turn

@@ -94,7 +94,7 @@ Fixed 2026-08-26 (replacing an earlier, cruder fix that delayed *processing* PLA
 ## 99-round limit (online)
 
 ```javascript
-if (this.turnNumber >= 99) {
+if (this.turnNumber > ROUND_LIMIT) {
     this._log('Round limit reached — resolved by castle height.');
     this._endGame(resolveByHp(this.state.A, this.state.B));
     return;

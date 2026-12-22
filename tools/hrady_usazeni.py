@@ -63,7 +63,7 @@ LOOK = {
  'castle_background':          dict(trs=[('kamen', 1), ('pustina', 1), ('kamen', 2)], size=.075, dens=.95, tint=(1.10, .96, .74), sat=.78, sh=.62, bright=1.0),
  'castle_background_goblin':   dict(trs=[('savana', 1), ('savana', 2)], size=.095, dens=1.35, tint=(1.12, 1.00, .74), sat=.85, sh=.55, bright=1.5, ramp=[(18, 11, 4), (74, 44, 12), (150, 96, 28), (214, 156, 62)]),
  'castle_background_swamp':    dict(trs=[('bazina', 1), ('bazina', 2)], size=.10, dens=1.0, tint=(.74, 1.00, .94), sat=.75, sh=.62, bright=1.25),
- 'castle_background_winter':   dict(trs=[('zima', 1), ('zima', 2)], size=.26, dens=1.9, flat=.42, dark=(.13, .21, .40), tint=(.86, .97, 1.16), sat=.8, sh=.5, bright=1.0),
+ 'castle_background_winter':   dict(trs=[('zima', 1), ('zima', 2)], size=.26, dens=1.9, flat=.42, top=.06, dark=(.13, .21, .40), tint=(.86, .97, 1.16), sat=.8, sh=.5, bright=1.0),
  'castle_background_vulcan':   dict(trs=[('kamen', 1), ('kamen', 2)], size=.085, dens=.9, tint=(1.14, .84, .76), sat=.85, sh=.7, bright=1.15),
  'castle_background_citadela': dict(trs=[('citadela', 1), ('citadela', 2)], size=.075, dens=1.3, tint=(.92, 1.0, 1.06), sat=.8, sh=.68, bright=.80)}
 
@@ -158,9 +158,13 @@ def seat(name, k, width, scene, ground, seed):
     while x < xs[-1] + S * .01:
         r = rng.random(); w = S * L['size'] * (.45 + 1.0 * r ** 1.6); xi = int(np.clip(x, xs[0], xs[-1])); items.append((y[xi] + S * (.006 + .012 * rng.random()), x, w, int(rng.integers(len(cl))), rng.random() < .5))
         x += w * (.42 + .75 * rng.random()) / L['dens']
+    items.append((y[int(xf)] + S * .012, xf, S * L['size'] * .8, int(rng.integers(len(cl))), False))     # nejbližší roh stavby má trs vždy
     for (yb, x, w, c, fl) in sorted(items):
-        im = cl[c]; h = w * im.height / im.width * L.get('flat', 1) * (.75 + .5 * rng.random()); im = im.resize((max(int(w), 2), max(int(h), 2)), Image.LANCZOS); im = im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im
-        front.alpha_composite(im, (int(np.clip(x - w / 2 + P, 0, N - im.width)), int(np.clip(yb - h * .86 + P, 0, N - im.height))))
+        im = cl[c]; h = min(w * im.height / im.width * L.get('flat', 1) * (.75 + .5 * rng.random()), S * L.get('top', 1)); im = im.resize((max(int(w), 2), max(int(h), 2)), Image.LANCZOS); im = im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im
+        # Trs patří k zemi pod svým středem: kde stavba sahá blíž k divákovi, je za ní schovaný
+        ox = int(np.clip(x - w / 2 + P, 0, N - im.width)); q = np.asarray(im).astype(float); near = (y[(ox - P + np.arange(im.width)).clip(xs[0], xs[-1])] - yb) / S
+        q[..., 3] *= np.interp(near, [.012, .04], [1, 0])[None]; im = Image.fromarray(q.astype('uint8'))
+        front.alpha_composite(im, (ox, int(np.clip(yb - h * .86 + P, 0, N - im.height))))
     return shadow, body, front, P, gv
 
 

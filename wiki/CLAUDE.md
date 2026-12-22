@@ -30,7 +30,7 @@ wiki/
     resources.md         ← resources (MAGIC, ATTACK, STONES, CHAOS)
     mines.md             ← mine system, AddMine, blocking
     combo.md             ← Combo system, isCombo, CloneNextPlayed
-    win-conditions.md    ← win conditions, 99-round limit
+    win-conditions.md    ← win conditions, 60-round limit
   systems/
     ai.md                ← AiEngine — heuristics, scoring, penalties
     online.md            ← online multiplayer, GameSession.js, WebSocket

@@ -3530,7 +3530,7 @@
   {
     "id": "107",
     "name": "Prokletí",
-    "cost": 3,
+    "cost": 4,
     "costType": "MAGIC",
     "isCombo": false,
     "effects": [

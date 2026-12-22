@@ -19,6 +19,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Změněno
+- Prokletí stojí 4 magie (dřív 3).
+- Limit hry zkrácen z 99 na 60 kol ve všech módech. Po 60. kole vyhrává vyšší hrad.
+
+### Opraveno
+- Zimní mapa: závěje už nelezou přes přední věž a bránu hradu, sníh leží jen kolem paty stavby.
+
 ## [0.10.13] – 2026-12-22
 
 ### Přidáno

@@ -187,6 +187,7 @@ const { GameLogger, compactState } = require('./GameLogger');
 const MULLIGAN_HAND_SIZE    = 4;
 const MULLIGAN_TIMEOUT_MS   = 35_000;   // 35 s na mulligan (VS intro ukusuje ~4 s); po vypršení auto-skip
 const TURN_HAND_DRAW        = 1;
+const ROUND_LIMIT           = 60;       // po konci tohoto kola rozhodne vyšší hrad; stejně v aplikaci (GameState.kt)
 const TURN_SECONDS          = 45;
 const TIMEBANK_SECONDS      = 60;
 // Nový tah se začne odpočítávat, až klient hráče na tahu nahlásí TURN_READY (doběhly
@@ -1764,9 +1765,9 @@ class GameSession {
 
     this._logFirst(`Tah ${this.turnNumber}: ${this.name[this.activeSide]}`);
 
-    // Limit kol: po dosažení 99. kola rozhoduje výška hradu
-    if (this.turnNumber >= 99) {
-      this._log('Dosažen limit 99 kol – hra rozhodnuta výší hradu.');
+    // Limit kol: po odehrání posledního kola rozhoduje výška hradu
+    if (this.turnNumber > ROUND_LIMIT) {
+      this._log(`Dosažen limit ${ROUND_LIMIT} kol – hra rozhodnuta výší hradu.`);
       this._endGame(resolveByHp(this.state.A, this.state.B));
       return;
     }

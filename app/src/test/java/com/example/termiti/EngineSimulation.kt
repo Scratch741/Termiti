@@ -744,6 +744,10 @@ class EngineSimulation {
         File("build").takeIf { it.isDirectory }?.let { File(it, "engine-diag.txt").writeText(out.toString()) }
     }
 
+    /** Kolik her přesáhne daný počet kol (podklad pro limit kol). */
+    private fun longGames(r: List<Int>) = "  přesáhne: " + listOf(40, 45, 50, 55, 60, 70, 99).joinToString(", ") { k ->
+        "$k kol ${"%.2f".format(100.0 * r.count { it > k } / r.size)} %" } + ", nejdelší ${r.max()}"
+
     /**
      * Nastavení hradu v náhodném módu: pro každé nastavení „hrad/cíl/strop hradeb“ odehraje
      * [n] her se stejným generovaným balíčkem pro obě strany a vypíše délku her, jak končí
@@ -763,6 +767,7 @@ class EngineSimulation {
             val ends = java.util.concurrent.ConcurrentHashMap<String, Int>()
             val finishers = java.util.concurrent.ConcurrentHashMap<String, Int>()
             val rounds = java.util.concurrent.atomic.AtomicLong()
+            val lengths = java.util.concurrent.ConcurrentLinkedQueue<Int>()
             val by10 = java.util.concurrent.atomic.AtomicInteger()
             val threads = Runtime.getRuntime().availableProcessors()
             val pool = Executors.newFixedThreadPool(threads)
@@ -773,6 +778,7 @@ class EngineSimulation {
                             val a = if (mode == "balanced") buildBalancedDeck(allCards) else buildSuperRandomDeck(allCards)
                             val b = if (mode == "balanced") buildBalancedDeck(allCards) else a
                             val o = playGame(a, b, startCastle = castle, target = target, wallCap = wallCap)
+                            lengths += o.rounds
                             ends.merge(o.result.name.substringAfter('_'), 1, Int::plus)
                             rounds.addAndGet(o.rounds.toLong())
                             if (o.rounds <= 10) by10.incrementAndGet()
@@ -785,6 +791,7 @@ class EngineSimulation {
             out.appendLine("hrad $castle, cíl $target, strop hradeb $wallCap: průměr ${"%.1f".format(rounds.get().toDouble() / n)} kol, " +
                            "do 10. kola skončí ${"%.1f".format(100.0 * by10.get() / n)} %")
             ends.entries.sortedByDescending { it.value }.forEach { (k, v) -> out.appendLine(String.format("  %-24s %5.1f %%", k, 100.0 * v / n)) }
+            out.appendLine(longGames(lengths.toList()))
             val fin = finishers.values.sum().coerceAtLeast(1)
             out.appendLine("  dokončí: " + finishers.entries.sortedByDescending { it.value }.take(10)
                 .joinToString(", ") { "${it.key} ${"%.1f".format(100.0 * it.value / fin)} %" })
@@ -1247,6 +1254,7 @@ class EngineSimulation {
                        "hradby $startWall; $n her na dvojici, ${(System.currentTimeMillis() - t0) / 1000} s")
         out.appendLine(String.format("  délka: průměr %.1f kola, medián %d, 10 %% her do %d. kola, do 12. kola %.1f %% her",
             r.average(), r[games / 2], r[games / 10], 100.0 * r.count { it <= 12 } / games))
+        out.appendLine(longGames(r))
         out.appendLine(String.format("  přejetí: vítězi 2 kola před koncem chybělo v průměru %.1f, ≥ 25 v %.1f %% rozhodnutých her",
             all.burstSum / all.burstN.coerceAtLeast(1), 100.0 * all.burst25 / all.burstN.coerceAtLeast(1)))
         out.appendLine(String.format("  obraty: po 8. kole vede jeden o ≥ 15 v %.1f %% her, z nich vyhraje ten druhý %.1f %%",

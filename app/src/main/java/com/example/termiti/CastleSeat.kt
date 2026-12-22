@@ -46,17 +46,18 @@ internal val LocalBattleScene = compositionLocalOf { R.drawable.castle_backgroun
 
 /**
  * Vzhled scény. [ground] = barva země u hradů, [tint] a [sat] = nádech a sytost stavby, [shade] = síla
- * vrženého stínu, [size] = šířka trsu v podílu stavby, [dens] = hustota, [flat] = zploštění (závěje).
+ * vrženého stínu, [size] = šířka trsu v podílu stavby, [dens] = hustota, [flat] = zploštění (závěje),
+ * [top] = nejvyšší trs v podílu stavby.
  */
 private class SceneLook(@DrawableRes val clumps: Int, val ground: Int, val tint: FloatArray, val sat: Float, val shade: Float,
                         val size: Float, val dens: Float, val flat: Float = 1f,
                         /** Barva stínu; na sněhu modrá, jinak skoro černá země. */
-                        val dark: Int = shade(ground, 0.10f))
+                        val dark: Int = shade(ground, 0.10f), val top: Float = 1f)
 
 private fun sceneLook(@DrawableRes bg: Int): SceneLook = when (bg) {
     R.drawable.castle_background_goblin -> SceneLook(R.drawable.seat_savana, 0x3C2C18, floatArrayOf(1.12f, 1.0f, 0.74f), 0.85f, 0.55f, 0.095f, 1.35f)
     R.drawable.castle_background_swamp -> SceneLook(R.drawable.seat_bazina, 0x0E190F, floatArrayOf(0.74f, 1.0f, 0.94f), 0.75f, 0.62f, 0.1f, 1.0f)
-    R.drawable.castle_background_winter -> SceneLook(R.drawable.seat_zima, 0xC6CED9, floatArrayOf(0.86f, 0.97f, 1.16f), 0.8f, 0.5f, 0.26f, 1.9f, 0.42f, dark = 0x213566)
+    R.drawable.castle_background_winter -> SceneLook(R.drawable.seat_zima, 0xC6CED9, floatArrayOf(0.86f, 0.97f, 1.16f), 0.8f, 0.5f, 0.26f, 1.9f, 0.42f, dark = 0x213566, top = 0.06f)
     R.drawable.castle_background_vulcan -> SceneLook(R.drawable.seat_sopka, 0x1D1B1C, floatArrayOf(1.14f, 0.84f, 0.76f), 0.85f, 0.7f, 0.085f, 0.9f)
     R.drawable.castle_background_citadela -> SceneLook(R.drawable.seat_citadela, 0x1D261F, floatArrayOf(0.92f, 1.0f, 1.06f), 0.8f, 0.68f, 0.075f, 1.3f)
     else -> SceneLook(R.drawable.seat_pustina, 0x3A2511, floatArrayOf(1.1f, 0.96f, 0.74f), 0.78f, 0.62f, 0.075f, 0.95f)
@@ -71,8 +72,8 @@ private const val SM = 160                       // rozlišení stínu
 private const val EM = 320                       // rozlišení obrysu a masek paty
 private const val CELL_W = 220; private const val CELL_COLS = 4; private const val CELL_ROOT = 40   // seat_*.webp
 
-/** Spodní obrys stavby po sloupcích ([y] v px masky); [ok] = sloupec stojí na zemi (není to převis). */
-private class Contour(val y: FloatArray, val ok: BooleanArray, val first: Int, val last: Int)
+/** Spodní obrys stavby po sloupcích ([y] v px masky); [ok] = sloupec stojí na zemi (není to převis), [near] = roh nejblíž divákovi. */
+private class Contour(val y: FloatArray, val ok: BooleanArray, val first: Int, val last: Int, val near: Float)
 
 private fun alphaOf(b: Bitmap, n: Int): FloatArray {
     var s = b
@@ -106,7 +107,7 @@ private fun contour(al: FloatArray, n: Int, wall: Boolean): Contour? {
     }
     val k = (n * 0.012f).toInt().coerceAtLeast(1)
     val smooth = FloatArray(n) { x -> var s = 0f; for (d in -k..k) s += y[(x + d).coerceIn(0, n - 1)]; s / (2 * k + 1) }
-    return Contour(smooth, ok, first, last)
+    return Contour(smooth, ok, first, last, xf)
 }
 
 /** Trojí průměrování oknem ≈ Gaussovo rozmazání se směrodatnou odchylkou [sigma]. */
@@ -194,8 +195,9 @@ private fun growth(res: Resources, s: Float, cs: List<Contour?>, look: SceneLook
             all += Clump(x, 0.006f + 0.012f * rnd.nextFloat(), w, look.flat * (0.75f + 0.5f * rnd.nextFloat()), rnd.nextInt(CELL_COLS * 3), rnd.nextBoolean())
             x += w * (0.42f + 0.75f * rnd.nextFloat()) / look.dens
         }
+        all += Clump(known[0].near / EM, 0.012f, look.size * 0.8f, look.flat, rnd.nextInt(CELL_COLS * 3), false)   // nejbližší roh má trs vždy
     }
-    return cs.map { c -> growthOf(atlas, s, if (c == null) emptyList() else all.mapNotNull { q ->
+    return cs.map { c -> growthOf(atlas, s, c, look.top, if (c == null) emptyList() else all.mapNotNull { q ->
         val i = (q.x * EM).toInt()
         if (i < c.first - EM * 0.015f || i > c.last + EM * 0.015f) return@mapNotNull null
         val j = i.coerceIn(c.first, c.last)
@@ -203,18 +205,31 @@ private fun growth(res: Resources, s: Float, cs: List<Contour?>, look: SceneLook
     }) }
 }
 
-private fun growthOf(atlas: Bitmap, s: Float, list: List<Clump>): Pair<ImageBitmap, Float> {
+private fun growthOf(atlas: Bitmap, s: Float, c: Contour?, max: Float, list: List<Clump>): Pair<ImageBitmap, Float> {
     val cellH = atlas.height / 3
-    val hOf = { q: Clump -> q.w * cellH / CELL_W * q.k }
+    val hOf = { q: Clump -> min(q.w * cellH / CELL_W * q.k, max) }
     val top = (list.minOfOrNull { it.y - hOf(it) } ?: 0.9f).coerceIn(0f, 0.95f)
     val out = Bitmap.createBitmap((s * (1 + 2 * PAD)).roundToInt(), (s * (1f + 0.06f - top)).roundToInt(), Bitmap.Config.ARGB_8888)
     val cv = Canvas(out); val pt = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    val cut = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) }
     for (q in list.sortedBy { it.y }) {
         val h = hOf(q) * s; val w = q.w * s; val x = (q.x + PAD) * s - w / 2; val y = (q.y - top) * s - h * (1f - CELL_ROOT / cellH.toFloat())
         val cx = q.cell % CELL_COLS * CELL_W; val cy = q.cell / CELL_COLS * cellH
+        // Trs patří k zemi pod svým středem: kde stavba sahá blíž k divákovi (přední věž), je za ní schovaný
+        val m = (q.w * EM).roundToInt().coerceAtLeast(2); var hidden = false
+        val near = IntArray(m) { i ->
+            val col = ((q.x - q.w / 2) * EM + i).toInt()
+            val a = if (c == null) 0f else ((c.y[col.coerceIn(c.first, c.last)] / EM - q.y - 0.012f) / 0.028f).coerceIn(0f, 1f)
+            if (a > 0f) hidden = true
+            (a * 255).toInt() shl 24
+        }
+        val area = RectF(x, y, x + w, y + h)
+        if (hidden) cv.saveLayer(area, null) else cv.save()
         cv.save()
         if (q.flip) cv.scale(-1f, 1f, x + w / 2, 0f)
-        cv.drawBitmap(atlas, android.graphics.Rect(cx, cy, cx + CELL_W, cy + cellH), RectF(x, y, x + w, y + h), pt)
+        cv.drawBitmap(atlas, android.graphics.Rect(cx, cy, cx + CELL_W, cy + cellH), area, pt)
+        cv.restore()
+        if (hidden) cv.drawBitmap(Bitmap.createBitmap(near, m, 1, Bitmap.Config.ARGB_8888), null, area, cut)
         cv.restore()
     }
     return out.asImageBitmap() to top

@@ -147,3 +147,22 @@ test('náhodné hry vždy skončí a stav zůstane platný', () => {
     }
   }
 });
+
+test('limit kol: 60. kolo se ještě dohraje, pak vyhraje vyšší hrad', () => {
+  const { g } = startGame();
+  g.turnNumber = 59;
+  g.activeSide = 'B';
+  g.state.A.castleHP = 40;
+  g.state.B.castleHP = 30;
+  g.handleAction('B', 'END_TURN', {});
+  assert.equal(g.turnNumber, 60);
+  assert.notEqual(g.phase, 'ended', '60. kolo se má dohrát');
+  g.handleAction('A', 'END_TURN', {});
+  assert.notEqual(g.phase, 'ended', 'soupeř má mít svůj 60. tah');
+  let winner = null;
+  const end = g._endGame.bind(g);
+  g._endGame = w => { winner = w; end(w); };
+  g.handleAction('B', 'END_TURN', {});
+  assert.equal(g.phase, 'ended');
+  assert.equal(winner, 'A');
+});

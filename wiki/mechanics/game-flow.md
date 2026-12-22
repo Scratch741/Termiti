@@ -79,7 +79,7 @@ This matches the general pattern already guarded against elsewhere in `finishTur
 
 ## Round limit
 
-After reaching **round 99** (`currentTurn >= 99`) the game ends: the player with the taller castle wins.
+After reaching **round 60** (`currentTurn > ROUND_LIMIT`) the game ends: the player with the taller castle wins.
 Implemented in `GameState.checkWinCondition()` and `GameSession.js` (server).
 
 ## Saving an unfinished offline game

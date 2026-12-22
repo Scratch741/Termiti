@@ -131,7 +131,6 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 041 | Magické trio ⚡ | 3 | R | Magie +2, útok +2, kámen +2. [Combo] | 4.5 |
 | 071 | Špión | 3 | E | Ukradni 1 od každého zdroje. Chaos +2. | 4.6 |
 | 077 | Přeměna magie | 3 | R | Pokud máš >8 magie, útok +10. |  |
-| 107 | Prokletí | 3 | E | Zaútočí za 3, chaos +2. Kletba (2): ztratíš 2 útoku a 2 kameny. |  |
 | 113 | Goblin šaman ⚡ | 3 | R | Rozhodnutí: Vyber si 1 kartu MAGIE ze hry. Zlevni ji o 2. [Combo] |  |
 | 163 | Ochromení | 3 | R | Kletba (2): poškození −3. |  |
 | 165 | Kronikář věků | 3 | R | Rozhodnutí: zamíchej 2 kopie karty z odhazovacího balíčku. |  |
@@ -148,6 +147,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 072 | Zbrojnice | 4 | E | Útok +2, důl útoku +1. | 5.5 |
 | 073 | Škola magie | 4 | E | Magie +2, důl magie +1. | 5.5 |
 | 074 | Tržiště ⚡ | 4 | R | Magie +3, útok +3, kámen +3. [Combo] | 6.0 |
+| 107 | Prokletí | 4 | E | Zaútočí za 3, chaos +2. Kletba (2): ztratíš 2 útoku a 2 kameny. |  |
 | 118 | Magický žolík ⚡ | 4 | L | Rozhodnutí: Vyber si kartu, která se hodí do situace. [Combo] |  |
 | 162 | Hvězdná observatoř | 4 | R | Aura (3): lízni 1 kartu. |  |
 | C31 | Chaotický výměník | 4 | E | Chaos +4, soupeř ztratí 2 od každého zdroje. | 5.2 |

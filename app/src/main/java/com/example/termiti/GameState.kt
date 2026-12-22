@@ -2,6 +2,10 @@
 // GameState.kt
 // ============================================================
 package com.example.termiti
+
+/** Po konci tohoto kola rozhodne vyšší hrad. Stejné číslo je v server/game/GameSession.js a v textech pravidel. */
+const val ROUND_LIMIT = 60
+
 data class GameState(
     val playerState: PlayerState,
     val aiState: PlayerState,
@@ -26,10 +30,10 @@ data class GameState(
             playerBuilt             -> GameResult.PLAYER_CASTLE_BUILT
             aiBuilt                 -> GameResult.AI_CASTLE_BUILT
             // Limit kol: až po vyhodnocení normálních podmínek, spustí se po konci
-            // 99. zobrazeného kola (hráč vidí "Kolo 99", tah se přičte na 100).
+            // posledního zobrazeného kola (hráč vidí "Kolo 60", tah se přičte na 61).
             // Pokud jsou oba balíčky prázdné, hra skončila vyčerpáním karet (ne časovým
-            // limitem) → použij "Balíčky došly" zprávu, ne "Limit 99 kol".
-            currentTurn > 99        -> if (playerState.deck.isEmpty() && aiState.deck.isEmpty())
+            // limitem) → použij "Balíčky došly" zprávu, ne "Limit 60 kol".
+            currentTurn > ROUND_LIMIT -> if (playerState.deck.isEmpty() && aiState.deck.isEmpty())
                                            resolveByHp()
                                        else
                                            resolveByHpTurnLimit()
@@ -44,7 +48,7 @@ data class GameState(
         else                                    -> GameResult.DRAW
     }
 
-    /** Porovná hrady po dosažení limitu kol (99. kolo). */
+    /** Porovná hrady po dosažení limitu kol ([ROUND_LIMIT]). */
     fun resolveByHpTurnLimit(): GameResult = when {
         playerState.castleHP > aiState.castleHP -> GameResult.PLAYER_HP_WINS_TURN_LIMIT
         aiState.castleHP > playerState.castleHP -> GameResult.AI_HP_WINS_TURN_LIMIT

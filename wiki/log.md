@@ -2831,3 +2831,17 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Popisek odznaku aury/kletby bere jen část karty od klíčového slova (`auraPart` v `AuraUi.kt`, test `AuraPartTest`).
 - Opravené obrázky `citadela_lucistnik`, `citadela_carodej`, `citadela_nekromant`: Qwen Edit celého obrázku, do originálu vložené jen opravené místo s měkkým okrajem (krea inpaint nechával znatelný čtverec).
 - Zvýšená verze a uzavřený CHANGELOG. `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-22] fix | Závěje přes hrad na zimní mapě
+- `CastleSeat.kt` (`growthOf`) a náhled `tools/hrady_usazeni.py`: trs patří k zemi pod svým středem. Kde stavba sahá blíž k divákovi (přední věž), je trs schovaný za ní; dřív se široká závěj od zadní zdi kreslila i přes věž.
+- Zima má strop výšky závěje `top` = 6 % stavby (nezakryje bránu) a nejbližší roh stavby má vlastní trs vždy.
+- Kontrola: náhled všech 33 hradů na zimní mapě, 137 testů bez chyby.
+
+## [2026-12-22] change | Limit kol 99 → 60
+- `ROUND_LIMIT` v `GameState.kt` a `GameSession.js`, texty pravidel a výsledků v cs/en a `LanguagePack.kt`. Server dřív končil už na začátku 99. kola, teď se poslední kolo dohraje jako offline. Online platí až po nasazení serveru.
+- Důvod: nekonečné řetězení Chaotické replikace. Podklad níže.
+- `EngineSimulation` (pacing, randomModeSettings) nově vypisuje, kolik her přesáhne 40–99 kol.
+- Constructed (14 šablon, 250 her na dvojici): nejdelší hra 41 kol. Super náhodný (6000 her): přes 45 kol 17 %, přes 50 2,6 %, přes 55 0,15 %, přes 60 0,02 %.
+
+## [2026-12-22] balance | Prokletí 3 → 4 magie
+- Karta 107 byla na svou cenu moc silná (rozhodnutí autora hry, bez simulace). Efekt beze změny. Přegenerováno: card_data.json, deckbuilder.html, catalog.md, cards.json.
