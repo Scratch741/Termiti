@@ -35,7 +35,7 @@ class BattleFxTest {
         val c = raw(CastleFx::class.java)
         fun set(n: String, v: Any) = put(c, CastleFx::class.java.getDeclaredField(n), v)
         set("spec", damageSpec(R.drawable.castle_player)!!)
-        set("art", StageArt(emptyList(), List(5) { IntArray(10000) { -1 } }, emptyList(), List(5) { bmp }))
+        set("art", StageArt(emptyList(), List(5) { IntArray(10000) { -1 } }, emptyList(), List(5) { bmp }, raw(Seat::class.java)))
         c.side = 440f; c.vis = 1f; c.stage = 0
         return c
     }

@@ -60,6 +60,9 @@ data class CampaignOpponent(
     val displayTitle: String get() = LanguageManager.campaignOpponentTitle(id, title)
     /** Localized display description — active language pack (by [id]) → built-in Czech [description] fallback. */
     val displayDescription: String get() = LanguageManager.campaignOpponentDesc(id, description)
+    /** Příběh před bojem a po výhře (jen poslední dvě lokace); null = soupeř příběh nemá. */
+    val storyBefore: String? get() = LanguageManager.campaignStory(id)?.before?.ifBlank { null }
+    val storyAfter: String? get() = LanguageManager.campaignStory(id)?.after?.ifBlank { null }
     /**
      * Portrét soupeře do hry (horní lišta, log, záznam hry). [avatar] bývá jen emoji nebo
      * sdílená ikona (player_icon_10), skutečný obrázek soupeře je [cardArt]. Výjimka: samostatný
@@ -643,13 +646,13 @@ object CampaignData {
         // ════════════════════════════════════════════════════════════════════
         CampaignLocation(
             id = "loc_citadel", name = "Temná citadela", emoji = "🏰",
-            description = "Sídlo temnoty. Soupeři hrají nefér — a jsou na to pyšní.",
+            description = "Pod trůnem Temného Pána hoří plamen, který mu nepatří.",
             opponents = listOf(
 
                 // 1 ── 32 karet, winTarget 90 ───────────────────────────────
                 CampaignOpponent(
-                    id = "cit_knight", name = "Stínový Rytíř", title = "Zloděj zdrojů",
-                    avatar = "🗡️", cardArt = "citadela_rytir", description = "Krade ti zdroje a ještě se směje. ",
+                    id = "cit_knight", name = "Stínový Rytíř", title = "Výběrčí daní",
+                    avatar = "🗡️", cardArt = "citadela_rytir", description = "Vybírá daně. Tobě vezme zdroje, sobě nechá úsměv.",
                     aiCastle = 43, aiWall = 15,
                     aiStartMagic = 2,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1),
@@ -666,8 +669,8 @@ object CampaignData {
 
                 // 2 ── 44 karet, winTarget 83, AI lízne 6 karet ─────────────
                 CampaignOpponent(
-                    id = "cit_archer", name = "Temný Lučištník", title = "Sniper citadely",
-                    avatar = "🏹", cardArt = "citadela_lucistnik", description = "Zápalné šípy na hradby, přímé zásahy na hrad.",
+                    id = "cit_archer", name = "Temný Lučištník", title = "Oko na cimbuří",
+                    avatar = "🏹", cardArt = "citadela_lucistnik", description = "Zapálí ti hradby a pak míří rovnou na okna hradu.",
                     aiCastle = 55, aiWall = 15,
                     aiStartMagic = 1,
                     aiStartAttack = 2,
@@ -686,8 +689,8 @@ object CampaignData {
 
                 // 3 ── 34 karet, winTarget 85 ───────────────────────────────
                 CampaignOpponent(
-                    id = "cit_mage", name = "Temný Čaroděj", title = "Mistr ohně",
-                    avatar = "🧙", cardArt = "citadela_carodej", description = "Ovládá magii temnoty. Začínáš s méně útokem.",
+                    id = "cit_mage", name = "Temný Čaroděj", title = "Topič pod trůnem",
+                    avatar = "🧙", cardArt = "citadela_carodej", description = "Krmí plamen pod trůnem. Dnes potřebuje jako palivo tebe.",
                     aiCastle = 45, aiWall = 20,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 2),
                     deckCardCounts = mapOf(
@@ -706,8 +709,8 @@ object CampaignData {
                 // nedělá. ID cit_necromancer a obrázek citadela_nekromant zůstávají kvůli uloženým
                 // postupům v kampani.)
                 CampaignOpponent(
-                    id = "cit_necromancer", name = "Černokněžník", title = "Pán jedů a stínů",
-                    avatar = "🦇", cardArt = "citadela_nekromant", description = "Otravuje zásoby a ničí důl magie. Hrad −3, důl magie −1.",
+                    id = "cit_necromancer", name = "Černokněžník", title = "Lékárník bez pacientů",
+                    avatar = "🦇", cardArt = "citadela_nekromant", description = "Otráví ti zásoby a zasype důl magie. Recept nedá.",
                     aiCastle = 45, aiWall = 20,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1),
                     deckCardCounts = mapOf(
@@ -723,8 +726,8 @@ object CampaignData {
                 // 5 ── 36 karet, winTarget 999, AI staví do 65 ───────────────
                 // Válečník: Válečné bubny a těžké údery, Krvácení dotlačí hrad. Stavět se tu nevyplatí.
                 CampaignOpponent(
-                    id = "cit_warrior", name = "Temný Válečník", title = "Sekáč bez milosti",
-                    avatar = "💀", cardArt = "citadela_valecnik", description = "Bubny, sekery a krvácení. Zaútoč, nebo zemři.",
+                    id = "cit_warrior", name = "Temný Válečník", title = "Muž, který necouvá",
+                    avatar = "💀", cardArt = "citadela_valecnik", description = "Bubnuje, seká a nechá tě krvácet. Couvat neumí.",
                     aiCastle = 43, aiWall = 15,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -739,8 +742,8 @@ object CampaignData {
                 // 6 ── 36 karet, winTarget 90, AI staví do 80 ───────────────
                 // Obránce: Strážní věže, Ochromení a Tunely brzdí hráče, mezitím dostaví hrad na 80.
                 CampaignOpponent(
-                    id = "cit_guardian", name = "Temný Strážce", title = "Pevná ruka temnoty",
-                    avatar = "🛡️", cardArt = "citadela_strazce", description = "Drží hradby a pomalu staví. Vyhraješ i výstavbou na 90.",
+                    id = "cit_guardian", name = "Temný Strážce", title = "Strážce dolních dveří",
+                    avatar = "🛡️", cardArt = "citadela_strazce", description = "Sedí za hradbami a staví. Má spoustu času. Ty ne.",
                     aiCastle = 50, aiWall = 25,
                     aiStartAttack = 1,
                     aiExtraMines = mapOf(ResourceType.STONES to 1),
@@ -757,8 +760,8 @@ object CampaignData {
                 // 7 ── 37 karet, winTarget 999, AI staví do 65 ───────────────
                 // Vyhladoví hráče (krádeže, ničení dolů, pálení ruky) a dorazí ho koulemi a Pyroblasty.
                 CampaignOpponent(
-                    id = "cit_saboteur", name = "Sabotér", title = "Mistr sabotáže",
-                    avatar = "🕵️", cardArt = "citadela_saboter", description = "Krade zdroje, boří doly. Ruka 3 karty, důl útoku −1.",
+                    id = "cit_saboteur", name = "Sabotér", title = "Mistr zadních vchodů",
+                    avatar = "🕵️", cardArt = "citadela_saboter", description = "Okrade tě, zboří ti doly a spálí karty v ruce.",
                     aiCastle = 45, aiWall = 18,
                     aiStartMagic = 1,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.CHAOS to 1),
@@ -777,8 +780,8 @@ object CampaignData {
                 // 8 ── 34 karet, winTarget 999, AI staví do 80 ───────────────
                 // Oheň: přímé poškození hradu z magie, hradby řeší Plamenomet a Zápalné šípy.
                 CampaignOpponent(
-                    id = "cit_dragon", name = "Ohnivý Drak", title = "Dech zkázy",
-                    avatar = "🐉", cardArt = "citadela_drak", description = "Ohnivé koule na hrad, plameny na hradby. Zabudovat se nedá.",
+                    id = "cit_dragon", name = "Ohnivý Drak", title = "Vězeň dolních pater",
+                    avatar = "🐉", cardArt = "citadela_drak", description = "Chrlí oheň na hrad i na hradby. Řetěz je jen na ozdobu.",
                     aiCastle = 48, aiWall = 18,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -794,8 +797,8 @@ object CampaignData {
                 // 9 ── 35 karet, winTarget 999, AI staví do 72 ───────────────
                 // Armáda: aury útoku (Polní tábor, Bubny, Válečný kněz) a verbování karet ÚTOK.
                 CampaignOpponent(
-                    id = "cit_general", name = "Temný Generál", title = "Pravá ruka Pána",
-                    avatar = "👿", cardArt = "citadela_general", description = "Rekruti, bubny a polní tábor. Hrad −3, hradby −3.",
+                    id = "cit_general", name = "Temný Generál", title = "Hlas Temného Pána",
+                    avatar = "👿", cardArt = "citadela_general", description = "Rozbije tábor, svolá rekruty a nechá bubny mluvit.",
                     aiCastle = 52, aiWall = 22,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -812,8 +815,8 @@ object CampaignData {
                 // 10 BOSS ── 37 karet, winTarget 999, AI staví do 90 ───────────────
                 // Boss shrnuje citadelu: kletby (Sinister, Idol, Mor, Krvácení), krádeže a legendy na dorážku.
                 CampaignOpponent(
-                    id = "cit_lord", name = "Temný Pán", title = "Vládce temnoty",
-                    avatar = "☠️", cardArt = "citadela_pan", description = "Kletby, krádeže a Démon na konec. Hrad −3.",
+                    id = "cit_lord", name = "Temný Pán", title = "Dlužník věčného plamene",
+                    avatar = "☠️", cardArt = "citadela_pan", description = "Proklíná, krade a nakonec zavolá démona.",
                     isBoss = true,
                     aiCastle = 48, aiWall = 20,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1),
@@ -841,14 +844,14 @@ object CampaignData {
         // ════════════════════════════════════════════════════════════════════
         CampaignLocation(
             id = "loc_dragon", name = "Dračí impérium", emoji = "🐉",
-            description = "Říši vládnou draci a chaos. Výstavba = smrt. Výjimky neexistují.",
+            description = "Císař půjčuje světu oheň. Teď chce zpátky ten tvůj.",
             opponents = listOf(
 
                 // 1 ── 30 karet, winTarget 999, AI staví do 80 ───────────────
                 // Vstup do lokace: bez handicapu, poctivý útok a obrana, jeden Drak na ukázku.
                 CampaignOpponent(
-                    id = "drg_warden", name = "Dračí Strážce", title = "Ochránce bran",
-                    avatar = "🐲", cardArt = "draci_strazce", description = "Brána do říše. Těžké údery zpoza pevné zdi.",
+                    id = "drg_warden", name = "Dračí Strážce", title = "Vrátný říše",
+                    avatar = "🐲", cardArt = "draci_strazce", description = "Zavřená brána, silná zeď a za ní těžké sekery.",
                     aiCastle = 48, aiWall = 25,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -864,8 +867,8 @@ object CampaignData {
                 // 2 ── 36 karet, winTarget 999, AI staví do 80 ───────────────
                 // Magický proud a rituály plní chaos, z něj létají Výbuchy a Bouře.
                 CampaignOpponent(
-                    id = "drg_shaman", name = "Dračí Šaman", title = "Mistr chaosu",
-                    avatar = "🔮", cardArt = "draci_saman", description = "Mění magii v chaos a chaos v plameny. Hrad −3.",
+                    id = "drg_shaman", name = "Dračí Šaman", title = "Ten, kdo naslouchá ohni",
+                    avatar = "🔮", cardArt = "draci_saman", description = "Magii mění v chaos a chaos v plameny.",
                     aiCastle = 48, aiWall = 18,
                     aiStartMagic = 1,
                     aiExtraMines = mapOf(ResourceType.CHAOS to 1),
@@ -884,8 +887,8 @@ object CampaignData {
                 // 3 ── 42 karet, winTarget 999, AI staví do 80 ───────────────
                 // Comba: levné útoky, Momentum a Průlom; šípy a beranidla na zeď, ať se za ni nejde schovat.
                 CampaignOpponent(
-                    id = "drg_rider", name = "Dračí Jezdec", title = "Sedlo z plamenů",
-                    avatar = "🏇", cardArt = "draci_jezdec", description = "Rychlé údery v řadě za sebou. Hrad −3, hradby −3.",
+                    id = "drg_rider", name = "Dračí Jezdec", title = "Posel z oblohy",
+                    avatar = "🏇", cardArt = "draci_jezdec", description = "Jeden úder nestačí. Proto jich dává celou řadu.",
                     aiCastle = 54, aiWall = 18,
                     aiStartAttack = 2,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
@@ -904,8 +907,8 @@ object CampaignData {
                 // 4 ── 36 karet, winTarget 999, AI staví do 95 ───────────────
                 // Chaosová verze sabotéra: Entropické vlny, Kletba cen, Zákeřný špeh, jedna Krize a Anarchie.
                 CampaignOpponent(
-                    id = "drg_saboteur", name = "Entropický Sabotér", title = "Rozsévač chaosu",
-                    avatar = "🕵️", cardArt = "draci_saboter", description = "Krade karty a zdražuje je. Důl kamene −1.",
+                    id = "drg_saboteur", name = "Entropický Sabotér", title = "Účetní zkázy",
+                    avatar = "🕵️", cardArt = "draci_saboter", description = "Karty ti ukradne nebo zdraží. Účtenku nedává.",
                     aiCastle = 44, aiWall = 18,
                     aiExtraMines = mapOf(ResourceType.CHAOS to 1),
                     deckCardCounts = mapOf(
@@ -923,8 +926,8 @@ object CampaignData {
                 // 5 ── 34 karet, winTarget 999, AI staví do 100 ───────────────
                 // Pomalá smrt: Krvácení, Pijavice a Mor; mezi údery se Wyrm léčí.
                 CampaignOpponent(
-                    id = "drg_wyrm", name = "Starý Wyrm", title = "Žijící rána",
-                    avatar = "🦎", cardArt = "draci_wyrm", description = "Rány po něm krvácejí celá kola. Přepadne tě s 3 kartami v ruce.",
+                    id = "drg_wyrm", name = "Starý Wyrm", title = "Paměť říše",
+                    avatar = "🦎", cardArt = "draci_wyrm", description = "Kousne jednou. Rána pak krvácí ještě dlouho.",
                     aiCastle = 50, aiWall = 20,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -941,8 +944,8 @@ object CampaignData {
                 // 6 ── 36 karet, winTarget 999, AI staví do 85 ───────────────
                 // Spálená země: Dělostřelectvo a Invaze na doly, Plamenomet a Lámač bran na hradby.
                 CampaignOpponent(
-                    id = "drg_general", name = "Dračí Generál", title = "Velitel spálené země",
-                    avatar = "👿", cardArt = "draci_general", description = "Spálí hradby i doly, pak pošle vojsko. Hrad −3.",
+                    id = "drg_general", name = "Dračí Generál", title = "Architekt spáleniště",
+                    avatar = "👿", cardArt = "draci_general", description = "Spálí hradby i doly a teprve pak pošle vojsko.",
                     aiCastle = 46, aiWall = 22,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -960,8 +963,8 @@ object CampaignData {
                 // 7 ── 39 karet, winTarget 999, AI staví do 100 ───────────────
                 // Skoro žádné přímé poškození – zabíjejí kletby prodloužené Temným kodexem a krysy v balíčku.
                 CampaignOpponent(
-                    id = "drg_venom", name = "Jedovatý Drak", title = "Zkáza z dálky",
-                    avatar = "☠️", cardArt = "draci_jedovaty", description = "Jed, krysy a kletba za kletbou. Hodí se Očista. Důl útoku −1.",
+                    id = "drg_venom", name = "Jedovatý Drak", title = "Zahradník paláce",
+                    avatar = "☠️", cardArt = "draci_jedovaty", description = "Jed, krysy a kletby. Přibal si Očistu.",
                     aiCastle = 46, aiWall = 20,
                     aiExtraMines = mapOf(ResourceType.CHAOS to 1),
                     deckCardCounts = mapOf(
@@ -979,8 +982,8 @@ object CampaignData {
                 // 8 ── 37 karet, winTarget 999, AI staví do 95 ───────────────
                 // Hrubá síla: 2 Draci a 2 Upíří draci, mezitím sekerníci a Krvavé údery.
                 CampaignOpponent(
-                    id = "drg_tyrant", name = "Dračí Tyran", title = "Ohnivý trůn",
-                    avatar = "🔱", cardArt = "draci_tyran", description = "Draci, lámači bran a sekery. Hrad −3, hradby −3.",
+                    id = "drg_tyrant", name = "Dračí Tyran", title = "Věčný druhý",
+                    avatar = "🔱", cardArt = "draci_tyran", description = "Posílá draky. Když nestačí, vytáhne sekery.",
                     aiCastle = 50, aiWall = 25,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf(
@@ -998,8 +1001,8 @@ object CampaignData {
                 // 9 ── 40 karet, winTarget 999, AI staví do 95 ───────────────
                 // Arcimág říše: kouzla na hrad, kopíruje hráče (Zrcadlo, Klon) a schová se za Neprůraznou magii.
                 CampaignOpponent(
-                    id = "drg_archon", name = "Dračí Archon", title = "Pravá ruka Impéria",
-                    avatar = "🌑", cardArt = "draci_archon", description = "Zatmění, zrcadla a neprůrazná magie. Hrad −5, hradby −5.",
+                    id = "drg_archon", name = "Dračí Archon", title = "Císařovo zrcadlo",
+                    avatar = "🌑", cardArt = "draci_archon", description = "Zkopíruje tvé karty a schová se za neprůraznou magii.",
                     aiCastle = 58, aiWall = 22,
                     aiStartMagic = 2,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1),
@@ -1018,8 +1021,8 @@ object CampaignData {
                 // 10 BOSS ── 41 karet, winTarget 999, AI staví do 110 ───────────────
                 // Finální boss: Drak, Upíří, Kostěný a Chaotický drak; ekonomiku drží aury s Věčným plamenem.
                 CampaignOpponent(
-                    id = "drg_emperor", name = "Dračí Císař", title = "Vládce věčného plamene",
-                    avatar = "🐉", cardArt = "draci_cisar", description = "Čtyři druhy draků a aury, které nevyhasnou. Hrad −3.",
+                    id = "drg_emperor", name = "Dračí Císař", title = "Věznitel věčného plamene",
+                    avatar = "🐉", cardArt = "draci_cisar", description = "Čtyři druhy draků a aury, které nikdy nevyhasnou.",
                     isBoss = true,
                     aiCastle = 60, aiWall = 25,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),

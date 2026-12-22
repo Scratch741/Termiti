@@ -107,7 +107,17 @@ internal fun BattleFx.mason(wall: Boolean, hits: Int, both: Boolean = false) {
 /** Zemní val: země se vzdouvá, hlína a kameny létají a val vyroste. */
 internal fun BattleFx.earthwork(wall: Boolean = true) {
     val b = if (wall) ownW() else ownC(); var t = 0.0; val E = 1.5; val w = b.hw * 2.1; var done = false; snd(FxSnd.TEZKY, .5)
-    cust({ g -> val k = eo(clamp(t / .8)); val a = clamp((E - t) / .45); for (i in 0 until 9) { val u = (i - 4) / 4.0; val h = b.ht * .5 * k * (1 - u * u * .75) * (.86 + .14 * sin(i * 2.4)); g.alpha = a; g.oval(b.cx + u * w * .62, GY + 8 - h * .5, w * .24, h * .56 + 6, if (i % 2 == 0) 0x4E3A26 else 0x5E4730); g.alpha = a * .5; g.oval(b.cx + u * w * .62 - 5, GY + 2 - h * .72, w * .13, h * .2 + 3, 0x7A6040) } }) { dt ->
+    // Hromada = posun, velikost, zpoždění, zrcadlení; vzadu nejvyšší, vpředu nižší
+    class Heap(val u: Double, val k: Double, val at: Double, val flip: Boolean)
+    val heaps = listOf(Heap(0.0, 1.0, .06, false), Heap(-.5, .74, .0, true), Heap(.5, .7, .12, false), Heap(-.24, .52, .2, false), Heap(.27, .48, .26, true))
+    fun G.rise(im: Spr, x: Double, wd: Double, hh: Double, q: Double, flip: Boolean) {
+        if (q > .02) at(x, GY + 12, 0.0, flip) { part(im, 0.0, 0.0, 1.0, q, -wd / 2, -hh * q, wd, hh * q) }   // vysouvá se ze země
+    }
+    cust({ g ->
+        g.alpha = clamp((E - t) / .45)
+        for (h in heaps) { val hh = b.ht * .5 * h.k; g.rise(I.hromada, b.cx + h.u * w, max(w * .95 * h.k, hh * 2.2), hh, eo(clamp((t - h.at) / .5)), h.flip) }
+        g.rise(I.val1, b.cx, w * 1.75, b.ht * .2, eo(clamp((t - .3) / .45)), false)
+    }) { dt ->
         t += dt; if (t < .85) { shake = max(shake, 3.0); b.shake = max(b.shake, 2.0); if (R() < dt * 60) stone(b.cx + rnd(-w, w) * .7, GY, rnd(-90, 90), rnd(-380, -140), rnd(3, 8), pickC(0x6A5038, 0x57422C, 0x8A8478)); if (R() < dt * 26) dust(b.cx + rnd(-w, w) * .7, GY - 2, 1, .8) }
         if (t > .9 && !done) { done = true; shake = max(shake, 8.0); snd(FxSnd.ZEDNIK, .8); poof(b, 10); built(RepairKind.SCAFFOLD, b) }
         t < E
@@ -116,7 +126,12 @@ internal fun BattleFx.earthwork(wall: Boolean = true) {
 /** Hradní příkop: kolem hradeb se rozlije voda a vystříkne. */
 internal fun BattleFx.moat() {
     val b = ownW(); var t = 0.0; val E = 1.6; val r = b.hw * 2.2; var done = false; snd(FxSnd.VODA, .7)
-    fun water(g: G, from: Double, to: Double) { val k = eo(clamp(t / .6)); val a = clamp((E - t) / .5); g.at(b.cx, GY + 2, sy = .26) { g.alpha = .7 * a; g.arc(0, 0, r, from, from + (to - from) * k, 0x16384E, 30.0); g.add { for (i in 0 until 16) { val an = from + (to - from) * k * ((i / 16.0 + T * .18) % 1.0); g.alpha = .5 * a; g.blit(glow(0x5AB4E6), cos(an) * r, sin(an) * r, 62, 40) }; g.alpha = .6 * a; g.arc(0, 0, r * 1.05, from, from + (to - from) * k, 0x9BDCFF, 2.0); g.arc(0, 0, r * .93, from, from + (to - from) * k, 0x6EBEE6, 1.6) } } }
+    fun ring(from: Double, to: Double) = FloatArray(25 * 3 * 2).also { v -> var i = 0; for (y in 0..2) for (x in 0..24) { val an = from + (to - from) * x / 24.0; val q = r * (if (to > from) 1.32 - .3 * y else .72 + .3 * y); v[i++] = (cos(an) * q).toFloat(); v[i++] = (sin(an) * q).toFloat() } }
+    val far = ring(PI, 2 * PI); val near = ring(PI + .02, -.02)
+    fun water(g: G, from: Double, to: Double) { val k = eo(clamp(t / .6)); val a = clamp((E - t) / .5); g.at(b.cx, GY + 2, sy = .26) { 
+        // Voda se rozlévá zleva doprava: malovaný pruh příkopu ohnutý do půlkruhu
+        g.c.save(); g.c.clipRect((-r * 2).toFloat(), (-r * 2).toFloat(), (-cos(PI * k) * r * 1.35).toFloat(), (r * 2).toFloat()); g.alpha = a; g.mesh(I.prikop, 24, 2, if (to > from) far else near); g.c.restore()
+        g.add { for (i in 0 until 16) { val an = from + (to - from) * k * ((i / 16.0 + T * .18) % 1.0); g.alpha = .13 * a; g.blit(glow(0x5AB4E6), cos(an) * r, sin(an) * r, 62, 40) }; g.alpha = .16 * a; g.arc(0, 0, r * 1.05, from, from + (to - from) * k, 0x9BDCFF, 2.0); g.arc(0, 0, r * .93, from, from + (to - from) * k, 0x6EBEE6, 1.6) } } }
     cust({ g -> water(g, PI, 2 * PI) }, back = true) { t < E }
     cust({ g -> water(g, PI, 0.0) }) { dt ->
         t += dt; if (t < .7 && R() < dt * 70) { val an = PI - PI * clamp(t / .6); val x = b.cx + cos(an) * r; spark(x, GY + 2 + sin(an) * r * .26, rnd(-70, 70), rnd(-260, -80), pickC(0x8CD2FF, 0xD2F0FF), rnd(.4, .8), 640, rnd(1.4, 3)) }

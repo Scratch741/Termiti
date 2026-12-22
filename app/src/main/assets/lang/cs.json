@@ -137,7 +137,7 @@
     "campaignDefeat": "PORÁŽKA",
     "campaignRewardFirstKill": "ODMĚNA ZA PRVNÍ PORAŽENÍ",
     "campaignRewardAlreadyClaimed": "Odměna již byla vyplacena",
-    "campaignRetry": "🔄  Zkusit znovu",
+    "campaignRetry": "Zkusit znovu",
     "campaignBackToLocation": "Zpět na lokaci",
     "campaignNextOpponent": "Další soupeř",
     "deckBuilder": "STAVITEL BALÍČKU",
@@ -247,13 +247,29 @@
     "setElven": "Elfí",
     "setVampire": "Upíří",
     "setPirate": "Pirátský",
-    "setFungal": "Houbový",
+    "setFungal": "Alchymistický",
     "setSun": "Chrám slunce",
     "setEastern": "Východní",
     "setCelestial": "Nebeský",
     "setNorman": "Normanský",
     "setGothic": "Gotický",
     "setBishop": "Biskupský",
+    "setCrusader": "Křižácký",
+    "setDepths": "Hlubinný",
+    "setWolf": "Vlčí klan",
+    "setRaven": "Havraní",
+    "bannerPhoenix": "Fénix",
+    "bannerSkull": "Lebka",
+    "bannerBear": "Medvěd",
+    "bannerMoon": "Měsíc",
+    "bannerGriffin": "Gryf",
+    "bannerTower": "Meče a věž",
+    "cardBackWolf": "Vlk",
+    "cardBackMoon": "Měsíc",
+    "cardBackDragonEye": "Dračí oko",
+    "cardBackCrystal": "Krystal",
+    "cardBackTree": "Prastarý strom",
+    "cardBackMask": "Maska",
     "skinBone": "Kosti",
     "skinDwarven": "Trpasličí",
     "skinViking": "Severský",
@@ -569,6 +585,11 @@
     "campaignLocked": "Zamčeno",
     "campaignDefeated": "Poražen",
     "campaignOppLocked": "Zamčen",
+    "storyBuildWin": "Výhra stavbou: hrad %s / soupeř %s",
+    "storyNoBuildWin": "Stavbou nevyhraješ · soupeř ano, hradem %s",
+    "storyStartHand": "Začínáš s %s kartami",
+    "storyHandicap": "Tvoje nevýhoda: %s",
+    "storyMine": "důl %s",
     "campaignFight": "Bojuj!",
     "profileNamePrompt": "Zadej své jméno hrdiny",
     "profileNameHint": "Jméno hrdiny…",
@@ -1707,11 +1728,11 @@
     },
     "loc_citadel": {
       "name": "Temná citadela",
-      "desc": "Sídlo temnoty. Soupeři hrají nefér — a jsou na to pyšní."
+      "desc": "Pod trůnem Temného Pána hoří plamen, který mu nepatří."
     },
     "loc_dragon": {
       "name": "Dračí impérium",
-      "desc": "Říši vládnou draci a chaos. Výstavba = smrt. Výjimky neexistují."
+      "desc": "Císař půjčuje světu oheň. Teď chce zpátky ten tvůj."
     }
   },
   "campaignOpponents": {
@@ -1867,103 +1888,143 @@
     },
     "cit_knight": {
       "name": "Stínový Rytíř",
-      "title": "Zloděj zdrojů",
-      "desc": "Krade ti zdroje a ještě se směje. Začínáš s méně magií."
+      "title": "Výběrčí daní",
+      "desc": "Vybírá daně. Tobě vezme zdroje, sobě nechá úsměv.",
+      "before": "Každý, kdo projde bránou citadely, platí. Rytíř vybírá dřevo, olej, vzpomínky, zkrátka vše, co hoří. „Pán má dole kamna, která nesmí zhasnout,“ pokrčí rameny a nastaví dlaň.",
+      "after": "Rytíř sbírá rozsypané mince. „Tohle nevybírám pro sebe. A upřímně? Ani pro něj.“"
     },
     "cit_archer": {
       "name": "Temný Lučištník",
-      "title": "Sniper citadely",
-      "desc": "Zápalné šípy na hradby, přímé zásahy na hrad."
+      "title": "Oko na cimbuří",
+      "desc": "Zapálí ti hradby a pak míří rovnou na okna hradu.",
+      "before": "Z nejvyšší věže je vidět na tři dny cesty. Lučištník už dávno nehlídá, kdo přichází. Dívá se k jihu, kde je noc co noc obloha o něco červenější.",
+      "after": "„Mířit jsem měl jinam,“ zabručí a podá ti poslední šíp. Hrot je ještě teplý. Nikdo ho přitom nezapálil."
     },
     "cit_mage": {
       "name": "Temný Čaroděj",
-      "title": "Mistr ohně",
-      "desc": "Ovládá magii temnoty. Začínáš s méně útokem."
+      "title": "Topič pod trůnem",
+      "desc": "Krmí plamen pod trůnem. Dnes potřebuje jako palivo tebe.",
+      "before": "Čaroděj má spálené obočí a deset let nespal. Pod trůnem hoří plamen, který nehřeje a nekouří, jen má hlad. Zatím mu stačily knihy.",
+      "after": "Plamen se za čarodějem na okamžik vztyčí a podívá se na tebe. „To nikdy nedělá,“ zašeptá Čaroděj. „Nikdy.“"
     },
     "cit_necromancer": {
       "name": "Černokněžník",
-      "title": "Pán jedů a stínů",
-      "desc": "Otravuje zásoby a ničí důl magie. Hrad −3, důl magie −1."
+      "title": "Lékárník bez pacientů",
+      "desc": "Otráví ti zásoby a zasype důl magie. Recept nedá.",
+      "before": "Plamen je prý nemocný, a tak mu Černokněžník míchá léky. Zkouší je na hostech. Zatím si nikdo nestěžoval. Zatím nikdo nevydržel tak dlouho.",
+      "after": "V rozbitém kotli zůstal nápis vyškrábaný nehtem: NENÍ NEMOCNÝ. STÝSKÁ SE MU."
     },
     "cit_warrior": {
       "name": "Temný Válečník",
-      "title": "Sekáč bez milosti",
-      "desc": "Bubny, sekery a krvácení. Zaútoč, nebo zemři."
+      "title": "Muž, který necouvá",
+      "desc": "Bubnuje, seká a nechá tě krvácet. Couvat neumí.",
+      "before": "Válečník kdysi došel až k branám Dračího impéria. Vrátil se jako jediný. Od té doby bubnuje, aby neslyšel ticho, které si odtamtud přinesl.",
+      "after": "Bubny zmlkly. „Slyšíš?“ zeptá se. Slyšíš. Z velké dálky odpovídají jiné."
     },
     "cit_guardian": {
       "name": "Temný Strážce",
-      "title": "Pevná ruka temnoty",
-      "desc": "Drží hradby a pomalu staví. Vyhraješ i výstavbou na 90."
+      "title": "Strážce dolních dveří",
+      "desc": "Sedí za hradbami a staví. Má spoustu času. Ty ne.",
+      "before": "Dveře, které Strážce hlídá, mají závoru zvenku. Na zloděje tedy není. „Neboj se, že se dostaneš dovnitř,“ řekne. „Boj se, že se něco dostane ven.“",
+      "after": "Strážce ti podá klíč skoro s úlevou. Dveře jsou z vnitřní strany černé od ohně. Ve výšce očí je v kovu otisk drápu."
     },
     "cit_saboteur": {
       "name": "Sabotér",
-      "title": "Mistr sabotáže",
-      "desc": "Krade zdroje, boří doly. Ruka 3 karty, důl útoku −1."
+      "title": "Mistr zadních vchodů",
+      "desc": "Okrade tě, zboří ti doly a spálí karty v ruce.",
+      "before": "Někdo uvnitř citadely celé roky ředí olej, láme krumpáče a ztrácí klíče. Teď už víš kdo. „Nesabotuju Pána,“ ohradí se. „Já mu zachraňuju život.“",
+      "after": "„Tak si ten oheň uhas po svém,“ sykne a zmizí ve zdi. Na podlaze po něm zbyl účet. Dlužník: Temný Pán. Věřitel: jméno je propálené skrz papír."
     },
     "cit_dragon": {
       "name": "Ohnivý Drak",
-      "title": "Dech zkázy",
-      "desc": "Ohnivé koule na hrad, plameny na hradby. Zabudovat se nedá."
+      "title": "Vězeň dolních pater",
+      "desc": "Chrlí oheň na hrad i na hradby. Řetěz je jen na ozdobu.",
+      "before": "Za dveřmi leží drak. Řetěz má kolem krku volný, mohl by odletět kdykoli. „Nejsem vězeň,“ zavrčí. „Jsem připomínka splátek.“",
+      "after": "Drak sklopí hlavu a uvolní průchod. „Kdo nahoře vyhraje, zdědí i ten dluh,“ zavolá za tebou. „Jen aby to někdo řekl nahlas.“"
     },
     "cit_general": {
       "name": "Temný Generál",
-      "title": "Pravá ruka Pána",
-      "desc": "Rekruti, bubny a polní tábor. Hrad −3, hradby −3."
+      "title": "Hlas Temného Pána",
+      "desc": "Rozbije tábor, svolá rekruty a nechá bubny mluvit.",
+      "before": "Generál postavil celé vojsko čelem k jihu. K tobě se otočil jen proto, že stojíš v cestě. „Přišel poslední upomínač. A my nemáme čím platit.“",
+      "after": "Vojáci se rozestoupí. Nikdo tě nezastavuje. Několik jich zasalutuje a jeden ti šeptne: „Buď na něj hodný. Je strašně unavený.“"
     },
     "cit_lord": {
       "name": "Temný Pán",
-      "title": "Vládce temnoty",
-      "desc": "Kletby, krádeže a Démon na konec. Hrad −3."
+      "title": "Dlužník věčného plamene",
+      "desc": "Proklíná, krade a nakonec zavolá démona.",
+      "before": "Temný Pán nevstane z trůnu. Už to neumí. „Chtěl jsem světlo, které nikdy nezhasne. Půjčili mi ho. Každá vesnice, kterou jsem vypálil, byla jen splátka úroků.“ Plamen pod trůnem se začne smát.",
+      "after": "Trůn je prázdný a plamen se stočí do tvé dlaně, jako by tam patřil. Nepálí. Na jihu se rozsvítí celá obloha: Dračí Císař právě zjistil, kdo teď dluží jemu."
     },
     "drg_warden": {
       "name": "Dračí Strážce",
-      "title": "Ochránce bran",
-      "desc": "Brána do říše. Těžké údery zpoza pevné zdi."
+      "title": "Vrátný říše",
+      "desc": "Zavřená brána, silná zeď a za ní těžké sekery.",
+      "before": "Brána říše je vyšší než mraky a nemá kliku. Strážce si prohlédne plamen ve tvé dlani a pak tebe. „Dlužníci vchodem vlevo. Zloději taky. Ty jsi co?“",
+      "after": "Brána se otevře sama. Strážce zírá na její křídla. „Tři sta let ji otvírám já,“ řekne tiše. „Tebe poznala.“"
     },
     "drg_shaman": {
       "name": "Dračí Šaman",
-      "title": "Mistr chaosu",
-      "desc": "Mění magii v chaos a chaos v plameny. Hrad −3."
+      "title": "Ten, kdo naslouchá ohni",
+      "desc": "Magii mění v chaos a chaos v plameny.",
+      "before": "Šaman klade ohni otázky a z jisker čte odpovědi. Dnes jiskry vyletěly všechny jedním směrem. K tobě. Nelíbí se mu to.",
+      "after": "„Oheň není majetek, je to host,“ zamumlá Šaman nad vyhaslým ohništěm. „A hosté si vybírají, u koho zůstanou.“"
     },
     "drg_rider": {
       "name": "Dračí Jezdec",
-      "title": "Sedlo z plamenů",
-      "desc": "Rychlé údery v řadě za sebou. Hrad −3, hradby −3."
+      "title": "Posel z oblohy",
+      "desc": "Jeden úder nestačí. Proto jich dává celou řadu.",
+      "before": "Jezdec veze zprávu od Císaře. Je krátká, takže ji doručí dřív, než seskočí ze sedla: „Vrať to.“ Pak znovu, rychleji. A znovu.",
+      "after": "Drak odmítne vzlétnout. Sedne si vedle tebe a hřeje se u tvé dlaně. Jezdec jde domů pěšky."
     },
     "drg_saboteur": {
       "name": "Entropický Sabotér",
-      "title": "Rozsévač chaosu",
-      "desc": "Krade karty a zdražuje je. Důl kamene −1."
+      "title": "Účetní zkázy",
+      "desc": "Karty ti ukradne nebo zdraží. Účtenku nedává.",
+      "before": "V pokladnici říše leží knihy dluhů všech králů, co jich kdy bylo. Sabotér v nich potají přepisuje čísla. „Ne abych škodil. Je to jediná zábava.“",
+      "after": "Ve spadlé knize je stránka s tvým jménem. Je stará nejméně sto let a kolonka Dluh je prázdná."
     },
     "drg_wyrm": {
       "name": "Starý Wyrm",
-      "title": "Žijící rána",
-      "desc": "Rány po něm krvácejí celá kola. Přepadne tě s 3 kartami v ruce."
+      "title": "Paměť říše",
+      "desc": "Kousne jednou. Rána pak krvácí ještě dlouho.",
+      "before": "Wyrm je starší než Císař i než hory pod ním. Pamatuje první noc, kdy plamen spadl z nebe. Jenže vzpomínky ho bolí, a tak kouše každého, kdo se zeptá.",
+      "after": "„Císař ten plamen nestvořil,“ vydechne Wyrm. „Našel ho. A zavřel ho, aby mu neodešel. Teď víš, proč má takový strach.“"
     },
     "drg_general": {
       "name": "Dračí Generál",
-      "title": "Velitel spálené země",
-      "desc": "Spálí hradby i doly, pak pošle vojsko. Hrad −3."
+      "title": "Architekt spáleniště",
+      "desc": "Spálí hradby i doly a teprve pak pošle vojsko.",
+      "before": "Generál nemá rád překvapení, a tak nechal vypálit všechno mezi tebou a palácem. Stojí uprostřed té pustiny spokojeně, jako zahradník na čerstvém záhonu.",
+      "after": "V popelu za Generálem raší první stéblo trávy. Ohlédne se po něm a poprvé za celou válku neví, co má rozkázat."
     },
     "drg_venom": {
       "name": "Jedovatý Drak",
-      "title": "Zkáza z dálky",
-      "desc": "Jed, krysy a kletba za kletbou. Hodí se Očista. Důl útoku −1."
+      "title": "Zahradník paláce",
+      "desc": "Jed, krysy a kletby. Přibal si Očistu.",
+      "before": "V palácových zahradách nic nekvete, jen kape. Jedovatý Drak tu pěstuje kletby na záhonech a mluví na ně hezky. Tobě natrhá celou kytici.",
+      "after": "Drak ti beze slova ustoupí z cesty. Na jediném nespáleném záhonu tu skrývá bílou růži. „Císař o ní neví,“ zasyčí prosebně."
     },
     "drg_tyrant": {
       "name": "Dračí Tyran",
-      "title": "Ohnivý trůn",
-      "desc": "Draci, lámači bran a sekery. Hrad −3, hradby −3."
+      "title": "Věčný druhý",
+      "desc": "Posílá draky. Když nestačí, vytáhne sekery.",
+      "before": "Tyran čeká na trůn devět set let. Má už i vlastní korunu, nosí ji doma před zrcadlem. A teď přijdeš ty a plamen si tě vybere za jediný večer.",
+      "after": "Koruna se dokutálí k tvým nohám. „Nech si ji,“ řekne Tyran unaveně. „Stejně tlačila.“"
     },
     "drg_archon": {
       "name": "Dračí Archon",
-      "title": "Pravá ruka Impéria",
-      "desc": "Zatmění, zrcadla a neprůrazná magie. Hrad −5, hradby −5."
+      "title": "Císařovo zrcadlo",
+      "desc": "Zkopíruje tvé karty a schová se za neprůraznou magii.",
+      "before": "Archon má tolik tváří, že zapomněl tu první. Teď si nasadí tvou a mluví tvým hlasem: „Opravdu věříš, že na tom trůnu s tebou začne jiný příběh?“",
+      "after": "Zrcadla popraskají a v každém střepu je tvoje tvář s kápí přes oči. Archon se ukloní. Ne na rozloučenou. Na uvítanou."
     },
     "drg_emperor": {
       "name": "Dračí Císař",
-      "title": "Vládce věčného plamene",
-      "desc": "Čtyři druhy draků a aury, které nevyhasnou. Hrad −3."
+      "title": "Věznitel věčného plamene",
+      "desc": "Čtyři druhy draků a aury, které nikdy nevyhasnou.",
+      "before": "„Každé světlo na světě mi patří,“ řekne Císař. „Svíčky, výhně, hvězdy v kalužích.“ Kolem trůnu krouží draci a jejich stíny jsou na uvězněném plameni přivázané jako psi. „Vrať mi ten poslední kousek.“",
+      "after": "Císař zhasne jako svíčka. Řetězy spadnou, draci se rozletí a plamen má poprvé na vybranou. Usadí se ti v obou dlaních. Trůn z černých krystalů je ještě teplý. Kápě padne přesně. Kdesi daleko si děti začnou vyprávět o Temném mágovi."
     }
   }
 }

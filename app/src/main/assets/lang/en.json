@@ -137,7 +137,7 @@
     "campaignDefeat": "DEFEAT",
     "campaignRewardFirstKill": "REWARD FOR FIRST DEFEAT",
     "campaignRewardAlreadyClaimed": "Reward already claimed",
-    "campaignRetry": "🔄  Try again",
+    "campaignRetry": "Try again",
     "campaignBackToLocation": "Back to location",
     "campaignNextOpponent": "Next opponent",
     "deckBuilder": "DECK BUILDER",
@@ -247,13 +247,29 @@
     "setElven": "Elven",
     "setVampire": "Vampire",
     "setPirate": "Pirate",
-    "setFungal": "Fungal",
+    "setFungal": "Alchemist's",
     "setSun": "Sun Temple",
     "setEastern": "Eastern",
     "setCelestial": "Celestial",
     "setNorman": "Norman",
     "setGothic": "Gothic",
     "setBishop": "Bishop's",
+    "setCrusader": "Crusader",
+    "setDepths": "Drowned",
+    "setWolf": "Wolf Clan",
+    "setRaven": "Raven",
+    "bannerPhoenix": "Phoenix",
+    "bannerSkull": "Skull",
+    "bannerBear": "Bear",
+    "bannerMoon": "Moon",
+    "bannerGriffin": "Griffin",
+    "bannerTower": "Swords and Tower",
+    "cardBackWolf": "Wolf",
+    "cardBackMoon": "Moon",
+    "cardBackDragonEye": "Dragon Eye",
+    "cardBackCrystal": "Crystal",
+    "cardBackTree": "Ancient Tree",
+    "cardBackMask": "Mask",
     "skinBone": "Bones",
     "skinDwarven": "Dwarven",
     "skinViking": "Northern",
@@ -569,6 +585,11 @@
     "campaignLocked": "Locked",
     "campaignDefeated": "Defeated",
     "campaignOppLocked": "Locked",
+    "storyBuildWin": "Build win: castle %s / opponent %s",
+    "storyNoBuildWin": "No build win for you · opponent wins at %s",
+    "storyStartHand": "You start with %s cards",
+    "storyHandicap": "Your handicap: %s",
+    "storyMine": "%s mine",
     "campaignFight": "Fight!",
     "profileNamePrompt": "Enter your hero name",
     "profileNameHint": "Hero name…",
@@ -1707,11 +1728,11 @@
     },
     "loc_citadel": {
       "name": "Dark Citadel",
-      "desc": "A seat of darkness. Its warriors fight dirty — and they're proud of it."
+      "desc": "Beneath the Dark Lord's throne burns a flame that isn't his."
     },
     "loc_dragon": {
       "name": "Draconic Empire",
-      "desc": "An empire ruled by dragons and chaos. Building means death. No exceptions."
+      "desc": "The Emperor lends fire to the world. Now he wants yours back."
     }
   },
   "campaignOpponents": {
@@ -1867,103 +1888,143 @@
     },
     "cit_knight": {
       "name": "Shadow Knight",
-      "title": "Resource Thief",
-      "desc": "Steals your resources and laughs while doing it. You start with less magic."
+      "title": "Tax Collector",
+      "desc": "Collects taxes. Takes your resources, keeps the smile.",
+      "before": "Everyone who enters the citadel pays. The knight collects wood, oil, memories: anything that burns. \"My lord has a furnace downstairs that must never go out,\" he shrugs and holds out his hand.",
+      "after": "The knight gathers his scattered coins. \"I don't collect this for myself. And honestly? Not for him either.\""
     },
     "cit_archer": {
       "name": "Dark Archer",
-      "title": "Citadel Sniper",
-      "desc": "Flaming arrows for your walls, direct hits on your castle."
+      "title": "Eye on the Battlements",
+      "desc": "Sets your walls alight, then aims for the castle windows.",
+      "before": "The highest tower sees three days' journey away. The archer stopped watching for visitors long ago. He looks south, where the sky turns a little redder every night.",
+      "after": "\"I should have aimed the other way,\" he grumbles and hands you his last arrow. The tip is still warm. Nobody lit it."
     },
     "cit_mage": {
       "name": "Dark Sorcerer",
-      "title": "Master of Fire",
-      "desc": "Wields the magic of darkness. You start with less attack."
+      "title": "Stoker Beneath the Throne",
+      "desc": "Feeds the flame under the throne. Today you are the fuel.",
+      "before": "The sorcerer has singed eyebrows and hasn't slept in ten years. Under the throne burns a flame that gives no warmth and no smoke, only hunger. So far, books have been enough.",
+      "after": "Behind the sorcerer the flame rises for a moment and looks at you. \"It never does that,\" he whispers. \"Never.\""
     },
     "cit_necromancer": {
       "name": "Warlock",
-      "title": "Lord of Poisons and Shadows",
-      "desc": "Poisons your supplies and ruins your magic mine. Castle −3, magic mine −1."
+      "title": "Apothecary Without Patients",
+      "desc": "Poisons your supplies and buries your magic mine.",
+      "before": "They say the flame is ill, so the warlock brews medicine for it. He tests it on guests. Nobody has complained so far. Nobody has lasted long enough.",
+      "after": "Inside the broken cauldron someone scratched with a fingernail: IT IS NOT ILL. IT IS HOMESICK."
     },
     "cit_warrior": {
       "name": "Dark Warrior",
-      "title": "Merciless Cutter",
-      "desc": "Drums, axes and bleeding. Attack or die."
+      "title": "The Man Who Won't Back Down",
+      "desc": "Drums, chops and leaves you bleeding. Never retreats.",
+      "before": "The warrior once reached the gates of the Dragon Empire. He was the only one to return. He has been drumming ever since, to drown out the silence he brought back.",
+      "after": "The drums fall quiet. \"Do you hear it?\" he asks. You do. From very far away, other drums are answering."
     },
     "cit_guardian": {
       "name": "Dark Guardian",
-      "title": "The Firm Hand of Darkness",
-      "desc": "Holds the walls, builds slowly. You can also win by building to 90."
+      "title": "Warden of the Lower Door",
+      "desc": "Sits behind walls and builds. He has time. You don't.",
+      "before": "The door he guards is barred from the outside. It isn't meant for thieves. \"Don't worry about getting in,\" he says. \"Worry about something getting out.\"",
+      "after": "The guardian hands you the key, almost relieved. The inside of the door is burnt black. At eye level, a claw has left its print in the metal."
     },
     "cit_saboteur": {
       "name": "Saboteur",
-      "title": "Master of Sabotage",
-      "desc": "Steals resources, wrecks mines. Hand of 3, attack mine −1."
+      "title": "Master of Back Doors",
+      "desc": "Robs you, wrecks your mines and burns cards in hand.",
+      "before": "For years someone inside the citadel has been watering the oil, snapping pickaxes and losing keys. Now you know who. \"I'm not sabotaging my lord,\" he protests. \"I'm saving his life.\"",
+      "after": "\"Fine, put it out yourself,\" he hisses and vanishes into the wall. He leaves a bill behind. Debtor: the Dark Lord. Creditor: the name is burnt right through the paper."
     },
     "cit_dragon": {
       "name": "Fire Dragon",
-      "title": "Breath of Ruin",
-      "desc": "Fireballs for the castle, flames for the walls. Building is not an option."
+      "title": "Prisoner of the Lower Floors",
+      "desc": "Breathes fire on castle and walls. The chain is for show.",
+      "before": "Behind the door lies a dragon. The chain hangs loose around his neck; he could fly off any time. \"I'm not a prisoner,\" he growls. \"I'm a payment reminder.\"",
+      "after": "The dragon lowers his head and lets you pass. \"If you win up there, the debt becomes yours. I thought someone should mention it.\""
     },
     "cit_general": {
       "name": "Dark General",
-      "title": "The Lord's Right Hand",
-      "desc": "Recruits, drums and a field camp. Castle −3, walls −3."
+      "title": "Voice of the Dark Lord",
+      "desc": "Pitches camp, calls recruits and lets the drums speak.",
+      "before": "The general has lined up his whole army facing south. He turned to you only because you stand in the way. \"The final notice has come. And we have nothing left to pay with.\"",
+      "after": "The soldiers step aside. Nobody stops you. A few salute, and one whispers: \"Be kind to him. He is so very tired.\""
     },
     "cit_lord": {
       "name": "Dark Lord",
-      "title": "Ruler of Darkness",
-      "desc": "Curses, thefts and a Demon to finish. Castle −3."
+      "title": "Debtor of the Eternal Flame",
+      "desc": "Curses, steals and calls a demon to finish the job.",
+      "before": "The Dark Lord does not rise from his throne. He no longer can. \"I wanted a light that never dies. They lent me one. Every village I burned was only the interest.\" The flame beneath the throne begins to laugh.",
+      "after": "The throne is empty, and the flame curls into your palm as if it belonged there. It doesn't burn. In the south the whole sky lights up: the Dragon Emperor has just learned who owes him now."
     },
     "drg_warden": {
       "name": "Dragon Warden",
-      "title": "Guardian of the Gates",
-      "desc": "The gateway to the empire. Heavy blows from behind a solid wall."
+      "title": "Gatekeeper of the Empire",
+      "desc": "A closed gate, a thick wall and heavy axes behind it.",
+      "before": "The empire's gate is taller than the clouds and has no handle. The warden studies the flame in your palm, then you. \"Debtors use the left entrance. So do thieves. Which are you?\"",
+      "after": "The gate opens by itself. The warden stares at it. \"For three hundred years I have been the one to open it,\" he says quietly. \"It recognised you.\""
     },
     "drg_shaman": {
       "name": "Dragon Shaman",
-      "title": "Master of Chaos",
-      "desc": "Turns magic into chaos and chaos into flames. Castle −3."
+      "title": "He Who Listens to Fire",
+      "desc": "Turns magic into chaos and chaos into flames.",
+      "before": "The shaman asks the fire questions and reads the answers in its sparks. Today every spark flew the same way. Towards you. He does not like it.",
+      "after": "\"Fire is no property, it is a guest,\" the shaman mutters over the dead hearth. \"And guests choose where they stay.\""
     },
     "drg_rider": {
       "name": "Dragon Rider",
-      "title": "Saddle of Flames",
-      "desc": "Quick blows one after another. Castle −3, walls −3."
+      "title": "Messenger from the Sky",
+      "desc": "One blow is not enough. So he brings a whole row.",
+      "before": "The rider carries a message from the Emperor. It is short, so he delivers it before he dismounts: \"Give it back.\" Then again, faster. And again.",
+      "after": "The dragon refuses to take off. It sits down beside you and warms itself at your palm. The rider walks home."
     },
     "drg_saboteur": {
       "name": "Entropic Saboteur",
-      "title": "Sower of Chaos",
-      "desc": "Steals your cards and makes them cost more. Stone mine −1."
+      "title": "Accountant of Ruin",
+      "desc": "Steals your cards or raises their price. No receipts.",
+      "before": "The empire's treasury holds the debt ledgers of every king there ever was. The saboteur secretly rewrites the numbers. \"Not to do harm. It's the only fun around here.\"",
+      "after": "A fallen ledger lies open at a page with your name. It is at least a century old, and the column marked Debt is empty."
     },
     "drg_wyrm": {
       "name": "Old Wyrm",
-      "title": "A Living Wound",
-      "desc": "Its wounds bleed for turns. Ambushes you with 3 cards in hand."
+      "title": "Memory of the Empire",
+      "desc": "Bites once. The wound keeps bleeding for a long time.",
+      "before": "The wyrm is older than the Emperor and the mountains beneath him. He remembers the first night, when the flame fell from the sky. But memories hurt, so he bites anyone who asks.",
+      "after": "\"The Emperor did not create the flame,\" the wyrm breathes. \"He found it. And he locked it up so it would not leave. Now you know why he is so afraid.\""
     },
     "drg_general": {
       "name": "Dragon General",
-      "title": "Commander of Scorched Earth",
-      "desc": "Burns your walls and mines, then sends the troops. Castle −3."
+      "title": "Architect of Ashes",
+      "desc": "Burns walls and mines, and only then sends the troops.",
+      "before": "The general dislikes surprises, so he has burned everything between you and the palace. He stands in that wasteland, content as a gardener over a fresh bed.",
+      "after": "In the ashes behind the general the first blade of grass is sprouting. He looks back at it and, for the first time in the whole war, has no order to give."
     },
     "drg_venom": {
       "name": "Venomous Dragon",
-      "title": "Doom from Afar",
-      "desc": "Venom, rats and curse after curse. Bring Cleansing. Attack mine −1."
+      "title": "The Palace Gardener",
+      "desc": "Poison, rats and curses. Pack a cleansing card.",
+      "before": "Nothing blooms in the palace gardens, it only drips. The venomous dragon grows curses in flower beds and speaks to them kindly. For you he picks a whole bouquet.",
+      "after": "The dragon wordlessly steps aside. In the only unscorched bed he hides a white rose. \"The Emperor doesn't know,\" he hisses, almost pleading."
     },
     "drg_tyrant": {
       "name": "Dragon Tyrant",
-      "title": "Throne of Fire",
-      "desc": "Dragons, gate breakers and axes. Castle −3, walls −3."
+      "title": "Forever Second",
+      "desc": "Sends dragons. When they fail, he brings out the axes.",
+      "before": "The tyrant has waited nine hundred years for the throne. He even has his own crown and wears it at home before the mirror. And now you come along, and the flame picks you in a single evening.",
+      "after": "The crown rolls to your feet. \"Keep it,\" the tyrant says wearily. \"It pinched anyway.\""
     },
     "drg_archon": {
       "name": "Dragon Archon",
-      "title": "The Empire's Right Hand",
-      "desc": "Eclipse, mirrors and piercing magic. Castle −5, walls −5."
+      "title": "The Emperor's Mirror",
+      "desc": "Copies your cards and hides behind impenetrable magic.",
+      "before": "The archon has worn so many faces that the first one is forgotten. Now it puts on yours and speaks with your voice: \"Do you truly believe you will be a different story on that throne?\"",
+      "after": "The mirrors crack, and every shard shows your own face beneath a hood. The archon bows. Not in farewell. In welcome."
     },
     "drg_emperor": {
       "name": "Dragon Emperor",
-      "title": "Ruler of the Eternal Flame",
-      "desc": "Four kinds of dragons and auras that never fade. Castle −3."
+      "title": "Jailer of the Eternal Flame",
+      "desc": "Four kinds of dragons and auras that never fade.",
+      "before": "\"Every light in the world is mine,\" says the Emperor. \"Candles, forges, stars in puddles.\" Dragons circle the throne, their shadows leashed to the captive flame like dogs. \"Give me back that last little piece.\"",
+      "after": "The Emperor goes out like a candle. The chains fall, the dragons scatter, and for the first time the flame may choose. It settles in both your palms. The throne of black crystal is still warm. The hood fits perfectly. Somewhere far away, children begin to tell stories of the Darkmage."
     }
   }
 }

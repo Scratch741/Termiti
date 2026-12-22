@@ -4,6 +4,7 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -61,8 +62,7 @@ internal fun BattleFx.hydraNecks() {
         val pool = eo(clamp(t / .35)) * clamp((E - t) / .35); val ri = rise()
         val cx = bx - d * bw * .38                      // střed těla za rameny
         if (pool > 0) {
-            g.alpha = .9 * pool; g.oval(cx, GY + 10, (bw * .62 + 40) * pool, 30 * pool, 0x14260E)
-            g.alpha = .55 * pool; g.oval(cx, GY + 8, (bw * .5 + 30) * pool, 18 * pool, 0x3F6B22)
+            g.alpha = pool; g.blit(I.louze, cx, GY + 10, (bw * 1.24 + 90) * pool, 70 * pool)
             g.add { g.alpha = .35 * pool; g.blit(glow(0x8CE646), cx, GY, (bw + 160) * pool, 90 * pool) }
         }
         g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (GY + 12).toFloat())
@@ -133,6 +133,33 @@ internal fun BattleFx.priceTick(c1: Int = 0xFF8C28, c2: Int = 0xFFC850) {
         t += dt
         if (t < .9 && R() < dt * 30) spark(c.x + rnd(-60, 60), c.y + rnd(-30, 30), rnd(-80, 80), rnd(-160, -40), pickC(c2, c1), rnd(.4, .7), 300)
         t < E
+    }
+}
+
+/** Zahrání Pijavice: jen ji hodí na soupeřův hrad, kde se zakousne a zaleze dovnitř. Saje až tik ([leechTick]). */
+internal fun BattleFx.leechThrow() {
+    val b = if (dir > 0) ec else pc; val s = src(); val d = dir; val im = I.pijavice
+    val (u, v) = b.surf(.4, .6, .35, .6); val (x1, y1) = b.P(u, v); val x0 = s.cx + d * 70; val y0 = GY - s.s * .66
+    val F = .65; val E = 1.9; val w = 150.0; val h = w * im.h / im.w; val rest = .5   // natočení po dopadu: tlamou do zdi
+    var t = 0.0; var x = x0; var y = y0; var hit = false; dimTo = .25; val l = light(x, y, 220, .35, 0xFF2A3C)
+    cust({ g ->
+        if (t < F) g.at(x, y, rest - (F - t) * 11, d < 0) { g.alpha = clamp(t * 8); g.img(im, -w / 2, -h / 2, w, h) }
+        else {
+            val a = t - F; val splat = .35 * exp(-a * 9) * cos(a * 26); val pulse = .07 * sin(a * 11); val k = clamp((E - t) / .45)
+            // střed otáčení je tlama, tělo se kroutí za ní a na konci zaleze
+            g.at(x1, y1, rest + .1 * sin(a * 8), d < 0, (1 + pulse - splat) * (.35 + .65 * k), (1 - pulse + splat) * (.35 + .65 * k)) { g.alpha = k; g.img(im, -w * .92, -h * .78, w, h) }
+            g.add { g.alpha = .4 * k * (.7 + .3 * sin(a * 11)); g.blit(glow(0xFF3040), x1, y1, 90) }
+        }
+    }) { dt ->
+        t += dt
+        if (t < F) { val e = t / F; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - 140 * 4 * e * (1 - e); l.x = x; l.y = y; if (R() < dt * 30) spark(x, y, rnd(-30, 30), rnd(-20, 50), 0xC81E2D, .5, 260, 1.6) }
+        else {
+            if (!hit) { hit = true; snd(FxSnd.KREV, .7); l.x = x1; l.y = y1; b.shake = 6.0; shake = max(shake, 4.0); repeat(20) { spark(x1, y1, rnd(-240, 240), rnd(-280, 60), pickC(0xC81E2D, 0xFF5060), rnd(.3, .7)) }; repeat(2) { spr(pick(I.blood), x1, y1, 50, 130, .5) } }
+            if (t < E - .5 && R() < dt * 16) spark(x1 + rnd(-10, 10), y1, rnd(-8, 8), rnd(10, 50), 0xC81E2D, rnd(.5, .9), 200, rnd(2, 3.5), 1.5)
+            l.i = .4 * clamp((E - t) / .5)
+        }
+        if (t > E - .5) dimTo = 0.0
+        if (t < E) true else { l.dead = true; false }
     }
 }
 

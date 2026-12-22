@@ -131,18 +131,19 @@ private fun smooth(x: Float): Float { val c = x.coerceIn(0f, 1f); return c * c *
 private fun ease(x: Float): Float = if (x < 0.5f) 4f * x * x * x else 1f - (-2f * x + 2f).let { it * it * it } / 2f
 
 /** Načtené obrázky stavů jedné stavby; [px] = zmenšeniny [Q]×[Q] pro porovnávání stavů. */
-internal class StageArt(val images: List<ImageBitmap>, val px: List<IntArray>, val brushes: List<ShaderBrush>, val bmps: List<Bitmap>)
+internal class StageArt(val images: List<ImageBitmap>, val px: List<IntArray>, val brushes: List<ShaderBrush>, val bmps: List<Bitmap>, val seat: Seat)
 
-private fun loadStages(res: Resources, spec: DamageSpec): StageArt {
-    val bmps = spec.stages.map { BitmapFactory.decodeResource(res, it, BitmapFactory.Options().apply { inScaled = false }) }
-    val px = bmps.map { b ->
+private fun loadStages(res: Resources, spec: DamageSpec, @DrawableRes scene: Int): StageArt {
+    val raw = spec.stages.map { BitmapFactory.decodeResource(res, it, BitmapFactory.Options().apply { inScaled = false }) }
+    val px = raw.map { b ->
         var s = b
         while (s.width / 2 >= Q) s = Bitmap.createScaledBitmap(s, s.width / 2, s.height / 2, true)
         s = Bitmap.createScaledBitmap(s, Q, Q, true)
         IntArray(Q * Q).also { s.getPixels(it, 0, Q, 0, 0, Q, Q) }
     }
+    val (bmps, seat) = seatStages(res, raw, scene, res.getResourceEntryName(spec.stages[0]))   // barvy, stín a porost scény
     val imgs = bmps.map { it.asImageBitmap() }
-    return StageArt(imgs, px, imgs.map { ShaderBrush(ImageShader(it)) }, bmps)
+    return StageArt(imgs, px, imgs.map { ShaderBrush(ImageShader(it)) }, bmps, seat)
 }
 
 internal enum class DustKind { STONE, GOLD, SMOKE }
@@ -407,11 +408,14 @@ internal class CastleFx(val spec: DamageSpec, val art: StageArt, val side0: Colo
 
 @Composable
 internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer: Boolean, modifier: Modifier = Modifier, wall: Boolean = false,
-                               /** Prapor hráče na hradu (body [CASTLE_BANNERS] podle [buildingRes]); null = bez praporů. */
-                               bannerRes: Int? = null, buildingRes: Int = 0) {
+                               /** Prapor hráče na hradu i hradbě (body [CASTLE_BANNERS] podle [buildingRes]); null = bez praporů. */
+                               bannerRes: Int? = null, buildingRes: Int = 0,
+                               /** Kam předat stav pro stín kreslený pod oběma stavbami ([drawSeatShadow]). */
+                               shadow: SeatShadow? = null) {
     val context = LocalContext.current
     val still   = remember { isLowEndDevice(context) }     // slabé zařízení: jen obrázky stavů bez částic
-    val art by produceState<StageArt?>(null, spec) { value = withContext(Dispatchers.Default) { loadStages(context.resources, spec) } }
+    val scene = LocalBattleScene.current
+    val art by produceState<StageArt?>(null, spec, scene) { value = withContext(Dispatchers.Default) { loadStages(context.resources, spec, scene) } }
     val scaffold by produceState<ImageBitmap?>(null) {
         value = withContext(Dispatchers.Default) {
             BitmapFactory.decodeResource(context.resources, R.drawable.castle_scaffold, BitmapFactory.Options().apply { inScaled = false })?.asImageBitmap()
@@ -425,7 +429,8 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
     val battleFx = LocalBattleFx.current
     androidx.compose.runtime.DisposableEffect(battleFx, fx) {
         battleFx?.setBuilding(isPlayer, wall, fx)
-        onDispose { battleFx?.setBuilding(isPlayer, wall, null, fx) }
+        shadow?.fx = fx
+        onDispose { battleFx?.setBuilding(isPlayer, wall, null, fx); if (shadow?.fx === fx) shadow.fx = null }
     }
 
     LaunchedEffect(a, hp, maxHp) {
@@ -450,12 +455,13 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
     Box(modifier.battleFxBuilding(isPlayer, wall)) {
         Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
             tick                                                // překreslit při každém kroku
+            shadow?.tick = tick
             fx.w = size.width; fx.h = size.height
             fx.side = size.width * spec.side
             withTransform({ if (!isPlayer) scale(-1f, 1f, center) }) { drawBuilding(fx, scaffold) }
         }
         if (!still && spec.lights.any { it.isNotEmpty() }) CandleLights(fx, isPlayer) { tick }
-        val anchors = if (wall || bannerRes == null) null else CASTLE_BANNERS[buildingRes]
+        val anchors = if (bannerRes == null) null else CASTLE_BANNERS[buildingRes]
         if (anchors != null) CastleBanners(fx, isPlayer, anchors, bannerRes!!) { tick }
     }
 }
@@ -534,6 +540,7 @@ private fun DrawScope.drawBuilding(fx: CastleFx, scaffold: ImageBitmap?) {
         whole(fx.stage, sin(fx.pulse * PI.toFloat()) * 0.2f, f, BlendMode.Plus)
     }
     if (repairing && fx.kind == RepairKind.SCAFFOLD && scaffold != null) drawScaffold(fx, scaffold, front = true)
+    drawSeatFront(fx)
     if (!repairing) fx.spec.fires[fx.stage].forEach { (u, v, p) ->
         val x = fx.px(u); val y = fx.py(v)
         val fl = 0.6f + 0.25f * sin(fx.time * 9f + u * 20f) + 0.15f * sin(fx.time * 23f + v * 31f)

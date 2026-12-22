@@ -434,7 +434,8 @@ internal fun BattleFx.ram() {
 /** Podkopání hradeb: val hlíny běží pod zemí a vyhodí hradbu zespodu. */
 internal fun BattleFx.undermine() {
     val b = wallT(); val d = dir; val x0 = b.cx - d * 560; val F = .9; var age = 0.0; var hit = 0; dimTo = .15
-    cust({ g -> val k = clamp(age / F); val a = clamp((2.5 - age) / .6); for (i in 0 until 26) { val q = i / 26.0; if (q > k) break; val x = lerp(x0, b.cx, q); val z = (22 + 9 * sin(i * 2.7)) * (.6 + .7 * q); g.alpha = a; g.oval(x, GY + 8, z * 1.4, z * .5, if (i % 2 == 0) 0x5A4029 else 0x4A3523); g.oval(x - z * .25, GY + 4, z * .8, z * .3, if (i % 2 == 0) 0x7A5A3A else 0x6D4F33) } }, back = true) { dt ->
+    cust({ g -> val k = clamp(age / F); val a = clamp((2.5 - age) / .6); g.alpha = a; for (i in 0 until 14) { val q = i / 14.0; if (q > k) break; val up = eo(clamp((k - q) / .16)) * a; val z = (30 + 11 * sin(i * 2.7)) * (.6 + .7 * q); val hh = z * 1.15 * up
+            g.at(lerp(x0, b.cx, q), GY + 14, 0.0, i % 2 == 1) { g.part(I.hromada, 0.0, 0.0, 1.0, max(up, .02), -z * 1.65, -hh, z * 3.3, hh) } } }, back = true) { dt ->
         age += dt
         if (age < F) { val x = lerp(x0, b.cx, age / F); shake = max(shake, 3 + age * 3); if (R() < dt * 60) stone(x + rnd(-20, 20), GY, rnd(-80, 80), rnd(-360, -140), rnd(4, 11), 0x7A5A3E); if (R() < dt * 30) dust(x + rnd(-20, 20), GY - 2, 1, .55) }
         else if (hit == 0) { hit = 1; stop = .06; shake = 18.0; b.shake = 16.0; repeat(42) { stone(b.cx + rnd(-60, 60), GY, rnd(-260, 260), rnd(-520, -140), rnd(4, 13), pickC(0x7A5A3E, 0x64503A, 0x8A8478)) }; repeat(14) { dust(b.cx + rnd(-90, 90), GY - rnd(0, 50), 1, 1.1) }; onHit(.6) }

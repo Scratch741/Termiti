@@ -111,6 +111,9 @@ object LanguageManager {
         return t.desc.ifBlank { fallback }
     }
 
+    /** Příběh soupeře [id]; chybí-li v aktivním jazyce, příběh se nezobrazí. */
+    fun campaignStory(id: String): CardText? = currentPackState.value?.campaignOpponents?.get(id)
+
     // ── Init ─────────────────────────────────────────────────────────────────
 
     fun init(context: Context) {

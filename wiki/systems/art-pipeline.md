@@ -103,3 +103,12 @@ A castle and its wall form one set (`CastleSets.kt`). Every building has five st
 2. `python tools/castle_damage.py gen <id>` (two variants per stage, about 15 s each), then `sheet` and pick variants in `tools/art_batches/castle_damage_pick.json` (default 1). Run one process at a time; background removal alternating with generation swaps big models and is slow.
 3. `python tools/castle_damage.py build` writes `drawable-nodpi/<id>_dmg0-4.webp` and `CastleDamageData.kt` (do not edit by hand).
 4. Add the set to `CastleSets.kt`, texts and the server whitelists.
+
+## Battlefield backgrounds and seated buildings
+1. `python tools/bojiste_usazeni_gen.py scena` repaints the six scenes (same composition – ambience effects use fixed positions).
+2. `python tools/bojiste_nasad.py <seed> [id…]` removes the fine grid Qwen leaves in dark areas, upscales and writes `drawable-nodpi/castle_background*.webp` (2688×896). Upscaling without the smoothing step makes the grid visible.
+3. `python tools/hrady_usazeni.py export` rebuilds `seat_*.webp` and the `SceneLook` lines in `CastleSeat.kt`. Preview first: `nove <out.jpg>`, `zblizka <out.jpg>`.
+4. Per-scene look (`LOOK`): growth, shadow, tint; `ramp` colours growth directly from the scene (savanna).
+5. Ground contour (`contour()` in `CastleSeat.kt`, same rule in the tool): a jump in the lower outline of a **castle** is an overhang (eaves, pipe), not its base; walls keep their steps. Growth is placed per damage stage.
+
+New banners on buildings: points in `tools/castle_banners.json` (castles and walls), then `python tools/castle_banners.py build`.

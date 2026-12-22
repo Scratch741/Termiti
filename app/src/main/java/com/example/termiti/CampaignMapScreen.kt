@@ -62,7 +62,7 @@ fun CampaignMapScreen(
         // ořezávat (Crop) – rám by z části vypadl mimo obrazovku. FillBounds ho
         // udrží přilepený k okrajům; mírné roztažení malby není poznat.
         Image(
-            painter      = painterResource(R.drawable.bg_campaign),
+            painter      = rememberNativePainter(R.drawable.bg_campaign),
             contentDescription = null,
             modifier     = Modifier.fillMaxSize(),
             contentScale = ContentScale.FillBounds

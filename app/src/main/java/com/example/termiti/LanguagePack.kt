@@ -10,7 +10,9 @@ import org.json.JSONObject
  * Also reused for abilities (name=title, desc=description) and campaign content:
  * locations (name+desc, [title] unused) and opponents (name+title+desc).
  */
-data class CardText(val name: String, val desc: String, val title: String = "")
+data class CardText(val name: String, val desc: String, val title: String = "",
+                    /** Příběh kampaně před bojem / po výhře. */
+                    val before: String = "", val after: String = "")
 
 /**
  * A loaded language pack: metadata + all UI strings + all card texts.
@@ -76,7 +78,9 @@ data class LanguagePack(
                 out[id] = CardText(
                     name  = e.optString("name", ""),
                     desc  = e.optString("desc", ""),
-                    title = e.optString("title", "")
+                    title = e.optString("title", ""),
+                    before = e.optString("before", ""),
+                    after = e.optString("after", "")
                 )
             }
             return out
@@ -234,7 +238,7 @@ data class LanguagePack(
                 "campaignDefeat" to str("campaignDefeat",               "PORÁŽKA"),
                 "campaignRewardFirstKill" to str("campaignRewardFirstKill",      "ODMĚNA ZA PRVNÍ PORAŽENÍ"),
                 "campaignRewardAlreadyClaimed" to str("campaignRewardAlreadyClaimed", "Odměna již byla vyplacena"),
-                "campaignRetry" to str("campaignRetry",                "🔄  Zkusit znovu"),
+                "campaignRetry" to str("campaignRetry",                "Zkusit znovu"),
                 "campaignBackToLocation" to str("campaignBackToLocation",       "Zpět na lokaci"),
                 "campaignNextOpponent" to str("campaignNextOpponent",         "Další soupeř"),
 
@@ -339,13 +343,29 @@ data class LanguagePack(
                 "setElven" to str("setElven", "Elfí"),
                 "setVampire" to str("setVampire", "Upíří"),
                 "setPirate" to str("setPirate", "Pirátský"),
-                "setFungal" to str("setFungal", "Houbový"),
+                "setFungal" to str("setFungal", "Alchymistický"),
                 "setSun" to str("setSun", "Chrám slunce"),
                 "setEastern" to str("setEastern", "Východní"),
                 "setCelestial" to str("setCelestial", "Nebeský"),
                 "setNorman" to str("setNorman", "Normanský"),
                 "setGothic" to str("setGothic", "Gotický"),
                 "setBishop" to str("setBishop", "Biskupský"),
+                "setCrusader" to str("setCrusader", "Křižácký"),
+                "setDepths" to str("setDepths", "Hlubinný"),
+                "setWolf" to str("setWolf", "Vlčí klan"),
+                "setRaven" to str("setRaven", "Havraní"),
+                "bannerPhoenix" to str("bannerPhoenix", "Fénix"),
+                "bannerSkull" to str("bannerSkull", "Lebka"),
+                "bannerBear" to str("bannerBear", "Medvěd"),
+                "bannerMoon" to str("bannerMoon", "Měsíc"),
+                "bannerGriffin" to str("bannerGriffin", "Gryf"),
+                "bannerTower" to str("bannerTower", "Meče a věž"),
+                "cardBackWolf" to str("cardBackWolf", "Vlk"),
+                "cardBackMoon" to str("cardBackMoon", "Měsíc"),
+                "cardBackDragonEye" to str("cardBackDragonEye", "Dračí oko"),
+                "cardBackCrystal" to str("cardBackCrystal", "Krystal"),
+                "cardBackTree" to str("cardBackTree", "Prastarý strom"),
+                "cardBackMask" to str("cardBackMask", "Maska"),
                 "skinBone" to str("skinBone", "Kosti"),
                 "skinDwarven" to str("skinDwarven", "Trpasličí"),
                 "skinViking" to str("skinViking", "Severský"),
@@ -678,6 +698,11 @@ data class LanguagePack(
                 "campaignLocked" to str("campaignLocked", "Zamčeno"),
                 "campaignDefeated" to str("campaignDefeated", "Poražen"),
                 "campaignOppLocked" to str("campaignOppLocked", "Zamčen"),
+                "storyBuildWin" to str("storyBuildWin", "Výhra stavbou: hrad %s / soupeř %s"),
+                "storyNoBuildWin" to str("storyNoBuildWin", "Stavbou nevyhraješ · soupeř ano, hradem %s"),
+                "storyStartHand" to str("storyStartHand", "Začínáš s %s kartami"),
+                "storyHandicap" to str("storyHandicap", "Tvoje nevýhoda: %s"),
+                "storyMine" to str("storyMine", "důl %s"),
                 "campaignFight" to str("campaignFight", "Bojuj!"),
                 "profileNamePrompt" to str("profileNamePrompt", "Zadej své jméno hrdiny"),
                 "profileNameHint" to str("profileNameHint", "Jméno hrdiny…"),

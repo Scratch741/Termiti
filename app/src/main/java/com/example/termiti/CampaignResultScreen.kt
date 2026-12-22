@@ -48,12 +48,15 @@ fun CampaignResultScreen(
     onBackToLocation: () -> Unit,
     onBackToMap     : () -> Unit,
     onNextOpponent  : (() -> Unit)? = null,
+    /** Další soupeř – má-li příběh, tlačítko nejdřív otevře jeho úvod. */
+    nextOpponent    : CampaignOpponent? = null,
     /** True = odměna za první poražení byla právě teď vyplacena (řeší volající). */
     rewardClaimed   : Boolean = false,
     /** Náhled právě dohrané bitvy; null = tlačítko se nezobrazí. */
     onReviewGame    : (() -> Unit)? = null
 ) {
     val s = LocalStrings.current
+    var showIntro by remember { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // ── Texturované pozadí ────────────────────────────────────────────────
@@ -61,7 +64,7 @@ fun CampaignResultScreen(
         // ořezávat (Crop) – rám by z části vypadl mimo obrazovku. FillBounds ho
         // udrží přilepený k okrajům; mírné roztažení malby není poznat.
         Image(
-            painter            = painterResource(R.drawable.bg_campaign),
+            painter            = rememberNativePainter(R.drawable.bg_campaign),
             contentDescription = null,
             modifier           = Modifier.fillMaxSize(),
             contentScale       = ContentScale.FillBounds
@@ -102,37 +105,50 @@ fun CampaignResultScreen(
             )
             Spacer(modifier = Modifier.height(10.dp))
 
-            // ── Soupeř: portrét, jméno, titul – vše na ose ────────────────────
-            OpponentPortrait(opponent, ringColor = if (playerWon) CrGold else CrRed)
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                opponent.displayName,
-                color      = CrText,
-                fontSize   = 18.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign  = TextAlign.Center,
-                style      = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f))
-            )
-            Text(
-                opponent.displayTitle,
-                color     = CrGold.copy(alpha = 0.85f),
-                fontSize  = 12.sp,
-                fontStyle = FontStyle.Italic,
-                textAlign = TextAlign.Center
-            )
+            // ── Soupeř: portrét, jméno, titul – na ose; s příběhem vedle sebe, ať zbude místo na text ──
+            val after = opponent.storyAfter.takeIf { playerWon }
+            val names: @Composable (TextAlign) -> Unit = { align ->
+                Text(
+                    opponent.displayName,
+                    color      = CrText,
+                    fontSize   = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign  = align,
+                    style      = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f))
+                )
+                Text(
+                    opponent.displayTitle,
+                    color     = CrGold.copy(alpha = 0.85f),
+                    fontSize  = 12.sp,
+                    fontStyle = FontStyle.Italic,
+                    textAlign = align
+                )
+            }
+            if (after != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    OpponentPortrait(opponent, ringColor = CrGold, size = 50.dp)
+                    Column { names(TextAlign.Start) }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(after, color = CrText, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 540.dp))
+            } else {
+                OpponentPortrait(opponent, ringColor = if (playerWon) CrGold else CrRed)
+                Spacer(modifier = Modifier.height(6.dp))
+                names(TextAlign.Center)
+            }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(if (after != null) 9.dp else 14.dp))
 
             // ── Odměna (pouze při výhře) ──────────────────────────────────────
             if (playerWon && rewardClaimed) {
                 Box(
                     modifier = Modifier
                         .buttonTexture(R.drawable.plain_button_longer)
-                        .padding(horizontal = 32.dp, vertical = 18.dp)
+                        .padding(horizontal = 32.dp, vertical = if (after != null) 9.dp else 18.dp)
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(if (after != null) 3.dp else 8.dp)
                     ) {
                         Text(
                             s.campaignRewardFirstKill,
@@ -177,7 +193,7 @@ fun CampaignResultScreen(
                 }
             }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(if (after != null) 10.dp else 18.dp))
 
             // ── Tlačítka ──────────────────────────────────────────────────────
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -220,13 +236,15 @@ fun CampaignResultScreen(
                         fontSize  = 13.sp,
                         paddingH  = 20.dp,
                         paddingV  = 12.dp,
-                        onClick   = onNextOpponent
+                        onClick   = { if (nextOpponent?.storyBefore != null) showIntro = true else onNextOpponent() }
                     )
                 }
             }
           }
         }
 
+        if (showIntro && nextOpponent != null && onNextOpponent != null)
+            CampaignIntro(nextOpponent, onFight = onNextOpponent, onDismiss = { showIntro = false })
     }
 }
 
@@ -247,7 +265,7 @@ private fun RewardBadge(@DrawableRes iconRes: Int, value: String, color: Color) 
  * Rámeček v barvě výsledku (zlatá výhra / červená prohra).
  */
 @Composable
-private fun OpponentPortrait(opponent: CampaignOpponent, ringColor: Color) {
+private fun OpponentPortrait(opponent: CampaignOpponent, ringColor: Color, size: Dp = 64.dp) {
     val resId = avatarResId(opponent.portrait)   // zná ikony i portréty kampaně
         ?: R.drawable.enemy_icon_1
     Image(
@@ -256,7 +274,7 @@ private fun OpponentPortrait(opponent: CampaignOpponent, ringColor: Color) {
         contentScale       = ContentScale.Crop,
         alignment          = Alignment.TopCenter,
         modifier           = Modifier
-            .size(64.dp)
+            .size(size)
             .shadow(10.dp, CircleShape, ambientColor = ringColor, spotColor = ringColor)
             .clip(CircleShape)
             .background(Color.Black)

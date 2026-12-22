@@ -126,7 +126,10 @@ fun AuraBadges(
     val last = remember { mutableStateListOf<Aura>() }
     val leaving = remember { mutableStateListOf<Aura>() }
     val kinds = shown.map { it.kind }
+    // Druhy, které už na řadě byly – ostatní odznaky přiletí s animací. Aury z obnovené hry se neanimují.
+    val settled = remember { kinds.toMutableSet() }
     LaunchedEffect(kinds) {
+        settled.clear(); settled.addAll(kinds)
         last.filter { a -> a.kind !in kinds && leaving.none { it.kind == a.kind } }.forEach { leaving.add(it) }
         leaving.removeAll { it.kind in kinds }
         last.clear(); last.addAll(shown)
@@ -141,7 +144,7 @@ fun AuraBadges(
             if (row.isEmpty()) { if (!curses && all.isNotEmpty()) Spacer(Modifier.height(44.dp)); continue }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp, if (alignEnd) Alignment.End else Alignment.Start)) {
                 (if (alignEnd) row.reversed() else row).forEach { (a, gone) ->
-                    key(a.kind, gone) { if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd) }
+                    key(a.kind, gone) { if (gone) AuraBadgeVanish(a) { leaving.removeAll { it.kind == a.kind } } else AuraBadge(a, alignEnd, appear = a.kind !in settled) }
                 }
             }
         }
@@ -245,8 +248,57 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.curseThorns(pulse: 
     }
 }
 
+private const val AURA_APPEAR_MS = 620
+/** Okamžik dosednutí odznaku (podíl [AURA_APPEAR_MS]) – z něj vychází záblesk a jiskry. */
+private const val AURA_LAND = 0.45f
+
+/**
+ * Získaná aura: jiskry a kroužek se stáhnou do středu, odznak z nich vyskočí a zableskne se.
+ * Kletba: odznak dopadne shora (zmenší se z dvojnásobku), otřese se a odletí z něj fialové střepiny.
+ * [p] se čte jen při kreslení, takže se odznak kvůli animaci nepřekomponovává.
+ */
+private fun Modifier.auraAppear(p: Animatable<Float, *>, color: Color, curse: Boolean): Modifier = this
+    .drawBehind {
+        val t = p.value
+        if (t >= 1f) return@drawBehind
+        val c = Offset(size.width / 2, size.height / 2); val r0 = size.minDimension * .45f
+        val pre = (t / AURA_LAND).coerceAtMost(1f)                          // před dosednutím 0 → 1
+        val post = ((t - AURA_LAND) / (1f - AURA_LAND)).coerceIn(0f, 1f)    // po dosednutí 0 → 1
+        val n = if (curse) 10 else 8
+        fun spark(i: Int, dist: Float, alpha: Float, radius: Float) {
+            val a = i * 2 * PI / n + .3
+            drawCircle((if (i % 3 == 0) Color.White else color).copy(alpha = alpha.coerceIn(0f, 1f)), radius,
+                Offset(c.x + cos(a).toFloat() * dist, c.y + sin(a).toFloat() * dist))
+        }
+        if (!curse && pre < 1f) {
+            drawCircle(color.copy(alpha = pre * .8f), r0 * (2.1f - 1.1f * pre), c, style = Stroke(1.5.dp.toPx()))
+            for (i in 0 until n) spark(i, r0 * (2.2f - 1.7f * pre * pre), pre, 1.6.dp.toPx())
+        }
+        if (t >= AURA_LAND) {
+            drawCircle(color.copy(alpha = (1 - post) * (1 - post) * .6f), r0 * (1.1f + post * .5f), c)
+            drawCircle(color.copy(alpha = (1 - post) * .9f), r0 * (1f + post * .9f), c, style = Stroke(2.5.dp.toPx() * (1 - post) + 1f))
+            if (curse) for (i in 0 until n) spark(i, r0 * (1f + post * (if (i % 2 == 0) 1.1f else .7f)), 1 - post, 2.dp.toPx() * (1 - post) + .5f)
+        }
+    }
+    .graphicsLayer {
+        val t = p.value
+        if (t >= 1f) return@graphicsLayer
+        val pre = (t / AURA_LAND).coerceAtMost(1f)
+        val post = ((t - AURA_LAND) / (1f - AURA_LAND)).coerceIn(0f, 1f)
+        val k = if (curse) 2f - pre * pre                                   // dopad se zrychlením
+                else .3f + .7f * pre + .18f * sin(post * PI).toFloat()      // vyskočí a lehce přestřelí
+        scaleX = k; scaleY = k
+        alpha = if (curse) (pre * 1.6f).coerceAtMost(1f) else pre * pre
+        if (curse) rotationZ = 10f * (1 - post) * sin(post * 5 * PI).toFloat()
+    }
+    .drawWithContent {
+        drawContent()
+        val post = (p.value - AURA_LAND) / (1f - AURA_LAND)
+        if (post in 0f..1f) drawCircle(Color.White.copy(alpha = .65f * (1 - post) * (1 - post)), 20.dp.toPx())
+    }
+
 @Composable
-private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
+private fun AuraBadge(aura: Aura, alignEnd: Boolean, appear: Boolean = false) {
     val info = auraInfo(aura.kind) ?: return
     val pres = CardPresentation.presentations[info.cardId]
     var open by remember { mutableStateOf(false) }
@@ -255,6 +307,8 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
     )
     val last = aura.turnsLeft <= 0   // poslední tah účinku – odznak ztlumený
     val curse = aura.kind in CURSE_AURAS   // kletba: fialový rám s trny
+    val birth = remember { Animatable(if (appear) 0f else 1f) }
+    LaunchedEffect(Unit) { if (birth.value < 1f) birth.animateTo(1f, tween(AURA_APPEAR_MS, easing = LinearEasing)) }
     // Změna počtu kol (tik −1, Věčný plamen +2…) – letící „+N“ / „−N“ jako u surovin
     var prevTurns by remember { mutableIntStateOf(aura.turnsLeft) }
     val turnFloats = remember { mutableStateListOf<Pair<Long, Int>>() }
@@ -266,6 +320,7 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
     Box(
         Modifier
             .size(44.dp)
+            .auraAppear(birth, if (curse) CURSE_RIM else info.color, curse)
             .graphicsLayer { alpha = if (last) .72f else 1f }
             .then(if (curse) Modifier.drawBehind { curseThorns(pulse) } else Modifier)
             .clickable(remember { MutableInteractionSource() }, indication = null) { open = !open }
@@ -315,6 +370,10 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
     }
 }
 
+private val AURA_PART = Regex("""\*\*[^*]+\((\d+|∞)\):\*\*""")
+/** Text karty od „**Aura (N):**“ nebo „**Kletba (N):**“ dál; bez klíčového slova celý text. */
+internal fun auraPart(desc: String): String = AURA_PART.find(desc)?.let { desc.substring(it.range.first) } ?: desc
+
 /**
  * Detail aury po klepnutí na odznak – obsidiánová karta s bronzovou hranou:
  * art v bronzovém prstenu, název Cinzelem v barvě aury a štítek Aura/Kletba,
@@ -324,7 +383,7 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean) {
 private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolean, onClose: () -> Unit) {
     val s = LocalStrings.current
     val name = LanguageManager.cardName(info.cardId, info.cardId)
-    val desc = LanguageManager.cardDesc(info.cardId, pres?.description ?: "")
+    val desc = auraPart(LanguageManager.cardDesc(info.cardId, pres?.description ?: ""))
     val curse = aura.kind in CURSE_AURAS
     Column(
         Modifier
@@ -376,7 +435,7 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
 
         BronzeDivider()
 
-        // Popis karty (tučná klíčová slova jako na kartě)
+        // Jen část karty od „Aura (N):“ – co karta udělala při zahrání, už tady není důležité
         Text(parseCardDesc(desc.replace("\n", " "), BronzeText), color = ObsText, fontSize = 11.sp, lineHeight = 14.sp)
 
         // Zbývající kola: kosočtverce (plné = zbývá) a číslo

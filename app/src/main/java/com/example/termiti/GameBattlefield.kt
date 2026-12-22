@@ -175,7 +175,7 @@ fun NewBattlefield(
             .clipToBounds()
             .battleFxShake()
             .paint(
-                painterResource(backgroundResId),
+                rememberNativePainter(backgroundResId),
                 contentScale = ContentScale.Crop
             )
     ) {
@@ -540,7 +540,7 @@ fun NewBattlefield(
 
         // ── Plameny na pochodeňových pozicích (renderovány PŘED hrady → jsou za nimi) ──
         //
-        //  Pozice jsou nafitované na pochodně konkrétně v castle_background.png (1200×400 px).
+        //  Pozice jsou nafitované na pochodně konkrétně v castle_background.webp (poměr 3:1).
         //  U jiných pozadí (castle_background_swamp/vulcan/winter/goblin) by seděly jen náhodou
         //  – proto se plameny renderují VÝHRADNĚ pro výchozí pozadí, viz backgroundResId dole.
         //
@@ -555,10 +555,10 @@ fun NewBattlefield(
             data class Flame(val x: Float, val y: Float, val seed: Float, val size: Float = 20f)
             val flames = remember {
                 listOf(
-                    Flame(x = 34f, y = 57f, seed = 1.7f),            // ②
-                    Flame(x = 71f, y = 55.2f, seed = 2.5f),            // ③
-                    Flame(x = 83.3f, y = 55f, seed = 0.9f, size = 25f),            // ⑤
-                    Flame(x = 97f, y = 51.5f, seed = 2.1f, size = 42f) // ⑥
+                    Flame(x = 34.2f, y = 56.6f, seed = 1.7f),            // ②
+                    Flame(x = 70.2f, y = 54.8f, seed = 2.5f),            // ③
+                    Flame(x = 82.15f, y = 54.3f, seed = 0.9f, size = 25f),            // ⑤
+                    Flame(x = 96.6f, y = 50.3f, seed = 2.1f, size = 42f) // ⑥
                 )
             }
 
@@ -601,6 +601,7 @@ fun NewBattlefield(
         BattleFxBack(Modifier.matchParentSize())
 
         // ── Hrady – vlevo/vpravo dole (renderovány PO plamenech → překrývají je) ──
+        androidx.compose.runtime.CompositionLocalProvider(LocalBattleScene provides backgroundResId) {
         NewCastleStructure(
             castleHp    = fxHp[0],
             wallHp      = fxHp[1],
@@ -636,6 +637,7 @@ fun NewBattlefield(
                 .align(Alignment.BottomEnd)
                 .padding(end = if (arena) 18.dp else 8.dp, bottom = if (arena) ARENA_GROUND else 0.dp)
         )
+        }
 
         // ── HP badge hráče – vlevo nahoře (Aréna: medailony u hradu, viz NewCastleStructure) ──
         if (!arena) CastleHpBadge(
@@ -1080,8 +1082,9 @@ private fun BackgroundAmbience(@DrawableRes bgRes: Int, modifier: Modifier, scen
         val start = withFrameNanos { it }
         while (true) t = (withFrameNanos { it } - start) / 1_000_000_000f
     }
-    val bg = ImageBitmap.imageResource(bgRes)
     val context = LocalContext.current
+    // Stejná bitmapa jako pozadí pod plátnem (2688×896) – ne druhá kopie v paměti
+    val bg = remember(bgRes) { CardBitmapCache.native(context.applicationContext, bgRes) } ?: return
     val coarse = remember { isLowEndDevice(context) }
     // Vlastní vrstva: plátno se překresluje každý snímek – bez ní by se s ním každý snímek
     // znovu nahrávalo i celé bojiště pod ním (obrázek pozadí přes celou obrazovku v Aréně).
@@ -1426,7 +1429,7 @@ private fun AmbienceScope.citadelScene() {
 
 /** Paty pochodní v obrázku (stejná místa jako plameny v NewBattlefield) – světlo na zemi pod nimi. */
 private val WASTELAND_TORCHES =
-    listOf(408f to 236f, 852f to 230f, 1000f to 228f, 1164f to 216f)
+    listOf(408f to 236f, 842f to 230f, 986f to 228f, 1159f to 216f)
 
 private val WASTELAND_DUST = Random(2718).let { rnd -> List(16) { Dust(rnd, 225f, 385f) } }
 
@@ -1493,7 +1496,8 @@ private val RANDOM_OPPONENT_CARD_BACK_SKIN_IDS = listOf(
     "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
     "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
-    "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had"
+    "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
+    "card_back_vlk", "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska"
 )
 
 /** Náhodně vybere rub karet soupeře mimo kampaň. Volat JEDNOU na začátku hry a uložit. */
@@ -1535,48 +1539,36 @@ private fun NewCastleStructure(
     // Aréna: stavba se vynoří víc i při malých životech (jinak by hrad na startu byl pahýl)
     val minFrac = if (medallions) 0.3f else 0.15f
     val castleTarget = if (winTarget >= 999) null else winTarget
+    val castleShadow = remember { SeatShadow() }; val wallShadow = remember { SeatShadow() }
     Row(
         modifier              = modifier.then(
-            // Aréna: měkký stín na zemi pod hradem a hradbou – stavby stojí, nevznášejí se
-            if (medallions) Modifier.drawBehind {
-                val c = Offset(size.width / 2f, size.height - 2.dp.toPx())
-                val r = size.width * 0.62f
-                withTransform({ scale(1f, 0.13f, c) }) {
-                    drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent), c, r), r, c)
-                }
-                // Těsný stín pod patou každé stavby – dotyk se zemí
+            // Stín na zemi podle skutečného obrysu staveb (CastleSeat.kt) – pod oběma, ne přes sousední stavbu
+            Modifier.drawBehind {
                 val gap = 3.dp.toPx() * scale; val cw = 110.dp.toPx() * scale; val ww = 42.dp.toPx() * scale
-                fun contact(x: Float, w: Float, a: Float) {
-                    val o = Offset(x, size.height - 3.dp.toPx())
-                    withTransform({ scale(1f, 0.16f, o) }) {
-                        drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = a), 0.62f to Color.Black.copy(alpha = a * 0.75f), 1f to Color.Transparent, center = o, radius = w), w, o)
-                    }
-                }
-                val cx = if (isPlayer) cw / 2f else size.width - cw / 2f
-                val wx = if (isPlayer) cw + gap + ww / 2f else ww / 2f
-                contact(cx, cw * 0.5f, 0.8f)
-                if (wallHp > 0) contact(wx, ww * 0.62f, 0.7f)
-            } else Modifier
+                val ch = 165.dp.toPx() * scale; val wh = 58.dp.toPx() * scale
+                drawSeatShadow(castleShadow, Offset(if (isPlayer) 0f else size.width - cw, size.height - ch), cw, ch, isPlayer)
+                drawSeatShadow(wallShadow, Offset(if (isPlayer) cw + gap else 0f, size.height - wh), ww, wh, isPlayer)
+            }
         ).wardDome(warded),
         verticalAlignment     = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(3.dp * scale)
     ) {
         if (isPlayer) {
             Box(Modifier.tutorialGlow(glowCastle)) {
-                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = true,  winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes)
+                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = true,  winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes, shadow = castleShadow)
                 if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
             }
             Box(Modifier.tutorialGlow(glowWall)) {
-                WallBlock(wallHp, wallBlocks, accentColor, isPlayer = true, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac)
+                WallBlock(wallHp, wallBlocks, accentColor, isPlayer = true, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac, shadow = wallShadow, bannerRes = bannerRes)
                 if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, R.drawable.wall_icon, 38.dp)
             }
         } else {
             Box(Modifier.tutorialGlow(glowWall)) {
-                WallBlock(wallHp, wallBlocks, accentColor, isPlayer = false, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac)
+                WallBlock(wallHp, wallBlocks, accentColor, isPlayer = false, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac, shadow = wallShadow, bannerRes = bannerRes)
                 if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, R.drawable.wall_icon, 38.dp)
             }
             Box(Modifier.zIndex(-1f).tutorialGlow(glowCastle)) {
-                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = false, winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes)
+                CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = false, winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes, shadow = castleShadow)
                 if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
             }
         }
@@ -1605,7 +1597,8 @@ private fun CastleTowerBlock(
     castleResId: Int = R.drawable.castle_player,
     scale: Float = 1f,
     minFrac: Float = 0.15f,
-    bannerRes: Int? = null
+    bannerRes: Int? = null,
+    shadow: SeatShadow? = null
 ) {
     val castleFullH = 165.dp * scale
     val castleFullW = 110.dp * scale
@@ -1624,7 +1617,7 @@ private fun CastleTowerBlock(
     val spec = remember(castleResId) { damageSpec(castleResId) }
     if (spec != null) {
         Box(modifier = Modifier.size(castleFullW, castleFullH).hitShake(castleHp, enabled = scale != 1f)) {
-            CrumblingBuilding(spec, castleHp, visualMaxHp, isPlayer, Modifier.fillMaxSize(), bannerRes = bannerRes, buildingRes = castleResId)
+            CrumblingBuilding(spec, castleHp, visualMaxHp, isPlayer, Modifier.fillMaxSize(), bannerRes = bannerRes, buildingRes = castleResId, shadow = shadow)
             Box(Modifier.fillMaxSize().zIndex(1f)) {
                 HpFloats(castleHp, sizeSp = 17f * scale,
                     startOffsetY = (castleFullH - castleFullW * spec.heightPerWidth(castleHp, visualMaxHp)).coerceAtLeast(0.dp))
@@ -1664,7 +1657,7 @@ private fun CastleTowerBlock(
 private fun WallBlock(
     wallHp: Int, blockCount: Int, accentColor: Color, isPlayer: Boolean = true,
     wallResId: Int = R.drawable.wall_player2, maxWall: Int = MAX_WALL,
-    scale: Float = 1f, minFrac: Float = 0.15f
+    scale: Float = 1f, minFrac: Float = 0.15f, shadow: SeatShadow? = null, bannerRes: Int? = null
 ) {
     val wallFullW = 42.dp * scale
     val wallFullH = 58.dp * scale
@@ -1680,7 +1673,7 @@ private fun WallBlock(
     val spec = remember(wallResId) { damageSpec(wallResId) }
     if (spec != null) {
         Box(modifier = Modifier.size(wallFullW, wallFullH).hitShake(wallHp, enabled = scale != 1f)) {
-            CrumblingBuilding(spec, wallHp, maxWall.toFloat(), isPlayer, Modifier.fillMaxSize(), wall = true)
+            CrumblingBuilding(spec, wallHp, maxWall.toFloat(), isPlayer, Modifier.fillMaxSize(), wall = true, bannerRes = bannerRes, buildingRes = wallResId, shadow = shadow)
             Box(Modifier.fillMaxSize().zIndex(1f)) {
                 HpFloats(wallHp, sizeSp = 13f * scale,
                     startOffsetY = (wallFullH - wallFullW * spec.heightPerWidth(wallHp, maxWall.toFloat())).coerceAtLeast(0.dp))

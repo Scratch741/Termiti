@@ -19,15 +19,35 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.10.13] – 2026-12-22
+
 ### Přidáno
 - Válečná rada: každá volba rozhodnutí má vlastní obrázek (útok, hradby, zbraně).
+- Malá animace při získání aury (jiskry se stáhnou a odznak vyskočí) a kletby (odznak dopadne a otřese se).
+- Nové sety hradu a hradby: Křižácký, Hlubinný, Vlčí klan a Havraní.
+- Nové vzhledy: 6 praporů (Fénix, Lebka, Medvěd, Měsíc, Gryf, Meče a věž), 6 rubů karet (Vlk, Měsíc, Dračí oko, Krystal, Prastarý strom, Maska) a 8 profilovek.
+- Prapor hráče visí i na hradbách.
+- Kampaň: Temná citadela a Dračí impérium mají souvislý příběh – úvod před bojem (portrét, příběh, pravidla souboje) a dovětek po výhře.
 
 ### Změněno
+- Bojiště: všech šest pozadí je překresleno ve vyšším rozlišení a hrady i hradby v nich pevně stojí – stín podle tvaru stavby, tráva, sníh a kamení u paty, barvy sladěné se scénou.
+- Dračí impérium se hraje na sopce (dřív ve výchozí pustině).
+- Kampaň: nové popisky a přízviska soupeřů v posledních dvou lokacích.
+- Elfí set má nový hrad i hradbu; Houbový set nahradil Alchymistický (kdo ho měl vybraný, má nový).
+- Potvrzovací dialogy (rozehraná hra, neúplný balíček) mají rám jako ostatní.
 - Kampaň: noví soupeři v Temné citadele (5–10) a celém Dračím impériu (1–10) – tematické balíčky s novými kartami, aurami a kletbami, plynulejší obtížnost až k Dračímu Císaři.
 - Tažená karta puštěná zpět do ruky plynule dosedne na své místo (velikost, natočení a jemné prolnutí), bez škubnutí.
 - Krátké prolnutí při přechodu mezi stránkami menu; hra se při vstupu rozsvítí z černé.
+- Popisek aury a kletby na bojišti ukazuje jen text od „Aura (N)“ / „Kletba (N)“, ne celou kartu.
+- Tvorba balíčku se otevírá plynuleji: obrázky se načtou předem a nedekódují se zbytečně zvětšené (totéž pozadí bojiště a kampaně).
+- Animace mají malované textury místo jednobarevných tvarů: zemní val (Podkopané valy a další stavby), podkopávání hradeb, vodní příkop, tůň hydry a stránky knih.
+- Pijavice: při zahrání se jen hodí na soupeřův hrad a zakousne se; život saje až na začátku jeho tahu.
 
 ### Opraveno
+- Vzácný pád hned při spuštění hry (okno chvíli s nulovou velikostí).
+- Sníh, tráva a kameny u paty hradu už nevisí ve vzduchu pod střechou ani po poničení hradu.
+- Obrázky soupeřů v Temné citadele: Temný Lučištník má jeden toulec, na věži Temného Čaroděje už nekouká cizí hlava a Černokněžník má dlaň se správnými prsty.
+- Ikona karty v profilu a balíčcích už není černý obdélník.
 - Aura Polní tábor (a Nemrtvá legie) střílela v animaci do hradu, i když zásah pohltila hradba.
 - Online: odmítnutá akce už nezastaví odpočet tahu, soupeř tak nezůstane čekat bez limitu.
 - Online: po výpadku spojení je na návrat v každé hře znovu plných 60 sekund.

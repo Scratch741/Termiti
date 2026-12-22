@@ -74,7 +74,15 @@ private val AVATARS = listOf(
     "player_icon_32" to 1,
     "player_icon_33" to 1,
     "player_icon_34" to 1,
-    "player_icon_35" to 1
+    "player_icon_35" to 1,
+    "player_icon_36" to 1,
+    "player_icon_37" to 1,
+    "player_icon_38" to 1,
+    "player_icon_39" to 1,
+    "player_icon_40" to 1,
+    "player_icon_41" to 1,
+    "player_icon_42" to 1,
+    "player_icon_43" to 1
 )
 
 private val ENEMY_AVATARS = listOf("enemy_icon_1", "enemy_icon_2", "enemy_icon_3")
@@ -119,6 +127,14 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
     "player_icon_33" -> R.drawable.player_icon_33
     "player_icon_34" -> R.drawable.player_icon_34
     "player_icon_35" -> R.drawable.player_icon_35
+    "player_icon_36" -> R.drawable.player_icon_36
+    "player_icon_37" -> R.drawable.player_icon_37
+    "player_icon_38" -> R.drawable.player_icon_38
+    "player_icon_39" -> R.drawable.player_icon_39
+    "player_icon_40" -> R.drawable.player_icon_40
+    "player_icon_41" -> R.drawable.player_icon_41
+    "player_icon_42" -> R.drawable.player_icon_42
+    "player_icon_43" -> R.drawable.player_icon_43
     "enemy_icon_1"   -> R.drawable.enemy_icon_1
     "enemy_icon_2"   -> R.drawable.enemy_icon_2
     "enemy_icon_3"   -> R.drawable.enemy_icon_3
@@ -488,7 +504,8 @@ private val CARD_BACK_SKINS = listOf(
     "card_back_frame_4", "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
     "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
-    "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had"
+    "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
+    "card_back_vlk", "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska"
 )
 
 /**
@@ -676,6 +693,12 @@ private fun bannerLabel(id: String): String {
         "banner_kraken" -> s.bannerKraken
         "banner_rose" -> s.bannerRose
         "banner_eye" -> s.bannerEye
+        "banner_phoenix" -> s.bannerPhoenix
+        "banner_skull" -> s.bannerSkull
+        "banner_bear" -> s.bannerBear
+        "banner_moon" -> s.bannerMoon
+        "banner_griffin" -> s.bannerGriffin
+        "banner_tower" -> s.bannerTower
         "banner_goblins" -> s.bannerGoblins
         "banner_swamp"   -> s.bannerSwamp
         "banner_dwarves" -> s.bannerDwarves
@@ -707,6 +730,12 @@ private fun cardBackLabel(id: String): String {
         "card_back_fenix"    -> s.cardBackPhoenix
         "card_back_sever"    -> s.cardBackShield
         "card_back_had"      -> s.cardBackSerpent
+        "card_back_vlk" -> s.cardBackWolf
+        "card_back_mesic" -> s.cardBackMoon
+        "card_back_draci_oko" -> s.cardBackDragonEye
+        "card_back_krystal" -> s.cardBackCrystal
+        "card_back_strom" -> s.cardBackTree
+        "card_back_maska" -> s.cardBackMask
         else                 -> s.cardBackStyle.format(id.substringAfterLast('_').toIntOrNull() ?: 0)
     }
 }

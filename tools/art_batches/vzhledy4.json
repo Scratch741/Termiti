@@ -1,0 +1,202 @@
+[
+ {
+  "id": "banner_phoenix",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, deep burnt orange cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, golden braided trim, in the upper half of the cloth one large bold simple emblem: a rising phoenix with spread wings in pale gold. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_skull",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, charcoal black cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, bone white trim, in the upper half of the cloth one large bold simple emblem: a horned ivory skull seen from the front. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_bear",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, dark forest brown cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, silver trim, in the upper half of the cloth one large bold simple emblem: a standing silver bear seen from the side. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_moon",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, midnight blue cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, silver trim, in the upper half of the cloth one large bold simple emblem: a large silver crescent moon with three stars. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_griffin",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, deep wine burgundy cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, golden braided trim, in the upper half of the cloth one large bold simple emblem: a golden griffin seen from the side with raised wings. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_tower",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, slate teal cloth, swallowtail bottom edge with a deep V notch and small tassels on both tips, bronze trim, in the upper half of the cloth one large bold simple emblem: two crossed pale steel swords behind a small castle tower. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "card_back_vlk",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A playing card back design: weathered grey steel and dark blue leather with a frame of claw marks and fur, in the centre a snarling silver wolf head with pale yellow glowing eyes. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "id": "card_back_mesic",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A playing card back design: midnight blue enamel with a filigree silver frame, in the centre a large glowing silver crescent moon above calm water with small stars. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "id": "card_back_draci_oko",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A playing card back design: dark red dragon scales with a frame of black claws, in the centre one huge vertical slit dragon eye glowing molten gold. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "id": "card_back_krystal",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A playing card back design: dark violet stone with a frame of raw amethyst crystals, in the centre a bright glowing violet crystal cluster with light rays. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "id": "card_back_strom",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A playing card back design: dark oak wood with a frame of twisted roots, in the centre a glowing pale green ancient tree whose roots form a circle. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "id": "card_back_maska",
+  "size": [
+   512,
+   824
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "A playing card back design: black lacquer and crimson silk with a golden theatre curtain frame, in the centre a cracked white porcelain mask with one golden tear. The complete card is fully visible and centred with rounded corners and an ornate frame complete on all four sides, surrounded by a plain flat pure white background margin. Strictly symmetrical, front view, flat, rich saturated colours, bright glowing centrepiece, painterly, no text, no letters."
+ },
+ {
+  "id": "player_icon_36",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Front view of a plague doctor wearing a long black leather beak mask with round glass lenses glowing pale green, wide brimmed hat. Palette: pale green, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_37",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Side profile of a huge dark grey wolf with a scar across its muzzle and frost on its fur, one icy eye. Palette: ice blue, charcoal. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_38",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Front view of an old blind seer woman with a white cloth over her eyes and silver tattoos, a glowing eye symbol on her forehead. Palette: violet glow, silver, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_39",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Three-quarter view of an armoured minotaur with a broken horn and a bronze nose ring, breathing steam. Palette: bronze, dark red. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_40",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Close-up of a knight's closed black steel great helm with burning orange light behind the visor slit. Palette: orange, black steel. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_41",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Front view of a young forest witch with antlers and moss in her dark hair, green freckles, calm stare. Palette: moss green, amber, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_42",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Close-up of a red dragon's head from the side, one golden eye, smoke rising from the nostrils. Palette: crimson, gold, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "player_icon_43",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Front view of a pirate captain made of a drowned skeleton with barnacles, tricorn hat and one glowing turquoise eye. Palette: turquoise, dark brown. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, dark background, no text. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ }
+]

@@ -9,6 +9,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -46,12 +50,13 @@ fun CampaignLocationScreen(
     onOpponentSelected: (CampaignOpponent) -> Unit,
     onBack: () -> Unit
 ) {
+    var intro by remember(location.id) { mutableStateOf<CampaignOpponent?>(null) }   // otevřený úvod s příběhem
     Box(modifier = Modifier.fillMaxSize()) {
         // bg_campaign.png má vykreslený kamenný rám po obvodu, takže se nesmí
         // ořezávat (Crop) – rám by z části vypadl mimo obrazovku. FillBounds ho
         // udrží přilepený k okrajům; mírné roztažení malby není poznat.
         Image(
-            painter            = painterResource(R.drawable.bg_campaign),
+            painter            = rememberNativePainter(R.drawable.bg_campaign),
             contentDescription = null,
             modifier           = Modifier.fillMaxSize(),
             contentScale       = ContentScale.FillBounds
@@ -146,7 +151,7 @@ fun CampaignLocationScreen(
                             scale      = scale,
                             onClick    = {
                                 SoundManager.playMenuTap()
-                                onOpponentSelected(opponent)
+                                if (opponent.storyBefore != null) intro = opponent else onOpponentSelected(opponent)
                             }
                         )
                     }
@@ -155,6 +160,7 @@ fun CampaignLocationScreen(
 
             CampaignBackButton(insetX, insetTop, onBack)
         }
+        intro?.let { o -> CampaignIntro(o, onFight = { intro = null; onOpponentSelected(o) }, onDismiss = { intro = null }) }
     }
 }
 

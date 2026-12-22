@@ -87,7 +87,7 @@ internal fun BattleFx.oracle(n: Int = 2) {
 internal fun BattleFx.tome(n: Int, c: Int, runes: Boolean) {
     val p = spot3(230.0); val zh = 178.0; val w = zh * I.kniha.w / I.kniha.h; dimTo = .45
     val pw = w * .40; val ph = zh * .62
-    fun page(g: G, al: Double, s: Double) { g.alpha = al; g.at(0.0, 0.0, sx = s) { g.rect(0, -ph / 2, pw, ph, 0xE6D8B4); g.alpha = al * .6; for (i in 0..5) g.line(pw * .12, -ph * .36 + i * ph * .14, pw * (.86 - .12 * (i % 3)), -ph * .36 + i * ph * .14, 0x6A5638, 1.4) } }
+    fun page(g: G, al: Double, s: Double) { g.alpha = al; g.at(0.0, 0.0, sx = s) { g.img(I.stranka, 0, -ph / 2, pw, ph) } }
     relic(I.kniha, p, zh, 1.75, c, rot = { .02 * sin(it * 3) }, more = { g, t, k ->
         for (i in 0 until 5) { val q = clamp((t - .25 - i * .12) / .34); if (q > 0 && q < 1) g.at(p.x, p.y - 6 - sin(q * PI) * 16) { page(g, .95 * k, cos(q * PI).let { if (abs(it) < .04) .04 else it }) } }
         if (runes) g.add { for (i in 0 until 8) { val a = i / 8.0 * FX_TAU + T * 1.4; g.alpha = .8 * k; g.at(p.x + cos(a) * w * .62, p.y + sin(a) * zh * .55, a) { g.rect(-2, -9, 4, 18, c); g.rect(-7, -3, 14, 3, c) } }; g.alpha = .6 * k; g.arc(p.x, p.y, w * .62, T, T + 4.6, c, 2.0, zh / w * .9) }

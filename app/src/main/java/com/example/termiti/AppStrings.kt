@@ -300,6 +300,22 @@ class AppStrings(
     val setNorman: String by values
     val setGothic: String by values
     val setBishop: String by values
+    val setCrusader: String by values
+    val setDepths: String by values
+    val setWolf: String by values
+    val setRaven: String by values
+    val bannerPhoenix: String by values
+    val bannerSkull: String by values
+    val bannerBear: String by values
+    val bannerMoon: String by values
+    val bannerGriffin: String by values
+    val bannerTower: String by values
+    val cardBackWolf: String by values
+    val cardBackMoon: String by values
+    val cardBackDragonEye: String by values
+    val cardBackCrystal: String by values
+    val cardBackTree: String by values
+    val cardBackMask: String by values
     val skinBone: String by values
     val skinDwarven: String by values
     val skinViking: String by values
@@ -642,6 +658,11 @@ class AppStrings(
     val campaignDefeated: String by values
     val campaignOppLocked: String by values
     val campaignFight: String by values
+    val storyBuildWin: String by values
+    val storyNoBuildWin: String by values
+    val storyStartHand: String by values
+    val storyHandicap: String by values
+    val storyMine: String by values
     val profileNamePrompt: String by values
     val profileNameHint: String by values
     val profileEnterGame: String by values

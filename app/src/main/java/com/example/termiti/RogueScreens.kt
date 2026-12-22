@@ -553,7 +553,7 @@ fun RogueEndScreen(viewModel: GameViewModel, onBack: () -> Unit) {
     // který vypadal jako tlačítko.)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Image(
-            painter            = painterResource(R.drawable.bg_campaign),
+            painter            = rememberNativePainter(R.drawable.bg_campaign),
             contentDescription = null,
             modifier           = Modifier.fillMaxSize(),
             contentScale       = ContentScale.FillBounds

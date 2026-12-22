@@ -703,7 +703,7 @@ internal val DbBarColor: Color get() = DbBar.copy(alpha = 0.35f)
 @Composable
 internal fun DbBackground() {
     Image(
-        painter = painterResource(R.drawable.db_bg_obsidian),
+        painter = rememberNativePainter(R.drawable.db_bg_obsidian),
         contentDescription = null,
         modifier = Modifier.fillMaxSize(),
         contentScale = ContentScale.Crop
@@ -1240,14 +1240,15 @@ internal fun ChoiceOverlay(title: String, message: String, onDismiss: () -> Unit
             ),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+        // Rám dialogu s nadpisem na desce (jako mulligan) – volně ležící text se bil s menu pod ním
+        DialogPanel(
+            modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) {},
+            horizontalPadding = 32.dp, bottomPadding = 24.dp, verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            CampaignTitle(title, fontSize = 24.sp)
+            DialogTitle(title)
             Text(
                 message,
-                color = TextPrimary, fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center,
+                color = TextPrimary, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 380.dp)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1555,7 +1556,7 @@ private fun CardActionPanel(
     Box(
         modifier = Modifier
             .size(width = 214.dp, height = 353.dp)
-            .paint(painterResource(R.drawable.panel_obsidian), contentScale = ContentScale.FillBounds)
+            .paint(rememberNativePainter(R.drawable.panel_obsidian), contentScale = ContentScale.FillBounds)
     ) {
         // Vnější sloupec: obsah (roluje se, když se nevejde) + tlačítko připnuté dole.
         // Tlačítko je mimo rolování, takže ho žádná změna obsahu neodsune z dohledu.
@@ -1766,16 +1767,11 @@ private fun OutlinedTitle(text: String, modifier: Modifier = Modifier) {
  */
 @Composable
 internal fun RarityGem(rarity: Rarity, size: Dp) {
-    val bmp = ImageBitmap.imageResource(rarityOverlayResource(rarity))
+    val context = LocalContext.current.applicationContext
+    val resId = rarityOverlayResource(rarity)
+    val gem = remember(resId) { rarityGemBitmap(context, resId) } ?: return
     androidx.compose.foundation.Canvas(Modifier.size(size)) {
-        val sx = bmp.width / 800f
-        val sy = bmp.height / 1195f
-        drawImage(
-            image     = bmp,
-            srcOffset = IntOffset((355 * sx).roundToInt(), (4 * sy).roundToInt()),
-            srcSize   = IntSize((90 * sx).roundToInt(), (90 * sy).roundToInt()),
-            dstSize   = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt())
-        )
+        drawImage(gem, dstSize = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt()))
     }
 }
 
@@ -2329,26 +2325,12 @@ private fun CardCostBadge(card: Card, size: Dp = 20.dp) {
     }
     Box(modifier = Modifier.size(size).clip(CircleShape)) {
         if (frameResId != 0) {
-            // Canvas + drawImage se zdrojovým/cílovým obdélníkem – přímý výřez bitmapy
-            // podle pixelů, ne přes Modifier.size/offset/align (ty na malých velikostech
-            // spolehlivě neořezávaly správně, viz předchozí pokusy). Zdrojový obdélník je
-            // stejný poměr jako na referenční kartě 100×140dp: kolečko sedí na (1.5,2)dp
-            // o velikosti 18×18dp, přepočteno na skutečné pixely bitmapy.
-            val bitmap = ImageBitmap.imageResource(id = frameResId)
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val srcW = bitmap.width
-                val srcH = bitmap.height
-                val srcX = (1.5f / 100f * srcW).roundToInt()
-                val srcY = (2f   / 140f * srcH).roundToInt()
-                val srcSzW = (18f / 100f * srcW).roundToInt()
-                val srcSzH = (18f / 140f * srcH).roundToInt()
-                drawImage(
-                    image      = bitmap,
-                    srcOffset  = IntOffset(srcX, srcY),
-                    srcSize    = IntSize(srcSzW, srcSzH),
-                    dstOffset  = IntOffset.Zero,
-                    dstSize    = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt())
-                )
+            // Výřez odznaku z rámu (jen ten kousek, z cache): celý rám se dřív dekódoval
+            // zvětšený v hlavním vlákně a otevření obrazovky kvůli tomu škubalo.
+            val app = context.applicationContext
+            val badge = remember(frameResId) { costBadgeBitmap(app, frameResId) }
+            if (badge != null) Canvas(modifier = Modifier.matchParentSize()) {
+                drawImage(badge, dstSize = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt()))
             }
         }
         Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
@@ -2399,8 +2381,9 @@ internal fun DeckCardRow(card: Card, count: Int, onRemove: () -> Unit) {
                 .width(72.dp)
                 .clipToBounds()
         ) {
-            Image(
-                painter      = painterResource(artResId),
+            // Stejný klíč jako dlaždice katalogu (100×90 dp) → bitmapa se sdílí
+            rememberCardBitmap(artResId, 100.dp, 90.dp)?.let { art -> Image(
+                bitmap       = art,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 // alignment MUSÍ být taky – bez něj Compose ořízne na střed
@@ -2414,7 +2397,7 @@ internal fun DeckCardRow(card: Card, count: Int, onRemove: () -> Unit) {
                         scaleX = s; scaleY = s
                         transformOrigin = TransformOrigin(pivotX, pivotY)
                     }
-            )
+            ) }
             // Gradient: art mizí doleva
             Box(
                 Modifier

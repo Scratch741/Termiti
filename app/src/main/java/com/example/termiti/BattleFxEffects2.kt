@@ -760,7 +760,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "151" to hp { livingWall() }, "152" to hp { necro() }, "153" to res { transmute() }, "154" to hp { hydraNecks() }, "155" to hp { hydraBite() },
     "156" to res { wardRise() }, "C47" to hp { rift() },
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
-    "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { warcry() }, "C50" to hp { poison() }, "176" to res { leechTick() }, "177" to hp { poison() },
+    "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { warcry() }, "C50" to hp { poison() }, "176" to res { leechThrow() }, "177" to hp { poison() },
     "178" to build { plansOnly() }, "179" to hp { slash(dir, .9, 0.0, 7) }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2); at(2.1) { snd(FxSnd.SEK, .9); snd(FxSnd.TEZKY, .6) } },
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch() },
     // Sinister: bouře chaosu (útok), pak nad soupeřovým hradem 3 víry kleteb v jeho barvách (fialová, zelená, purpurová)

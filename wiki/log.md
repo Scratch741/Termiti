@@ -2778,3 +2778,56 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-22] návrh | Škubnutí při prvním efektu karty
 
 - Rozbor příčin z kódu a postup měření a zahřívacího kola v [[proposals]]. Zatím nic neměřeno ani neimplementováno (telefon je u druhého PC).
+
+## [2026-12-22] výkon | Škubání při otevření Tvorby balíčku
+
+- Příčina: `painterResource`/`imageResource` dekódovaly v hlavním vlákně obrázky zvětšené podle hustoty (pozadí 1700×925, rámy a vzácnosti 800×1195 kvůli odznaku ceny a drahokamu, art v každém řádku balíčku).
+- Oprava v `CardBitmapCache.kt`: `rememberNativePainter` (pozadí v původním rozlišení, cache), `region` (jen výřez odznaku a drahokamu), řádky balíčku sdílí bitmapy s dlaždicemi, `PrewarmMenuImages` je načte po startu. Stejně pozadí bojiště a kampaně. Nová velká pozadí kreslit přes `rememberNativePainter`.
+- Měřeno na S23, 5 otevření po studeném startu, nejdelší snímek (medián, ms): ladicí 615/458/306/397/259 · perf před 261/170/55/170/54 · perf po 163/63/56/62/53. První otevření občas vyskočí přes 400 ms (i před úpravou), příčina neznámá.
+- Baseline profil vlastního kódu vyzkoušen a zahozen: beze změny (262/169/56/175/54), stejně tak plný překlad `cmd package compile -m speed`. Zahřívací kolo pro první efekt ([[proposals]]) se tu neřešilo.
+
+## [2026-12-22] ui | Animace získání aury a kletby
+
+- Odznak se už neobjeví naráz: `Modifier.auraAppear` v `AuraUi.kt` (620 ms) – aura se složí z jisker a vyskočí, kletba dopadne z dvojnásobné velikosti, otřese se a rozletí se fialové střepiny. Aury z obnovené hry a prodloužení běžící aury (jen „+N“) se neanimují.
+
+## [2026-12-22] ui | Bojiště: stavby usazené do scény, nová pozadí
+
+- Příčina „levitování“: stín jen pod rohem, ostře uříznutá pata, barvy mimo scénu, tři pozadí jen 1200×400.
+- Pozadí přemalována (Qwen Edit, stejná kompozice kvůli `BattlefieldAmbience`), zbavena mřížky v tmavých místech, zvětšena 4x-UltraSharp na 2688×896: `drawable-nodpi/castle_background*.webp`. Nástroje `tools/bojiste_usazeni_gen.py`, `tools/bojiste_nasad.py`. Původní soubory jsou v gitu.
+- `CastleSeat.kt`: podle spodního obrysu každého stavu poškození spočítá stín, sladí barvy, zapustí patu a přidá porost (`seat_<scéna>.webp`). Hodnoty scén (`SceneLook`) generuje `tools/hrady_usazeni.py export` – neupravovat ručně, po změně pozadí spustit znovu. Náhled bez telefonu: `nove`, `zblizka`.
+- Dračí impérium používá `castle_background_vulcan`.
+- Tablet SM-T515, táž bitva v citadele, perf: medián snímku 27 ms (původní verze 36 ms, ale soupeř v ní zrovna hrál → jen „není to horší“).
+
+## [2026-12-22] ingest | Kampaň: příběh posledních dvou lokací
+
+- Texty `before` / `after` u soupeřů `cit_*` a `drg_*` v `assets/lang/*.json`, úvod `CampaignIntro.kt`, dovětek v `CampaignResultScreen.kt`. Pravidla souboje v úvodu skládá `campaignRules` z dat, nepsat je do popisků. Balíčky a obtížnost beze změny. Viz [[systems/campaign]].
+
+## [2026-12-22] ingest | Nové sety, prapory, ruby a profilovky
+
+- Sety `castle_player_31–34` + `wall_player24–27`; `21`/`14` (Elfí) a `24`/`17` (dřív Houbový, teď Alchymistický) mají nové obrázky pod stejným ID – uživateli se staré nelíbily. Dávky `tools/art_batches/sety4.json`, `vzhledy4.json`, nasazení `tools/nasad_vzhledy4.py`.
+- Prapory i na hradbách: body `wall_*` v `tools/castle_banners.json`. Hradby s vlastními prapory (15, 16, bažiny, citadela, drak) je nemají.
+- Server: nové ID v seznamech povolených vzhledů (`server.js`) – bez nasazení serveru se soupeři online ukážou výchozí vzhledy.
+
+## [2026-12-22] oprava | Pád při startu, plameny v pustině, ikona karty
+
+- `DesignFrame` (`MainActivity.kt`): okno změřené jako 0×0 dalo poměr NaN → `Corner size in Px can't be negative` a pád ještě před prvním snímkem (vzácně, starší chyba; zachyceno na tabletu 1× z asi 8 startů). Teď se drží poslední nenulová velikost. Po opravě 12 startů bez pádu; stav 0×0 se nedá vyvolat na povel, takže přímo ověřený není.
+- `TorchFlame` v pustině posunuté na pochodně nového pozadí (`GameBattlefield.kt`). Po každé změně `castle_background.webp` přeměřit `flames` i `WASTELAND_TORCHES`.
+- `card_icon.png` je dvojice rubů (dřív prázdný černý rámeček).
+- Zkouška na tabletu: 12 nových staveb na šesti scénách, stupně poškození 0–3 (trosky, stupeň 4, jen v náhledu). Snímek medián 23–28 ms, 95 % do 46 ms, 637–667 snímků za 11 s.
+
+## [2026-12-22] oprava | Levitující sníh u hradu
+
+- Nahlášeno na zimní mapě (Vlčí klan, `castle_player_33`): závěj visela vlevo od hradu. Dvě příčiny v `CastleSeat.kt`: okraj střechy se počítal jako pata a porost se dělal jen pro nepoškozený hrad.
+- `contour()` u hradů vynechá skok v obrysu (převis), u hradeb ne – ty jsou odstupňované správně. `Seat.fronts` a `frontY` jsou pro každý stupeň poškození, při změně se prolnou.
+- Stejné pravidlo v `tools/hrady_usazeni.py`. Ověřeno v náhledu (stavy 0–4) a testy (136), na tabletu zatím ne.
+
+## [2026-12-22] ingest | Malované textury efektů a Pijavice
+
+- Jednobarevné ovály a obdélníky nahradily obrázky `fx_val`, `fx_hromada` (`earthwork`, `undermine`), `fx_prikop` (`moat`, pruh ohnutý sítí do půlkruhů), `fx_louze` (tůň hydry), `fx_stranka` (`tome`). Zdroje z ComfyUI (krea + darkmage) barví a ořezává `tools/fx_textury.py`; styl darkmage sám barví hlínu i papír do modrozelena.
+- Pijavice (176): při zahrání `leechThrow` (`fx_pijavice` letí, zakousne se do hradu a zaleze), sání `leechTick` zůstává jen pro tik kletby.
+
+## [2026-12-22] release | v0.10.13 (versionCode 44)
+
+- Popisek odznaku aury/kletby bere jen část karty od klíčového slova (`auraPart` v `AuraUi.kt`, test `AuraPartTest`).
+- Opravené obrázky `citadela_lucistnik`, `citadela_carodej`, `citadela_nekromant`: Qwen Edit celého obrázku, do originálu vložené jen opravené místo s měkkým okrajem (krea inpaint nechával znatelný čtverec).
+- Zvýšená verze a uzavřený CHANGELOG. `PROTOCOL_VERSION` beze změny.

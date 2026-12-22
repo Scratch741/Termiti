@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -184,6 +187,12 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    // Arty aktivního balíčku, pozadí a výřezy rámů se načtou předem na pozadí
+                    PrewarmMenuImages(remember {
+                        val ids = viewModel.decks[viewModel.activeDeckIndex.value].cardCounts.keys
+                        viewModel.allCards.filter { it.id in ids }.map { it.effectiveArtResId() }.distinct()
+                    })
+
                     // Sleduj aktuální obrazovku pro crash reporting
                     CrashReporter.lastScreen = screen.name
 
@@ -337,6 +346,7 @@ class MainActivity : ComponentActivity() {
                                     onBackToMap      = { screen = Screen.CAMPAIGN_MAP },
                                     rewardClaimed    = campaignRewardClaimed,
                                     onReviewGame     = { screen = Screen.CAMPAIGN_REVIEW },
+                                    nextOpponent     = nextOpp,
                                     onNextOpponent   = nextOpp?.let { next ->
                                         {
                                             withFullDeck {
@@ -456,19 +466,26 @@ class MainActivity : ComponentActivity() {
 private fun DesignFrame(content: @Composable () -> Unit) {
     val designAR = 2340f / 1080f   // referenční poměr stran (S23 na šířku)
     val designHeightDp = 411.4f    // 1080 px / density 2.625 = výška S23 v dp
+    val known = remember { arrayOfNulls<DpSize>(1) }   // poslední nenulová velikost okna
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black),
         contentAlignment = Alignment.Center
     ) {
-        val screenAR = maxWidth / maxHeight
+        // Při startu nebo zamčení změří Android okno i jako 0×0: poměr by vyšel NaN a hra spadla.
+        // Drží se proto poslední známá velikost (obsah i jeho stav zůstanou), před první se nekreslí nic.
+        val empty = maxWidth <= 0.dp || maxHeight <= 0.dp
+        if (!empty) known[0] = DpSize(maxWidth, maxHeight)
+        val win = known[0] ?: return@BoxWithConstraints
+        val screenAR = win.width / win.height
         val frameMod =
-            if (screenAR > designAR) Modifier.fillMaxHeight().aspectRatio(designAR)
+            if (empty) Modifier.requiredSize(win)
+            else if (screenAR > designAR) Modifier.fillMaxHeight().aspectRatio(designAR)
             else                     Modifier.fillMaxWidth().aspectRatio(designAR)
         val density = LocalDensity.current
         val frameHeightPx = with(density) {
-            (if (screenAR > designAR) maxHeight else maxWidth / designAR).toPx()
+            (if (screenAR > designAR) win.height else win.width / designAR).toPx()
         }
         // fontScale = 1f: zamkne i velikost písma. Systémové nastavení "větší písmo"
         // by jinak zvětšilo sp texty vůči dp kartám → texty přetečou (na kartách se

@@ -2,6 +2,8 @@ package com.example.termiti
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
+import android.graphics.Rect
 import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,12 +11,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * Zmenšené bitmapy pro dlaždice karet (Tvorba balíčku, obchod).
@@ -70,13 +76,87 @@ object CardBitmapCache {
         }
         return out.asImageBitmap().also { cache.put(key, it) }
     }
+
+    /** Velká pozadí a výřezy mimo LRU dlaždic, aby je rolování katalogu nevytlačilo. */
+    private val raw = object : LruCache<String, ImageBitmap>(RAW_MAX_BYTES) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
+    }
+
+    /** [resId] v původním rozlišení. painterResource by ho zvětšil podle hustoty (pozadí 6 MB → přes 45 MB). */
+    fun native(context: Context, resId: Int): ImageBitmap? {
+        val key = "$resId"
+        raw.get(key)?.let { return it }
+        val opts = BitmapFactory.Options().apply { inScaled = false }
+        return BitmapFactory.decodeResource(context.resources, resId, opts)?.asImageBitmap()?.also { raw.put(key, it) }
+    }
+
+    /**
+     * Výřez [resId] v podílech velikosti obrázku (odznak ceny, drahokam vzácnosti).
+     * Dekóduje jen potřebný kousek, ne celý rám 800×1195.
+     */
+    fun region(context: Context, resId: Int, x: Float, y: Float, w: Float, h: Float): ImageBitmap? {
+        val key = "$resId@$x,$y,$w,$h"
+        raw.get(key)?.let { return it }
+        val dec = context.resources.openRawResource(resId).use {
+            @Suppress("DEPRECATION") BitmapRegionDecoder.newInstance(it, false)
+        } ?: return null
+        val l = (x * dec.width).roundToInt(); val t = (y * dec.height).roundToInt()
+        val rect = Rect(l, t, l + (w * dec.width).roundToInt(), t + (h * dec.height).roundToInt())
+        val bmp = dec.decodeRegion(rect, null)
+        dec.recycle()
+        return bmp?.asImageBitmap()?.also { raw.put(key, it) }
+    }
+
+    private const val RAW_MAX_BYTES = 28 * 1024 * 1024
+}
+
+/** Velký obrázek (pozadí, panel) v původním rozlišení z cache – místo painterResource, viz [CardBitmapCache.native]. */
+@Composable
+fun rememberNativePainter(resId: Int): Painter {
+    val context = LocalContext.current.applicationContext
+    val bmp = remember(resId) { CardBitmapCache.native(context, resId) }
+    return if (bmp != null) remember(bmp) { BitmapPainter(bmp) } else painterResource(resId)
+}
+
+/** Odznak ceny z rámu karty: na kartě 100×140 dp leží na (1,5; 2) dp a má 18×18 dp. */
+internal fun costBadgeBitmap(context: Context, frameResId: Int): ImageBitmap? =
+    CardBitmapCache.region(context, frameResId, 1.5f / 100f, 2f / 140f, 18f / 100f, 18f / 140f)
+
+/** Drahokam z překryvu vzácnosti (800×1195): x 355–445, y 4–94. */
+internal fun rarityGemBitmap(context: Context, overlayResId: Int): ImageBitmap? =
+    CardBitmapCache.region(context, overlayResId, 355f / 800f, 4f / 1195f, 90f / 800f, 90f / 1195f)
+
+/**
+ * Obrázky Tvorby balíčku a pozadí bojiště a kampaně se připraví na pozadí hned po startu,
+ * aby první otevření nečekalo na dekódování. [deckArts] = arty karet aktivního balíčku.
+ */
+@Composable
+fun PrewarmMenuImages(deckArts: List<Int>) {
+    val context = LocalContext.current.applicationContext
+    val density = LocalDensity.current
+    LaunchedEffect(Unit) {
+        val w = with(density) { 100.dp.roundToPx() }
+        val artH = with(density) { 90.dp.roundToPx() }
+        val cardH = with(density) { 140.dp.roundToPx() }
+        withContext(Dispatchers.IO) {
+            CardBitmapCache.native(context, R.drawable.db_bg_obsidian)
+            CARD_FRAMES.forEach { costBadgeBitmap(context, it); CardBitmapCache.decode(context, it, w, cardH) }
+            RARITY_OVERLAYS.forEach { rarityGemBitmap(context, it); CardBitmapCache.decode(context, it, w, cardH) }
+            deckArts.forEach { CardBitmapCache.decode(context, it, w, artH) }
+            CardBitmapCache.native(context, R.drawable.bg_campaign)
+            CardBitmapCache.native(context, R.drawable.bg_game)
+        }
+    }
 }
 
 /** Rámy karet a překryvy vzácnosti – vrstvy, které kreslí každá karta ve hře. */
-internal val CARD_LAYER_DRAWABLES = listOf(
-    R.drawable.card_frame_magic, R.drawable.card_frame_attack, R.drawable.card_frame_stones, R.drawable.card_frame_chaos,
+private val CARD_FRAMES = listOf(
+    R.drawable.card_frame_magic, R.drawable.card_frame_attack, R.drawable.card_frame_stones, R.drawable.card_frame_chaos
+)
+private val RARITY_OVERLAYS = listOf(
     R.drawable.rarity_common, R.drawable.rarity_rare, R.drawable.rarity_epic, R.drawable.rarity_legendary
 )
+internal val CARD_LAYER_DRAWABLES = CARD_FRAMES + RARITY_OVERLAYS
 
 /** Šířka, na kterou se vrstvy karet zmenšují: 1,5× karta (100 dp). Ve hře se karta kreslí nejvýš 1,35×. */
 internal val CARD_LAYER_WIDTH = 150.dp

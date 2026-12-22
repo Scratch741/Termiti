@@ -45,7 +45,7 @@ fun ReplayOverlay(
     Box(modifier = Modifier.fillMaxSize()) {
 
         Image(
-            painter            = painterResource(R.drawable.bg_game),
+            painter            = rememberNativePainter(R.drawable.bg_game),
             contentDescription = null,
             modifier           = Modifier.fillMaxSize(),
             contentScale       = ContentScale.Crop
