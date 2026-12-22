@@ -287,7 +287,7 @@ Z knihoven (2026-11-22, 176 karet):
 
 ## Zvuky otevírání balíčků
 Od 2026-12-22 sestavuje `python tools/zvuk_balicky.py` (z kořene repa) z knihovny Sonniss GDC a RPG Sound Pack; zdroje a výřezy jsou přímo ve skriptu. Hlasitost se měří až **nad 200 Hz** – starší otočení karet mělo 95 % energie pod 200 Hz a z telefonu nebylo slyšet.
-- `pack_buy` mince · `pack_charge` kov pod tlakem po celou dobu držení (končí s puštěním) · `pack_crack_1..3` pukliny ve čtvrtinách držení · `pack_burst` puklý kov a kámen, tlaková vlna, úlomky, kouzlo (hraje i při dopadu „VS“ v online úvodu) · `pack_flip_1..3` tlustá karta
+- `pack_buy` mince · `pack_charge` kov pod tlakem po celou dobu držení (končí s puštěním) · `pack_crack_1..3` pukliny ve čtvrtinách držení · `pack_open` puknutí, kouzlo a dopad kusů na oltář (otevření balíčku) · `pack_burst` puklý kov a kámen, tlaková vlna, úlomky, kouzlo (už jen při dopadu „VS“ v online úvodu) · `pack_flip_1..3` tlustá karta
 - `pack_tension_short/long` končí přesně s odhalením (0,78 s / 1,07 s – při změně délky otočky uprav i zvuk) · `pack_reveal_rare` kouzlo · `pack_reveal_epic` úder s dozvukem · `pack_reveal_legend` gong, žestě, zvon (ztlumí hudbu) · `pack_dust` krystalky. Běžná karta jen zvuk otočení.
 
 ## Related pages

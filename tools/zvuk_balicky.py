@@ -38,9 +38,12 @@ make('pack_charge', -19, (0, ld('g118', 1.55, 1.0, fin=.12, fout=.02)), (0, ld('
 make('pack_crack_1', -22, (0, ld('g041', 0, .35, db=-2, pitch=1.15)), (0, ld('g155', 0, .2, db=-14)))
 make('pack_crack_2', -20, (0, ld('g254', .5, .45, lo=120)), (0, ld('g155', 1.76, .25, db=-10)))
 make('pack_crack_3', -18, (0, ld('g253', .25, .7, lo=100)), (.02, ld('g041', 0, .5, db=-3)), (0, ld('g155', 3.55, .3, db=-8)))
-# Roztržení: puklý kov a kámen, tlaková vlna, padající úlomky a uvolněné kouzlo
+# Výbuch (úvod online zápasu): puklý kov a kámen, tlaková vlna, padající úlomky a uvolněné kouzlo
 make('pack_burst', -11.5, (0, ld('g256', .32, 1.7)), (0, ld('g155', 0, .4, db=-5)), (0, ld('g031', 0, 1.6, db=-5, fout=.6)), (.05, ld('g115', db=-3)),
      (.05, ld('g270', .35, 1.2, db=-7)), (.22, ld('g294', .55, 1.7, db=-5, fout=.6)), (.42, ld('g043', db=-9)), (.6, ld('g041', db=-13)), fout=.5)
+# Otevření balíčku: puknutí, uvolněné kouzlo a kusy dopadající na oltář (bez tlakové vlny)
+make('pack_open', -17.5, (0, ld('g256', .32, .9, db=-2, fout=.4)), (0, ld('g155', 0, .3, db=-9)), (.08, ld('g294', .55, 1.7, db=-3, fin=.08, fout=.6)),
+     (.75, ld('g043', db=-13)), (.95, ld('g041', db=-15)), fout=.5)
 # Otočení: tlustá karta
 for i, p in enumerate((.72, .8, .66), 1): make(f'pack_flip_{i}', -20, (0, ld('g286', pitch=p, hi=7000)), (.02, ld('g275', 0, .3, db=-12, lo=150, hi=6000)), fout=.05)
 # Napětí končí přesně s odhalením: epická 0,78 s, legendární 1,07 s

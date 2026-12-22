@@ -62,7 +62,7 @@ object SoundManager {
     private var sndCardDraw1: Int = 0
     private var sndCardDraw2: Int = 0
     // Otevírání balíčků (nahrávky, viz tools/zvuk_balicky.py)
-    private var sndPackBuy = 0; private var sndPackCharge = 0; private var sndPackCrack = IntArray(3); private var sndPackBurst = 0
+    private var sndPackBuy = 0; private var sndPackCharge = 0; private var sndPackCrack = IntArray(3); private var sndPackBurst = 0; private var sndPackOpen = 0
     private var sndPackFlip = IntArray(3); private var sndPackTensionShort = 0; private var sndPackTensionLong = 0
     private var sndPackRare = 0; private var sndPackEpic = 0; private var sndPackLegend = 0; private var sndPackDust = 0
     private var sndCardPlayFile: Int = 0
@@ -114,6 +114,7 @@ object SoundManager {
             sndPackBuy          = sp.load(context, R.raw.pack_buy, 1)
             sndPackCharge       = sp.load(context, R.raw.pack_charge, 1)
             sndPackBurst        = sp.load(context, R.raw.pack_burst, 1)
+            sndPackOpen         = sp.load(context, R.raw.pack_open, 1)
             sndPackCrack        = intArrayOf(sp.load(context, R.raw.pack_crack_1, 1), sp.load(context, R.raw.pack_crack_2, 1), sp.load(context, R.raw.pack_crack_3, 1))
             sndPackFlip         = intArrayOf(sp.load(context, R.raw.pack_flip_1, 1), sp.load(context, R.raw.pack_flip_2, 1), sp.load(context, R.raw.pack_flip_3, 1))
             sndPackTensionShort = sp.load(context, R.raw.pack_tension_short, 1)
@@ -439,6 +440,8 @@ object SoundManager {
 
     /** Roztržení balíčku – puklý kov a kámen, tlaková vlna, padající úlomky a uvolněné kouzlo. */
     fun playPackBurst() = packPlay(sndPackBurst)
+    /** Balíček pukne a rozdrolí se – bez výbuchu ([playPackBurst] zůstává úvodu online zápasu). */
+    fun playPackOpen() = packPlay(sndPackOpen)
 
     /** Otočení tlusté karty, náhodně jedna ze tří nahrávek. */
     fun playPackFlip() = packPlay(sndPackFlip[Random.nextInt(sndPackFlip.size)], rate = 0.96f + Random.nextFloat() * 0.08f)

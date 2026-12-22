@@ -74,7 +74,7 @@ import kotlin.random.Random
 // Otevírání balíčku karet jako malý obřad ve třech dějstvích:
 //
 //   1. ZAPEČETĚNÝ BALÍČEK – hráč ho podržením „nabije": ze středu se šíří žhavé pukliny,
-//      spára se rozevře a balíček se roztříští na kusy. Obsah se losuje až v tu chvíli; do té doby jde odejít a balíček zůstane.
+//      spára se rozevře, poloviny se rozestoupí a rozdrolí na oltář. Obsah se losuje až v tu chvíli; do té doby jde odejít a balíček zůstane.
 //   2. ODHALOVÁNÍ – pět karet vyletí rubem nahoru. Podržením karta prozradí vzácnost
 //      barvou záře, klepnutím se otočí. Čím vzácnější, tím delší a hlasitější otočka;
 //      legendární zastaví ostatní karty, zatřese obrazovkou a rozsvítí ji.
@@ -236,33 +236,44 @@ private fun makeShards(seed: Int): List<Shard> {
             if (poly.isEmpty()) break
         }
         val c = if (poly.isEmpty()) p else poly.fold(Offset.Zero) { a, b -> a + b } / poly.size.toFloat()
-        val out = c - mid; val k = 1.5f + r.nextFloat() * 1.3f
+        val out = c - mid
         Shard(Path().apply { poly.forEachIndexed { k2, o -> if (k2 == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }; close() }, c, i < half.size,
-            Offset(out.x * k * 1.7f + (r.nextFloat() - .5f) * 260f, out.y * k - 260f), (r.nextFloat() - .5f) * 520f, 3f + r.nextFloat() * 6f)
+            Offset(out.x * 0.75f + (r.nextFloat() - .5f) * 90f, 0f), (r.nextFloat() - .5f) * 170f, r.nextFloat() * 9f)
     }
 }
 
-/** Spára se rozevírá (0–[SPLIT_S]), pak se balíček roztříští. Celé trvá [SHATTER_S] sekund. */
-private const val SPLIT_S = 0.20f
-private const val SHATTER_S = 1.7f
+/** Poloviny se rozestoupí (0–[SPLIT_S]), pak se drolí a kusy padají na oltář. Celé trvá [SHATTER_S] sekund. */
+private const val SPLIT_S = 0.38f
+private const val SHATTER_S = 2.1f
+/** Deska oltáře pod středem balíčku (podíl výšky obrazovky). */
+private const val ALTAR_DY = 0.35f
 
-/** Kusy balíčku. [t] sekundy od roztržení, [c] střed, [h] výška balíčku. */
-private fun DrawScope.drawShards(img: ImageBitmap, shards: List<Shard>, t: Float, c: Offset, h: Float) {
+/** Kusy balíčku. [t] sekundy od roztržení, [c] střed, [h] výška balíčku, [floor] výška desky oltáře. */
+private fun DrawScope.drawShards(img: ImageBitmap, shards: List<Shard>, t: Float, c: Offset, h: Float, floor: Float) {
     val k = h / PACK_H
-    val open = (t / SPLIT_S).coerceIn(0f, 1f).let { it * it }
-    val f = (t - SPLIT_S).coerceAtLeast(0f)
-    val travel = (1f - kotlin.math.exp(-f * 3.2f)) / 3.2f * 2.6f      // výbuch prudký, vzduch ho brzdí
-    val a = 1f - ((f - 0.75f) / 0.7f).coerceIn(0f, 1f)
-    if (a <= 0.01f) return
+    val open = (t / SPLIT_S).coerceIn(0f, 1f).let { 1f - (1f - it) * (1f - it) }
+    val mid = (SeamA + SeamB) / 2f
+    val floorU = (floor - c.y) / k + PACK_H / 2
+    val g = 1700f
     for (s in shards) {
-        val gap = (if (s.top) -1f else 1f) * open * 26f
-        val pos = s.c + Offset(gap * -0.16f, gap) + s.vel * travel + Offset(0f, 900f * f * f)
-        val o = Offset(c.x + (pos.x - PACK_W / 2) * k, c.y + (pos.y - PACK_H / 2) * k)
+        val dir = if (s.top) -1f else 1f
+        val lift = (if (s.top) 95f else 42f) * open
+        // Drolí se od spáry ke krajům; každý kus se uvolní zvlášť
+        val f = (t - SPLIT_S * 0.8f - (s.c - mid).getDistance() / 1100f).coerceAtLeast(0f)
+        val from = s.c + Offset(dir * -0.16f * lift, dir * lift)
+        val land = floorU + s.tumble * 5f - 28f                       // kusy neleží v jedné řadě
+        val fall = kotlin.math.sqrt((2f * (land - from.y).coerceAtLeast(0f)) / g)
+        val air = minOf(f, fall); val rest = f - air
+        val bounce = if (rest in 0.0001f..0.2f) sin(rest / 0.2f * PI.toFloat()) * 16f else 0f
+        val pos = Offset(from.x + s.vel.x * (air + minOf(rest, 0.2f) * 0.5f), from.y + 0.5f * g * air * air - bounce)
+        // Vychladnou a rozpadnou se na prach
+        val a = 1f - ((rest - 0.22f) / 0.45f).coerceIn(0f, 1f)
+        if (a <= 0.01f) continue
+        val lie = (rest / 0.1f).coerceIn(0f, 1f)
         withTransform({
-            translate(o.x, o.y)
-            rotate(s.spin * travel + (if (s.top) -1f else 1f) * open * 3.5f, Offset.Zero)
-            val turn = cos(f * s.tumble).let { if (kotlin.math.abs(it) < .12f) .12f else it }
-            scale(k * turn, k, Offset.Zero)
+            translate(c.x + (pos.x - PACK_W / 2) * k, c.y + (pos.y - PACK_H / 2) * k)
+            rotate(s.spin * air + dir * open * 4f, Offset.Zero)
+            scale(k * (1f - 0.12f * lie), k * (1f - 0.35f * lie), Offset.Zero)
             translate(-s.c.x, -s.c.y)
             clipPath(s.path)
         }) { drawImage(img, dstSize = IntSize(PACK_W.toInt(), PACK_H.toInt()), alpha = a) }
@@ -299,11 +310,10 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
     val flash     = remember { Animatable(0f) }    // roztržení balíčku
     val shatter   = remember { Animatable(SHATTER_S) }   // sekundy od roztržení (konec = nic se nekreslí)
     val shards    = remember(packKey) { makeShards(packKey * 17 + 5) }
-    val burstSparks = remember(packKey) { makeSparks(packKey * 7 + 3, 70) }
+    val burstSparks = remember(packKey) { makeSparks(packKey * 7 + 3, 26) }
     val raysTex   = rememberSharedTexture(R.drawable.pack_paprsky)
     val crackTex  = rememberSharedTexture(R.drawable.pack_puklina)
     val smokeTex  = listOf(rememberSharedTexture(R.drawable.fx_kour1), rememberSharedTexture(R.drawable.fx_kour3))
-    val boomTex   = rememberSharedTexture(R.drawable.fx_vybuch2)
     val goldFlash = remember { Animatable(0f) }    // legendární karta
     var goldSlot by remember { mutableIntStateOf(0) }   // odkud zlaté světlo vychází
     val shake     = remember { Animatable(0f) }
@@ -326,11 +336,11 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
         result = r
         scope.launch { shatter.snapTo(0f); shatter.animateTo(SHATTER_S, tween((SHATTER_S * 1000).toInt(), easing = LinearEasing)) }
         scope.launch {
-            delay((SPLIT_S * 1000).toLong())      // nejdřív se rozevře spára, pak teprve výbuch
-            SoundManager.playPackBurst()
+            // Puknutí: krátké světlo ze spáry a lehké trhnutí, žádný výbuch
+            SoundManager.playPackOpen()
             view.strong()
-            launch { flash.snapTo(1f); flash.animateTo(0f, tween(520, easing = LinearOutSlowInEasing)) }
-            shake.snapTo(0.9f); shake.animateTo(0f, tween(460))
+            launch { flash.snapTo(1f); flash.animateTo(0f, tween(420, easing = LinearOutSlowInEasing)) }
+            shake.snapTo(0.22f); shake.animateTo(0f, tween(260))
         }
     }
 
@@ -452,20 +462,19 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                 val t = shatter.value
                 if (t >= SHATTER_S) return@Canvas
                 val c = Offset(size.width / 2, size.height / 2 - (H * 0.03f).toPx()); val h = packSize.toPx()
-                val open = (t / SPLIT_S).coerceIn(0f, 1f); val f = (t - SPLIT_S).coerceAtLeast(0f)
-                val fade = (1f - f / 1.1f).coerceIn(0f, 1f).let { it * it }
-                rays(raysTex, c, h * (1.6f + 1.8f * open + 2.2f * (1f - fade)), Ember, 0.95f * fade, t * 24f)
-                light(softDot, c, h * 2.4f, h * 2.4f, Ember, (0.67f + 0.2f * open) * fade)
-                if (f > 0f) {
-                    val q = (f / 1.4f).coerceIn(0f, 1f); val e = 1f - (1f - q) * (1f - q) * (1f - q)
-                    for (i in 0 until 7) {
-                        val an = i * 0.9f + 0.4f; val d = h * (0.15f + 0.75f * e) * (0.7f + 0.3f * sin(i * 2.3f)); val s = (h * (0.55f + 0.7f * e)).roundToInt()
-                        val o = Offset(c.x + cos(an) * d * 1.5f, c.y + sin(an) * d * 0.7f - q * h * 0.12f)
-                        rotate(i * 50f + q * 40f, o) {
-                            drawImage(smokeTex[i % 2], dstOffset = IntOffset((o.x - s / 2).roundToInt(), (o.y - s / 2).roundToInt()), dstSize = IntSize(s, s),
-                                alpha = 0.5f * (1f - q), colorFilter = ColorFilter.tint(Color(0xFF6A4636), BlendMode.Modulate))
-                        }
-                    }
+                val open = (t / SPLIT_S).coerceIn(0f, 1f)
+                val fade = (1f - (t - SPLIT_S * 0.6f) / 1.0f).coerceIn(0f, 1f).let { it * it }
+                rays(raysTex, c, h * (1.6f + 0.35f * open), Ember, 0.95f * fade, t * 14f)
+                light(softDot, c, h * 2.2f, h * 2.0f, Ember, 0.7f * fade)
+                // Jádro mezi polovinami, odkud vyjíždějí karty
+                light(softDot, c, h * 1.25f, h * (0.25f + 0.45f * open), Hot, 0.75f * fade * open)
+                // Prach u oltáře, jak na něj dopadají kusy
+                val q = ((t - 0.75f) / 1.3f).coerceIn(0f, 1f)
+                if (q > 0f && q < 1f) for (i in 0 until 4) {
+                    val w = (h * (0.4f + 0.35f * q)).roundToInt(); val hh = (w * 0.42f).roundToInt()
+                    val x = c.x + (i - 1.5f) * h * (0.24f + 0.12f * q); val y = c.y + (H * ALTAR_DY).toPx() - q * h * 0.05f
+                    drawImage(smokeTex[i % 2], dstOffset = IntOffset((x - w / 2).roundToInt(), (y - hh / 2).roundToInt()), dstSize = IntSize(w, hh),
+                        alpha = 0.34f * sin(q * PI.toFloat()), colorFilter = ColorFilter.tint(Color(0xFF7A6458), BlendMode.Modulate))
                 }
             }
 
@@ -541,24 +550,22 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                 }
             }
 
-            // Úlomky, výbuch a jiskry (před kartami)
+            // Poloviny balíčku, padající kusy a uhlíky (před kartami)
             Canvas(Modifier.fillMaxSize().zIndex(25f)) {
                 val t = shatter.value
                 if (t >= SHATTER_S) return@Canvas
                 val c = Offset(size.width / 2, size.height / 2 - (H * 0.03f).toPx()); val h = packSize.toPx() * 1.1f
-                val open = (t / SPLIT_S).coerceIn(0f, 1f); val f = (t - SPLIT_S).coerceAtLeast(0f)
-                // Žhavé světlo prosvítá spárou, dokud drží obě poloviny
-                if (f <= 0f) {
-                    val slope = Math.toDegrees(kotlin.math.atan2(SeamB.y - SeamA.y, SeamB.x - SeamA.x).toDouble()).toFloat()
-                    light(softDot, c, h * (1.1f + open), h * 0.10f * (1f + 3f * open), Hot, open, slope)
-                    light(softDot, c, h * (1.4f + open), h * 0.35f * (1f + 2f * open), Ember, 0.8f * open, slope)
-                }
-                drawShards(crackTex, shards, t, c, h)
-                if (f > 0f) {
-                    val b = (f / 0.38f).coerceIn(0f, 1f)
-                    light(boomTex, c, h * (0.7f + 1.1f * b), h * (0.7f + 1.1f * b), Color(0xFFFFC27A), 1f - b, 20f)
-                    drawSparks(burstSparks, f / (SHATTER_S - SPLIT_S), h * 1.25f, Ember, c)
-                }
+                val open = (t / SPLIT_S).coerceIn(0f, 1f)
+                // Žhavé světlo prosvítá spárou, než se poloviny rozestoupí
+                val seam = sin(open * PI.toFloat())
+                val slope = Math.toDegrees(kotlin.math.atan2(SeamB.y - SeamA.y, SeamB.x - SeamA.x).toDouble()).toFloat()
+                light(softDot, c, h * 1.2f, h * 0.16f * (1f + open), Hot, seam, slope)
+                light(softDot, c, h * 1.5f, h * 0.45f * (1f + open), Ember, 0.7f * seam, slope)
+                drawShards(crackTex, shards, t, c, h, c.y + (H * ALTAR_DY).toPx())
+                // Pár jisker ze spáry a uhlíky, které po balíčku stoupají vzhůru
+                drawSparks(burstSparks.subList(0, 12), t / 1.1f, h * 0.55f, Ember, c)
+                val p = (t / SHATTER_S).coerceIn(0f, 1f)
+                embers(burstSparks, p * 0.8f, c, h * 0.8f, h * 0.9f, Ember, sin(p * PI.toFloat()))
             }
 
             // ── Horní lišta: zbývající balíčky + prach ─────────────────────────
@@ -633,13 +640,13 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
             }
         }
 
-        // Záblesk při výbuchu: krátký a teplý, hasne od krajů
+        // Prosvitnutí při puknutí: krátké a teplý, hasne od krajů
         Canvas(Modifier.fillMaxSize()) {
             val a = flash.value
             if (a > 0.01f) drawRect(
                 Brush.radialGradient(
-                    0f to Color(0xFFFFE2B0).copy(alpha = a * 0.75f), 0.35f to Color(0xFFFF9A48).copy(alpha = a * 0.38f), 1f to Color(0x00FF8A3C),
-                    center = Offset(size.width / 2f, size.height / 2f - with(density) { (H * 0.03f).toPx() }), radius = size.maxDimension * 0.75f
+                    0f to Color(0xFFFFD49A).copy(alpha = a * 0.38f), 0.35f to Color(0xFFFF9A48).copy(alpha = a * 0.16f), 1f to Color(0x00FF8A3C),
+                    center = Offset(size.width / 2f, size.height / 2f - with(density) { (H * 0.03f).toPx() }), radius = size.maxDimension * 0.45f
                 ), blendMode = BlendMode.Plus
             )
         }
@@ -800,7 +807,7 @@ private fun PackCard(
 
     // Přílet ze středu (z roztrženého balíčku), karty postupně
     LaunchedEffect(Unit) {
-        delay(340L + 85L * index)      // až se balíček roztříští
+        delay(300L + 95L * index)      // vyjíždějí mezi polovinami balíčku
         SoundManager.playCardDraw()
         enter.animateTo(1f, tween(430, easing = FastOutSlowInEasing))
     }
@@ -960,7 +967,7 @@ private fun PackCard(
                     CardPreview(card = gain.card)
                     // Duplikát: karta ztmavne, hodnotu převezme štítek s prachem
                     if (gain.isDuplicate) {
-                        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.30f * badge.value)))
+                        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.30f * badge.value), androidx.compose.foundation.shape.RoundedCornerShape(5.dp)))   // tvar karty, jinak čouhají rohy
                     }
                 }
             if (!showFace) {

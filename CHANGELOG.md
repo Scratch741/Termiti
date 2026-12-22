@@ -19,6 +19,12 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Změněno
+- Otevírání balíčku už není výbuch: balíček pukne podél spáry, poloviny se rozestoupí, karty vyjedou ze světla mezi nimi a kusy se rozdrolí na oltář. Zvuk je tišší a bez rány. Velké světlo zůstává jen legendární kartě.
+
+### Opraveno
+- Ztmavený duplikát v balíčku měl kolem zaoblené karty hranaté tmavé rohy.
+
 ## [0.11.0] – 2026-12-22
 
 ### Přidáno
