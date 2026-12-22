@@ -14,7 +14,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -126,13 +125,10 @@ fun LeaderboardScreen(onBack: () -> Unit) {
         },
         right = { _, iconSize -> BackOnly(iconSize, s.mpBackPlain, onBack) }
     ) { centerW, H ->
-        CampaignTitle(s.lbTitle, fontSize = 28.sp)
-        Spacer(Modifier.height(7.dp))
-        BronzeDivider(Modifier.fillMaxWidth(0.85f))
-        Spacer(Modifier.height(7.dp))
-
-        // Plný panel jako v Profilu – tabulka jinak splývala s mágem na pozadí
-        Column(Modifier.weight(1f).fillMaxWidth().obsidianPanel(10.dp).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        // Okno ve stylu dialogu jako Profil a Nastavení
+        Column(Modifier.weight(1f).fillMaxWidth().dialogFrame().padding(start = 26.dp, end = 26.dp, top = DialogTitleTop, bottom = 20.dp)) {
+            DialogTitle(s.lbTitle, Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(8.dp))
             // ── Přepínač módů + obnovení ─────────────────────────────────────────
             Row(
                 Modifier.fillMaxWidth(),

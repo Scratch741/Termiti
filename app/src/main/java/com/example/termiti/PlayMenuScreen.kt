@@ -188,14 +188,12 @@ internal fun RulesOverlay(title: String, text: String, closeLabel: String, onDis
                 color = TextPrimary, fontSize = 12.sp, lineHeight = 17.sp,
                 modifier = Modifier.weight(1f, fill = false).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) }
             )
-            PlainButton(
-                text      = closeLabel,
-                modifier  = Modifier.width(120.dp).height(34.dp),
-                textColor = Gold,
-                fontSize  = 11.sp,
-                paddingH  = 6.dp,
-                paddingV  = 0.dp,
-                onClick   = onDismiss
+            ObsButton(
+                text     = closeLabel,
+                modifier = Modifier.width(120.dp).height(34.dp),
+                fontSize = 11.sp,
+                paddingH = 6.dp,
+                onClick  = onDismiss
             )
         }
     }

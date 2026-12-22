@@ -27,19 +27,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,7 +55,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,8 +73,8 @@ import kotlin.random.Random
 // PackOpening.kt
 // Otevírání balíčku karet jako malý obřad ve třech dějstvích:
 //
-//   1. ZAPEČETĚNÝ BALÍČEK – hráč ho podržením „nabije" (třese se, svítí, stoupá tón)
-//      a roztrhne. Obsah se losuje až v tu chvíli; do té doby jde odejít a balíček zůstane.
+//   1. ZAPEČETĚNÝ BALÍČEK – hráč ho podržením „nabije": ze středu se šíří žhavé pukliny,
+//      spára se rozevře a balíček se roztříští na kusy. Obsah se losuje až v tu chvíli; do té doby jde odejít a balíček zůstane.
 //   2. ODHALOVÁNÍ – pět karet vyletí rubem nahoru. Podržením karta prozradí vzácnost
 //      barvou záře, klepnutím se otočí. Čím vzácnější, tím delší a hlasitější otočka;
 //      legendární zastaví ostatní karty, zatřese obrazovkou a rozsvítí ji.
@@ -95,8 +99,11 @@ internal fun packRarityColor(r: Rarity) = when (r) {
     Rarity.LEGENDARY -> Color(0xFFF2C14E)
 }
 
+/** Barva světla: přičítá se ke studené kryptě, proto je zlatá teplejší (jinak táhne do žlutozelena). */
+private fun packLight(r: Rarity) = if (r == Rarity.LEGENDARY) Color(0xFFF09A2E) else packRarityColor(r)
+
 /** Jak dlouho se balíček drží, než se roztrhne. */
-private const val HOLD_TO_OPEN_MS = 850
+private const val HOLD_TO_OPEN_MS = 950
 
 private fun android.view.View.tick()   = performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
 private fun android.view.View.thump()  = performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -134,77 +141,131 @@ private fun makeSparks(seed: Int, count: Int): List<Spark> {
     }
 }
 
-/** Jiskry letící ze středu ven, mírně padají a hasnou. [p] 0..1 = průběh. */
-private fun DrawScope.drawSparks(sparks: List<Spark>, p: Float, maxRadius: Float, color: Color) {
+/** Měkká tečka světla – jiskry, žhavé jádro, prach. */
+private val softDot by lazy {
+    val n = 64
+    android.graphics.Bitmap.createBitmap(IntArray(n * n) { i ->
+        val d = minOf(1f, kotlin.math.hypot(i % n - n / 2f + .5f, i / n - n / 2f + .5f) / (n / 2f))
+        ((1 - d) * (1 - d) * (1 + 2 * d) * 255).toInt().coerceIn(0, 255) shl 24 or 0xFFFFFF
+    }, n, n, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+}
+private val Ember = Color(0xFFFF8A3C)
+private val Hot   = Color(0xFFFFE2B0)
+
+/** Textura světla [img] se středem v [c], přičtená k tomu, co je pod ní. */
+private fun DrawScope.light(img: ImageBitmap, c: Offset, w: Float, h: Float, color: Color, alpha: Float, rot: Float = 0f) {
+    if (alpha <= 0.01f || w < 1f || h < 1f) return
+    rotate(rot, c) {
+        drawImage(img, dstOffset = IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()), dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+            alpha = alpha.coerceIn(0f, 1f), colorFilter = ColorFilter.tint(color), blendMode = BlendMode.Plus)
+    }
+}
+
+/** Paprsky z textury ve dvou vrstvách proti sobě – světlo se prolíná a nevypadá jako větrník. */
+private fun DrawScope.rays(img: ImageBitmap, c: Offset, d: Float, color: Color, alpha: Float, spin: Float) {
+    light(img, c, d, d, color, alpha, spin)
+    light(img, c, d * 0.82f, d * 0.82f, color, alpha * 0.6f, 140f - spin * 1.6f)
+}
+
+/** Jiskry letící ze středu: žhavé čárky podél dráhy, padají a hasnou. [p] 0..1 = průběh. */
+private fun DrawScope.drawSparks(sparks: List<Spark>, p: Float, maxRadius: Float, color: Color, c: Offset = center) {
     if (p <= 0f || p >= 1f) return
     val unit = 2.4.dp.toPx()
+    fun at(s: Spark, t: Float): Offset {
+        val dist = maxRadius * s.speed * (1f - (1f - t) * (1f - t) * (1f - t))
+        return Offset(c.x + cos(s.angle) * dist, c.y + sin(s.angle) * dist + t * t * maxRadius * 0.34f)
+    }
     for (s in sparks) {
         val t = ((p - s.delay) / (1f - s.delay)).coerceIn(0f, 1f)
         if (t <= 0f) continue
-        val eased = 1f - (1f - t) * (1f - t)
-        val dist  = maxRadius * s.speed * eased
-        val pos   = Offset(
-            center.x + cos(s.angle) * dist,
-            center.y + sin(s.angle) * dist + t * t * maxRadius * 0.18f
-        )
-        val a = (1f - t) * (1f - t)
-        val r = unit * s.size * (1f - 0.45f * t)
-        drawCircle(color.copy(alpha = a * 0.9f), r * 1.7f, pos)
-        drawCircle(Color.White.copy(alpha = a), r * 0.7f, pos)
+        val a = at(s, t); val b = at(s, (t - 0.035f).coerceAtLeast(0f)); val d = a - b
+        val fade = (1f - t) * (1f - t); val r = unit * s.size
+        val rot = Math.toDegrees(kotlin.math.atan2(d.y, d.x).toDouble()).toFloat()
+        val len = d.getDistance() + r * 3f
+        light(softDot, a, len * 1.5f, r * 4.5f, color, fade * 0.8f, rot)
+        light(softDot, a, len, r * 1.5f, Hot, fade, rot)
     }
 }
 
-/** Rozpínající se prstenec světla. */
-private fun DrawScope.drawRing(p: Float, maxRadius: Float, color: Color) {
-    if (p <= 0f || p >= 1f) return
-    val eased = 1f - (1f - p) * (1f - p)
-    drawCircle(
-        color  = color.copy(alpha = (1f - p) * 0.8f),
-        radius = maxRadius * (0.25f + 0.75f * eased),
-        style  = Stroke(width = 3.dp.toPx() * (1f - p) + 1f)
-    )
-}
-
-/** Paprsky světla otáčející se kolem středu. */
-private fun DrawScope.drawRays(rotation: Float, alpha: Float, color: Color, count: Int = 14) {
-    if (alpha <= 0f) return
-    val radius = size.minDimension / 2f
-    val brush = Brush.radialGradient(
-        0f to color.copy(alpha = 0.85f * alpha), 0.55f to color.copy(alpha = 0.35f * alpha), 1f to Color.Transparent,
-        center = center, radius = radius
-    )
-    rotate(rotation) {
-        val step = 360f / count
-        for (k in 0 until count) {
-            drawArc(
-                brush      = brush,
-                startAngle = k * step,
-                sweepAngle = step * (if (k % 2 == 0) 0.34f else 0.20f),
-                useCenter  = true,
-                topLeft    = Offset(center.x - radius, center.y - radius),
-                size       = Size(radius * 2, radius * 2)
-            )
-        }
+/** Uhlíky stoupající vzhůru z plochy [w]×[h] kolem [c]; [time] 0..1 dokola. */
+private fun DrawScope.embers(seeds: List<Spark>, time: Float, c: Offset, w: Float, h: Float, color: Color, alpha: Float) {
+    if (alpha <= 0.01f) return
+    val unit = 2.dp.toPx()
+    seeds.forEachIndexed { i, s ->
+        val t = (time * (1 + i % 2) + s.angle / 6.2832f) % 1f
+        val x = c.x + (s.speed - 0.675f) * 1.5f * w + sin(t * 7f + s.angle * 3f) * w * 0.04f
+        val y = c.y + h * (0.45f - t * 1.05f)
+        val a = alpha * sin(t * PI.toFloat()) * (0.7f + 0.3f * sin(t * 40f + s.angle * 9f))
+        light(softDot, Offset(x, y), unit * s.size * 5f, unit * s.size * 5f, color, a * 0.7f)
+        light(softDot, Offset(x, y), unit * s.size * 1.7f, unit * s.size * 1.7f, Hot, a)
     }
 }
+
+// ─── Roztržení balíčku ────────────────────────────────────────────────────────
+
+/** Rozměr obrázku balíčku a spára, podél které puká (podíly šířky a výšky). */
+private const val PACK_W = 446f
+private const val PACK_H = 662f
+private val SeamA = Offset(0.13f * PACK_W, 0.432f * PACK_H)
+private val SeamB = Offset(0.89f * PACK_W, 0.518f * PACK_H)
+
+/** Jeden úlomek: obrys v souřadnicích obrázku, těžiště, směr letu a otáčení. */
+private class Shard(val path: Path, val c: Offset, val top: Boolean, val vel: Offset, val spin: Float, val tumble: Float)
 
 /**
- * Měkká záře ve tvaru karty: hodně tenkých zaoblených vrstev přes sebe, každá jen slabě
- * krycí – směrem ke kartě se sčítají do plynulého přechodu (pět silných vrstev dělalo
- * viditelné pruhy).
+ * Rozdělí balíček na úlomky (Voroného buňky). Semínka jsou nad spárou a zrcadlově pod ní, takže
+ * hranice obou polovin běží přesně žhavou spárou.
  */
-private fun DrawScope.drawCardGlow(color: Color, intensity: Float, cardW: Float, cardH: Float, reach: Float = 0.34f) {
-    if (intensity <= 0.01f) return
-    val layers = 16
-    for (l in layers downTo 1) {
-        // reach = jak daleko za okraj karty záře sahá (podíl šířky karty)
-        val grow = l * cardW * reach / layers
-        drawRoundRect(
-            color        = color.copy(alpha = (0.115f * intensity.coerceAtMost(1.2f)).coerceAtMost(1f)),
-            topLeft      = Offset(center.x - cardW / 2 - grow, center.y - cardH / 2 - grow),
-            size         = Size(cardW + 2 * grow, cardH + 2 * grow),
-            cornerRadius = CornerRadius(cardW * 0.08f + grow, cardW * 0.08f + grow)
-        )
+private fun makeShards(seed: Int): List<Shard> {
+    val r = Random(seed)
+    val dir = (SeamB - SeamA) / (SeamB - SeamA).getDistance(); val nrm = Offset(dir.y, -dir.x)   // nahoru
+    val mid = (SeamA + SeamB) / 2f
+    val half = listOf(-150f to 45f, -20f to 60f, 125f to 50f, -120f to 165f, 15f to 185f, 150f to 175f, -50f to 285f, 95f to 290f)
+        .map { (u, v) -> (u + r.nextFloat() * 40f - 20f) to (v + r.nextFloat() * 30f - 15f) }
+    val pts = half.map { (u, v) -> mid + dir * u + nrm * v } + half.map { (u, v) -> mid + dir * u - nrm * v }
+    return pts.mapIndexed { i, p ->
+        var poly = listOf(Offset(0f, 0f), Offset(PACK_W, 0f), Offset(PACK_W, PACK_H), Offset(0f, PACK_H))
+        for ((j, q) in pts.withIndex()) if (j != i) {
+            val m = (p + q) / 2f; val n = q - p
+            fun side(o: Offset) = (o.x - m.x) * n.x + (o.y - m.y) * n.y
+            poly = poly.indices.flatMap { k ->
+                val a = poly[k]; val b = poly[(k + 1) % poly.size]; val sa = side(a); val sb = side(b)
+                val cut = if ((sa > 0f) != (sb > 0f)) a + (b - a) * (sa / (sa - sb)) else null
+                listOfNotNull(a.takeIf { sa <= 0f }, cut)
+            }
+            if (poly.isEmpty()) break
+        }
+        val c = if (poly.isEmpty()) p else poly.fold(Offset.Zero) { a, b -> a + b } / poly.size.toFloat()
+        val out = c - mid; val k = 1.5f + r.nextFloat() * 1.3f
+        Shard(Path().apply { poly.forEachIndexed { k2, o -> if (k2 == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }; close() }, c, i < half.size,
+            Offset(out.x * k * 1.7f + (r.nextFloat() - .5f) * 260f, out.y * k - 260f), (r.nextFloat() - .5f) * 520f, 3f + r.nextFloat() * 6f)
+    }
+}
+
+/** Spára se rozevírá (0–[SPLIT_S]), pak se balíček roztříští. Celé trvá [SHATTER_S] sekund. */
+private const val SPLIT_S = 0.20f
+private const val SHATTER_S = 1.7f
+
+/** Kusy balíčku. [t] sekundy od roztržení, [c] střed, [h] výška balíčku. */
+private fun DrawScope.drawShards(img: ImageBitmap, shards: List<Shard>, t: Float, c: Offset, h: Float) {
+    val k = h / PACK_H
+    val open = (t / SPLIT_S).coerceIn(0f, 1f).let { it * it }
+    val f = (t - SPLIT_S).coerceAtLeast(0f)
+    val travel = (1f - kotlin.math.exp(-f * 3.2f)) / 3.2f * 2.6f      // výbuch prudký, vzduch ho brzdí
+    val a = 1f - ((f - 0.75f) / 0.7f).coerceIn(0f, 1f)
+    if (a <= 0.01f) return
+    for (s in shards) {
+        val gap = (if (s.top) -1f else 1f) * open * 26f
+        val pos = s.c + Offset(gap * -0.16f, gap) + s.vel * travel + Offset(0f, 900f * f * f)
+        val o = Offset(c.x + (pos.x - PACK_W / 2) * k, c.y + (pos.y - PACK_H / 2) * k)
+        withTransform({
+            translate(o.x, o.y)
+            rotate(s.spin * travel + (if (s.top) -1f else 1f) * open * 3.5f, Offset.Zero)
+            val turn = cos(f * s.tumble).let { if (kotlin.math.abs(it) < .12f) .12f else it }
+            scale(k * turn, k, Offset.Zero)
+            translate(-s.c.x, -s.c.y)
+            clipPath(s.path)
+        }) { drawImage(img, dstSize = IntSize(PACK_W.toInt(), PACK_H.toInt()), alpha = a) }
     }
 }
 
@@ -236,7 +297,15 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
 
     val backdrop  = remember { Animatable(0f) }
     val flash     = remember { Animatable(0f) }    // roztržení balíčku
+    val shatter   = remember { Animatable(SHATTER_S) }   // sekundy od roztržení (konec = nic se nekreslí)
+    val shards    = remember(packKey) { makeShards(packKey * 17 + 5) }
+    val burstSparks = remember(packKey) { makeSparks(packKey * 7 + 3, 70) }
+    val raysTex   = rememberSharedTexture(R.drawable.pack_paprsky)
+    val crackTex  = rememberSharedTexture(R.drawable.pack_puklina)
+    val smokeTex  = listOf(rememberSharedTexture(R.drawable.fx_kour1), rememberSharedTexture(R.drawable.fx_kour3))
+    val boomTex   = rememberSharedTexture(R.drawable.fx_vybuch2)
     val goldFlash = remember { Animatable(0f) }    // legendární karta
+    var goldSlot by remember { mutableIntStateOf(0) }   // odkud zlaté světlo vychází
     val shake     = remember { Animatable(0f) }
     val exit      = remember { Animatable(0f) }    // odlet karet před dalším balíčkem
 
@@ -252,11 +321,17 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
         if (r == null) { onClose(); return }
         packsLeft = CardCollectionManager.unopenedPacks()
         onProfileChanged()
-        SoundManager.playPackBurst()
-        view.strong()
+        SoundManager.playPackCrack(3)
+        view.thump()
         result = r
-        scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(720, easing = LinearOutSlowInEasing)) }
-        scope.launch { shake.snapTo(0.6f); shake.animateTo(0f, tween(380)) }
+        scope.launch { shatter.snapTo(0f); shatter.animateTo(SHATTER_S, tween((SHATTER_S * 1000).toInt(), easing = LinearEasing)) }
+        scope.launch {
+            delay((SPLIT_S * 1000).toLong())      // nejdřív se rozevře spára, pak teprve výbuch
+            SoundManager.playPackBurst()
+            view.strong()
+            launch { flash.snapTo(1f); flash.animateTo(0f, tween(520, easing = LinearOutSlowInEasing)) }
+            shake.snapTo(0.9f); shake.animateTo(0f, tween(460))
+        }
     }
 
     fun nextPack(buyFirst: Boolean) {
@@ -314,7 +389,7 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .drawBehind { drawRect(Color.Black.copy(alpha = 0.93f * backdrop.value)) }
+            .drawBehind { drawRect(Color.Black.copy(alpha = backdrop.value)) }
             // pohltí klepnutí, ať nepropadnou do obchodu pod překryvem
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
     ) {
@@ -322,6 +397,15 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
         val H = maxHeight
         var rootTopLeft  by remember { mutableStateOf(Offset.Zero) }
         var dustChipPos  by remember { mutableStateOf(Offset.Unspecified) }
+
+        // Krypta s oltářem; při odhalování ustoupí do tmy, aby vynikly karty
+        val sceneDim by animateFloatAsState(if (result == null) 0f else 0.45f, tween(700), label = "scene")
+        Image(
+            painterResource(R.drawable.pack_pozadi), null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = backdrop.value }
+                .drawWithContent { drawContent(); drawRect(Color.Black.copy(alpha = sceneDim)) }
+        )
+        val packSize = minOf(H * 0.70f, 270.dp)
 
         // Rozměry vějíře karet
         val n       = cards.size.coerceAtLeast(1)
@@ -345,7 +429,7 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
             if (result == null) {
                 key(packKey) {
                     SealedPack(
-                        size     = minOf(H * 0.70f, 270.dp),
+                        size     = packSize,
                         modifier = Modifier.align(Alignment.Center).offset(y = -H * 0.03f),
                         onOpen   = { openPack() }
                     )
@@ -361,6 +445,28 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                     fontSize = 11.sp,
                     onClick  = { onClose() }
                 )
+            }
+
+            // Světlo a kouř z roztrženého balíčku (za kartami)
+            Canvas(Modifier.fillMaxSize()) {
+                val t = shatter.value
+                if (t >= SHATTER_S) return@Canvas
+                val c = Offset(size.width / 2, size.height / 2 - (H * 0.03f).toPx()); val h = packSize.toPx()
+                val open = (t / SPLIT_S).coerceIn(0f, 1f); val f = (t - SPLIT_S).coerceAtLeast(0f)
+                val fade = (1f - f / 1.1f).coerceIn(0f, 1f).let { it * it }
+                rays(raysTex, c, h * (1.6f + 1.8f * open + 2.2f * (1f - fade)), Ember, 0.95f * fade, t * 24f)
+                light(softDot, c, h * 2.4f, h * 2.4f, Ember, (0.67f + 0.2f * open) * fade)
+                if (f > 0f) {
+                    val q = (f / 1.4f).coerceIn(0f, 1f); val e = 1f - (1f - q) * (1f - q) * (1f - q)
+                    for (i in 0 until 7) {
+                        val an = i * 0.9f + 0.4f; val d = h * (0.15f + 0.75f * e) * (0.7f + 0.3f * sin(i * 2.3f)); val s = (h * (0.55f + 0.7f * e)).roundToInt()
+                        val o = Offset(c.x + cos(an) * d * 1.5f, c.y + sin(an) * d * 0.7f - q * h * 0.12f)
+                        rotate(i * 50f + q * 40f, o) {
+                            drawImage(smokeTex[i % 2], dstOffset = IntOffset((o.x - s / 2).roundToInt(), (o.y - s / 2).roundToInt()), dstSize = IntSize(s, s),
+                                alpha = 0.5f * (1f - q), colorFilter = ColorFilter.tint(Color(0xFF6A4636), BlendMode.Modulate))
+                        }
+                    }
+                }
             }
 
             // ── 2. Odhalování karet ───────────────────────────────────────────
@@ -383,8 +489,8 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                             onTap     = { requestReveal(i) },
                             onFocus   = { on -> focus = if (on) i else null },
                             onLegendaryFlash = {
-                                view.strong()
-                                scope.launch { goldFlash.snapTo(0.85f); goldFlash.animateTo(0f, tween(900)) }
+                                view.strong(); goldSlot = i
+                                scope.launch { goldFlash.snapTo(0.8f); goldFlash.animateTo(0f, tween(900)) }
                                 scope.launch { shake.snapTo(1f); shake.animateTo(0f, tween(620)) }
                             },
                             onSettled = {
@@ -427,11 +533,31 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                                     u * u * start.y + 2 * u * t * ctrl.y + t * t * target.y + cos(k * 1.7f + t * 7f) * 6.dp.toPx() * u
                                 )
                                 val a = minOf(1f, t * 5f) * (1f - t * 0.35f)
-                                drawCircle(PkDust.copy(alpha = 0.55f * a), 4.2.dp.toPx() * (1f - 0.4f * t), pos)
-                                drawCircle(Color.White.copy(alpha = 0.8f * a), 1.5.dp.toPx(), pos)
+                                light(softDot, pos, 13.dp.toPx() * (1f - 0.4f * t), 13.dp.toPx() * (1f - 0.4f * t), PkDust, 0.75f * a)
+                                light(softDot, pos, 4.dp.toPx(), 4.dp.toPx(), Color.White, a)
                             }
                         }
                     }
+                }
+            }
+
+            // Úlomky, výbuch a jiskry (před kartami)
+            Canvas(Modifier.fillMaxSize().zIndex(25f)) {
+                val t = shatter.value
+                if (t >= SHATTER_S) return@Canvas
+                val c = Offset(size.width / 2, size.height / 2 - (H * 0.03f).toPx()); val h = packSize.toPx() * 1.1f
+                val open = (t / SPLIT_S).coerceIn(0f, 1f); val f = (t - SPLIT_S).coerceAtLeast(0f)
+                // Žhavé světlo prosvítá spárou, dokud drží obě poloviny
+                if (f <= 0f) {
+                    val slope = Math.toDegrees(kotlin.math.atan2(SeamB.y - SeamA.y, SeamB.x - SeamA.x).toDouble()).toFloat()
+                    light(softDot, c, h * (1.1f + open), h * 0.10f * (1f + 3f * open), Hot, open, slope)
+                    light(softDot, c, h * (1.4f + open), h * 0.35f * (1f + 2f * open), Ember, 0.8f * open, slope)
+                }
+                drawShards(crackTex, shards, t, c, h)
+                if (f > 0f) {
+                    val b = (f / 0.38f).coerceIn(0f, 1f)
+                    light(boomTex, c, h * (0.7f + 1.1f * b), h * (0.7f + 1.1f * b), Color(0xFFFFC27A), 1f - b, 20f)
+                    drawSparks(burstSparks, f / (SHATTER_S - SPLIT_S), h * 1.25f, Ember, c)
                 }
             }
 
@@ -452,7 +578,7 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                             .onGloballyPositioned { dustChipPos = it.boundsInRoot().center }
                             .graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }
                             .height(30.dp)
-                            .obsidianSurface(15.dp).bronzeRim(15.dp)
+                            .forgedPlate()
                             .padding(horizontal = 14.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
                         verticalAlignment     = Alignment.CenterVertically
@@ -462,7 +588,7 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                     }
                 }
                 Row(
-                    Modifier.height(30.dp).obsidianSurface(15.dp).bronzeRim(15.dp).padding(horizontal = 14.dp),
+                    Modifier.height(30.dp).forgedPlate().padding(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                     verticalAlignment     = Alignment.CenterVertically
                 ) {
@@ -507,26 +633,24 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
             }
         }
 
-        // Záblesk při roztržení: světlo se rozpíná ze středu a hasne
-        run {
-            Canvas(Modifier.fillMaxSize()) {
-                val a = flash.value
-                if (a <= 0.01f) return@Canvas
-                val radius = size.maxDimension * (0.25f + 0.95f * (1f - a))
-                drawRect(
-                    Brush.radialGradient(
-                        0f to Color.White.copy(alpha = a), 0.35f to Color(0xFFFFE9A8).copy(alpha = a * 0.85f),
-                        0.7f to Color(0xFFB064E0).copy(alpha = a * 0.35f), 1f to Color.Transparent,
-                        center = Offset(size.width / 2f, size.height / 2f - with(density) { (H * 0.03f).toPx() }),
-                        radius = radius
-                    )
-                )
-            }
+        // Záblesk při výbuchu: krátký a teplý, hasne od krajů
+        Canvas(Modifier.fillMaxSize()) {
+            val a = flash.value
+            if (a > 0.01f) drawRect(
+                Brush.radialGradient(
+                    0f to Color(0xFFFFE2B0).copy(alpha = a * 0.75f), 0.35f to Color(0xFFFF9A48).copy(alpha = a * 0.38f), 1f to Color(0x00FF8A3C),
+                    center = Offset(size.width / 2f, size.height / 2f - with(density) { (H * 0.03f).toPx() }), radius = size.maxDimension * 0.75f
+                ), blendMode = BlendMode.Plus
+            )
         }
-        // Zlatý záblesk přes celou obrazovku u legendární karty
+        // Legendární karta: zlaté světlo zalije kryptu
         Canvas(Modifier.fillMaxSize()) {
             val a = goldFlash.value
-            if (a > 0.01f) drawRect(Color(0xFFFFE08A).copy(alpha = a * 0.55f))
+            if (a > 0.01f) {
+                val c = Offset(size.width / 2 + (slotW * (goldSlot - (n - 1) / 2f)).toPx(), size.height / 2 + rowDy.toPx())
+                drawRect(Brush.radialGradient(listOf(Color(0xFFFFC46A).copy(alpha = a * 0.5f), Color(0xFFC87820).copy(alpha = a * 0.3f), Color(0x00C87820)), c, size.maxDimension * 0.75f), blendMode = BlendMode.Plus)
+                rays(raysTex, c, size.maxDimension * 1.7f, Color(0xFFF0A040), a * 0.75f, a * 30f)
+            }
         }
     }
 }
@@ -558,17 +682,26 @@ private fun SealedPack(size: Dp, modifier: Modifier = Modifier, onOpen: () -> Un
             charge.animateTo(0f, tween(280))
         }
     }
-    // Stoupající „cinknutí" a klepnutí vibrace ve čtvrtinách nabití
+    // Kov pod tlakem zní po celou dobu držení, ve čtvrtinách pukne kus obalu
+    LaunchedEffect(holding) { if (holding && !opened) SoundManager.startPackCharge(charge.value) else SoundManager.stopPackCharge() }
+    DisposableEffect(Unit) { onDispose { SoundManager.stopPackCharge() } }
+    val jolt = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         snapshotFlow { (charge.value * 4f).toInt().coerceAtMost(3) }
             .distinctUntilChanged()
-            .collect { step -> if (step in 1..3 && holding) { SoundManager.playPackCharge(step); view.tick() } }
+            .collect { step ->
+                if (step in 1..3 && holding) { SoundManager.playPackCrack(step); view.tick(); launch { jolt.snapTo(1f); jolt.animateTo(0f, tween(220)) } }
+            }
     }
 
+    val raysTex  = rememberSharedTexture(R.drawable.pack_paprsky)
+    val crackTex = rememberSharedTexture(R.drawable.pack_puklina)
+    val emberSeeds = remember { makeSparks(11, 26) }
     val inf = rememberInfiniteTransition(label = "pack")
     val breathe by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
     val wobble  by inf.animateFloat(-1f, 1f, infiniteRepeatable(tween(55, easing = LinearEasing), RepeatMode.Reverse), label = "wobble")
-    val spin    by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "spin")
+    val spin    by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(40000, easing = LinearEasing)), label = "spin")
+    val rise    by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "rise")
 
     Box(
         modifier
@@ -579,36 +712,39 @@ private fun SealedPack(size: Dp, modifier: Modifier = Modifier, onOpen: () -> Un
         contentAlignment = Alignment.Center
     ) {
         val c = charge.value
-        // Záře, paprsky a prstenec postupu za balíčkem
-        Canvas(Modifier.requiredSize(size * 1.7f)) {
-            val glow = 0.30f + 0.20f * breathe + 0.50f * c
-            drawCircle(
-                Brush.radialGradient(
-                    0f to Color(0xFFB064E0).copy(alpha = 0.55f * glow), 0.5f to PkGold.copy(alpha = 0.22f * glow), 1f to Color.Transparent,
-                    radius = this.size.minDimension / 2f
-                )
-            )
-            drawRays(spin, alpha = (c - 0.25f).coerceAtLeast(0f) * 1.1f, color = PkGold)
-            if (c > 0.01f) {
-                val rr = size.toPx() * 0.46f
-                drawArc(
-                    color = PkGold.copy(alpha = 0.9f), startAngle = -90f, sweepAngle = 360f * c, useCenter = false,
-                    topLeft = Offset(center.x - rr, center.y - rr), size = Size(rr * 2, rr * 2),
-                    style = Stroke(width = 3.dp.toPx())
-                )
-            }
+        // Žár za balíčkem; paprsky prorážejí, až když obal puká
+        Canvas(Modifier.requiredSize(size * 2.2f)) {
+            val h = size.toPx()
+            light(softDot, center, h * 1.9f, h * 1.9f, Ember, 0.22f + 0.08f * breathe + 0.45f * c)
+            rays(raysTex, center, h * (1.5f + 0.7f * c), Ember, ((c - 0.12f) * 1.1f).coerceIn(0f, 0.95f), spin)
         }
-        PackVisual(
+        Box(
             Modifier.fillMaxSize().graphicsLayer {
                 val e  = enter.value
-                val sc = (0.55f + 0.45f * e) * (1f + 0.025f * breathe + 0.09f * c)
+                val sc = (0.55f + 0.45f * e) * (1f + 0.012f * breathe + 0.09f * c + 0.03f * jolt.value)
                 scaleX = sc; scaleY = sc
                 alpha  = e.coerceIn(0f, 1f)
-                translationY = (1f - e) * -60.dp.toPx() - 4.dp.toPx() * breathe
-                translationX = wobble * c * 5.dp.toPx()
-                rotationZ    = wobble * c * 2.6f
+                translationY = (1f - e) * -60.dp.toPx() - 4.dp.toPx() * breathe * (1f - c)
+                translationX = wobble * (c * c * 4.dp.toPx() + jolt.value * 3.dp.toPx())
+                rotationZ    = wobble * (c * c * 1.6f + jolt.value * 1.2f)
             }
-        )
+        ) {
+            PackVisual(Modifier.fillMaxSize())
+            // Pukliny se šíří ze středu ven s tím, jak hráč drží
+            Image(
+                bitmap = crackTex, contentDescription = null, contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = (c * 5f).coerceIn(0f, 1f) }
+                    .drawWithContent {
+                        if (c <= 0.005f) return@drawWithContent
+                        drawContent()
+                        val r = this.size.height * (0.10f + 0.62f * c)
+                        drawRect(Brush.radialGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent, center = center, radius = r), blendMode = BlendMode.DstIn)
+                    }
+            )
+        }
+        // Uhlíky z puklin
+        Canvas(Modifier.requiredSize(size * 1.3f)) { embers(emberSeeds, rise, center, size.toPx() * 0.6f, size.toPx(), Ember, 0.25f + 0.75f * c) }
     }
 }
 
@@ -643,7 +779,7 @@ private fun PackCard(
     val s      = LocalStrings.current
     val view   = LocalView.current
     val rarity = gain.card.rarity
-    val color  = packRarityColor(rarity)
+    val color  = packLight(rarity)
 
     val enter = remember { Animatable(0f) }
     val flip  = remember { Animatable(0f) }      // 0 = rub, 180 = líc
@@ -658,13 +794,13 @@ private fun PackCard(
 
     val sparks = remember {
         makeSparks(seed = index * 31 + gain.card.id.hashCode(), count = when (rarity) {
-            Rarity.COMMON -> 0; Rarity.RARE -> 12; Rarity.EPIC -> 28; Rarity.LEGENDARY -> 54
+            Rarity.COMMON -> 0; Rarity.RARE -> 14; Rarity.EPIC -> 34; Rarity.LEGENDARY -> 64
         })
     }
 
     // Přílet ze středu (z roztrženého balíčku), karty postupně
     LaunchedEffect(Unit) {
-        delay(120L + 85L * index)
+        delay(340L + 85L * index)      // až se balíček roztříští
         SoundManager.playCardDraw()
         enter.animateTo(1f, tween(430, easing = FastOutSlowInEasing))
     }
@@ -692,7 +828,7 @@ private fun PackCard(
             }
             Rarity.EPIC -> {
                 inCeremony = true; onFocus(true)
-                SoundManager.playPackAnticipation(0.32f, legendary = false)
+                SoundManager.playPackAnticipation(legendary = false)
                 coroutineScope {
                     launch { lift.animateTo(1.15f, tween(320, easing = FastOutSlowInEasing)) }
                     launch { glow.animateTo(1f, tween(320)) }
@@ -710,7 +846,7 @@ private fun PackCard(
             Rarity.LEGENDARY -> {
                 inCeremony = true; onFocus(true)
                 // Napětí: karta stoupá, třese se, rozhoří se paprsky
-                SoundManager.playPackAnticipation(0.66f, legendary = true)
+                SoundManager.playPackAnticipation(legendary = true)
                 coroutineScope {
                     launch { lift.animateTo(1.26f, tween(660, easing = FastOutSlowInEasing)) }
                     launch { glow.animateTo(1.15f, tween(660)) }
@@ -742,7 +878,10 @@ private fun PackCard(
     val inf = rememberInfiniteTransition(label = "card")
     val phase  by inf.animateFloat(0f, 2f * PI.toFloat(), infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "phase")
     val wobble by inf.animateFloat(-1f, 1f, infiniteRepeatable(tween(50, easing = LinearEasing), RepeatMode.Reverse), label = "wobble")
-    val spin   by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(11000, easing = LinearEasing)), label = "spin")
+    val spin   by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(45000, easing = LinearEasing)), label = "spin")
+    val rise   by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(4600, easing = LinearEasing)), label = "rise")
+    val raysTex = rememberSharedTexture(R.drawable.pack_paprsky)
+    val boomTex = rememberSharedTexture(R.drawable.fx_vybuch3)
     val dim    by animateFloatAsState(if (dimmed) 0.32f else 1f, tween(260), label = "dim")
 
     val cardW = 100.dp
@@ -782,20 +921,25 @@ private fun PackCard(
         // Záře + paprsky (za kartou). Nápověda: při podržení neotočená karta prozradí barvu vzácnosti.
         val pulse = if (settled && rarity.ordinal >= Rarity.EPIC.ordinal) 0.82f + 0.18f * sin(phase * 2f) else 1f
         val peek  = if (holding && !requested) 0.55f else 0f
-        Canvas(Modifier.requiredSize(cardW * scale * 3.4f)) {
-            drawRays(spin, rays.value * (0.85f + 0.15f * sin(phase * 2f)), color)
-            drawCardGlow(
-                color     = color,
-                intensity = maxOf(glow.value * pulse, peek),
-                // Obrys roste se vzácností: běžná a vzácná jen tenký lem, ať se sousední karty
-                // neslévají do jedné barevné skvrny; epická a legendární září naplno.
-                reach     = when (rarity) {
-                    Rarity.COMMON -> 0.09f; Rarity.RARE -> 0.13f; Rarity.EPIC -> 0.26f; Rarity.LEGENDARY -> 0.34f
-                },
-                cardW     = cardW.toPx() * scale * lift.value,
-                cardH     = cardH.toPx() * scale * lift.value
-            )
+        val strong = rarity.ordinal >= Rarity.EPIC.ordinal
+        Canvas(Modifier.requiredSize(cardW * scale * 4f)) {
+            val h = cardH.toPx() * scale * lift.value; val w = cardW.toPx() * scale * lift.value
+            val g = maxOf(glow.value * pulse, peek)
+            rays(raysTex, center, h * 2.3f, color, rays.value * 0.9f, spin)
+            if (strong) light(softDot, center, w * 2.3f, h * 1.9f, color, g * 0.42f)
+            else light(softDot, center, w * 1.7f, h * 1.5f, color, g * 0.28f)
+            if (rarity == Rarity.LEGENDARY) embers(sparks.subList(0, 18), rise, center, w * 1.1f, h * 1.2f, color, rays.value)
         }
+        // Světlo zpod okraje karty (stejná textura jako u karet v ruce), otáčí se s ní
+        Box(
+            Modifier
+                .requiredSize(if (showFace) cardW else 86.dp, cardH)
+                .graphicsLayer {
+                    val sc = scale * lift.value
+                    scaleX = sc; scaleY = sc; rotationY = flip.value; cameraDistance = 14f * density
+                }
+                .cardGlow(color) { maxOf(glow.value * pulse, peek) }
+        )
 
         // Samotná karta – rub / líc, otáčí se kolem svislé osy
         Box(
@@ -811,6 +955,14 @@ private fun PackCard(
                 },
             contentAlignment = Alignment.Center
         ) {
+            // Líc je složený od začátku (neviditelný), aby byl obrázek při otočení už načtený
+            Box(Modifier.graphicsLayer { rotationY = 180f; alpha = if (flip.value > 90f) 1f else 0f }) {
+                    CardPreview(card = gain.card)
+                    // Duplikát: karta ztmavne, hodnotu převezme štítek s prachem
+                    if (gain.isDuplicate) {
+                        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.30f * badge.value)))
+                    }
+                }
             if (!showFace) {
                 // Rub má poměr stran 0,615 – do 100×140 by se roztáhl. Kreslí se užší (86×140);
                 // při otočce je karta v 90° stejně vidět z hrany, takže přechod na širší líc není znát.
@@ -820,24 +972,19 @@ private fun PackCard(
                     modifier           = Modifier.size(width = 86.dp, height = 140.dp),
                     contentScale       = ContentScale.FillBounds
                 )
-            } else {
-                Box(Modifier.graphicsLayer { rotationY = 180f }) {
-                    CardPreview(card = gain.card)
-                    // Duplikát: karta ztmavne, hodnotu převezme štítek s prachem
-                    if (gain.isDuplicate) {
-                        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.30f * badge.value)))
-                    }
-                }
             }
         }
 
-        // Jiskry a prstenec (před kartou)
+        // Světlo z otočené karty: žár přes líc, záblesk a jiskry
         if (burst.value > 0f && burst.value < 1f) {
-            Canvas(Modifier.requiredSize(cardW * scale * 4.2f)) {
-                val maxR = size.minDimension / 2f
-                drawRing(burst.value, maxR * (if (rarity == Rarity.LEGENDARY) 0.95f else 0.6f), color)
-                if (rarity == Rarity.LEGENDARY) drawRing((burst.value * 1.5f - 0.25f).coerceIn(0f, 1f), maxR * 0.7f, Color.White)
-                drawSparks(sparks, burst.value, maxR * (if (rarity == Rarity.LEGENDARY) 1f else 0.72f), color)
+            Canvas(Modifier.requiredSize(cardW * scale * 5f)) {
+                val b = burst.value; val h = cardH.toPx() * scale * lift.value; val w = cardW.toPx() * scale * lift.value
+                val big = if (rarity == Rarity.LEGENDARY) 1.5f else if (rarity == Rarity.EPIC) 1.15f else 0.8f
+                val q = (b / 0.3f).coerceIn(0f, 1f); val e = 1f - (1f - q) * (1f - q)
+                light(softDot, center, w * 1.5f, h * 1.3f, Hot, (1f - q) * 0.9f)
+                if (strong) light(boomTex, center, h * (0.6f + 1.2f * e) * big, h * (0.6f + 1.2f * e) * big, color, (1f - q) * 0.8f, index * 70f)
+                rays(raysTex, center, h * (1.2f + 1.6f * e) * big, color, (1f - (b / 0.55f)).coerceAtLeast(0f) * 0.9f, index * 40f + b * 20f)
+                drawSparks(sparks, b, h * 0.95f * big, color)
             }
         }
 
@@ -849,14 +996,14 @@ private fun PackCard(
                 // dole, mezera z letterSpacing za posledním písmenem) a „NOVÁ“ pak ve
                 // štítku nesedělo na střed.
                 val badgeMeasurer = rememberTextMeasurer()
-                val badgeStyle = TextStyle(color = PkGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                val badgeStyle = TextStyle(color = Color(0xFFFFE2A6), shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 1.5f), 4f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Box(
                     Modifier
                         .align(Alignment.TopCenter)
                         .offset(y = (-11).dp)
                         .graphicsLayer { scaleX = badge.value; scaleY = badge.value; alpha = badge.value.coerceIn(0f, 1f) }
                         .size(width = 58.dp, height = 20.dp)
-                        .obsidianSurface(4.dp).bronzeRim(4.dp, level = 1.25f)
+                        .bronzeStrip()
                         .drawBehind {
                             val layout  = badgeMeasurer.measure(s.packNew, badgeStyle)
                             val capH    = 10.sp.toPx() * 0.711f          // výška verzálek (Roboto)
@@ -878,7 +1025,7 @@ private fun PackCard(
                         .offset(y = 11.dp)
                         .graphicsLayer { scaleX = badge.value; scaleY = badge.value; alpha = badge.value.coerceIn(0f, 1f) }
                         .height(22.dp)
-                        .obsidianSurface(11.dp).bronzeRim(11.dp)
+                        .forgedPlate()
                         .padding(horizontal = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                     verticalAlignment     = Alignment.CenterVertically
@@ -918,7 +1065,7 @@ private fun PackSummary(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(
-            Modifier.height(32.dp).obsidianSurface(6.dp).bronzeRim(6.dp).bronzeCorners().padding(horizontal = 20.dp),
+            Modifier.height(32.dp).forgedPlate().padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
             verticalAlignment     = Alignment.CenterVertically
         ) {

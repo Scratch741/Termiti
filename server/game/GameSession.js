@@ -9,11 +9,12 @@ const {
 const {
   MAX_RESOURCE, MAX_CASTLE,
   createPlayerState, generateResources, drawCards, perCardGains, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  stealableAuras, addAura, isAuraCard, curseCardPool, castChoices, castChosenAura,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters, checkCondition
 } = require('./engine');
 
-const DECISION_TYPES = new Set(['DecisionChooseEffect', 'DecisionDiscardCopies', 'DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
+const DECISION_TYPES = new Set(['DecisionStealAura', 'DecisionCastAura', 'DecisionChooseEffect', 'DecisionDiscardCopies', 'DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
 const RES_TYPES = ['MAGIC', 'ATTACK', 'STONES', 'CHAOS'];
 // Počítadlo pro jedinečná ID kopií a ukradených karet (Date.now() samo se mohlo opakovat).
 let _genCounter = 0;
@@ -1048,6 +1049,7 @@ class GameSession {
         effectType:     decisionFx.type,
         cardType:       decisionFx.cardType || null,
         picks:          decisionFx.picks   || 4,
+        curse:          !!decisionFx.curse,        // DecisionCastAura: kletba na soupeře
         copies:         decisionFx.copies  || 0,   // Kronikář věků
         options:        options.map(c => ({
           id:           c.id,
@@ -1057,7 +1059,8 @@ class GameSession {
           costType:     c.costType,
           rarity:       c.rarity,
           costModifier: c.costModifier || 0,
-          ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {})
+          ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {}),
+          ...(c.auraAmount != null ? { auraAmount: c.auraAmount } : {})
         })),
         timeoutMs:      decisionTimeoutMs
       };
@@ -1070,6 +1073,8 @@ class GameSession {
       }
       this.pendingDecision.deadline = Date.now() + decisionTimeoutMs;
       this._send(side, decisionMsg);
+      // Soupeř ví, že se vybírá: animaci karty u něj spustí až další stav (starší klient zprávu ignoruje)
+      this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_DECIDING' });
 
       // Auto-resolve po timeoutu – timebank byl spotřebován celý
       this._decisionTimer = setTimeout(() => {
@@ -1124,8 +1129,9 @@ class GameSession {
         // N náhodných karet daného typu z celého poolu (šablony) – bez placeholderů.
         // costModifier zobrazí slevu (costReduction) přímo v nabídce, ne až po výběru.
         // cardType 'AURA' (Kniha zaklínadel) = libovolná karta s aurou na sobě (AddAura bez onOpponent / Ward), ne kletba
-        const isAura = c => c.effects.some(e => (e.type === 'AddAura' && !e.onOpponent) || e.type === 'Ward');   // kletby (na soupeře) ne
-        const pool = ALL_CARDS.filter(c => (effect.cardType === 'AURA' ? isAura(c) : deriveCardType(c) === effect.cardType) && !c.isPlaceholder);
+        // 'CURSE' (Kniha kleteb) = karta, která sesílá konkrétní kletbu
+        const pool = effect.cardType === 'CURSE' ? curseCardPool()
+          : ALL_CARDS.filter(c => (effect.cardType === 'AURA' ? isAuraCard(c) : deriveCardType(c) === effect.cardType) && !c.isPlaceholder);
         const costReduction = effect.costReduction || 0;
         return [...pool].sort(() => Math.random() - 0.5).slice(0, n)
           .map(c => ({ ...c, id: c.id, baseId: c.id, costModifier: costReduction > 0 ? -costReduction : 0 }));
@@ -1221,6 +1227,17 @@ class GameSession {
           .filter(c => { const b = c.baseId || c.id; if (seen.has(b)) return false; seen.add(b); return true; })
           .slice(0, n);
       }
+      case 'DecisionCastAura':
+        // Aury / kletby jako karty (baseId = karta, ze které aura je)
+        return castChoices(effect, self, opp).map(cast => {
+          const t = CARD_MAP.get(AURA_SOURCE[cast.kind]);
+          return t ? { ...t, id: `__cast_${cast.kind}`, baseId: t.id, cost: 0, auraTurns: cast.turns, auraAmount: cast.amount, cast } : null;
+        }).filter(Boolean);
+      case 'DecisionStealAura':
+        return stealableAuras(opp).map(a => {
+          const t = CARD_MAP.get(AURA_SOURCE[a.kind]);
+          return t ? { ...t, id: `__aura_opp_${a.kind}`, baseId: t.id, cost: 0, auraTurns: a.turnsLeft } : null;
+        }).filter(Boolean);
       case 'DecisionDispelAura': {
         // Očista: aury obou stran jako karty (baseId = karta, ze které aura je)
         const mk = (a, mine) => {
@@ -1305,6 +1322,13 @@ class GameSession {
     const maxH = self.maxHandSize || 7;
 
     switch (effect.type) {
+      case 'DecisionCastAura': {
+        if (_chosenCard) {
+          castChosenAura(effect, _chosenCard.cast, self, opp);
+          this._log(`${this.name[side]} ${effect.curse ? 'seslal kletbu' : 'spustil auru'}: ${_chosenCard.name}.`);
+        }
+        break;
+      }
       case 'DecisionBurnOpponent': {
         if (chosenId) {
           const idx = opp.deck.findIndex(c => c.id === chosenId);
@@ -1448,6 +1472,14 @@ class GameSession {
           }
           this._logFor(side, `${this.name[side]} zamíchal do balíčku ${effect.copies || 2}× ${tmpl.name}.`);
         }
+        break;
+      }
+      case 'DecisionStealAura': {
+        const a = stealableAuras(opp).find(x => `__aura_opp_${x.kind}` === chosenId);
+        if (!a) break;
+        opp.auras = opp.auras.filter(x => x !== a);
+        addAura(self, a.kind, a.turnsLeft, a.amount);
+        this._log(`${this.name[side]} ukradl auru: ${(CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind}.`);
         break;
       }
       case 'DecisionDispelAura': {

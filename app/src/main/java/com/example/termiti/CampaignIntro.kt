@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -79,7 +78,7 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
             DialogTitle(opponent.displayName, fontSize = 22.sp, gradient = if (opponent.isBoss) TitleBlood else TitleGold)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                val shape = RoundedCornerShape(10.dp)
+                val shape = RoundedCornerShape(2.dp)
                 Image(
                     painter = rememberNativePainter(avatarResId(opponent.portrait) ?: R.drawable.enemy_icon_1),
                     contentDescription = null, contentScale = ContentScale.Crop,
@@ -88,7 +87,7 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
                             drawContent()
                             drawRect(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000)))
                         }
-                        .border(1.5.dp, if (opponent.isBoss) CiRed.copy(alpha = 0.7f) else CiGold.copy(alpha = 0.7f), shape)
+                        .forgedClaws(if (opponent.isBoss) Color(0xFF5A1610) else null)
                 )
                 Column(Modifier.weight(1f).heightIn(max = artH + 6.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(opponent.displayTitle, color = CiGold, fontSize = 13.sp, fontStyle = FontStyle.Italic)
@@ -100,8 +99,8 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                PlainButton(s.back.trim('←', ' '), textColor = CiText, fontSize = 13.sp, paddingH = 24.dp, paddingV = 11.dp, onClick = onDismiss)
-                PlainButton(s.campaignFight, textColor = CiGold, fontSize = 13.sp, paddingH = 30.dp, paddingV = 11.dp, onClick = onFight)
+                ObsButton(s.back.trim('←', ' '), Modifier.height(40.dp), fontSize = 13.sp, paddingH = 26.dp, onClick = onDismiss)
+                ObsButton(s.campaignFight, Modifier.height(40.dp), primary = true, fontSize = 13.sp, paddingH = 32.dp, onClick = onFight)
             }
         }
     }

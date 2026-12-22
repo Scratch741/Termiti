@@ -4,13 +4,9 @@ package com.example.termiti
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,46 +14,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -397,7 +372,7 @@ fun MulliganOverlay(
                             Image(painterResource(R.drawable.utok_icon), contentDescription = null, modifier = Modifier.size(12.dp))
                         }
                         Text(
-                            if (goesFirst) s.mulliganYouFirst else "⏳ ${s.mulliganOpponentFirst}",
+                            if (goesFirst) s.mulliganYouFirst else s.mulliganOpponentFirst,
                             color = if (goesFirst) Teal else TextMuted,
                             fontSize = 10.sp, fontWeight = FontWeight.Bold, style = MullTextStyle
                         )
@@ -503,11 +478,12 @@ fun MulliganOverlay(
                             canPlay     = !submitted,
                             discardMode = false,
                             onClick    = { if (!submitted && !busy) onToggle(card.id) },
-                            showGlow    = false
+                            showGlow    = false,
+                            ownLight    = forcedCardBaseId == null   // tutoriál: svítí jen karta, kterou má vyměnit
                         )
                         // Tutoriál: karta, kterou je třeba vyměnit
                         if (forcedCardBaseId != null && card.baseId == forcedCardBaseId && !isSelected && !busy) {
-                            Box(Modifier.matchParentSize().tutorialGlow(true))
+                            Box(Modifier.matchParentSize().tutorialCardGlow())
                         }
                         // Vybraná k výměně: přes kartu se „vrazí" kovaný rudý kříž (karta zůstává
                         // čitelná – jen lehce ztmavená, kříž prosvítá obrázek i název)
@@ -543,21 +519,18 @@ fun MulliganOverlay(
             val swapMeasurer = rememberTextMeasurer()
             val swapMinWidth = with(LocalDensity.current) {
                 swapMeasurer.measure(
-                    "${s.mulliganSwap} (88)",   // o číslici navíc: měření vychází o pár px užší než vykreslený text
-                    TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    "${s.mulliganSwap} (88)".uppercase(),   // o číslici navíc: měření vychází o pár px užší než vykreslený text
+                    obsLabelStyle(11.sp, Color.White)
                 ).size.width.toDp()
             } + 44.dp   // + paddingH 22 dp z obou stran
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val canSkip = !locked && forcedCardBaseId == null
-                PlainButton(
+                ObsButton(
                     text      = s.mulliganPlayNoSwap,
-                    buttonRes = R.drawable.button_iron,
-                    textColor = if (canSkip) Gold else TextMuted.copy(alpha = 0.6f),
+                    modifier  = Modifier.height(36.dp),
                     fontSize  = 11.sp,
                     enabled   = canSkip,
-                    disabledAlpha = 0.75f,   // na bronzové desce by 35 % tlačítko schovalo
                     paddingH  = 22.dp,
-                    paddingV  = 10.dp,
                     onClick   = {
                         onSkip()
                         // Bez výměny se nic nedolízává → rovnou do ruky.
@@ -565,18 +538,14 @@ fun MulliganOverlay(
                         if (onFinished != null && startHandoff == null) phase = MulliganAnim.HANDOFF
                     }
                 )
-                PlainButton(
+                ObsButton(
                     text      = if (canConfirm) "${s.mulliganSwap} (${selectedIds.size})" else s.mulliganSwap,
-                    modifier  = Modifier.width(swapMinWidth).tutorialGlow(forcedCardBaseId != null && canConfirm, corner = 5.dp),
-                    // Bronzové hlavní tlačítko s tmavým textem. Dokud není co měnit, je železné
-                    // se ztlumeným textem: bronz na bronzové desce mulliganu splýval.
-                    buttonRes = if (canConfirm) R.drawable.button_bronze else R.drawable.button_iron,
-                    textColor = if (canConfirm) BronzeButtonText else TextMuted.copy(alpha = 0.6f),
+                    modifier  = Modifier.width(swapMinWidth).height(36.dp).tutorialGlow(forcedCardBaseId != null && canConfirm, corner = 5.dp),
+                    // Hlavní akce = bronz; dokud není co měnit, tmavé a ztlumené
+                    primary   = canConfirm,
                     fontSize  = 11.sp,
                     enabled   = canConfirm,
-                    disabledAlpha = 0.75f,
-                    paddingH  = 22.dp,
-                    paddingV  = 10.dp,
+                    paddingH  = 4.dp,   // šířku drží swapMinWidth
                     onClick   = {
                         // Nejdřív ať vybrané karty odletí zpět k balíčku, teprve
                         // pak ViewModel provede výměnu — jinak by karty zmizely
@@ -698,13 +667,13 @@ fun CardLimitChangeOverlay(
                 )
             }
 
-            PlainButton(
-                text      = s.limitChangeConfirm,
-                textColor = Gold,
-                fontSize  = 11.sp,
-                paddingH  = 26.dp,
-                paddingV  = 10.dp,
-                onClick   = onDismiss
+            ObsButton(
+                text     = s.limitChangeConfirm,
+                modifier = Modifier.height(36.dp),
+                primary  = true,
+                fontSize = 12.sp,
+                paddingH = 28.dp,
+                onClick  = onDismiss
             )
         }
     }
@@ -730,7 +699,7 @@ fun LostCardsOverlay(lostCards: List<CardHistoryEntry>, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Nadpis na horním lemu rámu
-            DialogTitle(LocalStrings.current.lostCardsTitle, fontSize = 18.sp)
+            DialogTitle(LocalStrings.current.lostCardsTitle, fontSize = 15.sp)
             Text(
                 LocalStrings.current.lostCardsSubtitle,
                 color = TextMuted, fontSize = 10.sp
@@ -763,32 +732,28 @@ fun LostCardsOverlay(lostCards: List<CardHistoryEntry>, onDismiss: () -> Unit) {
                         ) {
                             Box(
                                 modifier = Modifier
+                                    .cardGlow(badgeColor) { 0.8f }
                                     .clip(RoundedCornerShape(3.dp))
-                                    .border(1.5.dp, badgeColor.copy(alpha = 0.7f), RoundedCornerShape(3.dp))
                             ) {
                                 CardView(card = entry.card, canPlay = false, discardMode = false, onClick = {})
                             }
-                            PlainButton(
-                                text      = badgeText,
-                                textColor = badgeColor,
-                                fontSize  = 7.sp,
-                                paddingH  = 6.dp,
-                                paddingV  = 2.dp,
-                                onClick   = {}
+                            // Štítek, ne tlačítko
+                            Text(
+                                badgeText,
+                                style    = obsLabelStyle(7.sp, badgeColor),
+                                modifier = Modifier.forgedPlate().padding(horizontal = 7.dp, vertical = 4.dp)
                             )
                         }
                     }
                 }
             }
 
-            PlainButton(
-                text      = LocalStrings.current.close,
-                textColor = TextMuted,
-                fontSize  = 11.sp,
-                paddingH  = 28.dp,
-                paddingV  = 9.dp,
-                buttonRes = R.drawable.plain_button_longer,
-                onClick   = onDismiss
+            ObsButton(
+                text     = LocalStrings.current.close,
+                modifier = Modifier.height(34.dp),
+                fontSize = 11.sp,
+                paddingH = 28.dp,
+                onClick  = onDismiss
             )
         }
     }
@@ -839,9 +804,9 @@ fun OnlinePlayerStatsOverlay(
                 Box(
                     Modifier
                         .size(44.dp)
+                        .forgedHoop(Color(accent.red * 0.25f, accent.green * 0.25f, accent.blue * 0.25f))
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xFF2A1810))
-                        .border(1.5.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(50)),
+                        .background(Color(0xFF2A1810)),
                     contentAlignment = Alignment.Center
                 ) { AvatarDisplay(avatar, sizeDp = if (avatarResId(avatar) != null) 44f else 32f) }
                 Column {
@@ -881,14 +846,12 @@ fun OnlinePlayerStatsOverlay(
                 }
             }
 
-            PlainButton(
-                text      = s.close,
-                textColor = TextMuted,
-                fontSize  = 11.sp,
-                paddingH  = 28.dp,
-                paddingV  = 9.dp,
-                buttonRes = R.drawable.plain_button_longer,
-                onClick   = onDismiss
+            ObsButton(
+                text     = s.close,
+                modifier = Modifier.height(34.dp),
+                fontSize = 11.sp,
+                paddingH = 28.dp,
+                onClick  = onDismiss
             )
         }
     }
@@ -932,37 +895,26 @@ fun GameOverDialog(result: GameResult, onRestart: () -> Unit, onMenu: () -> Unit
             Spacer(Modifier.height(8.dp))
             Text(sub, color = TextPrimary, fontSize = 13.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-            PlainButton(
-                text      = s.resultPlayAgain.uppercase(),
-                modifier  = Modifier.fillMaxWidth(),
-                textColor = BronzeButtonText,
-                fontSize  = 13.sp,
-                paddingH  = 0.dp,
-                paddingV  = 10.dp,
-                buttonRes = R.drawable.button_bronze,
-                onClick   = onRestart
+            ObsButton(
+                text     = s.resultPlayAgain.uppercase(),
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                primary  = true,
+                fontSize = 13.sp,
+                onClick  = onRestart
             )
             Spacer(Modifier.height(8.dp))
-            PlainButton(
-                text      = LocalStrings.current.inspectGameCaps,
-                modifier  = Modifier.fillMaxWidth(),
-                textColor = TextPrimary,
-                fontSize  = 13.sp,
-                paddingH  = 0.dp,
-                paddingV  = 10.dp,
-                buttonRes = R.drawable.button_iron,
-                onClick   = onReview
+            ObsButton(
+                text     = LocalStrings.current.inspectGameCaps,
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                fontSize = 13.sp,
+                onClick  = onReview
             )
             Spacer(Modifier.height(8.dp))
-            PlainButton(
-                text      = s.resultBackToMenu.uppercase(),
-                modifier  = Modifier.fillMaxWidth(),
-                textColor = DialogTextMuted,
-                fontSize  = 13.sp,
-                paddingH  = 0.dp,
-                paddingV  = 10.dp,
-                buttonRes = R.drawable.button_iron,
-                onClick   = onMenu
+            ObsButton(
+                text     = s.resultBackToMenu.uppercase(),
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                fontSize = 13.sp,
+                onClick  = onMenu
             )
         }
     }

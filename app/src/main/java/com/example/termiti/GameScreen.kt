@@ -131,6 +131,26 @@ fun GameScreen(
 
     // ── Flight overlay: animace "karta letí z ruky hráče do discard slotu" ───
     val flight = remember { FlightOverlayState() }
+    // Karty zahrané během dolízávání: čekají na bojišti, ruka zůstává barevná a počítá s jejich cenou
+    val playQueue     by viewModel.playQueue
+    val drawingInTurn by viewModel.drawingInTurn
+    val cardDensity   = LocalDensity.current.density
+    val inTurn        = state.activePlayer == ActivePlayer.PLAYER || drawingInTurn
+    val handOpen      = inTurn && gameOver == null && PlayQueue.open(playQueue)
+    val canDiscardNow = !viewModel.playerDiscardUsed.value && state.activePlayer == ActivePlayer.PLAYER && playQueue.isEmpty()
+    fun playFromHand(card: Card) {
+        viewModel.playFromHand(card)
+        if (viewModel.playQueue.value.any { it.id == card.id }) {
+            flight.waiting = viewModel.playQueue.value
+            flight.holdFromHand(card.id, cardDensity)
+        }
+    }
+    LaunchedEffect(playQueue) {
+        // Vrácená karta (nezbylo na ni) se v ruce ukáže hned, zahraná už v ruce není
+        val gone = flight.waiting.filter { w -> playQueue.none { it.id == w.id } }
+        flight.waiting = playQueue
+        gone.filter { g -> viewModel.gameState.value.playerState.hand.any { it.id == g.id } }.forEach { flight.pinnedSources.remove(it.id) }
+    }
     // Spusť let, když hráč zahraje kartu (nová lastCard, isPlayer, máme source i target)
     LaunchedEffect(lastCard?.id, lastCardIsPlayer) {
         val c = lastCard ?: return@LaunchedEffect
@@ -176,6 +196,7 @@ fun GameScreen(
     BurnFromDeck(deckBurns, flight)
 
     val battleFx = rememberBattleFx()
+    battleFx.deciding = { mine -> mine && viewModel.decisionOpen }
     CardPreview.discard = state.playerState.discardPile.size; CardPreview.wall = state.playerState.wallHP
     CardPreview.attacks = state.playerState.attackCardsThisTurn; CardPreview.dmgBonus = state.playerState.attackBonus - state.playerState.damageMalus
     CardPreview.boost = state.playerState.attackBoosts(); CardPreview.boostIds = state.playerState.let { p -> (p.hand.asSequence() + p.deck + p.discardPile).mapTo(HashSet()) { it.id } }
@@ -307,14 +328,7 @@ fun GameScreen(
                 )
                 // Kamenná zeď (parapet) přes celou šířku dole – ruka na ní „leží“ (bez ní karty
                 // visely ve vzduchu nad krajinou). Výška podle šířky (~75 dp na 800 dp).
-                Image(
-                    painter            = painterResource(R.drawable.arena_stone_edge),
-                    contentDescription = null,
-                    // o 14 dp níž (spodek zeď stejně tmavne do ztracena) – horní hrana nesmí
-                    // zakrývat ikonu na spodku medailonů hradu a hradby
-                    modifier           = Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = 14.dp),
-                    contentScale       = ContentScale.FillWidth
-                )
+                ArenaStoneEdge()
                 ArenaPlayerCorner(
                     state    = state.playerState,
                     avatar   = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
@@ -351,7 +365,7 @@ fun GameScreen(
                         }
                     },
                     onLog    = { showLog = true },
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 14.dp)
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp)
                 )
                 // Konec tahu / v review přepínač rukou – vpravo dole, nad ním kolo
                 if (gameOver != null) {
@@ -392,9 +406,9 @@ fun GameScreen(
                 // Moje ruka: vějíř dole uprostřed, zmenšený/přiblížený od spodní hrany
                 ArenaHand(
                     hand            = displayHand,
-                    isPlayerTurn    = state.activePlayer == ActivePlayer.PLAYER && gameOver == null,
-                    playerResources = handOwner.resources,
-                    onPlayCard      = { viewModel.playCard(it) },
+                    isPlayerTurn    = handOpen,
+                    playerResources = if (viewingOppHand) handOwner.resources else PlayQueue.left(handOwner.resources, playQueue),
+                    onPlayCard      = { playFromHand(it) },
                     onDiscardCard   = { viewModel.discardCard(it) },
                     playerWallHp    = handOwner.wallHP,
                     playerCastleHp  = handOwner.castleHP,
@@ -404,7 +418,7 @@ fun GameScreen(
                     onLongPressCard = { cardPreview = it },
                     animateDraws    = gameOver == null && !skipHandDeal,
                     deck            = handOwner.deck,
-                    canDiscard      = !viewModel.playerDiscardUsed.value,
+                    canDiscard      = canDiscardNow,
                     zoomed          = handZoom,
                     focusKey        = handFocus,
                     onPressCard     = { cardTouched = true; if (handZoom) handFocus = it },
@@ -417,7 +431,7 @@ fun GameScreen(
                                               .height(ARENA_HAND_BOX)
                 )
                 // Kam taženou kartu pustit (nad rukou, bez gest)
-                ArenaDragHints(canDiscard = !viewModel.playerDiscardUsed.value)
+                ArenaDragHints(canDiscard = canDiscardNow)
             }
         } else
         Column(modifier = Modifier.fillMaxSize()) {
@@ -594,10 +608,10 @@ fun GameScreen(
             val handOpp   = if (viewingOppHand) state.playerState else state.aiState
             HandPanel(
                 hand             = displayHand,
-                isPlayerTurn     = state.activePlayer == ActivePlayer.PLAYER && gameOver == null,
+                isPlayerTurn     = handOpen,
                 isComboTurn      = if (gameOver != null) false else isComboTurn,
-                playerResources  = handOwner.resources,
-                onPlayCard       = { viewModel.playCard(it) },
+                playerResources  = if (viewingOppHand) handOwner.resources else PlayQueue.left(handOwner.resources, playQueue),
+                onPlayCard       = { playFromHand(it) },
                 onDiscardCard    = { viewModel.discardCard(it) },
                 onWait           = { viewModel.waitTurn() },
                 onEndTurn        = { viewModel.endPlayerTurn() },
@@ -612,7 +626,7 @@ fun GameScreen(
                 // doletěly z mulliganu, nesmí se rozdat podruhé
                 animateDraws     = gameOver == null && !skipHandDeal,
                 deck             = handOwner.deck,
-                canDiscard       = !viewModel.playerDiscardUsed.value,
+                canDiscard       = canDiscardNow,
                 // "" = krok tutoriálu žádnou kartu nečeká → žádná nevypadá hratelně
                 tutorialCardBaseId = if (tutorialStep == null || isMulligan || gameOver != null) null
                                      else tutorialStep.handCardId ?: "",
@@ -649,31 +663,28 @@ fun GameScreen(
                     DialogTitle(LocalStrings.current.leaveGameQ, fontSize = 17.sp)
                     Spacer(Modifier.height(2.dp))
                     Text(LocalStrings.current.leaveGameMsg, color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
-                    ForgedButton(
+                    ObsButton(
                         text     = LocalStrings.current.settings.uppercase(),
-                        modifier = Modifier.width(240.dp).height(40.dp),
-                        fontSize = 15.sp,
-                        iron     = true,
+                        modifier = Modifier.width(240.dp).height(38.dp),
+                        fontSize = 13.sp,
                         onClick  = { showMenuConfirm = false; showSettings = true }
                     )
                     HorizontalDivider(color = TextMuted.copy(alpha = 0.2f))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PlainButton(
+                        ObsButton(
                             text      = LocalStrings.current.stay,
-                            buttonRes = R.drawable.button_bronze,
-                            textColor = BronzeButtonText,
+                            modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
+                            primary   = true,
                             fontSize  = 13.sp,
                             paddingH  = 20.dp,
-                            paddingV  = 8.dp,
                             onClick   = { showMenuConfirm = false }
                         )
-                        PlainButton(
+                        ObsButton(
                             text      = LocalStrings.current.leave,
-                            buttonRes = R.drawable.button_iron,
+                            modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
                             textColor = HpRed,
                             fontSize  = 13.sp,
                             paddingH  = 20.dp,
-                            paddingV  = 8.dp,
                             onClick   = { viewModel.restartGame(); onBackToMenu() }
                         )
                     }

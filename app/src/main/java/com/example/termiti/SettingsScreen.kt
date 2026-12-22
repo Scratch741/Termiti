@@ -5,12 +5,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -19,10 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -123,17 +117,13 @@ fun SettingsScreen(onBack: () -> Unit) {
                 modifier         = Modifier.fillMaxHeight().width(centerW).offset(x = centerShift),
                 contentAlignment = Alignment.Center
             ) {
-                Column(
-                    modifier            = Modifier.width(centerW).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CampaignTitle(s.settings, fontSize = 26.sp)
-                    BronzeDivider(Modifier.fillMaxWidth(0.85f))
-                    // Jeden obsidiánový panel s bronzovou hranou (styl Tvorby balíčku a obchodu)
+                // Okno ve stylu dialogu (jako úvod před bossem): rám, deska s nadpisem a rolovaný obsah
+                DialogPanel(Modifier.width(centerW * 1.08f).fillMaxHeight(), horizontalPadding = 30.dp, bottomPadding = 20.dp) {
+                    DialogTitle(s.settings)
+                    val scroll = rememberScrollState()
                     Column(
-                        modifier            = Modifier.fillMaxWidth().obsidianPanel(10.dp).padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp).scrollRail(scroll).verticalScroll(scroll),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         SettingsSlider(
                             label = s.music,
@@ -336,13 +326,13 @@ private fun SettingsSlider(
 }
 
 /**
- * Posuvník ve stylu obsidián/bronz: tmavá drážka s bronzovou hranou, bronzová výplň
- * a jezdec jako bronzový kosočtverec se žhavou září. Klepnutí i tažení kdekoli v řádku.
+ * Posuvník: tmavá drážka se žhavou výplní a kovaný jezdec s drahokamem. Klepnutí i tažení kdekoli v řádku.
  */
 @Composable
 private fun GameSlider(value: Float, onValueChange: (Float) -> Unit) {
     val thumb    = 24.dp
     val onChange by rememberUpdatedState(onValueChange)
+    val knob  = forgedBitmap(R.drawable.kov_jezdec)
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
@@ -365,27 +355,13 @@ private fun GameSlider(value: Float, onValueChange: (Float) -> Unit) {
         val x0  = t / 2; val x1 = size.width - t / 2
         val xv  = x0 + (x1 - x0) * value.coerceIn(0f, 1f)
         val th  = 7.dp.toPx()
-        val r   = androidx.compose.ui.geometry.CornerRadius(th / 2)
-        // drážka
-        drawRoundRect(Color(0xFF0A080A), androidx.compose.ui.geometry.Offset(x0 - th / 2, cy - th / 2),
-            androidx.compose.ui.geometry.Size(x1 - x0 + th, th), r)
-        // bronzová výplň
-        if (xv > x0) drawRoundRect(
-            Brush.verticalGradient(listOf(Color(0xFFECBE78), Color(0xFF8C5C28)), startY = cy - th / 2, endY = cy + th / 2),
-            androidx.compose.ui.geometry.Offset(x0 - th / 2 + 1f, cy - th / 2 + 1f),
-            androidx.compose.ui.geometry.Size(xv - x0 + th / 2, th - 2f), r
-        )
-        drawRoundRect(Brush.verticalGradient(listOf(BronzeLight, BronzeDark)), androidx.compose.ui.geometry.Offset(x0 - th / 2, cy - th / 2),
-            androidx.compose.ui.geometry.Size(x1 - x0 + th, th), r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-        // záře a kosočtverec
-        drawCircle(Brush.radialGradient(listOf(Color(0x66E8A83A), Color.Transparent), center = androidx.compose.ui.geometry.Offset(xv, cy), radius = t),
-            radius = t, center = androidx.compose.ui.geometry.Offset(xv, cy))
-        fun diamond(sz: Float, brush: Brush) = drawPath(androidx.compose.ui.graphics.Path().apply {
-            moveTo(xv, cy - sz); lineTo(xv + sz, cy); lineTo(xv, cy + sz); lineTo(xv - sz, cy); close()
-        }, brush)
-        val sz = t * 0.46f
-        diamond(sz + 1.5f, Brush.linearGradient(listOf(Color.Black, Color.Black)))
-        diamond(sz, Brush.verticalGradient(listOf(Color(0xFFF2D49A), BronzeLight, BronzeDark), startY = cy - sz, endY = cy + sz))
-        diamond(sz * 0.45f, Brush.verticalGradient(listOf(Color(0xFFFFF0C8), Bronze), startY = cy - sz, endY = cy + sz))
+        // drážka s výplní, přes ni záře a kovaný jezdec
+        inset(x0 - th / 2, cy - th / 2, size.width - x1 - th / 2, size.height - cy - th / 2) {
+            drawGauge(Color(0xFFC46A22), 0f, ((xv - x0 + th / 2) / size.width).coerceIn(0f, 1f))
+        }
+        val at = androidx.compose.ui.geometry.Offset(xv, cy)
+        drawCircle(Brush.radialGradient(listOf(Color(0x66E8702A), Color.Transparent), center = at, radius = t), radius = t, center = at)
+        val d = (t * 1.12f).toInt()
+        drawImage(knob, dstOffset = androidx.compose.ui.unit.IntOffset((xv - d / 2f).toInt(), (cy - d / 2f).toInt()), dstSize = androidx.compose.ui.unit.IntSize(d, d))
     }
 }

@@ -2,34 +2,24 @@ package com.example.termiti
 
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.*
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -169,7 +159,6 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
                             text     = s.shopOpen,
                             modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
                             fontSize = 21.sp,
-                            glow     = true,
                             onClick  = { opening = true }
                         )
                     } else {
@@ -178,7 +167,6 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
                             modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
                             fontSize = 19.sp,
                             coin     = true,
-                            glow     = canAfford,
                             enabled  = canAfford,
                             onClick  = { pendingBuy = 1 to true }
                         )
@@ -374,7 +362,7 @@ private fun PackShelf(packs: Int, size: Dp, onOpen: () -> Unit) {
                 .padding(end = size * 0.02f, bottom = size * 0.02f)
                 .graphicsLayer { scaleX = bump.value; scaleY = bump.value }
                 .size(width = 52.dp, height = 26.dp)
-                .obsidianSurface(13.dp).bronzeRim(13.dp, level = 1.1f),
+                .forgedPlate(),
             contentAlignment = Alignment.Center
         ) {
             Text("× $packs", style = obsLabelStyle(14.sp, if (packs > 0) BronzeText else ObsTextMuted))
@@ -387,103 +375,30 @@ private fun PackShelf(packs: Int, size: Dp, onOpen: () -> Unit) {
 /** Tmavý stín textu přímo na pozadí (bez desky). */
 private val TextShadowDark = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
 
-/** Obsidiánová dlaždice „n× · cena“: počet Cinzelem nahoře, cena s mincí pod ním. */
-@Composable
-private fun BuyTile(n: Int, price: Int, enabled: Boolean, H: Dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(
-        modifier
-            .height(H * 0.14f)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
-            .obsidianSurface(6.dp).bronzeRim(6.dp, level = 0.95f)
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled) { SoundManager.playMenuTap(); onClick() },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("$n×", style = obsLabelStyle(17.sp, ObsText))
-        Spacer(Modifier.height(3.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Image(painterResource(R.drawable.goldcoin_icon), null, Modifier.size(12.dp))
-            Text("$price", style = obsLabelStyle(11.sp, BronzeText))
-        }
-    }
-}
-
-/** Žhavá záře kolem hlavního tlačítka obchodu (jako HRÁT v menu). */
-private fun Modifier.shopGlow(): Modifier = drawBehind {
-    val g = 10.dp.toPx()
-    for (i in 6 downTo 1) {
-        val e = g * i / 6
-        drawRoundRect(
-            Color(0xFFE8A83A).copy(alpha = 0.06f * (1f - (i - 1) / 6f)),
-            topLeft = androidx.compose.ui.geometry.Offset(-e, -e),
-            size = androidx.compose.ui.geometry.Size(size.width + 2 * e, size.height + 2 * e),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(5.dp.toPx() + e)
-        )
-    }
-}
-
 /** Světlejší odstín barvy vzácnosti (procenta na tmavém pozadí). */
 private fun Color.lighten(k: Float = 0.25f) = Color(red + (1f - red) * k, green + (1f - green) * k, blue + (1f - blue) * k, alpha)
 
 // ── Kované tlačítko ───────────────────────────────────────────────────────────
 
-/** Ražený text na bronzu (tmavý přechod, světlý odlesk pod hranou) a světlý text na železe. */
-private val ForgedInk  = listOf(Color(0xFF4A2E0E), Color(0xFF1E1206))
-private val ForgedSilver = listOf(Color(0xFFF6EBD0), Color(0xFFDCC69C), Color(0xFFA98B5A))
-
 /**
- * Tlačítko z kované textury dialogů: [iron] = false → button_bronze (hlavní akce, ražený tmavý
- * text, volitelně žhavá záře), true → button_iron (vedlejší, světlý text). [coin] = mince před textem.
- * Stisk zmáčkne tlačítko na 96 %.
+ * Tlačítko obchodu: totéž kované [ObsButton] jako jinde. [iron] = vedlejší, jinak rozžhavená
+ * hlavní akce; [coin] = mince před textem.
  */
 @Composable
 internal fun ForgedButton(
     text: String,
     modifier: Modifier = Modifier,
-    fontSize: androidx.compose.ui.unit.TextUnit = 16.sp,
-    coin: Boolean = false,
+    fontSize: TextUnit = 16.sp,
     iron: Boolean = false,
-    glow: Boolean = false,
+    coin: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed && enabled) 0.96f else 1f, tween(90), label = "forgedPress")
-    val pulse = if (glow && enabled) rememberInfiniteTransition(label = "forgedGlow").animateFloat(
-        0.55f, 1f, infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "forgedGlowA"
-    ).value else 0f
-    Box(
-        modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (enabled) 1f else 0.4f }
-            .drawBehind {
-                if (pulse <= 0f) return@drawBehind
-                val g = 12.dp.toPx()
-                for (i in 7 downTo 1) {
-                    val e = g * i / 7
-                    drawRoundRect(
-                        Color(0xFFE8A83A).copy(alpha = 0.075f * pulse * (1f - (i - 1) / 7f)),
-                        topLeft = androidx.compose.ui.geometry.Offset(-e, -e),
-                        size = androidx.compose.ui.geometry.Size(size.width + 2 * e, size.height + 2 * e),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx() + e)
-                    )
-                }
-            }
-            .buttonTexture(if (iron) R.drawable.button_iron else R.drawable.button_bronze)
-            .clickable(interaction, indication = null, enabled = enabled) { SoundManager.playMenuTap(); onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (coin) Image(painterResource(R.drawable.goldcoin_icon), null, Modifier.size(fontSize.value.dp * 1.15f))
-            Text(
-                text,
-                maxLines = 1,
-                style = obsLabelStyle(fontSize, Color.Unspecified, letterSpacing = 1.5.sp).copy(
-                    brush  = Brush.verticalGradient(if (iron) ForgedSilver else ForgedInk),
-                    shadow = if (iron) androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 4f)
-                             else androidx.compose.ui.graphics.Shadow(Color(0x80FFE7B0), androidx.compose.ui.geometry.Offset(0f, 1.5f), 0.5f)
-                )
-            )
-        }
-    }
-}
+) = ObsButton(
+    text     = text,
+    modifier = modifier,
+    primary  = !iron,
+    enabled  = enabled,
+    iconRes  = if (coin) R.drawable.goldcoin_icon else null,
+    fontSize = fontSize,
+    onClick  = onClick
+)

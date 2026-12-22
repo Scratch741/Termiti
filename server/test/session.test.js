@@ -166,3 +166,101 @@ test('limit kol: 60. kolo se ještě dohraje, pak vyhraje vyšší hrad', () => 
   assert.equal(g.phase, 'ended');
   assert.equal(winner, 'A');
 });
+
+// Podpora aur a kleteb (188–193)
+function playCard(g, id) {
+  const { makeInstance, CARD_MAP } = require(path.join(dir, 'game', 'cards'));
+  const card = makeInstance(CARD_MAP.get(id));
+  const s = g.state.A;
+  s.hand.push(card); s.resources[card.costType] = 20;
+  g.handleAction('A', 'TURN_READY', {});
+  g.handleAction('A', 'PLAY_CARD', { cardId: card.id });
+  return card;
+}
+const lastMsg = (ws, type) => ws.sent.filter(m => m.type === type).pop();
+
+test('Lovec duší: vybraná kletba dopadne na soupeře, volba mimo nabídku propadne', () => {
+  for (const cheat of [false, true]) {
+    const { g, a } = startGame();
+    g.state.A.auras.push({ kind: 'CODEX', turnsLeft: 1, amount: 1 });   // +1 kolo: i Kletba (1) přežije začátek soupeřova tahu
+    playCard(g, '188');
+    const req = lastMsg(a, 'DECISION_REQUEST');
+    assert.equal(req.effectType, 'DecisionCastAura');
+    assert.equal(req.curse, true);
+    assert.equal(req.options.length, 4);
+    assert.ok(req.options.every(o => o.id.startsWith('__cast_') && o.auraTurns > 0 && o.auraAmount != null));
+    g._handleDecisionResponse('A', { chosenId: cheat ? '__cast_FREEZE' : req.options[1].id });
+    assert.deepEqual(g.state.B.auras.map(x => '__cast_' + x.kind), cheat ? [] : [req.options[1].id]);
+  }
+});
+
+test('Runový kameník a Probuzení run: vybraná aura platí pro hrajícího', () => {
+  for (const id of ['190', '193']) {
+    const { g, a } = startGame();
+    playCard(g, id);
+    const req = lastMsg(a, 'DECISION_REQUEST');
+    assert.equal(req.curse, false);
+    g._handleDecisionResponse('A', { chosenId: req.options[0].id });
+    assert.deepEqual(g.state.A.auras.map(x => '__cast_' + x.kind), [req.options[0].id]);
+  }
+});
+
+test('Kniha kleteb nabízí jen karty s kletbou', () => {
+  const { g, a } = startGame();
+  playCard(g, '192');
+  const req = lastMsg(a, 'DECISION_REQUEST');
+  assert.equal(req.options.length, 4);
+  for (const o of req.options) assert.ok(ALL_CARDS.find(c => c.id === o.baseId).effects.some(e => e.type === 'AddAura' && e.onOpponent));
+});
+
+test('Prokletá brána: útočník dostane kletbu jen jednou za tah', () => {
+  const { applyEffects, createPlayerState, addAura, generateResources } = require(path.join(dir, 'game', 'engine'));
+  const me = createPlayerState([]), att = createPlayerState([]);
+  me.wallHP = 30; addAura(me, 'CURSED_GATE', 2, 1);
+  const hit = () => applyEffects([{ type: 'AttackPlayer', amount: 5 }], att, me, new Map(), null);
+  hit(); hit();
+  assert.equal(att.auras.length, 1);
+  generateResources(me); hit();
+  assert.equal(att.auras.length, 2);
+});
+
+test('kopie Zrcadla nebo Klonu, který neměl co kopírovat, se nezacyklí', () => {
+  const { applyEffects, createPlayerState } = require(path.join(dir, 'game', 'engine'));
+  const me = createPlayerState([]), opp = createPlayerState([]);
+  const mirror = { effects: [{ type: 'Mirror' }] }, clone = { effects: [{ type: 'Clone' }] };
+  me.lastPlayedCard = clone; opp.lastPlayedCard = mirror;
+  const magic = me.resources.MAGIC;
+  applyEffects(mirror.effects, me, opp, new Map(), null);
+  applyEffects(clone.effects, me, opp, new Map(), null);
+  assert.equal(me.resources.MAGIC, magic + 2);
+});
+
+test('Praporečník lízne jen kartu s aurou; bez ní nelízne nic', () => {
+  for (const withAura of [false, true]) {
+    const { g } = startGame();
+    const plain = g.state.A.deck.concat(g.state.A.hand).find(c => !c.effects.some(e => e.type === 'AddAura' || e.type === 'Ward'));
+    g.state.A.deck = [{ ...plain, id: 'x1' }, { ...plain, id: 'x2' }];
+    if (withAura) g.state.A.deck.push({ ...plain, id: 'aura', effects: [{ type: 'AddAura', kind: 'FORGE', turns: 3, amount: 3 }] });
+    g.state.A.hand = [];
+    playCard(g, '189');
+    assert.deepEqual(g.state.A.hand.map(c => c.id), withAura ? ['aura'] : []);
+    assert.equal(g.state.A.deck.length, 2);
+  }
+});
+
+test('Zloděj run ukradne vybranou auru; bez aur dá chaos', () => {
+  const { g, a, b } = startGame();
+  g.state.B.auras.push({ kind: 'FORGE', turnsLeft: 3, amount: 3 }, { kind: 'SHRINE', turnsLeft: 2, amount: 3 }, { kind: 'PLAGUE', turnsLeft: 3, amount: 3 });
+  playCard(g, '195');
+  const req = lastMsg(a, 'DECISION_REQUEST');
+  assert.equal(req.effectType, 'DecisionStealAura');
+  assert.deepEqual(req.options.map(o => o.id), ['__aura_opp_FORGE', '__aura_opp_SHRINE']);
+  assert.ok(lastMsg(b, 'OPPONENT_DECIDING'), 'soupeř ví, že se vybírá');
+  assert.ok(!lastMsg(a, 'OPPONENT_DECIDING'));
+  g._handleDecisionResponse('A', { chosenId: '__aura_opp_SHRINE' });
+  assert.ok(g.state.A.auras.some(x => x.kind === 'SHRINE'));
+  assert.ok(!g.state.B.auras.some(x => x.kind === 'SHRINE'));
+  const h = startGame(); const before = h.g.state.A.resources.CHAOS;
+  playCard(h.g, '195');
+  assert.equal(h.g.state.A.resources.CHAOS, before + 3);
+});

@@ -5755,6 +5755,193 @@
     "baseId": "187"
   },
   {
+    "id": "188",
+    "name": "Lovec duší",
+    "cost": 5,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 10
+      },
+      {
+        "type": "DecisionCastAura",
+        "picks": 4,
+        "curse": true
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "188"
+  },
+  {
+    "id": "189",
+    "name": "Praporečník",
+    "cost": 3,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 8
+      },
+      {
+        "type": "DrawAuraCard"
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "RandomAuraCard",
+        "count": 1,
+        "toHand": true
+      }
+    ],
+    "baseId": "189"
+  },
+  {
+    "id": "190",
+    "name": "Runový kameník",
+    "cost": 4,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 5
+      },
+      {
+        "type": "DecisionCastAura",
+        "picks": 4
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "190"
+  },
+  {
+    "id": "191",
+    "name": "Prokletá brána",
+    "cost": 4,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 8
+      },
+      {
+        "type": "AddAura",
+        "kind": "CURSED_GATE",
+        "turns": 2,
+        "amount": 1
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "191"
+  },
+  {
+    "id": "192",
+    "name": "Kniha kleteb",
+    "cost": 3,
+    "costType": "MAGIC",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "DecisionChooseType",
+        "cardType": "CURSE",
+        "picks": 4,
+        "costReduction": 2
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "192"
+  },
+  {
+    "id": "193",
+    "name": "Probuzení run",
+    "cost": 4,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "DecisionCastAura",
+        "picks": 4
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "RandomAuraCard",
+        "count": 2,
+        "toHand": false
+      }
+    ],
+    "baseId": "193"
+  },
+  {
+    "id": "194",
+    "name": "Bořitel svatyní",
+    "cost": 3,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 7
+      },
+      {
+        "type": "DispelRandomAura"
+      }
+    ],
+    "rarity": "RARE",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "194"
+  },
+  {
+    "id": "195",
+    "name": "Zloděj run",
+    "cost": 4,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "DecisionStealAura",
+        "chaos": 3
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "195"
+  },
+  {
     "id": "175",
     "name": "Lich",
     "cost": 7,

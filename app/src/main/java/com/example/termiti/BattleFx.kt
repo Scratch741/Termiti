@@ -103,6 +103,8 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     /** Povrchy: zemní val, krtčí hromada, vodní příkop (pruh shora), slizká louže, stránka knihy (tools/fx_textury.py). */
     val val1 = one(res, R.drawable.fx_val); val hromada = one(res, R.drawable.fx_hromada); val prikop = one(res, R.drawable.fx_prikop); val louze = one(res, R.drawable.fx_louze); val stranka = one(res, R.drawable.fx_stranka)
     val pijavice = one(res, R.drawable.fx_pijavice)
+    /** Podpora aur a kleteb: kuše a duše (Lovec duší, Kniha kleteb), brána, prapor, runový kámen. */
+    val kuse = one(res, R.drawable.fx_kuse); val duse = one(res, R.drawable.fx_duse); val brana = one(res, R.drawable.fx_brana); val branaHlava = one(res, R.drawable.fx_brana_hlava); val prapor = one(res, R.drawable.fx_prapor); val runak = one(res, R.drawable.fx_runak)
     val icons = arrayOf(one(res, R.drawable.fx_magie), one(res, R.drawable.fx_utok), one(res, R.drawable.fx_kamen), one(res, R.drawable.fx_chaos))
 
     /** Měkká bílá tečka – záře, světla. */

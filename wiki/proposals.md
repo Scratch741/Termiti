@@ -123,6 +123,12 @@ All `BlockMine` cards become curses: Dělostřelectvo `"021"`, Tunely `"061"`, S
 
 ---
 
+## Aura/curse support cards (2026-12-22)
+
+**Implemented 2026-12-22** as `"188"`–`"193"` (user's pick and changes): Lovec duší, Praporečník, Runový kameník, Prokletá brána, Kniha kleteb, Probuzení run – see [[mechanics/auras]].
+
+**Rejected** (user: too situational, or need the right cards in the deck, which super random does not guarantee): Exekuce (attack per curse on the opponent), Souznění (castle per own aura), Velekněz run (3 auras from the deck).
+
 ## Aura/curse tutors: play straight from the deck (idea, 2026-12-06)
 
 **Status: idea.** User request: cards for the aura and curse archetypes that pull aura / curse cards from the deck and **play them at once**, like Hearthstone's *Mysterious Challenger* (puts one of each different Secret from your deck into play).

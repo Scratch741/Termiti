@@ -208,6 +208,13 @@ def ground_of(im):
     A = np.asarray(im).astype(float); gy = int(places()[0][4]); return np.median(np.concatenate([A[gy - 25:gy + 60, 50:760], A[gy - 25:gy + 60, 1580:2290]], 1).reshape(-1, 3), 0)
 
 
+def ztlum(im):
+    """Porost savany: suchá tráva byla světlejší a sytější než zem kolem → odbarvit, ztmavit a stáhnout světla."""
+    a = np.asarray(im.convert('RGBA')).astype(float); c = a[..., :3]; L = (c @ [.3, .59, .11])[..., None]
+    c = (L + (c - L) * .72) * .74; L2 = L * .74; k = np.where(L2 > 45, (45 + (L2 - 45) * .6) / np.maximum(L2, 1), 1)
+    a[..., :3] = c * k; return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA')
+
+
 if __name__ == '__main__' and sys.argv[1] == 'export':        # porost do hry (seat_*.webp) + vzhled scén do CastleSeat.kt
     lines = []
     for sc, suf in SUF.items():
@@ -215,6 +222,7 @@ if __name__ == '__main__' and sys.argv[1] == 'export':        # porost do hry (s
         ims = [c.resize((CW, max(round(c.height * CW / c.width), 1)), Image.LANCZOS) for c in cl]; CH = max(round(i.height * .86) for i in ims) + RT
         at = Image.new('RGBA', (CW * 4, CH * 3))
         for i, c in enumerate(ims): at.paste(c.crop((0, 0, CW, min(c.height, round(c.height * .86) + RT))), (i % 4 * CW, i // 4 * CH + CH - RT - round(c.height * .86)))
+        if suf == 'savana': at = ztlum(at)
         at.save(RES + f'drawable-nodpi/seat_{suf}.webp', quality=88, method=6)
         t = ', '.join(f'{v}f' for v in L['tint']); flat = f", {L['flat']}f" if 'flat' in L else ''
         dark = ', dark = 0x' + ''.join(f'{int(v * 255):02X}' for v in L['dark']) if 'dark' in L else ''

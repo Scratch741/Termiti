@@ -1,10 +1,12 @@
 package com.example.termiti
 
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.draw.drawWithContent
+import kotlin.math.roundToInt
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
@@ -46,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -270,8 +273,7 @@ private fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, activ
                 .align(Alignment.BottomCenter)
                 .widthIn(min = 64.dp, max = 84.dp)
                 .height(17.dp)
-                .obsidianSurface(4.dp, alpha = 0.97f, sheen = false)
-                .bronzeRim(4.dp, level = 0.95f)
+                .forgedPlate()
                 .padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -331,7 +333,7 @@ private fun ArenaResources(
             val blocked = (state.mineBlockedTurns[t] ?: 0) > 0
             val hl = highlight == t
             val hlA by androidx.compose.animation.core.animateFloatAsState(if (hl) 1f else 0f, tween(180), label = "resHl")
-            val hlCol = if (affordable) BronzeLight else Color(0xFFFF6A5E)
+            val hlCol = if (affordable) Color(0xFFE8963C) else CardLight.Discard
             val name = when (t) {
                 ResourceType.MAGIC  -> s.resMagic
                 ResourceType.ATTACK -> s.resAttack
@@ -342,19 +344,17 @@ private fun ArenaResources(
                 Modifier
                     .width(ARENA_RES_CELL_W).height(ARENA_RES_CELL_H)
                     .battleFxTile(isPlayer, t)
+                    // Čím se bude platit: teplé světlo pod ikonou a zásobou (rudé, když nestačí), bez obrysu
                     .drawBehind {
                         if (hlA > 0.01f) {
-                            val m = 2.dp.toPx()
-                            val r = CornerRadius(5.dp.toPx())
-                            val sz = Size(size.width - 2 * m, size.height - 2 * m)
-                            drawRoundRect(hlCol.copy(alpha = 0.18f * hlA), Offset(m, m), sz, r)
-                            drawRoundRect(hlCol.copy(alpha = 0.85f * hlA), Offset(m, m), sz, r, style = Stroke(1.5.dp.toPx()))
+                            val c = Offset(size.width / 2, size.height * 0.36f); val r = size.width * 0.62f
+                            drawCircle(Brush.radialGradient(0f to hlCol.copy(alpha = 0.62f * hlA), 0.45f to hlCol.copy(alpha = 0.26f * hlA), 1f to Color.Transparent, center = c, radius = r), r, c)
                         }
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(19.dp))
+                Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(19.dp).graphicsLayer { val k = 1f + 0.22f * hlA; scaleX = k; scaleY = k })
                 Box(Modifier.tutorialGlow(glowAmounts, corner = 4.dp).padding(horizontal = 3.dp)) {
                     ValueWithDelta(amount, arenaText(19.sp, arenaResNumber(t)), centered = true)
                 }
@@ -471,14 +471,10 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
             }
             .graphicsLayer { scaleX = bump.value; scaleY = bump.value }
     ) {
+        if (count <= 0) EmptyCardSlot(Modifier.matchParentSize())
         Canvas(Modifier.matchParentSize()) {
             val r = CornerRadius(2.5.dp.toPx())
             if (count <= 0) {
-                drawRoundRect(Color.Black.copy(alpha = 0.35f), cornerRadius = r)
-                drawRoundRect(
-                    BronzeLight.copy(alpha = 0.5f), cornerRadius = r,
-                    style = Stroke(1.2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
-                )
                 return@Canvas
             }
             // 1 karta = žádná vrstva navíc, plný balíček = 6 vrstev; hromádka se rozšiřuje dolů a ke kraji
@@ -733,6 +729,23 @@ private fun MenuBarsIcon(color: Color) {
     }
 }
 
+/**
+ * Kamenná zeď dole přes celou šířku. Posunutá o 14 dp níž (horní hrana nesmí zakrývat ikonu
+ * na spodku medailonů hradu a hradby) a oříznutá na herní plochu: na tabletu by jinak přečnívala
+ * do černého pruhu, byla by vyšší než na telefonu a tlačítka by neseděla na jejím středu.
+ */
+@Composable
+fun ArenaStoneEdge() {
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        Image(
+            painter            = painterResource(R.drawable.arena_stone_edge),
+            contentDescription = null,
+            modifier           = Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = 14.dp),
+            contentScale       = ContentScale.FillWidth
+        )
+    }
+}
+
 /** Menu a log (vlevo dole): kulatá kamenná tlačítka v bronzovém prstenci. */
 @Composable
 fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) {
@@ -769,7 +782,8 @@ fun ArenaEndTurnButton(
     )
     val btnW = 172.dp; val btnH = 52.dp
     // Pevný rozměr v obou stavech – tlačítko se při střídání tahů neposouvá
-    Box(modifier.size(width = 196.dp, height = 78.dp), contentAlignment = Alignment.Center) {
+    // +5 dp: střed desky sedí na středu kamenné zdi, v lince s tlačítky menu a log
+    Box(modifier.offset(y = 5.dp).size(width = 196.dp, height = 78.dp), contentAlignment = Alignment.Center) {
         // Vnější záře: měkká elipsa za deskou (vlastní vrstva – pulz nepřekresluje okolí)
         Canvas(Modifier.matchParentSize().graphicsLayer()) {
             if (glowA <= 0.01f) return@Canvas
@@ -932,32 +946,20 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
             .onGloballyPositioned { origin = it.positionInRoot() }
             .graphicsLayer { alpha = shown }
     ) {
-        // ── Cíl: slot zahrané karty uprostřed ──
+        // ── Cíl: místo zahrané karty uprostřed – stejné světlo zpod okrajů jako u karet v ruce ──
         flight.target?.let { t ->
-            val col = when { inPlay && g.playable -> BronzeLight; inPlay -> Color(0xFFFF6A5E); else -> BronzeLight }
-            val strength = if (inPlay) 1f else 0.35f
-            Canvas(Modifier.fillMaxSize()) {
-                val pad = 6.dp.toPx()
-                val r = Rect(t.left - origin.x - pad, t.top - origin.y - pad, t.right - origin.x + pad, t.bottom - origin.y + pad)
-                val steps = 10
-                val reach = 16.dp.toPx()
-                if (inPlay) for (i in steps downTo 1) {
-                    val k = i / steps.toFloat(); val gr = reach * k
-                    drawRoundRect(
-                        col.copy(alpha = (0.22f + 0.18f * pulse) * (1f - k) * (1f - k)),
-                        topLeft = Offset(r.left - gr, r.top - gr), size = Size(r.width + 2 * gr, r.height + 2 * gr),
-                        cornerRadius = CornerRadius(10.dp.toPx() + gr), style = Stroke(reach / steps * 1.6f)
-                    )
-                }
-                drawRoundRect(
-                    col.copy(alpha = 0.9f * strength),
-                    topLeft = r.topLeft, size = r.size, cornerRadius = CornerRadius(10.dp.toPx()),
-                    style = Stroke(
-                        2.dp.toPx(),
-                        pathEffect = if (inPlay) null else androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 7.dp.toPx()))
-                    )
-                )
-            }
+            val glow by androidx.compose.animation.core.animateFloatAsState(if (inPlay) 1f else 0.3f, tween(180), label = "dropGlow")
+            Box(
+                Modifier
+                    .offset { IntOffset((t.left - origin.x).roundToInt(), (t.top - origin.y).roundToInt()) }
+                    .size(with(density) { t.width.toDp() }, with(density) { t.height.toDp() })
+                    // jen kolem místa: vrchní odhozenou kartu světlo nepřekryje
+                    .drawWithContent {
+                        val hole = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(Offset.Zero, size), CornerRadius(4.dp.toPx()))) }
+                        clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) { this@drawWithContent.drawContent() }
+                    }
+                    .cardGlow(if (inPlay && !g.playable) CardLight.Discard else CardLight.Playable) { glow * (0.78f + 0.22f * pulse) }
+            )
         }
         // ── Zahození: nízká rudá záře jen pod kartami (eliptická, do stran a nahoru se ztrácí) ──
         // Dřív pruh 84 dp přes celou šířku obrazovky – přehlušoval ruku.
@@ -1004,8 +1006,7 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
                 Box(
                     Modifier
                         .height(26.dp)
-                        .obsidianSurface(13.dp, alpha = 0.95f, sheen = false)
-                        .bronzeRim(13.dp, level = 0.9f)
+                        .forgedPlate()
                         .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1042,11 +1043,8 @@ fun ArenaTurnBanner(trigger: Int, text: String, modifier: Modifier = Modifier) {
             .graphicsLayer { alpha = a.value }
             .drawBehind {
                 drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f), Color.Black.copy(alpha = 0.78f), Color.Transparent)))
-                val line = Brush.horizontalGradient(listOf(Color.Transparent, BronzeLight, BronzeLight, Color.Transparent))
-                drawLine(line, Offset(size.width * 0.15f, 1.dp.toPx()), Offset(size.width * 0.85f, 1.dp.toPx()), 1.5.dp.toPx())
-                drawLine(line, Offset(size.width * 0.15f, size.height - 1.dp.toPx()), Offset(size.width * 0.85f, size.height - 1.dp.toPx()), 1.5.dp.toPx())
-                arenaDiamond(Offset(size.width / 2, 1.dp.toPx()), 4.dp.toPx())
-                arenaDiamond(Offset(size.width / 2, size.height - 1.dp.toPx()), 4.dp.toPx())
+                val len = size.width * 0.74f
+                for (y in listOf(1.dp.toPx(), size.height - 1.dp.toPx())) translate(size.width * 0.13f, 0f) { drawBronzeLine(len, y, 1f) }
             },
         contentAlignment = Alignment.Center
     ) {

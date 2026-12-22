@@ -113,7 +113,8 @@ fun artAlignment(card: Card): BiasAlignment =
  * se přičítají stejně jako u velké ilustrace.
  */
 private fun deckListBias(card: Card): Triple<Float, Float, Float> = Triple(
-    ArtDefaults.SCALE  * (card.listScale ?: card.artScale),
+    // Nejmíň 1: s artScale 0.80 by se obrázek zmenšil a kolem miniatury zůstal prázdný okraj
+    (ArtDefaults.SCALE * (card.listScale ?: card.artScale)).coerceAtLeast(1f),
     ArtDefaults.BIAS_X + (card.listBiasX ?: card.artBiasX),
     ArtDefaults.BIAS_Y + (card.listBiasY ?: card.artBiasY)
 )

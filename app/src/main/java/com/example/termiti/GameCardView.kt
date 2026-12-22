@@ -12,16 +12,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,19 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -53,21 +39,16 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -164,6 +145,9 @@ internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "⏳"
     is CardEffect.RandomCurse               -> "⏳"
     is CardEffect.RandomCurseCards          -> "🃏"
+    is CardEffect.DecisionCastAura          -> "⏳"
+    is CardEffect.DecisionStealAura         -> "⏳"
+    is CardEffect.DrawAuraCard, is CardEffect.RandomAuraCard -> "🎴"
     is CardEffect.AddCardsToHand            -> "💀"
     is CardEffect.BoostCardAttack           -> "💀"
     is CardEffect.DecisionDispelAura        -> "✨"
@@ -438,20 +422,17 @@ internal fun CardBackPlayed(card: Card) {
 }
 
 /**
- * Slot zahrané karty soupeře v pruhu ruky.
- * Větší než ruby (31×44 vs. 22×32) → jasně vyční jako "právě zahraná".
- * Art přes celou plochu (na mini velikosti čitelnější než art + rám),
- * jméno dole na gradientu, cena jako kulatý odznak vpravo nahoře
- * s prstencem v barvě typu suroviny.
+ * Zahraná karta soupeře v pruhu jeho ruky: ilustrace přes celou kartu, kolem kovaný rám karty
+ * s velkým medailonem ceny (tools/mini_ramy.py) a zpod ní rudé světlo jako u karty na stole.
  */
 @Composable
 internal fun PlayedCardSlot(card: Card) {
     Box(
         modifier = Modifier
             .size(width = 29.5.dp, height = 42.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .cardGlow(Crimson)
+            .clip(RoundedCornerShape(1.5.dp))
             .background(BgCard)
-            .border(1.5.dp, Crimson, RoundedCornerShape(4.dp))
     ) {
         // Art přes celou kartu (respektuje per-karta bias/scale)
         Box(Modifier.fillMaxSize().clipToBounds()) {
@@ -474,12 +455,18 @@ internal fun PlayedCardSlot(card: Card) {
                 )
             )
         )
-        // Název karty – dole na gradientu (lehce nadzvednutý od spodní hrany)
+        Image(rememberSharedTexture(when (card.costType) {
+            ResourceType.MAGIC  -> R.drawable.mini_frame_magic
+            ResourceType.ATTACK -> R.drawable.mini_frame_attack
+            ResourceType.STONES -> R.drawable.mini_frame_stones
+            ResourceType.CHAOS  -> R.drawable.mini_frame_chaos
+        }), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+        // Název karty – dole na gradientu, nad spodní hranou rámu
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 4.dp),
+                .padding(start = 3.dp, end = 3.dp, bottom = 3.5.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -491,7 +478,7 @@ internal fun PlayedCardSlot(card: Card) {
                 maxLines   = 2,
                 overflow   = TextOverflow.Ellipsis,
                 lineHeight = 6.5.sp,
-                style      = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
+                style      = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false), shadow = Shadow(Color.Black, blurRadius = 3f))
             )
         }
         // Cena – kulatý odznak vlevo nahoře (jako u velké karty), prstenec v barvě typu suroviny
@@ -501,22 +488,18 @@ internal fun PlayedCardSlot(card: Card) {
             card.costModifier > 0  -> Color(0xFFFF5252)   // červená – zdražení
             else                   -> Color.White
         }
+        // Číslo na medailonu rámu
         Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .offset(x = 1.5.dp, y = 1.5.dp)
-                .size(12.dp)
-                .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.80f))
-                .border(1.dp, resourceColor(card.costType), CircleShape),
+            modifier = Modifier.align(Alignment.TopStart).size(width = 11.dp, height = 11.4.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 if (card.isXCost) "X" else "${card.effectiveCost}",
                 color      = costFill,
-                fontSize   = 6.5.sp,
+                fontSize   = 7.sp,
                 fontWeight = FontWeight.ExtraBold,
                 style      = TextStyle(
+                    shadow          = Shadow(Color.Black, blurRadius = 4f),
                     platformStyle   = PlatformTextStyle(includeFontPadding = false),
                     lineHeightStyle = LineHeightStyle(
                         alignment = LineHeightStyle.Alignment.Center,
@@ -615,6 +598,8 @@ fun CardView(
     conditionMet: Boolean? = null,  // null = karta nemá podmínku
     showFade: Boolean = true,       // false = vždy plná opacity (např. zahraná karta uprostřed)
     showGlow: Boolean = true,
+    dim: Boolean = false,           // karta v ruce, kterou teď nejde zahrát
+    ownLight: Boolean = true,       // false = světlo zpod karty kreslí ruka (ArenaHand), karta má jen proužek na hraně
     xPreview: Int? = null           // X-kost: dostupné suroviny → náhled hodnoty v popisu
 ) {
     val offsetY   = remember { Animatable(0f) }
@@ -629,9 +614,10 @@ fun CardView(
     // zobrazují. Bezpodmínečná infinite transition na každé kartě v ruce
     // znamenala rekompozici všech karet každý frame → trvalý drop FPS.
     val showGreenGlow = showGlow && canPlay && conditionMet == true
+    val pulse = showGreenGlow && ownLight
     // Hodnota se čte až při kreslení (lambda) – čtení v kompozici překomponovalo celou kartu
     // (art, texty) každý snímek; ke konci hry svítí víc karet → zasekávání.
-    val glowState = if (showGreenGlow) {
+    val glowState = if (pulse) {
         rememberInfiniteTransition(label = "cardGlow").animateFloat(
             initialValue = 0.35f,
             targetValue  = 0.75f,
@@ -642,15 +628,12 @@ fun CardView(
             label = "glowAlpha"
         )
     } else null
-    val GlowGreen = Color(0xFF4DB86E)
 
     // ── Fialový glow: Shapeshifter karta (i po transformaci – trackovano přes ID prefix) ──
     // Sekundární check přes localizationId kryjí online morph karty, u nichž efekty
     // nebyly zachovány kvůli fallbacku v parseCardArray.
-    val isShapeShifter = card.isShapeShifterInstance()
-        || card.effects.any { it is CardEffect.Mirror || it is CardEffect.Clone }
-        || card.localizationId == "__mirror__" || card.localizationId == "__clone__"
-    val purpleGlowState = if (isShapeShifter) {
+    val isShapeShifter = card.isMorphing
+    val purpleGlowState = if (isShapeShifter && ownLight) {
         rememberInfiniteTransition(label = "morphGlow").animateFloat(
             initialValue = 0.5f,
             targetValue  = 1.0f,
@@ -689,7 +672,9 @@ fun CardView(
         conditionMet   = conditionMet,
         isComboCard    = isComboCard,
         dragModifier   = dragModifier,
-        showFade       = showFade,
+        showFade       = showFade && !dim,
+        dim            = dim,
+        ownLight       = ownLight,
         showGreenGlow  = showGreenGlow,
         glowAlpha      = { glowState?.value ?: 0f },
         showPurpleGlow = isShapeShifter,
@@ -715,9 +700,7 @@ private fun CopyBadge(kind: CopyKind) {
     Box(
         Modifier
             .size(16.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(Color(0xFF1C0A2C).copy(alpha = 0.9f))
-            .border(1.dp, Color(0xFFBB66FF), RoundedCornerShape(4.dp)),
+            .forgedTag(Color(0xFFBB66FF)),
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -741,6 +724,8 @@ private fun CardViewTextured(
     isComboCard: Boolean,
     dragModifier: Modifier,
     showFade: Boolean = true,
+    dim: Boolean = false,
+    ownLight: Boolean = true,
     showGreenGlow: Boolean = false,
     glowAlpha: () -> Float = { 0f },
     showPurpleGlow: Boolean = false,
@@ -756,26 +741,24 @@ private fun CardViewTextured(
         context.resources.getIdentifier(cardFrameName(card.costType), "drawable", context.packageName)
     }
 
-    val GlowGreen  = Color(0xFF4DB86E)
-    val GlowPurple = Color(0xFFBB66FF)
-
     // Zahratelná Shapeshifter: breathing animace; nezahratelná: statická ztlumená fialová
     val effectivePurpleAlpha: () -> Float = when {
         !showPurpleGlow        -> { { 0f } }
+        !ownLight              -> { { if (canPlay) 1f else 0.40f } }
         canPlay                -> purpleGlowAlpha          // 0.5–1.0 breathing
-        else                   -> { { 0.60f } }            // statická, ztlumená
+        else                   -> { { 0.40f } }            // statická, ztlumená
     }
 
-    val borderColor = when {
-        isDragging             -> DiscardRed.copy(alpha = 0.35f + progress * 0.6f)
-        discardMode            -> DiscardRed.copy(alpha = 0.8f)
-        showPurpleGlow         -> Color.Transparent        // pulzující – kreslí se v drawWithContent
-        canPlay && isComboCard -> ComboYellow
-        showGreenGlow          -> Color.Transparent        // pulzující – kreslí se v drawWithContent
-        canPlay                -> Gold
-        else                   -> Color.Transparent
+    // Světlo zpod karty (žádná čára kolem okraje): barva říká proč karta svítí, síla se čte při kreslení
+    val light: Pair<Color, () -> Float>? = when {
+        isDragging             -> CardLight.Discard to { 0.35f + progress * 0.65f }
+        discardMode            -> CardLight.Discard to { 1f }
+        showPurpleGlow         -> CardLight.Morph to effectivePurpleAlpha
+        canPlay && isComboCard -> CardLight.Combo to { 1f }
+        showGreenGlow          -> CardLight.Condition to (if (ownLight) ({ 0.45f + 0.73f * glowAlpha() }) else ({ 1f }))
+        canPlay                -> CardLight.Playable to { 1f }
+        else                   -> null
     }
-    val borderWidth = if (showPurpleGlow) 2.dp else 1.5.dp
     val goldFx = if (card.golden) rememberGoldenFx() else null
     val bgColor = when {
         showPurpleGlow && canPlay  -> Color(0xFF1A0830)    // živá tmavě fialová
@@ -790,36 +773,12 @@ private fun CardViewTextured(
             .offset { IntOffset(0, offsetY.value.roundToInt()) }
             .then(dragModifier)
             .then(if (goldFx != null) Modifier.goldenGlow(goldFx) else Modifier)
-            .drawBehind {
-                if (showPurpleGlow) {
-                    val cr = CornerRadius(10.dp.toPx())
-                    repeat(4) { i ->
-                        val spread = (i + 1) * 4f
-                        drawRoundRect(
-                            color = GlowPurple.copy(alpha = effectivePurpleAlpha() * 0.18f / (i + 1)),
-                            topLeft = Offset(-spread, -spread),
-                            size = Size(size.width + spread * 2, size.height + spread * 2),
-                            cornerRadius = cr
-                        )
-                    }
-                }
-            }
+            .then(if (light != null && ownLight) Modifier.cardGlow(light.first, strength = light.second) else Modifier)
             .clip(RoundedCornerShape(6.dp))
             .background(bgColor)
-            .then(if (borderColor != Color.Transparent)
-                Modifier.border(borderWidth, borderColor, RoundedCornerShape(6.dp)) else Modifier)
-            // Pulzující rámeček (fialový / zelený): barva se čte až při kreslení → jen překreslení
-            .then(if (!isDragging && !discardMode && (showPurpleGlow || (showGreenGlow && !(canPlay && isComboCard))))
-                Modifier.drawWithContent {
-                    drawContent()
-                    val c = if (showPurpleGlow) GlowPurple.copy(alpha = effectivePurpleAlpha())
-                            else GlowGreen.copy(alpha = glowAlpha())
-                    val w = borderWidth.toPx()
-                    drawRoundRect(
-                        c, topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w),
-                        cornerRadius = CornerRadius(6.dp.toPx() - w / 2), style = Stroke(w)
-                    )
-                } else Modifier)
+            // Karta, na kterou teď nemám: ztmavne celá, takže hratelné vyniknou i bez obrysu
+            .then(if (dim) Modifier.drawWithContent { drawContent(); drawRect(Color(0xFF0C0A0E), alpha = 0.36f) } else Modifier)
+            .then(if (light != null) Modifier.cardRim(light.first, 6.dp, light.second) else Modifier)
             .then(when {
                 // Zahratelná / odhazovatelná: klik + long press (s ripple efektem)
                 canPlay || discardMode -> Modifier.combinedClickable(
@@ -994,9 +953,7 @@ private fun CardViewTextured(
                 Box(
                     modifier = Modifier
                         .size(16.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.Black.copy(alpha = 0.65f))
-                        .border(1.dp, Color(0xFFFFD54F).copy(alpha = 0.75f), RoundedCornerShape(4.dp)),
+                        .forgedTag(Color(0xFFFFD54F)),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(painterResource(R.drawable.hammer_icon), contentDescription = null, modifier = Modifier.size(10.dp))
@@ -1006,9 +963,7 @@ private fun CardViewTextured(
                 Box(
                     modifier = Modifier
                         .size(16.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.Black.copy(alpha = 0.65f))
-                        .border(1.dp, ComboYellow.copy(alpha = 0.7f), RoundedCornerShape(4.dp)),
+                        .forgedTag(ComboYellow),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(painterResource(R.drawable.combo_icon), contentDescription = null, modifier = Modifier.size(13.dp))
@@ -1019,9 +974,7 @@ private fun CardViewTextured(
                 Box(
                     modifier = Modifier
                         .size(16.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.Black.copy(alpha = 0.65f))
-                        .border(1.dp, condColor.copy(alpha = 0.7f), RoundedCornerShape(4.dp)),
+                        .forgedTag(condColor),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -1037,9 +990,7 @@ private fun CardViewTextured(
                 Box(
                     modifier = Modifier
                         .size(16.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.Black.copy(alpha = 0.65f))
-                        .border(1.dp, DiscardRed.copy(alpha = 0.75f), RoundedCornerShape(4.dp)),
+                        .forgedTag(DiscardRed),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(painterResource(R.drawable.skull_icon), contentDescription = null, modifier = Modifier.size(10.dp))
@@ -1072,18 +1023,6 @@ private fun CardViewTextured(
         // Vrstva 6.5: zlatá karta – jiskry v oblasti ilustrace
         if (goldFx != null) {
             GoldenSparks(goldFx, Modifier.align(Alignment.TopStart).fillMaxWidth().height(90.dp))
-        }
-
-        // Vrstva 7: zelený glow overlay (na vrchu — ale průhledný, nepřekáží čtení)
-        if (showGreenGlow) {
-            Box(Modifier.fillMaxSize().drawBehind {
-                val w = 3.dp.toPx()
-                drawRoundRect(
-                    GlowGreen.copy(alpha = glowAlpha() * 0.35f), topLeft = Offset(w / 2, w / 2),
-                    size = Size(size.width - w, size.height - w),
-                    cornerRadius = CornerRadius(6.dp.toPx() - w / 2), style = Stroke(w)
-                )
-            })
         }
 
         // Vrstva 8: overlay při tažení / discard

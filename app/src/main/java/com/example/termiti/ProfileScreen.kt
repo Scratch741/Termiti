@@ -2,8 +2,6 @@ package com.example.termiti
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -246,16 +242,13 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                         .fillMaxHeight()
                         .width(centerW)
                         .offset(x = 12.dp)
-                        .padding(top = H * 0.05f, bottom = H * 0.026f),
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    CampaignTitle(s.profileTitle, fontSize = 28.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    BronzeDivider(Modifier.fillMaxWidth(0.85f).align(Alignment.CenterHorizontally))
-                    // Plný panel jako v Nastavení – obsah jinak splýval s mágem na pozadí
+                    // Okno ve stylu dialogu jako Nastavení
                     Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f).obsidianPanel(10.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.fillMaxWidth().weight(1f).dialogFrame().padding(start = 28.dp, end = 28.dp, top = DialogTitleTop, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        DialogTitle(s.profileTitle, Modifier.align(Alignment.CenterHorizontally))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ProfileTab.entries.forEach { t ->
                                 val selected = t == tab
@@ -316,12 +309,15 @@ private fun TexturedPanel(
     @DrawableRes textureRes: Int,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.Center,
+    /** Vybraná položka: kov rámečku prohřátý žárem. */
+    selected: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
-    // Obsidián s bronzovou hranou (styl Tvorby balíčku a Nastavení); textureRes zůstává kvůli volajícím
+    // Zapuštěné pole v desce okna, rámeček má jen vybraná položka; textureRes zůstává kvůli volajícím
     Box(modifier, contentAlignment = contentAlignment) {
-        Box(Modifier.matchParentSize().obsidianSurface(6.dp, PrTileTop, PrTileBottom, 1f).bronzeRim(6.dp, level = 0.85f))
+        Box(Modifier.matchParentSize().calmTray())
         content()
+        if (selected) Box(Modifier.matchParentSize().forgedEdge(ForgedWarm))
     }
 }
 
@@ -342,21 +338,7 @@ private fun SectionHeader(title: String, trailing: String? = null, trailingColor
 
 @Composable
 private fun ProgressBar(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 6.dp) {
-    val shape = RoundedCornerShape(height / 2)
-    Box(
-        modifier
-            .height(height)
-            .clip(shape)
-            .background(Color(0xFF0A080A))
-            .border(1.dp, Brush.verticalGradient(listOf(BronzeLight, BronzeDark)), shape)
-    ) {
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.25f), lerp(color, Color.Black, 0.35f))))
-        )
-    }
+    Box(modifier.height(height).forgedGauge(color) { fraction })
 }
 
 // ── Záložka PŘEHLED ───────────────────────────────────────────────────────────
@@ -482,7 +464,7 @@ private fun QuestRow(quest: DailyQuest, canReroll: Boolean, onClaim: () -> Unit,
                     primary = true, fontSize = 10.sp, onClick = onClaim
                 )
                 canReroll -> ObsButton(
-                    text = "↺", modifier = Modifier.size(28.dp), fontSize = 13.sp, paddingH = 0.dp, radius = 14.dp, onClick = onReroll
+                    text = "↺", modifier = Modifier.size(28.dp), fontSize = 17.sp, paddingH = 0.dp, onClick = onReroll
                 )
             }
         }
@@ -622,14 +604,15 @@ private fun LookGrid(
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             row.forEach { id ->
                 val selected = id == current
-                val shape    = RoundedCornerShape(6.dp)
+                val shape    = RoundedCornerShape(2.dp)
                 TexturedPanel(
                     R.drawable.plain_button_mini,
                     Modifier
                         .size(tileW, tileH)
-                        .then(if (selected) Modifier.border(2.dp, Brush.verticalGradient(listOf(Color(0xFFF2D49A), Bronze)), shape) else Modifier)
+                        .then(if (selected) Modifier.forgedGlow(Color(0xFFFF7A28).copy(alpha = 0.6f), 7.dp) else Modifier)
                         .clip(shape)
-                        .clickable(enabled = !selected) { SoundManager.playMenuTap(); onPick(id) }
+                        .clickable(enabled = !selected) { SoundManager.playMenuTap(); onPick(id) },
+                    selected = selected
                 ) {
                     preview(id)
                     if (selected) Image(
@@ -771,12 +754,12 @@ private fun AbilityRow(ability: PassiveAbility, profile: PlayerProfile, onChange
     val isActive   = ability.id in profile.activeAbilities
     val canUnlock  = profile.level >= ability.unlockLevel
     val slotsLeft  = profile.activeAbilities.size < PassiveAbility.MAX_ACTIVE
-    val shape      = RoundedCornerShape(6.dp)
     val btn        = Modifier.width(72.dp).height(28.dp)
 
     TexturedPanel(
         R.drawable.plain_button_longer,
-        Modifier.fillMaxWidth().then(if (isActive) Modifier.border(1.5.dp, Brush.verticalGradient(listOf(Color(0xFFF2D49A), Bronze)), shape) else Modifier)
+        Modifier.fillMaxWidth(),
+        selected = isActive
     ) {
         Row(
             modifier              = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
@@ -839,28 +822,26 @@ private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onProf
         SectionHeader(s.profileTabDebug)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val btn = Modifier.weight(1f).height(30.dp)
-            PlainButtonWithIcon("+500", R.drawable.goldcoin_icon, btn, textColor = PrGold, fontSize = 10.sp, paddingH = 4.dp) {
+            ObsButton("+500", btn, iconRes = R.drawable.goldcoin_icon, textColor = PrGold, fontSize = 10.sp, paddingH = 4.dp) {
                 PlayerProfileManager.addRewards(xp = 0, gold = 500, gems = 0); onProfileChanged()
             }
-            PlainButtonWithIcon("+50", R.drawable.diamond_icon, btn, textColor = PrGems, fontSize = 10.sp, paddingH = 4.dp) {
+            ObsButton("+50", btn, iconRes = R.drawable.diamond_icon, textColor = PrGems, fontSize = 10.sp, paddingH = 4.dp) {
                 PlayerProfileManager.addRewards(xp = 0, gold = 0, gems = 50); onProfileChanged()
             }
-            PlainButtonWithIcon("+500", R.drawable.dust_icon, btn, textColor = PrDust, fontSize = 10.sp, paddingH = 4.dp) {
+            ObsButton("+500", btn, iconRes = R.drawable.dust_icon, textColor = PrDust, fontSize = 10.sp, paddingH = 4.dp) {
                 PlayerProfileManager.save(profile.copy(dust = profile.dust + 500)); onProfileChanged()
             }
-            PlainButtonWithIcon("+100 XP", R.drawable.star_icon, btn, textColor = PrGreen, fontSize = 10.sp, paddingH = 4.dp) {
+            ObsButton("+100 XP", btn, iconRes = R.drawable.star_icon, textColor = PrGreen, fontSize = 10.sp, paddingH = 4.dp) {
                 PlayerProfileManager.addRewards(xp = 100, gold = 0, gems = 0); onProfileChanged()
             }
         }
 
         // Interaktivní tutoriál – zatím jen odsud (bitva proti prvnímu soupeři kampaně)
-        PlainButton(
-            text      = s.tutStart,
-            modifier  = Modifier.fillMaxWidth().height(32.dp),
-            textColor = PrGold,
-            fontSize  = 10.sp,
-            buttonRes = R.drawable.plain_button_longer,
-            onClick   = onStartTutorial
+        ObsButton(
+            text     = s.tutStart,
+            modifier = Modifier.fillMaxWidth().height(32.dp),
+            fontSize = 11.sp,
+            onClick  = onStartTutorial
         )
 
         DebugToggleRow(s.profileUnlockAll, profile.allCardsUnlocked) {

@@ -108,6 +108,18 @@ class FlightOverlayState {
      */
     val pinnedSources: SnapshotStateMap<String, Boolean> = mutableStateMapOf()
 
+    /** Karty, které čekají na dolíznutí (GameViewModel.playQueue): leží na bojišti tam, kde je hráč pustil. */
+    var waiting: List<Card> by mutableStateOf(emptyList())
+
+    /** Klepnutá (netažená) karta se do čekání zvedne z ruky, ať je vidět, že je zahraná. */
+    fun holdFromHand(cardId: String, density: Float) {
+        if (cardId in pinnedSources) return
+        val c = sources[cardId]?.center ?: return
+        val w = 100f * density; val h = 140f * density
+        pinnedSources[cardId] = true
+        sources[cardId] = Rect(Offset(c.x - w / 2, c.y - h / 2 - 110f * density), androidx.compose.ui.geometry.Size(w, h))
+    }
+
     /** Poslední známý bounds každé karty v ruce (okenní souřadnice). */
     val sources: SnapshotStateMap<String, Rect> = mutableStateMapOf()
     /** Bounds cíle (slot poslední zahrané karty uprostřed bojiště). */
@@ -197,7 +209,32 @@ fun FlightOverlayBox(flight: FlightOverlayState) {
     flight.lossGhosts.forEach { ghost ->
         key(ghost.id) { LossGhostView(flight, ghost) }
     }
+    // Čekající karty: leží tam, odkud pak poletí do slotu
+    flight.waiting.forEach { card ->
+        key(card.id) {
+            val at = flight.sources[card.id]
+            if (at != null && card.id in flight.pinnedSources) Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier
+                        .offset { IntOffset((at.left - flight.origin.x).roundToInt(), (at.top - flight.origin.y).roundToInt()) }
+                        .requiredSize(100.dp, 140.dp)
+                ) { CardView(card = card, canPlay = true, discardMode = false, showFade = false, onClick = {}) }
+            }
+        }
+    }
     flight.dragGhost?.let { DragGhostView(flight, it) }
+    // Odmítnuté zahrání → karta zůstala v ruce: po chvíli ji znovu ukaž. Časovač musí být tady, ne
+    // u karty: ta o tažení přijde, jakmile hráč zahraje další kartu, a zůstala by neviditelná napořád.
+    flight.pinnedSources.keys.toList().forEach { id ->
+        key(id) {
+            val waits = flight.waiting.any { it.id == id }
+            LaunchedEffect(id, waits) {
+                if (waits) return@LaunchedEffect
+                kotlinx.coroutines.delay(1500)
+                flight.pinnedSources.remove(id)
+            }
+        }
+    }
     val job = flight.flying ?: return
     val progress = remember(job.id) { Animatable(0f) }
 
@@ -619,24 +656,23 @@ private fun LossGhostView(flight: FlightOverlayState, ghost: LossGhost) {
                         // Jemné zvětšení (+5 %) – jen naznačí, že se s kartou něco děje
                         val s = baseScale * (1f + 0.05f * pop)
                         scaleX = s; scaleY = s
-                        alpha  = 1f - fade
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
                     }
+                    // Barevné světlo zpod karty – hlavní vodítko, co se s ní stalo. Mizení (alpha) je až
+                    // ve vnitřní vrstvě: průhledná vrstva by světlo ořízla na rozměr karty
+                    .cardGlow(tint) { pop * (1f - fade) }
             ) {
+              Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade }) {
                 CardView(card = ghost.card, canPlay = false, discardMode = false, onClick = {})
                 // Barevný nádech: nastoupí s popem, slábne s rozpouštěním
                 Box(
                     Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(tint.copy(alpha = 0.45f * pop * (1f - 0.5f * fade)))
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(tint.copy(alpha = 0.40f * pop * (1f - 0.5f * fade)))
+                        .cardRim(tint, 6.dp) { pop }
                 )
-                // Výrazný barevný obrys – hlavní vodítko, komu/co zmizelo
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .border(2.5.dp, tint.copy(alpha = 0.95f * pop * (1f - fade)), RoundedCornerShape(8.dp))
-                )
+              }
             }
         } else if (ghost.backResId != null) {
             // ── Soupeřův rub: podrží se na pozici ve stripu, pak mizí ──
@@ -654,10 +690,11 @@ private fun LossGhostView(flight: FlightOverlayState, ghost: LossGhost) {
                     .graphicsLayer {
                         val s = 1f + 0.05f * pop
                         scaleX = s; scaleY = s
-                        alpha  = 1f - fade
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
                     }
+                    .cardGlow(tint) { pop * (1f - fade) }
             ) {
+              Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade }) {
                 Image(
                     painter            = painterResource(ghost.backResId),
                     contentDescription = null,
@@ -668,13 +705,10 @@ private fun LossGhostView(flight: FlightOverlayState, ghost: LossGhost) {
                     Modifier
                         .matchParentSize()
                         .clip(RoundedCornerShape(3.dp))
-                        .background(tint.copy(alpha = 0.55f * pop * (1f - 0.5f * fade)))
+                        .background(tint.copy(alpha = 0.50f * pop * (1f - 0.5f * fade)))
+                        .cardRim(tint, 3.dp) { pop }
                 )
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .border(2.dp, tint.copy(alpha = 0.95f * pop * (1f - fade)), RoundedCornerShape(3.dp))
-                )
+              }
             }
         }
     }

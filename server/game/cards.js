@@ -56,6 +56,10 @@ const ach  = (id,n)      => ({ type:'AddCardsToHand', cardId:id, count:n });    
 const exa  = (t=2)       => ({ type:'ExtendAuras', turns:t });                               // tvé aury vydrží o t kol déle
 const rau  = ()          => ({ type:'RandomAura' });
 const rcc  = (n,hand)     => ({ type:'RandomCurseCards', count:n, ...(hand ? {toHand:true} : {}) });       // n náhodných karet kleteb do ruky / balíčku
+const dca  = (curse) => ({ type:'DecisionCastAura', picks:4, ...(curse ? {curse:true} : {}) }); // vyber auru / kletbu a hned ji spusť
+const dsa  = (chaos=3)   => ({ type:'DecisionStealAura', chaos });         // ukradni soupeři auru; nemá-li žádnou, chaos
+const dac  = ()          => ({ type:'DrawAuraCard' });                     // lízni kartu s aurou (když není, nelízne nic)
+const rac  = (n,hand)    => ({ type:'RandomAuraCard', count:n, toHand:!!hand }); // n náhodných karet s aurou do ruky / balíčku
 const rcu  = ()          => ({ type:'RandomCurse' });                                        // náhodná kletba na soupeře (RANDOM_CURSES)                                         // náhodná aura (RANDOM_AURAS v engine.js)
 const wrd  = (t=1)       => ({ type:'Ward', turns:t });                    // aura: nemůžeš přijít o hrad ani hradby
 const dcv  = ()          => ({ type:'DecisionConvertResource' });          // Kámen mudrců: celá zásoba suroviny → jiná
@@ -409,6 +413,15 @@ const RAW = [
   ['185','Temný kodex',    5,'CHAOS', 0,[aura('CODEX',1,1), rcc(2,true)], 'LEGENDARY'],
   ['186','Prokletá koruna',7,'CHAOS', 0,[aura('CROWN',1,2), rcu(), rcc(3,false)], 'LEGENDARY'],
   ['187','Válečný kněz',   5,'ATTACK',0,[ap(9), rau()], 'EPIC'],   // archetyp aur: útok + náhodná aura (hratelný i sám v Super náhodném)
+  // Podpora aur a kleteb (2026-12-22)
+  ['188','Lovec duší',     5,'ATTACK',0,[ap(10), dca(true)], 'RARE'],
+  ['189','Praporečník',    3,'ATTACK',0,[ap(8), dac()], 'RARE',  false, undefined, false, [rac(1,true)]],
+  ['190','Runový kameník', 4,'STONES',0,[bw(5), dca(false)], 'RARE'],
+  ['191','Prokletá brána', 4,'STONES',0,[bw(8), aura('CURSED_GATE',2,1)], 'EPIC'],
+  ['192','Kniha kleteb',   3,'MAGIC', 1,[dct('CURSE',4,2)], 'RARE'],
+  ['193','Probuzení run',  4,'MAGIC', 0,[dca(false)], 'EPIC',   false, undefined, false, [rac(2,false)]],
+  ['194','Bořitel svatyní',3,'ATTACK',0,[ap(7), dra()], 'RARE'],
+  ['195','Zloděj run',     4,'MAGIC', 0,[dsa(3)], 'EPIC'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 

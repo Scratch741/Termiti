@@ -3,12 +3,8 @@ package com.example.termiti
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,43 +15,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 // ─── Log Entry Row ─────────────────────────────────────────────────────────────
 
@@ -118,7 +94,7 @@ private fun LogEntryRow(entry: LogEntry, rowAlpha: Float = 1f) {
                             .align(Alignment.BottomEnd)
                             .size(width = 30.dp, height = 40.dp)
                             .clip(RoundedCornerShape(3.dp))
-                            .border(1.dp, rc.copy(alpha = 0.65f), RoundedCornerShape(3.dp))
+                            .forgedEdge(Color(rc.red * 0.5f, rc.green * 0.5f, rc.blue * 0.5f))
                     ) {
                         Image(
                             painter        = painterResource(artId),
@@ -250,7 +226,7 @@ private fun LogAbilityRow(entry: LogEntry.AbilityEvent, rowAlpha: Float) {
                     .size(width = 30.dp, height = 40.dp)
                     .clip(RoundedCornerShape(3.dp))
                     .background(Color.Black.copy(alpha = 0.45f))
-                    .border(1.dp, Gold.copy(alpha = 0.55f), RoundedCornerShape(3.dp))
+                    .forgedEdge()
             ) {
                 Image(
                     painter            = painterResource(entry.ability.iconRes),
@@ -396,9 +372,7 @@ private fun LogBadge(borderColor: Color, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .size(14.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(Color.Black.copy(alpha = 0.55f))
-            .border(1.dp, borderColor.copy(alpha = 0.6f), RoundedCornerShape(4.dp)),
+            .forgedTag(borderColor),
         contentAlignment = Alignment.Center
     ) { content() }
 }
@@ -452,14 +426,7 @@ fun LogPanel(
 }
 
 @Composable
-internal fun ActionChip(label: String, color: Color, filled: Boolean = false, onClick: () -> Unit) {
-    PlainButton(
-        text     = label,
-        textColor = color,
-        fontSize  = 10.sp,
-        paddingH  = 10.dp,
-        paddingV  = 3.dp,
-        onClick   = onClick
-    )
+internal fun ActionChip(label: String, color: Color, onClick: () -> Unit) {
+    ObsButton(text = label, modifier = Modifier.height(24.dp), textColor = color, fontSize = 10.sp, paddingH = 12.dp, onClick = onClick)
 }
 

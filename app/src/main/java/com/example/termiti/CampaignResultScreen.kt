@@ -9,7 +9,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -143,7 +141,7 @@ fun CampaignResultScreen(
             if (playerWon && rewardClaimed) {
                 Box(
                     modifier = Modifier
-                        .buttonTexture(R.drawable.plain_button_longer)
+                        .forgedPanel()
                         .padding(horizontal = 32.dp, vertical = if (after != null) 9.dp else 18.dp)
                 ) {
                     Column(
@@ -173,7 +171,7 @@ fun CampaignResultScreen(
             } else if (playerWon) {
                 Box(
                     modifier = Modifier
-                        .buttonTexture(R.drawable.plain_button_longer, alpha = 0.85f)
+                        .forgedPlate()
                         .padding(horizontal = 32.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -198,45 +196,39 @@ fun CampaignResultScreen(
             // ── Tlačítka ──────────────────────────────────────────────────────
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!playerWon) {
-                    PlainButton(
-                        text      = s.campaignRetry,
-                        modifier  = Modifier,
-                        textColor = CrText,
-                        fontSize  = 13.sp,
-                        paddingH  = 20.dp,
-                        paddingV  = 12.dp,
-                        onClick   = onRetry
+                    ObsButton(
+                        text     = s.campaignRetry,
+                        modifier = Modifier.height(40.dp),
+                        primary  = true,
+                        fontSize = 12.sp,
+                        paddingH = 20.dp,
+                        onClick  = onRetry
                     )
                 }
-                PlainButton(
-                    text      = s.campaignBackToLocation,
-                    modifier  = Modifier,
-                    textColor = CrText,
-                    fontSize  = 13.sp,
-                    paddingH  = 20.dp,
-                    paddingV  = 12.dp,
-                    onClick   = onBackToLocation
+                ObsButton(
+                    text     = s.campaignBackToLocation,
+                    modifier = Modifier.height(40.dp),
+                    fontSize = 12.sp,
+                    paddingH = 20.dp,
+                    onClick  = onBackToLocation
                 )
                 if (onReviewGame != null) {
-                    PlainButton(
-                        text      = s.inspectGame,
-                        modifier  = Modifier,
-                        textColor = CrText,
-                        fontSize  = 13.sp,
-                        paddingH  = 20.dp,
-                        paddingV  = 12.dp,
-                        onClick   = onReviewGame
+                    ObsButton(
+                        text     = s.inspectGame,
+                        modifier = Modifier.height(40.dp),
+                        fontSize = 12.sp,
+                        paddingH = 20.dp,
+                        onClick  = onReviewGame
                     )
                 }
                 if (playerWon && onNextOpponent != null) {
-                    PlainButton(
-                        text      = s.campaignNextOpponent,
-                        modifier  = Modifier,
-                        textColor = CrGold,
-                        fontSize  = 13.sp,
-                        paddingH  = 20.dp,
-                        paddingV  = 12.dp,
-                        onClick   = { if (nextOpponent?.storyBefore != null) showIntro = true else onNextOpponent() }
+                    ObsButton(
+                        text     = s.campaignNextOpponent,
+                        modifier = Modifier.height(40.dp),
+                        primary  = true,
+                        fontSize = 12.sp,
+                        paddingH = 20.dp,
+                        onClick  = { if (nextOpponent?.storyBefore != null) showIntro = true else onNextOpponent() }
                     )
                 }
             }
@@ -276,8 +268,8 @@ private fun OpponentPortrait(opponent: CampaignOpponent, ringColor: Color, size:
         modifier           = Modifier
             .size(size)
             .shadow(10.dp, CircleShape, ambientColor = ringColor, spotColor = ringColor)
+            .forgedHoop(Color(ringColor.red * 0.3f, ringColor.green * 0.3f, ringColor.blue * 0.3f))
             .clip(CircleShape)
             .background(Color.Black)
-            .border(2.dp, ringColor, CircleShape)
     )
 }

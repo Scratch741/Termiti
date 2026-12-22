@@ -11,14 +11,9 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,19 +24,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.paint
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -50,25 +39,12 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * Vrátí true/false pokud karta má podmínkový efekt a je/není splněn.
@@ -165,14 +141,12 @@ fun NewTopBar(
     ) {
         // ── Hráč vlevo ────────────────────────────────────────────────────
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            PlainButton(
-                text      = "☰",
-                modifier  = Modifier.width(28.dp),
-                textColor = TextMuted,
-                fontSize  = 11.sp,
-                paddingH  = 0.dp,
-                paddingV  = 4.dp,
-                onClick   = onMenu
+            ObsButton(
+                text     = "≡",
+                modifier = Modifier.size(28.dp),
+                fontSize = 14.sp,
+                paddingH = 0.dp,
+                onClick  = onMenu
             )
 
             Box(
@@ -490,46 +464,21 @@ fun NewPanelButton(
         ).value
     } else 0f
     val glowMod: Modifier = effectiveGlow?.let { gc ->
-        Modifier.drawBehind {
-            val maxExpand = 8.dp.toPx()
-            val steps = 5
-            for (i in 1..steps) {
-                val expand = maxExpand * i / steps
-                val a = glowAlpha * (steps - i + 1f) / steps * 0.55f
-                drawRoundRect(
-                    color        = gc.copy(alpha = a),
-                    topLeft      = Offset(-expand, -expand),
-                    size         = Size(size.width + expand * 2, size.height + expand * 2),
-                    cornerRadius = CornerRadius(6.dp.toPx() + expand * 0.5f)
-                )
-            }
-        }
+        Modifier.forgedGlow(gc, 12.dp) { glowAlpha }
     } ?: Modifier
 
     val btnMod = Modifier.fillMaxWidth().padding(horizontal = 6.dp).then(glowMod)
 
-    if (iconRes != null) {
-        PlainButtonWithIcon(
-            text      = label,
-            iconRes   = iconRes,
-            modifier  = btnMod,
-            textColor = color.copy(alpha = if (active) 1f else 0.38f),
-            fontSize  = 9.sp,
-            enabled   = active && onClick != null,
-            paddingV  = 6.dp,
-            onClick   = { onClick?.invoke() }
-        )
-    } else {
-        PlainButton(
-            text      = label,
-            modifier  = btnMod,
-            textColor = color.copy(alpha = if (active) 1f else 0.38f),
-            fontSize  = 9.sp,
-            enabled   = active && onClick != null,
-            paddingV  = 6.dp,
-            onClick   = { onClick?.invoke() }
-        )
-    }
+    ObsButton(
+        text      = label,
+        modifier  = btnMod.height(34.dp),
+        enabled   = active && onClick != null,
+        iconRes   = iconRes,
+        textColor = color,
+        fontSize  = 10.sp,
+        paddingH  = 4.dp,
+        onClick   = { onClick?.invoke() }
+    )
 }
 
 
@@ -937,6 +886,7 @@ fun HandPanel(
                         canPlay       = playable,
                         isComboCard   = card.isCombo,
                         discardMode   = false,
+                        dim           = !playable,
                         // Režim tažením: klepnutí kartu nezahraje a tah nahoru ji nezahodí
                         onClick       = { if (!dragMode) onPlayCard(card) },
                         onDiscard     = if (discardOk && !dragMode) { { onDiscardCard(card) } } else null,
@@ -953,7 +903,7 @@ fun HandPanel(
                         )
                     )
                     if (tutorialCardBaseId != null && card.baseId == tutorialCardBaseId) {
-                        Box(Modifier.matchParentSize().tutorialGlow(true, corner = 7.dp))
+                        Box(Modifier.matchParentSize().tutorialCardGlow(7.dp))
                     }
                 }
             }

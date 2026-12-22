@@ -139,7 +139,7 @@ fun PrewarmMenuImages(deckArts: List<Int>) {
         val artH = with(density) { 90.dp.roundToPx() }
         val cardH = with(density) { 140.dp.roundToPx() }
         withContext(Dispatchers.IO) {
-            CardBitmapCache.native(context, R.drawable.db_bg_obsidian)
+            CardBitmapCache.native(context, R.drawable.db_bg_kuze)
             CARD_FRAMES.forEach { costBadgeBitmap(context, it); CardBitmapCache.decode(context, it, w, cardH) }
             RARITY_OVERLAYS.forEach { rarityGemBitmap(context, it); CardBitmapCache.decode(context, it, w, cardH) }
             deckArts.forEach { CardBitmapCache.decode(context, it, w, artH) }

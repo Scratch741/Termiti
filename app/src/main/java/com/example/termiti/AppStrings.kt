@@ -73,6 +73,7 @@ class AppStrings(
     val arenaDragDiscard: String by values
     val arenaDiscardUsed: String by values
     val opponentTurn: String by values
+    val opponentDeciding: String by values
     val endTurn: String by values
     val endCombo: String by values
     val endGame: String by values
@@ -134,6 +135,8 @@ class AppStrings(
     val logDispel: String by values
     val logAiDispel: String by values
     val logNoteDispel: String by values
+    val decisionSteal: String by values
+    val logNoteSteal: String by values
     val logNoteCleanse: String by values
     val logNoteNoCurse: String by values
     val logNoteDamage: String by values
@@ -152,6 +155,12 @@ class AppStrings(
     val logAuraForeman: String by values
     val logAuraCripple: String by values
     val decisionWarTitle: String by values
+    val decisionCastCurse: String by values
+    val decisionCastAura: String by values
+    val logCastCurse: String by values
+    val logCastAura: String by values
+    val logAiCastCurse: String by values
+    val logAiCastAura: String by values
     val decisionWar: String by values
     val effAttack: String by values
     val effWall: String by values

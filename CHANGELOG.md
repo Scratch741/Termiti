@@ -19,12 +19,44 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.11.0] – 2026-12-22
+
+### Přidáno
+- Šest karet na podporu aur a kleteb: Lovec duší, Praporečník, Runový kameník, Prokletá brána, Kniha kleteb a Probuzení run. Každá má vlastní animaci.
+- Dvě karty proti aurám: Bořitel svatyní (3 útoku: zaútočí za 7 a zruší soupeři náhodnou auru) a Zloděj run (4 magie: ukradne soupeři vybranou auru; pokud žádnou nemá, chaos +3).
+- Tvorba balíčku: karty jde přetahovat. Z alba do balíčku kartu přidáš, z balíčku ven ji odebereš. Klepnutí otevře náhled, tah od mezery mezi řadami vždy listuje.
+
 ### Změněno
+- Nová tlačítka v celé hře: kovaný rám s drápy a kamenná deska ve stylu nadpisu mulliganu. Hlavní tlačítko a zapnuté filtry žhnou, vypnuté je vyhaslé. Platí i pro obchod a tvorbu balíčku.
+- Profil, Nastavení, Žebříček a balíček v Tvorbě balíčku jsou v okně s kovaným rámem a deskou nadpisu jako úvod před bossem. Uvnitř rámu je světlá bronzová deska. Filtry karet a hledání leží na bronzových deskách a žhne jen zapnutý filtr, řádky balíčku a questů jsou klidnější. Karty kampaně, odměny v roguelike a karty zařazené v balíčku mají místo barevné čáry světlo zespodu.
+- Tvorba balíčku: miniatury karet v seznamu ukazují hlavu postavy nebo hlavní předmět.
+- Tlačítka v kampani, dialozích, mulliganu, na konci hry, v profilu i tutoriálu mají jednotný vzhled.
+- Tlačítka menu, log a konec tahu v bojišti sedí na středu kamenné zdi.
 - Prokletí stojí 4 magie (dřív 3).
+- Praporečník lízne jen kartu s aurou. Když v balíčku žádná není, nelízne nic.
+- Karty v ruce mají místo svítících čar světlo zespodu, které se jemně přelévá. Odznaky aur a kleteb mají kovaný prsten s kamínkem v barvě suroviny, za kterou se karta hraje.
+- Karty s Rozhodnutím spustí animaci až po výběru, i u soupeře online. Tlačítko tahu mezitím ukazuje „Soupeř vybírá“.
+- Karta, kterou soupeř ukáže v ruce, má stejný kovaný rám jako ostatní karty. Karty v roztaženém odhazovacím balíčku mají místo obrysu stejné světlo jako karta na stole. Spálená a ukradená karta také svítí, místo aby měla silný obrys.
+- Tvorba balíčku má nové pozadí z kůže a bronzu.
+- Savana: tráva u paty hradů je tmavší a splývá se zemí.
 - Limit hry zkrácen z 99 na 60 kol ve všech módech. Po 60. kole vyhrává vyšší hrad.
+- Otevírání balíčků je nové: při držení se balíčkem ze středu šíří žhavé pukliny, spára se rozevře a balíček se roztříští na kusy. Odehrává se v kryptě s oltářem, světlo, paprsky, kouř a jiskry jsou z textur místo kreslených kruhů. Všechny zvuky otevírání jsou nové, z nahrávek kovu, kamene, gongu a zvonu.
+- Prokletá brána má stejnou démonskou hlavu jako na kartě. Když útočníkovi sešle kletbu, hlava z brány vyletí a zakousne se mu do hradu.
+- Tažení karty: místo pro zahrání svítí jako karty v ruce a surovina, kterou zaplatíš, má pod ikonou teplé světlo (rudé, když nestačí). Barevné obrysy zmizely. Prázdný odhazovací balíček je tmavá prohlubeň.
+- Tvorba balíčku má kolem obrazu kovaný rám s drápy.
+- Bublina odměn vpravo dole (zkušenosti, zlato, splněný úkol, nová úroveň) má kovaný rám s bronzovou deskou místo textury starého tlačítka.
 
 ### Opraveno
 - Zimní mapa: závěje už nelezou přes přední věž a bránu hradu, sníh leží jen kolem paty stavby.
+- Vysvětlivka kletby už netvrdí, že kletba zabírá místo pro aury (kletby mají svá vlastní 3 místa).
+- Zrcadlo nebo Klon zahraný dřív, než bylo co kopírovat, už při dalším kopírování nezacyklí hru.
+- Start hry z menu a z kampaně už neproblikne černě.
+- Když nejsi na tahu, jsou všechny karty v ruce ztmavené.
+- Tutoriál: karta, kterou máš zahrát, svítí jen kolem okrajů a je zase čitelná. Zvýraznění ostatních prvků je jemnější.
+- Oprava: karta, kterou hra odmítla zahrát (tutoriál, online), mohla zůstat v ruce neviditelná, když hráč hned zahrál další. V tutoriálu se teď špatná karta rovnou vrátí do ruky. Barevná je tam jen karta, kterou má hráč zahrát.
+- Kampaň: karty lokací a soupeřů jsou na obou obrazovkách přesně ve stejné výšce, při přepnutí neposkočí.
+- Lízání nebrzdí hru (offline): po combo kartě, která líže, můžeš hned hrát další. Karta počká na bojišti a zahraje se po dolíznutí. Ruka počítá s cenou čekajících karet, takže karta, na kterou už nezbývá, zešedne. Za kartu, která končí tah, už nic zařadit nejde.
+- Nadpis okna se spálenými a ukradenými kartami se vejde do desky.
 
 ## [0.10.13] – 2026-12-22
 

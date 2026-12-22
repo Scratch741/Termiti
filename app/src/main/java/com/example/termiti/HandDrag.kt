@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -98,11 +97,7 @@ internal fun Modifier.cardDragToPlay(
         flight.sources[card.id] = rect
         flight.dragGhost = null
         action()
-        // Odmítnuté zahrání (online server, tutoriál) → karta zůstala v ruce: znovu ji ukaž
-        scope.launch {
-            delay(1500)
-            flight.pinnedSources.remove(card.id)
-        }
+        // Odmítnuté zahrání (online server, tutoriál): kartu znovu ukáže časovač ve FlightOverlayBox
     }
 
     // Prst se počítá v souřadnicích kořene, ne karty: karta v ruce je natočená a zmenšená (vějíř

@@ -240,7 +240,7 @@ fun OnlineGameScreen(
                 Column(
                     Modifier
                         .widthIn(min = 300.dp)
-                        .obsidianPanel(10.dp)
+                        .forgedPanel()
                         .padding(horizontal = 28.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -282,7 +282,7 @@ fun OnlineGameScreen(
                 Column(
                     Modifier
                         .widthIn(min = 300.dp)
-                        .obsidianPanel(10.dp)
+                        .forgedPanel()
                         .padding(horizontal = 28.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -507,6 +507,7 @@ private fun OnlineGameplay(
 
     val battleFx = rememberBattleFx()
     battleFx?.onlineTurnLead = true
+    battleFx.deciding = { mine -> if (mine) vm.decisionOpen else vm.oppDeciding.value }
     CompositionLocalProvider(LocalFlightOverlay provides flight, LocalBattleFx provides battleFx) {
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -808,32 +809,29 @@ private fun OnlineGameplay(
                     color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center
                 )
                 HorizontalDivider(color = TextMuted.copy(alpha = 0.3f))
-                ForgedButton(
+                ObsButton(
                     text     = LocalStrings.current.settings.uppercase(),
-                    modifier = Modifier.width(240.dp).height(40.dp),
-                    fontSize = 15.sp,
-                    iron     = true,
+                    modifier = Modifier.width(240.dp).height(38.dp),
+                    fontSize = 13.sp,
                     onClick  = { showMenu = false; showSettings = true }
                 )
                 HorizontalDivider(color = TextMuted.copy(alpha = 0.2f))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PlainButton(
+                    ObsButton(
                         text      = LocalStrings.current.stay,
-                        buttonRes = R.drawable.button_bronze,
-                        textColor = BronzeButtonText,
+                        modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
+                        primary   = true,
                         fontSize  = 13.sp,
                         paddingH  = 20.dp,
-                        paddingV  = 8.dp,
-                        onClick   = { SoundManager.playMenuTap(); showMenu = false }
+                        onClick   = { showMenu = false }
                     )
-                    PlainButton(
+                    ObsButton(
                         text      = LocalStrings.current.surrender,
-                        buttonRes = R.drawable.button_iron,
+                        modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
                         textColor = HpRed,
                         fontSize  = 13.sp,
                         paddingH  = 20.dp,
-                        paddingV  = 8.dp,
-                        onClick   = { SoundManager.playMenuTap(); showMenu = false; vm.forfeit() }
+                        onClick   = { showMenu = false; vm.forfeit() }
                     )
                 }
             }
@@ -1015,36 +1013,33 @@ private fun OnlineGameOverOverlay(
             }
 
             Spacer(Modifier.height(4.dp))
-            ForgedButton(
+            ObsButton(
                 text     = LocalStrings.current.resultPlayAgain.uppercase(),
-                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
-                fontSize = 16.sp,
-                glow     = true,
+                modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
+                primary  = true,
+                fontSize = 14.sp,
                 onClick  = {
                     vm.returnToLobby()
                     vm.joinQueue(superRandom = wasSuperRandom)
                 }
             )
             Spacer(Modifier.height(2.dp))
-            ForgedButton(
+            ObsButton(
                 text     = LocalStrings.current.onlineBackToLobby.uppercase(),
-                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
-                fontSize = 14.sp,
-                iron     = true,
+                modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
+                fontSize = 13.sp,
                 onClick  = { vm.returnToLobby() }
             )
-            ForgedButton(
+            ObsButton(
                 text     = LocalStrings.current.inspectGame.uppercase(),
-                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
-                fontSize = 14.sp,
-                iron     = true,
+                modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
+                fontSize = 13.sp,
                 onClick  = { onReview() }
             )
-            ForgedButton(
+            ObsButton(
                 text     = LocalStrings.current.leave.uppercase(),
-                modifier = Modifier.fillMaxWidth(0.85f).height(40.dp),
-                fontSize = 14.sp,
-                iron     = true,
+                modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
+                fontSize = 13.sp,
                 onClick  = { vm.disconnect(); onBack() }
             )
         }
@@ -1115,12 +1110,7 @@ private fun OnlineArena(
                 )
             )
         )
-        Image(
-            painter            = painterResource(R.drawable.arena_stone_edge),
-            contentDescription = null,
-            modifier           = Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = 14.dp),
-            contentScale       = ContentScale.FillWidth
-        )
+        ArenaStoneEdge()
         ArenaPlayerCorner(
             state = myPs,
             avatar = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
@@ -1163,7 +1153,7 @@ private fun OnlineArena(
                 )
             }
         }
-        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 14.dp))
+        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp))
         if (isGameOver) ArenaEndTurnButton(
             label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, round = null, active = true, glow = OgGold,
             onClick = onToggleHand,
@@ -1175,6 +1165,7 @@ private fun OnlineArena(
                     ending      -> s.endGame
                     isComboTurn -> s.endCombo
                     myTurn      -> s.endTurn
+                    LocalBattleFx.current?.deciding?.invoke(false) == true -> s.opponentDeciding
                     else        -> s.opponentTurn
                 },
                 round = "${s.round} ${gs.turnNumber}", active = myTurn,

@@ -20,14 +20,14 @@ import kotlin.math.sin
 
 private fun BattleFx.card3() = slot ?: V(W / 2, GY - 190)
 /** Místo pro předmět vedle zahrané karty. */
-private fun BattleFx.spot3(dx: Double = 175.0, dy: Double = 0.0) = card3().let { V(it.x - dir * dx, it.y + dy) }
+internal fun BattleFx.spot3(dx: Double = 175.0, dy: Double = 0.0) = card3().let { V(it.x - dir * dx, it.y + dy) }
 /** Ruka hrajícího a soupeře (přibližný střed). */
-private fun BattleFx.hand3(own: Boolean): V = if ((dir > 0) == own) V(W / 2, H - 60) else V(W / 2, 30.0)
+internal fun BattleFx.hand3(own: Boolean): V = if ((dir > 0) == own) V(W / 2, H - 60) else V(W / 2, 30.0)
 /** Náběh a doznění: 0 → 1 → 0. */
 internal fun BattleFx.env(t: Double, a: Double, end: Double, b: Double) = eo(clamp(t / a)) * clamp((end - t) / b)
 
 /** Světélko letící obloukem; na konci se rozprskne. */
-private fun BattleFx.wisp(x0: Double, y0: Double, x1: Double, y1: Double, F: Double, c: Int, z: Double = 40.0, bow: Double = 0.0, end: () -> Unit = {}) {
+internal fun BattleFx.wisp(x0: Double, y0: Double, x1: Double, y1: Double, F: Double, c: Int, z: Double = 40.0, bow: Double = 0.0, end: () -> Unit = {}) {
     var t = 0.0; var x = x0; var y = y0; val l = hypotV(x1 - x0, y1 - y0); val nx = -(y1 - y0) / l; val ny = (x1 - x0) / l
     cust({ g -> g.add { g.alpha = .6; g.blit(glow(c), x, y, z * 1.9); g.alpha = .95; g.blit(glow(0xFFFFFF), x, y, z * .5) } }) { dt ->
         t += dt; val e = clamp(t / F); val q = e * e * (3 - 2 * e); val b = sin(q * PI) * bow; x = lerp(x0, x1, q) + nx * b; y = lerp(y0, y1, q) + ny * b
@@ -38,7 +38,7 @@ private fun BattleFx.wisp(x0: Double, y0: Double, x1: Double, y1: Double, F: Dou
 private fun hypotV(x: Double, y: Double) = kotlin.math.hypot(x, y).coerceAtLeast(1.0)
 
 /** Předmět, který se vynoří, vznáší a rozplyne; [more] kreslí okolo něj. */
-private fun BattleFx.relic(im: Spr, p: V, zh: Double, D: Double, c: Int, flip: Boolean = false, rot: (Double) -> Double = { .05 * sin(it * 4) }, sy: (Double) -> Double = { 1.0 }, more: (G, Double, Double) -> Unit = { _, _, _ -> }, step: (Double, Double) -> Unit = { _, _ -> }) {
+internal fun BattleFx.relic(im: Spr, p: V, zh: Double, D: Double, c: Int, flip: Boolean = false, rot: (Double) -> Double = { .05 * sin(it * 4) }, sy: (Double) -> Double = { 1.0 }, more: (G, Double, Double) -> Unit = { _, _, _ -> }, step: (Double, Double) -> Unit = { _, _ -> }) {
     var t = 0.0; val w = zh * im.w / im.h; val l = light(p.x, p.y, zh * 2.2, 0, c)
     repeat(3) { smoke(p.x + rnd(-30, 30), p.y + zh * .3, rnd(-40, 40), rnd(-30, 0), 30, rnd(80, 120), rnd(.7, 1.1), .4) }
     cust({ g ->

@@ -8,13 +8,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -323,13 +318,10 @@ private fun BusyMedallion(@DrawableRes imageRes: Int, size: Dp) {
 /** Avatar v rámečku jako v hlavním menu. */
 @Composable
 internal fun AvatarPlate(avatar: String, size: Dp, accent: Color = Gold) {
-    val shape = RoundedCornerShape(size * 0.22f)
     Box(
         Modifier
             .size(size)
-            .clip(shape)
-            .background(accent.copy(alpha = 0.15f))
-            .border(1.dp, accent.copy(alpha = 0.4f), shape),
+            .portraitFrame(if (accent == Gold) null else Color(accent.red * 0.35f, accent.green * 0.35f, accent.blue * 0.35f)),
         contentAlignment = Alignment.Center
     ) {
         AvatarDisplay(avatar, sizeDp = size.value * 0.89f)
@@ -540,9 +532,7 @@ private fun LobbyPanel(
                     Modifier
                         .padding(bottom = H * 0.012f)
                         .width(centerW * 0.9f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xE6120D0A))
-                        .border(1.5.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                        .forgedTag(accent)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -608,7 +598,6 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
                 text     = s.mpConnect.uppercase(),
                 modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
                 fontSize = 19.sp,
-                glow     = true,
                 enabled  = name.isNotBlank(),
                 onClick  = { vm.connect() }
             )
@@ -758,7 +747,6 @@ private fun ErrorPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
                     text     = s.mpRetry.uppercase(),
                     modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
                     fontSize = 19.sp,
-                    glow     = true,
                     onClick  = { vm.retryConnect() }
                 )
             }

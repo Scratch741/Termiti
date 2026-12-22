@@ -8,12 +8,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -21,7 +18,7 @@ import kotlinx.coroutines.delay
 private val XpColor     = Color(0xFF7EE8A2)
 private val GoldColor   = Gold  // → GameColors.kt
 private val GemColor    = Color(0xFF6EE0F0)
-private val LevelColor  = Color(0xFFFFD700)
+private val LevelColor  = Color(0xFFF2C868)
 
 /**
  * Overlay toast vpravo dole – zobrazí odměny (XP, zlato, drahokamy, level-up).
@@ -51,7 +48,7 @@ fun RewardToastOverlay() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(end = 16.dp, bottom = 24.dp),
+            .padding(end = 4.dp, bottom = 12.dp),
         contentAlignment = Alignment.BottomEnd
     ) {
         AnimatedVisibility(
@@ -66,73 +63,45 @@ fun RewardToastOverlay() {
     }
 }
 
+/** Malé okno ve stejném kovaném rámu s bronzovou deskou jako dialogy; nová úroveň má pod sebou žár. */
 @Composable
 private fun RewardToastCard(ev: RewardNotifier.RewardEvent) {
-    // Herní panel (tmavá textura s bronzovým rámem a nýty v rozích) – stejná textura
-    // a kreslení jako PlainButton (rohy v poměru). Padding drží obsah uvnitř rámu i u nýtů.
-    Column(
+    val title = if (ev.levelUp) "LEVEL ${ev.newLevel}" else ev.source
+    val icon  = if (ev.levelUp) R.drawable.trophy_icon else ev.iconRes
+    Row(
         modifier = Modifier
-            .widthIn(min = 160.dp, max = 260.dp)
-            .buttonTexture(R.drawable.plain_button_longer)
-            .padding(horizontal = 16.dp, vertical = 11.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+            .padding(12.dp)                       // místo pro žár a drápy rámu během příjezdu
+            .then(if (ev.levelUp) Modifier.forgedGlow(Color(0xFFFF8A30)) else Modifier)
+            .widthIn(min = 190.dp, max = 300.dp)
+            .dialogFrame(26.dp)
+            .padding(horizontal = 20.dp, vertical = 13.dp),
+        verticalAlignment     = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        // Zdroj (quest název apod.) – skryj při level-upu, tam ho nahrazuje banner
-        if (ev.source.isNotEmpty() && !ev.levelUp) {
-            Row(
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                ev.iconRes?.let {
-                    Image(painterResource(it), contentDescription = null, modifier = Modifier.size(14.dp), contentScale = ContentScale.Fit)
-                }
-                Text(
-                    ev.source,
-                    color      = Gold,
-                    fontSize   = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign  = TextAlign.Center,
-                    maxLines   = 2
-                )
+        if (icon != null) Box(Modifier.size(36.dp).forgedDisc(), contentAlignment = Alignment.Center) {
+            Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp), contentScale = ContentScale.Fit)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (title.isNotEmpty()) Text(
+                title,
+                style    = obsLabelStyle(if (ev.levelUp) 17.sp else 12.sp, if (ev.levelUp) LevelColor else Color(0xFFFFE2A6)).copy(shadow = DialogTextShadow),
+                maxLines = 2
+            )
+            if (ev.note.isNotEmpty()) Text(ev.note, style = obsLabelStyle(9.5.sp, ObsText).copy(shadow = DialogTextShadow))
+            // Odměny (čistě informační bublina – např. splněný quest – je nemá)
+            if (ev.xp > 0 || ev.gold > 0 || ev.gems > 0) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (ev.xp   > 0) RewardChip(R.drawable.star_icon,     "+${ev.xp} XP", XpColor)
+                if (ev.gold > 0) RewardChip(R.drawable.goldcoin_icon, "+${ev.gold}",  GoldColor)
+                if (ev.gems > 0) RewardChip(R.drawable.diamond_icon,  "+${ev.gems}",  GemColor)
             }
-        }
-        if (ev.note.isNotEmpty()) {
-            Text(ev.note, color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        }
-
-        // Level-up banner
-        if (ev.levelUp) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Image(painterResource(R.drawable.trophy_icon), contentDescription = null, modifier = Modifier.size(14.dp))
-                Text(
-                    "LEVEL ${ev.newLevel}!",
-                    color      = LevelColor,
-                    fontSize   = 13.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
-        }
-
-        // Odměny (čistě informační toast – např. splněný quest – je nemá)
-        if (ev.xp > 0 || ev.gold > 0 || ev.gems > 0) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (ev.xp   > 0) RewardChip(R.drawable.star_icon,      "+${ev.xp} XP",  XpColor)
-            if (ev.gold > 0) RewardChip(R.drawable.goldcoin_icon,   "+${ev.gold}",   GoldColor)
-            if (ev.gems > 0) RewardChip(R.drawable.diamond_icon,    "+${ev.gems}",   GemColor)
         }
     }
 }
 
 @Composable
 private fun RewardChip(@DrawableRes iconRes: Int, value: String, color: Color) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp)
-    ) {
-        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(13.dp))
-        Text(value, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(14.dp))
+        Text(value, style = obsLabelStyle(13.sp, color).copy(shadow = DialogTextShadow))
     }
 }

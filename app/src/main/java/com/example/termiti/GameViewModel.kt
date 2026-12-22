@@ -1,5 +1,6 @@
 package com.example.termiti
 
+import androidx.compose.runtime.mutableStateOf
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -69,6 +70,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Zastaví vše, co dosud rozehraná hra naplánovala. Volat před novou hrou a při odchodu. */
     private fun cancelGameJobs() {
+        clearQueue()
         gameScope.coroutineContext[Job]?.cancel()
         gameScope = newGameScope()
     }
@@ -562,6 +564,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     // Příznak: karta s Rozhodnutím je ve vzduchu (animace letu), overlay se teprve zobrazí.
     // Blokuje playCard, aby hráč nemohl zahrát další kartu v tomto 330ms okně.
     private var awaitingDecisionOverlay : Boolean   = false
+    /** Hráč právě vybírá (nebo se výběr hned otevře) – animace karty počká ([BattleFxHost.deciding]). */
+    val decisionOpen: Boolean get() = awaitingDecisionOverlay || pendingDecision.value != null
 
     fun toggleMulliganCard(cardId: String) {
         // Tutoriál: vybrat jde jen karta, kterou skript chce vyměnit
@@ -700,7 +704,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun buildDecisionState(fx: CardEffect, options: List<Card>): DecisionState = when (fx) {
         is CardEffect.DecisionBurnOpponent   -> DecisionState(ls.decisionTitle, ls.decisionBurnOpponent, options)
-        is CardEffect.DecisionChooseType     -> DecisionState(ls.decisionTitle, ls.decisionChooseType.format(fx.cardType), options)
+        is CardEffect.DecisionChooseType     -> DecisionState(ls.decisionTitle, ls.decisionChooseType.format(chooseTypeLabel(fx.cardType, ls)), options)
         is CardEffect.DecisionFromDiscard    -> DecisionState(ls.decisionTitle, ls.decisionFromDiscard, options)
         is CardEffect.DecisionFromDeck       -> DecisionState(ls.decisionTitle, ls.decisionFromDeck, options)
         is CardEffect.DecisionDrawFromDeck   -> DecisionState(ls.decisionTitle, ls.decisionDrawFromDeck, options)
@@ -709,6 +713,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         is CardEffect.PeekAndStealHand       -> DecisionState(ls.decisionPeekTitle, ls.decisionPeekSubtitle, options)
         is CardEffect.DecisionConvertResource -> DecisionState(ls.decisionConvertTitle, ls.decisionConvertFrom, options)
         is CardEffect.DecisionDispelAura     -> DecisionState(ls.decisionDispelTitle, ls.decisionDispel, options)
+        is CardEffect.DecisionStealAura      -> DecisionState(ls.decisionTitle, ls.decisionSteal, options)
+        is CardEffect.DecisionCastAura       -> DecisionState(ls.decisionTitle, if (fx.curse) ls.decisionCastCurse else ls.decisionCastAura, options)
         is CardEffect.DecisionChooseEffect   -> DecisionState(ls.decisionWarTitle, ls.decisionWar, options)
         is CardEffect.DecisionDiscardCopies  -> DecisionState(ls.decisionTitle, ls.decisionChronicle.format(fx.copies), options)
         is CardEffect.DecisionChooseResource -> if (fx.drain) DecisionState(ls.decisionDrainTitle, ls.decisionDrainSubtitle, options)
@@ -757,9 +763,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         when (effect) {
             is CardEffect.DecisionDispelAura -> dispelChosenAura(chosen.id, player, ai)?.let { noteLastPlay(true, ls.logNoteDispel.format(it)) }
+            is CardEffect.DecisionStealAura -> stealChosenAura(chosen.id, player, ai)?.let { noteLastPlay(true, ls.logNoteSteal.format(it)) }
             is CardEffect.DecisionChooseEffect -> chosen.id.removePrefix("__eff_").toIntOrNull()?.let { effect.options.getOrNull(it) }?.let { effs ->
                 applyEffects(effs, player, ai, allCards)
                 log.appendLog(ls.logWar.format(effectOptionText(effs, ls)))
+            }
+            is CardEffect.DecisionCastAura -> {
+                applyEffects(chosen.effects, player, ai, allCards)
+                log.appendLog((if (effect.curse) ls.logCastCurse else ls.logCastAura).format(chosen.displayName))
             }
             is CardEffect.DecisionDiscardCopies -> {
                 shuffleCopiesIntoDeck(player, chosen, effect.copies)
@@ -880,6 +891,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (pendingDrawCount > 0) {
             // DrawPerCardPlayed / DrawCard efekty, které vznikly při zahraní Decision karty —
             // provedeme je teď, po výběru hráče (stejná logika jako v playCard).
+            drawingInTurn.value = isComboCard
             gameScope.launch(crashHandler) {
                 gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
                 repeat(pendingDrawCount) {
@@ -904,6 +916,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // Bez delay Compose batchuje obě změny a líznutá karta se zobrazí až při
                 // prvním deepCopy v finishTurn – tj. při lízání karty na začátku kola.
                 delay(350L)
+                drawingInTurn.value = false
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
                     gameState.value = old.copy(
@@ -967,6 +980,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         if (pendingDrawCount > 0) {
+            drawingInTurn.value = isComboCard
             gameScope.launch(crashHandler) {
                 gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
                 repeat(pendingDrawCount) {
@@ -982,6 +996,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.AI)
                 }
                 delay(350L)
+                drawingInTurn.value = false
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
                     gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.PLAYER)
@@ -1211,6 +1226,44 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    /** Hráč dolízává po combo kartě: tah mu pokračuje, takže další karty si může připravit do [playQueue]. */
+    val drawingInTurn = mutableStateOf(false)
+    /** Karty čekající na dolíznutí, v pořadí zahrání. V pravidlech jsou pořád v ruce. */
+    val playQueue = mutableStateOf<List<Card>>(emptyList())
+    private var queueJob: Job? = null
+
+    /** Zahrání z ruky: během dolízávání (nebo za čekající kartu) se karta zařadí, jinak se zahraje hned. */
+    fun playFromHand(card: Card) {
+        val queued = playQueue.value
+        if (!drawingInTurn.value && queued.isEmpty()) { playCard(card); return }
+        if (tutorialExpect != null || gameOver.value != null || gameEndPending.value) return
+        if (!PlayQueue.accepts(card, gameState.value.playerState.resources, queued)) return
+        playQueue.value = queued + card
+        if (queueJob?.isActive != true) queueJob = gameScope.launch(crashHandler) { runQueue() }
+    }
+
+    private suspend fun runQueue() {
+        while (playQueue.value.isNotEmpty()) {
+            val busy = drawingInTurn.value || decisionOpen
+            if (gameOver.value != null || gameEndPending.value ||
+                (!busy && gameState.value.activePlayer != ActivePlayer.PLAYER)) { playQueue.value = emptyList(); return }
+            if (busy) { delay(40L); continue }
+            val next = playQueue.value.first()
+            // Karta se bere z ruky znovu: mezitím mohla zlevnit (Archmág) nebo o ni hráč přišel.
+            // Když na ni nezbylo, playCard ji odmítne a zůstane v ruce.
+            val inHand = gameState.value.playerState.hand.firstOrNull { it.id == next.id }
+            if (inHand != null) playCard(inHand)
+            playQueue.value = playQueue.value.drop(1)
+            delay(420L)   // let karty do slotu, ať se dvě po sobě nepřekryjí
+        }
+    }
+
+    private fun clearQueue() {
+        queueJob?.cancel(); queueJob = null
+        playQueue.value = emptyList()
+        drawingInTurn.value = false
+    }
+
     fun playCard(card: Card) {
         val old = gameState.value
         if (old.activePlayer != ActivePlayer.PLAYER) return
@@ -1369,14 +1422,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         resetMirrorCloneInPile(player.discardPile, card, allCards)
         updateCloneCards(player.hand, player.lastPlayedCard, allCards)
 
-        fun isDecisionFx(fx: CardEffect) =
-            fx is CardEffect.DecisionBurnOpponent || fx is CardEffect.DecisionChooseType    ||
-            fx is CardEffect.DecisionFromDiscard  || fx is CardEffect.DecisionFromDeck      ||
-            fx is CardEffect.DecisionDrawFromDeck || fx is CardEffect.DecisionMine          ||
-            fx is CardEffect.SmartJoker           || fx is CardEffect.PeekAndStealHand      ||
-            fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource ||
-            fx is CardEffect.DecisionDispelAura   || fx is CardEffect.DecisionChooseEffect  ||
-            fx is CardEffect.DecisionDiscardCopies
+        fun isDecisionFx(fx: CardEffect) = fx.isDecision
 
         var decisionFx: CardEffect? = card.effects.firstOrNull { isDecisionFx(it) }
 
@@ -1435,6 +1481,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             val isComboCard = card.isCombo || nextComboBoost
             // Předchozí karta ještě čeká na animaci / hraje → líz až za frontou animací (i této karty)
             val fxQueued = BattleFxClock.pending > 0
+            drawingInTurn.value = isComboCard && traps.isEmpty()
             gameScope.launch(crashHandler) {
                 // Zamkni hráče během lízání
                 if (traps.isEmpty()) gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
@@ -1468,6 +1515,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // prvním deepCopy v finishTurn – tj. při lízání karty na začátku kola.
                 applyLateHandCost()
                 delay(350L)
+                drawingInTurn.value = false
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
                     gameState.value = old.copy(
@@ -1592,7 +1640,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Hráč explicitně ukončí tah (po sehrání combo karet). */
     fun endPlayerTurn() {
         val old = gameState.value
-        if (old.activePlayer != ActivePlayer.PLAYER) return
+        if (old.activePlayer != ActivePlayer.PLAYER || playQueue.value.isNotEmpty()) return
         if (tutorialExpect != null) return   // skript tutoriálu ukončení tahu nikde nečeká
         val player = old.playerState.deepCopy()
         val ai     = old.aiState.deepCopy()
@@ -1603,7 +1651,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun waitTurn() {
         val old = gameState.value
-        if (old.activePlayer != ActivePlayer.PLAYER || gameOver.value != null) return
+        if (old.activePlayer != ActivePlayer.PLAYER || gameOver.value != null || playQueue.value.isNotEmpty()) return
         if (tutorialExpect != null) return   // skript tutoriálu ukončení tahu nikde nečeká
         val player = old.playerState.deepCopy()
         val ai     = old.aiState.deepCopy()
@@ -1618,6 +1666,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun discardCard(card: Card) {
         val old = gameState.value
         if (old.activePlayer != ActivePlayer.PLAYER) return
+        if (playQueue.value.isNotEmpty()) return
         if (playerDiscardUsed.value) return   // zahození jen 1× za kolo
         // Tutoriál: zahodit jde jen karta, kterou skript právě čeká
         if (tutorialBlocks(TutExpect.Discard(card.baseId))) return
@@ -1876,7 +1925,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                it is CardEffect.SmartJoker           || it is CardEffect.PeekAndStealHand   ||
                                                it is CardEffect.DecisionChooseResource || it is CardEffect.DecisionConvertResource ||
                                                it is CardEffect.DecisionDispelAura || it is CardEffect.DecisionChooseEffect ||
-                                               it is CardEffect.DecisionDiscardCopies }
+                                               it is CardEffect.DecisionDiscardCopies || it is CardEffect.DecisionCastAura ||
+                                               it is CardEffect.DecisionStealAura }
                                     ?: emptyList()
                             aiCard.effects.any { it is CardEffect.Clone } ->
                                 ai.lastPlayedCard?.effects
@@ -1886,7 +1936,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                it is CardEffect.SmartJoker           || it is CardEffect.PeekAndStealHand   ||
                                                it is CardEffect.DecisionChooseResource || it is CardEffect.DecisionConvertResource ||
                                                it is CardEffect.DecisionDispelAura || it is CardEffect.DecisionChooseEffect ||
-                                               it is CardEffect.DecisionDiscardCopies }
+                                               it is CardEffect.DecisionDiscardCopies || it is CardEffect.DecisionCastAura ||
+                                               it is CardEffect.DecisionStealAura }
                                     ?: emptyList()
                             else -> emptyList()
                         }
@@ -1992,9 +2043,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                 is CardEffect.DecisionDispelAura -> bestDispel(ai, player)?.let { id ->
                                     dispelChosenAura(id, ai, player)?.let { noteLastPlay(false, ls.logNoteDispel.format(it)) }
                                 }
+                                is CardEffect.DecisionStealAura -> bestSteal(ai, player)?.let { id ->
+                                    stealChosenAura(id, ai, player)?.let { noteLastPlay(false, ls.logNoteSteal.format(it)) }
+                                }
                                 is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, player))?.let { effs ->
                                     applyEffects(effs, ai, player, allCards)
                                     log.appendLog(ls.logAiWar.format(effectOptionText(effs, ls)))
+                                }
+                                is CardEffect.DecisionCastAura -> bestCast(buildDecisionOptions(fx, ai, player))?.let { c ->
+                                    applyEffects(c.effects, ai, player, allCards)
+                                    log.appendLog((if (fx.curse) ls.logAiCastCurse else ls.logAiCastAura).format(c.displayName))
                                 }
                                 is CardEffect.DecisionDiscardCopies -> bestChronicle(ai, aiCard.id)?.let { c ->
                                     shuffleCopiesIntoDeck(ai, c, fx.copies)
@@ -3102,7 +3160,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (matchMode == null && roguePhase.value != RoguePhase.BATTLE) return
         val g = gameState.value
         val idle = g.activePlayer == ActivePlayer.PLAYER && !isMulligan.value &&
-            pendingDecision.value == null && !awaitingDecisionOverlay &&
+            pendingDecision.value == null && !awaitingDecisionOverlay && playQueue.value.isEmpty() &&
             gameOver.value == null && !gameEndPending.value &&
             g.playerState.castleHP > 0 && g.aiState.castleHP > 0
         if (idle) snapshotRogueBattle("PLAYER_IDLE")

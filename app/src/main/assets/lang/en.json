@@ -12,10 +12,10 @@
     "confirm": "Confirm",
     "back": "← BACK",
     "settings": "SETTINGS",
-    "music": "🎵  Music",
-    "soundEffects": "🔊  Sound Effects",
-    "languageLabel": "🌐  Language",
-    "playStyleLabel": "🃏  Playing cards",
+    "music": "Music",
+    "soundEffects": "Sound Effects",
+    "languageLabel": "Language",
+    "playStyleLabel": "Playing cards",
     "playStyleTap": "Tap",
     "playStyleDrag": "Drag",
     "playStyleTapHint": "Tap a card to play it, swipe it up to discard.",
@@ -36,6 +36,7 @@
     "arenaDragDiscard": "Down to discard",
     "arenaDiscardUsed": "Only 1 discard per turn",
     "opponentTurn": "OPPONENT'S TURN",
+    "opponentDeciding": "CHOOSING…",
     "endTurn": "End Turn",
     "endCombo": "End Combo",
     "waitingTurn": "Waiting…",
@@ -92,6 +93,8 @@
     "logDispel": "Cleansing: removed aura %s",
     "logAiDispel": "AI removed aura %s",
     "logNoteDispel": "Aura removed: %s",
+    "decisionSteal": "Choose the opponent's aura to **steal**",
+    "logNoteSteal": "Aura stolen: %s",
     "logNoteCleanse": "Curses removed: %s",
     "logNoteNoCurse": "No curse to remove",
     "logNoteDamage": "Damage: %d",
@@ -110,6 +113,12 @@
     "logAuraForeman": "%s: %s BUILD card costs %d less",
     "logAuraCripple": "%s: %s damage this turn −%d",
     "decisionWarTitle": "WAR COUNCIL",
+    "decisionCastCurse": "Choose a curse to **cast** on the opponent",
+    "decisionCastAura": "Choose an aura to **activate**",
+    "logCastCurse": "Cast on the opponent: %s",
+    "logCastAura": "Aura activated: %s",
+    "logAiCastCurse": "AI cast on you: %s",
+    "logAiCastAura": "AI activated aura: %s",
     "decisionWar": "Choose **one** option",
     "effAttack": "Attack for %d.",
     "effWall": "Walls +%d.",
@@ -120,7 +129,7 @@
     "logChronicle": "Chronicler: %d× %s into the deck",
     "logAiChronicle": "AI shuffled %d× %s into its deck",
     "auraKeyword": "**Aura (X):** triggers at the start of the turn, for X turns.",
-    "curseKeyword": "**Curse (X):** hits the opponent at the start of their turn, for X turns; takes one of their aura slots. Cleansing removes it.",
+    "curseKeyword": "**Curse (X):** hits the opponent at the start of their turn, for X turns. Cleansing removes it.",
     "resultVictory": "VICTORY!",
     "resultDefeat": "DEFEAT",
     "resultDraw": "DRAW",
@@ -153,10 +162,10 @@
     "catDefense": "Defense",
     "catResources": "Resources",
     "catMines": "Mines",
-    "catCombo": "🔗 Combo",
+    "catCombo": "Combo",
     "catDecision": "Decision",
     "catOther": "Other",
-    "dbFilterUnlocked": "🔓 Unlocked",
+    "dbFilterUnlocked": "Unlocked",
     "dbDisassemble": "Disenchant",
     "dbDustGain": "+%d dust",
     "dbDustCost": "−%d dust",
@@ -197,8 +206,8 @@
     "mulliganWaitingOpponentTimer": "Waiting for opponent… (%ds)",
     "mulliganInstruction": "Tap the cards you want to **swap** for new ones from your deck",
     "onlineUnknownCardDesc": "Your version of the game doesn't know this card. Update the app to see what it does.",
-    "onlineMaintenanceSoon": "🔧 Server maintenance at %1$s (in %2$s). The queue closes 30 min before.",
-    "onlineMaintenanceClosed": "🔧 Server maintenance at %1$s (in %2$s). New games can't be started now.",
+    "onlineMaintenanceSoon": "Server maintenance at %1$s (in %2$s). The queue closes 30 min before.",
+    "onlineMaintenanceClosed": "Server maintenance at %1$s (in %2$s). New games can't be started now.",
     "mulliganSelected": "**Selected: %d** — tap again to deselect",
     "mulliganPlayNoSwap": "Play without swapping",
     "mulliganSwap": "Swap",
@@ -411,9 +420,9 @@
     "logActorAi": "AI",
     "logVerbPlayed": "played",
     "logVerbDiscarded": "discarded",
-    "logVerbBurned": "🔥 burned",
+    "logVerbBurned": "burned",
     "logVerbOverdrew": "overdrew",
-    "logVerbStolen": "🃏 stole",
+    "logVerbStolen": "stole",
     "logBurnedFromOppDeck": "You discarded from opponent's deck: %s",
     "logChose": "You chose: %s",
     "logTookFromDiscard": "You took from the discard pile: %s",
@@ -557,8 +566,8 @@
     "onlineWaitReconnect": "Waiting for them to reconnect…",
     "onlineConnLost": "Connection lost",
     "onlineReconnecting": "Reconnecting…",
-    "onlineYouFirst": "⚔ You go first",
-    "onlineOppFirst": "⏳ Opponent goes first",
+    "onlineYouFirst": "You go first",
+    "onlineOppFirst": "Opponent goes first",
     "onlineGameOver": "Game over",
     "onlineDraw": "Draw!",
     "onlineDrawEqual": "Both sides have the same castle",
@@ -1653,6 +1662,38 @@
     "187": {
       "name": "War Priest",
       "desc": "Attack for 9. Put a random aura on yourself."
+    },
+    "188": {
+      "name": "Soul Hunter",
+      "desc": "Attack for 10. **Decision:** choose 1 curse and cast it."
+    },
+    "189": {
+      "name": "Standard Bearer",
+      "desc": "Attack for 8. Draw an aura card. | **Discard:** gain a random aura card."
+    },
+    "190": {
+      "name": "Rune Mason",
+      "desc": "Wall +5. **Decision:** choose 1 aura and activate it."
+    },
+    "191": {
+      "name": "Cursed Gate",
+      "desc": "Wall +8. **Aura (2):** when the opponent attacks, they get a random curse (once per turn)."
+    },
+    "192": {
+      "name": "Book of Curses",
+      "desc": "**Decision:** choose 1 curse card from the game. It costs 2 less. [Combo]"
+    },
+    "193": {
+      "name": "Rune Awakening",
+      "desc": "**Decision:** activate 1 aura from the game. | **Discard:** shuffle in 2 aura cards."
+    },
+    "194": {
+      "name": "Shrine Breaker",
+      "desc": "Attack for 7. Remove a random aura from the opponent."
+    },
+    "195": {
+      "name": "Rune Thief",
+      "desc": "**Decision:** steal 1 aura from the opponent. If they have none, chaos +3."
     }
   },
   "abilities": {

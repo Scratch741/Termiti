@@ -2,12 +2,10 @@ package com.example.termiti
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -95,9 +93,7 @@ fun ReplayOverlay(
                 // Zavřít
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, TextMuted.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
+                        .forged(Forged.IDLE)
                         .clickable { onClose() }
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
@@ -253,13 +249,7 @@ private fun ReplayNavBtn(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = if (enabled) 0.10f else 0.03f))
-            .border(
-                1.dp,
-                color.copy(alpha = if (enabled) 0.45f else 0.10f),
-                RoundedCornerShape(10.dp)
-            )
+            .forged(if (enabled) Forged.IDLE else Forged.OFF)
             .then(if (enabled) Modifier.clickable { onClick() } else Modifier)
             .padding(
                 horizontal = if (large) 20.dp else 14.dp,

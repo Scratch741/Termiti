@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.Size
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -198,6 +199,14 @@ fun ArenaHand(
         // Sousedé zaměřené karty uhnou do stran, aby zvětšená karta nikoho nepřekrývala
         val push = if (focusIdx < 0) 0f else ((cardW * FOCUS_SCALE - step) / 2f).coerceAtLeast(0f) * 0.75f
 
+        // Světlo pod kartami se pomalu přelévá; hodiny jsou jedny pro celou ruku, čtou se až při kreslení
+        // a běží jen když je co zahrát
+        val flowing = dragMode && isPlayerTurn && hand.any { it.isXCost || (playerResources[it.costType] ?: 0) >= it.effectiveCost }
+        val flow = if (flowing) androidx.compose.animation.core.rememberInfiniteTransition(label = "handLight").animateFloat(
+            0f, 2f * Math.PI.toFloat(),
+            androidx.compose.animation.core.infiniteRepeatable(tween(HAND_LIGHT_MS, easing = androidx.compose.animation.core.LinearEasing)), label = "flow"
+        ) else null
+
         hand.forEachIndexed { idx, card ->
             val handKey = handKeys[idx]
             key(handKey) {
@@ -226,8 +235,12 @@ fun ArenaHand(
                 val asc by animateFloatAsState(ts, spec, label = "fanScale")
 
                 val affordable = card.isXCost || (playerResources[card.costType] ?: 0) >= card.effectiveCost
-                val playable   = isPlayerTurn && affordable
+                // Tutoriál: barevná je jen karta, kterou krok chce; jiná se z tažení hned vrátí do ruky
+                val playable   = isPlayerTurn && affordable && (tutorialCardBaseId == null || card.baseId == tutorialCardBaseId)
                 val discardOk  = isPlayerTurn && canDiscard
+
+                val met = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp)
+                val light = if (dragMode) handLight(card, playable, met) else null
 
                 val conjureIdx = remember(card.id) { newIds.filter { it in conjured }.indexOf(card.id) }
                 val appearIdx = remember(card.id) { newIds.filter { it !in conjured }.indexOf(card.id) }
@@ -292,6 +305,10 @@ fun ArenaHand(
                                 with(cardShadow) { draw(Size(size.width + 2 * pad, size.height + 2 * pad)) }
                             }
                         }
+                        // Světlo zpod karty je mimo její texturu (HAND_TEX) → smí se hýbat, karta se nepřekresluje
+                        .then(if (light != null) Modifier.cardGlow(light, { (flow?.value ?: 0f) + idx * 1.3f }) {
+                            (if (card.isMorphing && !playable) .4f else 1f) * (1f - conj.value)
+                        } else Modifier)
                         // Dotyk = zaměřit (v přiblížené ruce), klepnutí = přiblížit a zaměřit.
                         // Jen sleduje (Initial), nic nekonzumuje – tažení a dlouhý stisk běží dál.
                         // Pohyb prstu se měří v kořeni: karta se pod prstem zvedá a zvětšuje a její místní
@@ -327,7 +344,7 @@ fun ArenaHand(
                         .then(if (dragMode && isPlayerTurn) Modifier.cardDragToPlay(
                             card         = card,
                             canPlay      = playable,
-                            canDiscard   = discardOk,
+                            canDiscard   = discardOk && (tutorialCardBaseId == null || card.baseId == tutorialCardBaseId),
                             // Zóny tažení podle pásu ruky v klidu (plocha ruky je vyšší kvůli zaměřené kartě)
                             handBounds   = { handRect?.let { Rect(it.left, it.bottom - bandPx, it.right, it.bottom) } },
                             onPlay       = { onPlayCard(card) },
@@ -336,23 +353,23 @@ fun ArenaHand(
                             slopDp       = HAND_DRAG_SLOP,
                             rotation     = { ar },
                             handScale    = { asc },
-                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
+                            conditionMet = met,
                             xPreview     = cardPreviewInput(card, playerResources)
                         ) else Modifier)
                 ) {
                   // Karta = hotová textura: zaoblený ořez a texty v natočené, měnící se vrstvě jsou pro
                   // RenderThread drahé (8 karet při přiblížení 12–15 ms na snímek, při 120 Hz je čas 8,3).
                   // Textura má rovnou velikost zaměřené karty (HAND_TEX), takže je ostrá i přiblížená a při
-                  // změně velikosti se nepřekresluje. Přesah 10 dp kvůli záři rámečku.
+                  // změně velikosti se nepřekresluje. Přesah 16 dp kvůli světlu zpod karty (cardGlow).
                   Box(
                     Modifier
                         .then(if (conjMask != null) Modifier.conjured(conj, conjMask) else Modifier)
-                        .requiredSize(120.dp, 160.dp),
+                        .requiredSize(132.dp, 172.dp),
                     contentAlignment = Alignment.Center
                   ) {
                    Box(
                     Modifier
-                        .requiredSize(120.dp * HAND_TEX, 160.dp * HAND_TEX)
+                        .requiredSize(132.dp * HAND_TEX, 172.dp * HAND_TEX)
                         .graphicsLayer {
                             scaleX = 1f / HAND_TEX; scaleY = 1f / HAND_TEX
                             compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
@@ -360,21 +377,23 @@ fun ArenaHand(
                     contentAlignment = Alignment.Center
                    ) {
                     // Samostatný Box: ve stejném řetězu by vrstva měla velikost vnitřního requiredSize a kartu by ořízla
-                    Box(Modifier.requiredSize(120.dp, 160.dp).graphicsLayer { scaleX = HAND_TEX; scaleY = HAND_TEX }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.requiredSize(132.dp, 172.dp).graphicsLayer { scaleX = HAND_TEX; scaleY = HAND_TEX }, contentAlignment = Alignment.Center) {
                     CardView(
                         card         = card,
                         canPlay      = playable,
                         isComboCard  = card.isCombo,
                         discardMode  = false,
+                        ownLight     = !dragMode,
+                        dim          = !playable,   // mimo můj tah ztmavnou všechny
                         onClick      = { if (!dragMode) onPlayCard(card) },
                         onDiscard    = if (discardOk && !dragMode) { { onDiscardCard(card) } } else null,
                         onLongPress  = if (onLongPressCard != null) { { onLongPressCard(card) } } else null,
                         xPreview     = cardPreviewInput(card, playerResources),
-                        conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp)
+                        conditionMet = met
                     )
                     // Tutoriál: karta, kterou má hráč zahrát / zahodit, svítí zlatě (nad kartou)
                     if (tutorialCardBaseId != null && card.baseId == tutorialCardBaseId)
-                        Box(Modifier.requiredSize(102.dp, 142.dp).tutorialGlow(true, corner = 8.dp))
+                        Box(Modifier.requiredSize(102.dp, 142.dp).tutorialCardGlow())
                     }
                    }
                   }
@@ -383,3 +402,6 @@ fun ArenaHand(
         }
     }
 }
+
+/** Jak dlouho se světlo pod kartami přelévá dokola. */
+private const val HAND_LIGHT_MS = 7000

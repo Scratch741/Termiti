@@ -72,6 +72,8 @@ const val AURA_FOREMAN = "FOREMAN"
 const val AURA_BLEED = "BLEED"
 /** Strážní věže (kletba na soupeři): na začátku tahu vlastníka ztratí amount útoku. */
 const val AURA_WATCH = "WATCH"
+/** Prokletá brána: když soupeř ubere vlastníkovi hrad nebo hradby, dostane amount náhodných kleteb (1× za jeho tah, [PlayerState.gateFired]). */
+const val AURA_CURSED_GATE = "CURSED_GATE"
 /** Kletby blokující doly (dřív „zablokuj důl na X kol“): každá karta má svou, Velká sabotáž blokuje 2 doly jednou kletbou. */
 const val AURA_SHELLING = "SHELLING"            // Dělostřelectvo – důl kamene
 const val AURA_TUNNELS = "TUNNELS"              // Tunely – důl útoku
@@ -114,7 +116,8 @@ const val SKELETON_ID = "166"
 val RANDOM_AURAS = listOf(Triple(AURA_BONFIRE, 2, 3), Triple(AURA_FORGE, 3, 3), Triple(AURA_OBSERVATORY, 3, 1),
     Triple(AURA_SHRINE, 3, 3), Triple(AURA_QUARRY, 3, 3), Triple(AURA_MASONS, 3, 7), Triple(AURA_CAMP, 2, 5),
     Triple(AURA_BLOOD_MOON, 2, 3), Triple(AURA_LEGION, 3, 5), Triple(AURA_ALTAR, 3, 3), Triple(AURA_FOREMAN, 3, 1),
-    Triple(AURA_DRUMS, 2, 2), Triple(AURA_ZEAL, 2, 2), Triple(AURA_FLOW, 2, 2))
+    Triple(AURA_DRUMS, 2, 2), Triple(AURA_ZEAL, 2, 2), Triple(AURA_FLOW, 2, 2),
+    Triple(AURA_CURSED_GATE, 2, 1))
 /** Kletby – aury, které na hráče seslal soupeř (Průzkumník je neruší). */
 val CURSE_AURAS = setOf(AURA_PLAGUE, AURA_SINKHOLE, AURA_CRIPPLE, AURA_LEECH, AURA_PRICE, AURA_HEX, AURA_BLEED, AURA_WATCH) + MINE_BLOCK_AURAS.keys
 /** Prokletý idol: náhodná kletba na soupeře (druh, kola, hodnota) – stejné jako na kartách, ze kterých pochází. */
@@ -129,7 +132,7 @@ val RANDOM_CURSES = listOf(
 val AURA_SOURCE = mapOf(AURA_WARD to "156", AURA_MASONS to "157", AURA_CAMP to "158", AURA_BLOOD_MOON to "C49", AURA_PLAGUE to "C50",
     AURA_BONFIRE to "160", AURA_FORGE to "161", AURA_OBSERVATORY to "162", AURA_SINKHOLE to "C51", AURA_CRIPPLE to "163",
     AURA_LEGION to "168", AURA_SHRINE to "171", AURA_QUARRY to "172", AURA_ALTAR to "174", AURA_LICH to "175", AURA_CODEX to "185", AURA_CROWN to "186", AURA_LEECH to "176", AURA_PRICE to "121", AURA_HEX to "107",
-    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183", AURA_DRUMS to "027", AURA_ZEAL to "125", AURA_FLOW to "126",
+    AURA_FOREMAN to "178", AURA_BLEED to "179", AURA_WATCH to "183", AURA_DRUMS to "027", AURA_ZEAL to "125", AURA_FLOW to "126", AURA_CURSED_GATE to "191",
     AURA_SHELLING to "021", AURA_TUNNELS to "061", AURA_SABOTAGE to "C13", AURA_QUARRY_WRECK to "C14", AURA_TREACHERY to "C15", AURA_GREAT_SABOTAGE to "C16", AURA_FREEZE to "C09")
 
 /** Aury, které se spouštějí na začátku tahu vlastníka (viz [applyAuraTicks]). */
@@ -242,6 +245,8 @@ class PlayerState(
     var attackBonusTurn: Int = 0,
     /** Ochromení: o kolik je v tomto tahu menší každé poškození (útok na hráče, hrad i hradby). */
     var damageMalusTurn: Int = 0,
+    /** Prokletá brána už v tomto soupeřově tahu zafungovala (vynuluje začátek vlastního tahu). */
+    var gateFired: Boolean = false,
     /** Počítadlo spuštěných aur (pro animaci tiku) a druhy spuštěné naposledy. */
     var auraTickSeq: Int = 0,
     var lastAuraTick: List<String> = emptyList(),
@@ -310,6 +315,7 @@ class PlayerState(
         auras                           = auras.map { it.copy() }.toMutableList(),
         attackBonusTurn                 = attackBonusTurn,
         damageMalusTurn                 = damageMalusTurn,
+        gateFired                       = gateFired,
         auraTickSeq                     = auraTickSeq,
         lastAuraTick                    = lastAuraTick,
         cardAttackBoost                 = cardAttackBoost.toMutableMap()
@@ -324,7 +330,7 @@ class PlayerState(
      */
     fun generateResources(): List<Aura> {
         // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
-        attackBonusTurn = 0; damageMalusTurn = 0
+        attackBonusTurn = 0; damageMalusTurn = 0; gateFired = false
         auras.removeAll { it.turnsLeft <= 0 }   // pojistka: aura „0“ z minula (expireAuras se nezavolalo)
         // Kletby na doly platí v tomto tahu, pokud trvaly na jeho začátku (Kletba (1) = 1 tah bez produkce)
         val blockedNow = auras.flatMap { MINE_BLOCK_AURAS[it.kind].orEmpty() }.toSet()
@@ -427,7 +433,5 @@ fun cursePower(a: Aura, caster: PlayerState): Aura =
 
 /** Karty, které sesílají kletbu – pro Temný kodex / Prokletou korunu (bez nich samých). Server curseCardPool. */
 private val CURSE_CARD_EXCLUDE = setOf("185", "186")
-fun curseCardPool(allCards: List<Card>): List<Card> = allCards.filter { c ->
-    !c.isPlaceholder && c.id !in CURSE_CARD_EXCLUDE &&
-        c.effects.any { it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS }
-}
+fun curseCardPool(allCards: List<Card>): List<Card> = allCards.filter { !it.isPlaceholder && it.isCurseCard }
+val Card.isCurseCard: Boolean get() = id !in CURSE_CARD_EXCLUDE && effects.any { it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS }

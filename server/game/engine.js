@@ -94,6 +94,8 @@ function addAura(state, kind, turns, amount = 0) {
   state.auras.push({ kind, turnsLeft: turns, amount });
   return true;
 }
+/** Aury, které jde ukrást (kletby ne, dosluhující také ne). Klient stealableAuras. */
+function stealableAuras(p) { return (p.auras || []).filter(a => !CURSE_AURAS.has(a.kind) && a.turnsLeft > 0); }
 /**
  * Sešle kletbu [kind] na [opponent] za hráče [self]. Temný kodex (aura CODEX, ∞) přidá kola.
  * Sílu Prokleté koruny řeší až tik (cursePower) – platí i pro kletby seslané dřív. Klient castCurse.
@@ -112,6 +114,25 @@ const CURSE_CARD_EXCLUDE = new Set(['185', '186']);
 function curseCardPool() {
   return ALL_CARDS.filter(c => !c.isPlaceholder && !CURSE_CARD_EXCLUDE.has(c.id) &&
     c.effects.some(e => (e.type === 'AddAura' && e.onOpponent && CURSE_AURAS.has(e.kind))));
+}
+/** Zrcadlo / Klon, který neměl co kopírovat – kopírovat ho by se zacyklilo. Klient Card.isCopyCard. */
+function isCopyCard(c) { return c.effects.some(e => e.type === 'Mirror' || e.type === 'Clone'); }
+/** Karta s aurou na hráče (ne kletba). Klient Card.isAuraCard. */
+function isAuraCard(c) { return c.effects.some(e => (e.type === 'AddAura' && !e.onOpponent) || e.type === 'Ward'); }
+/**
+ * Nabídka DecisionCastAura: [{ kind, turns, amount }] – co se na cíl vejde, přednostně druhy, které tam nejsou. Klient castChoices.
+ */
+function castChoices(fx, self, opponent) {
+  const auras = (fx.curse ? opponent : self).auras || [];
+  const has   = k => auras.some(a => a.kind === k);
+  const slot  = auras.filter(a => CURSE_AURAS.has(a.kind) === !!fx.curse).length < MAX_AURAS;
+  return shuffle((fx.curse ? RANDOM_CURSES : RANDOM_AURAS).map(([kind, turns, amount]) => ({ kind, turns, amount })))
+    .filter(p => slot || has(p.kind)).sort((x, y) => has(x.kind) - has(y.kind)).slice(0, fx.picks || 3);
+}
+/** Provede volbu z castChoices. */
+function castChosenAura(fx, cast, self, opponent) {
+  if (fx.curse) castCurse(self, opponent, cast.kind, cast.turns, cast.amount);
+  else addAura(self, cast.kind, cast.turns, cast.amount);
 }
 
 /** Kletby blokující doly (dřív BlockMine): druh → blokované doly. Klient MINE_BLOCK_AURAS. */
@@ -148,7 +169,7 @@ const PERMANENT_AURAS = new Set(['LICH', 'CODEX', 'CROWN']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
-  FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126',
+  FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126', CURSED_GATE: '191',
   SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16', FREEZE: 'C09' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
@@ -157,7 +178,7 @@ const SKELETON_ID = '166';
 /** Náhodná aura (Věčný plamen při zahození, Válečný kněz): všech 11 běžných aur [druh, kola, hodnota] s hodnotami jejich karet – bez trvalých (Lich, Temný kodex, Prokletá koruna) a Neprůrazné magie. Klient RANDOM_AURAS. */
 const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1], ['SHRINE', 3, 3], ['QUARRY', 3, 3],
   ['MASONS', 3, 7], ['CAMP', 2, 5], ['BLOOD_MOON', 2, 3], ['LEGION', 3, 5], ['ALTAR', 3, 3], ['FOREMAN', 3, 1],
-  ['DRUMS', 2, 2], ['ZEAL', 2, 2], ['FLOW', 2, 2]];
+  ['DRUMS', 2, 2], ['ZEAL', 2, 2], ['FLOW', 2, 2], ['CURSED_GATE', 2, 1]];
 /** Aury „za každou zahranou kartu typu X dostaneš surovinu“: druh → [surovina, typ karty]. Klient PER_CARD_AURAS. */
 const PER_CARD_AURAS = { DRUMS: ['ATTACK', 'Útok'], ZEAL: ['CHAOS', 'Útok'], FLOW: ['CHAOS', 'Magie'] };
 /** GainResourcePerCardPlayed tohoto kola + z aktivních aur (Válečné bubny, Válečný zápal, Magický proud). Klient perCardGains. */
@@ -221,6 +242,7 @@ function generateResources(state) {
   // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
   state.attackBonusTurn = 0;
   state.damageMalusTurn = 0;
+  state.gateFired = false;   // Prokletá brána: 1× za soupeřův tah
   state.auras = (state.auras || []).filter(a => a.turnsLeft > 0);   // pojistka: aura „0“ z minula
   // Kletby na doly platí v tomto tahu, pokud trvaly na jeho začátku (Kletba (1) = 1 tah bez produkce)
   const blockedNow = new Set(state.auras.flatMap(a => MINE_BLOCK_AURAS[a.kind] || []));
@@ -679,6 +701,19 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         addAura(self, k, t, n);
         break;
       }
+      case 'DrawAuraCard': {
+        // Praporečník: karta s aurou navrch balíčku a běžný líz; není-li v balíčku, nelízne nic
+        const i = self.deck.findIndex(isAuraCard);
+        if (i < 0) break;
+        if (i > 0) self.deck.unshift(self.deck.splice(i, 1)[0]);
+        applyEffects([{ type: 'DrawCard', count: 1 }], self, opponent, cardMap, onOpponentLoss, xValue, onSelfLoss);
+        break;
+      }
+      case 'DecisionStealAura':
+        // Výběr řeší GameSession; tady jen náhrada, když není co ukrást
+        if (!stealableAuras(opponent).length) applyEffects([{ type: 'AddResource', resType: 'CHAOS', amount: fx.chaos || 3 }], self, opponent, cardMap, onOpponentLoss, xValue, onSelfLoss);
+        break;
+      case 'DecisionCastAura':
       case 'DecisionDispelAura':
       case 'DecisionChooseEffect':
       case 'DecisionDiscardCopies':
@@ -690,9 +725,11 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
         else addAura(fx.onOpponent ? opponent : self, fx.kind, fx.turns || 1, fx.amount || 0);
         break;
 
+      case 'RandomAuraCard':
       case 'RandomCurseCards': {
-        // Temný kodex (do ruky) / Prokletá koruna (do balíčku): náhodné karty, které sesílají kletbu
-        const pool = curseCardPool();
+        // Náhodné karty s kletbou: Temný kodex (do ruky) / Prokletá koruna (do balíčku);
+        // s aurou: Praporečník (do ruky) / Probuzení run (do balíčku) při zahození
+        const pool = fx.type === 'RandomCurseCards' ? curseCardPool() : ALL_CARDS.filter(c => !c.isPlaceholder && isAuraCard(c));
         for (let i = 0; i < (fx.count || 1) && pool.length; i++) {
           const card = { ...makeInstance(pool[Math.floor(Math.random() * pool.length)]), isGenerated: true };
           if (!fx.toHand) self.deck.push(card);
@@ -729,7 +766,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'Mirror': {
         const src = opponent.lastPlayedCard;
-        if (src && src.effects && src.effects.length) {
+        if (src && src.effects && src.effects.length && !isCopyCard(src)) {
           // X-kost karta: spotřebuj vlastní zdroje jako X
           let mirrorX = xValue;
           if (src.isXCost) {
@@ -743,7 +780,7 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'Clone': {
         const src = self.lastPlayedCard;
-        if (src && src.effects && src.effects.length) {
+        if (src && src.effects && src.effects.length && !isCopyCard(src)) {
           // X-kost karta: spotřebuj zbývající zdroje jako X
           let cloneX = xValue;
           if (src.isXCost) {
@@ -788,6 +825,14 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
   }
   if (isWarded(opponent)) { opponent.castleHP = Math.max(opponent.castleHP, oppCastleBefore); opponent.wallHP = Math.max(opponent.wallHP, oppWallBefore); }
   if (isWarded(self))     { self.castleHP = Math.max(self.castleHP, selfCastleBefore);         self.wallHP = Math.max(self.wallHP, selfWallBefore); }
+  // Prokletá brána: kdo ubral hrad nebo hradby, dostane náhodnou kletbu (1× za tah)
+  if (!opponent.gateFired && opponent.castleHP + opponent.wallHP < oppCastleBefore + oppWallBefore) {
+    const gate = (opponent.auras || []).find(a => a.kind === 'CURSED_GATE' && a.turnsLeft > 0);
+    if (gate) {
+      opponent.gateFired = true;
+      applyEffects(Array.from({ length: Math.max(1, gate.amount || 1) }, () => ({ type: 'RandomCurse' })), opponent, self, cardMap, null);
+    }
+  }
 }
 
 // ── Passive abilities ─────────────────────────────────────────────────────────
@@ -915,6 +960,7 @@ module.exports = {
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
   isWarded, addAura, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  stealableAuras, isAuraCard, curseCardPool, castChoices, castChosenAura,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters

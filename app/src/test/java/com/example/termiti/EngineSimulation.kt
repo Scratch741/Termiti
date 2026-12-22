@@ -322,7 +322,7 @@ class EngineSimulation {
             fx is CardEffect.DecisionDrawFromDeck || fx is CardEffect.DecisionMine        ||
             fx is CardEffect.SmartJoker           || fx is CardEffect.PeekAndStealHand   ||
             fx is CardEffect.DecisionChooseResource || fx is CardEffect.DecisionConvertResource ||
-            fx is CardEffect.DecisionDispelAura   || fx is CardEffect.DecisionChooseEffect   || fx is CardEffect.DecisionDiscardCopies
+            fx is CardEffect.DecisionDispelAura   || fx is CardEffect.DecisionChooseEffect   || fx is CardEffect.DecisionDiscardCopies || fx is CardEffect.DecisionCastAura || fx is CardEffect.DecisionStealAura
         val copied: List<CardEffect> = when {
             card.effects.any { it is CardEffect.Mirror } -> opp.lastPlayedCard?.effects?.filter(::isDecision) ?: emptyList()
             card.effects.any { it is CardEffect.Clone }  -> me.lastPlayedCard?.effects?.filter(::isDecision) ?: emptyList()
@@ -362,7 +362,9 @@ class EngineSimulation {
             }
             is CardEffect.DecisionConvertResource -> bestConvert(me)?.let { (from, to) -> convertResource(me, from, to) }
             is CardEffect.DecisionDispelAura -> bestDispel(me, opp)?.let { dispelChosenAura(it, me, opp) }
+            is CardEffect.DecisionStealAura -> bestSteal(me, opp)?.let { stealChosenAura(it, me, opp) }
             is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, me, opp))?.let { applyEffects(it, me, opp, allCards) }
+            is CardEffect.DecisionCastAura -> bestCast(options(fx))?.let { applyEffects(it.effects, me, opp, allCards) }
             is CardEffect.DecisionDiscardCopies -> bestChronicle(me, card.id)?.let { shuffleCopiesIntoDeck(me, it, fx.copies) }
             else -> {}
         }
@@ -1036,6 +1038,8 @@ class EngineSimulation {
             return CardEffect.AddAura(p[1], p[2].toInt(), p[3].toInt(), onOpponent = p.getOrNull(4) == "O")
         }
         // RCU = sešle náhodnou kletbu, RCC.<n> = zamíchá n karet s kletbou do balíčku
+        // Rozhodnutí o auře: CASTC = vyber kletbu, CASTA = vyber auru
+        if (code.startsWith("CAST")) return CardEffect.DecisionCastAura(curse = code == "CASTC")
         if (code == "RCU") return CardEffect.RandomCurse
         if (code.startsWith("RCC.")) return CardEffect.RandomCurseCards(code.substringAfter('.').toInt())
         val t = code.takeWhile { it.isLetter() }

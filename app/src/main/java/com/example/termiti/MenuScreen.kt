@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.termiti.BuildConfig
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
@@ -36,8 +34,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -287,9 +283,7 @@ fun ProfileInfo(profile: PlayerProfile, H: Dp, onAvatarClick: (() -> Unit)? = nu
     Box(
         modifier = Modifier
             .size(H * 0.162f)
-            .clip(RoundedCornerShape(H * 0.036f))
-            .background(Gold.copy(alpha = 0.15f))
-            .border(1.dp, Gold.copy(alpha = 0.4f), RoundedCornerShape(H * 0.036f))
+            .portraitFrame()
             .then(
                 if (onAvatarClick != null) Modifier.clickable { SoundManager.playMenuTap(); onAvatarClick() }
                 else Modifier

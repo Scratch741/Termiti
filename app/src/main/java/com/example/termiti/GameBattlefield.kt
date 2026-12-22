@@ -5,11 +5,9 @@ import kotlin.random.Random
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ImageBitmap
 import kotlin.math.sin
@@ -17,14 +15,9 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import com.example.termiti.R
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,15 +31,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -57,26 +47,16 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 // ─── New Battlefield ──────────────────────────────────────────────────────────
 
@@ -770,12 +750,11 @@ fun NewBattlefield(
                             scaledW  = scaledW, scaledH = scaledH,
                             natW     = cardNatW, natH = cardNatH, cardScale = cardScale,
                             modifier = Modifier.graphicsLayer {
-                                // Každá karta vějíře je vlastní vrstva (textura): nakreslí se jednou
+                                // Každá karta vějíře je vlastní vrstva (textura, v PileCard): nakreslí se jednou
                                 // a při tažení se jen posouvá. Bez toho se každý snímek kreslilo až
                                 // sedm celých karet z velkých textur (rám 800×1195, vzácnost, art)
                                 // a grafická paměť přetekla – textury se pak nahrávaly znovu každý
                                 // snímek a hra spadla na ~6 snímků za sekundu.
-                                compositingStrategy = CompositingStrategy.Offscreen
                                 // Rozevření |v|: vrchní karta je o půlku ve směru tahu, k-tá karta
                                 // k kroků za ní; karty, na které se ještě nedostalo, drží pohromadě
                                 // na opačném konci (zbytek balíčku).
@@ -806,8 +785,6 @@ fun NewBattlefield(
                             val p = flyProgress.value
                             val e = 1f - (1f - p) * (1f - p)   // easeOut quadratic
                             translationX = pullPx / 2f         // nahlížení pod balíček: vějíř se rozevírá od středu
-                            // Během nahlížení vlastní vrstva – viz karty vějíře výš
-                            compositingStrategy = if (fanOpen) CompositingStrategy.Offscreen else CompositingStrategy.Auto
                             if (displayIsPlayer) {
                                 alpha = slotAlpha
                                 scaleX = 1f
@@ -820,8 +797,12 @@ fun NewBattlefield(
                                 translationY = (1f - e) * 160f * -1f   // AI strana: shora dolů
                             }
                         }
+                        // Kdo kartu zahrál: světlo zpod karty a jen tenká tmavá hrana
+                        .cardGlow(ringColor)
+                        // Během nahlížení vlastní textura (viz karty vějíře výš), až za světlem, aby ho neořízla
+                        .graphicsLayer { compositingStrategy = if (fanOpen) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
                         .clip(RoundedCornerShape(7.dp))
-                        .border(2.dp, ringColor, RoundedCornerShape(7.dp))
+                        .cardRim(ringColor, 7.dp)
                 ) {
                     // requiredSize = přirozená velikost; graphicsLayer škáluje ze středu
                     Box(
@@ -857,17 +838,7 @@ fun NewBattlefield(
                     }
                 }
             } else if (arena) {
-                Canvas(Modifier.size(scaledW, scaledH)) {
-                    val r = CornerRadius(8.dp.toPx())
-                    drawRoundRect(Color.Black.copy(alpha = 0.12f), cornerRadius = r)
-                    drawRoundRect(
-                        BronzeLight.copy(alpha = 0.38f), cornerRadius = r,
-                        style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx())))
-                    )
-                    val c = center; val d = 6.dp.toPx()
-                    val path = Path().apply { moveTo(c.x, c.y - d); lineTo(c.x + d, c.y); lineTo(c.x, c.y + d); lineTo(c.x - d, c.y); close() }
-                    drawPath(path, BronzeLight.copy(alpha = 0.35f))
-                }
+                EmptyCardSlot(Modifier.size(scaledW, scaledH))
             } else {
                 Box(
                     Modifier
@@ -938,11 +909,15 @@ private fun PileCard(
     natW: Dp, natH: Dp, cardScale: Float,
     modifier: Modifier = Modifier
 ) {
+    val ring = pileRingColor(entry.action, entry.isPlayer)
     Box(
         modifier
             .size(scaledW, scaledH)
+            .cardGlow(ring)
+            // Vlastní textura karty až ZA světlem – jinak by ho ořízla na rozměr karty
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .clip(RoundedCornerShape(7.dp))
-            .border(2.dp, pileRingColor(entry.action, entry.isPlayer), RoundedCornerShape(7.dp))
+            .cardRim(ring, 7.dp)
     ) {
         Box(
             Modifier
@@ -1785,25 +1760,20 @@ fun LogOverlay(log: List<LogEntry>, onDismiss: () -> Unit, lostCards: List<CardH
             HorizontalDivider(color = Gold.copy(alpha = 0.20f))
             LogPanel(log = log, modifier = Modifier.weight(1f).fillMaxWidth(), scrollable = true)
             if (lostCards.isNotEmpty() && onShowLostCards != null) {
-                PlainButton(
+                ObsButton(
                     text      = LocalStrings.current.lostCardsButton.format(lostCards.size),
-                    modifier  = Modifier.fillMaxWidth(),
-                    buttonRes = R.drawable.plain_button_longer,
-                    textColor = Color(0xFF9B59B6),
+                    modifier  = Modifier.fillMaxWidth().height(34.dp),
+                    textColor = Color(0xFFC08BDC),
                     fontSize  = 11.sp,
-                    paddingH  = 12.dp,
-                    paddingV  = 8.dp,
                     onClick   = { onDismiss(); onShowLostCards() }
                 )
             }
-            PlainButton(
-                text      = LocalStrings.current.close,
-                modifier  = Modifier.align(Alignment.CenterHorizontally),
-                textColor = TextMuted,
-                fontSize  = 11.sp,
-                paddingH  = 28.dp,
-                paddingV  = 8.dp,
-                onClick   = onDismiss
+            ObsButton(
+                text     = LocalStrings.current.close,
+                modifier = Modifier.align(Alignment.CenterHorizontally).height(34.dp),
+                fontSize = 11.sp,
+                paddingH = 28.dp,
+                onClick  = onDismiss
             )
         }
     }

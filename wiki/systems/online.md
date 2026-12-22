@@ -40,6 +40,7 @@ Bump `PROTOCOL_VERSION` (both sides) on any breaking change to the protocol or s
 |---------|-------------|
 | `STATE` | Updated game state |
 | `DECISION_REQUEST` | Show Decision overlay (effectType, options, timeoutMs; `resourceOptions` for DecisionChooseResource) |
+| `OPPONENT_DECIDING` | The other player is choosing in a Decision: hold the card animation and show "Soupeř vybírá" until the next `GAME_STATE` / `GAME_OVER` (old clients ignore it) |
 | `CARD_LOST` | Card loss animation (burn, steal); `fromHand` marks losses taken out of a hand |
 | `VERSION_MISMATCH` | Client protocol version incompatible → "update the app" |
 | `GAME_OVER` | Game ended (result) |

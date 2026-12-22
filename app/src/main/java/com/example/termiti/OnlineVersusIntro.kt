@@ -225,7 +225,7 @@ internal fun VersusIntroContent(me: VsSide, opp: VsSide, modeLabel: String, iSta
             ) {
                 Box(
                     Modifier.height(28.dp).widthIn(min = 230.dp)
-                        .obsidianSurface(14.dp).bronzeRim(14.dp, level = 1.1f).bronzeCorners(3.dp)
+                        .forgedPlate()
                         .padding(horizontal = 22.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -333,16 +333,13 @@ private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Mo
                 drawRoundRect(Color.Black.copy(alpha = 0.55f), topLeft = Offset(0f, 4.dp.toPx()), size = size,
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
             }
-            .obsidianSurface(10.dp)
-            .drawBehind {
+            .forgedPanel {
                 // barva strany jako slabý odlesk shora (za avatarem)
                 drawRect(Brush.radialGradient(
                     0f to accent.copy(alpha = 0.22f), 1f to Color.Transparent,
                     center = Offset(size.width / 2, 0f), radius = size.width * 0.85f
                 ))
-            }
-            .bronzeRim(10.dp, width = 1.5.dp)
-            .bronzeCorners(5.dp),
+            },
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
@@ -407,7 +404,7 @@ private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Mo
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Box(
-                                Modifier.size(22.dp).obsidianSurface(11.dp, Color(0xFF221C1E), ObsBottom, 0.97f).bronzeRim(11.dp),
+                                Modifier.size(22.dp).forgedDisc(),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(painterResource(ab.iconRes), contentDescription = null, modifier = Modifier.size(13.dp))
@@ -424,13 +421,12 @@ private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Mo
     }
 }
 
-/** Malá obsidiánová destička s bronzovou hranou, ikonou a údajem (úroveň, hodnocení). */
+/** Malá destička v kovovém rámečku, ikonou a údajem (úroveň, hodnocení). */
 @Composable
 private fun VsChip(iconRes: Int, text: String, color: Color) {
     Row(
         Modifier.height(22.dp)
-            .obsidianSurface(11.dp, Color(0xFF221C1E), ObsBottom, 0.97f)
-            .bronzeRim(11.dp, level = 0.9f)
+            .forgedPlate()
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         verticalAlignment     = Alignment.CenterVertically

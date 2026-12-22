@@ -51,7 +51,8 @@ private const val PAGE_FADE_MS = 170
 
 /**
  * Krátký přechod mezi obrazovkami. Stránky menu se prolnou: stará zůstane pod novou, dokud se nová
- * neobjeví (společné pozadí se tak ani nehne). Hra, výsledek a roguelike se jen rozsvítí z černé –
+ * neobjeví (společné pozadí se tak ani nehne). Totéž při startu hry z menu: první snímek bojiště trvá
+ * dlouho a bez stránky pod ním hra problikla černě. Odchod ze hry a z výsledku se jen rozsvítí z černé –
  * stará obrazovka mizí hned, protože její stav (zápas, soupeř) už při odchodu neplatí. Stejně tak online:
  * odchod ho odpojí a pod novou stránkou by probliklo „Připojování“ – menu se tam jen krátce rozjasní.
  */
@@ -68,7 +69,7 @@ private fun ScreenFade(screen: Screen, content: @Composable (Screen) -> Unit) {
         alpha.animateTo(1f, tween(PAGE_FADE_MS, easing = LinearOutSlowInEasing))
         done = true
     }
-    val under = from?.takeIf { !done && it.isPage && it != Screen.ONLINE_MP && screen.isPage }
+    val under = from?.takeIf { !done && it.isPage && it != Screen.ONLINE_MP }
     for (s in listOfNotNull(under, screen)) key(s) {
         Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = if (s == screen) alpha.value else 1f }) { content(s) }
     }
@@ -405,8 +406,8 @@ class MainActivity : ComponentActivity() {
                             message   = s.deckIncompletePlayMsg.format(deckTitle(deck.name), deck.totalCards),
                             onDismiss = { incompleteDeck = null },
                             choices   = listOf(
-                                Choice(s.close, TextMuted) { incompleteDeck = null },
-                                Choice(s.deckIncompleteEdit, Gold) { incompleteDeck = null; screen = Screen.DECK_BUILDER }
+                                Choice(s.close) { incompleteDeck = null },
+                                Choice(s.deckIncompleteEdit, primary = true) { incompleteDeck = null; screen = Screen.DECK_BUILDER }
                             )
                         )
                     }
@@ -417,8 +418,8 @@ class MainActivity : ComponentActivity() {
                             message   = s.matchResumeMsg,
                             onDismiss = {},   // ťuknutí vedle nabídku nezavře – hráč by přišel o možnost pokračovat
                             choices   = listOf(
-                                Choice(s.matchResumeNo, TextMuted) { offerResume = false; MatchSaveManager.clear() },
-                                Choice(s.matchResumeYes, Gold) { offerResume = false; resumeMatch() }
+                                Choice(s.matchResumeNo) { offerResume = false; MatchSaveManager.clear() },
+                                Choice(s.matchResumeYes, primary = true) { offerResume = false; resumeMatch() }
                             )
                         )
                     }

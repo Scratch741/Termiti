@@ -4,17 +4,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -22,9 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -41,12 +32,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.roundToInt
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -94,7 +79,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
 
     Box(Modifier.fillMaxSize()) {
         DbBackground()
-        Row(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize().padding(DbFrameInset)) {
 
             // ── Vlevo: lišta běhu, výběr odměny, spodní lišta ─────────────────
             Column(Modifier.weight(DB_CATALOG_WEIGHT).fillMaxHeight()) {
@@ -133,8 +118,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                     Row(
                         Modifier
                             .height(26.dp)
-                            .obsidianSurface(5.dp, Color(0xFF070608), Color(0xFF151216), 0.97f, sheen = false)
-                            .bronzeRim(5.dp, level = 0.8f)
+                            .forgedPlate()
                             .padding(horizontal = 8.dp),
                         verticalAlignment     = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -221,7 +205,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.widthIn(min = 150.dp).height(28.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.matchParentSize().obsidianSurface(5.dp, Color(0xFF1E1A1E), Color(0xFF0E0C0F), 0.97f).bronzeRim(5.dp, level = 1.1f))
+                        Box(Modifier.matchParentSize().forged(Forged.IDLE))
                         Row(
                             Modifier.padding(horizontal = 12.dp),
                             verticalAlignment     = Alignment.CenterVertically,
@@ -230,7 +214,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                             Image(painterResource(R.drawable.card_icon), contentDescription = null, modifier = Modifier.size(15.dp), contentScale = ContentScale.Fit)
                             Text(
                                 s.rogueYourDeck.format(run.deck.size),
-                                style = obsLabelStyle(12.sp, BronzeText), maxLines = 1
+                                style = obsLabelStyle(12.sp, Color.Unspecified).copy(brush = ForgedGold), maxLines = 1
                             )
                         }
                     }
@@ -256,15 +240,21 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                 Text(LocalStrings.current.rogueSurrenderMsg, color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PlainButton(
-                        text = LocalStrings.current.stay, buttonRes = R.drawable.button_bronze, textColor = BronzeButtonText, fontSize = 13.sp,
-                        paddingH = 20.dp, paddingV = 8.dp,
-                        onClick = { showExitConfirm = false }
+                    ObsButton(
+                        text      = LocalStrings.current.stay,
+                        modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
+                        primary   = true,
+                        fontSize  = 13.sp,
+                        paddingH  = 20.dp,
+                        onClick   = { showExitConfirm = false }
                     )
-                    PlainButton(
-                        text = LocalStrings.current.surrender, buttonRes = R.drawable.button_iron, textColor = HpRed, fontSize = 13.sp,
-                        paddingH = 20.dp, paddingV = 8.dp,
-                        onClick = { showExitConfirm = false; onExit() }
+                    ObsButton(
+                        text      = LocalStrings.current.surrender,
+                        modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
+                        textColor = HpRed,
+                        fontSize  = 13.sp,
+                        paddingH  = 20.dp,
+                        onClick   = { showExitConfirm = false; onExit() }
                     )
                 }
             }
@@ -284,9 +274,7 @@ private fun RewardCardRow(cards: List<Card>, modifier: Modifier = Modifier, onPi
     BoxWithConstraints(
         modifier
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .obsidianSurface(8.dp, alpha = 0.82f)
-            .bronzeRim(8.dp)
-            .bronzeCorners()
+            .forgedPanel(alpha = 0.82f)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -313,10 +301,7 @@ private fun RewardCardRow(cards: List<Card>, modifier: Modifier = Modifier, onPi
                 Box(
                     Modifier
                         .size(100.dp * scale, 140.dp * scale)
-                        .drawBehind {
-                            drawRarityGlow(color, strength * (if (pulsing) pulse else 1f),
-                                           glow.toPx(), (6.dp * scale).toPx())
-                        }
+                        .cardGlow(color) { strength * (if (pulsing) pulse else 1f) }
                         .clip(RoundedCornerShape(6.dp * scale))
                         .clickable { SoundManager.playMenuTap(); onPick(card) },
                     contentAlignment = Alignment.Center
@@ -338,32 +323,6 @@ private fun rewardGlowStrength(r: Rarity) = when (r) {
     Rarity.RARE      -> 0.70f
     Rarity.EPIC      -> 0.95f
     Rarity.LEGENDARY -> 1.15f
-}
-
-/**
- * Záře a obrys kolem karty (kreslí se za kartu, přesahuje její okraj o [reach]).
- * Hodně tenkých slabých vrstev – sčítají se do plynulého přechodu bez pruhů.
- */
-private fun DrawScope.drawRarityGlow(color: Color, strength: Float, reach: Float, corner: Float) {
-    val layers = 14
-    val layerAlpha = (0.08f * strength).coerceIn(0f, 1f)
-    for (l in layers downTo 1) {
-        val g = l * reach / layers
-        drawRoundRect(
-            color        = color.copy(alpha = layerAlpha),
-            topLeft      = Offset(-g, -g),
-            size         = Size(size.width + 2 * g, size.height + 2 * g),
-            cornerRadius = CornerRadius(corner + g, corner + g)
-        )
-    }
-    val o = 1.5.dp.toPx()
-    drawRoundRect(
-        color        = color.copy(alpha = (0.55f + 0.4f * strength).coerceAtMost(1f)),
-        topLeft      = Offset(-o, -o),
-        size         = Size(size.width + 2 * o, size.height + 2 * o),
-        cornerRadius = CornerRadius(corner + o, corner + o),
-        style        = Stroke(2.dp.toPx())
-    )
 }
 
 /**
@@ -403,8 +362,7 @@ private fun RogueBonusCard(@DrawableRes icon: Int, value: String, label: String,
         modifier = Modifier
             .width(96.dp)
             .height(108.dp)
-            .obsidianSurface(8.dp, alpha = 0.95f)
-            .bronzeRim(8.dp, level = 0.9f)
+            .forgedPanel(alpha = 0.95f)
             .clickable { SoundManager.playMenuTap(); onClick() }
             .padding(vertical = 12.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -450,17 +408,21 @@ fun RogueDifficultyDialog(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PlainButton(
-                    text = s.back2, textColor = TextMuted, fontSize = 12.sp,
-                    modifier = Modifier.width(130.dp).height(36.dp), paddingH = 4.dp, paddingV = 0.dp,
-                    onClick = onDismiss
+                ObsButton(
+                    text     = s.back2,
+                    modifier = Modifier.width(130.dp).height(36.dp),
+                    fontSize = 12.sp,
+                    paddingH = 4.dp,
+                    onClick  = onDismiss
                 )
-                PlainButton(
-                    text = s.rogueStartRun, textColor = TealLight, fontSize = 12.sp,
-                    modifier = Modifier.width(170.dp).height(36.dp), paddingH = 4.dp, paddingV = 0.dp,
-                    buttonRes = R.drawable.plain_button_longer,
-                    enabled = selected.isUnlocked(cleared),
-                    onClick = { onStart(selected) }
+                ObsButton(
+                    text     = s.rogueStartRun,
+                    modifier = Modifier.width(170.dp).height(36.dp),
+                    primary  = true,
+                    enabled  = selected.isUnlocked(cleared),
+                    fontSize = 12.sp,
+                    paddingH = 4.dp,
+                    onClick  = { onStart(selected) }
                 )
             }
         }
@@ -472,14 +434,13 @@ private fun RogueDifficultyTile(d: RogueDifficulty, cleared: Set<String>, select
     val s        = LocalStrings.current
     val unlocked = d.isUnlocked(cleared)
     val done     = d.name in cleared
-    val shape    = RoundedCornerShape(10.dp)
     Column(
         modifier = Modifier
             .width(146.dp)
             .fillMaxHeight()
-            .clip(shape)
-            .background(Color.Black.copy(alpha = if (selected) 0.62f else 0.45f))
-            .border(if (selected) 2.dp else 1.dp, if (selected) Gold else Gold.copy(alpha = 0.22f), shape)
+            .then(if (selected) Modifier.forgedGlow(Color(0xFFFF7A28).copy(alpha = 0.5f), 9.dp) else Modifier)
+            .obsidianSurface(2.dp, alpha = if (selected) 0.94f else 0.7f)
+            .forgedClaws(if (selected) ForgedWarm else null)
             .clickable(enabled = unlocked) { SoundManager.playMenuTap(); onClick() }
             .padding(horizontal = 8.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -623,15 +584,12 @@ fun RogueEndScreen(viewModel: GameViewModel, onBack: () -> Unit) {
             viewModel.rogueEndReward.value?.let { RogueEndRewards(it) }
 
             Spacer(Modifier.height(6.dp))
-            PlainButton(
-                text      = s.backToMenuCaps,
-                modifier  = Modifier.width(260.dp).height(40.dp),
-                textColor = TextPrimary,
-                fontSize  = 12.sp,
-                paddingH  = 0.dp,
-                paddingV  = 0.dp,
-                buttonRes = R.drawable.plain_button_longer,
-                onClick   = onBack
+            ObsButton(
+                text     = s.backToMenuCaps,
+                modifier = Modifier.width(260.dp).height(40.dp),
+                primary  = true,
+                fontSize = 13.sp,
+                onClick  = onBack
             )
           }
         }

@@ -61,8 +61,8 @@ object SoundManager {
     private var soundPool: SoundPool? = null
     private var sndCardDraw1: Int = 0
     private var sndCardDraw2: Int = 0
-    // Otevírání balíčků (nahrávky, viz pack_render.py)
-    private var sndPackBuy = 0; private var sndPackCharge = 0; private var sndPackBurst = 0
+    // Otevírání balíčků (nahrávky, viz tools/zvuk_balicky.py)
+    private var sndPackBuy = 0; private var sndPackCharge = 0; private var sndPackCrack = IntArray(3); private var sndPackBurst = 0
     private var sndPackFlip = IntArray(3); private var sndPackTensionShort = 0; private var sndPackTensionLong = 0
     private var sndPackRare = 0; private var sndPackEpic = 0; private var sndPackLegend = 0; private var sndPackDust = 0
     private var sndCardPlayFile: Int = 0
@@ -114,6 +114,7 @@ object SoundManager {
             sndPackBuy          = sp.load(context, R.raw.pack_buy, 1)
             sndPackCharge       = sp.load(context, R.raw.pack_charge, 1)
             sndPackBurst        = sp.load(context, R.raw.pack_burst, 1)
+            sndPackCrack        = intArrayOf(sp.load(context, R.raw.pack_crack_1, 1), sp.load(context, R.raw.pack_crack_2, 1), sp.load(context, R.raw.pack_crack_3, 1))
             sndPackFlip         = intArrayOf(sp.load(context, R.raw.pack_flip_1, 1), sp.load(context, R.raw.pack_flip_2, 1), sp.load(context, R.raw.pack_flip_3, 1))
             sndPackTensionShort = sp.load(context, R.raw.pack_tension_short, 1)
             sndPackTensionLong  = sp.load(context, R.raw.pack_tension_long, 1)
@@ -412,7 +413,7 @@ object SoundManager {
     }
 
     // ── Otevírání balíčků ────────────────────────────────────────────────────
-    // Nahrávky (400 Sounds Pack CC0 + Sonniss GDC), sestavené skriptem pack_render.py
+    // Nahrávky (Sonniss GDC + RPG Sound Pack), sestavené skriptem tools/zvuk_balicky.py
     // (wiki/systems/card-sounds.md). Dřív syntetické zvonky a šum, které do hry neseděly.
 
     private fun packPlay(id: Int, vol: Float = 1f, rate: Float = 1f) {
@@ -424,22 +425,30 @@ object SoundManager {
     /** Koupě balíčku – cinknutí mincí. */
     fun playPackBuy() = packPlay(sndPackBuy)
 
-    /** Nabíjení balíčku při podržení – [step] 1..3, šustnutí obalu, každý krok o něco výš. */
-    fun playPackCharge(step: Int) = packPlay(sndPackCharge, rate = 1f + 0.12f * (step.coerceIn(1, 3) - 1))
+    /** Kov pod tlakem, dokud hráč balíček drží; [from] 0..1 = jak daleko už je (navázání po krátkém puštění). */
+    fun startPackCharge(from: Float) {
+        stopPackCharge()
+        // SoundPool neumí začít uprostřed: při navázání hraje rychleji, ať vrchol vyjde na roztržení
+        if (enabled && sndPackCharge != 0) packChargeStream = soundPool?.play(sndPackCharge, sfx(1f), sfx(1f), 1, 0, (1f / (1f - from.coerceIn(0f, 0.5f)))) ?: 0
+    }
+    fun stopPackCharge() { if (packChargeStream != 0) { soundPool?.stop(packChargeStream); packChargeStream = 0 } }
+    private var packChargeStream = 0
 
-    /** Roztržení balíčku – trhnutí obalu a uvolněné kouzlo. */
+    /** Obal puká – [step] 1..3, pokaždé větší kus. */
+    fun playPackCrack(step: Int) = packPlay(sndPackCrack[step.coerceIn(1, 3) - 1], rate = 0.95f + Random.nextFloat() * 0.1f)
+
+    /** Roztržení balíčku – puklý kov a kámen, tlaková vlna, padající úlomky a uvolněné kouzlo. */
     fun playPackBurst() = packPlay(sndPackBurst)
 
-    /** Otočení karty – lízání karty, náhodně jedna ze tří nahrávek. */
+    /** Otočení tlusté karty, náhodně jedna ze tří nahrávek. */
     fun playPackFlip() = packPlay(sndPackFlip[Random.nextInt(sndPackFlip.size)], rate = 0.96f + Random.nextFloat() * 0.08f)
 
-    /** Napětí před otočením epické / legendární karty – konec kovového riseru (délka podle [seconds]). */
-    fun playPackAnticipation(seconds: Float, legendary: Boolean) =
-        packPlay(if (legendary || seconds > 0.5f) sndPackTensionLong else sndPackTensionShort)
+    /** Napětí před epickou (0,78 s) / legendární (1,07 s) kartou – končí přesně s odhalením. */
+    fun playPackAnticipation(legendary: Boolean) = packPlay(if (legendary) sndPackTensionLong else sndPackTensionShort)
 
     /**
-     * Odhalení karty podle vzácnosti ([Rarity.ordinal]): běžná jen zvuk otočení, vzácná krátký
-     * akord cembala, epická cembalo s kouzlem, legendární žestě s úderem (a ztlumenou hudbou).
+     * Odhalení karty podle vzácnosti ([Rarity.ordinal]): běžná jen zvuk otočení, vzácná kouzlo,
+     * epická úder s dlouhým dozvukem, legendární gong, žestě a zvon (a ztlumená hudba).
      */
     fun playPackReveal(rarityOrdinal: Int) {
         when (rarityOrdinal) {

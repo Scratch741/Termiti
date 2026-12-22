@@ -268,6 +268,8 @@ internal fun decisionOptions(
         val candidates = affordable.ifEmpty { pool }
         candidates.maxByOrNull { scoreCardForSituation(it, self, opponent, selfWinTarget) }
     }
+    is CardEffect.DecisionCastAura      -> castChoices(fx, self, opponent, allCards)
+    is CardEffect.DecisionStealAura     -> stealOptionCards(opponent, allCards)
     is CardEffect.PeekAndStealHand      -> opponent.hand.filter { !it.isPileJunk }
     is CardEffect.DecisionChooseResource -> fx.options.map { opt -> resourceCard(opt.type, if (fx.drain) -opt.amount else opt.amount) }
     is CardEffect.DecisionDiscardCopies  -> self.discardPile.filter { it.id != excludeId && !it.isPileJunk }.distinctBy { it.baseId }.shuffled().take(fx.picks)
@@ -367,9 +369,19 @@ internal fun auraWorth(a: Aura): Int = when (a.kind) {
     AURA_ALTAR      -> 2 * a.amount * a.turnsLeft
     AURA_LICH       -> a.amount * 4
     AURA_CODEX      -> 6 * a.amount
+    AURA_CURSED_GATE -> 4 * a.turnsLeft
     AURA_CROWN      -> 10
     else            -> 0
 }
+
+/** Lovec duší, Runový kameník, Probuzení run (AI): nejsilnější aura / kletba z nabídky. */
+internal fun bestCast(options: List<Card>): Card? = options.maxByOrNull { c ->
+    (c.effects.firstOrNull() as? CardEffect.AddAura)?.let { kotlin.math.abs(auraWorth(Aura(it.kind, it.turns, it.amount))) } ?: 0
+}
+
+/** Zloděj run: nejcennější soupeřova aura, přednostně taková, na kterou má hrající místo. */
+internal fun bestSteal(self: PlayerState, opponent: PlayerState): String? = stealableAuras(opponent)
+    .maxByOrNull { a -> auraWorth(a) + (if (self.hasAuraSlot(a.kind) || self.auras.any { it.kind == a.kind }) 100 else 0) }?.let { "__aura_opp_${it.kind}" }
 
 /** Očista: id volby, kterou je nejlepší zrušit (soupeřova nejsilnější posila nebo moje nejhorší kletba), null = nic nestojí za to. */
 internal fun bestDispel(self: PlayerState, opponent: PlayerState): String? {

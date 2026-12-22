@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.rememberScrollState
@@ -18,11 +17,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -102,12 +97,7 @@ fun CampaignMapScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    CampaignTitle(LocalStrings.current.campaign)
-                    BronzeDivider(Modifier.width(320.dp), alpha = 0.6f)
+                CampaignHeader(LocalStrings.current.campaign) {
                     Text(
                         LocalStrings.current.campaignPickHint.uppercase(),
                         style    = obsLabelStyle(10.sp, ObsText, letterSpacing = 1.5.sp).copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 2f), 6f)),
@@ -138,6 +128,23 @@ fun CampaignMapScreen(
 
             CampaignBackButton(insetX, insetTop, onBack)
         }
+    }
+}
+
+/**
+ * Hlavička mapy i lokace: nadpis, bronzová linka a řádek [detail]. Pevná výška – volné místo se dělí
+ * podle ní, takže karty lokací a soupeřů sedí na obou obrazovkách přesně ve stejné výšce.
+ */
+@Composable
+internal fun CampaignHeader(title: String, detail: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.height(72.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        CampaignTitle(title)
+        BronzeDivider(Modifier.width(320.dp), alpha = 0.6f)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { detail() }
     }
 }
 
@@ -233,9 +240,9 @@ internal val LOCATION_CORNER = 14.dp
 /** Jak daleko za okraj karty sahá záře stavu lokace. */
 internal val LOCATION_GLOW   = 12.dp
 
-internal val GlowCleared    = Color(0xFF4CAF50)   // hotovo / poražen
-internal val GlowInProgress = Color(0xFFFFC107)   // rozehráno / na řadě
-internal val GlowLocked     = Color(0xFFE53935)   // zatím nedosažitelné
+internal val GlowCleared    = Color(0xFF6FA85C)   // hotovo / poražen
+internal val GlowInProgress = Color(0xFFE8A040)   // rozehráno / na řadě
+internal val GlowLocked     = Color(0xFFB23A2C)   // zatím nedosažitelné
 
 @Composable
 private fun LocationCard(location: CampaignLocation, order: Int, scale: Float, onClick: () -> Unit) {
@@ -256,7 +263,8 @@ private fun LocationCard(location: CampaignLocation, order: Int, scale: Float, o
     Box(
         modifier = Modifier
             .size(LOCATION_CARD_W * scale, LOCATION_CARD_H * scale)
-            .drawBehind { drawStatusGlow(glowColor, LOCATION_GLOW.toPx(), LOCATION_CORNER.toPx() * scale) }
+            .cardGlow(glowColor) { if (unlocked) 1f else 0.5f }
+            .background(Color.Black, RoundedCornerShape(LOCATION_CORNER * scale))   // průsvitnou zamčenou kartou nesmí prosvítat záře
             .alpha(if (unlocked) 1f else 0.42f)
             .then(if (unlocked) Modifier.clickable { onClick() } else Modifier),
         contentAlignment = Alignment.Center
@@ -424,50 +432,12 @@ private fun LocationCard(location: CampaignLocation, order: Int, scale: Float, o
     }
 }
 
-/**
- * Statická záře kolem karty: soustředné zaoblené rámečky, které směrem ven slábnou.
- * Bez BlurMaskFilter – ten na hardwarovém plátně funguje až od Androidu 9 (minSdk 26).
- */
-internal fun DrawScope.drawStatusGlow(color: Color, spread: Float, corner: Float) {
-    val steps = 12
-    for (i in 0 until steps) {
-        val t     = i / (steps - 1f)                 // 0 = u karty, 1 = nejdál
-        val grow  = spread * t
-        val alpha = 0.55f * (1f - t) * (1f - t)
-        drawRoundRect(
-            color        = color.copy(alpha = alpha),
-            topLeft      = Offset(-grow, -grow),
-            size         = Size(size.width + grow * 2, size.height + grow * 2),
-            // zaoblení roste rychleji než záře → směrem ven čím dál oblejší obrys
-            cornerRadius = CornerRadius(corner + grow * 1.6f),
-            style        = Stroke(width = spread / steps * 1.6f)
-        )
-    }
-}
-
 @Composable
 private fun LocationProgressBar(current: Int, total: Int, cleared: Boolean) {
     val fraction = if (total > 0) current.toFloat() / total else 0f
-    // Tmavá drážka s bronzovou hranou, výplň bronzová (vyčištěná lokace světlejší, zlatá)
-    val shape = RoundedCornerShape(3.dp)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .clip(shape)
-            .background(Color(0xFF0A080A))
-            .border(1.dp, Brush.verticalGradient(listOf(BronzeLight, BronzeDark)), shape)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(fraction)
-                .fillMaxHeight()
-                .clip(shape)
-                .background(Brush.verticalGradient(
-                    if (cleared) listOf(Color(0xFFFFE6A8), Color(0xFFC8962E)) else listOf(Color(0xFFECBE78), Color(0xFF8C5C28))
-                ))
-        )
-    }
+    // Výplň bronzová, vyčištěná lokace světlejší, zlatá
+    val color = if (cleared) Color(0xFFE0A93C) else Color(0xFFB4743A)
+    Box(Modifier.fillMaxWidth().height(6.dp).forgedGauge(color) { fraction })
 }
 
 // ── Mapování lokace → textury ─────────────────────────────────────────────────

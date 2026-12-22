@@ -13,8 +13,6 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -38,7 +36,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -47,10 +44,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -108,10 +106,13 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.DecisionDispelAura -> "Rozhodnutí"
     is CardEffect.DispelRandomAura  -> "Útok"
     is CardEffect.CleanseCurses     -> "Obrana"
-    is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE, AURA_ALTAR -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY, AURA_SHRINE, AURA_QUARRY -> "Zdroje"; else -> "Útok" }
+    is CardEffect.AddAura           -> when (this.kind) { AURA_MASONS, AURA_BONFIRE, AURA_ALTAR, AURA_CURSED_GATE -> "Obrana"; AURA_FORGE, AURA_OBSERVATORY, AURA_SHRINE, AURA_QUARRY -> "Zdroje"; else -> "Útok" }
     is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "Zdroje"
     is CardEffect.RandomCurse       -> "Útok"
     is CardEffect.RandomCurseCards  -> "Chaos"
+    is CardEffect.DrawAuraCard      -> "Zdroje"
+    is CardEffect.DecisionCastAura  -> "Rozhodnutí"
+    is CardEffect.DecisionStealAura -> "Rozhodnutí"
     is CardEffect.AddCardsToHand    -> "Útok"
     is CardEffect.BoostCardAttack   -> "Útok"
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
@@ -200,6 +201,10 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
     val deckComplete = editingDeck.totalCards == deckSize && (!rogue || budgetSpent <= RogueConfig.BUDGET)
 
     var previewCard    by remember { mutableStateOf<Card?>(null) }
+    // Přetahování karet mezi albem a balíčkem; [added] = naposledy přidaná karta (seznam na ni sjede a rozsvítí ji)
+    val dragScope      = rememberCoroutineScope()
+    val drag           = remember { DeckDragState(dragScope) }
+    var added          by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var profile        by remember { mutableStateOf(PlayerProfileManager.profile) }
 
     // Filter state
@@ -255,7 +260,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
 
     Box(Modifier.fillMaxSize()) {
         DbBackground()
-        Row(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize().padding(DbFrameInset)) {
 
             // ── Left: album katalogu (listuje se po stránkách 4×2) ────────────
             Column(Modifier.weight(CATALOG_WEIGHT).fillMaxHeight()) {
@@ -277,14 +282,16 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                 LaunchedEffect(filterRes, filterUnlocked, searchQuery, filterCost, filterRarity, filterMines) { pagerState.scrollToPage(0) }
 
                 Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    PageArrow("‹", enabled = pagerState.currentPage > 0) {
+                    PageArrow(left = true, enabled = pagerState.currentPage > 0) {
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                     }
                     HorizontalPager(
                         state    = pagerState,
+                        // Stačí popotáhnout o 15 % stránky (výchozí půlka se pomalejším tahem vracela)
+                        flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pagerState, snapPositionalThreshold = 0.15f),
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     ) { page ->
-                        AlbumPage(filteredCards.drop(page * CARDS_PER_PAGE).take(CARDS_PER_PAGE)) { card, scale ->
+                        AlbumPage(filteredCards.drop(page * CARDS_PER_PAGE).take(CARDS_PER_PAGE)) { card, scale, row ->
                             val count  = editingDeck.cardCounts[card.id] ?: 0
                             val isFull = editingDeck.totalCards >= deckSize || !fitsBudget(card)
                             val usable = when {
@@ -304,9 +311,17 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                                 count    = count,
                                 usable   = usable,
                                 isNew    = isNew,
-                                canAdd   = count < usable && !isFull,
                                 scale    = scale,
-                                onAdd    = { setCount(card.id, count + 1) },
+                                drag     = Modifier.deckDrag(
+                                    drag, card, fromDeck = false, valid = count < usable && !isFull,
+                                    onDrop = {
+                                        SoundManager.playMenuTap()
+                                        setCount(card.id, count + 1)
+                                        added = card.id to (added?.second ?: 0) + 1
+                                    },
+                                    onPageBack = { if (pagerState.currentPage > 0) scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                                    gapBelow = row == 0
+                                ),
                                 onDetail = {
                                     if (isNew) {
                                         PlayerProfileManager.markCardsSeen(setOf(card.id))
@@ -317,7 +332,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                             )
                         }
                     }
-                    PageArrow("›", enabled = pagerState.currentPage < pageCount - 1) {
+                    PageArrow(left = false, enabled = pagerState.currentPage < pageCount - 1) {
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     }
                 }
@@ -338,7 +353,15 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
             VerticalSeparatorImage()
 
             // ── Right: top bar + deck panel ───────────────────────────
-            Column(Modifier.weight(DECK_WEIGHT).fillMaxHeight()) {
+            Column(
+                Modifier.weight(DECK_WEIGHT).fillMaxHeight()
+                    .onGloballyPositioned { drag.deckArea = it }
+                    // Kam kartu pustit: teplé světlo od levého okraje panelu, nad panelem zesílí
+                    .drawBehind {
+                        if (drag.busy && !drag.fromDeck && drag.valid) drawRect(Brush.horizontalGradient(
+                            0f to CardLight.Playable.copy(alpha = if (drag.overDeck) .34f else .16f), .7f to Color.Transparent))
+                    }
+            ) {
                 TopBar(
                     editingDeck = editingDeck,
                     deckIconRes = deckIconRes(editingDeck, viewModel.allCards),
@@ -349,21 +372,27 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     startRunEnabled = if (rogue) deckComplete else null,
                     onStartRun  = { viewModel.setRogueSlot(editingIdx); showDifficulty = true }
                 )
-                SectionSeparator()
                 DeckPanel(
                     deck            = editingDeck,
                     allCards        = viewModel.allCards,
+                    drag            = drag,
                     onRemove        = { cardId ->
                         val c = editingDeck.cardCounts[cardId] ?: 0
-                        if (c > 0) setCount(cardId, c - 1)
+                        if (c > 0) { SoundManager.playMenuTap(); setCount(cardId, c - 1) }
                     },
+                    onDetail        = { previewCard = it },
+                    added           = added,
                     deckSize        = deckSize,
                     complete        = deckComplete,
                     budget          = if (rogue) budgetSpent to RogueConfig.BUDGET else null,
-                    modifier        = Modifier.weight(1f).fillMaxWidth()
+                    // Balíček v rámu dialogu; tenčí rohy, ať zbude místo na seznam
+                    modifier        = Modifier.weight(1f).fillMaxWidth().padding(end = 4.dp, bottom = 4.dp).dialogFrame(34.dp)
+                        .padding(start = 13.dp, end = 13.dp, top = 9.dp, bottom = 10.dp)
                 )
             }
         }
+
+        DeckDragGhost(drag)
 
         // ── Full Card Preview Overlay ─────────────────────────────────────────
         if (previewCard != null) {
@@ -488,8 +517,8 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                 message   = s.dbPresetConfirmMsg.format(deckTitle(viewModel.presetTemplates[idx].first), deckTitle(editingDeck.name)),
                 onDismiss = { pendingPreset = null },
                 choices   = listOf(
-                    Choice(s.cancel, TextMuted) { pendingPreset = null },
-                    Choice(s.dbPresetConfirmYes, Gold) { viewModel.loadPreset(editingIdx, idx); pendingPreset = null }
+                    Choice(s.cancel) { pendingPreset = null },
+                    Choice(s.dbPresetConfirmYes, primary = true) { viewModel.loadPreset(editingIdx, idx); pendingPreset = null }
                 )
             )
         }
@@ -502,10 +531,10 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                 message   = s.dbIncompleteMsg.format(deckTitle(editingDeck.name), editingDeck.totalCards),
                 onDismiss = { showIncomplete = false },
                 choices   = listOf(
-                    Choice(s.dbIncompleteStay, TextMuted) { showIncomplete = false },
-                    Choice(s.dbIncompleteLeave, AttackRed.copy(alpha = 0.85f)) { showIncomplete = false; onBack() },
+                    Choice(s.dbIncompleteStay) { showIncomplete = false },
+                    Choice(s.dbIncompleteLeave, HpRed) { showIncomplete = false; onBack() },
                     // Doplní a zůstane v editoru, ať hráč vidí, co přibylo
-                    Choice(s.dbIncompleteFill, Gold) { viewModel.autoCompleteDeck(editingIdx); showIncomplete = false }
+                    Choice(s.dbIncompleteFill, primary = true) { viewModel.autoCompleteDeck(editingIdx); showIncomplete = false }
                 )
             )
         }
@@ -589,8 +618,7 @@ private fun TopBar(
                     .width(150.dp)
                     .focusRequester(focusRequester)
                     .height(28.dp)
-                    .obsidianSurface(5.dp, Color(0xFF070608), Color(0xFF151216), 0.97f, sheen = false)
-                    .bronzeRim(5.dp, level = 1.1f)
+                    .forgedField()
                     .wrapContentHeight()
                     .padding(horizontal = 10.dp)
             )
@@ -614,7 +642,7 @@ private fun TopBar(
                     ) { SoundManager.playMenuTap(); onPickDeck() },
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.matchParentSize().obsidianSurface(5.dp, Color(0xFF1E1A1E), Color(0xFF0E0C0F), 0.97f).bronzeRim(5.dp, level = 1.1f))
+                Box(Modifier.matchParentSize().forged(Forged.IDLE))
                 Row(
                     Modifier.padding(horizontal = 12.dp),
                     verticalAlignment     = Alignment.CenterVertically,
@@ -623,7 +651,7 @@ private fun TopBar(
                     Image(painterResource(deckIconRes), contentDescription = null, modifier = Modifier.size(15.dp), contentScale = ContentScale.Fit)
                     Text(
                         deckTitle(editingDeck.name),
-                        style    = obsLabelStyle(12.sp, BronzeText),
+                        style    = obsLabelStyle(12.sp, Color.Unspecified).copy(brush = ForgedGold),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -652,7 +680,6 @@ private fun TopBar(
             ObsButton(
                 text     = LocalStrings.current.dbTemplates,
                 modifier = Modifier.width(90.dp).height(28.dp),
-                primary  = true,
                 fontSize = 10.sp,
                 onClick  = onShowPresets
             )
@@ -699,15 +726,30 @@ internal val DbBarHeight: Dp get() = TOP_BAR_HEIGHT
 internal val DbBarInset: Dp get() = BAR_INSET
 internal val DbBarColor: Color get() = DbBar.copy(alpha = 0.35f)
 
-/** Pozadí Tvorby balíčku: černé obsidiánové sklo ztmavené do krajů (styl obsidián/bronz). */
+/** Odsazení obsahu od okraje obrazovky – místo pro kovový rám z [DbBackground]. */
+internal val DbFrameInset = 4.dp
+
+/**
+ * Pozadí Tvorby balíčku: tmavá kůže s raženým ornamentem v kovovém rámu. Textura rámu má kolem kovu
+ * průhledný okraj pro drápy (3 dp), obrázek proto končí až pod kovem a nikde za rám nevyčnívá.
+ */
 @Composable
 internal fun DbBackground() {
-    Image(
-        painter = rememberNativePainter(R.drawable.db_bg_obsidian),
-        contentDescription = null,
-        modifier = Modifier.fillMaxSize(),
-        contentScale = ContentScale.Crop
-    )
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Image(
+            painter = rememberNativePainter(R.drawable.db_bg_kuze),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().padding(4.dp),
+            contentScale = ContentScale.Crop
+        )
+        // Stín od rámu dovnitř – obrázek vypadá zasazený
+        Box(Modifier.fillMaxSize().padding(4.dp).drawBehind {
+            val w = 16.dp.toPx(); val c = listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)
+            drawRect(Brush.verticalGradient(c, 0f, w)); drawRect(Brush.verticalGradient(c.reversed(), size.height - w, size.height))
+            drawRect(Brush.horizontalGradient(c, 0f, w)); drawRect(Brush.horizontalGradient(c.reversed(), size.width - w, size.width))
+        })
+        Box(Modifier.fillMaxSize().forgedClaws())
+    }
 }
 
 @Composable
@@ -755,14 +797,18 @@ private fun ResourceTabBar(
         )
         // Obě skupiny drží pevnou šířku a sedí uprostřed zbylého místa
         Spacer(Modifier.weight(1f))
-        ResourceType.entries.forEach { type ->
-            IconChip(resourceIconRes(type), filterRes == type, size = 30.dp) { onResFilter(type) }
+        FilterGroup(5.dp) {
+            ResourceType.entries.forEach { type ->
+                IconChip(resourceIconRes(type), filterRes == type, size = 30.dp) { onResFilter(type) }
+            }
+            // Doly – kombinuje se se surovinou (Magie + Doly = doly magie)
+            IconChip(R.drawable.mine_icon, filterMines, size = 30.dp) { onMinesFilter() }
         }
-        // Doly – kombinuje se se surovinou (Magie + Doly = doly magie)
-        IconChip(R.drawable.mine_icon, filterMines, size = 30.dp) { onMinesFilter() }
         Spacer(Modifier.width(10.dp))
-        Rarity.entries.forEach { r ->
-            RarityChip(r, filterRarity == r, size = 30.dp) { onRarityFilter(r) }
+        FilterGroup(5.dp) {
+            Rarity.entries.forEach { r ->
+                RarityChip(r, filterRarity == r, size = 30.dp) { onRarityFilter(r) }
+            }
         }
         Spacer(Modifier.weight(1f))
     }
@@ -773,6 +819,16 @@ private fun Card.isMineCard(): Boolean =
     type == "Důl" || effects.any {
         it is CardEffect.AddMine || it is CardEffect.DecisionMine || it is CardEffect.ConvertMine
     }
+
+/** Filtr na společné desce ([bronzeStrip]): vypnutý jen ikona, zapnutý žhavá kovaná destička. */
+@Composable
+private fun Modifier.filterChip(active: Boolean): Modifier =
+    if (active) forged(Forged.EMBER) else this
+
+/** Skupina filtrů na jedné bronzové desce. */
+@Composable
+private fun FilterGroup(gap: Dp, content: @Composable RowScope.() -> Unit) =
+    Row(Modifier.bronzeStrip().padding(horizontal = 6.dp), Arrangement.spacedBy(gap), Alignment.CenterVertically, content)
 
 /** Filtr vzácnosti: destička s drahokamem dané vzácnosti (výřez z rámu karty – [RarityGem]). */
 @Composable
@@ -786,22 +842,32 @@ private fun RarityChip(rarity: Rarity, active: Boolean, size: Dp, onClick: () ->
             ) { SoundManager.playMenuTap(); onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.fillMaxSize().obsidianTile(active))
-        Box(Modifier.alpha(if (active) 1f else 0.75f)) { RarityGem(rarity, size * 0.56f) }
+        Box(Modifier.fillMaxSize().filterChip(active))
+        RarityGem(rarity, size * 0.5f)
     }
 }
 
-/** Šipka listování albem. */
+/** Šipka listování albem: kovaný hrot, na kraji alba vyhaslý. */
 @Composable
-private fun PageArrow(label: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(Modifier.padding(horizontal = 2.dp).alpha(if (enabled) 1f else 0.25f)) {
-        CostChip(label = label, active = false, dimInactive = false, width = 24.dp) { if (enabled) onClick() }
+private fun PageArrow(left: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .padding(horizontal = 2.dp)
+            .size(24.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled
+            ) { SoundManager.playMenuTap(); onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        ForgedArrow(left, if (enabled) ForgedGold else SolidColor(ForgedOffText.copy(alpha = 0.6f)), Modifier.size(8.dp, 9.dp))
     }
 }
 
 /** Jedna stránka alba: 2 řádky po [CARDS_PER_ROW] kartách, zmenšených tak, aby se vešly celé. */
 @Composable
-private fun AlbumPage(cards: List<Card>, cardContent: @Composable (Card, Float) -> Unit) {
+private fun AlbumPage(cards: List<Card>, cardContent: @Composable (Card, Float, Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 4.dp)) {
         val gap   = 5.dp
         val rows  = CARDS_PER_PAGE / CARDS_PER_ROW
@@ -815,7 +881,7 @@ private fun AlbumPage(cards: List<Card>, cardContent: @Composable (Card, Float) 
                     for (c in 0 until CARDS_PER_ROW) {
                         val card = cards.getOrNull(r * CARDS_PER_ROW + c)
                         Box(Modifier.size(100.dp * scale, 140.dp * scale)) {
-                            if (card != null) cardContent(card, scale)
+                            if (card != null) cardContent(card, scale, r)
                         }
                     }
                 }
@@ -825,8 +891,7 @@ private fun AlbumPage(cards: List<Card>, cardContent: @Composable (Card, Float) 
 }
 
 /**
- * Karta v albu. Klik přidá kopii do balíčku; když přidat nejde (zamčená, plný počet
- * kopií, plný balíček), otevře detail. Podržení otevře detail vždy (výroba, rozebrání).
+ * Karta v albu. Klik otevře detail (výroba, rozebrání, počet kopií), do balíčku se přetahuje ([drag]).
  * Tečky vpravo nahoře: kopie v balíčku / vlastněné / chybějící – viz [CopyDots].
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -836,9 +901,8 @@ private fun AlbumCard(
     count: Int,
     usable: Int,
     isNew: Boolean,
-    canAdd: Boolean,
     scale: Float,
-    onAdd: () -> Unit,
+    drag: Modifier,
     onDetail: () -> Unit
 ) {
     val isLocked = usable == 0 && !CardCollectionManager.isBasicCard(card)
@@ -846,19 +910,19 @@ private fun AlbumCard(
     Box(
         Modifier
             .fillMaxSize()
+            // Karta v balíčku svítí zpod okraje barvou suroviny, nová zlatě (jako hratelné karty v ruce)
+            .then(when {
+                isNew     -> Modifier.cardGlow(CardLight.Playable)
+                count > 0 -> Modifier.cardGlow(resColor(card.costType)) { 0.85f }
+                else      -> Modifier
+            })
             .clip(shape)
-            .combinedClickable(
-                onClick     = { SoundManager.playMenuTap(); if (canAdd) onAdd() else onDetail() },
-                onLongClick = onDetail
-            ),
+            .clickable { SoundManager.playMenuTap(); onDetail() }
+            .then(drag),
         contentAlignment = Alignment.Center
     ) {
         Box(Modifier.requiredSize(100.dp, 140.dp).graphicsLayer { scaleX = scale; scaleY = scale }) {
             CardPreview(card = card)
-        }
-        when {
-            isNew     -> Box(Modifier.matchParentSize().border(2.dp, Gold.copy(alpha = 0.85f), shape))
-            count > 0 -> Box(Modifier.matchParentSize().border(2.dp, resColor(card.costType).copy(alpha = 0.85f), shape))
         }
         if (isLocked) {
             Box(
@@ -883,7 +947,7 @@ private fun AlbumCard(
     }
 }
 
-/** Čtvercový chip s ikonou (stejná textura a oranžový obrys jako [CostChip]). */
+/** Čtvercový filtr s ikonou; zapnutý žhne od rámu (stejně jako [CostChip]). */
 @Composable
 private fun IconChip(@DrawableRes iconRes: Int, active: Boolean, size: Dp = RAIL_CHIP, onClick: () -> Unit) {
     Box(
@@ -895,11 +959,11 @@ private fun IconChip(@DrawableRes iconRes: Int, active: Boolean, size: Dp = RAIL
             ) { SoundManager.playMenuTap(); onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.fillMaxSize().obsidianTile(active))
+        Box(Modifier.fillMaxSize().filterChip(active))
         Image(
             painter            = painterResource(iconRes),
             contentDescription = null,
-            modifier           = Modifier.size(size * 0.54f).alpha(if (active) 1f else 0.7f),
+            modifier           = Modifier.size(size * 0.54f),
             contentScale       = ContentScale.Fit
         )
     }
@@ -911,28 +975,19 @@ internal fun CostChip(
     label: String,
     active: Boolean,
     width: androidx.compose.ui.unit.Dp = 31.dp,
-    /** false = neaktivní chip není ztlumený (akční tlačítko, ne přepínač). */
-    dimInactive: Boolean = true,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .size(width = width, height = width)
-            .alpha(if (active || !dimInactive) 1f else 0.8f)
+            .filterChip(active)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
             ) { SoundManager.playMenuTap(); onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.fillMaxSize().obsidianTile(active))
-        Text(
-            text       = label,
-            color      = if (active || !dimInactive) BronzeText else ObsTextMuted,
-            fontSize   = if (dimInactive) 10.sp else 13.sp,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-            textAlign  = TextAlign.Center
-        )
+        ForgedText(label, obsLabelStyle(11.sp, Color.Unspecified, 0.sp), if (active) ForgedEmberText else ForgedGold)
     }
 }
 
@@ -958,14 +1013,16 @@ private fun CatalogBottomBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        (0..7).forEach { cost ->
-            CostChip(label = if (cost == 7) "7+" else "$cost", active = filterCost == cost, width = 27.dp) { onCostFilter(cost) }
+        FilterGroup(3.dp) {
+            (0..7).forEach { cost ->
+                CostChip(label = if (cost == 7) "7+" else "$cost", active = filterCost == cost, width = 27.dp) { onCostFilter(cost) }
+            }
         }
         // Vlevo skupina cen, vpravo hledání + zámek + strana; volné místo je mezi nimi
         Spacer(Modifier.weight(1f))
         SearchField(searchQuery, onSearchChange)
         Spacer(Modifier.width(4.dp))
-        IconChip(R.drawable.lock_icon, filterUnlocked, size = 27.dp, onClick = onUnlocked)
+        Box(Modifier.bronzeStrip()) { IconChip(R.drawable.lock_icon, filterUnlocked, size = 27.dp, onClick = onUnlocked) }
         Text(
             "$page / $pageCount",
             color      = ObsTextMuted,
@@ -977,7 +1034,7 @@ private fun CatalogBottomBar(
 }
 
 /**
- * Hledání na herní destičce (plain_button_longer) místo plochého rámečku: lupa vlevo,
+ * Hledání na bronzové desce jako filtry ([bronzeStrip]): lupa vlevo,
  * text uprostřed, křížek (cross_icon) vpravo uvnitř pole – pole tak při psaní nemění šířku.
  */
 @Composable
@@ -995,17 +1052,15 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
             Row(
                 Modifier
                     .fillMaxSize()
-                    // vtlačené pole: tmavší nahoře, hrana tlumenější než u tlačítek
-                    .obsidianSurface(5.dp, Color(0xFF070608), Color(0xFF151216), 0.97f, sheen = false)
-                    .bronzeRim(5.dp, level = 0.75f)
+                    .bronzeStrip()
                     .padding(start = 9.dp, end = 7.dp),
                 verticalAlignment     = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                MagnifierIcon(if (active) BronzeText else ObsTextMuted, Modifier.size(12.dp))
+                MagnifierIcon(BronzeText, Modifier.size(12.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (!active) {
-                        Text(LocalStrings.current.dbSearchHint, color = ObsTextMuted.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 1)
+                        Text(LocalStrings.current.dbSearchHint, color = BronzeText.copy(alpha = 0.75f), fontSize = 10.sp, maxLines = 1)
                     }
                     inner()
                 }
@@ -1087,15 +1142,12 @@ internal fun DeckPickerOverlay(
                     }
                 }
             }
-            PlainButton(
-                text      = s.back2,
-                modifier  = Modifier.width(110.dp).height(32.dp),
-                textColor = DialogTextMuted,
-                fontSize  = 11.sp,
-                paddingH  = 6.dp,
-                paddingV  = 0.dp,
-                buttonRes = R.drawable.button_iron,
-                onClick   = onDismiss
+            ObsButton(
+                text     = s.back2,
+                modifier = Modifier.width(110.dp).height(32.dp),
+                fontSize = 11.sp,
+                paddingH = 6.dp,
+                onClick  = onDismiss
             )
         }
     }
@@ -1124,17 +1176,17 @@ private fun DeckSlotTile(
             t to deck.cardCounts.entries.sumOf { (id, n) -> if (byId[id]?.costType == t) n else 0 }
         }.filter { it.second > 0 }
     }
-    val shape  = RoundedCornerShape(10.dp)
-    val border = when {
-        editing -> Gold
-        active  -> TealLight.copy(alpha = 0.7f)
-        else    -> Color(0xFF8A6A3A).copy(alpha = 0.55f)
+    // Upravovaný slot má kov rámu prohřátý žárem, aktivní lehce tyrkysový
+    val light = when {
+        editing -> ForgedWarm
+        active  -> Color(0xFF0C3A36)
+        else    -> null
     }
     Box(
         Modifier
             .size(width = 196.dp, height = 100.dp)
             .alpha(if (enabled) 1f else 0.4f)
-            .clip(shape)
+            .clip(RoundedCornerShape(2.dp))
             // Textura obsidiánové desky (deck_slot_bg, ComfyUI) – prázdný slot ztmavený víc
             .paint(painterResource(R.drawable.deck_slot_bg), contentScale = ContentScale.Crop)
             .background(Color.Black.copy(alpha = if (empty) 0.45f else 0.2f))
@@ -1142,13 +1194,13 @@ private fun DeckSlotTile(
             .drawBehind {
                 drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.07f), 0.45f to Color.Transparent))
             }
-            .border(if (editing) 2.dp else 1.dp, border, shape)
+            .forgedClaws(light)
             // nedostupný balíček klik spolkne, aby se překryv nezavřel
             .then(
                 if (enabled) Modifier.clickable(onClick = onClick)
                 else Modifier.clickable(remember { MutableInteractionSource() }, null) {}
             )
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         if (active) {
             Text(
@@ -1166,9 +1218,7 @@ private fun DeckSlotTile(
                 modifier = Modifier.align(Alignment.TopStart)
             )
             if (enabled) Box(
-                Modifier.align(Alignment.Center).padding(top = 8.dp).size(36.dp)
-                    .clip(RoundedCornerShape(50))
-                    .border(1.dp, Color(0xFF8A6A3A).copy(alpha = 0.5f), RoundedCornerShape(50)),
+                Modifier.align(Alignment.Center).padding(top = 8.dp).size(36.dp).forgedDisc(),
                 contentAlignment = Alignment.Center
             ) {
                 Text("+", color = Color(0xFFC9A46A).copy(alpha = 0.8f), fontSize = 22.sp, lineHeight = 22.sp)
@@ -1178,8 +1228,7 @@ private fun DeckSlotTile(
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
-                    Modifier.size(34.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.5f))
-                        .border(1.dp, Color(0xFF8A6A3A).copy(alpha = 0.6f), RoundedCornerShape(50)),
+                    Modifier.size(34.dp).forgedDisc(),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(20.dp), contentScale = ContentScale.Fit)
@@ -1223,7 +1272,8 @@ private fun DeckSlotTile(
 }
 
 // ─── Dotaz s volbami ──────────────────────────────────────────────────────────
-internal class Choice(val label: String, val color: Color, val onClick: () -> Unit)
+/** [primary] = hlavní akce (bronzové tlačítko); [color] = barva textu, null = výchozí (červená u nebezpečné volby). */
+internal class Choice(val label: String, val color: Color? = null, val primary: Boolean = false, val onClick: () -> Unit)
 
 /** Překryv s nadpisem, větou a řadou tlačítek (potvrzení šablony, odchod s rozdělaným balíčkem,
  *  hláška o neúplném balíčku před hrou – MainActivity). */
@@ -1253,13 +1303,13 @@ internal fun ChoiceOverlay(title: String, message: String, onDismiss: () -> Unit
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 choices.forEach { c ->
-                    PlainButton(
+                    ObsButton(
                         text      = c.label,
-                        modifier  = Modifier.width(120.dp).height(34.dp),
+                        modifier  = Modifier.width(140.dp).height(34.dp),
+                        primary   = c.primary,
                         textColor = c.color,
                         fontSize  = 11.sp,
                         paddingH  = 6.dp,
-                        paddingV  = 0.dp,
                         onClick   = c.onClick
                     )
                 }
@@ -1290,64 +1340,24 @@ private fun PresetOverlay(presets: List<String>, onPick: (Int) -> Unit, onDismis
             presets.withIndex().chunked(4).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { (i, name) ->
-                        PlainButton(
-                            text      = localizedDeckName(name),
-                            modifier  = Modifier.width(132.dp).height(36.dp),
-                            textColor = Gold,
-                            fontSize  = 10.sp,
-                            paddingH  = 6.dp,
-                            paddingV  = 0.dp,
-                            onClick   = { onPick(i) }
+                        ObsButton(
+                            text     = deckTitle(name),
+                            modifier = Modifier.width(132.dp).height(36.dp),
+                            fontSize = 11.sp,
+                            paddingH = 6.dp,
+                            onClick  = { onPick(i) }
                         )
                     }
                 }
             }
-            PlainButton(
-                text      = LocalStrings.current.back2,
-                modifier  = Modifier.width(110.dp).height(32.dp),
-                textColor = TextMuted,
-                fontSize  = 10.sp,
-                paddingH  = 6.dp,
-                paddingV  = 0.dp,
-                onClick   = onDismiss
+            ObsButton(
+                text     = LocalStrings.current.back2,
+                modifier = Modifier.width(110.dp).height(32.dp),
+                fontSize = 11.sp,
+                paddingH = 6.dp,
+                onClick  = onDismiss
             )
         }
-    }
-}
-
-@Composable
-internal fun FilterChip(label: String, active: Boolean, color: Color, onClick: () -> Unit) {
-    FilterChip(iconRes = null, label = label, active = active, color = color, onClick = onClick)
-}
-
-@Composable
-internal fun FilterChip(@DrawableRes iconRes: Int?, label: String, active: Boolean, color: Color, onClick: () -> Unit) {
-    if (iconRes != null) {
-        PlainButtonWithIcon(
-            text         = label,
-            iconRes      = iconRes,
-            modifier     = Modifier.heightIn(max = 22.dp).widthIn(max = 58.dp),
-            textColor    = if (active) color else TextMuted,
-            fontSize     = 8.sp,
-            selected     = active,
-            outlineColor = ChaosOrange,
-            paddingH     = 5.dp,
-            paddingV     = 3.dp,
-            onClick      = onClick
-        )
-    } else {
-        PlainButton(
-            text         = label,
-            modifier     = Modifier.heightIn(max = 22.dp).widthIn(max = 55.dp),
-            textColor    = if (active) color else TextMuted,
-            fontSize     = 7.sp,
-            fontWeight   = if (active) FontWeight.Bold else FontWeight.Normal,
-            selected     = active,
-            outlineColor = ChaosOrange,
-            paddingH     = 4.dp,
-            paddingV     = 3.dp,
-            onClick      = onClick
-        )
     }
 }
 
@@ -1695,13 +1705,12 @@ private fun CardActionPanel(
         }   // konec rolované části
 
             // ── Hotovo – aplikuje pending akci a zavře panel (připnuté dole) ──
-            // Hlavní akce = plný bronz (jako Šablony)
+            // Hlavní akce = žár
             ObsButton(
                 text     = if (hasPending) LocalStrings.current.dbConfirm else LocalStrings.current.dbDone,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(34.dp),
                 primary  = true,
-                fontSize = 13.sp,
-                radius   = 17.dp
+                fontSize = 13.sp
             ) {
                 repeat(pendingCraft) { onCraft() }
                 repeat(pendingDismantle) { onDismantle() }
@@ -1779,25 +1788,6 @@ internal fun RarityGem(rarity: Rarity, size: Dp) {
 @Composable
 private fun PanelSeparator() = BronzeDivider(alpha = 0.6f)
 
-@Composable
-private fun PanelActionBtn(
-    label: String, enabled: Boolean, accent: Color,
-    selected: Boolean = false,
-    onClick: () -> Unit
-) {
-    PlainButton(
-        text      = label,
-        modifier  = Modifier.fillMaxWidth(),
-        textColor = if (enabled || selected) accent else TextMuted.copy(alpha = 0.4f),
-        fontSize  = 9.sp,
-        enabled   = enabled || selected,
-        selected  = selected,
-        paddingH  = 0.dp,
-        paddingV  = 7.dp,
-        onClick   = onClick
-    )
-}
-
 // ─── Action Counter (−  N  + řádek pro craft/dismantle) ──────────────────────
 /** Řádek na herním panelu: ikona akce, název, cena/zisk v prachu (ikona prachu) a [−] n [+]. */
 @Composable
@@ -1817,9 +1807,8 @@ private fun ActionCounter(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (available) 1f else 0.55f)   // nedostupná akce (vše odemčeno, nic k výrobě) = celá ztlumená
-            // vtlačená destička: tmavší nahoře, tlumená bronzová hrana (zesílí se při volbě)
-            .obsidianSurface(14.dp, Color(0xFF080709), Color(0xFF171418), 0.97f, sheen = false)
-            .bronzeRim(14.dp, level = if (active) 1.15f else 0.65f)
+            // tmavá destička, při volbě se prohřeje
+            .forgedPlate(if (active) ForgedWarm else null)
             .padding(horizontal = 7.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1894,7 +1883,6 @@ private fun FullCardPreview(card: Card) {
             .then(if (goldFx != null) Modifier.goldenGlow(goldFx, scale = 2.52f) else Modifier)
             .clip(RoundedCornerShape(14.dp))
             .background(BgCard)
-            .border(2.dp, costColor.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
     ) {
             // ── Texturovaná karta ────────────────────────────────────────────
             // Artwork box: 90dp × 2.52 = 227dp
@@ -2046,12 +2034,6 @@ internal fun CatalogCardItem(
     val hasAny    = count > 0
     val isLocked  = usable == 0 && !CardCollectionManager.isBasicCard(card)
     val costColor = resColor(card.costType)
-    val border    = when {
-        isNew    -> Gold.copy(alpha = 0.85f)
-        isLocked -> Color.White.copy(alpha = 0.05f)
-        hasAny   -> costColor.copy(alpha = 0.55f)
-        else     -> Color.White.copy(alpha = 0.07f)
-    }
     val rc        = rarityColor(card.rarity)
 
     // Klik → náhled karty; přidání do decku přes tlačítko [+] uvnitř dlaždice
@@ -2063,8 +2045,7 @@ internal fun CatalogCardItem(
         Box(itemModifier) {
             Column(
                 Modifier
-                    .background(Color(0xE60E0A08))
-                    .border(if (isNew) 2.dp else 1.5.dp, border, RoundedCornerShape(7.dp))
+                    .forgedPlate(if (isNew) ForgedWarm else if (hasAny) Color(costColor.red * 0.4f, costColor.green * 0.4f, costColor.blue * 0.4f) else null)
                     .padding(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -2177,8 +2158,8 @@ private fun CopyDots(
 
 @Composable
 private fun CountBtn(label: String, enabled: Boolean, onClick: () -> Unit) {
-    // Kulaté tlačítko; vypnuté (nic nejde přidat / ubrat) je výrazně ztlumené
-    ObsButton(text = label, modifier = Modifier.size(24.dp), enabled = enabled, fontSize = 13.sp, paddingH = 0.dp, radius = 12.dp, onClick = onClick)
+    // Vypnuté (nic nejde přidat / ubrat) je výrazně ztlumené
+    ObsButton(text = label, modifier = Modifier.size(24.dp), enabled = enabled, fontSize = 13.sp, paddingH = 0.dp, onClick = onClick)
 }
 
 /**
@@ -2218,6 +2199,11 @@ private fun DeckPanel(
     deck: Deck,
     allCards: List<Card>,
     onRemove: (String) -> Unit,
+    /** Přetahování a náhled karty; null = seznam jen k nahlédnutí. */
+    drag: DeckDragState? = null,
+    onDetail: ((Card) -> Unit)? = null,
+    /** Naposledy přidaná karta a pořadí přidání. */
+    added: Pair<String, Int>? = null,
     deckSize: Int = 30,
     complete: Boolean = deck.isValid,
     /** Roguelike rozpočet vzácností (utraceno, strop), jinak null. */
@@ -2243,6 +2229,25 @@ private fun DeckPanel(
         // Seznam karet. Složení + mana křivka jsou jeho první položka – odjedou
         // se scrollem a seznam pak má celou výšku panelu.
         val listState = rememberLazyListState()
+        val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+        LaunchedEffect(added) {
+            val id = added?.first ?: return@LaunchedEffect
+            // Pořadí v seznamu: složení, pak u každé suroviny nadpis a její karty
+            var idx = 1; var found = false
+            for (t in ResourceType.entries) {
+                val g = groups[t] ?: continue
+                val i = g.indexOfFirst { it.id == id }
+                if (i >= 0) { idx += 1 + i; found = true; break }
+                idx += 1 + g.size
+            }
+            if (!found) return@LaunchedEffect
+            val info = listState.layoutInfo
+            val item = info.visibleItemsInfo.firstOrNull { it.index == idx }
+            flash.snapTo(1f)
+            if (item == null || item.offset < 0 || item.offset + item.size > info.viewportEndOffset)
+                listState.animateScrollToItem(idx, -info.viewportSize.height / 2)
+            flash.animateTo(0f, androidx.compose.animation.core.tween(700))
+        }
         LazyColumn(
             Modifier.weight(1f).scrollRail(listState),
             state               = listState,
@@ -2254,8 +2259,8 @@ private fun DeckPanel(
                         .fillMaxWidth()
                         .padding(top = 4.dp, bottom = 3.dp, start = 2.dp, end = 2.dp)
                         .height(IntrinsicSize.Min)
-                        .obsidianPanel(8.dp)
-                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                        .calmTray(0.3f)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     DeckStats(deck, deckCards, Modifier.weight(1f), deckSize, complete, budget)
@@ -2294,11 +2299,20 @@ private fun DeckPanel(
                     }
                 }
                 items(cards, key = { it.id }) { card ->
-                    DeckCardRow(
-                        card     = card,
-                        count    = deck.cardCounts[card.id] ?: 0,
-                        onRemove = { onRemove(card.id) }
-                    )
+                    val count  = deck.cardCounts[card.id] ?: 0
+                    val lifted = drag != null && drag.fromDeck && drag.card?.id == card.id   // jedna kopie je pod prstem
+                    Box(
+                        (if (drag != null) Modifier.deckDrag(drag, card, fromDeck = true, valid = true, onDrop = { onRemove(card.id) }) else Modifier)
+                            .alpha(if (lifted && count == 1) .3f else 1f)
+                            .drawWithContent {
+                                drawContent()
+                                if (added?.first == card.id && flash.value > 0f) drawRoundRect(
+                                    CardLight.Playable.copy(alpha = .45f * flash.value), cornerRadius = CornerRadius(4.dp.toPx()))
+                            }
+                    ) {
+                        DeckCardRow(card = card, count = if (lifted && count > 1) count - 1 else count,
+                            onClick = onDetail?.let { { SoundManager.playMenuTap(); it(card) } })
+                    }
                 }
             }
 
@@ -2356,11 +2370,11 @@ private fun CardCostBadge(card: Card, size: Dp = 20.dp) {
     }
 }
 
-/** Obsidián řádku seznamu – stejná barva jako přechod, do kterého mizí art. */
-private val RowObsidian = Color(0xFF1A161A)
+/** Barva řádku seznamu, do které mizí art. */
+private val RowObsidian = Color(0xFF181311)
 
 @Composable
-internal fun DeckCardRow(card: Card, count: Int, onRemove: () -> Unit) {
+internal fun DeckCardRow(card: Card, count: Int, onClick: (() -> Unit)?) {
     val costColor = resColor(card.costType)
     val artResId  = card.effectiveArtResId()
 
@@ -2368,9 +2382,9 @@ internal fun DeckCardRow(card: Card, count: Int, onRemove: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(28.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .obsidianSurface(4.dp, RowObsidian, ObsBottom, 1f, sheen = false)
-            .clickable { onRemove() }
+            .clip(RoundedCornerShape(2.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF1C1614), Color(0xFF120E0D))))
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
     ) {
         // ── Art peek: uprostřed vpravo, fade doleva ──────────────────────────
         Box(
@@ -2409,20 +2423,18 @@ internal fun DeckCardRow(card: Card, count: Int, onRemove: () -> Unit) {
         Box(
             Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = 3.dp)
+                .padding(start = 4.dp)
                 .width(2.dp)
-                .fillMaxHeight(0.62f)
+                .fillMaxHeight(0.6f)
                 .clip(RoundedCornerShape(1.dp))
                 .background(Brush.verticalGradient(listOf(costColor, costColor.copy(alpha = 0.45f))))
         )
-        // Bronzová hrana až nad artem, ať ji obrázek nepřekryje
-        Box(Modifier.matchParentSize().bronzeRim(4.dp, level = 0.7f))
 
         // ── Cost badge + název ────────────────────────────────────────────────
         Row(
             Modifier
                 .fillMaxSize()
-                .padding(start = 8.dp, end = 4.dp),
+                .padding(start = 9.dp, end = 4.dp),
             verticalAlignment    = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -2442,11 +2454,10 @@ internal fun DeckCardRow(card: Card, count: Int, onRemove: () -> Unit) {
         Box(
             Modifier
                 .align(Alignment.CenterEnd)
-                .padding(end = 3.dp)
-                .height(16.dp)
+                .padding(end = 5.dp)
+                .height(17.dp)
                 .widthIn(min = 26.dp)
-                .obsidianSurface(3.dp, Color(0xFF141014), Color(0xFF0A080A), 1f, sheen = false)
-                .bronzeRim(3.dp, level = 0.9f)
+                .forgedField()
                 .padding(horizontal = 3.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -2474,8 +2485,8 @@ private fun StatsHeader(text: String, modifier: Modifier = Modifier) {
         text.uppercase(),
         style    = obsLabelStyle(9.sp, BronzeText, 0.6.sp).copy(textAlign = TextAlign.Start),
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier
+        softWrap = false,
+        modifier = modifier.shrinkToWidth()
     )
 }
 
@@ -2507,6 +2518,7 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.Bottom
         ) {
+            val vein = forgedBitmap(R.drawable.kov_pruh)
             buckets.forEachIndexed { bucketIdx, count ->
                 val fillFraction = if (count > 0) (count.toFloat() / maxCount).coerceAtLeast(0.06f) else 0f
                 Column(
@@ -2547,10 +2559,7 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
                             val h   = size.height * n / count
                             val top = bottom - h
                             val c   = resColor(type)
-                            drawRect(
-                                Brush.horizontalGradient(listOf(c.copy(alpha = 0.95f), c.copy(alpha = 0.7f))),
-                                topLeft = Offset(0f, top), size = Size(size.width, h)
-                            )
+                            drawVein(vein, c, Offset(0f, top), Size(size.width, h))
                             if (top > 0f) drawRect(Color.Black.copy(alpha = 0.75f), Offset(0f, top), Size(size.width, gapPx))
                             bottom = top
                         }
@@ -2652,18 +2661,11 @@ private fun DeckStats(
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                        // Drážka v obsidiánu s tlumenou bronzovou hranou, výplň v barvě suroviny
+                        // Tmavá drážka, výplň v barvě suroviny
                         Box(
                             Modifier.fillMaxWidth().height(5.dp)
-                                .obsidianSurface(3.dp, Color(0xFF060507), Color(0xFF141114), 1f, sheen = false)
-                                .bronzeRim(3.dp, width = 0.5.dp, level = 0.5f)
-                        ) {
-                            Box(
-                                Modifier.fillMaxWidth(count / total).fillMaxHeight()
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.55f), color)))
-                            )
-                        }
+                                .forgedGauge(color) { count / total }
+                        )
                     }
                 }
             }

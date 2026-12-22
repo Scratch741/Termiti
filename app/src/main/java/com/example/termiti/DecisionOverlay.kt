@@ -2,11 +2,9 @@ package com.example.termiti
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,18 +13,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 
@@ -58,13 +53,13 @@ fun DecisionOverlay(
                     verticalAlignment     = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    PlainButton(
-                        text      = "↩ ${s.decisionBackToDecision}",
-                        textColor = Gold,
-                        fontSize  = 13.sp,
-                        paddingH  = 22.dp,
-                        paddingV  = 10.dp,
-                        onClick   = { peeking = false }
+                    ObsButton(
+                        text     = s.decisionBackToDecision,
+                        modifier = Modifier.height(38.dp),
+                        primary  = true,
+                        fontSize = 12.sp,
+                        paddingH = 22.dp,
+                        onClick  = { peeking = false }
                     )
                     if (secondsLeft != null) {
                         val timerColor = if (secondsLeft <= 10) Color(0xFFFF4444) else TextMuted
@@ -135,9 +130,7 @@ fun DecisionOverlay(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(accent.copy(alpha = 0.14f))
-                                    .border(1.5.dp, accent.copy(alpha = 0.70f), RoundedCornerShape(12.dp))
+                                    .forgedPanel { drawRect(Brush.radialGradient(listOf(accent.copy(alpha = 0.34f), Color.Transparent))) }
                                     .clickable { onResourceChoice(rc.type, rc.amount) }
                                     .padding(vertical = 16.dp, horizontal = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -185,13 +178,12 @@ fun DecisionOverlay(
                 }
 
                 // Tlačítko náhledu
-                PlainButton(
-                    text      = s.decisionPreviewGame,
-                    textColor = Gold,
-                    fontSize  = 10.sp,
-                    paddingH  = 12.dp,
-                    paddingV  = 6.dp,
-                    onClick   = { peeking = true }
+                ObsButton(
+                    text     = s.decisionPreviewGame,
+                    modifier = Modifier.height(30.dp),
+                    fontSize = 10.sp,
+                    paddingH = 16.dp,
+                    onClick  = { peeking = true }
                 )
             }
         }

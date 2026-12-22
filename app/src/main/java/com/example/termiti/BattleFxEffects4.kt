@@ -15,27 +15,27 @@ import kotlin.math.sin
 // ============================================================
 
 private fun BattleFx.ownC(): Bld = if (dir > 0) pc else ec
-private fun BattleFx.ownW(): Bld = (if (dir > 0) pw else ew).let { if (it.ready) it else ownC() }
+internal fun BattleFx.ownW(): Bld = (if (dir > 0) pw else ew).let { if (it.ready) it else ownC() }
 /** Poloviční šířka a výška stavby. */
 private val Bld.hw get() = s * (if (wall) .34 else .25)
 private val Bld.ht get() = hv * s
 private fun Bld.topY(e: BattleFx) = e.GY - ht
 
 /** Stavba právě vyrostla: životy naskočí a oprava dostane daný vzhled. */
-private fun BattleFx.built(kind: RepairKind?, vararg bs: Bld) {
+internal fun BattleFx.built(kind: RepairKind?, vararg bs: Bld) {
     for (b in bs) { b.fx?.forced = kind; b.shake = max(b.shake, 5.0) }
     onHeal()
 }
-private fun BattleFx.poof(b: Bld, n: Int = 8) { repeat(n) { dust(b.cx + rnd(-b.hw, b.hw) * 1.2, GY - 3, 1, .8) } }
+internal fun BattleFx.poof(b: Bld, n: Int = 8) { repeat(n) { dust(b.cx + rnd(-b.hw, b.hw) * 1.2, GY - 3, 1, .8) } }
 /** Vlna světla, která stavbou projede odspodu nahoru. */
-private fun BattleFx.riseWave(b: Bld, c: Int, D: Double = .7) {
+internal fun BattleFx.riseWave(b: Bld, c: Int, D: Double = .7) {
     var t = 0.0
     cust({ g -> val e = clamp(t / D); val y = GY - b.ht * 1.05 * eo(e); val k = sin(e * PI); g.add { g.alpha = .8 * k; g.blit(glow(c), b.cx, y, b.hw * 3.4, 60); g.alpha = .9 * k; g.blit(glow(0xFFFFFF), b.cx, y, b.hw * 2.6, 14); g.alpha = .16 * k; g.img(glow(c), b.cx - b.hw * 1.6, y, b.hw * 3.2, GY - y + 10) } }) { dt ->
         t += dt; if (t < D) { val y = GY - b.ht * 1.05 * eo(t / D); repeat(2) { spark(b.cx + rnd(-b.hw, b.hw), y, rnd(-30, 30), rnd(-70, -10), c, rnd(.4, .8), 0, rnd(1, 2.2)) } }; t < D
     }
 }
 /** Kruh na zemi kolem paty. */
-private fun BattleFx.ring(b: Bld, c: Int, D: Double, k0: Double = 1.0) { var t = 0.0; cust({ g -> val e = clamp(t / D); val k = sin(min(1.0, e * 1.1) * PI).coerceAtLeast(0.0); g.add { g.at(b.cx, GY - 2, sy = .22) { g.alpha = .9 * k; val r = b.hw * 1.5 * k0 * (.6 + .4 * eo(e)); g.arc(0, 0, r, 0.0, FX_TAU, c, 4.0); g.arc(0, 0, r * .82, T, T + 5.0, c, 2.0); for (i in 0 until 14) g.at(0.0, 0.0, T * .8 + i / 14.0 * FX_TAU) { g.rect(r * .86, -2, r * .1, 4, c) } } } }, back = true) { dt -> t += dt; t < D } }
+internal fun BattleFx.ring(b: Bld, c: Int, D: Double, k0: Double = 1.0) { var t = 0.0; cust({ g -> val e = clamp(t / D); val k = sin(min(1.0, e * 1.1) * PI).coerceAtLeast(0.0); g.add { g.at(b.cx, GY - 2, sy = .22) { g.alpha = .9 * k; val r = b.hw * 1.5 * k0 * (.6 + .4 * eo(e)); g.arc(0, 0, r, 0.0, FX_TAU, c, 4.0); g.arc(0, 0, r * .82, T, T + 5.0, c, 2.0); for (i in 0 until 14) g.at(0.0, 0.0, T * .8 + i / 14.0 * FX_TAU) { g.rect(r * .86, -2, r * .1, 4, c) } } } }, back = true) { dt -> t += dt; t < D } }
 
 /** Jeden předmět padající shora na místo, kde zůstane do [until] a rozplyne se. */
 private fun BattleFx.fallBlock(im: Spr, x: Double, y: Double, w: Double, F: Double, until: Double, rot: Double = 0.0, vol: Double = .6, hit: () -> Unit = {}) {

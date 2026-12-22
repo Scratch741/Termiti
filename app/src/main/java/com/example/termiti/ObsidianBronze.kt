@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -23,10 +22,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.translate
 import kotlinx.coroutines.launch
 import androidx.compose.ui.layout.ContentScale
@@ -40,7 +38,6 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -48,8 +45,8 @@ import androidx.compose.ui.unit.sp
 
 /*
  * Styl „Obsidián a bronz" (Tvorba balíčku, návrh design/ui_redesign/deck/obsidian_bronz.png):
- * černé sklo s jemným lesklým přechodem, tenké bronzové hrany (světlé nahoře, tmavé dole)
- * a malé bronzové kosočtverce v rozích panelů. Vše kreslené – žádné textury kromě pozadí.
+ * tmavý kámen, kovaný bronz a zlatavé popisky. Od 0.10.14 jsou plochy, oddělovače a medailony
+ * malované textury (tools/tlacitka.py), kovové rámy a drobnosti jsou v ForgedUi.kt.
  */
 
 internal val ObsTop      = Color(0xFF1A161A)
@@ -59,8 +56,6 @@ internal val Bronze      = Color(0xFFA87A40)
 internal val BronzeDark  = Color(0xFF604222)
 /** Zlatavý text na obsidiánu (nadpisy, popisky tlačítek). */
 internal val BronzeText  = Color(0xFFE2BC76)
-/** Tmavý text na plném bronzu (hlavní tlačítko). */
-internal val BronzeInk   = Color(0xFF1E1206)
 internal val ObsText      = Color(0xFFEADEC8)
 internal val ObsTextMuted = Color(0xFF968874)
 
@@ -74,46 +69,50 @@ private fun Color.lit(k: Float) = Color(
     (red * k).coerceIn(0f, 1f), (green * k).coerceIn(0f, 1f), (blue * k).coerceIn(0f, 1f), alpha
 )
 
-/** Obsidiánová plocha: svislý přechod a slabý diagonální lesk v levém horním rohu. */
+/**
+ * Plocha z tmavého kamene: svislý přechod a přes něj malovaná kresba (kov_kamen.webp – tahy štětce,
+ * praskliny). Kresba má pevné měřítko a na různě velkých deskách je posunutá, ať nejsou stejné.
+ */
+@Composable
 internal fun Modifier.obsidianSurface(
     radius: Dp = 6.dp,
     top: Color = ObsTop,
     bottom: Color = ObsBottom,
     alpha: Float = 0.94f,
     sheen: Boolean = true
-): Modifier = drawBehind {
-    val r = CornerRadius(radius.toPx())
-    drawRoundRect(Brush.verticalGradient(listOf(top.copy(alpha = alpha), bottom.copy(alpha = alpha))), cornerRadius = r)
-    if (sheen) drawRoundRect(
-        Brush.linearGradient(
-            listOf(Color(0x12FFF5E6), Color.Transparent),
-            start = Offset.Zero, end = Offset(size.width * 0.45f, size.height * 0.9f)
-        ),
-        cornerRadius = r
-    )
+): Modifier {
+    val stone = rememberStone()
+    return drawBehind {
+        val r = CornerRadius(radius.toPx())
+        drawRoundRect(Brush.verticalGradient(listOf(top.copy(alpha = alpha), bottom.copy(alpha = alpha))), cornerRadius = r)
+        val ox = size.width * 0.37f + size.height * 0.61f; val oy = size.height * 0.83f
+        translate(-ox, -oy) { drawRoundRect(stone, Offset(ox, oy), size, r, alpha = if (sheen) alpha else alpha * 0.8f) }
+    }
 }
 
-/**
- * Bronzová hrana: černá vnější linka, bronz s přechodem shora dolů a vlasový odlesk uvnitř.
- * [level] < 1 hranu ztlumí (neaktivní filtr), > 1 rozjasní (aktivní).
- */
-internal fun Modifier.bronzeRim(radius: Dp = 6.dp, width: Dp = 1.dp, level: Float = 1f): Modifier = drawBehind {
-    drawBronzeRim(radius.toPx(), width.toPx(), level)
+/** Vodorovný oddělovač: bronzová linka mizející do stran, uprostřed kosočtverec. */
+@Composable
+internal fun BronzeDivider(modifier: Modifier = Modifier, alpha: Float = 0.8f) {
+    Canvas(modifier.fillMaxWidth().height(8.dp)) { drawBronzeLine(size.width, size.height / 2, alpha) }
 }
 
-private fun DrawScope.drawBronzeRim(r: Float, w: Float, level: Float) {
-    fun inset(i: Float) = Pair(Offset(i, i), Size(size.width - 2 * i, size.height - 2 * i))
-    val (o0, s0) = inset(0.5f)
-    drawRoundRect(Color.Black.copy(alpha = 0.85f), o0, s0, CornerRadius(r), style = Stroke(1f))
-    val i1 = 1f + w / 2
-    val (o1, s1) = inset(i1)
-    drawRoundRect(
-        Brush.verticalGradient(listOf(BronzeLight.lit(level), BronzeDark.lit(level))),
-        o1, s1, CornerRadius((r - i1).coerceAtLeast(0f)), style = Stroke(w)
-    )
-    val i2 = 1.5f + w
-    val (o2, s2) = inset(i2)
-    drawRoundRect(Color(0x1CFFECC8), o2, s2, CornerRadius((r - i2).coerceAtLeast(0f)), style = Stroke(1f))
+/** Bronzová linka od levého okraje do [length] ve výšce [y]. */
+internal fun DrawScope.drawBronzeLine(length: Float, y: Float, alpha: Float = 0.8f) {
+    val t = 1.dp.toPx(); val c = Bronze.copy(alpha = alpha)
+    drawLine(Brush.horizontalGradient(listOf(Color.Transparent, c, c, Color.Transparent), endX = length), Offset(0f, y), Offset(length, y), t)
+    drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f), Color.Transparent), endX = length),
+        Offset(0f, y + t), Offset(length, y + t), 1f)
+    drawDiamond(Offset(length / 2, y), 3.dp.toPx())
+}
+
+/** Svislý oddělovač (mezi katalogem a balíčkem). */
+@Composable
+internal fun BronzeDividerVertical(modifier: Modifier = Modifier, alpha: Float = 0.8f) {
+    Canvas(modifier.fillMaxHeight().width(8.dp)) {
+        val x = size.width / 2; val c = Bronze.copy(alpha = alpha)
+        drawLine(Brush.verticalGradient(listOf(Color.Transparent, c, c, Color.Transparent)), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+        drawDiamond(Offset(x, size.height / 2), 3.dp.toPx())
+    }
 }
 
 private fun DrawScope.drawDiamond(c: Offset, s: Float) {
@@ -124,45 +123,10 @@ private fun DrawScope.drawDiamond(c: Offset, s: Float) {
     drawPath(poly(0.55f), BronzeLight)
 }
 
-/** Malé bronzové kosočtverce v rozích (kreslí se přes obsah – sedí na hraně panelu). */
-internal fun Modifier.bronzeCorners(size: Dp = 4.dp): Modifier = drawWithContent {
-    drawContent()
-    val s = size.toPx()
-    listOf(Offset(1f, 1f), Offset(this.size.width - 1f, 1f), Offset(1f, this.size.height - 1f), Offset(this.size.width - 1f, this.size.height - 1f))
-        .forEach { drawDiamond(it, s) }
-}
-
-/** Panel: obsidián + bronzová hrana + kosočtverce v rozích. */
-internal fun Modifier.obsidianPanel(radius: Dp = 8.dp): Modifier =
-    this.obsidianSurface(radius).bronzeRim(radius).bronzeCorners()
-
-/** Vodorovný oddělovač: bronzová linka mizející do stran, uprostřed kosočtverec. */
-@Composable
-internal fun BronzeDivider(modifier: Modifier = Modifier, diamond: Boolean = true, alpha: Float = 0.8f) {
-    Canvas(modifier.fillMaxWidth().height(8.dp)) {
-        val y = size.height / 2
-        val fade = Brush.horizontalGradient(listOf(Color.Transparent, Bronze.copy(alpha = alpha), Bronze.copy(alpha = alpha), Color.Transparent))
-        drawLine(fade, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-        drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f), Color.Transparent)),
-            Offset(0f, y + 1.dp.toPx()), Offset(size.width, y + 1.dp.toPx()), 1f)
-        if (diamond) drawDiamond(Offset(size.width / 2, y), 3.dp.toPx())
-    }
-}
-
-/** Svislý oddělovač (mezi katalogem a balíčkem). */
-@Composable
-internal fun BronzeDividerVertical(modifier: Modifier = Modifier, alpha: Float = 0.8f) {
-    Canvas(modifier.fillMaxHeight().width(8.dp)) {
-        val x = size.width / 2
-        val fade = Brush.verticalGradient(listOf(Color.Transparent, Bronze.copy(alpha = alpha), Bronze.copy(alpha = alpha), Color.Transparent))
-        drawLine(fade, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
-        drawDiamond(Offset(x, size.height / 2), 3.dp.toPx())
-    }
-}
-
 /**
- * Tlačítko ve stylu obsidián/bronz. [primary] = plný matný bronz s tmavým textem (hlavní akce),
- * jinak obsidián s bronzovou hranou a zlatavým textem.
+ * Kované tlačítko (viz [forged]): železný rám s drápy a kamenná deska. [primary] = deska rozžhavená
+ * žárem (hlavní akce nebo zapnutá volba), vypnuté je vyhaslé. Text je verzálkami; když se nevejde,
+ * zmenší se. Úvodní „←“ v textu se kreslí jako kovaný hrot.
  */
 @Composable
 internal fun ObsButton(
@@ -173,9 +137,8 @@ internal fun ObsButton(
     @DrawableRes iconRes: Int? = null,
     fontSize: TextUnit = 10.sp,
     textColor: Color? = null,
+    /** Odsazení textu do stran; 0 = malé čtvercové tlačítko se znakem. */
     paddingH: Dp = 8.dp,
-    /** Zaoblení rohů; polovina výšky = oblé konce (pilulka, kulaté tlačítko). */
-    radius: Dp = 5.dp,
     /** Volitelný drobný druhý řádek pod textem (např. číslo kola na tlačítku Konec tahu). */
     subText: String? = null,
     onClick: () -> Unit
@@ -186,59 +149,41 @@ internal fun ObsButton(
         if (pressed && enabled) 0.95f else 1f,
         androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 900f), label = "obsPress"
     )
+    val brush = when {
+        !enabled          -> androidx.compose.ui.graphics.SolidColor(ForgedOffText)
+        textColor != null -> androidx.compose.ui.graphics.SolidColor(textColor)
+        primary           -> ForgedEmberText
+        else              -> ForgedGold
+    }
+    val back   = text.startsWith("←")
     Box(
         modifier
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
-            // vypnuté tlačítko musí být na první pohled poznat
-            .alpha(if (enabled) 1f else 0.32f)
-            .then(
-                if (primary) Modifier.drawBehind {
-                    // Kovaný bronz: tři tóny (světlá hrana, sytý střed, tmavý spodek), lesk
-                    // v horní polovině, světlá linka pod horní hranou a tmavá nad spodní – plastický reliéf.
-                    val r = CornerRadius(radius.toPx())
-                    drawRoundRect(
-                        Brush.verticalGradient(0f to Color(0xFFC89A5C), 0.45f to Color(0xFF8E6434), 1f to Color(0xFF4A3014)),
-                        cornerRadius = r
-                    )
-                    drawRoundRect(Brush.verticalGradient(listOf(Color(0x40FFEAC0), Color.Transparent), endY = size.height * 0.5f), cornerRadius = r)
-                    val i = 3.dp.toPx()
-                    // vnitřní linka reliéfu kopíruje tvar tlačítka (i u oblých konců)
-                    drawRoundRect(
-                        Brush.verticalGradient(listOf(Color(0x66FFF0D0), Color(0x80000000))),
-                        topLeft = Offset(i, i), size = Size(size.width - 2 * i, size.height - 2 * i),
-                        cornerRadius = CornerRadius((radius.toPx() - i).coerceAtLeast(0f)), style = Stroke(1f)
-                    )
-                }.bronzeRim(radius, width = 1.5.dp, level = 1.15f)
-                else Modifier.obsidianSurface(radius, Color(0xFF1E1A1E), Color(0xFF0E0C0F), 0.97f).bronzeRim(radius, level = 0.95f)
-            )
+            .forged(if (!enabled) Forged.OFF else if (primary) Forged.EMBER else Forged.IDLE)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled
             ) { SoundManager.playMenuTap(); onClick() }
-            .padding(horizontal = paddingH),
+            // drápy a rám zaberou kraje – text nesmí až k nim
+            .padding(horizontal = if (paddingH == 0.dp) 0.dp else paddingH.coerceAtLeast(9.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            if (iconRes != null) Image(painterResource(iconRes), null, Modifier.size(fontSize.value.dp * 1.4f), contentScale = ContentScale.Fit)
-            Text(
-                text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                // Na bronzu ražené písmo (světlý odlesk pod spodní hranou), na obsidiánu stín
-                style = obsLabelStyle(fontSize, textColor ?: if (primary) BronzeInk else BronzeText).copy(
-                    shadow = if (primary) Shadow(Color(0x73FFE7B0), Offset(0f, 1.5f), 0.5f)
-                             else Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 3f)
+        Column(Modifier.shrinkToWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (back) ForgedArrow(left = true, brush, Modifier.size(fontSize.value.dp * 0.62f, fontSize.value.dp * 0.8f))
+                if (iconRes != null) Image(
+                    painterResource(iconRes), null,
+                    Modifier.size(fontSize.value.dp * 1.4f).alpha(if (enabled) 1f else 0.45f), contentScale = ContentScale.Fit
                 )
+                ForgedText(text.removePrefix("←").trim().uppercase(), obsLabelStyle(fontSize, Color.Unspecified), brush)
+            }
+            if (subText != null) Text(
+                subText, maxLines = 1, softWrap = false,
+                style = obsLabelStyle(fontSize * 0.68f, Color.Unspecified, 1.sp)
+                    .copy(brush = brush, alpha = 0.8f, fontFamily = null, fontWeight = FontWeight.Bold),
+                modifier = Modifier.padding(top = 2.dp)
             )
-        }
-        if (subText != null) Text(
-            subText, maxLines = 1,
-            style = obsLabelStyle(fontSize * 0.68f, (textColor ?: if (primary) BronzeInk else BronzeText).copy(alpha = 0.75f), 1.sp)
-                .copy(fontFamily = null, fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(top = 2.dp)
-        )
         }
     }
 }
@@ -255,34 +200,11 @@ internal fun obsLabelStyle(fontSize: TextUnit, color: Color, letterSpacing: Text
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
 )
 
-/**
- * Čtvercová dlaždice filtru: obsidián s bronzovou hranou. Aktivní má teplejší sklo,
- * jasnější hranu a jemnou zlatavou záři okolo.
- */
-internal fun Modifier.obsidianTile(active: Boolean): Modifier = this
-    .drawBehind {
-        if (active) {
-            val g = 3.dp.toPx()
-            drawRoundRect(
-                Brush.radialGradient(listOf(Color(0x55E2AA5A), Color.Transparent), radius = size.maxDimension * 0.8f),
-                topLeft = Offset(-g, -g), size = Size(size.width + 2 * g, size.height + 2 * g),
-                cornerRadius = CornerRadius(7.dp.toPx())
-            )
-        }
-    }
-    .obsidianSurface(4.dp, if (active) Color(0xFF2C221A) else Color(0xFF1C181C), ObsBottom, 0.97f)
-    .bronzeRim(4.dp, level = if (active) 1.3f else 0.62f)
-
 /** Cena karty v bronzovém medailonu (seznam balíčku). */
 @Composable
 internal fun BronzeMedallion(label: String, size: Dp = 20.dp) {
     Box(
-        Modifier.size(size).drawBehind {
-            val r = this.size.minDimension / 2
-            drawCircle(Color.Black.copy(alpha = 0.8f), r)
-            drawCircle(Brush.verticalGradient(listOf(BronzeLight, BronzeDark)), r - 0.5f)
-            drawCircle(Brush.verticalGradient(listOf(Color(0xFF221C1E), Color(0xFF0C0A0C))), r - 1.5.dp.toPx())
-        },
+        Modifier.size(size).forgedDisc(),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -302,20 +224,14 @@ internal fun BronzeMedallion(label: String, size: Dp = 20.dp) {
  */
 @Composable
 internal fun SwapMedallion(size: Dp = 40.dp, modifier: Modifier = Modifier) {
+    val disc = forgedBitmap(R.drawable.kov_krouzek)
     Canvas(modifier.size(size)) {
         val c = center
         val r = this.size.minDimension / 2 - 1.dp.toPx()
-        // stín pod medailonem
+        // stín pod medailonem, kovaný kroužek a kamenný střed
         drawCircle(Color.Black.copy(alpha = 0.55f), r + 1.dp.toPx(), c + Offset(0f, 2.dp.toPx()))
-        // bronzový prstenec: černá linka, kov světlý nahoře / tmavý dole, jemný odlesk
-        drawCircle(Color.Black.copy(alpha = 0.9f), r)
-        drawCircle(Brush.verticalGradient(listOf(BronzeLight, Bronze, BronzeDark), startY = c.y - r, endY = c.y + r), r - 1f)
-        drawCircle(Color(0x33FFF0D0), r - 2.dp.toPx(), style = Stroke(1f))
-        // obsidiánový střed s vlasovou bronzovou linkou
+        drawForgedDisc(disc)
         val ri = r * 0.76f
-        drawCircle(Color.Black.copy(alpha = 0.8f), ri + 1f)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFF2E2529), Color(0xFF0B090B)), center = c - Offset(0f, ri * 0.3f), radius = ri * 1.3f), ri)
-        drawCircle(Bronze.copy(alpha = 0.45f), ri - 1.5.dp.toPx(), style = Stroke(1f))
 
         // dvě šipky po kružnici, otočené o 180° – symbol výměny
         val ra  = ri * 0.52f

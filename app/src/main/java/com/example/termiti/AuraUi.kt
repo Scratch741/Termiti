@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +43,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -56,12 +56,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -99,6 +101,7 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_DRUMS      -> AuraInfo("027", Color(0xFFE08A3C))
     AURA_ZEAL       -> AuraInfo("125", Color(0xFFFF5A3C))
     AURA_FLOW       -> AuraInfo("126", Color(0xFFB46EFF))
+    AURA_CURSED_GATE -> AuraInfo("191", Color(0xFFB06AE0))
     AURA_BLEED      -> AuraInfo("179", Color(0xFFC81E28))
     AURA_WATCH      -> AuraInfo("183", Color(0xFFE07050))
     AURA_SHELLING   -> AuraInfo("021", Color(0xFFA0A0A0))
@@ -119,8 +122,10 @@ fun AuraBadges(
     tickSeq: Int = -1, ticks: List<String> = emptyList(), isPlayer: Boolean = !alignEnd
 ) {
     val src = staggeredAuras(auras, tickSeq, ticks, isPlayer)
+    // Kletba z Prokleté brány: odznak až s dopadem animace
+    val held = LocalBattleFx.current?.heldCurses(isPlayer).orEmpty()
     // Aura „0“ (Krvavý měsíc, Ochromení po posledním tiku) platí ještě do konce tahu → zobrazit
-    val shown = src.filter { (it.turnsLeft > 0 || it.kind in LINGER_AURAS) && auraInfo(it.kind) != null }
+    val shown = src.filter { (it.turnsLeft > 0 || it.kind in LINGER_AURAS) && auraInfo(it.kind) != null && it.kind !in held }
     // Odznaky, které právě zmizely (zrušení Očistou/Průzkumníkem nebo vypršení): chvíli zůstanou
     // na svém místě a rozpadnou se (AuraBadgeVanish), pak se vyřadí.
     val last = remember { mutableStateListOf<Aura>() }
@@ -130,7 +135,7 @@ fun AuraBadges(
     val settled = remember { kinds.toMutableSet() }
     LaunchedEffect(kinds) {
         settled.clear(); settled.addAll(kinds)
-        last.filter { a -> a.kind !in kinds && leaving.none { it.kind == a.kind } }.forEach { leaving.add(it) }
+        last.filter { a -> a.kind !in kinds && a.kind !in held && leaving.none { it.kind == a.kind } }.forEach { leaving.add(it) }
         leaving.removeAll { it.kind in kinds }
         last.clear(); last.addAll(shown)
     }
@@ -231,20 +236,29 @@ private fun AuraBadgeVanish(aura: Aura, onDone: () -> Unit) {
 
 private val CURSE_RIM = Color(0xFF9646E6)
 
-/** Kletba: fialová záře a 10 trnů kolem odznaku. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.curseThorns(pulse: Float) {
-    val c = Offset(size.width / 2, size.height / 2); val r = 20.dp.toPx()
-    drawCircle(Color(0xFF8C3CE6).copy(alpha = .28f * pulse), radius = r + 5.dp.toPx(), center = c)
-    for (i in 0 until 10) {
-        val a = i / 10.0 * 2 * PI - PI / 2; val w = .2
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(c.x + cos(a).toFloat() * (r + 5.dp.toPx()), c.y + sin(a).toFloat() * (r + 5.dp.toPx()))
-            lineTo(c.x + cos(a - w).toFloat() * (r - 1.dp.toPx()), c.y + sin(a - w).toFloat() * (r - 1.dp.toPx()))
-            lineTo(c.x + cos(a + w).toFloat() * (r - 1.dp.toPx()), c.y + sin(a + w).toFloat() * (r - 1.dp.toPx()))
-            close()
-        }
-        drawPath(path, Color(0xFF3A144E))
-        drawPath(path, Color(0xFFB06EFF), style = Stroke(width = 1.dp.toPx()))
+/** Šířka textury kroužku na displeji: kov má poloměr 20 dp jako odznak, hroty kletby přesahují. */
+private const val RING_TEX_DP = 58.6f
+
+/**
+ * Kovaný kroužek kolem odznaku. Aura má nahoře kamínek ve své barvě, kletba nepravidelné hroty
+ * a fialové praskliny v kovu. [pulse] se čte jen při kreslení.
+ */
+@Composable
+private fun Modifier.forgedRing(gem: Color, curse: Boolean, pulse: () -> Float): Modifier {
+    val ring = rememberSharedTexture(if (curse) R.drawable.ring_curse else R.drawable.ring_aura)
+    val cracks = if (curse) rememberSharedTexture(R.drawable.ring_curse_glow) else null
+    return this.drawWithContent {
+        drawContent()
+        val w = RING_TEX_DP.dp.toPx().roundToInt()
+        val at = IntOffset(((size.width - w) / 2).roundToInt(), ((size.height - w) / 2).roundToInt()); val sz = IntSize(w, w)
+        drawImage(ring, dstOffset = at, dstSize = sz)
+        if (cracks != null) drawImage(cracks, dstOffset = at, dstSize = sz, alpha = pulse(), blendMode = BlendMode.Screen)
+        // Kamínek nahoře: surovina, za kterou se karta aury / kletby hraje
+        val c = Offset(size.width / 2, size.height / 2 - 19.dp.toPx())
+        drawCircle(gem.copy(alpha = .35f * pulse()), 6.dp.toPx(), c)
+        drawCircle(Color(0xFF1E1612), 3.9.dp.toPx(), c)
+        drawCircle(gem, 3.dp.toPx(), c)
+        drawCircle(Color.White.copy(alpha = .75f), .9.dp.toPx(), c - Offset(.9.dp.toPx(), 1.dp.toPx()))
     }
 }
 
@@ -302,11 +316,12 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean, appear: Boolean = false) {
     val info = auraInfo(aura.kind) ?: return
     val pres = CardPresentation.presentations[info.cardId]
     var open by remember { mutableStateOf(false) }
-    val pulse by rememberInfiniteTransition(label = "aura").animateFloat(
+    val pulse = rememberInfiniteTransition(label = "aura").animateFloat(
         0.55f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "aura_pulse"
     )
+    val gem = remember(info.cardId) { resourceColor(CardRepository.allCards.firstOrNull { it.id == info.cardId }?.costType ?: ResourceType.MAGIC) }
     val last = aura.turnsLeft <= 0   // poslední tah účinku – odznak ztlumený
-    val curse = aura.kind in CURSE_AURAS   // kletba: fialový rám s trny
+    val curse = aura.kind in CURSE_AURAS   // kletba: kovaný kroužek s hroty
     val birth = remember { Animatable(if (appear) 0f else 1f) }
     LaunchedEffect(Unit) { if (birth.value < 1f) birth.animateTo(1f, tween(AURA_APPEAR_MS, easing = LinearEasing)) }
     // Změna počtu kol (tik −1, Věčný plamen +2…) – letící „+N“ / „−N“ jako u surovin
@@ -322,17 +337,14 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean, appear: Boolean = false) {
             .size(44.dp)
             .auraAppear(birth, if (curse) CURSE_RIM else info.color, curse)
             .graphicsLayer { alpha = if (last) .72f else 1f }
-            .then(if (curse) Modifier.drawBehind { curseThorns(pulse) } else Modifier)
             .clickable(remember { MutableInteractionSource() }, indication = null) { open = !open }
     ) {
         Box(
             Modifier
-                .size(40.dp)
+                .size(39.dp)
                 .align(Alignment.Center)
                 .clip(CircleShape)
                 .background(Color(0xFF120E14))
-                .border(2.5.dp, info.color.copy(alpha = pulse), CircleShape)
-                .then(if (curse) Modifier.border(1.5.dp, CURSE_RIM, CircleShape) else Modifier)
         ) {
             val art = pres?.artResId
             if (art != null) Image(
@@ -340,15 +352,14 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean, appear: Boolean = false) {
                 modifier = Modifier.size(34.dp).align(Alignment.Center).clip(CircleShape)
             )
         }
+        Box(Modifier.matchParentSize().forgedRing(gem, curse) { pulse.value })
         // Počet zbývajících kol
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
                 .offset(x = 2.dp, y = 2.dp)
                 .size(19.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF0F0C0A))
-                .border(1.dp, Color(0xFFE6C88C), CircleShape),
+                .forgedDisc(),
             contentAlignment = Alignment.Center
         ) {
             // Bez písmového odsazení – jinak číslice sedí v kroužku níž než střed
@@ -393,15 +404,12 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
                 drawRoundRect(Color.Black.copy(alpha = 0.5f), topLeft = Offset(0f, 3.dp.toPx()), size = size,
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(9.dp.toPx()))
             }
-            .obsidianSurface(8.dp, alpha = 0.97f)
-            .drawBehind {
+            .forgedPanel(alpha = 0.97f) {
                 drawRect(Brush.radialGradient(0f to info.color.copy(alpha = 0.18f), 1f to Color.Transparent,
                     center = Offset(0f, 0f), radius = size.width * 0.9f))
             }
-            .bronzeRim(8.dp)
-            .bronzeCorners()
             .clickable(remember { MutableInteractionSource() }, indication = null) { onClose() }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         // Hlavička: art v prstenu + název a štítek
@@ -426,9 +434,8 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
                     (if (curse) s.auraTagCurse else s.auraTagAura).uppercase(),
                     style = obsLabelStyle(8.sp, if (curse) Color(0xFFE07A6A) else BronzeText, 1.sp),
                     modifier = Modifier
-                        .obsidianSurface(3.dp, Color(0xFF241C1E), ObsBottom, 0.97f, sheen = false)
-                        .bronzeRim(3.dp, level = 0.8f)
-                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                        .forgedPlate()
+                        .padding(horizontal = 7.dp, vertical = 4.dp)
                 )
             }
         }
@@ -441,8 +448,7 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
         // Zbývající kola: kosočtverce (plné = zbývá) a číslo
         Row(
             Modifier.fillMaxWidth()
-                .obsidianSurface(5.dp, Color(0xFF1C171A), ObsBottom, 0.9f, sheen = false)
-                .bronzeRim(5.dp, level = 0.7f)
+                .forgedPlate()
                 .padding(horizontal = 8.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)

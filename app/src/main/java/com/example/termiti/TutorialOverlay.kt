@@ -14,13 +14,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -143,7 +152,7 @@ internal val TutStep.handCardId: String?
         else                 -> null
     }
 
-/** Zlatý pulzující rám kolem prvku, na který tutoriál ukazuje. */
+/** Teplé pulzující světlo pod prvkem, na který tutoriál ukazuje. Karty mají [tutorialCardGlow]. */
 internal fun Modifier.tutorialGlow(on: Boolean, corner: Dp = 8.dp): Modifier =
     if (!on) this else composed {
         val pulse by rememberInfiniteTransition(label = "tut_glow").animateFloat(
@@ -152,13 +161,35 @@ internal fun Modifier.tutorialGlow(on: Boolean, corner: Dp = 8.dp): Modifier =
             animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
             label         = "tut_glow_alpha"
         )
-        drawWithContent {
-            drawContent()
-            val r = CornerRadius(corner.toPx())
-            drawRoundRect(Gold.copy(alpha = pulse * 0.30f), cornerRadius = r, style = Stroke(7.dp.toPx()))
-            drawRoundRect(Gold.copy(alpha = pulse),         cornerRadius = r, style = Stroke(2.5.dp.toPx()))
+        // Eliptické světlo, ne obdélník: kolem hradu a hradeb by jinak byla vidět hranatá plocha
+        drawBehind {
+            val rx = size.width / 2 + (corner * 1.6f).toPx(); val ry = size.height / 2 + (corner * 1.6f).toPx()
+            if (rx <= 0f || ry <= 0f) return@drawBehind
+            val warm = Color(0xFFE08A34)
+            scale(1f, ry / rx, center) {
+                drawCircle(Brush.radialGradient(0f to warm.copy(alpha = 0.62f * pulse), 0.5f to warm.copy(alpha = 0.34f * pulse), 1f to warm.copy(alpha = 0f),
+                    center = center, radius = rx), rx, center, blendMode = BlendMode.Plus)
+            }
         }
     }
+
+/**
+ * Světlo kolem karty, kterou má hráč zahrát, zahodit nebo vyměnit. Kreslí se nad kartou, ale jen
+ * kolem ní (střed je vyříznutý), takže kresba i text zůstanou čitelné. Patří na prázdný Box velikosti karty.
+ */
+@Composable
+internal fun Modifier.tutorialCardGlow(corner: Dp = 8.dp): Modifier {
+    val pulse by rememberInfiniteTransition(label = "tut_card").animateFloat(
+        initialValue  = 0.55f,
+        targetValue   = 1f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label         = "tut_card_alpha"
+    )
+    return drawWithContent {
+        val hole = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(corner.toPx()))) }
+        clipPath(hole, ClipOp.Difference) { this@drawWithContent.drawContent() }
+    }.cardGlow(CardLight.Playable) { pulse }
+}
 
 /**
  * Destička s textem kroku nad bojištěm. Zabírá jen sebe; hru pod sebou neblokuje
@@ -199,8 +230,8 @@ fun TutorialOverlay(
     Column(
         modifier = modifier
             // Užší než bojiště mínus odznaky hradů v jeho horních rozích (hrad / hradby / ruka)
-            .widthIn(max = 290.dp)
-            .buttonTexture(R.drawable.plain_button_longer)
+            .width(290.dp)
+            .forgedPanel()
             // pohlcuje klepnutí na destičku, ať nepropadnou na bojiště pod ní
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -216,24 +247,21 @@ fun TutorialOverlay(
             color = TextPrimary, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            PlainButton(
-                text      = s.tutSkip,
-                modifier  = Modifier.width(96.dp).height(26.dp),
-                textColor = TextMuted,
-                fontSize  = 9.sp,
-                paddingH  = 4.dp,
-                paddingV  = 0.dp,
-                onClick   = onFinish
+            ObsButton(
+                text     = s.tutSkip,
+                modifier = Modifier.width(118.dp).height(26.dp),
+                fontSize = 9.sp,
+                paddingH = 4.dp,
+                onClick  = onFinish
             )
             when (step.expect) {
-                TutExpect.Info -> PlainButton(
-                    text      = s.tutNext,
-                    modifier  = Modifier.width(110.dp).height(26.dp).tutorialGlow(true, corner = 5.dp),
-                    textColor = Gold,
-                    fontSize  = 9.sp,
-                    paddingH  = 4.dp,
-                    paddingV  = 0.dp,
-                    onClick   = onNext
+                TutExpect.Info -> ObsButton(
+                    text     = s.tutNext,
+                    modifier = Modifier.width(110.dp).height(26.dp).tutorialGlow(true, corner = 5.dp),
+                    primary  = true,
+                    fontSize = 9.sp,
+                    paddingH = 4.dp,
+                    onClick  = onNext
                 )
                 TutExpect.Opponent -> Text(
                     s.tutWaitingOpponent,

@@ -296,6 +296,12 @@ class OnlineLobbyViewModel(
     /** Mapování baseId → instanceId pro aktuální Decision nabídku */
     private var onlineDecisionOptionsById: Map<String, String> = emptyMap()
     private var onlineDecisionTimerJob: Job? = null
+    /** Kámen mudrců: po 1. kroku server pošle ještě druhý výběr. */
+    private var nextDecisionStep = false
+    /** Můj výběr je otevřený – animace karty počká ([BattleFxHost.deciding]). */
+    val decisionOpen: Boolean get() = onlinePendingDecision.value != null || nextDecisionStep
+    /** Soupeř vybírá v Rozhodnutí (server OPPONENT_DECIDING); končí dalším stavem hry. */
+    var oppDeciding = mutableStateOf(false); private set
 
     // ── Stav odpojení soupeře ─────────────────────────────────────────────────
     /** Soupeř se odpojil a čeká se na jeho reconnect */
@@ -527,6 +533,7 @@ class OnlineLobbyViewModel(
     /** Hráč vybral kartu z Decision nabídky – pošleme id serveru. */
     fun resolveOnlineDecision(card: Card) {
         cancelOnlineDecisionTimer()
+        nextDecisionStep = onlinePendingDecision.value?.subtitle == LanguageManager.currentStrings.decisionConvertFrom
         onlinePendingDecision.value = null
         // Resource placeholder karty mají ID "__res_MAGIC" apod. — server očekává resType jako chosenId
         val chosenId = if (card.id.startsWith("__res_")) card.id.removePrefix("__res_") else card.id
@@ -536,6 +543,7 @@ class OnlineLobbyViewModel(
     /** Hráč vybral surovinu v DecisionChooseResource – pošleme resType jako chosenId. */
     fun resolveOnlineResourceDecision(type: ResourceType, amount: Int) {
         cancelOnlineDecisionTimer()
+        nextDecisionStep = onlinePendingDecision.value?.subtitle == LanguageManager.currentStrings.decisionConvertFrom
         onlinePendingDecision.value = null
         sendAction("DECISION_RESPONSE", JSONObject().apply { put("chosenId", type.name) })
     }
@@ -792,6 +800,8 @@ class OnlineLobbyViewModel(
     private fun handleMessage(raw: String) {
         val json = try { JSONObject(raw) } catch (e: Exception) { return }
         json.put("_at", System.currentTimeMillis())
+        // Hned při příjmu, ne až ve frontě: fronta čeká na animaci a ta na konec výběru
+        if (json.optString("type") == "GAME_STATE" || json.optString("type") == "GAME_OVER") { oppDeciding.value = false; nextDecisionStep = false }
         if (json.optString("type") in GAME_MESSAGES) { queued.incrementAndGet(); gameQueue.trySend(json) }
         else dispatch(json)
     }
@@ -1304,7 +1314,10 @@ class OnlineLobbyViewModel(
                     opponentDisconnectSec.value = 0
                 }
 
+                "OPPONENT_DECIDING" -> oppDeciding.value = true
+
                 "DECISION_REQUEST" -> {
+                    nextDecisionStep = false
                     val effectType = json.optString("effectType", "")
                     val timeoutSec = json.optInt("timeoutMs", 30_000) / 1_000
                     val optArr     = json.optJSONArray("options")
@@ -1319,12 +1332,14 @@ class OnlineLobbyViewModel(
                     }
                     val (title, subtitle) = when (effectType) {
                         "DecisionBurnOpponent"   -> ls.decisionTitle to ls.decisionBurnOpponent
-                        "DecisionChooseType"     -> ls.decisionTitle to ls.decisionChooseType.format(json.optString("cardType", ""))
+                        "DecisionChooseType"     -> ls.decisionTitle to ls.decisionChooseType.format(chooseTypeLabel(json.optString("cardType", ""), ls))
                         "DecisionFromDiscard"    -> ls.decisionTitle to ls.decisionFromDiscard
                         "DecisionFromDeck"       -> ls.decisionTitle to ls.decisionFromDeck
                         "DecisionDrawFromDeck"   -> ls.decisionTitle to ls.decisionDrawFromDeck
                         "DecisionMine"           -> ls.decisionTitle to ls.decisionMine
                         "DecisionDispelAura"     -> ls.decisionDispelTitle to ls.decisionDispel
+                        "DecisionStealAura"      -> ls.decisionTitle to ls.decisionSteal
+                        "DecisionCastAura"       -> ls.decisionTitle to (if (json.optBoolean("curse", false)) ls.decisionCastCurse else ls.decisionCastAura)
                         "DecisionChooseEffect"   -> ls.decisionWarTitle to ls.decisionWar
                         "DecisionDiscardCopies"  -> ls.decisionTitle to ls.decisionChronicle.format(json.optInt("copies", 2).takeIf { it > 0 } ?: 2)
                         "DecisionConvertResource" -> if (json.optInt("convertStep", 1) == 2) {
@@ -1380,13 +1395,22 @@ class OnlineLobbyViewModel(
                         val baseId = optArr?.optJSONObject(0)?.optString("baseId") ?: ""
                         val fx = allCards.find { it.id == baseId }?.effects?.filterIsInstance<CardEffect.DecisionChooseEffect>()?.firstOrNull()
                         if (fx != null) effectOptionCards(fx, allCards, ls) else options
-                    } else if (effectType == "DecisionDispelAura") {
-                        // Očista: volby = aury (id __aura_me_KIND / __aura_opp_KIND, baseId = karta aury)
+                    } else if (effectType == "DecisionDispelAura" || effectType == "DecisionStealAura") {
+                        // Očista / Zloděj run: volby = aury (id __aura_me_KIND / __aura_opp_KIND, baseId = karta aury)
                         options.mapIndexed { i, c ->
                             val o = optArr?.optJSONObject(i)
                             val tmpl = allCards.find { it.id == (o?.optString("baseId") ?: "") } ?: c
                             val id = o?.optString("id") ?: c.id
                             auraOptionCard(tmpl, id.removePrefix("__aura_me_").removePrefix("__aura_opp_"), id.startsWith("__aura_me_"), o?.optInt("auraTurns", 0) ?: 0, ls)
+                        }
+                    } else if (effectType == "DecisionCastAura") {
+                        // Volby = aury / kletby (id __cast_KIND, baseId = karta, ze které jsou)
+                        val curse = json.optBoolean("curse", false)
+                        options.mapIndexed { i, c ->
+                            val o = optArr?.optJSONObject(i)
+                            val tmpl = allCards.find { it.id == (o?.optString("baseId") ?: "") } ?: c
+                            castOptionCard(tmpl, CardEffect.AddAura((o?.optString("id") ?: c.id).removePrefix("__cast_"),
+                                o?.optInt("auraTurns", 1) ?: 1, o?.optInt("auraAmount", 0) ?: 0, onOpponent = curse))
                         }
                     } else options
 
@@ -1398,7 +1422,7 @@ class OnlineLobbyViewModel(
                     // Dočasná chyba hry (špatná akce) – zobraz jako zprávu, nepřeruš hru
                     unlockHand()
                     val msg = json.optString("msg", "Chyba")
-                    gameLog.appendLog("⚠️ $msg")
+                    gameLog.appendLog(msg)
                 }
 
                 "VERSION_MISMATCH" -> {
@@ -1422,7 +1446,7 @@ class OnlineLobbyViewModel(
                         OnlinePhase.QUEUING -> {
                             isSuperRandom.value = false
                             phase.value     = OnlinePhase.LOBBY
-                            statusMsg.value = "⚠️ $msg"
+                            statusMsg.value = msg
                             errorMsg.value  = ""
                         }
                         OnlinePhase.GAME_MULLIGAN,
@@ -1431,7 +1455,7 @@ class OnlineLobbyViewModel(
                             // Vrátíme do lobby – jsme stále připojeni, hráč může hrát znovu.
                             resetGameState()   // zahrnuje cancelMulliganTimer()
                             phase.value     = OnlinePhase.LOBBY
-                            statusMsg.value = "⚠️ $msg"
+                            statusMsg.value = msg
                             errorMsg.value  = ""   // zprávu zobrazí statusMsg, ne errorMsg
                         }
                         else -> { /* ostatní fáze neřešíme */ }
@@ -1701,6 +1725,7 @@ class OnlineLobbyViewModel(
         cancelMulliganWatchdog()
         cancelOnlineDecisionTimer()
         onlinePendingDecision.value = null
+        oppDeciding.value = false; nextDecisionStep = false
         gameEndPending.value       = false
         mulliganHand.value         = emptyList()
         mulliganSelected.value     = emptySet()

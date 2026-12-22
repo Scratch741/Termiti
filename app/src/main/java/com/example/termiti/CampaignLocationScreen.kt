@@ -3,11 +3,9 @@ package com.example.termiti
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,11 +75,11 @@ fun CampaignLocationScreen(
             val insetBottom = campaignInsetBottom(maxHeight)
 
             // Karty soupeřů stejně velké jako karty lokací na předchozí obrazovce:
-            // měřítko pro 5 karet vedle sebe, převedené na návrhovou výšku karty soupeře.
+            // měřítko pro stejný počet karet vedle sebe jako na mapě, převedené na návrhovou výšku karty soupeře.
             val gap      = 14.dp
             val innerW   = maxWidth - insetX * 2
             val innerH   = maxHeight - insetTop - insetBottom
-            val fitW     = (innerW - gap * 4 - LOCATION_GLOW * 2) / (LOCATION_CARD_W * 5)
+            val fitW     = (innerW - gap * (CampaignData.locations.size - 1) - LOCATION_GLOW * 2) / (LOCATION_CARD_W * CampaignData.locations.size)
             val fitH     = (innerH - 60.dp) / LOCATION_CARD_H
             val mapScale = minOf(fitW, fitH, 1.1f).coerceAtLeast(0.72f)
             val scale    = mapScale * (LOCATION_CARD_H / OPP_CARD_H)
@@ -108,11 +106,7 @@ fun CampaignLocationScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    CampaignTitle(location.displayName)
+                CampaignHeader(location.displayName) {
                     Row(
                         verticalAlignment     = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -198,7 +192,8 @@ private fun OpponentCard(
     Box(
         modifier = Modifier
             .size(OPP_CARD_W * scale, OPP_CARD_H * scale)
-            .drawBehind { drawStatusGlow(glowColor, LOCATION_GLOW.toPx(), corner.toPx() * scale) }
+            .cardGlow(glowColor) { if (unlocked) 1f else 0.5f }
+            .background(Color.Black, RoundedCornerShape(corner * scale))   // průsvitnou zamčenou kartou nesmí prosvítat záře
             .alpha(if (unlocked) 1f else 0.4f)
             .then(if (unlocked) Modifier.clickable { onClick() } else Modifier),
         contentAlignment = Alignment.Center

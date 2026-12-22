@@ -1,0 +1,32 @@
+[
+  {
+    "art": "art_lovec_dusi",
+    "title": "Lovec duší",
+    "prompt": "Side view medium shot of a gaunt hooded hunter in dark red leather drawing a black iron crossbow, a ghostly violet soul being pulled along the bolt like a ribbon of smoke, burning crimson sunset sky behind, deep red and violet palette, no teal, single clear subject, clean readable silhouette, warm rim light on the hunter, the hunter clearly brighter than the background, no text, no border"
+  },
+  {
+    "art": "art_prapornik",
+    "title": "Praporečník",
+    "prompt": "Low angle shot of a tall torn golden war banner with a glowing sun emblem planted on a rocky hilltop, held by one armoured soldier seen from behind, radiant golden aura rays spreading from the banner, bright golden dawn sky with orange clouds, golden and orange palette, no teal, no letters, no text, no border"
+  },
+  {
+    "art": "art_runovy_kamenik",
+    "title": "Runový kameník",
+    "prompt": "Close view of a mason's two sturdy hands with a hammer and a chisel carving a large glowing golden rune into a massive grey stone block, stone chips and golden sparks flying, warm daylight in a quarry, stone grey and gold palette, no teal, one hammer, one chisel, no text, no border"
+  },
+  {
+    "art": "art_prokleta_brana",
+    "title": "Prokletá brána",
+    "prompt": "Frontal wide shot of a massive ancient stone castle gate with a spiked iron portcullis shaped like a snarling fanged mouth, sickly purple curse mist pouring out through the bars, purple glowing runes cut in the stone arch, pale misty grey sky, stone grey and purple palette, no teal, the gate is the single clear subject, no people, no text, no border"
+  },
+  {
+    "art": "art_kniha_kleteb",
+    "title": "Kniha kleteb",
+    "prompt": "Top-down macro of an open ancient spell book bound in black cracked leather with iron thorns, bright blue magic flames and three small screaming ghost skulls of blue smoke rising from its pages, violet accents, melted candles around on a dark wooden table, vibrant highly saturated colours, glowing bright blue magic light dominates the image, no people, no readable letters, no border"
+  },
+  {
+    "art": "art_probuzeni_run",
+    "title": "Probuzení run",
+    "prompt": "Wide shot of a circle of tall standing stones on a snowy moor at night, every stone covered with blazing bright blue glowing runes, a pillar of blue magic light rising from the centre into a starry sky, vibrant highly saturated blue and white colours, glowing bright blue magic light dominates the image, no people, no text, no border"
+  }
+]

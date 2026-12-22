@@ -12,10 +12,10 @@
     "confirm": "Potvrdit",
     "back": "← ZPĚT",
     "settings": "NASTAVENÍ",
-    "music": "🎵  Hudba",
-    "soundEffects": "🔊  Efekty",
-    "languageLabel": "🌐  Jazyk",
-    "playStyleLabel": "🃏  Hraní karet",
+    "music": "Hudba",
+    "soundEffects": "Efekty",
+    "languageLabel": "Jazyk",
+    "playStyleLabel": "Hraní karet",
     "playStyleTap": "Klepnutím",
     "playStyleDrag": "Tažením",
     "playStyleTapHint": "Klepnutím kartu zahraješ, tahem nahoru zahodíš.",
@@ -36,6 +36,7 @@
     "arenaDragDiscard": "Dolů – zahodit",
     "arenaDiscardUsed": "Zahodit lze jen 1 kartu za kolo",
     "opponentTurn": "TAH SOUPEŘE",
+    "opponentDeciding": "SOUPEŘ VYBÍRÁ",
     "endTurn": "Ukončit tah",
     "endCombo": "Konec combo",
     "waitingTurn": "Čekám…",
@@ -92,6 +93,8 @@
     "logDispel": "Očista: zrušena aura %s",
     "logAiDispel": "AI zrušila auru %s",
     "logNoteDispel": "Zrušená aura: %s",
+    "decisionSteal": "Vyber soupeřovu auru, kterou **ukradneš**",
+    "logNoteSteal": "Ukradená aura: %s",
     "logNoteCleanse": "Zrušené kletby: %s",
     "logNoteNoCurse": "Žádná kletba ke zrušení",
     "logNoteDamage": "Poškození: %d",
@@ -110,6 +113,12 @@
     "logAuraForeman": "%s: %s zlevní kartu STAVBA o %d",
     "logAuraCripple": "%s: %s poškození v tomto tahu −%d",
     "decisionWarTitle": "VÁLEČNÁ RADA",
+    "decisionCastCurse": "Vyber kletbu, kterou **sešleš** na soupeře",
+    "decisionCastAura": "Vyber auru, kterou **spustíš**",
+    "logCastCurse": "Sesláno na soupeře: %s",
+    "logCastAura": "Spuštěná aura: %s",
+    "logAiCastCurse": "AI na tebe seslala: %s",
+    "logAiCastAura": "AI spustila auru: %s",
     "decisionWar": "Vyber **jednu** možnost",
     "effAttack": "Zaútočí za %d.",
     "effWall": "Hradby +%d.",
@@ -120,7 +129,7 @@
     "logChronicle": "Kronikář: %d× %s do balíčku",
     "logAiChronicle": "AI zamíchala do balíčku %d× %s",
     "auraKeyword": "**Aura (X):** spouští se na začátku tahu, X kol.",
-    "curseKeyword": "**Kletba (X):** působí na soupeře na začátku jeho tahu, X kol; zabírá mu místo pro aury. Zruší ji Očista.",
+    "curseKeyword": "**Kletba (X):** působí na soupeře na začátku jeho tahu, X kol. Zruší ji Očista.",
     "resultVictory": "VÝHRA!",
     "resultDefeat": "PROHRA",
     "resultDraw": "REMÍZA",
@@ -153,10 +162,10 @@
     "catDefense": "Obrana",
     "catResources": "Zdroje",
     "catMines": "Doly",
-    "catCombo": "🔗 Combo",
+    "catCombo": "Combo",
     "catDecision": "Rozhodnutí",
     "catOther": "Ostatní",
-    "dbFilterUnlocked": "🔓 Odemčené",
+    "dbFilterUnlocked": "Odemčené",
     "dbDisassemble": "Rozebrat",
     "dbDustGain": "+%d prachu",
     "dbDustCost": "−%d prachu",
@@ -197,8 +206,8 @@
     "mulliganWaitingOpponentTimer": "Čekám na soupeře… (%d s)",
     "mulliganInstruction": "Klikni na karty, které chceš **vyměnit** za nové z balíčku",
     "onlineUnknownCardDesc": "Tuhle kartu tvoje verze hry nezná. Aktualizuj aplikaci, ať vidíš, co dělá.",
-    "onlineMaintenanceSoon": "🔧 Údržba serveru v %1$s (za %2$s). Fronta se zavře 30 min předem.",
-    "onlineMaintenanceClosed": "🔧 Údržba serveru v %1$s (za %2$s). Nové hry teď nejde začít.",
+    "onlineMaintenanceSoon": "Údržba serveru v %1$s (za %2$s). Fronta se zavře 30 min předem.",
+    "onlineMaintenanceClosed": "Údržba serveru v %1$s (za %2$s). Nové hry teď nejde začít.",
     "mulliganSelected": "**Vybráno: %d** — klikni znovu pro zrušení",
     "mulliganPlayNoSwap": "Hrát bez výměny",
     "mulliganSwap": "Vyměnit",
@@ -411,9 +420,9 @@
     "logActorAi": "AI",
     "logVerbPlayed": "zahrál",
     "logVerbDiscarded": "zahodil",
-    "logVerbBurned": "🔥 spálil",
+    "logVerbBurned": "spálil",
     "logVerbOverdrew": "přelíznul",
-    "logVerbStolen": "🃏 ukradl",
+    "logVerbStolen": "ukradl",
     "logBurnedFromOppDeck": "Hráč zahodil ze soupeřova balíku: %s",
     "logChose": "Hráč si vybral: %s",
     "logTookFromDiscard": "Hráč si vzal z odhazovacího balíčku: %s",
@@ -557,8 +566,8 @@
     "onlineWaitReconnect": "Čekám, až se znovu připojí…",
     "onlineConnLost": "Ztraceno připojení",
     "onlineReconnecting": "Připojuji se zpět…",
-    "onlineYouFirst": "⚔ Ty začínáš první",
-    "onlineOppFirst": "⏳ Soupeř začíná první",
+    "onlineYouFirst": "Ty začínáš první",
+    "onlineOppFirst": "Soupeř začíná první",
     "onlineGameOver": "Konec hry",
     "onlineDraw": "Remíza!",
     "onlineDrawEqual": "Obě strany mají stejný hrad",
@@ -1653,6 +1662,38 @@
     "187": {
       "name": "Válečný kněz",
       "desc": "Zaútočí za 9. Sešle na tebe náhodnou auru."
+    },
+    "188": {
+      "name": "Lovec duší",
+      "desc": "Zaútočí za 10. **Rozhodnutí:** Vyber si 1 kletbu a sešli ji."
+    },
+    "189": {
+      "name": "Praporečník",
+      "desc": "Zaútočí za 8. Lízni kartu s aurou. | **Zahození:** získáš náhodnou kartu s aurou."
+    },
+    "190": {
+      "name": "Runový kameník",
+      "desc": "Hradby +5. **Rozhodnutí:** Vyber si 1 auru a spusť ji."
+    },
+    "191": {
+      "name": "Prokletá brána",
+      "desc": "Hradby +8. **Aura (2):** když soupeř zaútočí, dostane náhodnou kletbu (1× za tah)."
+    },
+    "192": {
+      "name": "Kniha kleteb",
+      "desc": "**Rozhodnutí:** Vyber si 1 kartu s kletbou ze hry. Zlevni ji o 2. [Combo]"
+    },
+    "193": {
+      "name": "Probuzení run",
+      "desc": "**Rozhodnutí:** Spusť 1 auru ze hry. | **Zahození:** zamíchej 2 karty s aurou."
+    },
+    "194": {
+      "name": "Bořitel svatyní",
+      "desc": "Zaútočí za 7. Zruš soupeři náhodnou auru."
+    },
+    "195": {
+      "name": "Zloděj run",
+      "desc": "**Rozhodnutí:** Ukradni soupeři 1 auru. Pokud žádnou nemá, chaos +3."
     }
   },
   "abilities": {

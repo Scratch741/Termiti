@@ -53,6 +53,8 @@ private const val FX_LEAD_MS = 330L
 private const val FX_HP_WAIT_MS = 700L
 /** Pojistka: déle životy nikdy nedržet (efekty trvají nejvýš ~4 s). */
 private const val FX_HOLD_MAX_MS = 4500L
+/** Pojistka: nejdelší čekání na výběr v Rozhodnutí (tah + časová banka). */
+private const val DECISION_MAX_MS = 180_000L
 /** Pauza mezi animacemi mých vlastních karet. */
 private const val MY_GAP_MS = 250L
 
@@ -68,6 +70,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     /** Strop detailu (počet částic): úsporně polovina. */
     val qlMax get() = if (low) .5 else 1.0
     val enabled get() = GameSettings.cardEffects
+
+    /** Vybírá hráč (true) / soupeř (false) právě Rozhodnutí? Animace takové karty začne až po výběru. */
+    var deciding: (Boolean) -> Boolean = { false }
 
     // ── Polohy (souřadnice kořene okna) ──
     var origin = Offset.Zero
@@ -332,7 +337,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         BattleFxClock.pending++
         try {
             val h = r.hold
-            if (h != null) { kotlinx.coroutines.withTimeoutOrNull(20_000L) { h.began.await() }; delay((r.delayMs - FX_LEAD_MS).coerceAtLeast(0L)) }
+            if (h != null) { kotlinx.coroutines.withTimeoutOrNull(DECISION_MAX_MS) { h.began.await() }; delay((r.delayMs - FX_LEAD_MS).coerceAtLeast(0L)) }
             else { delay(if (awaitTurn(r.ticket)) 0L else r.delayMs) }
             val run = start(r)
             if (run != null) { var w = 0L; while (fx.acting(run) && w < 3000L) { delay(40); w += 40 } }
@@ -486,8 +491,20 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 if (!ok) return
                 if (h.byPlayer) delay(150)
             }
-            val waitedTurn = awaitTurn(h.ticket)
+            var waitedTurn = awaitTurn(h.ticket)
             if (waitedTurn && h !in holds) return
+            // Rozhodnutí: životy drží a efekt začne, až když je vybráno. Mezitím na něj nikdo nečeká.
+            if (h.card.fxId != "C40" && h.action == CardAction.PLAYED && h.card.fxSource().effects.any { it.isDecision }) {
+                if (!waitedTurn) delay(FX_LEAD_MS - 30)
+                if (deciding(h.byPlayer)) {
+                    BattleFxClock.pending--
+                    try { kotlinx.coroutines.withTimeoutOrNull(DECISION_MAX_MS) { while (deciding(h.byPlayer)) delay(40) } }
+                    finally { BattleFxClock.pending++ }
+                    if (h !in holds) return
+                    if (h.byPlayer) delay(150)      // okno výběru se zavírá
+                }
+                waitedTurn = true
+            }
             val early = ((cue?.start ?: 0.0) * 1000).toLong()
             if (waitedTurn) { if (early < 0) { if (!h.own) clip?.fire(); delay(-early) } }
             else if (early < 0) { delay((FX_LEAD_MS - 30 + early).coerceAtLeast(0)); if (!h.own) clip?.fire(); delay(-early) } else delay(FX_LEAD_MS - 30)
@@ -667,6 +684,45 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         running = true
     }
 
+    // ── Prokletá brána: kletba pro toho, kdo zaútočil ──
+    /** Kletby viděné na hráči / soupeři (druh → kola) a zda jeho brána v tomto tahu už zasáhla. */
+    private val cursesSeen = arrayOfNulls<Map<String, Int>>(2)
+    private val gateSeen = BooleanArray(2)
+    /** Nové kletby z brány, jejichž odznak se ukáže až s dopadem animace (hráč, soupeř) – čte [AuraBadges]. */
+    private val gateHold = Array(2) { mutableStateOf(emptySet<String>()) }
+    fun heldCurses(isPlayer: Boolean): Set<String> = gateHold[if (isPlayer) 0 else 1].value
+
+    /**
+     * Pozná, že kletbu seslala brána, a pustí [gateCurse]. Offline podle [PlayerState.gateFired]; server ho neposílá,
+     * online tedy podle nové kletby na tom, kdo právě hrál kartu, zatímco druhý má bránu ([byPlayer] = čí je poslední karta).
+     */
+    fun gateCurses(player: PlayerState, ai: PlayerState, card: Card?, byPlayer: Boolean) {
+        for (mine in listOf(true, false)) {
+            val victim = if (mine) player else ai; val owner = if (mine) ai else player; val i = if (mine) 0 else 1
+            val now = victim.auras.filter { it.kind in CURSE_AURAS }.associate { it.kind to it.turnsLeft }
+            val prev = cursesSeen[i]; cursesSeen[i] = now
+            val rise = owner.gateFired && !gateSeen[i]; gateSeen[i] = owner.gateFired
+            if (card == null) { if (gateHold[i].value.isNotEmpty()) gateHold[i].value = emptySet(); continue }
+            if (prev == null) continue
+            val gained = now.filter { (k, n) -> n > (prev[k] ?: 0) }.keys
+            val online = !owner.gateFired && byPlayer == mine && gained.isNotEmpty() && owner.auras.any { it.kind == AURA_CURSED_GATE && it.turnsLeft > 0 }
+            if (!(rise || online) || !enabled || fx.art == null || !sync()) continue
+            fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
+            // Útok nejdřív dopadne, brána odpoví až po něm
+            val run = FxRun(bld(mine, false), if (mine) -1 else 1)
+            run.onHit = { mainHandler.post { gateHold[i].value = emptySet() } }
+            fx.start(run) { at(GATE_LEAD_S) { gateCurse() } }
+            BattleFxClock.busyFor(((GATE_LEAD_S + 2.6) * 1000).toLong())
+            running = true
+            val fresh = gained.filter { it !in prev }.toSet()
+            if (fresh.isNotEmpty()) {
+                gateHold[i].value = fresh
+                // Pojistka, kdyby efekt nedoběhl (obrazovka na pozadí)
+                mainHandler.postDelayed({ gateHold[i].value = emptySet() }, 6000)
+            }
+        }
+    }
+
     /** Karta hořící v ruce: plameny na hraně, která po ní postupuje odspodu ([rect] v souřadnicích kořene okna). */
     fun burnCard(rect: androidx.compose.ui.geometry.Rect, delayS: Double, dur: Double) {
         if (!enabled || fx.art == null || !sync()) return
@@ -722,6 +778,9 @@ internal const val BUILD_JOLT_SKIP = .12
 private val AURA_HIT_S = mapOf(
     AURA_CAMP to .82, AURA_PLAGUE to .57, AURA_LEECH to .05, AURA_PRICE to .2, AURA_HEX to .2, AURA_BLEED to .47,
     AURA_SINKHOLE to .37, AURA_LEGION to .70, AURA_MASONS to .23, AURA_WATCH to .5)
+
+/** Prokletá brána: za jak dlouho po zahrání útoku brána odpoví (s) – útok mezitím dopadne. */
+private const val GATE_LEAD_S = 1.4
 
 /** Efekty mířící na karty v ruce (oběti / hrajícího). */
 private val HAND_FX = setOf("121", "120")
@@ -790,6 +849,7 @@ internal fun battleFxHp(player: PlayerState, ai: PlayerState, card: Card?, actio
     fun watchAmt(caster: PlayerState) = if (caster.auras.any { it.kind == AURA_CROWN }) 6 else 3
     host.auraTicks(true, player.auraTickSeq, player.lastAuraTick, v, watchAmt(ai), player.mines[ResourceType.ATTACK] ?: 0)
     host.auraTicks(false, ai.auraTickSeq, ai.lastAuraTick, v, watchAmt(player), ai.mines[ResourceType.ATTACK] ?: 0)
+    host.gateCurses(player, ai, card, byPlayer)
     val shown = host.observe(v, res, card, action, byPlayer)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(host, host.seq) { host.takeFresh(card == null).forEach { scope.launch { it() } } }

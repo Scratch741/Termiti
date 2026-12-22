@@ -350,19 +350,33 @@ fun applyEffects(
         is CardEffect.RandomCurse -> (RANDOM_CURSES.filter { c -> opponent.auras.none { it.kind == c.first } }.ifEmpty { RANDOM_CURSES })
             .random().let { (k, t, n) -> castCurse(self, opponent, k, t, n) }
 
-        is CardEffect.RandomCurseCards -> {
-            val pool = curseCardPool(allCards)
-            if (pool.isNotEmpty()) repeat(effect.count) {
+        is CardEffect.RandomCurseCards, is CardEffect.RandomAuraCard -> {
+            val curse  = effect is CardEffect.RandomCurseCards
+            val count  = if (effect is CardEffect.RandomCurseCards) effect.count else (effect as CardEffect.RandomAuraCard).count
+            val toHand = if (effect is CardEffect.RandomCurseCards) effect.toHand else (effect as CardEffect.RandomAuraCard).toHand
+            val pool = if (curse) curseCardPool(allCards) else allCards.filter { it.isAuraCard && !it.isPlaceholder }
+            if (pool.isNotEmpty()) repeat(count) {
                 val tmpl = pool.random()
                 val card = tmpl.copy(id = "${tmpl.id}_${java.util.UUID.randomUUID()}", isGenerated = true)
                 when {
-                    !effect.toHand -> self.deck.add(card)
+                    !toHand -> self.deck.add(card)
                     self.hand.size < (maxHandSize ?: 7) -> self.hand.add(card)
                     else -> self.discardPile.add(card)
                 }
             }
-            if (!effect.toHand) self.deck.shuffle()
+            if (!toHand) self.deck.shuffle()
         }
+        // Karta s aurou z balíčku se přesune navrch a lízne se běžnou cestou (animace, plná ruka); není-li, nelízne nic
+        is CardEffect.DrawAuraCard -> {
+            val i = self.deck.indexOfFirst { it.isAuraCard }
+            if (i > 0) self.deck.add(0, self.deck.removeAt(i))
+            if (i >= 0) applyEffects(listOf(CardEffect.DrawCard(1)), self, opponent, allCards, xValue, onOpponentCardLost, onDrawCard, maxHandSize,
+                onSelfCardLost, opponentMaxHandSize, onOverdrawBurn, onTrap)
+        }
+        is CardEffect.DecisionCastAura -> { /* řeší ViewModel */ }
+        // Výběr řeší ViewModel; tady jen náhrada, když není co ukrást
+        is CardEffect.DecisionStealAura -> if (stealableAuras(opponent).isEmpty())
+            self.resources[ResourceType.CHAOS] = ((self.resources[ResourceType.CHAOS] ?: 0) + effect.chaos).coerceAtMost(MAX_RESOURCE)
         is CardEffect.DecisionDispelAura -> { /* řeší ViewModel */ }
         is CardEffect.DecisionChooseEffect, is CardEffect.DecisionDiscardCopies -> { /* řeší ViewModel */ }
 
@@ -394,7 +408,7 @@ fun applyEffects(
         is CardEffect.DecisionConvertResource -> { /* řeší ViewModel */ }
 
         is CardEffect.Mirror -> {
-            val src = opponent.lastPlayedCard
+            val src = opponent.lastPlayedCard?.takeUnless { it.isCopyCard }
             if (src != null) {
                 // X-kost karta: spotřebuj vlastní zdroje jako X, pak kopíruj efekty
                 val mirrorX = if (src.isXCost) {
@@ -411,7 +425,7 @@ fun applyEffects(
         }
 
         is CardEffect.Clone -> {
-            val src = self.lastPlayedCard
+            val src = self.lastPlayedCard?.takeUnless { it.isCopyCard }
             if (src != null) {
                 // X-kost karta: spotřebuj zbývající zdroje jako X, pak kopíruj efekty
                 val cloneX = if (src.isXCost) {
@@ -432,7 +446,34 @@ fun applyEffects(
     }
     if (opponent.warded) { opponent.castleHP = maxOf(opponent.castleHP, oppCastleBefore); opponent.wallHP = maxOf(opponent.wallHP, oppWallBefore) }
     if (self.warded)     { self.castleHP = maxOf(self.castleHP, selfCastleBefore);         self.wallHP = maxOf(self.wallHP, selfWallBefore) }
+    // Prokletá brána: kdo ubral hrad nebo hradby, dostane náhodnou kletbu (1× za tah)
+    if (!opponent.gateFired && opponent.castleHP + opponent.wallHP < oppCastleBefore + oppWallBefore)
+        opponent.auras.firstOrNull { it.kind == AURA_CURSED_GATE && it.turnsLeft > 0 }?.let { gate ->
+            opponent.gateFired = true
+            applyEffects(List(gate.amount.coerceAtLeast(1)) { CardEffect.RandomCurse }, opponent, self, allCards)
+        }
 }
+
+/**
+ * Nabídka [CardEffect.DecisionCastAura]: volby jako karty (id `__cast_KIND`, art karty, ze které aura je, text jen o auře).
+ * Efekt volby je hotové [CardEffect.AddAura]. Nenabízí druh, který by se nevešel; přednost má druh, který na cíli ještě není.
+ */
+fun castChoices(fx: CardEffect.DecisionCastAura, self: PlayerState, opponent: PlayerState, allCards: List<Card>): List<Card> {
+    val target = if (fx.curse) opponent else self
+    return (if (fx.curse) RANDOM_CURSES else RANDOM_AURAS).shuffled()
+        .filter { (k) -> target.hasAuraSlot(k) || target.auras.any { it.kind == k } }.sortedBy { (k) -> target.auras.any { it.kind == k } }
+        .take(fx.picks).mapNotNull { (k, t, n) ->
+        allCards.find { it.id == AURA_SOURCE[k] }?.let { castOptionCard(it, CardEffect.AddAura(k, t, n, onOpponent = fx.curse)) }
+    }
+}
+
+/** Jedna volba [CardEffect.DecisionCastAura] (sdílí offline i online nabídka). */
+fun castOptionCard(template: Card, aura: CardEffect.AddAura): Card = template.copy(
+    id = "__cast_${aura.kind}",
+    name = LanguageManager.cardName(template.id, template.name),
+    description = auraPart(LanguageManager.cardDesc(template.id, template.description)).substringBefore(" | "),
+    cost = 0, costModifier = 0, effects = listOf(aura), discardEffects = emptyList(), isPlaceholder = true
+)
 
 /** Kámen mudrců: celá zásoba suroviny [from] se přemění na [to] (1:1). */
 /**
@@ -446,11 +487,26 @@ fun applyAuraTicks(fired0: List<Aura>, self: PlayerState, opponent: PlayerState,
     for (a in fired) applyAuraTick(a, self, opponent, allCards)
 }
 
+/** Zrcadlo / Klon, který neměl co kopírovat (jinak se jako poslední karta uloží kopírovaná). Kopírovat ho = nekonečná smyčka. */
+val Card.isCopyCard: Boolean get() = effects.any { it is CardEffect.Mirror || it is CardEffect.Clone }
+
 /** Karta s aurou (trvajícím efektem na sobě) – Kniha zaklínadel ji nabízí v Rozhodnutí. Kletby (aura na soupeře) ne. */
 val Card.isAuraCard: Boolean get() = effects.any { (it is CardEffect.AddAura && !it.onOpponent) || it is CardEffect.Ward }
 /** Rozhodnutí „vyber kartu typu…“: typ karty (Stavba, Útok…), nebo [CHOOSE_AURA] = libovolná karta s aurou. */
-fun Card.matchesChooseType(cardType: String): Boolean = if (cardType == CHOOSE_AURA) isAuraCard else type == cardType
+fun Card.matchesChooseType(cardType: String): Boolean = when (cardType) {
+    CHOOSE_AURA  -> isAuraCard
+    CHOOSE_CURSE -> isCurseCard
+    else         -> type == cardType
+}
 const val CHOOSE_AURA = "AURA"
+/** Libovolná karta, která sesílá konkrétní kletbu ([isCurseCard]) – Kniha kleteb. */
+const val CHOOSE_CURSE = "CURSE"
+/** Typ karty do věty „Vyber si kartu typu …“ (klíče [CHOOSE_AURA] / [CHOOSE_CURSE] česky i anglicky). */
+fun chooseTypeLabel(cardType: String, ls: AppStrings): String = when (cardType) {
+    CHOOSE_AURA  -> ls.auraTagAura.uppercase()
+    CHOOSE_CURSE -> ls.auraTagCurse.uppercase()
+    else         -> cardType
+}
 
 /** Věčný plamen: tvé aury (ne kletby, které na tebe seslal soupeř) vydrží o [turns] kol déle. */
 fun extendAuras(self: PlayerState, turns: Int) {
@@ -502,6 +558,20 @@ fun auraOptionCards(self: PlayerState, opponent: PlayerState, allCards: List<Car
         return auraOptionCard(t, a.kind, mine, a.turnsLeft, ls)
     }
     return self.auras.mapNotNull { card(it, true) } + opponent.auras.mapNotNull { card(it, false) }
+}
+
+/** Aury, které jde soupeři ukrást (kletby ne, dosluhující také ne). Server stealableAuras. */
+fun stealableAuras(p: PlayerState): List<Aura> = p.auras.filter { it.kind !in CURSE_AURAS && it.turnsLeft > 0 }
+/** Zloděj run: nabídka soupeřových aur. */
+fun stealOptionCards(opponent: PlayerState, allCards: List<Card>): List<Card> = stealableAuras(opponent).mapNotNull { a ->
+    allCards.find { it.id == AURA_SOURCE[a.kind] }?.let { auraOptionCard(it, a.kind, false, a.turnsLeft, LanguageManager.currentStrings) }
+}
+/** Přesune auru podle volby na hrajícího; vrací název karty aury (pro log) nebo null. */
+fun stealChosenAura(chosenId: String, self: PlayerState, opponent: PlayerState): String? {
+    val a = stealableAuras(opponent).firstOrNull { "__aura_opp_${it.kind}" == chosenId } ?: return null
+    opponent.auras.remove(a)
+    self.addAura(a.kind, a.turnsLeft, a.amount)
+    return AURA_SOURCE[a.kind]?.let { LanguageManager.cardName(it, it) }
 }
 
 /** Jedna volba Očisty (sdílí offline i online nabídka). */

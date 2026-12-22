@@ -214,11 +214,19 @@ fun aiChooseAction(
         is CardEffect.RandomAura       -> 8
         is CardEffect.RandomCurse      -> if (opponent.warded) 2 else 10
         is CardEffect.RandomCurseCards -> fx.count * (if (fx.toHand) 6 else 3)
+        is CardEffect.DecisionCastAura -> if (fx.curse) (if (opponent.warded) 4 else 12) else 10
+        is CardEffect.DrawAuraCard     -> if (ai.deck.any { it.isAuraCard }) scoreEffect(CardEffect.DrawCard(1)) + 1 else 0
+        is CardEffect.RandomAuraCard   -> if (!fx.toHand) fx.count * 3 else if (ai.hand.size >= 7) 0 else fx.count * 6
         is CardEffect.Ward             -> if (ai.warded) -5 else if (aiLowHp) 20 else 7
         is CardEffect.DecisionDispelAura -> bestDispel(ai, opponent)?.let { id ->
             val a = (if (id.startsWith("__aura_me_")) ai.auras else opponent.auras).firstOrNull { "__aura_me_${it.kind}" == id || "__aura_opp_${it.kind}" == id }
             4 + kotlin.math.abs(a?.let { auraWorth(it) } ?: 0)
         } ?: -8
+        // Ukradená aura soupeři zmizí a mně slouží; bez aury zbyde chaos
+        is CardEffect.DecisionStealAura -> bestSteal(ai, opponent)?.let { id ->
+            val a = opponent.auras.first { "__aura_opp_${it.kind}" == id }
+            4 + auraWorth(a) * (if (ai.hasAuraSlot(a.kind)) 2 else 1)
+        } ?: scoreEffect(CardEffect.AddResource(ResourceType.CHAOS, fx.chaos))
         // Očista: cena kleteb na mně (auraWorth kletby je záporná); bez kleteb skoro zbytečná
         is CardEffect.CleanseCurses    -> ai.auras.filter { it.kind in CURSE_AURAS }.let { if (it.isEmpty()) -4 else 4 - it.sumOf { a -> auraWorth(a) } }
         is CardEffect.DispelRandomAura -> opponent.auras.filter { it.kind !in CURSE_AURAS }.let { if (it.isEmpty()) 0 else 2 + it.sumOf { a -> auraWorth(a) } / it.size }
@@ -264,6 +272,7 @@ fun aiChooseAction(
                                else (fx.amount * ((ai.hand + ai.deck).count { it.baseId == SKELETON_ID } + 3) * 2 / 3).coerceAtMost(30)
             AURA_ALTAR      -> scoreEffect(CardEffect.BuildCastle(fx.amount * fx.turns * 3 / 4)) + scoreEffect(CardEffect.BuildWall(fx.amount * fx.turns * 3 / 4)) - 3
             // Temný kodex / Prokletá koruna: cena podle toho, kolik kleteb ještě sešle (karty kleteb v ruce a balíčku)
+            AURA_CURSED_GATE -> if (ai.auras.any { it.kind == AURA_CURSED_GATE }) 0 else 4 * fx.turns
             AURA_CODEX      -> if (ai.auras.any { it.kind == AURA_CODEX }) 0 else 3 + curseCards(ai) * 3
             AURA_CROWN      -> if (ai.auras.any { it.kind == AURA_CROWN }) 0 else 4 + curseCards(ai) * 4 + opponent.auras.filter { it.kind in CURSE_AURAS && it.amount > 0 }.sumOf { it.amount * it.turnsLeft.coerceAtMost(3) }   // zesílí i kletby, které už na soupeři jsou
             else            -> 0
@@ -961,5 +970,5 @@ fun aiChooseAction(
 
 /** Kolik karet sesílajících kletbu má [p] v ruce a balíčku (hodnota Temného kodexu / Prokleté koruny), max 6. */
 private fun curseCards(p: PlayerState): Int = (p.hand + p.deck).count { c ->
-    c.effects.any { (it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS) || it is CardEffect.RandomCurse || it is CardEffect.RandomCurseCards }
+    c.effects.any { (it is CardEffect.AddAura && it.onOpponent && it.kind in CURSE_AURAS) || it is CardEffect.RandomCurse || it is CardEffect.RandomCurseCards || (it is CardEffect.DecisionCastAura && it.curse) }
 }.coerceAtMost(6)

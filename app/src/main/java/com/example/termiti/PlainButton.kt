@@ -1,7 +1,6 @@
 package com.example.termiti
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -255,15 +254,13 @@ internal fun DialogTitle(
             .padding(horizontal = 36.dp),
         contentAlignment = Alignment.Center
     ) {
-        CampaignTitle(text, fontSize = fontSize, gradient = gradient, modifier = Modifier.padding(top = 2.dp))
+        CampaignTitle(text, fontSize = fontSize, gradient = gradient, modifier = Modifier.padding(top = 2.dp).shrinkToWidth())
     }
 }
 
 /** Ztlumený text na pergamenu rámu dialogu (TextMuted je tam málo čitelný). */
 internal val DialogTextMuted = Color(0xFFC9B48A)
 
-/** Text na bronzovém tlačítku (button_bronze) – tmavý, na zlatém podkladu jinak nejde číst. */
-internal val BronzeButtonText = Color(0xFF140B02)
 
 /**
  * Herní tlačítko s texturou plain_button.png (nebo plain_button_longer.png pro širší variantu).
@@ -329,69 +326,5 @@ fun PlainButton(
                 platformStyle  = PlatformTextStyle(includeFontPadding = false)
             )
         )
-    }
-}
-
-/** Varianta s ikonou vlevo od textu. */
-@Composable
-fun PlainButtonWithIcon(
-    text: String,
-    iconRes: Int,
-    modifier: Modifier = Modifier,
-    textColor: Color = Color(0xFFEDE0C4),
-    fontSize: TextUnit = 11.sp,
-    enabled: Boolean = true,
-    selected: Boolean = true,
-    outlineColor: Color? = null,
-    paddingH: Dp = 10.dp,
-    paddingV: Dp = 5.dp,
-    @DrawableRes buttonRes: Int = R.drawable.plain_button,
-    lighten: Float = 0f,
-    onClick: () -> Unit = {}
-) {
-    val alpha = when {
-        !enabled             -> 0.35f
-        outlineColor != null -> 1f
-        !selected            -> 0.50f
-        else                 -> 1f
-    }
-    val outlineMod = if (outlineColor != null && selected && enabled) {
-        Modifier.drawBehind {
-            drawRoundRect(
-                color        = outlineColor,
-                style        = Stroke(width = 1.5.dp.toPx()),
-                cornerRadius = CornerRadius(4.dp.toPx())
-            )
-        }
-    } else Modifier
-
-    val cf = if (lighten > 0f) ColorFilter.tint(Color.White.copy(alpha = lighten), BlendMode.Screen) else null
-    Box(
-        modifier = modifier
-            .alpha(alpha)
-            .then(outlineMod)
-            .buttonTexture(buttonRes, colorFilter = cf)
-            .then(if (enabled) Modifier.clickable { SoundManager.playMenuTap(); onClick() } else Modifier)
-            .padding(horizontal = paddingH, vertical = paddingV),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(9.dp))
-            Text(
-                text      = text,
-                color     = textColor,
-                fontSize  = fontSize,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines  = 1,
-                style     = TextStyle(
-                    lineHeight    = fontSize,
-                    platformStyle = PlatformTextStyle(includeFontPadding = false)
-                )
-            )
-        }
     }
 }

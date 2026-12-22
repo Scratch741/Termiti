@@ -2845,3 +2845,128 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 
 ## [2026-12-22] balance | Prokletí 3 → 4 magie
 - Karta 107 byla na svou cenu moc silná (rozhodnutí autora hry, bez simulace). Efekt beze změny. Přegenerováno: card_data.json, deckbuilder.html, catalog.md, cards.json.
+
+## [2026-12-22] fix | Vysvětlivka kletby
+- `curseKeyword` (cs, en, `LanguagePack.kt`) už netvrdí, že kletba zabírá místo pro aury – od 2026-12-06 má každá skupina vlastní 3 místa. Opraveno i v [[mechanics/auras]] a [[mechanics/mines]].
+- [[proposals]]: 9 návrhů karet na podporu aur a kleteb (čeká na výběr).
+
+## [2026-12-22] art | dávka aury_kletby_2 (tools/art_batch.py)
+
+- Lovec duší: Side view medium shot of a gaunt hooded hunter in dark red leather drawing a black iron crossbow, a ghostly violet soul being pulled along the bolt like a ribbo… (krea, varianta 2, seed 457029034741) + reflektor.
+- Praporečník: Low angle shot of a tall torn golden war banner with a glowing sun emblem planted on a rocky hilltop, held by one armoured soldier seen from behind, radiant gol… (krea, varianta 2, seed 921913142351) + reflektor.
+- Runový kameník: Close view of a mason's two sturdy hands with a hammer and a chisel carving a large glowing golden rune into a massive grey stone block, stone chips and golden … (krea, varianta 2, seed 1033071499939) + reflektor.
+- Prokletá brána: Frontal wide shot of a massive ancient stone castle gate with a spiked iron portcullis shaped like a snarling fanged mouth, sickly purple curse mist pouring out… (krea, varianta 3, seed 836225668528) + reflektor.
+- Kniha kleteb: Top-down macro of an open ancient spell book bound in black cracked leather with iron thorns, bright blue magic flames and three small screaming ghost skulls of… (krea, varianta 1, seed 460560685352) + reflektor.
+- Probuzení run: Wide shot of a circle of tall standing stones on a snowy moor at night, every stone covered with blazing bright blue glowing runes, a pillar of blue magic light… (krea, varianta 1, seed 909551166712) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-22] feat | Šest karet na podporu aur a kleteb (188–193)
+- Lovec duší, Praporečník, Runový kameník, Prokletá brána, Kniha kleteb, Probuzení run; efekty a pravidla v [[mechanics/auras]]. Animace a zvuky z existujících efektů.
+- Oprava: Zrcadlo / Klon, který kopíroval prázdné Zrcadlo / Klon, se zacyklil (server i aplikace). Našly to náhodné hry, chyba byla starší než nové karty.
+- `tools/regen_sim_db.js` zná i dřív chybějící efekty (Očista, náhodné kletby, Kostlivci do ruky…).
+- `EngineSimulation`: kódy `CASTC` (vyber kletbu), `CASTA` (vyber auru), `CASTD` (z balíčku); efekty se ve specifikaci spojují `+`. Opakovaný běh s jinými proměnnými potřebuje `--rerun`.
+- Síla v Super náhodném (6000 her, 2 kopie proti prázdné, ±1,3, celá hra / tempo): Lovec duší +14,9 / +7,4 (Kostlivý vojevůdce +12,6 / +6,7, Válečný kněz +10,6 / +6,5), Lovec s útokem 8 +14,4 / +5,0; Runový kameník +11,7 / +7,2 (Cech stavitelů +6,3 / +3,9); Prokletá brána +7,3 / +3,3; Kniha kleteb +5,4 / +2,4 (Kniha zaklínadel +6,6 / +2,4); Praporečník +4,7 / +1,0 (Ogr +7,6 / +4,1); Probuzení run +2,0 / +1,6, za 3 magie +3,7 / +3,6. Karty se zahozením AI podceňuje.
+
+## [2026-12-22] art | dávka aury_kletby_2b (tools/art_batch.py)
+
+- Lovec duší (lucerna): Medium shot of a gaunt hooded hunter in dark red leather raising an iron lantern on a chain, a screaming ghostly violet soul is being sucked into the lantern as… (krea, varianta 1, seed 697909673196) + reflektor.
+- Runový kameník (úder): Close side view of a stonemason at work: the left fist holds a short steel chisel upright, the sharp lower end of the chisel stands in a glowing golden rune car… (krea, varianta 3, seed 111361750727) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-22] art | dávka aury_kletby_2 (tools/art_batch.py)
+
+- Lovec duší: Side view medium shot of a gaunt hooded hunter in dark red leather drawing a black iron crossbow, a ghostly violet soul being pulled along the bolt like a ribbo… (krea, varianta 5, seed 34526084303) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-22] art | Lovec duší a Runový kameník – oprava
+- Lovec duší: původní obrázek s tmavou kovovou kuší, `comfy_edit` odstranil jen šipku trčící u hlavy (varianta 6 v dávce `aury_kletby_2`); verze s lucernou a s jednodušší dřevěnou kuší zamítnuty. Runový kameník: nový obrázek (dávka `aury_kletby_2b`, varianta 3), kladivo míří shora na dláto.
+
+## [2026-12-22] art | dávka aury_kletby_2 (tools/art_batch.py)
+
+- Lovec duší: Side view medium shot of a gaunt hooded hunter in dark red leather drawing a black iron crossbow, a ghostly violet soul being pulled along the bolt like a ribbo… (krea, varianta 6, seed 636296358125) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-22] change | Praporečník a Probuzení run (uživatel)
+- Praporečník (189): útok 6 → 8. Probuzení run (193): zahození zamíchá 2 karty s aurou (dřív kleteb – omyl v zadání). `RandomAuraCard` má `count` a `toHand`.
+
+## [2026-12-22] ui | Tvorba balíčku: miniatury; tlačítka v jednom stylu
+- Miniatury v seznamu balíčku: 168 karet má vlastní výřez (`listBiasX/Y`, `listScale` v `CardPresentation.kt`), aby byla vidět hlava / hlavní předmět. `deckListBias` nezmenšuje pod 1 (dřív prázdný okraj). Přehled všech: `python tools/deck_thumbs.py`.
+- Všechna tlačítka na `ObsButton` (obsidián a bronz): kampaň, dialogy Tvorby balíčku, rozhodnutí, mulligan, konec hry, log, roguelike, profil, tutoriál. Hlavní akce bronzová (`primary`), nebezpečná červený text. Zůstala tlačítka Arény, hlavního menu a kovaná tlačítka obchodu / online lobby. Smazáno: `FantasyButton.kt`, `PlainButtonWithIcon`, `FilterChip`, `PanelActionBtn`.
+- Emoji pryč z tlačítek a hlášek (mulligan, nastavení, log, chybové hlášky serveru).
+- Návrhy pozadí Tvorby balíčku: `python tools/deckbuilder_bg.py gen|mock`, ukázky v `design/deckbuilder_pozadi/` – čeká na výběr uživatele.
+
+## [2026-12-22] release | v0.10.14 (versionCode 45)
+- Karty 188–193, výřezy miniatur, jednotná tlačítka, limit 60 kol, Prokletí za 4 magie. `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-22] fix | Černé probliknutí při startu hry
+- `ScreenFade` (MainActivity.kt): stránka menu zůstane vykreslená pod hrou, dokud se hra nerozsvítí. Dřív byla hra při prvním dlouhém snímku průhledná nad černou (emulátor asi 160 ms). Po „Zkusit znovu“ z výsledku se dál rozsvěcí z černé – výsledek čte soupeře nové hry.
+
+## [2026-12-22] change | Probuzení run ze hry, Rozhodnutí ze 4, vlastní animace nových karet, střed tlačítek bojiště
+- Probuzení run (193) nabízí aury z celé hry, ne z balíčku. `fromDeck` a `castChosenAura` (klient) zrušeny, volbu provede `applyEffects`. `DecisionCastAura` nabízí 4 možnosti jako ostatní Rozhodnutí (188, 190, 193); jen při plných místech méně (nabízí se obnovení toho, co na cíli je).
+- `BattleFxEffects7.kt`: vlastní animace karet 188–193. Lovec duší: kuše, šíp a duše vytržená z hradu na řetězu; Praporečník: prapor a vojsko; Runový kameník: palička vyseká runy do kamene; Prokletá brána: brána s fialovým světlem a mlhou; Kniha kleteb: tři duše nad knihou, jedna letí do ruky; Probuzení run: tři menhiry a sloup světla.
+- Nové sprity `fx_kuse`, `fx_duse`, `fx_brana`, `fx_prapor`, `fx_runak` (ComfyUI krea, složka `fx_aury`; model zimage na serveru už není).
+- Tlačítka menu, log a konec tahu posunuta o 6 / 5 dp dolů na střed kamenné zdi (offline i online).
+- Návrhy ohraničení hratelných karet a odznaků aur: `tools/ohraniceni_nahled.py` → `design/ohraniceni/prehled.png` (nic nenasazeno).
+
+## [2026-12-22] fix | Zeď bojiště na tabletu, miniatura Rychlé magie
+- `ArenaStoneEdge()` (ArenaLayout.kt, offline i online): kamenná zeď se ořezává na herní plochu. Na tabletu přečnívala o 14 dp do černého pruhu, takže tlačítka menu, log a konec tahu neseděla na jejím středu.
+- Rychlá magie (037): nový výřez miniatury v seznamu balíčku, je vidět celá hlava komety.
+- Probuzení run (193): kratší text „Rozhodnutí: Spusť 1 auru ze hry.“, efekt beze změny.
+
+## [2026-12-22] art | dávka niceni_aur (tools/art_batch.py)
+
+- Bořitel svatyní: Low angle dynamic shot: a hulking barbarian warrior in fur and black iron shoulder plates brings a huge iron maul down onto a small ancient stone shrine, the sh… (krea, varianta 4, seed 98047370769) + reflektor.
+- Zloděj run: Extreme close-up macro shot of two hands in worn black leather gloves prying a palm-sized glowing emerald rune stone out of a carved socket in an old stone alta… (krea, varianta 1, seed 539389951518) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-22] feat | Karty 194–195, přetahování v Tvorbě balíčku, nové ohraničení
+
+- Karty Bořitel svatyní `"194"` a Zloděj run `"195"` (nový efekt `DecisionStealAura`, klient i server), animace `shrineBreaker()` a `runeThief()` v `BattleFxEffects7.kt`, arty z dávky `tools/art_batches/niceni_aur.json`.
+- `DrawAuraCard` (Praporečník) už nemá náhradní lízání: bez karty s aurou v balíčku nelízne nic.
+- `DeckDrag.kt`: přetahování karet mezi albem a balíčkem. Pohyb vlevo v albu vždy listuje, i když se karta mezitím zvedla podržením. Nad balíčkem se karta mění v řádek seznamu. Album otočí stránku už po potažení o 15 % šířky (`snapPositionalThreshold`).
+- `CardGlow.kt` + `tools/ohraniceni_textury.py`: světlo zespodu místo čar kolem karet; `forgedRing` v `AuraUi.kt`: kovaný prsten odznaků, číslo kol se kreslí nad ním.
+- Pozadí Tvorby balíčku `db_bg_kuze.jpg` (dřív `db_bg_obsidian.jpg`, kopie v `design/deckbuilder_pozadi/`).
+- `ArenaStoneEdge()`: zeď se ořezává na plochu hry, na tabletu už nepřesahuje do černého pruhu (tlačítka proto vypadala mimo střed).
+- `seat_savana.webp` ztlumena (`ztlum()` v `tools/hrady_usazeni.py`): světla porostu 127 → 74, zem kolem má 80. Ostatní scény ladí.
+
+## [2026-12-22] ui+online | Animace po Rozhodnutí, světlo karet, kamínky odznaků, citlivost přetahování
+- `BattleFxHost.deciding(mine)`: karta s rozhodovacím efektem (`CardEffect.isDecision`, i přes Zrcadlo/Klon) po dopadu čeká, dokud se vybírá; životy drží, `BattleFxClock.pending` se na tu dobu uvolní. Offline `GameViewModel.decisionOpen`, online `OnlineLobbyViewModel.decisionOpen` / `oppDeciding`. Pojistka `DECISION_MAX_MS` 180 s. Válečná rada (C40) má dál vlastní čekání.
+- Server posílá soupeři novou zprávu `OPPONENT_DECIDING` (viz [[systems/online]]); starší klient ji ignoruje, PROTOCOL_VERSION beze změny. **Projeví se až po nasazení serveru.** Test v `session.test.js`; mezi dvěma zařízeními online neověřeno.
+- Odznaky aur i kleteb: kamínek v barvě `costType` zdrojové karty (`forgedRing(gem, …)`).
+- Ruka: mimo můj tah ztmavené všechny karty. Světlo kreslí `ArenaHand` mimo texturu karty (`cardGlow(color, flow)`, dvě zrcadlené záře se střídají, 5,2 s dokola), karta má jen proužek na hraně (`cardRim`) jako karta na stole. Bez tažení (`dragMode` vypnutý) svítí karta sama, bez pohybu.
+- `PlayedCardSlot`: rám z `tools/mini_ramy.py` (`mini_frame_*`), místo rudého obrysu a kroužku ceny.
+- `DeckDrag`: podržení 320 ms, karta se zvedne až po 16 dp, vodorovný tah začatý v pásu 16 % výšky karty u mezery mezi řadami listuje oběma směry; z balíčku jen jasným tahem vlevo.
+
+## [2026-12-22] ui | Plynulejší světlo pod kartami v ruce
+- `cardGlow(flow)`: dýchání okraje šlo přes velikost zaokrouhlenou na celé pixely → poskakovalo. Teď měřítko ve zlomcích pixelu a záře obíhá kartu ve čtyřech zrcadleních (vždy dvě sousední, cos²/sin²), jádro se kreslí jednou (3 obrázky na kartu místo 4), oběh 7 s. Výpočet snímek po snímku: největší změna proti mediánu 57× → 1,9×.
+- Vějíř odhozených karet (`PileCard` i vrchní karta): světlo `cardGlow` + `cardRim` místo obrysu. Offscreen vrstva je až za světlem – předtím ho ořízla na rozměr karty a zbyla jen čára.
+- Spálená / ukradená karta z ruky (`FlightOverlay`, duch karty): oranžové / fialové světlo `cardGlow` + `cardRim` místo silného obrysu, u líce i rubu.
+
+## [2026-12-22] ui | Kovaná tlačítka (varianta C, drápy na všech, hlavní akce žár)
+- `ForgedUi.kt`: `Modifier.forged(Forged.IDLE/EMBER/OFF)` kreslí devítidílně širokou desku (`btn_kov*`) nebo čtvercovou (`btn_ctverec*`, pod poměr stran 1,6), stín a záři ze skvrny `btn_svit`; `forgedField()` = textové pole bez drápů (`btn_pole`); `ForgedArrow` = hrot místo znaku šipky; `ForgedText` = zlatý přechod a stín jako zvláštní text (stín z TextStyle přebíral barvu přechodu). Textury dělá `tools/tlacitka.py`.
+- Drápy přesahují rozměr tlačítka, proto kolem něj nepoužívat `Modifier.alpha` < 1 (ořezává); vypnutý stav je `Forged.OFF`, ne průhlednost.
+- `ObsButton`: nové kreslení, verzálky, dlouhý text se zmenší (`shrinkToWidth`), úvodní „←“ je hrot; zrušené parametry `radius` a `disabledAlpha`. `obsidianTile` zrušen, filtry (`IconChip`, `RarityChip`, `CostChip`, `PageArrow`) používají `forged`. Šablony už nejsou `primary`. `ForgedButton` (obchod, online) je jen obal nad `ObsButton`.
+- Beze změny: tlačítka na bojišti (`arena_btn_*`), kulaté medailony v menu.
+- Panely: `forgedPanel()` (rám s drápy `ram_drapy`, hrany ze zrcadlených dílů) nahradil `obsidianPanel`; řádky balíčku a dlaždice v profilu mají `forgedEdge()` (`ram_tichy`, bez drápů), štítek ×N `forgedField()`. 
+- **Malované textury místo hladkých ploch** (uživatel: „zbavit se uhlazených textur“): `obsidianSurface` kreslí přes přechod kresbu kamene `kov_kamen` (bezešvá, pevné měřítko 190 dp, na různých deskách posunutá). Textury `kov_kamen` a `kov_pruh` nesou jen světla a stíny v průhlednosti, takže fungují na jakékoli barvě. Zdroje z krea (seedy v `tools/tlacitka.py`), podklady v `design/tlacitka/podklady/`.
+- Nové v `ForgedUi.kt`: `forgedPlate` (štítek, počítadlo), `forgedTag(barva)` (ikony stavu na kartě a v logu), `forgedClaws` (rám s drápy přes obrázek), `forgedDisc` / `forgedHoop` (kroužek pod číslo / kolem portrétu), `forgedGauge` (zkušenosti, questy, suroviny), `forgedGlow`, `drawForgedRod` (oddělovač, pruh „Tvůj tah“), `drawVein` (sloupce mana křivky). Barva v parametru `light` prohřeje kov (vybraná položka = `ForgedWarm`).
+- `bronzeRim`, `bronzeCorners`, `drawStatusGlow` a `drawRarityGlow` zrušeny; záře karet kampaně, odměn a karet v katalogu dělá `cardGlow`. Pod zamčenou (průsvitnou) kartou musí být černý podklad, jinak záře prosvítá. Nepoužitý `BuyTile` v obchodě smazán.
+- Zůstává hladké: přerušovaný obrys prázdného místa na bojišti a při tažení karty, prstence portrétů na bojišti.
+- **Klidná okna (2026-12-22 večer, má přednost před body výše):** v telefonu působil kovový rámeček na každém prvku jako šum. Nově má kov jen okno samo, tlačítka a zapnutý filtr:
+  - Profil, Nastavení, Žebříček: `dialogFrame` + `DialogTitle` jako úvod před bossem; Nastavení roluje uvnitř rámu. Pravý sloupec Tvorby balíčku je v `dialogFrame(34.dp)`.
+  - Uvnitř okna `calmTray()` = zapuštěné tmavé pole bez rámečku (dlaždice, řádky, složení balíčku); `forgedField` a `forgedPlate` kreslí totéž. Ukazatele, posuvník a rolovací lišta jsou hladké (`drawGauge`), medailony hladký bronzový kroužek (`forgedDisc`).
+  - `BronzeDivider` je zase tenká linka s kosočtvercem (kovaný prut se uživateli nelíbil), textura `kov_oddelovac` zrušena.
+  - Deska oken a dialogů: vyzkoušena tmavá i světlá, uživatel vybral **světlou** (`mulligan_bronz` beze změny); zkušební přepínač odstraněn.
+  - Filtry v Tvorbě balíčku (ploché tmavé čtverečky) se nelíbí. Návrhy A medailony / B skupiny na bronzové desce / C jen ikony: `design/okna/navrh_filtry.png`, zkušební kód `design/okna/filtry_zkouska/`. Vybráno **B**: skupiny (`FilterGroup`), hledání i zámek na `bronzeStrip()` (pruh z `mulligan_bronz` v tenkém rámečku), zapnutý filtr `Forged.EMBER`.
+  - Ohraničení obrázku v Tvorbě balíčku: návrhy A tenký kov / B kov s drápy / C bronzová linka v `design/okna/navrh_okraj.png` (zkušební kód `design/okna/okraj_zkouska/`). Vybráno **B** s podmínkou, že sedí přesně: textura má kolem kovu 3 dp průhledný okraj, obrázek proto končí 4 dp od kraje pod kovem (`DbBackground`, obsah odsazen o `DbFrameInset`). Platí i pro odměny v roguelike.
+- **Barevné obrysy pryč (2026-12-22):** cíl tažené karty = `cardGlow` kolem místa (slabý v klidu, sílí nad cílem, rudý když nestačí suroviny), placená surovina = světlo pod ikonou, prázdný odhazovací i dobraný balíček = `EmptyCardSlot`. `DialogTitle` dlouhý nadpis zmenší (`shrinkToWidth`).
+- **Kletba z Prokleté brány:** efekt `gateCurse()` (`BattleFxEffects7.kt`), spouští `BattleFxHost.gateCurses` – offline podle `PlayerState.gateFired`, online podle nové kletby na tom, kdo hrál kartu (server `gateFired` neposílá). Odznak kletby čeká na dopad (`heldCurses`). Textury `fx_brana`, `fx_brana_hlava` podle artu karty.
+- **Otevírání balíčků (`PackOpening.kt`):** pozadí `pack_pozadi`, puklý balíček `pack_puklina` (Qwen Edit z `pack_art`, stejný obrys – odkrývá se maskou ze středu podle držení), paprsky `pack_paprsky`. `makeShards` = Voroného buňky zrcadlené podle spáry, takže polovina od poloviny pukne přesně spárou; po `SPLIT_S` výbuch. Světla se přičítají (`BlendMode.Plus`). Zvuky viz [[systems/card-sounds]].
+- **Bublina odměn (`RewardToastOverlay.kt`):** `dialogFrame(26.dp)`, ikona ve `forgedDisc`, nová úroveň s `forgedGlow`. Štítek NOVÁ v balíčku na `bronzeStrip`.
+- **Tutoriál:** `forgedGlow` má vyplněný střed, nad kartou ji zakrýval -> karty mají `tutorialCardGlow` (světlo jen kolem, střed vyříznutý).
+- **Neviditelná karta po odmítnutém zahrání:** časovač uvolnění `pinnedSources` běžel v `cardDragToPlay` a zanikl, když se tažení vypnulo (další karta do 1,5 s). Přesunut do `FlightOverlayBox`. V Aréně tutoriál pustí k zahrání jen kartu, kterou krok chce.
+- **Kampaň:** mapa a lokace sdílejí `CampaignHeader` (pevná výška 72 dp) – různě vysoké hlavičky posouvaly přes `SpaceEvenly` řadu karet o pár pixelů.
+- **Fronta karet při lízání (offline):** `PlayQueue.kt` (cena čekajících, co smí do fronty; test `PlayQueueTest`), `GameViewModel.playFromHand` / `runQueue` / `drawingInTurn`; čekající kartu drží `FlightOverlayState.waiting`. V pravidlech zůstává v ruce, dokud se nezahraje – počítá se tedy do limitu ruky. Online beze změny (ruku zamyká server).
+- **Verze 0.11.0** (versionCode 46), `PROTOCOL_VERSION` beze změny.
+- **Tutoriál (doladění):** `tutorialGlow` je eliptické světlo (obdélník kolem hradu a hradeb rušil), v mulliganu svítí jen karta k výměně, v ruce je barevná jen karta kroku.
+- **Balíčky (doladění):** líc karty je složený předem (obrázek po otočení nenaskakuje), záře legendární karty vychází z ní, světlo při puknutí nezhasne.

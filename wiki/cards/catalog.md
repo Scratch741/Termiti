@@ -3,7 +3,7 @@
 > Generováno `node tools/card_catalog.js` ze `server/game/cards.js` + `assets/lang/cs.json`. **Neupravovat ručně** – po změně karet přegenerovat.
 > Před návrhem nové karty nebo změny balancu VŽDY porovnat s kartami stejné suroviny a ceny tady.
 
-Karet: 246 (útok 57, magie 81, kámen 58, chaos 50). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
+Karet: 254 (útok 60, magie 84, kámen 60, chaos 50). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
 
 ## Kolik efektu dá 1 surovina (jednoduché karty)
 
@@ -60,6 +60,8 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 144 | Průlom | 3 | E | Zaútočí za 7. Pokud zasáhne hrad, lízni 1 kartu a [Combo]. |  |
 | 161 | Kovárna | 3 | C | Aura (3): útok +3. |  |
 | 164 | Válečná rada ⚡ | 3 | R | Rozhodnutí: zaútočí za 6, hradby +8, nebo útok +5. [Combo] |  |
+| 189 | Praporečník | 3 | R | Zaútočí za 8. Lízni kartu s aurou. / Zahození: získáš náhodnou kartu s aurou. |  |
+| 194 | Bořitel svatyní | 3 | R | Zaútočí za 7. Zruš soupeři náhodnou auru. |  |
 | 007 | Silný úder | 4 | C | Zaútočí za 12. | 12.0 |
 | 017 | Válečný sekyrník | 4 | R | Zaútočí za 8, ukradni 2 útoku. | 9.8 |
 | 024 | Berserk | 4 | R | Pokud máš <5 hradeb, poškodí hrad −12. |  |
@@ -75,6 +77,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 079 | Obléhání | 5 | E | Zaútočí za 14, soupeř ztratí 3 magie, chaos +2. | 16.2 |
 | 181 | Kostlivý vojevůdce | 5 | E | Zaútočí za 11. Dostaneš 2 Kostlivce do ruky. |  |
 | 187 | Válečný kněz | 5 | E | Zaútočí za 9. Sešle na tebe náhodnou auru. |  |
+| 188 | Lovec duší | 5 | R | Zaútočí za 10. Rozhodnutí: Vyber si 1 kletbu a sešli ji. |  |
 | 021 | Dělostřelectvo | 6 | E | Zaútočí za 15. Kletba (1): soupeřův důl kamene nevyrábí. |  |
 | 100 | Krvavý úder | 6 | E | Zaútočí za 7, ukradni 4 hradu. | 15.0 |
 | 146 | Lámač bran | 6 | R | Poškodí hradby −18, pak zaútočí za 6. | 15.0 |
@@ -137,6 +140,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 167 | Vyvolání nemrtvých | 3 | E | Dostaneš 3 Kostlivce do ruky. / Zahození: zamíchej 2 Kostlivce. |  |
 | 170 | Kniha zaklínadel ⚡ | 3 | R | Rozhodnutí: Vyber si 1 kartu s aurou ze hry. Zlevni ji o 2. [Combo] |  |
 | 171 | Svatyně | 3 | C | Aura (3): magie +3. |  |
+| 192 | Kniha kleteb ⚡ | 3 | R | Rozhodnutí: Vyber si 1 kartu s kletbou ze hry. Zlevni ji o 2. [Combo] |  |
 | C02 | Entropie | 3 | R | Chaos +5. Soupeř ztratí 2 magie. | 3.3 |
 | C03 | Chaotický důl | 3 | L | Důl chaosu +1. | 4.5 |
 | C41 | Zrcadlo ⚡ | 3 | E | Zkopíruje efekt poslední soupeřovy karty. [Combo] |  |
@@ -150,6 +154,8 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 107 | Prokletí | 4 | E | Zaútočí za 3, chaos +2. Kletba (2): ztratíš 2 útoku a 2 kameny. |  |
 | 118 | Magický žolík ⚡ | 4 | L | Rozhodnutí: Vyber si kartu, která se hodí do situace. [Combo] |  |
 | 162 | Hvězdná observatoř | 4 | R | Aura (3): lízni 1 kartu. |  |
+| 193 | Probuzení run | 4 | E | Rozhodnutí: Spusť 1 auru ze hry. / Zahození: zamíchej 2 karty s aurou. |  |
+| 195 | Zloděj run | 4 | E | Rozhodnutí: Ukradni soupeři 1 auru. Pokud žádnou nemá, chaos +3. |  |
 | C31 | Chaotický výměník | 4 | E | Chaos +4, soupeř ztratí 2 od každého zdroje. | 5.2 |
 | 016 | Velký pramen | 5 | E | Doly magie +2. | 9.0 |
 | 042 | Velký kamenolom | 5 | E | Doly kamene +2. | 9.0 |
@@ -216,6 +222,8 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 089 | Architekt | 4 | R | Hradby +5, důl kamene +1. | 8.0 |
 | 122 | Stavební posila ⚡ | 4 | E | Hrad +7. Dostaneš náhodnou kartu STAVBA do ruky. [Combo] |  |
 | 157 | Cech stavitelů | 4 | R | Aura (3): hradby +7. |  |
+| 190 | Runový kameník | 4 | R | Hradby +5. Rozhodnutí: Vyber si 1 auru a spusť ji. |  |
+| 191 | Prokletá brána | 4 | E | Hradby +8. Aura (2): když soupeř zaútočí, dostane náhodnou kletbu (1× za tah). |  |
 | 018 | Mohutná věž | 5 | R | Hradby +15. | 10.5 |
 | 062 | Obranná aliance | 5 | E | Hradby +7, hrad +5, kámen +2. | 11.4 |
 | 063 | Věž strážní | 5 | R | Hradby +11, důl kamene +1. | 12.2 |

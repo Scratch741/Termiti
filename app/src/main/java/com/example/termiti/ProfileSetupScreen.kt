@@ -1,10 +1,7 @@
 package com.example.termiti
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -12,7 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -114,14 +110,7 @@ fun ProfileSetupScreen(onDone: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.60f))
-                    .border(
-                        1.dp,
-                        if (canConfirm) PsGold.copy(alpha = 0.70f)
-                        else PsTextMuted.copy(alpha = 0.35f),
-                        RoundedCornerShape(8.dp)
-                    )
+                    .forgedField()
                     .padding(horizontal = 14.dp, vertical = 11.dp)
             ) {
                 BasicTextField(
@@ -162,16 +151,13 @@ fun ProfileSetupScreen(onDone: () -> Unit) {
             )
 
             // ── Potvrdit ──────────────────────────────────────────────────────
-            PlainButton(
-                text      = LocalStrings.current.profileEnterGame,
-                modifier  = Modifier.fillMaxWidth(),
-                textColor = PsTealLight,
-                fontSize  = 12.sp,
-                enabled   = canConfirm,
-                paddingH  = 0.dp,
-                paddingV  = 10.dp,
-                buttonRes = R.drawable.plain_button_longer,
-                onClick   = {
+            ObsButton(
+                text     = LocalStrings.current.profileEnterGame,
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                primary  = true,
+                fontSize = 13.sp,
+                enabled  = canConfirm,
+                onClick  = {
                     PlayerProfileManager.createProfile(name)
                     onDone()
                 }

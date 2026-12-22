@@ -172,6 +172,20 @@ sealed class CardEffect {
     object RandomCurse : CardEffect()
     /** Temný kodex (do ruky) / Prokletá koruna (do balíčku): [count] náhodných karet, které sesílají kletbu ([curseCardPool]). */
     data class RandomCurseCards(val count: Int = 1, val toHand: Boolean = false) : CardEffect()
+    /**
+     * Rozhodnutí: vyber 1 z [picks] aur a hned ji spusť ([curse] = kleteb a sešli ji na soupeře). Nabídka je
+     * náhodná ze všech aur ve hře, volby: [castChoices].
+     */
+    data class DecisionCastAura(val curse: Boolean = false, val picks: Int = 4) : CardEffect()
+    /**
+     * Zloděj run: vyber soupeřovu auru (ne kletbu) a vezmi si ji i se zbývajícími koly. Nemá-li soupeř žádnou,
+     * dostaneš [chaos] chaosu. Bez volného místa se ukradená aura jen zruší.
+     */
+    data class DecisionStealAura(val chaos: Int = 3) : CardEffect()
+    /** Praporečník: lízni z balíčku první kartu s aurou; když tam žádná není, nelízne nic. */
+    object DrawAuraCard : CardEffect()
+    /** [count] náhodných karet s aurou: do ruky (Praporečník při zahození), nebo zamíchat do balíčku (Probuzení run při zahození). */
+    data class RandomAuraCard(val count: Int = 1, val toHand: Boolean = true) : CardEffect()
     /** Kámen mudrců: Rozhodnutí ve dvou krocích – vyber surovinu, kterou dáš, a pak tu, na kterou se celá přemění. */
     object DecisionConvertResource : CardEffect()
     /** +1 suroviny [type] za každých [per] vlastních hradeb (Živá hradba při zahození). */
@@ -227,3 +241,11 @@ sealed class CardEffect {
      */
     data class DiscountRandomCard(val delta: Int = 2, val costType: ResourceType? = null, val count: Int = 1, val cardType: String? = null) : CardEffect()
 }
+
+/** Efekt otevře hráči výběr (Rozhodnutí). */
+val CardEffect.isDecision: Boolean get() =
+    this is CardEffect.DecisionBurnOpponent || this is CardEffect.DecisionChooseType || this is CardEffect.DecisionFromDiscard ||
+    this is CardEffect.DecisionFromDeck || this is CardEffect.DecisionDrawFromDeck || this is CardEffect.DecisionMine ||
+    this is CardEffect.SmartJoker || this is CardEffect.PeekAndStealHand || this is CardEffect.DecisionChooseResource ||
+    this is CardEffect.DecisionConvertResource || this is CardEffect.DecisionDispelAura || this is CardEffect.DecisionChooseEffect ||
+    this is CardEffect.DecisionDiscardCopies || this is CardEffect.DecisionCastAura || this is CardEffect.DecisionStealAura
