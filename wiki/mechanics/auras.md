@@ -27,7 +27,7 @@ Efekty, které platí přes několik tahů. Karty: **Neprůrazná magie** (`"156
 | `ZEAL` | Válečný zápal (`"125"`, 2 útoku, R; hned zaútočí za 5) | na sobě | dokud trvá, za každou zahranou kartu ÚTOK chaos +N (2) | 2 |
 | `FLOW` | Magický proud (`"126"`, 2 magie, E; hned chaos +3) | na sobě | dokud trvá, za každou zahranou kartu MAGIE chaos +N (2) | 2 |
 | `BLEED` | Krvácení (`"179"`, 2 útok, R; hned zaútočí za 4) | **kletba** na soupeři | na začátku tahu oběti hrad −N (2); vlastní druh, běží souběžně s Morem (Neprůrazná magie chrání) | 2 |
-| `BLEED` (2) / `CRIPPLE` (2) | běžné karty Otrávený šíp (`"196"`, 2 útok; hned zaútočí za 3) a Rozbahněná cesta (`"197"`, 3 kámen; hned hradby +6) | **kletba** na soupeři | slabší Krvácení a Ochromení, stejné druhy: nesčítají se, platí vyšší hodnota i delší doba | 2 |
+| `PLAGUE` (2) / `CRIPPLE` (2) | běžné karty Otrávený šíp (`"196"`, 2 útok; hned zaútočí za 3) a Rozbahněná cesta (`"197"`, 3 kámen; hned hradby +6) | **kletba** na soupeři | slabší Mor a Ochromení, stejné druhy: nesčítají se, platí vyšší hodnota i delší doba | 2 |
 | `WATCH` | Strážní věže (`"183"`, 5 kámen, E; hned hradby +10) | **kletba** na soupeři | na začátku tahu oběti útok (surovina) −N (3) | 3 |
 | `SHELLING` | Dělostřelectvo (`"021"`, 6 útok, E; hned zaútočí za 15) | **kletba** na soupeři | důl kamene oběti nevyrábí (`MINE_BLOCK_AURAS`) | 1 |
 | `TUNNELS` | Tunely (`"061"`, 2 kámen, E; hned hrad +4) | **kletba** na soupeři | důl útoku oběti nevyrábí | 1 |

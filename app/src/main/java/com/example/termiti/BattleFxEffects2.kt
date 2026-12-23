@@ -765,8 +765,8 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch() },
     // Sinister: bouře chaosu (útok), pak nad soupeřovým hradem 3 víry kleteb v jeho barvách (fialová, zelená, purpurová)
     "184" to hp { storm(); at(1.9) { priceTick(0xB46EFF, 0xE0B4FF) }; at(2.25) { priceTick(0x50DC78, 0xB4FFC8) }; at(2.6) { priceTick(0xFF3CC8, 0xFFB4F0) } },
-    // Temný kodex: listující kniha; Prokletá koruna: zčernalá koruna a fialová mlha k soupeři (res – nikoho hned nezraní, hp efekt by se přeskočil); Válečný kněz: sek a roh (získaná aura)
-    "185" to res { memory() }, "186" to res { cursedCrown() }, "187" to hp { slash(dir, 1.0, 0.0, 7); at(1.0) { horn() } },
+    // Temný kodex: kniha se otevře a vydá 2 karty; Prokletá koruna: zčernalá koruna a fialová mlha k soupeři (res – nikoho hned nezraní, hp efekt by se přeskočil); Válečný kněz: sek a roh (získaná aura)
+    "185" to res { darkCodex() }, "186" to res { cursedCrown() }, "187" to hp { slash(dir, 1.0, 0.0, 7); at(1.0) { horn() } },
     // Podpora aur a kleteb (BattleFxEffects7.kt)
     "188" to hp { soulHunter() }, "189" to hp { bannerman() }, "190" to build { runeMason() }, "191" to build { cursedGate() }, "192" to res { curseBook() }, "193" to res { runeAwakening() }, "194" to hp { shrineBreaker() }, "195" to res { runeThief() },
     "196" to hp { poisonArrow() }, "197" to build { earthwork(); mudRoad() },

@@ -5954,7 +5954,7 @@
       },
       {
         "type": "AddAura",
-        "kind": "BLEED",
+        "kind": "PLAGUE",
         "turns": 2,
         "amount": 2,
         "onOpponent": true

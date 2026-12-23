@@ -137,7 +137,7 @@ class ArchetypeCardsTest {
         assertTrue(o2.auras.none { it.kind in CURSE_AURAS })
     }
 
-    /** Běžné kletby: Otrávený šíp (slabší Krvácení) a Rozbahněná cesta (hradby + slabší Ochromení). */
+    /** Běžné kletby: Otrávený šíp (útok + slabší Mor) a Rozbahněná cesta (hradby + slabší Ochromení). */
     @Test fun commonCurses() {
         val me = PlayerState(castleHP = 40, wallHP = 0); val opp = PlayerState(castleHP = 40, wallHP = 0)
         applyEffects(card("196").effects, me, opp, allCards)
@@ -152,9 +152,9 @@ class ArchetypeCardsTest {
         assertEquals(40, me.castleHP); assertEquals(0, me.wallHP)   // 8 − 2 = 6
         startTurn(opp, me)
         assertEquals(30, opp.castleHP)
-        // slabší kletba nezhorší silnější (Krvácení 3 kola po 3)
-        applyEffects(card("179").effects + card("196").effects, me, opp, allCards)
-        assertEquals(Triple(AURA_BLEED, 3, 3), opp.auras.first { it.kind == AURA_BLEED }.let { Triple(it.kind, it.turnsLeft, it.amount) })
+        // slabší kletba nezhorší silnější (Mor 3 kola po 3)
+        applyEffects(card("C50").effects + card("196").effects, me, opp, allCards)
+        assertEquals(Triple(AURA_PLAGUE, 3, 3), opp.auras.first { it.kind == AURA_PLAGUE }.let { Triple(it.kind, it.turnsLeft, it.amount) })
     }
 
     @Test fun ratDenAndSkeletonWarlord() {

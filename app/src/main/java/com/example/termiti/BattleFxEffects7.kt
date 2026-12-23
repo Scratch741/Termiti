@@ -1,6 +1,7 @@
 package com.example.termiti
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
@@ -224,6 +225,38 @@ internal fun BattleFx.gateCurse() {
     }
 }
 
+/** Temný kodex: zavřená kniha se otevře (desky se přetočí kolem hřbetu), zelené runy se rozsvítí a z knihy vylétnou 2 karty do ruky. */
+internal fun BattleFx.darkCodex() {
+    val p = spot3(230.0); val zh = 200.0; val hw = zh * I.kodex.w / I.kodex.h / 2; val c = 0x5ADC82; val cl = 0xBEFFD2; val d = dir
+    val O = .45; val F = .5; val L = O + F; val E = 2.55; var t = 0.0; dimTo = .6; val l = light(p.x, p.y, 480, 0, c); val im = back(d > 0); val h = hand3(true)
+    snd(FxSnd.TEMNY, .5); at(O) { snd(FxSnd.LIST, 1.0) }
+    at(L) { snd(FxSnd.KOUZLO, .8); shake = max(shake, 3.0); spr(glow(cl), p.x, p.y, 90, 520, .4, add = true, al = .6, rot = 0.0, ease = 1); repeat(34) { val a = rnd(0, FX_TAU); val v = rnd(90, 380); spark(p.x, p.y, cos(a) * v, sin(a) * v * .7, pickC(c, cl), rnd(.4, .9), 0) } }
+    cust({ g ->
+        val k = env(t, .22, E, .35); val q = clamp((t - O) / F).let { it * it * (3 - 2 * it) }; val on = clamp((t - L + .1) / .2) * k
+        val s = .7 + .3 * k; val y = p.y + (1 - k) * 26 + sin(t * 3) * 4; val sx = lerp(-hw / 2, 0.0, q)   // zavřená kniha je na střed, otevřená má na středu hřbet
+        // kruh run za knihou
+        if (on > 0) g.add { for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * .8; g.alpha = .8 * on; g.at(p.x + cos(a) * hw * 1.45, y + sin(a) * zh * .78, a) { g.rect(-2, -9, 4, 18, c); g.rect(-7, if (i % 2 == 0) -4 else 2, 14, 3, c) } }; g.alpha = .5 * on; g.arc(p.x, y, hw * 1.28, t, t + 5.0, c, 2.0, zh * .68 / (hw * 1.28)) }
+        g.add { g.alpha = (.3 + .3 * on) * k; g.blit(glow(c), p.x, y, hw * 3.2, zh * 1.9) }
+        g.at(p.x, y, 0.0, sx = s, sy = s) {
+            g.alpha = k; if (q > 0) g.part(I.kodex, .5, 0.0, 1.0, 1.0, sx, -zh / 2, hw, zh)
+            val cs = cos(q * PI); val lift = 1 + .1 * sin(q * PI)
+            if (cs > .01) g.img(I.kodexDesky, sx, -zh / 2 * lift, hw * cs, zh * lift) else if (cs < -.01) g.part(I.kodex, 0.0, 0.0, .5, 1.0, sx + hw * cs, -zh / 2 * lift, -hw * cs, zh * lift)
+        }
+        if (on > 0) g.add { val b = on * (.75 + .25 * sin(t * 9)); g.alpha = .5 * b; for (m in listOf(-1, 1)) g.blit(glow(c), p.x + m * hw * .5, y, hw * 1.1, zh * .9); g.alpha = .22 * b; g.img(glow(cl), p.x - hw * .8, y - zh * 1.25, hw * 1.6, zh * 1.7) }
+    }) { dt ->
+        t += dt; l.i = env(t, .3, E, .5) * (if (t > L) .8 else .35)
+        if (t > L && t < E - .5 && R() < dt * 46) spark(p.x + rnd(-hw, hw), p.y + rnd(-60, 60), rnd(-20, 20), rnd(-170, -70), pickC(c, cl), rnd(.5, 1), -20, rnd(1, 2.4))
+        if (t > E - .6) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
+    }
+    for (i in 0..1) at(L + .2 + i * .22) {
+        var u = 0.0; val m = i * 2 - 1; val U = .3; val V = .5; val w = 62.0; val hh = w * im.h / im.w; val x0 = p.x + m * hw * .5; var x = x0; var y = p.y; snd(FxSnd.KARTA, .7)
+        cust({ g -> val a = clamp(u / .15) * clamp((U + V - u) / .1); g.add { g.alpha = .7 * a; g.blit(glow(c), x, y, 170) }; val e = eo(clamp(u / U)); g.alpha = a; g.at(x, y, m * .12 + clamp((u - U) / V) * m * .5, sx = .5 + .5 * e, sy = .5 + .5 * e) { g.img(im, -w / 2, -hh / 2, w, hh) } }) { dt ->
+            u += dt; val e = eo(clamp(u / U)); val q = clamp((u - U) / V).let { it * it * (3 - 2 * it) }; val ty = p.y - 70; x = lerp(x0, h.x + m * 45, q); y = lerp(lerp(p.y, ty, e), h.y, q)
+            if (R() < dt * 40) spark(x + rnd(-20, 20), y + rnd(-30, 30), rnd(-25, 25), rnd(-25, 25), c, .45, 0, rnd(1, 2)); u < U + V
+        }
+    }
+}
+
 /** Kniha kleteb: zčernalá kniha se rozevře, z hořících stránek vylétnou tři kletby v podobě duší, zakrouží nad ní a jedna vletí do ruky. */
 internal fun BattleFx.curseBook() {
     val p = spot3(215.0, 20.0); val zh = 140.0; dimTo = .6; val h = hand3(true); val d = dir
@@ -366,18 +399,42 @@ internal fun BattleFx.poisonArrow() {
     }
 }
 
-/** Rozbahněná cesta: od vlastních hradeb (val staví earthwork) se k soupeři rozlije bahno, probublává a zase se vsákne. */
+/**
+ * Rozbahněná cesta: před hradbami (val staví earthwork) se rozlije bahno. Soupeřův zásobovací vůz do něj vjede,
+ * zapadne předkem po nápravu a dvakrát marně protočí kola – proto pak soupeř útočí slaběji.
+ */
 internal fun BattleFx.mudRoad() {
-    val s = src(); val o = if (dir > 0) ec else pc; val d = dir; val xa = s.cx + d * s.side * .5; val xb = o.cx + d * o.side * .25; val n = 9; val A = .35; val E = 2.5; var t = 0.0
-    val off = DoubleArray(n) { rnd(-6, 8) }; val wd = DoubleArray(n) { rnd(.8, 1.2) }; val step = kotlin.math.abs(xb - xa) / n
-    fun q(i: Int) = clamp((t - A - i * .07) / .4) * clamp((E - t) / .5)
-    at(A) { snd(FxSnd.VODA, .5) }
+    val s = src(); val o = if (dir > 0) ec else pc; val d = dir; val mid = (s.cx + o.cx) / 2; val y = GY + 22
+    val w = 270.0; val h = w * I.vuz.h / I.vuz.w; val pw = 620.0; val ph = 92.0
+    val A = .3; val M = .4; val S = 1.1; val E = 3.3; var t = 0.0; var x = mid + d * 360.0; var turn = 0.0
+    val mud = I.louze.matrix(0f, .58f, 0f, 0f, 0f, 0f, .36f, 0f, 0f, 0f, 0f, .2f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)
+    fun pool() = eo(clamp((t - A) / .7)) * clamp((E - t) / .4)
+    fun sink() = clamp((t - S) / .7).let { it * it * (3 - 2 * it) } + .25 * clamp((t - 1.95) / .8)
+    /** Marný pokus vyjet: 0–1 dvakrát po sobě. */
+    fun spin() = listOf(1.95, 2.45).sumOf { val q = (t - it) / .38; if (q in 0.0..1.0) sin(q * PI) else 0.0 }
+    at(A) { snd(FxSnd.VODA, .5) }; at(M) { snd(FxSnd.DREVO, .5) }; at(S + .1) { snd(FxSnd.TEZKY, .7); shake = max(shake, 5.0) }; for (q in listOf(1.95, 2.45)) at(q) { snd(FxSnd.VODA, .35) }
     cust({ g ->
-        for (i in 0 until n) { val k = q(i); if (k > 0) { val x = lerp(xa, xb, (i + .5) / n); val y = GY + 14 + off[i]; val r = step * .85 * wd[i] * eo(k)
-            g.alpha = .92 * k; g.oval(x, y, r, 13 * k, 0x3A2616); g.alpha = .8 * k; g.oval(x, y - 2, r * .82, 9 * k, 0x5E4025); g.alpha = .35 * k; g.oval(x - r * .2, y - 4, r * .34, 2.5, 0xC8B496) } }
+        val k = pool(); if (k > 0) { g.alpha = k; g.img(mud, mid - pw / 2 * k, y - ph * .5, pw * k, ph)
+            // mokré odlesky na hladině
+            g.add { for (i in 0 until 7) { g.alpha = k * (.2 + .1 * sin(t * 3 + i * 2)); g.oval(mid + (i - 3) * pw * .115 * k, y + sin(i * 2.4) * ph * .24, 34 - 3 * abs(i - 3), 2.6, 0xD2C8AA) } } }
+        val al = clamp((t - M) * 4) * clamp((E - .1 - t) / .45)
+        if (al > 0) {
+            val z = sink(); val roll = 1 - clamp((t - M) / 1.0); val bump = abs(sin(t * 17)) * 4 * roll
+            g.c.save(); g.c.clipRect((x - w).toFloat(), (y - h * 2).toFloat(), (x + w).toFloat(), (y + 6).toFloat()); g.alpha = al   // pod hladinou nic
+            // obrázek míří doprava; předek (oj) klesne víc než zadek
+            g.at(x, y + z * 34 - bump, .13 * z + .015 * sin(t * 23) * (roll + spin()), d > 0) {
+                g.img(I.vuz, -w / 2, -h, w, h)
+                for ((kx, ky, kd) in listOf(Triple(.229, .5191, .334), Triple(.6527, .5582, .2538))) g.at(-w / 2 + kx * w, -h + ky * w, turn * .334 / kd) { g.img(I.vuzKolo, -kd * w / 2, -kd * w / 2, kd * w, kd * w) }
+            }
+            g.c.restore()
+            g.alpha = al * k; g.part(mud, .22, .5, .78, 1.0, mid - pw * .28 * k, y - 6, pw * .56 * k, ph * .5)   // přední okraj louže
+        }
     }) { dt ->
-        t += dt; val f = (R() * n).toInt().coerceIn(0, n - 1); val x = lerp(xa, xb, (f + R()) / n)
-        if (q(f) > .3) { if (R() < dt * 34) spark(x, GY + 10, rnd(-50, 50), rnd(-190, -60), pickC(0x7A5534, 0x5E4025), rnd(.4, .7), 620, rnd(2, 4)); if (R() < dt * 12) stone(x, GY + 8, rnd(-70, 70), rnd(-190, -70), rnd(3, 6), 0x4A3220) }
+        t += dt; val x0 = x; val q = clamp((t - M) / 1.0); val sp = spin(); x = mid + d * lerp(360, 10, 1 - (1 - q).pow(2)) - d * sp * 7
+        turn += abs(x - x0) / (w * .167) * (if (sp > 0) 0.0 else 1.0) + sp * dt * 16
+        fun splash(n: Double, px: Double, vx: Double, up: Double) { if (R() < dt * n) spark(px + rnd(-16, 16), y - 4, vx + rnd(-60, 60), rnd(-up, -up * .4), pickC(0x7A5534, 0x94683E), rnd(.4, .8), 620, rnd(2, 4.5)); if (R() < dt * n * .35) stone(px + rnd(-16, 16), y - 6, vx + rnd(-50, 50), rnd(-up, -up * .4), rnd(3, 7), 0x4A3220) }
+        if (t > M + .25 && t < S + .6) for (e in listOf(-.27, .15)) splash(34.0, x - d * e * w, d * 60.0, 230.0)
+        if (sp > .1) splash(110.0 * sp, x + d * .3 * w, d * 210.0, 380.0)   // zadní kolo chrlí bláto dozadu
         t < E
     }
 }
