@@ -23,12 +23,18 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Dvě běžné karty s kletbou: Otrávený šíp (2 útoku) a Rozbahněná cesta (3 kameny).
 
 ### Změněno
+- Nové zvuky zvonů: Obnova království, Chrám, Renovace, Královská obnova, Náhlá smrt, Chaos a řád a Chrám chaosu odbijí dvakrát skutečným kostelním zvonem.
+- Nová ikona poháru.
 - Otevírání balíčku už není výbuch: balíček pukne podél spáry, poloviny se rozestoupí, karty vyjedou ze světla mezi nimi a kusy se rozdrolí na oltář. Zvuk je tišší a bez rány. Velké světlo zůstává jen legendární kartě.
 - Rarity karet: Lovec duší, Runový kameník, Kronikář věků, Věčný plamen, Skrytá bomba, Zamořené krysy a Nájezd jsou epické; Citadela, Královská obnova, Pevnost, Obranná aliance, Zásobník, Chaotický štít, Chaos a řád, Zbrojnice, Škola magie a Válečný trénink jsou vzácné.
 - Kamenný val a Bašta jsou běžné (až 3 kopie v balíčku); Chaotická šipka, Zapomenutá poznámka a Tajná zásoba jsou vzácné (nejvýš 2 kopie).
 - Kletba cen a Pijavice jsou epické; Strážní věže a Dělostřelectvo jsou vzácné.
 
 ### Opraveno
+- Kampaň: obrázek soupeře v úvodu souboje už nevyčuhuje zpod rámu.
+- Temný kodex ukáže otevírající se knihu, ne přesýpací hodiny.
+- Statistiky v profilu jsou vystředěné.
+- Kovový rám kolem obrazovek a oken má klidnou hranu, světlá a tmavá místa se na ní už pravidelně nestřídají.
 - Hudba hry nehraje přes hudbu nebo video z jiné aplikace, při hovoru se zastaví a při krátkém oznámení ztiší.
 - Ztmavený duplikát v balíčku měl kolem zaoblené karty hranaté tmavé rohy.
 

@@ -786,7 +786,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     // stavby
     "002" to build { blocks(true, 6) }, "010" to build { stakes(9) }, "009" to build { cornerstone(false) }, "018" to build { bigTower() }, "028" to build { mason(false, 2) },
     "030" to build { earthwork() }, "031" to build { bricks(false, 10) }, "032" to build { aegis(false) }, "033" to build { earthwork() }, "034" to build { mason(false, 4) },
-    "035" to build { cornerstone(true) }, "036" to build { moat() }, "057" to build { mason(false, 4, true) }, "058" to build { stakes(5) }, "059" to build { aegis(true) }, "060" to build { temple() },
+    "035" to build { cornerstone(true) }, "036" to build { moat() }, "057" to build { mason(false, 4, true) }, "058" to build { stakes(5) }, "059" to build { aegis(true) }, "060" to build { temple(false) },
     "061" to build { tunnel() }, "062" to build { alliance() }, "063" to build { watch() }, "064" to build { crates(false, 5) }, "129" to build { plansBoth() }, "081" to build { bricks(true, 10) },
     "082" to build { monolith(true) }, "083" to build { alarm() }, "084" to build { mason(false, 5) }, "085" to build { crown(false) }, "086" to build { craneBoth() }, "087" to build { aegis(true, 0x8CC8FF) },
     "089" to build { mason(true, 2) }, "091" to build { stakes(8) }, "092" to build { mason(true, 3) }, "093" to build { brickByBrick() }, "094" to build { crates(true, 4) },

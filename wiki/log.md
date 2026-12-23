@@ -2995,3 +2995,33 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - EngineSimulation `randomModeCards` (6000 her, ±1,3; proti prázdné kartě, celá hra / tempo; supernáhodný | vyvážený): Otrávený šíp +9,1/+6,0 | +12,2/+9,1 (Rychlý útok +5,5/+3,5 | +8,3/+6,3, Krvácení +18,3/+9,1 | +23,1/+14,3); Rozbahněná cesta +4,3/+2,2 | +5,1/+1,9, s Kletbou (1) +3,4/+0,6 | +3,1/+2,6 (Kamenná zeď +4,6/+4,2 | +6,1/+6,2, Základní kámen +5,0/+3,5 | +4,9/+5,4).
 - Efekty `poisonArrow()` a `earthwork()` + `mudRoad()` (`BattleFxEffects7.kt`), arty dávka `kletby_2312` (šíp v1, cesta v1, reflektor; první verze zamítnuta, vypadala jako fotka: `art_batch.py` bez `~/Pictures/ComfyWorkflow/styles.json` styl `darkmage` tiše vynechal – styly jsou nově i v `tools/comfy/styles.json` a chybějící styl skript zastaví), zvuky `tools/zvuk_karty_kletby.py`. Na telefonu ani poslechem neověřeno. Test `commonCurses` (ArchetypeCardsTest).
 - Měření ceny legendárních (1 kopie, 5000 her, ±1,4, stejné sloupce): Sinister za 6 +8,2/+2,5 | +13,4/+7,6, za 7 +7,0/+2,5 | +11,8/+4,7; Prokletá koruna za 7 +8,8/+0,2 | +16,1/+2,1, za 6 +7,8/+0,5 | +17,8/+1,7, za 5 +8,4/+1,0 | +18,7/+3,7; Temný kodex +1,5/−0,8 | +3,4/−1,8; Chaotická krize −1,2/+0,4 | −0,1/−1,5; Velká sabotáž −0,4/−0,5 | −0,9/+0,6; Bouře chaosu +8,4/+1,8 | +12,9/+7,7. Ceny se zatím nemění.
+
+## [2026-12-23] fx | Animace Otráveného šípu a Rozbahněné cesty
+
+- Otrávený šíp `"196"`: kletba je nově druh `PLAGUE` (Mor) místo `BLEED` – `ap(3), aura('PLAGUE',2,2,true)`. Text, čísla i síla stejné, ale v dalších kolech je zelený jed (`plagueTick`) a odznak Moru místo krve. Běží tedy souběžně s Krvácením, s Morem se nesčítá.
+- Rozbahněná cesta `"197"`: `mudRoad()` přepsáno – louže bahna (`fx_louze` přebarvená na hnědou, odlesky), vjede do ní soupeřův zásobovací vůz jako na obrázku karty, zapadne předkem a dvakrát marně protočí kola. Nové sprity `fx_vuz` (bez kol) a `fx_vuz_kolo` (`tools/fx_vuz.py`, krea + darkmage, seed 246613063288). První verze s vojskem (`fx_armada`) zamítnuta – vojsko je okoukané.
+- Oba efekty zkontrolovány na snímcích v prohlížeči (přepis do JS nad `design/efekty_karet/ukazka_zdroj.html`), na telefonu ne.
+
+## [2026-12-23] fix | Rám portrétu v úvodu kampaňového souboje
+
+- `CampaignIntro`: obrázek soupeře vyčuhoval zpod rámu. Kov v `ram_drapy` leží 3–7 dp od okraje (vně jsou jen drápy), ale obrázek sahal až k okraji. Rám je teď vně a obrázek o 5 dp menší, takže jeho hrana končí pod kovem.
+
+## [2026-12-23] fix | Kovový rám bez vlnění jasu
+
+- `ram_drapy` a `ram_tichy`: hrana se ve hře skládá ze zrcadlených dílů a světlo uvnitř dílu kolísalo (jas 36→78→36), takže dlouhá hrana pravidelně „blikala“. Nová funkce `even()` v `tools/tlacitka.py` dá hraně po celé délce stejný profil a nechá jen jemnou kresbu; kolísání jasu 20 % → 0 % a 13 % → 0 %. Rohy s drápy beze změny.
+- Podklady `design/tlacitka/podklady/` na tomto PC chybí, vyrovnány byly proto přímo hotové webp stejnou funkcí.
+
+## [2026-12-23] fx | Temný kodex se otevírá
+
+- `"185"` pouštěl omylem přesýpací hodiny od Vzpomínky (`memory()`). Nový `darkCodex()` v `BattleFxEffects7.kt`: zavřená kniha se otevře kolem hřbetu, rozsvítí se zelené runy a kruh, 2 karty vylétnou do ruky; 2,55 s. Sprity `fx_kodex`, `fx_kodex_desky` (`tools/fx_kodex.py`, krea + darkmage, seedy 708508883143 a 823552315299).
+
+## [2026-12-23] ui | Ikona poháru a statistiky v profilu
+
+- `trophy_icon.png` nová: starý pohár byl úzký a plný ornamentů, v malém se slil. Nový má široký jasný obrys, je čtvercový (256 px) a zlatý jako `star_icon` (`tools/ikona_pohar.py`, krea + darkmage, seed 886475148843). Platí všude, kde se ikona používá (profil, úkoly, odměny, VS úvod, rogue); reliéf na tlačítku žebříčku (`button_11`) zůstal ze staré.
+- `StatTile` v profilu: ikona s číslem na středu dlaždice a popisek na střed pod nimi (dřív popisek vedle ikony, takže jeho délka posouvala každou dlaždici jinam).
+
+## [2026-12-23] audio | Nové zvony ze dvou nahrávek
+
+- `tools/zvuk_zvon.py`: z každé nahrávky uživatele dva po sobě jdoucí údery vcelku i s oběma dozněními (odšuměno, staženo na 3,0 s beze změny výšky). Jasný: Obnova království, Chrám, Renovace, Královská obnova; hluboký: Náhlá smrt, Chaos a řád, Chrám chaosu. `fxs_zvon` = 1 jasný úder, přemíchány i Neprůrazná magie, Oltář světla a Očista. Hradní kaple zůstala (podklad `hradni_kaple_v2.wav` na tomto PC není), legendární odhalení z balíčku také.
+- `temple()`: zvon odbíjí 2× místo 3× (0,35 a 1,55 s); u Chrámu odbíjí podle nahrávky (0,35 a 1,82 s, přírůstek hned s prvním úderem) a údery hraje jen zvuk karty (`temple(false)`, cue 0,35), dřív se kryly s údery efektu.
+- Hlasitost srovnaná na −13 LUFS, poslechem neověřeno.

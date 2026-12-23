@@ -192,13 +192,13 @@ internal fun BattleFx.aegis(both: Boolean, c: Int = 0xFFD278) {
     }
     at(F + .22) { if (both) { built(RepairKind.RUNES, bc, bw); riseWave(bw, c) } else built(RepairKind.RUNES, bc); riseWave(bc, c) }
 }
-/** Chrám: zvon odbíjí v paprsku světla shůry. */
-internal fun BattleFx.temple() {
-    val b = ownC(); val im = I.zvon; val zh = 110.0; val w = zh * im.w / im.h; val y = max(60.0, b.topY(this) - 50); var t = 0.0; val E = 2.5; dimTo = .5; val l = light(b.cx, y, 520, 0, 0xFFE6A0); val toll = doubleArrayOf(.35, .95, 1.55); var n = 0
+/** Chrám: zvon odbíjí v paprsku světla shůry. [ring] = údery pouští efekt; u karty se dvěma údery ve vlastním zvuku (chram.wav) ne. */
+internal fun BattleFx.temple(ring: Boolean = true) {
+    val b = ownC(); val im = I.zvon; val zh = 110.0; val w = zh * im.w / im.h; val y = max(60.0, b.topY(this) - 50); var t = 0.0; val E = if (ring) 2.8 else 2.9; dimTo = .5; val l = light(b.cx, y, 520, 0, 0xFFE6A0); val toll = if (ring) doubleArrayOf(.35, 1.55) else doubleArrayOf(.35, 1.82); val last = if (ring) 2 else 1; var n = 0
     cust({ g -> val k = eo(clamp(t / .5)) * clamp((E - t) / .5); g.add { for (i in 0..4) { val o = (i - 2) * 34.0 + sin(T * .7 + i) * 10; g.alpha = .13 * k; g.at(b.cx + o * .3, -20.0, -o * .0012) { g.img(glow(0xFFE6A0), -60 - abs(o) * .3, -260, 120 + abs(o) * .6, GY + 420) } }; g.alpha = .5 * k; g.blit(glow(0xFFF5D2), b.cx, GY - 10, b.hw * 3.4, 70) } }, back = true) { t < E }
-    cust({ g -> val k = eo(clamp(t / .4)) * clamp((E - t) / .5); val a = .34 * sin((t - .35) * FX_TAU / 1.2) * clamp(t * 2); g.add { g.alpha = .6 * k; g.blit(glow(0xFFDC96), b.cx, y, 220) }; g.alpha = k; g.at(b.cx, y - zh * .5, a) { g.img(im, -w / 2, 0, w, zh) }
+    cust({ g -> val k = eo(clamp(t / .4)) * clamp((E - t) / .5); val a = .34 * sin((t - .35) * FX_TAU / (if (ring) 2.4 else 1.47)) * clamp(t * 2); g.add { g.alpha = .6 * k; g.blit(glow(0xFFDC96), b.cx, y, 220) }; g.alpha = k; g.at(b.cx, y - zh * .5, a) { g.img(im, -w / 2, 0, w, zh) }
         g.add { for (q in toll) { val r = (t - q) / .8; if (r > 0 && r < 1) { g.alpha = (1 - r) * .8 * k; g.arc(b.cx, y + 10, 50 + 210 * r, 0.0, FX_TAU, 0xFFE6B4, 3 * (1 - r) + 1) } } } }) { dt ->
-        t += dt; l.i = clamp(t / .5) * clamp((E - t) / .5) * .9; while (n < 3 && t >= toll[n]) { n++; snd(FxSnd.ZVON, 1.0); if (n == 3) snd(FxSnd.ZARE, .8); if (n == 3) { built(RepairKind.MAGIC, b); riseWave(b, 0xFFE6A0, .9) } }
+        t += dt; l.i = clamp(t / .5) * clamp((E - t) / .5) * .9; while (n < 2 && t >= toll[n]) { n++; if (ring) snd(FxSnd.ZVON, 1.0); if (n == last) snd(FxSnd.ZARE, .8); if (n == last) { built(RepairKind.MAGIC, b); riseWave(b, 0xFFE6A0, .9) } }
         if (R() < dt * 40) spark(b.cx + rnd(-b.hw, b.hw) * 1.4, rnd(40, GY), rnd(-6, 6), rnd(20, 70), 0xFFF0C8, rnd(.6, 1.2), 0, rnd(1, 2.2)); if (t > E - .6) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
     }
 }
