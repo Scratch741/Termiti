@@ -165,6 +165,18 @@ data class OnlineModeStats(
     val winRate: Int get() = if (games > 0) wins * 100 / games else 0
 }
 
+/** Skóre v módu ze zprávy serveru (MATCH_FOUND, GAME_OVER); chybí = null. Rating posílá jen GAME_OVER. */
+private fun JSONObject.parseModeStats(key: String): OnlineModeStats? =
+    optJSONObject(key)?.let { s ->
+        OnlineModeStats(
+            rating = s.optInt("rating", 1000),
+            wins   = s.optInt("wins",   0),
+            losses = s.optInt("losses", 0),
+            draws  = s.optInt("draws",  0),
+            games  = s.optInt("games",  0)
+        )
+    }
+
 // ─── Výsledek hry ─────────────────────────────────────────────────────────────
 data class OnlineGameResult(
     val winner    : String,   // "A" | "B" | "DRAW"
@@ -906,16 +918,7 @@ class OnlineLobbyViewModel(
                             }
                         }
                     }
-                    // Skóre v daném módu (výhry/prohry) – server je posílá pro VS intro
-                    fun parseModeStats(key: String): OnlineModeStats? =
-                        json.optJSONObject(key)?.let { s ->
-                            OnlineModeStats(
-                                wins   = s.optInt("wins",   0),
-                                losses = s.optInt("losses", 0),
-                                draws  = s.optInt("draws",  0),
-                                games  = s.optInt("games",  0)
-                            )
-                        }
+                    // Skóre v daném módu (výhry/prohry) posílá server pro VS intro – viz parseModeStats
                     // Pozadí vybírá server (jednou za zápas), aby ho oba hráči viděli stejné –
                     // klient si ho už nesmí losovat sám (viz battleBackgroundDrawable).
                     battleBackgroundResId.value = battleBackgroundDrawable(json.optString("background", "castle_background"))
@@ -931,8 +934,8 @@ class OnlineLobbyViewModel(
                         opponentAbilities    = oppAbilities,
                         side                 = json.optString("side", "A"),
                         mode                 = json.optString("mode", "normal"),
-                        myStats              = parseModeStats("myStats"),
-                        opponentStats        = parseModeStats("opponentStats")
+                        myStats              = json.parseModeStats("myStats"),
+                        opponentStats        = json.parseModeStats("opponentStats")
                     )
                     // Log nového zápasu začíná pasivními schopnostmi obou stran – stejně jako
                     // offline (GameViewModel.logStartAbilities): ikona, název a popis každé z nich.
@@ -1291,6 +1294,14 @@ class OnlineLobbyViewModel(
                         )
                         allModeStats.value = allModeStats.value + (mode to updatedStats)
                     }
+                    // Skóre obou hráčů už s touto hrou – okno statistik po klepnutí na portrét.
+                    // Starší server je neposílá, pak zůstane skóre ze začátku zápasu.
+                    val myAfter  = json.parseModeStats("myStats")
+                    val oppAfter = json.parseModeStats("opponentStats")
+                    matchInfo.value = matchInfo.value?.let {
+                        it.copy(myStats = myAfter ?: it.myStats, opponentStats = oppAfter ?: it.opponentStats)
+                    }
+                    if (oppAfter != null) opponentRating.value = oppAfter.rating
                     // Pokud forfeit() již výsledek nastavil (winner="OPP"), nepřepisuj ho –
                     // jinak by se LaunchedEffect(gameResult) spustil podruhé a hráč
                     // by dostal dvojitou odměnu. Fázi ani gameEndPending nenastavujeme –

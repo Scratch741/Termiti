@@ -589,7 +589,8 @@ class GameSession {
         mode:         this.mode,
         youWin:       w === side,
         ratingChange: null,
-        newRating:    null
+        newRating:    null,
+        ...this._statsAfter(side)
       });
       console.log(`[Reconnect ${this.gameId}] Hra skončila → posílám GAME_OVER znovu → ${side} (winner=${w})`);
       return;
@@ -1870,12 +1871,14 @@ class GameSession {
       youWin:       winner === 'A',
       ratingChange: ratingResult ? ratingResult.deltaA       : null,
       newRating:    ratingResult ? ratingResult.newRatingA   : null,
+      ...this._statsAfter('A'),
     });
     this._send('B', {
       ...base,
       youWin:       winner === 'B',
       ratingChange: ratingResult ? ratingResult.deltaB       : null,
       newRating:    ratingResult ? ratingResult.newRatingB   : null,
+      ...this._statsAfter('B'),
     });
 
     this._log(`Konec hry. Vítěz: ${winnerName || 'REMÍZA'}`);
@@ -1889,6 +1892,18 @@ class GameSession {
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────────
+
+  /**
+   * Skóre obou hráčů v tomto módu už se započtenou hrou – okno statistik po zápase.
+   * Absolutní hodnoty, takže opakované poslání (reconnect) nic nezapočte dvakrát.
+   */
+  _statsAfter(side) {
+    const pack = (deviceId) => {
+      const m = deviceId ? ratingSystem.getStats(deviceId)?.modes?.[this.mode] : null;
+      return m ? { rating: m.rating, wins: m.wins || 0, losses: m.losses || 0, draws: m.draws || 0, games: m.games || 0 } : null;
+    };
+    return { myStats: pack(this.deviceId[side]), opponentStats: pack(this.deviceId[side === 'A' ? 'B' : 'A']) };
+  }
 
   /** Serialize a player's hand for transmission (full card data for owner). */
   _serializeHand(side) {

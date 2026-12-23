@@ -3146,3 +3146,12 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 
 - Hlášeno ze zápasu na ostrém serveru. Nový tah stojí, dokud klient hráče na tahu nepošle `TURN_READY` (po animacích). V pomalém emulátoru běží efekty zpomaleně, takže rozhodla až pojistka: změřeno 15,0 s ve dvou tazích, bez animací 2 s.
 - Server: `TURN_READY_MAX_MS` 15 → 8 s. Klient: `PlayerClock.waiting` – do rozběhnutí odpočtu je prsten šedý a medailonek s časem tahu se neukazuje.
+
+## [2026-12-23] ui | Prázdná místa pro pasivní schopnosti
+
+- `ArenaStatLine` (`ArenaLayout.kt`) kreslí vždy `PassiveAbility.MAX_ACTIVE` míst; nevyužitá jsou prázdné tmavé kroužky. Lišta je u obou hráčů stejně široká a počet karet v ruce se neposouvá podle počtu schopností. Platí offline i online.
+
+## [2026-12-23] online | Statistiky hráčů jsou po zápase aktuální
+
+- `GAME_OVER` nese `myStats` a `opponentStats` (hodnocení, výhry, prohry, remízy, hry) už se započtenou hrou, i při opětovném poslání po reconnectu (`_statsAfter` v `GameSession.js`). Klient jimi přepíše `matchInfo` a `opponentRating`, takže okno statistik po klepnutí na portrét neukazuje skóre ze začátku zápasu.
+- Vyžaduje nasadit server; se starším serverem zůstane skóre ze začátku zápasu. `PROTOCOL_VERSION` beze změny.

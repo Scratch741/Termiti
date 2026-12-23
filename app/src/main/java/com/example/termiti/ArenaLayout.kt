@@ -426,12 +426,20 @@ private fun ArenaStatLine(
                 contentAlignment = Alignment.Center
             ) { Image(painterResource(p.iconRes), contentDescription = null, modifier = Modifier.size(19.dp)) }
         }
+        // Nevyužitá místa: prázdné důlky – lišta je tak vždy stejně široká a počet karet se neposouvá
+        @Composable fun EmptySlots() = repeat((PassiveAbility.MAX_ACTIVE - passives.size).coerceAtLeast(0)) {
+            Box(Modifier.size(21.dp).drawBehind {
+                val r = size.minDimension / 2 - 1.dp.toPx()
+                drawCircle(Color.Black.copy(alpha = 0.55f), r)
+                drawCircle(Bronze.copy(alpha = 0.55f), r, style = Stroke(1.dp.toPx()))
+            })
+        }
         @Composable fun Hand() {
             HandFanIcon(Modifier.size(18.dp))
             Text("$handSize/$maxHand", style = arenaText(13.sp, if (handSize >= maxHand) Color(0xFFE0A050) else ObsText))
         }
-        if (alignEnd) { Passives(); Spacer(Modifier.width(1.dp)); Hand() }
-        else { Hand(); Spacer(Modifier.width(1.dp)); Passives() }
+        if (alignEnd) { EmptySlots(); Passives(); Spacer(Modifier.width(1.dp)); Hand() }
+        else { Hand(); Spacer(Modifier.width(1.dp)); Passives(); EmptySlots() }
     }
 }
 

@@ -19,6 +19,10 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Změněno
+- Lišta s počtem karet má vždy dvě místa pro pasivní schopnosti. Nevyužité místo je prázdný kroužek, takže počet karet zůstává na svém místě.
+- Online: po skončení zápasu ukazuje okno statistik obou hráčů už nové hodnocení, výhry a prohry.
+
 ### Opraveno
 - Online: po konci tahu soupeři až 15 s viselo 45 s. Čekání na jeho animace teď trvá nejvýš 8 s a číslo se ukáže, až čas opravdu běží.
 

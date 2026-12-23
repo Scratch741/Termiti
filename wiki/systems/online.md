@@ -43,7 +43,7 @@ Bump `PROTOCOL_VERSION` (both sides) on any breaking change to the protocol or s
 | `OPPONENT_DECIDING` | The other player is choosing in a Decision: hold the card animation and show "Soupeř vybírá" until the next `GAME_STATE` / `GAME_OVER` (old clients ignore it) |
 | `CARD_LOST` | Card loss animation (burn, steal); `fromHand` marks losses taken out of a hand |
 | `VERSION_MISMATCH` | Client protocol version incompatible → "update the app" |
-| `GAME_OVER` | Game ended (result) |
+| `GAME_OVER` | Game ended (result); `myStats` / `opponentStats` hold rating and W/L/D with this game counted, for the stats window (old servers omit them) |
 | `GAME_ERROR` | Action error |
 
 ## Decision in online games

@@ -353,3 +353,18 @@ test('Rozbahněná cesta sesílá vlastní kletbu, která běží vedle Ochromen
   applyEffects([{ type: 'AttackPlayer', amount: 8 }], opp, me, new Map(), null);
   assert.equal(me.castleHP, hp - 3);   // 8 − 3 − 2
 });
+
+test('konec hry pošle oběma skóre už se započtenou hrou, i po opětovném připojení', () => {
+  const { g, a, b } = startGame();
+  g.deviceId = { A: 'test-ada', B: 'test-bob' };
+  g._endGame('A');
+  const won  = { rating: 1025, wins: 1, losses: 0, draws: 0, games: 1 };
+  const lost = { rating: lastMsg(b, 'GAME_OVER').newRating, wins: 0, losses: 1, draws: 0, games: 1 };
+  assert.deepEqual(lastMsg(a, 'GAME_OVER').myStats, won);
+  assert.deepEqual(lastMsg(a, 'GAME_OVER').opponentStats, lost);
+  assert.deepEqual(lastMsg(b, 'GAME_OVER').myStats, lost);
+  assert.deepEqual(lastMsg(b, 'GAME_OVER').opponentStats, won);
+  a.sent.length = 0;
+  g.resendStateTo('A', a);
+  assert.deepEqual(lastMsg(a, 'GAME_OVER').opponentStats, lost);
+});
