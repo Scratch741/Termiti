@@ -1694,6 +1694,14 @@
     "195": {
       "name": "Zloděj run",
       "desc": "**Rozhodnutí:** Ukradni soupeři 1 auru. Pokud žádnou nemá, chaos +3."
+    },
+    "196": {
+      "name": "Otrávený šíp",
+      "desc": "Zaútočí za 3. **Kletba (2):** hrad −2."
+    },
+    "197": {
+      "name": "Rozbahněná cesta",
+      "desc": "Hradby +6. **Kletba (2):** poškození −2."
     }
   },
   "abilities": {

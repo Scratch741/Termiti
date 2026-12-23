@@ -19,6 +19,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Dvě běžné karty s kletbou: Otrávený šíp (2 útoku) a Rozbahněná cesta (3 kameny).
+
 ### Změněno
 - Otevírání balíčku už není výbuch: balíček pukne podél spáry, poloviny se rozestoupí, karty vyjedou ze světla mezi nimi a kusy se rozdrolí na oltář. Zvuk je tišší a bez rány. Velké světlo zůstává jen legendární kartě.
 - Rarity karet: Lovec duší, Runový kameník, Kronikář věků, Věčný plamen, Skrytá bomba, Zamořené krysy a Nájezd jsou epické; Citadela, Královská obnova, Pevnost, Obranná aliance, Zásobník, Chaotický štít, Chaos a řád, Zbrojnice, Škola magie a Válečný trénink jsou vzácné.

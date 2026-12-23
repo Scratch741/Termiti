@@ -343,3 +343,41 @@ internal fun BattleFx.runeThief() {
         if (t > D + .1) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
     }
 }
+
+/** Otrávený šíp: šíp se zeleným jedem doletí k soupeři, zabodne se a z rány dál kape a dýmá jed. */
+internal fun BattleFx.poisonArrow() {
+    val b = target; val s = src(); val d = dir; val x0 = s.cx + d * 60; val y0 = GY - s.s * .5; val (u, v) = b.surf(.42, .58, .34, .5); val (x1, y1) = b.P(u, v)
+    val A = .4; val F = .3; val H = A + F; val E = H + 1.5; val len = 116.0; var t = 0.0; var x = x0; var y = y0; var an = atan2(y1 - y0, x1 - x0); var hit = false; dimTo = .4
+    val l = light(x0, y0, 220, 0, 0x78FF3C); at(A) { snd(FxSnd.SVIST, .8) }
+    cust({ g -> if (t < H) { val k = clamp(t * 6); val pull = if (t < A) 24 * clamp(t / A) else 0.0; val tx = x - cos(an) * pull; val ty = y - sin(an) * pull
+        g.add { g.alpha = .6 * k; g.blit(glow(0x78FF3C), tx, ty, 90) }; g.alpha = k; g.at(tx, ty, an) { g.img(I.sip, -len * .9, -len * .07, len * .94, len * .14) } } }) { dt ->
+        t += dt
+        if (t < H) {
+            l.i = .5 * clamp(t / A); l.x = x; l.y = y
+            if (t >= A) { val e = clamp((t - A) / F); val px = x; val py = y; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - 46 * 4 * e * (1 - e); if (x != px) an = atan2(y - py, x - px); spark(x, y, rnd(-30, 30), rnd(-20, 50), pickC(0x8CFF50, 0xD2FFBE), .45, 240, 1.6); if (R() < dt * 40) smoke(x, y, rnd(-10, 10), rnd(-16, 6), 14, rnd(40, 60), .6, .5, I.green) }
+            true
+        } else {
+            if (!hit) { hit = true; stop = .05; shake = max(shake, 6.0); b.shake = 7.0; dimTo = .15; b.stuck.add(FxStuck(u, v, an, len, 3.5, false)); l.x = x1; l.y = y1; l.r = 340.0; scorch(b, x1, y1, if (b.wall) .4 else .24, slime, .01)
+                repeat(20) { spark(x1, y1, rnd(-280, 280), rnd(-320, 60), pickC(0x96FF5A, 0xD2FFBE), rnd(.3, .7)) }; repeat(5) { smoke(x1, y1, rnd(-90, 90), rnd(-80, 30), 26, rnd(100, 150), rnd(.9, 1.5), .7, I.green) }; onHit(1.0) }
+            val a = t - H; l.i = .55 * clamp((1.5 - a) / .7)
+            if (a < 1.1) { if (R() < dt * 20) spark(x1 + rnd(-14, 14), y1 + rnd(0, 20), rnd(-6, 6), rnd(20, 70), 0x78F03C, rnd(.5, .9), 200, rnd(2, 3.5), 1.5); if (R() < dt * 8) smoke(x1 + rnd(-14, 14), y1, rnd(-12, 12), rnd(-70, -30), 18, rnd(70, 110), rnd(.9, 1.5), .5, I.green) }
+            if (a > 1.0) dimTo = 0.0; if (t < E) true else { l.dead = true; false }
+        }
+    }
+}
+
+/** Rozbahněná cesta: od vlastních hradeb (val staví earthwork) se k soupeři rozlije bahno, probublává a zase se vsákne. */
+internal fun BattleFx.mudRoad() {
+    val s = src(); val o = if (dir > 0) ec else pc; val d = dir; val xa = s.cx + d * s.side * .5; val xb = o.cx + d * o.side * .25; val n = 9; val A = .35; val E = 2.5; var t = 0.0
+    val off = DoubleArray(n) { rnd(-6, 8) }; val wd = DoubleArray(n) { rnd(.8, 1.2) }; val step = kotlin.math.abs(xb - xa) / n
+    fun q(i: Int) = clamp((t - A - i * .07) / .4) * clamp((E - t) / .5)
+    at(A) { snd(FxSnd.VODA, .5) }
+    cust({ g ->
+        for (i in 0 until n) { val k = q(i); if (k > 0) { val x = lerp(xa, xb, (i + .5) / n); val y = GY + 14 + off[i]; val r = step * .85 * wd[i] * eo(k)
+            g.alpha = .92 * k; g.oval(x, y, r, 13 * k, 0x3A2616); g.alpha = .8 * k; g.oval(x, y - 2, r * .82, 9 * k, 0x5E4025); g.alpha = .35 * k; g.oval(x - r * .2, y - 4, r * .34, 2.5, 0xC8B496) } }
+    }) { dt ->
+        t += dt; val f = (R() * n).toInt().coerceIn(0, n - 1); val x = lerp(xa, xb, (f + R()) / n)
+        if (q(f) > .3) { if (R() < dt * 34) spark(x, GY + 10, rnd(-50, 50), rnd(-190, -60), pickC(0x7A5534, 0x5E4025), rnd(.4, .7), 620, rnd(2, 4)); if (R() < dt * 12) stone(x, GY + 8, rnd(-70, 70), rnd(-190, -70), rnd(3, 6), 0x4A3220) }
+        t < E
+    }
+}

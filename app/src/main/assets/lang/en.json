@@ -1694,6 +1694,14 @@
     "195": {
       "name": "Rune Thief",
       "desc": "**Decision:** steal 1 aura from the opponent. If they have none, chaos +3."
+    },
+    "196": {
+      "name": "Poisoned Arrow",
+      "desc": "Attack for 3. **Curse (2):** castle −2."
+    },
+    "197": {
+      "name": "Muddy Road",
+      "desc": "Walls +6. **Curse (2):** damage −2."
     }
   },
   "abilities": {

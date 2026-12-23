@@ -422,6 +422,9 @@ const RAW = [
   ['193','Probuzení run',  4,'MAGIC', 0,[dca(false)], 'EPIC',   false, undefined, false, [rac(2,false)]],
   ['194','Bořitel svatyní',3,'ATTACK',0,[ap(7), dra()], 'RARE'],
   ['195','Zloděj run',     4,'MAGIC', 0,[dsa(3)], 'EPIC'],
+  // Běžné kletby (2026-12-23)
+  ['196','Otrávený šíp',   2,'ATTACK',0,[ap(3), aura('BLEED',2,2,true)], 'COMMON'],
+  ['197','Rozbahněná cesta',3,'STONES',0,[bw(6), aura('CRIPPLE',2,2,true)], 'COMMON'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 

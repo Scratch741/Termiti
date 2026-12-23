@@ -624,6 +624,13 @@ object CardPresentation {
         "195" to CardPres("**Rozhodnutí:** Ukradni soupeři 1 auru. Pokud žádnou nemá, chaos +3.",
             R.drawable.art_zlodej_run, "Magie",
             artScale = 0.80f, listBiasY = 0.45f),
+        // Běžné kletby (2026-12-23); arty tools/art_batches/kletby_2312.json, zvuky tools/zvuk_karty_kletby.py
+        "196" to CardPres("Zaútočí za 3. **Kletba (2):** hrad −2.",
+            R.drawable.art_otraveny_sip, "Útok",
+            artScale = 0.80f, soundResId = R.raw.otraveny_sip),
+        "197" to CardPres("Hradby +6. **Kletba (2):** poškození −2.",
+            R.drawable.art_rozbahnena_cesta, "Stavba",
+            artScale = 0.80f, soundResId = R.raw.rozbahnena_cesta),
 
         "108" to CardPres("**Rozhodnutí:** Nahlédni do soupeřova balíku a zahoď 1 kartu.",
             R.drawable.art_likvidace, "Chaos",

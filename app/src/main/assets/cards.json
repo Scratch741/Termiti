@@ -5942,6 +5942,58 @@
     "baseId": "195"
   },
   {
+    "id": "196",
+    "name": "Otrávený šíp",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 3
+      },
+      {
+        "type": "AddAura",
+        "kind": "BLEED",
+        "turns": 2,
+        "amount": 2,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "196"
+  },
+  {
+    "id": "197",
+    "name": "Rozbahněná cesta",
+    "cost": 3,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 6
+      },
+      {
+        "type": "AddAura",
+        "kind": "CRIPPLE",
+        "turns": 2,
+        "amount": 2,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "COMMON",
+    "maxCopies": 3,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "197"
+  },
+  {
     "id": "175",
     "name": "Lich",
     "cost": 7,

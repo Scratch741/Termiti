@@ -769,6 +769,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "185" to res { memory() }, "186" to res { cursedCrown() }, "187" to hp { slash(dir, 1.0, 0.0, 7); at(1.0) { horn() } },
     // Podpora aur a kleteb (BattleFxEffects7.kt)
     "188" to hp { soulHunter() }, "189" to hp { bannerman() }, "190" to build { runeMason() }, "191" to build { cursedGate() }, "192" to res { curseBook() }, "193" to res { runeAwakening() }, "194" to hp { shrineBreaker() }, "195" to res { runeThief() },
+    "196" to hp { poisonArrow() }, "197" to build { earthwork(); mudRoad() },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
     "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0); at(1.9) { snd(FxSnd.SEK, .9); snd(FxSnd.KOV, .7) } }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
     "149" to build { temple() }, "150" to build { crates(true, 5) },
