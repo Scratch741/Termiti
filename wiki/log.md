@@ -2972,3 +2972,19 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **Balíčky (doladění):** líc karty je složený předem (obrázek po otočení nenaskakuje), záře legendární karty vychází z ní, světlo při puknutí nezhasne.
 - **Otevření balíčku bez výbuchu:** `drawShards` = poloviny se rozestoupí (`SPLIT_S` 0,38 s), kusy se uvolňují od spáry a padají na oltář (`ALTAR_DY`), kde vychladnou a zmizí. Nový zvuk `pack_open` / `SoundManager.playPackOpen()`; `pack_burst` už hraje jen `OnlineVersusIntro`. Ztmavení duplikátu má tvar karty.
 - [2026-12-23] návrhy | [[navrhy-2026-12-23]]: 18 návrhů, nic není implementováno. Měřeno: velikost zdrojů, vzorek WebP/OGG, šance balíčků, round robin 14 šablon (120 her na dvojici), roguelike 120 runů.
+
+## [2026-12-23] fix | Hudba nehraje přes zvuk jiné aplikace
+
+- `SoundManager`: hudba si žádá audio focus. Když už hraje médium jiné aplikace (`activePlaybackConfigurations` s `USAGE_MEDIA`), nespustí se; zkusí to znovu při návratu do hry nebo při změně hlasitosti hudby z nuly. Hovor nebo jiný přehrávač ji zastaví, po hovoru pokračuje, krátké oznámení ji ztiší (dělá systém).
+- Všechny přehrávače hry mají `USAGE_GAME` (`SFX_ATTRS`, `MUSIC_ATTRS`) – nový `MediaPlayer` vytvářet také s nimi, jinak by hra sama sebe považovala za cizí hudbu.
+- Sestaveno a testy prošly, na telefonu neověřeno.
+- Rozhodnutí k bodům 1–3 v [[navrhy-2026-12-23]]: zmenšení aplikace až před vydáním, šance v balíčku se nemění.
+
+## [2026-12-23] cards | Rarity: 7 karet na epickou, 10 na vzácnou
+
+- Zásada uživatele: epické karty jsou složitější, zajímavější a specifičtější, prosté přidání čísel patří mezi vzácné.
+- Vzácná → epická: Lovec duší (188), Runový kameník (190), Kronikář věků (165), Věčný plamen (173), Skrytá bomba (C36), Zamořené krysy (133), Nájezd (C43). Bezedný toulec zůstává vzácný (rozhodnutí uživatele).
+- Epická → vzácná: Citadela (032), Královská obnova (085), Pevnost (087), Obranná aliance (062), Zásobník (064), Chaotický štít (C07), Chaos a řád (C11), Zbrojnice (072), Škola magie (073), Válečný trénink (104).
+- Obě rarity mají limit 2 kopie, balíčky se nemění. Odvozené soubory přegenerovány skripty (`export_cards_json.js`, `regen_card_data.js`, `regen_deckbuilder_cards.js`, `card_catalog.js`).
+- Běžná → vzácná: Chaotická šipka (C45), Zapomenutá poznámka (137), Tajná zásoba (150) – limit klesl ze 3 na 2 kopie, uložený balíček se 3 kopiemi server do online hry nepustí. Vzácná → běžná: Kamenný val (030), Bašta (057) – limit 3 kopie. Ostatní navržené přesuny na běžnou uživatel nechal vzácné.
+- Kletby: Kletba cen (121) a Pijavice (176) epické; Strážní věže (183) a Dělostřelectvo (021) vzácné. Prokletí (107) zůstává epické (rozhodnutí uživatele: útok + chaos + ztráta surovin je silné).

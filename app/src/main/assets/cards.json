@@ -432,7 +432,7 @@
         "onOpponent": true
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -643,8 +643,8 @@
         "amount": 13
       }
     ],
-    "rarity": "RARE",
-    "maxCopies": 2,
+    "rarity": "COMMON",
+    "maxCopies": 3,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -681,7 +681,7 @@
         "amount": 13
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1336,8 +1336,8 @@
         "amount": 5
       }
     ],
-    "rarity": "RARE",
-    "maxCopies": 2,
+    "rarity": "COMMON",
+    "maxCopies": 3,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -1461,7 +1461,7 @@
         "amount": 2
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1511,7 +1511,7 @@
         }
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1732,7 +1732,7 @@
         "amount": 1
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -1757,7 +1757,7 @@
         "amount": 1
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2093,7 +2093,7 @@
         "amount": 15
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2139,7 +2139,7 @@
         "amount": 8
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2512,7 +2512,7 @@
         "amount": 17
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2599,7 +2599,7 @@
         "amount": 8
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -2861,7 +2861,7 @@
         "count": 3
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -3520,7 +3520,7 @@
         "amount": 1
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -3830,7 +3830,7 @@
         "onOpponent": true
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -4121,7 +4121,7 @@
         "type": "NextCardIsCombo"
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -4195,8 +4195,8 @@
         "amount": 3
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [],
@@ -4323,7 +4323,7 @@
         "count": 3
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -4416,8 +4416,8 @@
         "amount": 2
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [
@@ -4741,8 +4741,8 @@
         "amount": 6
       }
     ],
-    "rarity": "COMMON",
-    "maxCopies": 3,
+    "rarity": "RARE",
+    "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
     "discardEffects": [
@@ -5254,7 +5254,7 @@
         "picks": 4
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -5423,7 +5423,7 @@
         "turns": 2
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -5474,7 +5474,7 @@
         "onOpponent": true
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -5643,7 +5643,7 @@
         "onOpponent": true
       }
     ],
-    "rarity": "EPIC",
+    "rarity": "RARE",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -5771,7 +5771,7 @@
         "curse": true
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
@@ -5822,7 +5822,7 @@
         "picks": 4
       }
     ],
-    "rarity": "RARE",
+    "rarity": "EPIC",
     "maxCopies": 2,
     "isXCost": false,
     "isPlaceholder": false,
