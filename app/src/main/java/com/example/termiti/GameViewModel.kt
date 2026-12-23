@@ -48,6 +48,10 @@ data class DecisionState(
     val resourceChoices : List<ResourceChoice> = emptyList()
 )
 
+// Konstanty mimo třídu: vlastnost deklarovaná za init{} by v něm byla ještě null.
+private const val LIMITS_FINGERPRINT_KEY = "card_limits_fingerprint"
+private const val LIMITS_REPORT_KEY      = "card_limits_report"
+
 class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Zachytí výjimky z viewModelScope.launch, které by jinak zmizely tiše. */
@@ -123,15 +127,47 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Nezobrazené hlášení o srovnání limitů kopií – null = není co hlásit.
      * Čte ho deck builder ([DeckBuilderScreen]) a po odkliknutí zavolá
-     * [dismissCardLimitReport].
+     * [dismissCardChanges].
      */
     val cardLimitReport = androidx.compose.runtime.mutableStateOf<CardLimitReport?>(null)
+
+    /** Karty změněné od verze, kterou hráč naposledy viděl (rarita, cena, účinek). */
+    val cardDiffs = androidx.compose.runtime.mutableStateOf<List<CardDiff>>(emptyList())
 
     init {
         loadDecks()
         loadRoguePresets()
+        migrateLimitKeys()
         loadCardLimitReport()
+        loadCardDiffs()          // před srovnáním limitů – to zapíše otisk, podle kterého se pozná čerstvá instalace
         reconcileCardLimits()
+    }
+
+    // ── Změny karet od posledně ──────────────────────────────────────────────
+    //
+    // V souborech aplikace leží cards.json, který hráč naposledy viděl. Rozdíl proti
+    // aktuálnímu katalogu ukáže deck builder; po odkliknutí se soubor přepíše.
+    // Víc aktualizací mezi dvěma návštěvami se tak sečte samo.
+
+    private val seenCardsFile get() = java.io.File(getApplication<Application>().filesDir, "cards_seen.json")
+
+    private fun loadCardDiffs() {
+        val now = CardRepository.rawJson
+        if (now.isEmpty()) return
+        runCatching {
+            val seen = when {
+                seenCardsFile.exists() -> seenCardsFile.readText()
+                // Hráč z verze, která si katalog ještě neukládala: počítá se od 0.11.0
+                prefs.contains(LIMITS_FINGERPRINT_KEY) ->
+                    getApplication<Application>().assets.open("cards_0_11_0.json").bufferedReader().use { it.readText() }
+                else -> now
+            }
+            if (seen != now) cardDiffs.value = CardChanges.diff(seen, now)
+            if (cardDiffs.value.isEmpty() && (seen != now || !seenCardsFile.exists())) seenCardsFile.writeText(now)
+        }.onFailure {
+            Log.e("GameViewModel", "Porovnání karet selhalo", it)
+            seenCardsFile.delete()
+        }
     }
 
     // ── Srovnání limitů kopií ────────────────────────────────────────────────
@@ -146,8 +182,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     // (fingerprint) všech aktuálních limitů: jakmile se katalog v tomhle ohledu
     // liší od uloženého stavu, srovnání proběhne samo.
 
-    private val LIMITS_FINGERPRINT_KEY = "card_limits_fingerprint"
-    private val LIMITS_REPORT_KEY      = "card_limits_report"
+    /**
+     * Do 0.11.1 byly klíče vlastnosti třídy deklarované až za init{}, takže v něm byly ještě null
+     * a otisk i hlášení se ukládaly pod stejný prázdný klíč. Hodnotu přesune tam, kam patří.
+     */
+    private fun migrateLimitKeys() {
+        val old = prefs.getString(null, null) ?: return
+        val edit = prefs.edit().remove(null)
+        if (':' in old) edit.putString(LIMITS_REPORT_KEY, old).putString(LIMITS_FINGERPRINT_KEY, "")
+        else edit.putString(LIMITS_FINGERPRINT_KEY, old)
+        edit.apply()
+    }
 
     /**
      * Stabilní otisk limitů celého katalogu (id → maxCopies).
@@ -305,10 +350,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (changes.isNotEmpty()) cardLimitReport.value = CardLimitReport(changes)
     }
 
-    /** Hráč hlášení odklikl v deck builderu — zahoď ho i z prefs. */
-    fun dismissCardLimitReport() {
+    /** Hráč okno změn odklikl v deck builderu — zahoď hlášení a zapamatuj si aktuální karty. */
+    fun dismissCardChanges() {
         cardLimitReport.value = null
         prefs.edit().remove(LIMITS_REPORT_KEY).apply()
+        if (cardDiffs.value.isNotEmpty()) {
+            cardDiffs.value = emptyList()
+            runCatching { seenCardsFile.writeText(CardRepository.rawJson) }
+        }
     }
 
     private fun saveDeck(index: Int) {

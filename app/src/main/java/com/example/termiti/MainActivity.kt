@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                     val roguePhase by viewModel.roguePhase
 
                     // Hlášení o změně limitů kopií se zobrazuje až v deck builderu
-                    // (viz GameViewModel.cardLimitReport a CardLimitChangeOverlay) —
+                    // (viz GameViewModel.cardLimitReport a CardChangesOverlay) —
                     // hráč ho uvidí přesně tam, kde s kartami pracuje.
 
                     // ── Kampaň ────────────────────────────────────────────────

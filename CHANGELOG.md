@@ -19,6 +19,16 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Okno Změny karet: po aktualizaci tvorba balíčku ukáže, kterým kartám se změnila rarita, cena, surovina, síla, Combo nebo účinek.
+
+### Změněno
+- Počet rozebraných kopií v okně změn je na kované pečeti.
+- Obranná aliance: v animaci se srazí modrý štít s věží a červený se lvem jako na obrázku karty.
+
+### Opraveno
+- Hlášení o změně limitů karet se mohlo ztratit, když hráč hru zavřel dřív, než ho viděl.
+
 ## [0.11.1] – 2026-12-23
 
 ### Přidáno

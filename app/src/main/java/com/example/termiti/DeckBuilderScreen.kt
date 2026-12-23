@@ -557,27 +557,24 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
             )
         }
 
-        // ── Hlášení o srovnání limitů kopií ──────────────────────────────────
-        // Kreslí se NAD náhledem karty: je to jednorázová informace o tom, že
-        // hráči něco zmizelo z kolekce, a musí ji vzít na vědomí dřív, než
-        // začne balíček upravovat.
+        // ── Změny karet (rarita, cena, účinek, limit kopií) ──────────────────
+        // Kreslí se NAD náhledem karty: hráč o změnách musí vědět dřív, než
+        // začne balíček upravovat – mohly mu i zmizet kopie z kolekce.
         val limitReport by viewModel.cardLimitReport
-        limitReport?.let { report ->
-            val cardMap = remember(viewModel.allCards) { viewModel.allCards.associateBy { it.id } }
-            val rows = remember(report) {
-                report.changes.mapNotNull { ch -> cardMap[ch.cardId]?.let { it to ch } }
-            }
+        val cardDiffs by viewModel.cardDiffs
+        if (limitReport != null || cardDiffs.isNotEmpty()) {
+            val rows = remember(limitReport, cardDiffs) { cardChangeRows(viewModel.allCards, limitReport, cardDiffs) }
             if (rows.isEmpty()) {
                 // Všechny dotčené karty zmizely z katalogu → není co ukazovat
-                LaunchedEffect(report) { viewModel.dismissCardLimitReport() }
+                LaunchedEffect(rows) { viewModel.dismissCardChanges() }
             } else {
-                CardLimitChangeOverlay(
-                    changes     = rows,
-                    dustGained  = report.dustGained,
-                    deckRemoved = report.deckCardsRemoved,
+                CardChangesOverlay(
+                    rows        = rows,
+                    dustGained  = limitReport?.dustGained ?: 0,
+                    deckRemoved = limitReport?.deckCardsRemoved ?: 0,
                     onDismiss   = {
                         SoundManager.playMenuTap()
-                        viewModel.dismissCardLimitReport()
+                        viewModel.dismissCardChanges()
                         profile = PlayerProfileManager.profile   // prach se změnil
                     }
                 )

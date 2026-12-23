@@ -28,10 +28,15 @@ object CardRepository {
     private var _allCards: List<Card> = emptyList()
     val allCards: List<Card> get() = _allCards
 
+    /** Surový obsah cards.json; prázdný = katalog se nenačetl. Porovnává ho [CardChanges]. */
+    var rawJson: String = ""
+        private set
+
     fun init(context: Context) {
         try {
             val json = context.assets.open("cards.json").bufferedReader().readText()
             _allCards = parseCardsJson(json)
+            rawJson = json
             Log.i("CardRepository", "Načteno ${_allCards.size} karet z cards.json")
         } catch (e: Exception) {
             Log.e("CardRepository", "Nepodařilo se načíst cards.json", e)

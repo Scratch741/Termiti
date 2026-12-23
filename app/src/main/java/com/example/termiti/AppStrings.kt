@@ -280,7 +280,14 @@ class AppStrings(
 
     // ── Změna limitů kopií ───────────────────────────────────────────────────
     val limitChangeTitle: String by values
-    val limitChangeSubtitle: String by values
+    val limitChangeSubtitle: String by values    // formát s %d (počet karet)
+    val limitChangeDismantled: String by values
+    val cardChangeCost: String by values
+    val cardChangeResource: String by values
+    val cardChangeValue: String by values
+    val cardChangeReworked: String by values
+    val cardChangeComboAdded: String by values
+    val cardChangeComboRemoved: String by values
     val limitChangeNewLimit: String by values    // formát s %d (nový limit kopií)
     val limitChangeDust: String by values        // formát s %d (získaný prach)
     val limitChangeDecks: String by values       // formát s %d (karet odebráno z balíčků)

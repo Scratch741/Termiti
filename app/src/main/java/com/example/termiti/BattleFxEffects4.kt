@@ -230,10 +230,10 @@ internal fun BattleFx.crates(wall: Boolean, n: Int) {
     }
     at(end) { snd(FxSnd.KOV, .4); poof(b, 5); built(RepairKind.SCAFFOLD, b) }
 }
-/** Obranná aliance: dva štíty se srazí mezi hradem a hradbou a spojí se v jeden. */
+/** Obranná aliance: modrý štít s věží a červený se lvem (jako na artu) se srazí mezi hradem a hradbou a spojí se v jeden. */
 internal fun BattleFx.alliance() {
-    val bc = ownC(); val bw = ownW(); val cx = (bc.cx + bw.cx) / 2; val im = I.stit; val zh = bc.ht * .5; val w = zh * im.w / im.h; val cy = GY - zh * .6; var t = 0.0; val F = .5; val E = 1.6; var done = false; dimTo = .35
-    cust({ g -> val e = clamp(t / F).pow(2.4); val k = clamp(t * 6) * clamp((E - t) / .4); for (s in listOf(-1, 1)) { val o = s * lerp(230.0, w * .3, e); g.add { g.alpha = .4 * k; g.blit(glow(if (s < 0) 0x64B4FF else 0xFFD278), cx + o, cy, w * 1.8) }; g.alpha = k; g.at(cx + o, cy, s * lerp(.5, .16, e)) { g.img(im, -w / 2, -zh / 2, w, zh) } }
+    val bc = ownC(); val bw = ownW(); val cx = (bc.cx + bw.cx) / 2; val zh = bc.ht * .5; val w = zh * I.stitVez.w / I.stitVez.h; val cy = GY - zh * .6; var t = 0.0; val F = .5; val E = 1.6; var done = false; dimTo = .35
+    cust({ g -> val e = clamp(t / F).pow(2.4); val k = clamp(t * 6) * clamp((E - t) / .4); for (s in listOf(-1, 1)) { val o = s * lerp(230.0, w * .3, e); g.add { g.alpha = .4 * k; g.blit(glow(if (s < 0) 0x64B4FF else 0xFFD278), cx + o, cy, w * 1.8) }; g.alpha = k; g.at(cx + o, cy, s * lerp(.5, .16, e)) { g.img(if (s < 0) I.stitVez else I.stitLev, -w / 2, -zh / 2, w, zh) } }
         if (t > F) g.add { val r = clamp((t - F) / .7); g.alpha = (1 - r) * .9; g.at(cx, cy, sy = .8) { g.arc(0, 0, 60 + 220 * r, 0.0, FX_TAU, 0xFFE6B4, 5 * (1 - r) + 1) } } }) { dt ->
         t += dt; if (!done && t >= F) { done = true; stop = .05; shake = max(shake, 10.0); snd(FxSnd.KOV, 1.0); snd(FxSnd.TEZKY, .5); repeat(30) { val a = rnd(0, FX_TAU); val v = rnd(100, 420); spark(cx, cy, cos(a) * v, sin(a) * v, pickC(0xFFE6B4, 0x8CC8FF), rnd(.3, .7), 300) } }
         if (t > E - .5) dimTo = 0.0; t < E

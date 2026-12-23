@@ -3051,3 +3051,12 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-23] release | v0.11.1
 
 - **Verze 0.11.1** (versionCode 47), `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-23] feat | Okno Změny karet, kovaná pečeť, štíty aliance podle artu
+
+- Okno „Změna limitů" je teď **Změny karet**: po aktualizaci ukáže v tvorbě balíčku každou kartu, které se změnila rarita, cena, surovina, síla, Combo nebo účinek. `CardChanges.kt` porovná cards.json s verzí, kterou hráč naposledy odklikl (`filesDir/cards_seen.json`), takže se změny nikam nezapisují ručně. Nové karty se nehlásí.
+- Hráč z verze bez uloženého katalogu se porovná s `assets/cards_0_11_0.json` (proto uvidí i rarity z 0.11.1). Čerstvá instalace nehlásí nic.
+- „−1" je kovaná pečeť (`RemovedSeal` v `CardChangesOverlay.kt`) místo plochého štítku.
+- Oprava: `LIMITS_*_KEY` byly vlastnosti deklarované za `init{}`, v něm tedy null – otisk limitů i hlášení se ukládaly pod stejný prázdný klíč. Teď jsou to konstanty, `migrateLimitKeys()` stará data převede.
+- Obranná aliance (062): místo dvou stejných `fx_stit` modrý štít s věží (`fx_stit_vez`) a červený se lvem (`fx_stit_lev`), oba vytažené z artu karty přes Qwen Edit (seedy 925919946641 a 369164828057).
+- Ověřeno v emulátoru (přechod ze starých dat, všechny druhy změn, odkliknutí, animace v boji), testy 167/0 chyb.
