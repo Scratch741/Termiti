@@ -1,0 +1,11 @@
+{
+ "darkmage": {
+  "text": "dark fantasy oil painting with visible painterly brushwork, muted dark teal and charcoal palette with warm torchlight accents, moody atmosphere"
+ },
+ "card": {
+  "text": "centered composition, single clear subject, full figure clearly visible, clean readable silhouette, uncluttered background, no text, no border, no frame"
+ },
+ "herolight": {
+  "text": "warm rim light on the main character, the character clearly brighter than the dark background, readable silhouette"
+ }
+}

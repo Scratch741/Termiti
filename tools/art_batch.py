@@ -30,7 +30,8 @@ from PIL import Image, ImageDraw, ImageFont
 HOST = os.environ.get('COMFY_HOST', 'http://192.168.125.140:8188')
 ROOT = os.getcwd()
 GEN = os.path.expanduser('~/Pictures/Generated/karty')
-STYLES_FILE = os.path.expanduser('~/Pictures/ComfyWorkflow/styles.json')
+STYLES_FILE = os.path.expanduser('~/Pictures/ComfyWorkflow/styles.json')   # na každém PC být nemusí
+STYLES_REPO = os.path.join(ROOT, 'tools/comfy/styles.json')                 # záloha v repozitáři
 KREA = os.path.join(ROOT, 'tools/comfy/krea_api.json')
 LIGHT = os.path.join(ROOT, 'tools/comfy/art_reflektor_api.json')
 REVIEW = os.path.join(ROOT, 'design/art_review')
@@ -119,7 +120,13 @@ def load_batch(path):
 def full_prompt(it, v=1):
     """Prompt varianty v (1..count). Položka může mít "alt": [další pojetí…] – varianty se
     mezi pojetími střídají (v1 = prompt, v2 = alt[0], …), aby se lišily víc než jen seedem."""
-    styles = json.load(open(STYLES_FILE, encoding='utf-8')) if os.path.exists(STYLES_FILE) else {}
+    styles = {}
+    for f in (STYLES_REPO, STYLES_FILE):
+        if os.path.exists(f):
+            styles.update(json.load(open(f, encoding='utf-8')))
+    missing = [s for s in it['styles'] if s not in styles]
+    if missing:
+        raise SystemExit(f'{it["art"]}: neznámý styl {missing} – doplň ho do {STYLES_REPO}')
     extra = [styles[s]['text'] if isinstance(styles.get(s), dict) else styles.get(s, '') for s in it['styles']]
     prompts = [it['prompt']] + it.get('alt', [])
     return ', '.join([prompts[(v - 1) % len(prompts)]] + [e for e in extra if e])
