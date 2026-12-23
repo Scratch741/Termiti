@@ -3025,3 +3025,29 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - `tools/zvuk_zvon.py`: z každé nahrávky uživatele dva po sobě jdoucí údery vcelku i s oběma dozněními (odšuměno, staženo na 3,0 s beze změny výšky). Jasný: Obnova království, Chrám, Renovace, Královská obnova; hluboký: Náhlá smrt, Chaos a řád, Chrám chaosu. `fxs_zvon` = 1 jasný úder, přemíchány i Neprůrazná magie, Oltář světla a Očista. Hradní kaple zůstala (podklad `hradni_kaple_v2.wav` na tomto PC není), legendární odhalení z balíčku také.
 - `temple()`: zvon odbíjí 2× místo 3× (0,35 a 1,55 s); u Chrámu odbíjí podle nahrávky (0,35 a 1,82 s, přírůstek hned s prvním úderem) a údery hraje jen zvuk karty (`temple(false)`, cue 0,35), dřív se kryly s údery efektu.
 - Hlasitost srovnaná na −13 LUFS, poslechem neověřeno.
+
+## [2026-12-23] feat | Kód balíčku
+
+- `DeckCode.kt`: `DM1-` + za kartu id (3 znaky) a počet (1 znak) + 2 znaky kontrolního součtu. Kód se najde i uvnitř zprávy a malými písmeny. `import()` vynechá nevlastněné kopie, kopie nad limit, pasti a neznámé karty.
+- UI: Výběr balíčku → Kód balíčku → Zkopírovat / Vložit (`DeckCodeOverlay`), i pro roguelike; před přepsáním dotaz s výpisem chybějících karet. Kód s víc kartami, než balíček unese, se odmítne. V online lobby tlačítko není.
+- Testy `DeckCodeTest`.
+
+## [2026-12-23] ui | Ikona suroviny u ceny, méně pohybu
+
+- `GameSettings.costIcons` (výchozí vypnuto): `CostTypeIcon` vpravo od ceny na kartách v ruce, albu, detailu a miniaturách, ikona i v seznamu balíčku a v logu. Kámen má světlé kolečko.
+- `GameSettings.reduceMotion` (výchozí vypnuto): bez otřesů obrazovky a staveb, bez celoobrazovkových záblesků, hodiny menu (pozadí, pochodně) stojí, zlaté karty a záře karet nepulzují. Hodnota otřesu se počítá dál, protože se podle ní časují vibrace.
+- `EngineSimulation.deckSearch` umí upravovat i nestavitelské šablony: `ENGINE_SIM_SEARCH_TYPES`, `_MAXDIFF`, `_KEEP`, `_FROM`, `_OUT`, `_FINAL`.
+- Zapsána rozhodnutí k návrhům 8 a 10–18 (`wiki/navrhy-2026-12-23.md`); Archmág v `proposals.md` označen jako vyřešený.
+
+## [2026-12-23] balance | Šablony a nové archetypy, AI a Prokletá brána
+
+- `PresetDecks.kt`: upraveny Útočník (6 karet), Chaos (4) a Obránce (5), Sabotér zůstal. Nové: Upíři, Prokletá pevnost, Pekelný nájezd, Hydra, Lovci duší, Krysy a mor, Válečné prapory (21 šablon celkem). AI je v rychlé hře losuje také; do archetypů roguelike soupeřů nepřidány.
+- Round robin 21 balíčků, 120 her na dvojici, nová AI: Upíři 73,9 · AI Obránce 73,1 · Aury 66,4 · Pevnost 58,0 · Nájezd 57,8 · Hydra 53,8 · Obránce 48,9 · Lovci 47,1 · Chaos 46,6 · Útočník 43,0 · Krysy 40,9 · Prapory 40,5 · Útočník2 31,4 · Sabotér 20,1.
+- Upíři zůstávají silní schválně (uživatel chce hledat příliš silné karty); hlavní podezřelý je Temný přenos (bez dvou kopií −26,5 b.).
+- AI: `gatePenalty()` (viz [[systems/ai]]); Pevnost proti staré / nové AI 58,0 / 57,8 %.
+- Roguelike, 120 běhů: Učeň 23 %, Rytíř 16 %, Vojevůdce a Noční můra 0 % (ráno 31 / 14 / 0 / 0, rozdíl u Učně na hraně šumu).
+- Nabídka šablon má 5 sloupců, aby se 21 tlačítek vešlo na výšku. Na telefonu neověřeno.
+
+## [2026-12-23] release | v0.11.1
+
+- **Verze 0.11.1** (versionCode 47), `PROTOCOL_VERSION` beze změny.

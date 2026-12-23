@@ -19,10 +19,17 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.11.1] – 2026-12-23
+
 ### Přidáno
 - Dvě běžné karty s kletbou: Otrávený šíp (2 útoku) a Rozbahněná cesta (3 kameny).
+- Sedm nových šablon balíčků: Upíři, Prokletá pevnost, Pekelný nájezd, Hydra, Lovci duší, Krysy a mor, Válečné prapory. Hraje s nimi i AI.
+- Kód balíčku: ve výběru balíčku ho jde zkopírovat jako krátký text a poslat, nebo cizí kód vložit. Karty, které nemáš, se vynechají a hra je vypíše.
+- Nastavení: ikona suroviny u ceny karty (když se pletou barvy rámů) a méně pohybu (bez otřesů, záblesků a pulzování).
 
 ### Změněno
+- Silnější šablony Útočník, Chaos a Obránce.
+- AI zvažuje, jestli se jí vyplatí zaútočit na Prokletou bránu.
 - Nové zvuky zvonů: Obnova království, Chrám, Renovace, Královská obnova, Náhlá smrt, Chaos a řád a Chrám chaosu odbijí dvakrát skutečným kostelním zvonem.
 - Nová ikona poháru.
 - Otevírání balíčku už není výbuch: balíček pukne podél spáry, poloviny se rozestoupí, karty vyjedou ze světla mezi nimi a kusy se rozdrolí na oltář. Zvuk je tišší a bez rány. Velké světlo zůstává jen legendární kartě.
