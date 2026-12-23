@@ -381,17 +381,13 @@ private fun OverviewTab(profile: PlayerProfile, onProfileChanged: () -> Unit) {
 @Composable
 private fun StatTile(@DrawableRes iconRes: Int, value: String, label: String, modifier: Modifier = Modifier) {
     TexturedPanel(R.drawable.plain_button, modifier.height(50.dp)) {
-        Row(
-            modifier              = Modifier.padding(horizontal = 4.dp),
-            verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(20.dp), contentScale = ContentScale.Fit)
-            Column {
-                Text(value, style = obsLabelStyle(16.sp, ObsText).copy(textAlign = TextAlign.Start), maxLines = 1)
-                Spacer(Modifier.height(2.dp))
-                Text(label.uppercase(), style = obsLabelStyle(7.5.sp, ObsTextMuted, letterSpacing = 0.6.sp).copy(textAlign = TextAlign.Start), maxLines = 1)
+        // Popisek na střed pod ikonou s číslem: vedle ikony by různě dlouhé popisky posouvaly každou dlaždici jinam
+        Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(20.dp), contentScale = ContentScale.Fit)
+                Text(value, style = obsLabelStyle(16.sp, ObsText), maxLines = 1)
             }
+            Text(label.uppercase(), style = obsLabelStyle(7.5.sp, ObsTextMuted, letterSpacing = 0.6.sp), maxLines = 1)
         }
     }
 }

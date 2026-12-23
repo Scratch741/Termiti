@@ -82,12 +82,14 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
                 Image(
                     painter = rememberNativePainter(avatarResId(opponent.portrait) ?: R.drawable.enemy_icon_1),
                     contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(artH * 0.86f, artH).clip(shape)
+                    // kov rámu leží 3–7 dp od okraje (vně jsou jen drápy) – obrázek musí končit pod ním, ne za ním
+                    modifier = Modifier.size(artH * 0.86f, artH)
+                        .forgedClaws(if (opponent.isBoss) Color(0xFF5A1610) else null)
+                        .padding(5.dp).clip(shape)
                         .drawWithContent {
                             drawContent()
                             drawRect(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000)))
                         }
-                        .forgedClaws(if (opponent.isBoss) Color(0xFF5A1610) else null)
                 )
                 Column(Modifier.weight(1f).heightIn(max = artH + 6.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(opponent.displayTitle, color = CiGold, fontSize = 13.sp, fontStyle = FontStyle.Italic)

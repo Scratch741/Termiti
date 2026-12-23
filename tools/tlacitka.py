@@ -37,7 +37,30 @@ def hollow(im, inner):
     """Jen rám: vnitřek průhledný (výplň panelu nebo obrázek karty je pod ním)."""
     a = arr(im).copy(); h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; d = np.minimum.reduce([x, y, w-1-x, h-1-y]).astype('f')-h*inner
     a[..., 3] *= 1-np.clip(d/(h*.012)+.5, 0, 1); return img(a)
-save(hollow(sq, .135), 'ram_drapy', 256); save(hollow(quiet(sq), .105), 'ram_tichy', 160)
+def soft(a, s, ax):
+    """Gaussovo rozmazání podél jedné osy (bez cv2)."""
+    n = max(1, int(s*3)); k = np.exp(-(np.arange(-n, n+1)/s)**2/2); k /= k.sum()
+    return np.apply_along_axis(lambda v: np.convolve(np.pad(v, n, 'edge'), k, 'valid'), ax, a)
+def even(im, share, blend, keep=.45):
+    """Hrany rámu se ve hře skládají ze zrcadlených dílů (ForgedUi.forgedFrame), takže každý přechod světla v dílu dělá
+    na dlouhé hraně pravidelnou vlnu. Hrana proto dostane po celé délce stejný profil a z malby zůstane jen jemná kresba.
+    [share] = podíl rohu (stejný jako ve forgedFrame), [blend] = jak velký kus rohu se do profilu prolne."""
+    im = im.resize((im.width,)*2); a = arr(im).copy(); s = a.shape[0]; c = round(s*share); n = s-2*c; bl = max(1, int(c*blend))
+    for side in range(4):
+        q = np.rot90(a, side); e = q[:c, c:s-c].copy(); e[..., :3] *= e[..., 3:]                  # průhlednost předem vynásobená
+        lum = soft(soft(e[..., :3].mean(-1), 2, 0), 2, 1); ridge = soft(lum.argmax(0).astype('f'), 3, 0); mid = np.median(ridge)
+        sh = np.clip(ridge-mid, -c*.08, c*.08); rows = np.arange(c)                              # hřeben světla do roviny
+        e = np.stack([np.stack([np.interp(rows+sh[x], rows, e[:, x, k]) for k in range(4)], -1) for x in range(n)], 1)
+        prof = e.mean(1, keepdims=True); L = e[..., :3].mean(-1); base = soft(L, n*.035, 1)
+        d = np.clip((L-base)/(prof[..., :3].mean(-1)+.04), -.6, .6); d -= d.mean(0, keepdims=True)
+        out = np.repeat(prof, n, 1); out[..., :3] *= 1+keep*d[..., None]
+        q[:c, c:s-c, 3] = out[..., 3]; q[:c, c:s-c, :3] = out[..., :3]/np.maximum(out[..., 3:], .02)
+        flat = prof[:, 0].copy(); flat[:, :3] /= np.maximum(flat[:, 3:], .02)
+        for i in range(bl):
+            k = 1-(i+.5)/bl; k = k*k*(3-2*k)
+            for x in (c-1-i, s-c+i): q[:c, x] = q[:c, x]*(1-k)+flat*k
+    return img(a)
+save(even(hollow(sq, .135), .27, .05), 'ram_drapy', 256); save(even(hollow(quiet(sq), .105), .2, .4), 'ram_tichy', 160)
 # měkká skvrna: obarvená slouží jako stín i jako záře žáru (okraj 32 px = přesah)
 m = Image.new('L', (128, 128)); ImageDraw.Draw(m).rounded_rectangle([32, 32, 95, 95], 6, fill=255); m = m.filter(ImageFilter.GaussianBlur(10))
 g = Image.new('RGBA', (128, 128), (255, 255, 255, 0)); g.putalpha(m); g.save(O+'btn_svit.webp', lossless=True, exact=True)
