@@ -164,7 +164,7 @@ Open questions:
 
 ## Balance TODO: Archmág (128) – lízací smyčka
 
-**Status:** design · noted 2026-10-20 at the user's request, **to be changed later**
+**Status:** resolved (2026-12-23) – Archmág was reworked: draw 3 cards, cards in hand cost 2 less; no per-card draw/magic any more, so the loop below is gone. The rest of this section is history.
 
 The user's deck Archmág + Nájezd + Momentum + Válečné bubny (constructed) kills from a full castle around round 6–9. Momentum is not the problem (it is only a finisher against walls). The loop: Archmág draws 1 card and gives 1 magic for every further card played, with no limit; any "per card played → resource" effect (Archmág's own magic, Válečné bubny +2 attack per attack card, Válečný zápal, Magický proud) pays for the cheap cards, so the chain only ends when the deck is empty. The opponent has no window to react (no instant-speed interaction). The simulator cannot measure it – the AI does not plan such a turn (3.9 % wins with the deck).
 

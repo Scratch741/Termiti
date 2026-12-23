@@ -86,11 +86,14 @@ class EngineSimulation {
      * Balíček navíc hraje round robin spolu s presety, ve hře se nemění nic.
      */
     private val presetDecks: List<Pair<String, Map<String, Int>>> by lazy {
-        val extra = System.getenv("ENGINE_SIM_EXTRA_DECK")?.let { spec ->
-            val (name, list) = spec.split('=', limit = 2)
-            listOf(name.trim() to list.split(',').associate { it.trim().split(':').let { (id, k) -> id to k.toInt() } })
+        val extra = System.getenv("ENGINE_SIM_EXTRA_DECK")?.let { all ->
+            // Víc balíčků naráz oddělí středník; stejný název jako preset = místo něj
+            all.split(';').map { spec ->
+                val (name, list) = spec.split('=', limit = 2)
+                name.trim() to list.split(',').associate { it.trim().split(':').let { (id, k) -> id to k.toInt() } }
+            }
         } ?: emptyList()
-        PRESET_DECKS + extra
+        PRESET_DECKS.filter { (name, _) -> extra.none { it.first == name } } + extra
     }
 
     /** Prázdná karta pro ablaci – AI ji nezahraje (nic nedělá), jen zabírá místo v balíčku. */
@@ -1283,7 +1286,11 @@ class EngineSimulation {
      * Balíček zůstává „stavitelský": žádné karty za útok ani s útočným efektem a aspoň
      * ENGINE_SIM_SEARCH_STONES (výchozí 15) karet za kámen.
      * Volitelně ENGINE_SIM_SEARCH_SECONDS (výchozí 300), ENGINE_SIM_GAMES (her na soupeře, výchozí 300).
-     * Výsledek: stdout testu + app/build/engine-search.txt
+     *
+     * Úprava existující šablony (bez stavitelského omezení): ENGINE_SIM_SEARCH_TYPES="ATTACK,MAGIC" = suroviny nových karet,
+     * ENGINE_SIM_SEARCH_MAXDIFF=5 = nejvýš tolik vyměněných kopií proti startu, ENGINE_SIM_SEARCH_KEEP="id,id" = karty, které zůstanou,
+     * ENGINE_SIM_SEARCH_FROM="id:n,id:n" = vlastní start (nový balíček), ENGINE_SIM_SEARCH_OUT = přípona výstupu.
+     * Výsledek: stdout testu + app/build/engine-search<přípona>.txt
      */
     @Test
     fun deckSearch() {
@@ -1293,7 +1300,11 @@ class EngineSimulation {
         val n         = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 300
         val minStones = System.getenv("ENGINE_SIM_SEARCH_STONES")?.toIntOrNull() ?: 15
         val opponents = PRESET_DECKS
-        val seed = PRESET_DECKS.first { it.first.contains(seedName!!) }.second
+        val seed = System.getenv("ENGINE_SIM_SEARCH_FROM")?.split(',')?.associate { it.trim().split(':').let { (id, k) -> id to k.toInt() } }
+            ?: PRESET_DECKS.first { it.first.contains(seedName!!) }.second
+        val types   = System.getenv("ENGINE_SIM_SEARCH_TYPES")?.split(',')?.map { ResourceType.valueOf(it.trim()) }?.toSet()
+        val maxDiff = System.getenv("ENGINE_SIM_SEARCH_MAXDIFF")?.toIntOrNull() ?: Int.MAX_VALUE
+        val keep    = System.getenv("ENGINE_SIM_SEARCH_KEEP")?.split(',')?.map { it.trim() }?.toSet() ?: emptySet()
 
         fun attacks(fx: CardEffect): Boolean = when (fx) {
             is CardEffect.AttackPlayer, is CardEffect.AttackCastle, is CardEffect.AttackWall,
@@ -1303,8 +1314,8 @@ class EngineSimulation {
             else -> false
         }
         val candidates = allCards.filter { c ->
-            !c.isPlaceholder && c.costType != ResourceType.ATTACK &&
-                c.effects.none { it is CardEffect.TrapOnDraw || attacks(it) }
+            !c.isPlaceholder && c.effects.none { it is CardEffect.TrapOnDraw } &&
+                if (types != null) c.costType in types else c.costType != ResourceType.ATTACK && c.effects.none { attacks(it) }
         }
         fun stones(d: Map<String, Int>) =
             d.entries.sumOf { (id, k) -> if (byId.getValue(id).costType == ResourceType.STONES) k else 0 }
@@ -1332,12 +1343,13 @@ class EngineSimulation {
             var steps = 0
             var accepted = 0
             while (System.currentTimeMillis() < deadline) {
-                val outId = cur.keys.random()
+                val outId = cur.keys.filter { it !in keep }.random()
                 val inCard = candidates.filter { it.id != outId && (cur[it.id] ?: 0) < it.rarity.maxCopies }.random()
                 val next = cur.toMutableMap()
                 if (next.getValue(outId) == 1) next.remove(outId) else next[outId] = next.getValue(outId) - 1
                 next[inCard.id] = (next[inCard.id] ?: 0) + 1
-                if (stones(next) < minStones) continue
+                if (types == null && stones(next) < minStones) continue
+                if (next.entries.sumOf { (id, k) -> (k - (seed[id] ?: 0)).coerceAtLeast(0) } > maxDiff) continue
                 steps++
                 if (eval(next, n) <= curScore + 1.0) continue
                 // Kandidát vypadá lépe → změř oba znovu, ať nepřijmeme šum
@@ -1349,17 +1361,18 @@ class EngineSimulation {
                     cur = next; curScore = nextScore; accepted++
                 } else curScore = (curScore + curAgain) / 2
             }
-            val finalScore = eval(cur, 2000)
-            val seedScore  = eval(seed, 2000)
+            val fin = System.getenv("ENGINE_SIM_SEARCH_FINAL")?.toIntOrNull() ?: 2000
+            val finalScore = eval(cur, fin)
+            val seedScore  = eval(seed, fin)
             out.appendLine()
-            out.appendLine(String.format("Kroků %d, přijato %d. Výsledek %.1f %% (start %.1f %%), 2000 her na soupeře.",
+            out.appendLine(String.format("Kroků %d, přijato %d. Výsledek %.1f %% (start %.1f %%), $fin her na soupeře.",
                 steps, accepted, finalScore, seedScore))
             out.appendLine("Proti jednotlivým presetům (nový / start):")
             for ((name, opp) in opponents) {
                 fun vs(d: Map<String, Int>) = pool.submit<Double> {
                     var pts = 0.0
-                    repeat(2000) { val o = playGame(d, opp); pts += if (isWinA(o.result)) 1.0 else if (isWinB(o.result)) 0.0 else 0.5 }
-                    pts / 20
+                    repeat(fin) { val o = playGame(d, opp); pts += if (isWinA(o.result)) 1.0 else if (isWinB(o.result)) 0.0 else 0.5 }
+                    100 * pts / fin
                 }
                 val a = vs(cur); val b = vs(seed)
                 out.appendLine(String.format("  %-16s %5.1f %%  / %5.1f %%", name, a.get(), b.get()))
@@ -1374,7 +1387,7 @@ class EngineSimulation {
             out.appendLine(sorted.joinToString(",") { "${it.key}:${it.value}" })
         } finally { pool.shutdown() }
         println(out)
-        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-search.txt").writeText(out.toString()) }
+        File("build").takeIf { it.isDirectory }?.let { File(it, "engine-search${System.getenv("ENGINE_SIM_SEARCH_OUT") ?: ""}.txt").writeText(out.toString()) }
     }
 
     @Test

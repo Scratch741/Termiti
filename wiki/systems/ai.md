@@ -222,3 +222,7 @@ Two more gated tests: `cardVariants` (ENGINE_SIM_VARIANTS=1 - card what-ifs defi
 - 2026-09-26: The AI now passes to win — with both decks empty, the player just passed and a higher castle, waiting resolves the game in its favour; it used to play on and give the lead away.
 - 2026-09-28: Discard to afford — the AI discards a card with a resource-gaining discard effect (Zoufalý žold) when that makes an otherwise unaffordable, more valuable card playable in the same turn (`discardToAfford`); unit test `AiDiscardToAffordTest`. Before, it always played Zoufalý žold (keep 7 vs discard 4) and never used it to reach an expensive card.
 - 2026-09-28: Discard for resources — a card whose discard adds resources is discarded when another card of that resource is in hand (`discardForResources`); fixes Zoufalý žold being played for 5 instead of used as a free +3 Attack (user's point).
+
+## Soupeřova Prokletá brána (2026-12-23)
+
+`gatePenalty()` v `AiEngine.score()`: dokud brána v tomto tahu nezasáhla, útok dostane −14, pokud škoda zvládnutelná za tah (`gateTurnDamage` = útoky s Combem + nejsilnější ukončující) nedosáhne 10 (+8 s Prokletou korunou, +3 s Temným kodexem). Jinak jen malá srážka, aby AI začala nejsilnějším útokem. Neplatí pro vítězný útok, soupeře pod 20 hradu nebo blízko výhry stavbou, plnou ruku a prázdné balíčky. Testy `AiCursedGateTest`.

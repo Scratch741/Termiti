@@ -558,6 +558,60 @@ fun aiChooseAction(
         return Math.round(copies * cloneQuality(card) * drawChance).toInt()
     }
 
+    // ── Prokletá brána u soupeře ──────────────────────────────────────────────
+    // První zásah hradu nebo hradeb v tahu vynese AI náhodnou kletbu (dál už tento tah ne).
+    // Vyplatí se jen tehdy, když AI za tah nadělá dost škody, nebo když čekat nemůže.
+
+    /** Kolik hradu a hradeb by karta teď soupeři ubrala (0 = bránu nespustí). */
+    fun gateDamage(card: Card): Int {
+        val xVal = if (card.isXCost) (ai.resources[card.costType] ?: 0) else 0
+        fun one(fx0: CardEffect): Int = when (val fx = fx0.asPlainAttack(ai)) {
+            is CardEffect.AttackPlayer        -> if (fx.amount > 0) dmg(fx.amount) else 0
+            is CardEffect.AttackCastle        -> if (fx.amount > 0) dmg(fx.amount) else 0
+            is CardEffect.AttackWall          -> if (fx.amount > 0) minOf(dmg(fx.amount), oppWall) else 0
+            is CardEffect.StealCastle         -> fx.amount
+            is CardEffect.XScaledAttackPlayer -> dmg(xVal / fx.divisor)
+            is CardEffect.XScaledAttackCastle -> dmg(xVal / fx.divisor)
+            is CardEffect.MomentumAttack      -> dmg(fx.base + ai.attackCardsThisTurn * fx.bonusPerAttack)
+            is CardEffect.ConditionalEffect   -> if (checkCondition(fx.condition, ai, opponent)) one(fx.effect) else 0
+            else                              -> 0
+        }
+        return card.playEffects(ai).sumOf { one(it) }
+    }
+
+    /** Připravená brána soupeře; pod Neprůraznou magií nejde ubrat nic, takže ani ona nic nespustí. */
+    val gate = opponent.auras.firstOrNull { it.kind == AURA_CURSED_GATE && it.turnsLeft > 0 }
+        ?.takeIf { !opponent.gateFired && !opponent.warded }
+
+    /** Škoda, kterou AI zvládne tento tah: útoky s Combem, na které má, a k nim nejsilnější útok, který tah ukončí. */
+    val gateTurnDamage: Int by lazy {
+        val left = ai.resources.toMutableMap()
+        fun pay(c: Card): Boolean {
+            val cost = if (c.isXCost) 0 else c.effectiveCost
+            if ((left[c.costType] ?: 0) < cost) return false
+            left[c.costType] = (left[c.costType] ?: 0) - cost
+            return true
+        }
+        val attacks = ai.hand.map { it to gateDamage(it) }.filter { it.second > 0 }.sortedByDescending { it.second }
+        val finisher = attacks.filter { !it.first.isCombo }.firstOrNull { pay(it.first) }?.second ?: 0
+        finisher + attacks.filter { it.first.isCombo }.sumOf { (c, n) -> if (pay(c)) n else 0 }
+    }
+
+    fun gatePenalty(card: Card): Int {
+        if (gate == null) return 0
+        val own = gateDamage(card)
+        if (own <= 0) return 0
+        // Dorážka, soupeř těsně před výhrou, plná ruka nebo konec hry → čekání by stálo víc než kletba
+        if (oppLowHp || oppCloseToWin || handFull || bothDecksEmpty) return 0
+        // Kletba ubere zhruba 10 bodů; s Korunou (dvojnásobná) a Kodexem (o kolo delší) víc
+        val worthFrom = 10 * gate.amount.coerceAtLeast(1) +
+            (if (opponent.auras.any { it.kind == AURA_CROWN }) 8 else 0) + (if (opponent.auras.any { it.kind == AURA_CODEX }) 3 else 0)
+        if (gateTurnDamage < worthFrom) return -14   // nestojí to za to: šetři suroviny na silnější tah
+        // Vyplatí se: začni nejsilnějším útokem, kletba (třeba Ochromení) pak oslabí jen ty slabší
+        val strongest = affordable.maxOfOrNull { gateDamage(it) } ?: own
+        return -((strongest - own) / 3).coerceAtMost(4)
+    }
+
     fun score(card: Card): Int {
         val xVal = if (card.isXCost) (ai.resources[card.costType] ?: 0) else 0
 
@@ -680,7 +734,7 @@ fun aiChooseAction(
             bonus
         }
 
-        return effectScore - costForScore - chaosBlock + totoKoloPenalty + clonePenalty + totoBuff + waitForSetupPenalty + noise
+        return effectScore - costForScore - chaosBlock + totoKoloPenalty + clonePenalty + totoBuff + waitForSetupPenalty + gatePenalty(card) + noise
     }
 
     // Skóre efektů mechaniky "Zahození" (viz [Card.discardEffects]) z pohledu
