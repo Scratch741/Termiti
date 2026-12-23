@@ -14,7 +14,7 @@ import android.os.Looper
 /** Krátké zvuky dopadů (tools/fx_sounds.py). [gapMs] = nejmenší rozestup dvou stejných. */
 internal enum class FxSnd(val res: Int, val gapMs: Long) {
     SIP(R.raw.fxs_sip, 55), OHEN(R.raw.fxs_ohen, 170), VYBUCH(R.raw.fxs_vybuch, 120), KAMEN(R.raw.fxs_kamen, 90), TEZKY(R.raw.fxs_tezky, 150),
-    KOV(R.raw.fxs_kov, 90), KREV(R.raw.fxs_krev, 150), BLESK(R.raw.fxs_blesk, 90), KRYSTAL(R.raw.fxs_krystal, 70), SVIST(R.raw.fxs_svist, 110), KRYSY(R.raw.fxs_krysy, 900), KOUZLO(R.raw.fxs_kouzlo, 200), ZISK(R.raw.fxs_zisk, 80), KARTA(R.raw.pack_flip_1, 60), MICHANI(R.raw.pack_flip_3, 200),
+    KOV(R.raw.fxs_kov, 90), KREV(R.raw.fxs_krev, 150), BLESK(R.raw.fxs_blesk, 90), HROM(R.raw.fxs_hrom, 90), KRYSTAL(R.raw.fxs_krystal, 70), SVIST(R.raw.fxs_svist, 110), KRYSY(R.raw.fxs_krysy, 900), KOUZLO(R.raw.fxs_kouzlo, 200), ZISK(R.raw.fxs_zisk, 80), KARTA(R.raw.pack_flip_1, 60), MICHANI(R.raw.pack_flip_3, 200),
     SEK(R.raw.fxs_sek, 90), TEMNY(R.raw.fxs_temny, 500), ZVON(R.raw.fxs_zvon, 150), ROH(R.raw.fxs_roh, 600), DREVO(R.raw.fxs_drevo, 60), ZEDNIK(R.raw.fxs_zednik, 80), VODA(R.raw.fxs_voda, 400), VICHR(R.raw.fxs_vichr, 500), ZARE(R.raw.fxs_zare, 400), LIST(R.raw.fxs_list, 90), JERAB(R.raw.fxs_jerab, 500)
 }
 
@@ -42,7 +42,7 @@ internal val CARD_CUES: Map<String, CardCue> = mapOf(
     "160" to cue(0.10, 0.00), "161" to cue(0.40, 0.00), "162" to cue(0.20, 0.00), "163" to cue(0.25, 0.00), "C51" to cue(0.05, 0.00), "165" to cue(0.05, 0.00), "166" to cue(0.06, 0.00), "167" to cue(0.06, 0.00), "168" to cue(0.06, 0.00), "175" to cue(0.06, 0.00), "176" to cue(0.06, 0.00), "177" to cue(0.06, 0.00), "169" to cue(1.05, 0.10), "170" to cue(0.06, 0.00), "171" to cue(0.06, 0.00), "172" to cue(0.06, 0.00), "173" to cue(0.06, 0.00), "174" to cue(0.06, 0.00), "178" to cue(0.06, 0.00), "179" to cue(0.06, 0.00), "180" to cue(0.06, 0.00), "181" to cue(0.06, 0.00), "182" to cue(0.06, 0.00), "183" to cue(0.06, 0.00), "184" to cue(0.55, 0.19), "185" to cue(0.05, 0.00), "186" to cue(1.20, 0.75), "187" to cue(0.06, 0.00), "188" to cue(0.50, 0.35), "189" to cue(0.22, 0.00), "190" to cue(0.06, 0.00), "191" to cue(0.06, 0.00), "192" to cue(0.05, 0.00), "193" to cue(0.06, 0.00), "194" to cue(0.05, 0.00), "195" to cue(0.05, 0.00),
     "196" to cue(0.70, 0.45), "197" to cue(0.06, 0.00),
     "157" to cue(0.05, 0.00), "159" to cue(0.05, 0.00), "158" to cue(0.22, 0.00), "C49" to cue(0.48, 0.00), "C50" to cue(0.10, 0.00),
-    "C05" to cue(0.62, 0.00), "C06" to cue(0.55, 0.19), "C10" to cue(1.20, 0.14), "C32" to cue(1.72, 0.23),
+    "C05" to cue(0.62, 0.00), "C06" to cue(0.55, 0.05), "C10" to cue(1.20, 0.14), "C32" to cue(1.72, 0.23),
     "121" to cue(0.06, 0.00), "C31" to cue(0.06, 0.00), "C37" to cue(1.82, 0.09), "C38" to cue(1.82, 0.09), "133" to cue(0.06, 0.00), "134" to cue(0.30, 0.00), "C43" to cue(1.10, 0.97), "C44" to cue(0.95, 0.73), "C45" to cue(0.50, 0.35),
     "D04" to cue(0.60, 0.40), "D06" to cue(0.50, 0.26), "L01" to cue(0.06, 0.00), "065" to cue(0.25, 0.00),
     "066" to cue(0.06, 0.00), "069" to cue(0.40, 0.36), "071" to cue(0.06, 0.00), "C04" to cue(0.06, 0.00),

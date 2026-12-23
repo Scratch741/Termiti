@@ -3155,3 +3155,9 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 
 - `GAME_OVER` nese `myStats` a `opponentStats` (hodnocení, výhry, prohry, remízy, hry) už se započtenou hrou, i při opětovném poslání po reconnectu (`_statsAfter` v `GameSession.js`). Klient jimi přepíše `matchInfo` a `opponentRating`, takže okno statistik po klepnutí na portrét neukazuje skóre ze začátku zápasu.
 - Vyžaduje nasadit server; se starším serverem zůstane skóre ze začátku zápasu. `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-23] sound | Bouře chaosu: skutečný hrom
+
+- `boure_chaosu.wav` (2,6 s) a nový zvuk dopadu `FxSnd.HROM` (`fxs_hrom.wav`, 0,5 s) ze stažených nahrávek blesků (podle názvů souborů z Pixabay). Sestaví je `tools/zvuk_blesky.py`; zdroje jsou v `design/zvuky/blesky` (mimo git).
+- `BattleFx.storm` pouští `HROM` u každého z osmi úderů místo elektrického `BLESK`, poslední je nejhlasitější. `CARD_CUES["C06"]` = `cue(0.55, 0.05)`. Ostatní karty mají dál `BLESK`.
+- Delší než běžných 1,5 s schválně: efekt trvá 2,5 s.

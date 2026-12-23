@@ -551,7 +551,7 @@ internal fun BattleFx.storm() {
     }
     for (i in 0 until 8) at(.55 + i * .17 + rnd(0, .05)) {
         val b = shot(i, 8).let { if (cur.share > 0) it else es[if (i % 3 == 2) 1 else 0].takeIf { q -> q.ready } ?: es[0] }
-        val (u, v) = b.surf(.25, .75, .12, .6); val (x, y) = b.P(u, v); val c = cl.random(); snd(FxSnd.BLESK, .75); bolt((x + rnd(-120, 120)).coerceIn(40.0, W - 40), c.y, x, y, rnd(230, 300), .28); stop = max(stop, .015); shake = max(shake, 9.0); b.shake = 9.0; flash = max(flash, .045); flashC = 0xFF963C; light(x, y, 320, 1.1, 0xFF8C32, 4.5)
+        val (u, v) = b.surf(.25, .75, .12, .6); val (x, y) = b.P(u, v); val c = cl.random(); snd(FxSnd.HROM, if (i == 7) .95 else rnd(.55, .72)); bolt((x + rnd(-120, 120)).coerceIn(40.0, W - 40), c.y, x, y, rnd(230, 300), .28); stop = max(stop, .015); shake = max(shake, 9.0); b.shake = 9.0; flash = max(flash, .045); flashC = 0xFF963C; light(x, y, 320, 1.1, 0xFF8C32, 4.5)
         spr(glow(0xFFC882), x, y, 50, 190, .15, add = true, rot = 0.0, layer = 2, ease = 1); repeat(16) { val a = rnd(0, FX_TAU); val q = rnd(80, 430); spark(x, y, cos(a) * q, sin(a) * q - 90, pickC(0xFF8C28, 0xFFC86E)) }; repeat(6) { stone(x, y, rnd(-220, 220), rnd(-320, -30), rnd(3, 9)) }; crack(b, u, v, if (b.wall) .7 else .34, 3.0); onHit((i + 1) / 8.0)
     }
 }
