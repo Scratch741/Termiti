@@ -3,7 +3,9 @@ package com.example.termiti
 import android.content.Context
 import android.content.SharedPreferences
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.MediaPlayer
 import android.media.SoundPool
@@ -87,13 +89,9 @@ object SoundManager {
         musicVolume = prefs!!.getFloat("music_volume", 0.5f).let { if (it < MUSIC_MUTE_THRESHOLD) 0f else it }
         sfxVolume   = prefs!!.getFloat("sfx_volume",   1.0f)
         if (soundPool != null) return
-        val attrs = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_GAME)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
         soundPool = SoundPool.Builder()
             .setMaxStreams(16)
-            .setAudioAttributes(attrs)
+            .setAudioAttributes(SFX_ATTRS)
             .build()
         sndCardDraw1    = soundPool!!.load(context, R.raw.card_draw,            1)
         sndCardDraw2    = soundPool!!.load(context, R.raw.card_draw_2,          1)
@@ -157,7 +155,7 @@ object SoundManager {
         init {
             val ctx = appContext
             if (enabled && ctx != null) Thread {
-                val p = runCatching { MediaPlayer.create(ctx, resId) }.getOrNull()
+                val p = runCatching { MediaPlayer.create(ctx, resId, SFX_ATTRS, AudioManager.AUDIO_SESSION_ID_GENERATE) }.getOrNull()
                 if (p != null) synchronized(this) {
                     if (dead) p.release() else { mp = p; if (fired) begin(p) }
                 }
@@ -206,12 +204,53 @@ object SoundManager {
         R.raw.bg_music_8
     )
 
+    // ── Zvuk jiných aplikací ─────────────────────────────────────────────────
+    // Všechny zvuky hry mají USAGE_GAME: podle USAGE_MEDIA se pozná hudba nebo video jiné aplikace
+    // (AudioManager.isMusicActive by hlásil i naše vlastní zvuky).
+
+    private fun gameAttrs(content: Int) = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(content).build()
+    private val SFX_ATTRS by lazy { gameAttrs(AudioAttributes.CONTENT_TYPE_SONIFICATION) }
+    private val MUSIC_ATTRS by lazy { gameAttrs(AudioAttributes.CONTENT_TYPE_MUSIC) }
+
+    private val audioManager get() = appContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var focused = false
+    /** Aplikace je v popředí – po hovoru se hudba nesmí rozehrát na pozadí. */
+    private var foreground = false
+
+    /** Krátké oznámení (navigace, zpráva) hudbu jen ztiší – to dělá systém sám, sem nedorazí. */
+    private val focusRequest by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(MUSIC_ATTRS)
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_GAIN -> { focused = true; if (foreground) resumeBackgroundMusic() }
+                    AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { focused = false; pausePlayer() }
+                }
+            }
+            .build()
+    }
+
+    /** Smí hrát naše hudba? Hudbu nebo video jiné aplikace nikdy nepřerušíme. */
+    private fun acquireFocus(): Boolean {
+        if (focused) return true
+        val am = audioManager ?: return true
+        if (am.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA }) return false
+        focused = am.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return focused
+    }
+
+    private fun abandonFocus() {
+        focused = false
+        audioManager?.abandonAudioFocusRequest(focusRequest)
+    }
+
     // ── Hudba na pozadí ──────────────────────────────────────────────────────
 
     fun startBackgroundMusic(context: Context) {
         if (!enabled || !musicAudible) return
         if (bgPlayer != null) return
-        
+        if (!acquireFocus()) return
+
         // Začni náhodnou skladbou
         currentTrackIndex = trackIds.indices.random()
         playTrack(context, trackIds[currentTrackIndex])
@@ -219,11 +258,11 @@ object SoundManager {
 
     private fun playTrack(context: Context, resId: Int) {
         try {
-            stopBackgroundMusic()
+            releasePlayer()
             if (!musicAudible) return
             // appContext, ne Activity: completion listener drží context po celou dobu
             // hraní a přežije i zničení Activity.
-            bgPlayer = MediaPlayer.create(appContext ?: context, resId)?.apply {
+            bgPlayer = MediaPlayer.create(appContext ?: context, resId, MUSIC_ATTRS, AudioManager.AUDIO_SESSION_ID_GENERATE)?.apply {
                 setVolume(0.4f * musicVolume, 0.4f * musicVolume)
                 setOnCompletionListener {
                     // Po skončení pusť další v pořadí
@@ -242,6 +281,11 @@ object SoundManager {
     }
 
     fun stopBackgroundMusic() {
+        releasePlayer()
+        abandonFocus()
+    }
+
+    private fun releasePlayer() {
         bgPlayer?.apply {
             if (isPlaying) stop()
             release()
@@ -265,7 +309,14 @@ object SoundManager {
         }.start()
     }
 
+    /** Aplikace jde do pozadí. */
     fun pauseBackgroundMusic() {
+        foreground = false
+        pausePlayer()
+        abandonFocus()
+    }
+
+    private fun pausePlayer() {
         try {
             if (bgPlayer?.isPlaying == true) {
                 bgPlayer?.pause()
@@ -273,11 +324,13 @@ object SoundManager {
         } catch (e: Exception) { e.printStackTrace() }
     }
 
+    /** Návrat do popředí. Když při startu hry hrála jiná aplikace, hudba se spustí až tady. */
     fun resumeBackgroundMusic() {
+        foreground = true
         try {
-            if (enabled && musicAudible && bgPlayer != null) {
-                bgPlayer?.start()
-            }
+            if (!enabled || !musicAudible) return
+            if (bgPlayer == null) appContext?.let { startBackgroundMusic(it) }
+            else if (acquireFocus()) bgPlayer?.start()
         } catch (e: Exception) { e.printStackTrace() }
     }
 
@@ -401,7 +454,7 @@ object SoundManager {
         val ctx = appContext ?: return
         Thread {
             runCatching {
-                val mp = MediaPlayer.create(ctx, resId) ?: return@runCatching
+                val mp = MediaPlayer.create(ctx, resId, SFX_ATTRS, AudioManager.AUDIO_SESSION_ID_GENERATE) ?: return@runCatching
                 mp.setVolume(sfx(0.75f), sfx(0.75f))
                 synchronized(activePlayers) { activePlayers.add(mp) }
                 mp.setOnCompletionListener {
@@ -591,12 +644,7 @@ object SoundManager {
                     AudioFormat.ENCODING_PCM_16BIT
                 )
                 val track = AudioTrack.Builder()
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_GAME)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
+                    .setAudioAttributes(SFX_ATTRS)
                     .setAudioFormat(
                         AudioFormat.Builder()
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
