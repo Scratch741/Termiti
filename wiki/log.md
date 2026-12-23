@@ -3141,3 +3141,8 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-23] release | v0.11.2
 
 - **Verze 0.11.2** (versionCode 48), `PROTOCOL_VERSION` beze změny. Online kletby `POISON` a `MUD`, `passEndsGame` a nové časovače potřebují nasadit server.
+
+## [2026-12-23] fix | Online: čas soupeře visel na 45 s
+
+- Hlášeno ze zápasu na ostrém serveru. Nový tah stojí, dokud klient hráče na tahu nepošle `TURN_READY` (po animacích). V pomalém emulátoru běží efekty zpomaleně, takže rozhodla až pojistka: změřeno 15,0 s ve dvou tazích, bez animací 2 s.
+- Server: `TURN_READY_MAX_MS` 15 → 8 s. Klient: `PlayerClock.waiting` – do rozběhnutí odpočtu je prsten šedý a medailonek s časem tahu se neukazuje.

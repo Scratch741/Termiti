@@ -22,6 +22,13 @@ class OnlineClockTest {
         }
     }
 
+    @Test fun `nez se odpocet rozbehne cislo tahu se neukazuje`() {
+        val paused = newTurn(3, "B", mine = false, at = 7_000)
+        assertTrue(paused.clocks(12_000).second.waiting)
+        assertFalse("hráč mimo tah nečeká", paused.clocks(12_000).first.waiting)
+        assertFalse(paused.withTurnTimer(timer(3, "B", at = 13_000)).clocks(13_000).second.waiting)
+    }
+
     @Test fun `odpocet tehoz tahu se prevezme i kdyz prisel driv nez stav`() {
         val s = newTurn(3, "B", mine = false, at = 7_000).withTurnTimer(timer(3, "B", at = 9_000))
         assertFalse(s.turnPaused)

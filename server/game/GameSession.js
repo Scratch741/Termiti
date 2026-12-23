@@ -194,7 +194,7 @@ const TIMEBANK_SECONDS      = 60;
 // Nový tah se začne odpočítávat, až klient hráče na tahu nahlásí TURN_READY (doběhly
 // animace soupeřových karet, banner „Tvůj tah“ a tiky aur) – animace se do času tahu
 // nepočítají. Pojistka pro starý / zaseklý klient: nejpozději po TURN_READY_MAX_MS.
-const TURN_READY_MAX_MS     = 15_000;
+const TURN_READY_MAX_MS     = 8_000;
 // Min. rozestup mezi GAME_STATE zprávami DORUČENÝMI SOUPEŘI během combo řetězce
 // (viz _sendStateBothPaced). Hráč sám hraje karty bez zpoždění – jde jen o to,
 // aby soupeřův klient stihl vykreslit/zaregistrovat jednu odhalenou kartu, než

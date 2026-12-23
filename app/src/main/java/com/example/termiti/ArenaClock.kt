@@ -40,14 +40,17 @@ private val ClockAmber = Color(0xFFFFA238)
 private val ClockRed   = Color(0xFFFF6247)
 private val ClockDim   = Color(0xFFB3A690)
 
-/** Čas jednoho hráče online: [turnMs] čas tahu (jen na tahu), [bankMs] rezerva, ze které se bere, až tah dojde. */
-internal data class PlayerClock(val active: Boolean, val turnMs: Long, val bankMs: Long) {
+/**
+ * Čas jednoho hráče online: [turnMs] čas tahu (jen na tahu), [bankMs] rezerva, ze které se bere, až tah dojde.
+ * [waiting] = tah začal, ale odpočet ještě neběží (dobíhají animace) – číslo se neukazuje, jinak vypadá zaseknuté.
+ */
+internal data class PlayerClock(val active: Boolean, val turnMs: Long, val bankMs: Long, val waiting: Boolean = false) {
     /** Čas tahu došel a ubývá rezerva. */
     val onReserve get() = active && turnMs <= 0L
     val turnSec get() = (turnMs + 999) / 1000
     val bankSec get() = (bankMs + 999) / 1000
     val color get() = when {
-        !active          -> ClockDim
+        !active || waiting -> ClockDim
         onReserve        -> ClockRed
         turnMs <= 10_000 -> ClockAmber
         else             -> ClockGold
@@ -63,7 +66,7 @@ internal fun OnlineGameState.clocks(now: Long): Pair<PlayerClock, PlayerClock> {
     val turnLeft = (turnRemainingMs - elapsed).coerceAtLeast(0L)
     val overtime = (elapsed - turnRemainingMs).coerceAtLeast(0L)   // o kolik už se čerpá rezerva hráče na tahu
     fun clock(active: Boolean, bank: Long) =
-        PlayerClock(active, if (active) turnLeft else 0L, (bank - if (active) overtime else 0L).coerceAtLeast(0L))
+        PlayerClock(active, if (active) turnLeft else 0L, (bank - if (active) overtime else 0L).coerceAtLeast(0L), waiting = active && turnPaused)
     return clock(isMyTurn, timebankMeMs) to clock(!isMyTurn, timebankOppMs)
 }
 
@@ -88,7 +91,7 @@ internal fun PortraitClock(clock: PlayerClock, me: Boolean, modifier: Modifier =
     val out = if (me) (-35).dp else 35.dp
     Box(modifier.width(94.dp), contentAlignment = Alignment.TopCenter) {
         if (clock.active) ClockRing(clock)
-        if (clock.active && !clock.onReserve) Medallion(clock.turnSec, clock.color, big = true, reserve = false, x = out)
+        if (clock.active && !clock.onReserve && !clock.waiting) Medallion(clock.turnSec, clock.color, big = true, reserve = false, x = out)
         Medallion(clock.bankSec, if (clock.onReserve) ClockRed else ClockDim, big = clock.onReserve, reserve = true, x = -out)
     }
 }

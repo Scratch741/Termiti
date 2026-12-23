@@ -19,6 +19,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Opraveno
+- Online: po konci tahu soupeři až 15 s viselo 45 s. Čekání na jeho animace teď trvá nejvýš 8 s a číslo se ukáže, až čas opravdu běží.
+
 ## [0.11.2] – 2026-12-23
 
 ### Přidáno

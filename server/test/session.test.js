@@ -77,6 +77,17 @@ test('oba hráči začínají tah s plným časem a TURN_TIMER říká, čí je'
   }
 });
 
+test('odpočet tahu se bez TURN_READY rozběhne nejpozději po 8 s', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  const { g, b } = startGame();
+  b.sent.length = 0;
+  t.mock.timers.tick(7_900);
+  assert.ok(!b.sent.some(m => m.type === 'TURN_TIMER'));
+  t.mock.timers.tick(100);
+  assert.equal(b.sent.filter(m => m.type === 'TURN_TIMER').length, 1);
+  g._endGame('DRAW');
+});
+
 test('zpožděný stav comba nese aktuální čas, ne čas z fronty', () => {
   const { g, b } = startGame();
   g.handleAction('A', 'TURN_READY', { turn: 1 });
