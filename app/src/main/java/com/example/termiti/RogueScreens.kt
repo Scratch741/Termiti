@@ -168,7 +168,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                         Text(s.roguePickExtra.uppercase(), style = obsLabelStyle(12.sp, ObsText, 1.sp))
                         // ── Fáze 2: bonus navíc, jen po zabití bosse (volitelné) ──
                         Column(
-                            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                            Modifier.weight(1f).fillMaxWidth().run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
                             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -536,7 +536,7 @@ fun RogueEndScreen(viewModel: GameViewModel, onBack: () -> Unit) {
           // Výsledek běhu v rámu dialogů s bronzovou deskou (jako mulligan, konec hry);
           // nadpis na desce v horním lemu rámu místo volného nadpisu a oddělovače
           DialogPanel(
-              modifier = Modifier.verticalScroll(rememberScrollState()),
+              modifier = Modifier.run { val st = rememberScrollState(); scrollRail(st, 0.dp).verticalScroll(st) },
               horizontalPadding = 32.dp,
               bottomPadding = 24.dp,
               verticalArrangement = Arrangement.spacedBy(10.dp)

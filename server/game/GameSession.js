@@ -547,7 +547,7 @@ class GameSession {
     this.turnPaused = false;
     this._clearReadyTimer();
     this._startTurnTimer();
-    for (const s of ['A', 'B']) this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, ...this._buildTimerFor(s) });
+    for (const s of ['A', 'B']) this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
   }
 
   _clearTurnTimer() {
@@ -1690,6 +1690,14 @@ class GameSession {
     this._advanceTurn();
   }
 
+  /** Skončila by hra, kdyby [side] teď předal tah? (soupeř už přeskočil s prázdnými balíčky, nebo je poslední tah limitu kol) */
+  _passEndsGame(side) {
+    if (this.phase !== 'playing' || this.activeSide !== side || this._turnEnding) return false;
+    if (side === 'B' && this.turnNumber >= ROUND_LIMIT) return true;   // kolo končí tahem strany B
+    return !this.actedThisTurn[side] && this.skippedEmptyDeck[side === 'A' ? 'B' : 'A']
+      && this.state.A.deck.length === 0 && this.state.B.deck.length === 0;
+  }
+
   // ── Advance turn ───────────────────────────────────────────────────────────
 
   /**
@@ -1980,6 +1988,7 @@ class GameSession {
       activeSide: this.activeSide,
       isMyTurn:   this.activeSide === side,
       turnEnding: !!this._turnEnding,   // tah právě skončil zahranou kartou, začátek dalšího přijde vzápětí
+      passEndsGame: this._passEndsGame(side),   // popisek tlačítka: „Ukončení hry“ místo „Ukončit tah“
       turnNumber: this.turnNumber,
       myState: {
         castleHP:        my.castleHP,
@@ -2132,6 +2141,8 @@ class GameSession {
     if (this._revealTimer[side]) return;               // odstup po předchozí zprávě ještě běží
     const payload = this._revealQueue[side].shift();
     if (!payload) return;                               // fronta prázdná
+    // Zpráva ve frontě čekala → čas v ní je starý; u téhož tahu ho obnov
+    if (payload.activeSide === this.activeSide && !this.pendingDecision) Object.assign(payload, this._buildTimerFor(side));
     this._send(side, payload);
     this._revealTimer[side] = setTimeout(() => {
       this._revealTimer[side] = null;

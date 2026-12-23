@@ -46,11 +46,6 @@ class AppStrings(
     val music: String by values
     val soundEffects: String by values
     val languageLabel: String by values
-    val playStyleLabel: String by values
-    val playStyleTap: String by values
-    val playStyleDrag: String by values
-    val playStyleTapHint: String by values
-    val playStyleDragHint: String by values
 
     // ── Main menu ────────────────────────────────────────────────────────────
     val play: String by values
@@ -77,7 +72,6 @@ class AppStrings(
     val endTurn: String by values
     val endCombo: String by values
     val endGame: String by values
-    val waitingTurn: String by values
     val inspectGame: String by values
     val gameLog: String by values
     val enemy: String by values
@@ -119,8 +113,6 @@ class AppStrings(
     val logAuraAttack: String by values
     val logAuraPlague: String by values
     val logAuraMoon: String by values
-    val auraKeyword: String by values
-    val curseKeyword: String by values
     val auraYours: String by values
     val auraTheirs: String by values
     val auraThisTurn: String by values
@@ -129,7 +121,6 @@ class AppStrings(
     val auraTagAura: String by values
     val auraTurnsLabel: String by values
     val auraPermanent: String by values
-    val auraKeywordPermanent: String by values
     val decisionDispelTitle: String by values
     val decisionDispel: String by values
     val logDispel: String by values
@@ -369,10 +360,6 @@ class AppStrings(
     val statRating: String by values
     val statDraws: String by values
     val statAbilities: String by values
-    val cardBadgesLabel: String by values
-    val cardBadgesRight: String by values
-    val cardBadgesLeft: String by values
-    val cardBadgesHint: String by values
     val cardEffectsLabel: String by values
     val cardEffectsOn: String by values
     val cardEffectsOff: String by values
@@ -406,8 +393,6 @@ class AppStrings(
     val tutWaitingOpponent: String by values
     val tutGoal: String by values
     val tutCastle: String by values
-    val tutResources: String by values
-    val tutMines: String by values
     val tutPlayCard: String by values
     val tutOpponentTurn: String by values
     val tutCombo: String by values
@@ -415,7 +400,6 @@ class AppStrings(
     val tutEndTurn: String by values
     val tutDone: String by values
     val tutMulligan: String by values
-    val tutPlayMobilize: String by values
     val tutPlayStrike: String by values
     val tutOpponentAgain: String by values
     val tutWallHit: String by values
@@ -428,7 +412,6 @@ class AppStrings(
     val tutAuraTick: String by values
     val tutOpponentCombo: String by values
     val tutPileLog: String by values
-    val tutDiscardMerc: String by values
     val tutPlayQuick: String by values
     val tutPlayOgre: String by values
     val tutFinisher: String by values
@@ -704,6 +687,7 @@ class AppStrings(
     val rewardOnlineWin: String by values
     val rewardWin: String by values
     val rewardLoss: String by values
+    val rewardDraw: String by values
     val dbResourceLabel: String by values
     val dbCraft: String by values
     val dbManaCurve: String by values

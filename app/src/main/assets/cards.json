@@ -5954,7 +5954,7 @@
       },
       {
         "type": "AddAura",
-        "kind": "PLAGUE",
+        "kind": "POISON",
         "turns": 2,
         "amount": 2,
         "onOpponent": true
@@ -5980,7 +5980,7 @@
       },
       {
         "type": "AddAura",
-        "kind": "CRIPPLE",
+        "kind": "MUD",
         "turns": 2,
         "amount": 2,
         "onOpponent": true

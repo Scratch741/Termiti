@@ -1672,7 +1672,7 @@ private fun CardActionPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
+                .run { val st = rememberScrollState(); scrollRail(st, 0.dp).verticalScroll(st) },
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             // ── Název – Cinzel, zlatavý, na střed ────────────────────────────

@@ -87,6 +87,7 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_OBSERVATORY -> AuraInfo("162", Color(0xFFE6C35A))
     AURA_SINKHOLE   -> AuraInfo("C51", Color(0xFFB45AC8))
     AURA_CRIPPLE    -> AuraInfo("163", Color(0xFF6E9CFF))
+    AURA_MUD        -> AuraInfo("197", Color(0xFFB98A55))
     AURA_LEECH      -> AuraInfo("176", Color(0xFFE0485A))
     AURA_PRICE      -> AuraInfo("121", Color(0xFFFFA040))
     AURA_HEX        -> AuraInfo("107", Color(0xFFB46EFF))
@@ -103,6 +104,7 @@ private fun auraInfo(kind: String): AuraInfo? = when (kind) {
     AURA_FLOW       -> AuraInfo("126", Color(0xFFB46EFF))
     AURA_CURSED_GATE -> AuraInfo("191", Color(0xFFB06AE0))
     AURA_BLEED      -> AuraInfo("179", Color(0xFFC81E28))
+    AURA_POISON     -> AuraInfo("196", Color(0xFF5FD08A))
     AURA_WATCH      -> AuraInfo("183", Color(0xFFE07050))
     AURA_SHELLING   -> AuraInfo("021", Color(0xFFA0A0A0))
     AURA_TUNNELS    -> AuraInfo("061", Color(0xFFB08A5A))
@@ -388,7 +390,7 @@ internal fun auraPart(desc: String): String = AURA_PART.find(desc)?.let { desc.s
 /**
  * Detail aury po klepnutí na odznak – obsidiánová karta s bronzovou hranou:
  * art v bronzovém prstenu, název Cinzelem v barvě aury a štítek Aura/Kletba,
- * popis s tučnými klíčovými slovy, zbývající kola jako řada kosočtverců a dole vysvětlivka.
+ * popis s tučnými klíčovými slovy, zbývající kola jako řada kosočtverců.
  */
 @Composable
 private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolean, onClose: () -> Unit) {
@@ -476,10 +478,6 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
                 }
             }
         }
-
-        // Vysvětlivka klíčového slova
-        if (aura.kind != AURA_WARD) Text(parseCardDesc(if (aura.kind in PERMANENT_AURAS) s.auraKeywordPermanent else if (aura.kind in CURSE_AURAS) s.curseKeyword else s.auraKeyword, BronzeText),
-            color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

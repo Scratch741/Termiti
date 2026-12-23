@@ -569,6 +569,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     // Combo: hráč zahrál combo kartu – kolo nepokračuje automaticky
     var isPlayerComboTurn = androidx.compose.runtime.mutableStateOf(false)
         private set
+    /** AI v posledním tahu nic neudělala a oba balíčky byly prázdné: přeskočí-li teď i hráč, hra končí (stejně jako online). */
+    private val aiPassedEmpty = androidx.compose.runtime.mutableStateOf(false)
+    /** Ukončí hru, když hráč teď přeskočí tah? AI bez karet v ruce i balíčku přeskočí vždy. */
+    fun waitEndsGame(st: GameState): Boolean =
+        st.playerState.deck.isEmpty() && st.aiState.deck.isEmpty() &&
+            (st.aiState.hand.isEmpty() || (aiPassedEmpty.value && !playerDiscardUsed.value))
     // Zahození karty NEukončuje tah, ale je povolené jen 1× za kolo
     var playerDiscardUsed = androidx.compose.runtime.mutableStateOf(false)
         private set
@@ -1688,9 +1694,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 AURA_PRICE    -> ls.logAuraPrice.format(name, who, a.amount)
                 AURA_HEX      -> ls.logAuraHex.format(name, who, a.amount, a.amount)
                 AURA_BLEED    -> ls.logAuraPlague.format(name, who, a.amount)
+                AURA_POISON   -> ls.logAuraPlague.format(name, who, a.amount)
                 AURA_WATCH    -> ls.logAuraWatch.format(name, who, a.amount)
                 AURA_FOREMAN  -> ls.logAuraForeman.format(name, who, a.amount)
-                AURA_CRIPPLE  -> ls.logAuraCripple.format(name, who, a.amount)
+                AURA_CRIPPLE, AURA_MUD -> ls.logAuraCripple.format(name, who, a.amount)
                 AURA_SHRINE   -> ls.logAuraMagic.format(name, who, a.amount)
                 AURA_QUARRY   -> ls.logAuraStone.format(name, who, a.amount)
                 AURA_LEGION   -> ls.logAuraLegion.format(name, who, (a.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0))
@@ -1723,6 +1730,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // Karta se líže automaticky na začátku DALŠÍHO kola (v finishTurn).
         log.appendLog(ls.logPlayerSkip)
         isPlayerComboTurn.value = false
+        // AI přeskočila už ve svém tahu → oba přeskočili, rozhodne hrad
+        if (aiPassedEmpty.value && !playerDiscardUsed.value && player.deck.isEmpty() && ai.deck.isEmpty()) {
+            val finalState = old.copy(playerState = player, aiState = ai, activePlayer = ActivePlayer.AI)
+            log.appendLog(ls.logBothPassedEmpty)
+            scheduleGameEnd(finalState.resolveByHp(), finalState)
+            return
+        }
         finishTurn(old, player, ai, playerWaited = true)
     }
 
@@ -1796,6 +1810,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         revealedAiCardIdx.value = null
         // Nové kolo = zahození opět k dispozici
         playerDiscardUsed.value = false
+        aiPassedEmpty.value     = false
 
         // Zablokuj hráče – AI je na tahu. Kopie: player/ai se během tahu AI mění na místě
         // (odpočet kol aur v generateResources) a UI nesmí držet živé objekty.
@@ -2213,6 +2228,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             scheduleGameEnd(result, finalState)
                             return@launch
                         }
+                        aiPassedEmpty.value = !aiPlayedThisTurn && !aiDiscardUsed && player.deck.isEmpty() && ai.deck.isEmpty()
                     }
                     is AiAction.Discard -> {
                         val toDiscard = aiChoice.card
@@ -2656,6 +2672,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         aiHandLossLog.value     = emptyList()
         isPlayerComboTurn.value = false
         playerDiscardUsed.value = false
+        aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = false
         // Zruš případně čekající Decision overlay ze staré hry (např. telefon se uspal
@@ -2781,6 +2798,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         aiHandLossLog.value     = emptyList()
         isPlayerComboTurn.value = false
         playerDiscardUsed.value = false
+        aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = false
         cancelDecisionTimer()
@@ -3095,6 +3113,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         aiHandLossLog.value     = emptyList()
         isPlayerComboTurn.value = false
         playerDiscardUsed.value = false
+        aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = false
         cancelDecisionTimer()
@@ -3300,6 +3319,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         mulliganSelected.value  = emptySet()
         isPlayerComboTurn.value = b.comboTurn
         playerDiscardUsed.value = b.discardUsed
+        aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = b.quickDrawUsed
         cancelDecisionTimer()

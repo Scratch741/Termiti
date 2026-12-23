@@ -78,7 +78,7 @@ data class LossGhost(
 )
 
 /**
- * Karta, kterou hráč právě táhne z ruky (režim „Tažením“, [GameSettings.dragToPlay]).
+ * Karta, kterou hráč právě táhne z ruky (viz HandDrag.kt).
  * Kreslí se ve vrstvě letu, aby ji neořízla ruka (clipToBounds, LazyRow).
  * [rect] = aktuální pozice v okenních souřadnicích, [zone] = kam by puštění vedlo.
  */

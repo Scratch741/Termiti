@@ -19,6 +19,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.11.2] – 2026-12-23
+
 ### Přidáno
 - Okno Změny karet: po aktualizaci tvorba balíčku ukáže, kterým kartám se změnila rarita, cena, surovina, síla, Combo nebo účinek.
 
@@ -27,6 +29,22 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Obranná aliance: v animaci se srazí modrý štít s věží a červený se lvem jako na obrázku karty.
 
 ### Opraveno
+- Online: čas je přehlednější – kolem portrétu hráče na tahu ubývá prsten (zlatý = tah, červený = rezerva), na něm je medailonek s časem tahu a menší s hodinami pro rezervu.
+- Online: čas hráče, který hraje v kole jako druhý, začínal náhodně (třeba na 39 s) a skákal. Teď každý tah začíná na 45 s a jen klesá; po konci tahu se čas hned zastaví.
+- Online: mód se všude jmenuje Constructed (dřív místy Rychlý zápas).
+- Online: úvodní stránka zápasu „versus“ má stejný vzhled jako nové statistiky.
+- Online: nové okno statistik po klepnutí na portrét (prapor, hodnocení, poměr výher a proher, popis schopností).
+- Online: tlačítko tahu ukazovalo „Konec combo“ na začátku tahu, když soupeř svůj tah přeskočil.
+- Otrávený šíp sesílal kletbu Mor. Teď má vlastní kletbu s vlastním odznakem a názvem, která běží vedle Moru.
+- Rozbahněná cesta sesílala kletbu Ochromení (odznak ukazoval −3 místo −2). Teď má vlastní kletbu, která běží vedle Ochromení a sčítá se s ním.
+- Karty se vždy hrají tažením, ikony stavu karty jsou vlevo a bojiště je Aréna. Volby z Nastavení i klasické bojiště zmizely.
+- Tlačítko „Ukončení hry“ se ukáže, jen když hra opravdu skončí (soupeř už tah přeskočil a oba balíčky jsou prázdné). Jinak je tam „Ukončit tah“. Proti AI teď hra skončí i tehdy, když přeskočí nejdřív AI a pak hráč.
+- Online: Rozhodnutí u Magického žolíka a Špehování má pod nadpisem popis, dřív se tam jen opakoval nadpis.
+- Po remíze ukazovala odměna nápis „Prohra“ s lebkou, teď je tam „Remíza“.
+- Okno aury a kletby už dole nevysvětluje, co je aura nebo kletba.
+- Svatyně má novou animaci: svatyňka vyroste před hradbami, zapálí se svíčky a krystal pošle do hradu tři světla. Vlastní animaci má i každé kolo aury.
+- Okno Změny karet při posouvání měnilo výšku podle karet, které byly zrovna vidět.
+- Kde jde obsah posouvat do strany (Změny karet, Rozhodnutí, spálené karty, mapa a lokace kampaně), ukazují to šipky na okraji. Lištu má i příběh před bojem, bonusy v roguelike, výsledky a detail karty.
 - Hlášení o změně limitů karet se mohlo ztratit, když hráč hru zavřel dřív, než ho viděl.
 
 ## [0.11.1] – 2026-12-23

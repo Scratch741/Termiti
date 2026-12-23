@@ -142,14 +142,6 @@ fun SettingsScreen(onBack: () -> Unit) {
                             allPacks    = LanguageManager.availablePacks,
                             onSelect    = { pack -> LanguageManager.setLanguage(pack) }
                         )
-                        PlayStyleToggle(
-                            dragToPlay = GameSettings.dragToPlay,
-                            onSelect   = { GameSettings.updateDragToPlay(it) }
-                        )
-                        CardBadgesToggle(
-                            left     = GameSettings.cardBadgesLeft,
-                            onSelect = { GameSettings.updateCardBadgesLeft(it) }
-                        )
                         CardEffectsToggle(
                             on       = GameSettings.cardEffects,
                             onSelect = { GameSettings.updateCardEffects(it) }
@@ -158,13 +150,6 @@ fun SettingsScreen(onBack: () -> Unit) {
                         HapticsToggle(GameSettings.haptics) { GameSettings.updateHaptics(it) }
                         OnOffToggle(s.costIconsLabel, s.costIconsHint, GameSettings.costIcons) { GameSettings.updateCostIcons(it) }
                         OnOffToggle(s.reduceMotionLabel, s.reduceMotionHint, GameSettings.reduceMotion) { GameSettings.updateReduceMotion(it) }
-                        // Rozložení bojiště: Aréna (výchozí) / Klasické (texty zatím natvrdo česky)
-                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            SectionLabel("Bojiště")
-                            Segmented(listOf(false to "Klasické", true to "Aréna"), GameSettings.arenaLayout) {
-                                GameSettings.updateArenaLayout(it)
-                            }
-                        }
                     }
                 }
             }
@@ -237,20 +222,6 @@ private fun LanguageToggle(
     }
 }
 
-/** Způsob hraní karet: klepnutím (výchozí) nebo tažením nad bojiště (viz [GameSettings.dragToPlay]). */
-@Composable
-private fun PlayStyleToggle(dragToPlay: Boolean, onSelect: (Boolean) -> Unit) {
-    val s = LocalStrings.current
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        SectionLabel(s.playStyleLabel)
-        Segmented(listOf(false to s.playStyleTap, true to s.playStyleDrag), dragToPlay, onSelect)
-        Text(
-            if (dragToPlay) s.playStyleDragHint else s.playStyleTapHint,
-            color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp
-        )
-    }
-}
-
 /** Kvalita efektů karet (viz [GameSettings.fxQuality]). */
 @Composable
 private fun FxQualityToggle(value: Int, onSelect: (Int) -> Unit) {
@@ -304,17 +275,6 @@ private fun OnOffToggle(label: String, hint: String, on: Boolean, onSelect: (Boo
         SectionLabel(label)
         Segmented(listOf(true to s.cardEffectsOn, false to s.cardEffectsOff), on, onSelect)
         Text(hint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
-    }
-}
-
-/** Strana ikon stavu na kartě (viz [GameSettings.cardBadgesLeft]). */
-@Composable
-private fun CardBadgesToggle(left: Boolean, onSelect: (Boolean) -> Unit) {
-    val s = LocalStrings.current
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        SectionLabel(s.cardBadgesLabel)
-        Segmented(listOf(true to s.cardBadgesLeft, false to s.cardBadgesRight), left, onSelect)
-        Text(s.cardBadgesHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

@@ -77,11 +77,12 @@ object PlayerProfileManager {
 
     /**
      * Zaregistruje výsledek hry a přidá odpovídající odměny.
+     * @param draw remíza (win = false): odměna je stejná jako za prohru, jen bublina má svůj nadpis a ikonu.
      * @param campaign true pro kampaňové hry – sledují se statistiky a questy,
      *                 ale žádná obecná herní odměna (XP/zlato) se nedává;
      *                 kampaň má vlastní systém odměn přes CampaignManager.claimReward.
      */
-    fun recordGameResult(win: Boolean, online: Boolean, campaign: Boolean = false): ProfileReward {
+    fun recordGameResult(win: Boolean, online: Boolean, campaign: Boolean = false, draw: Boolean = false): ProfileReward {
         // Kampaňové hry nemají obecnou herní odměnu – ta je řešena přes claimReward
         val (xp, gold, gems) = if (campaign) Triple(0, 0, 0)
                                else PlayerProfile.rewardForResult(win, online)
@@ -102,8 +103,8 @@ object PlayerProfileManager {
                 xp     = xp,
                 gold   = gold,
                 gems   = gems,
-                source = if (win) (if (online) LanguageManager.currentStrings.rewardOnlineWin else LanguageManager.currentStrings.rewardWin) else LanguageManager.currentStrings.rewardLoss,
-                iconRes = if (win) R.drawable.trophy_icon else R.drawable.skull_icon
+                source = LanguageManager.currentStrings.let { s -> when { win -> if (online) s.rewardOnlineWin else s.rewardWin; draw -> s.rewardDraw; else -> s.rewardLoss } },
+                iconRes = when { win -> R.drawable.trophy_icon; draw -> R.drawable.castle_icon; else -> R.drawable.skull_icon }
             ))
         }
         // Quest tracking

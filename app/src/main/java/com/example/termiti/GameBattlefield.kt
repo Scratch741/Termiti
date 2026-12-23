@@ -138,7 +138,7 @@ fun NewBattlefield(
      */
     animateDraws: Boolean = true,
     /**
-     * TEST rozložení „Aréna“ ([GameSettings.arenaLayout]): bojiště přes celou obrazovku.
+     * Rozložení „Aréna“ (false jen v ReplayOverlay): bojiště přes celou obrazovku.
      * Ruka soupeře nahoře přesně uprostřed jako obrácený vějíř (viz [fanSlot]), velké hrady
      * stojí po stranách ve výšce [ARENA_GROUND] s medailony životů u paty, zahraná karta
      * ve volném středu mezi rukama.

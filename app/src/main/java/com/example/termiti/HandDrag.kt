@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 /**
- * Režim „Tažením“ ([GameSettings.dragToPlay]): kartu z ruky hráč přetáhne nad bojiště
+ * Hraní tažením: kartu z ruky hráč přetáhne nad bojiště
  * a pustí (= zahraje), nebo ji stáhne dolů za spodní okraj (= zahodí). Puštění jinde
  * kartu vrátí do ruky.
  *

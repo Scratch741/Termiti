@@ -110,7 +110,7 @@ fun CampaignMapScreen(
                     // padding UVNITŘ posuvné řady: horizontalScroll ořezává na šířku řady,
                     // záře krajních karet by jinak byla useknutá
                     modifier              = Modifier
-                        .horizontalScroll(rememberScrollState())
+                        .run { val st = rememberScrollState(); moreArrows(st).horizontalScroll(st) }
                         .padding(horizontal = LOCATION_GLOW),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment     = Alignment.CenterVertically

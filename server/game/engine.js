@@ -154,9 +154,9 @@ function convertResource(state, from, to) {
 }
 
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
-const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'WATCH']);
+const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'POISON', 'MUD', 'WATCH']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
-const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'WATCH',
+const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'POISON', 'MUD', 'WATCH',
   'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE', 'FREEZE']);
 /** Náhodná kletba na soupeře (Prokletý idol, Sinister) – všech 14 kleteb s hodnotami karet, které je sesílají. Klient RANDOM_CURSES. */
 const RANDOM_CURSES = [
@@ -169,7 +169,7 @@ const PERMANENT_AURAS = new Set(['LICH', 'CODEX', 'CROWN']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
-  FOREMAN: '178', BLEED: '179', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126', CURSED_GATE: '191',
+  FOREMAN: '178', BLEED: '179', POISON: '196', MUD: '197', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126', CURSED_GATE: '191',
   SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16', FREEZE: 'C09' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
@@ -192,7 +192,7 @@ function extendAuras(state, turns) {
   for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD' && !PERMANENT_AURAS.has(a.kind)) a.turnsLeft += turns;
 }
 /** Aury, jejichž účinek trvá celý tah – po posledním tiku zůstanou s 0 až do konce tahu vlastníka. */
-const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE']);
+const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE', 'MUD']);
 /** Konec tahu vlastníka: aury s počtem kol 0 dosloužily. */
 function expireAuras(state) { state.auras = (state.auras || []).filter(a => a.turnsLeft > 0); }
 /** Zrušená aura, která v tomto tahu tikla (Krvavý měsíc / Ochromení hrajícího), vezme s sebou i bonus k útokům. */
@@ -201,7 +201,7 @@ function undoTurnBonus(state, a) {
   const b = state.attackBonusTurn || 0;
   if (a.kind === 'BLOOD_MOON' && b > 0) state.attackBonusTurn = b - Math.min(a.amount || 0, b);
   const m = state.damageMalusTurn || 0;
-  if (a.kind === 'CRIPPLE' && m > 0) state.damageMalusTurn = m - Math.min(a.amount || 0, m);
+  if ((a.kind === 'CRIPPLE' || a.kind === 'MUD') && m > 0) state.damageMalusTurn = m - Math.min(a.amount || 0, m);
 }
 /** Hvězdná observatoř: kolik karet navíc líznout (z aur vrácených generateResources). */
 function auraExtraDraw(fired) { return (fired || []).filter(a => a.kind === 'OBSERVATORY').reduce((n, a) => n + (a.amount || 0), 0); }
@@ -213,10 +213,10 @@ function applyAuraTicks(fired0, self, opponent) {
   const fired = (fired0 || []).map(a => cursePower(a, opponent));   // Prokletá koruna soupeře zesílí kletby na mně
   if (fired && fired.length) { self.auraTickSeq = (self.auraTickSeq || 0) + 1; self.lastAuraTick = fired.map(a => a.kind); }
   // Bonusy k útokům (Krvavý měsíc, Ochromení) nejdřív – platí i pro tik Polního tábora
-  const first = k => (k === 'BLOOD_MOON' || k === 'CRIPPLE') ? 0 : 1;
+  const first = k => LINGER_AURAS.has(k) ? 0 : 1;
   for (const a of [...(fired || [])].sort((x, y) => first(x.kind) - first(y.kind))) {
     if (a.kind === 'BLOOD_MOON') self.attackBonusTurn = (self.attackBonusTurn || 0) + (a.amount || 0);
-    else if (a.kind === 'CRIPPLE') self.damageMalusTurn = (self.damageMalusTurn || 0) + (a.amount || 0);
+    else if (a.kind === 'CRIPPLE' || a.kind === 'MUD') self.damageMalusTurn = (self.damageMalusTurn || 0) + (a.amount || 0);
     else if (a.kind === 'BONFIRE') self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount);
     else if (a.kind === 'FORGE') self.resources.ATTACK = Math.min(MAX_RESOURCE, (self.resources.ATTACK || 0) + a.amount);
     else if (a.kind === 'SHRINE') self.resources.MAGIC = Math.min(MAX_RESOURCE, (self.resources.MAGIC || 0) + a.amount);
@@ -229,6 +229,7 @@ function applyAuraTicks(fired0, self, opponent) {
     else if (a.kind === 'CAMP') applyEffects([{ type: 'AttackPlayer', amount: a.amount }], self, opponent, new Map(), null);
     else if (a.kind === 'PLAGUE' && !isWarded(self)) self.castleHP -= a.amount;
     else if (a.kind === 'BLEED' && !isWarded(self)) self.castleHP -= a.amount;
+    else if (a.kind === 'POISON' && !isWarded(self)) self.castleHP -= a.amount;
     else if (a.kind === 'WATCH') self.resources.ATTACK = Math.max(0, (self.resources.ATTACK || 0) - (a.amount || 0));
     else if (a.kind === 'FOREMAN') applyEffects([{ type: 'DiscountRandomCard', delta: 1, count: a.amount || 1, cardType: 'Stavba' }], self, opponent, new Map(), null);
     else if (a.kind === 'HEX') { for (const t of ['ATTACK', 'STONES']) self.resources[t] = Math.max(0, (self.resources[t] || 0) - (a.amount || 0)); }

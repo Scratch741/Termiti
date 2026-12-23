@@ -257,7 +257,7 @@ class MainActivity : ComponentActivity() {
                             viewModel    = viewModel,
                             onBackToMenu = { viewModel.endMatch(); screen = Screen.MENU },
                             onGameEnd    = { win ->
-                                PlayerProfileManager.recordGameResult(win = win, online = false)
+                                PlayerProfileManager.recordGameResult(win = win, online = false, draw = viewModel.gameOver.value.isDraw)
                             },
                             randomDeck   = gameRandom,
                             superRandom  = gameSuperRandom
@@ -380,7 +380,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel    = viewModel,
                                 onBackToMenu = { viewModel.endMatch(); viewModel.exitRoguelike(); screen = Screen.PLAY_MENU },
                                 onGameEnd    = { win ->
-                                    PlayerProfileManager.recordGameResult(win = win, online = false)
+                                    PlayerProfileManager.recordGameResult(win = win, online = false, draw = viewModel.gameOver.value.isDraw)
                                     viewModel.onRogueBattleEnd(win)
                                 }
                             )

@@ -57,6 +57,8 @@ With **both decks empty**, the game ends by `resolveByHp` only after **both play
 
 A skip counts as *passive* only when the player did nothing that turn. The client sends `SKIP_TURN` whenever both decks are empty — even after the player played combo cards — so the server tracks `actedThisTurn` (set by `PLAY_CARD`/`DISCARD_CARD`, reset when the player's turn starts): a `SKIP_TURN` from a player who acted is treated as a normal end-turn and clears their skip flag. Any play/discard also clears the player's own flag; the offline ENDGAME AI branch never discards for the same reason (would prevent the draw condition from ever triggering).
 
+**Button label:** „Ukončení hry" appears only when passing really ends the game. Online the server says so in `GAME_STATE.passEndsGame` (opponent already skipped and I have not acted, or it is the last turn of the round limit); offline `GameViewModel.waitEndsGame`. Since 2026-12-23 the offline game also ends when the AI skips first and the player right after it.
+
 ## Related pages
 - [[overview]] — game overview
 - [[mechanics/game-flow]] — turn flow

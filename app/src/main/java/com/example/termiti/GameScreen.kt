@@ -213,433 +213,223 @@ fun GameScreen(
         )
         Box(Modifier.fillMaxSize().background(Color(0x88000000)))
 
-        // TEST rozložení „Aréna“ (Nastavení → Bojiště (test)); tutoriál zůstává klasický
-        val arenaUi = GameSettings.arenaLayout
-        if (arenaUi) {
-            val isPlayerActive = state.activePlayer == ActivePlayer.PLAYER && gameOver == null
-            val active         = isPlayerActive || isComboTurn
-            val viewingOppHand = gameOver != null && showOppHand
-            val displayHand = when {
-                isMulligan     -> emptyList()
-                viewingOppHand -> state.aiState.hand
-                else           -> state.playerState.hand
+        val isPlayerActive = state.activePlayer == ActivePlayer.PLAYER && gameOver == null
+        val active         = isPlayerActive || isComboTurn
+        val viewingOppHand = gameOver != null && showOppHand
+        val displayHand = when {
+            isMulligan     -> emptyList()
+            viewingOppHand -> state.aiState.hand
+            else           -> state.playerState.hand
+        }
+        val handOwner = if (viewingOppHand) state.aiState else state.playerState
+        val handOpp   = if (viewingOppHand) state.playerState else state.aiState
+        val oppCardBack = campaignOpponent?.let { cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value
+        val bannerSeed = with(viewModel) { "${randomOpponentAvatar.value}${battleBackgroundResId.value}${opponentCastleResId.value}${opponentWallResId.value}${opponentCardBackResId.value}" }
+        val oppBanner = remember(campaignOpponent, bannerSeed) { campaignOpponent?.aiBannerSkin ?: opponentBannerSkin(bannerSeed) }
+        // Přiblížení ruky jako v HS: klepnutí na kartu ruku rozprostře a zvětší a klepnutou
+        // kartu zaměří (vyjede, narovná se, zvětší se – jde přečíst celý popis). Dotyk jiné
+        // karty přepne zaměření, klepnutí jinam ruku vrátí, tažení karty ji vrátí hned.
+        var handZoom by remember { mutableStateOf(false) }
+        var handFocus by remember { mutableStateOf<String?>(null) }
+        var cardTouched by remember { mutableStateOf(false) }
+        // dragGhost se při tažení mění každý snímek (nová poloha) – přímé čtení by celou
+        // obrazovku překomponovalo při každém pohybu prstu. derivedStateOf propustí jen změnu
+        // „táhne se / netáhne“ a tažené karty.
+        val dragging by remember(flight) { derivedStateOf { flight.dragGhost != null } }
+        val dragCard by remember(flight) { derivedStateOf { flight.dragGhost?.card } }
+        LaunchedEffect(dragging) { if (dragging) { handZoom = false; handFocus = null } }
+        val s = LocalStrings.current
+        // „Váš tah“ přes střed na začátku mého tahu (ne při mulliganu a po konci hry)
+        // Jen jednou za kolo: během lízání po [Combo] (a u rozhodovacích karet) se activePlayer
+        // dočasně přepne na AI a zpět – to není nový tah, banner se nesmí opakovat.
+        var turnBanner by remember { mutableIntStateOf(0) }
+        var bannerShownForTurn by remember { mutableIntStateOf(-1) }
+        // Banner už ukázaný předem (před tiky aur, viz GameViewModel.playerTurnBanner)
+        var bannerEarly by remember { mutableStateOf(false) }
+        val earlySignal = viewModel.playerTurnBanner.intValue
+        LaunchedEffect(earlySignal) {
+            if (earlySignal > 0 && gameOver == null) { bannerEarly = true; turnBanner++ }
+        }
+        LaunchedEffect(state.activePlayer, state.currentTurn, isMulligan) {
+            if (state.activePlayer == ActivePlayer.PLAYER && gameOver == null && !isMulligan &&
+                state.currentTurn != bannerShownForTurn) {
+                bannerShownForTurn = state.currentTurn
+                if (bannerEarly) bannerEarly = false else turnBanner++
             }
-            val handOwner = if (viewingOppHand) state.aiState else state.playerState
-            val handOpp   = if (viewingOppHand) state.playerState else state.aiState
-            val oppCardBack = campaignOpponent?.let { cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value
-            val bannerSeed = with(viewModel) { "${randomOpponentAvatar.value}${battleBackgroundResId.value}${opponentCastleResId.value}${opponentWallResId.value}${opponentCardBackResId.value}" }
-            val oppBanner = remember(campaignOpponent, bannerSeed) { campaignOpponent?.aiBannerSkin ?: opponentBannerSkin(bannerSeed) }
-            // Přiblížení ruky jako v HS: klepnutí na kartu ruku rozprostře a zvětší a klepnutou
-            // kartu zaměří (vyjede, narovná se, zvětší se – jde přečíst celý popis). Dotyk jiné
-            // karty přepne zaměření, klepnutí jinam ruku vrátí, tažení karty ji vrátí hned.
-            var handZoom by remember { mutableStateOf(false) }
-            var handFocus by remember { mutableStateOf<String?>(null) }
-            var cardTouched by remember { mutableStateOf(false) }
-            // dragGhost se při tažení mění každý snímek (nová poloha) – přímé čtení by celou
-            // obrazovku překomponovalo při každém pohybu prstu. derivedStateOf propustí jen změnu
-            // „táhne se / netáhne“ a tažené karty.
-            val dragging by remember(flight) { derivedStateOf { flight.dragGhost != null } }
-            val dragCard by remember(flight) { derivedStateOf { flight.dragGhost?.card } }
-            LaunchedEffect(dragging) { if (dragging) { handZoom = false; handFocus = null } }
-            val s = LocalStrings.current
-            // „Váš tah“ přes střed na začátku mého tahu (ne při mulliganu a po konci hry)
-            // Jen jednou za kolo: během lízání po [Combo] (a u rozhodovacích karet) se activePlayer
-            // dočasně přepne na AI a zpět – to není nový tah, banner se nesmí opakovat.
-            var turnBanner by remember { mutableIntStateOf(0) }
-            var bannerShownForTurn by remember { mutableIntStateOf(-1) }
-            // Banner už ukázaný předem (před tiky aur, viz GameViewModel.playerTurnBanner)
-            var bannerEarly by remember { mutableStateOf(false) }
-            val earlySignal = viewModel.playerTurnBanner.intValue
-            LaunchedEffect(earlySignal) {
-                if (earlySignal > 0 && gameOver == null) { bannerEarly = true; turnBanner++ }
-            }
-            LaunchedEffect(state.activePlayer, state.currentTurn, isMulligan) {
-                if (state.activePlayer == ActivePlayer.PLAYER && gameOver == null && !isMulligan &&
-                    state.currentTurn != bannerShownForTurn) {
-                    bannerShownForTurn = state.currentTurn
-                    if (bannerEarly) bannerEarly = false else turnBanner++
-                }
-            }
-            // Nemám co zahrát → Konec tahu výrazněji pulzuje
-            val noMoves = active && state.playerState.hand.none { c ->
-                c.isXCost || (state.playerState.resources[c.costType] ?: 0) >= c.effectiveCost
-            }
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    // Klepnutí mimo ruku = oddálit. Jen sleduje (Initial, nic nekonzumuje); klepnutí
-                    // na kartu ruku hned zase přiblíží (karta je potomek → dostane událost až po nás).
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(
-                                requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
-                            )
-                            // Karta v ruce si dotyk zaznamená (onPressCard) až po nás – při puštění
-                            // tak víme, jestli šlo o kartu. Na kartu nikdy neoddalovat: zaměřená karta
-                            // se pod prstem posune, karta pak klepnutí nepozná a ruka by se zavřela.
-                            cardTouched = false
-                            var moved = false
-                            while (true) {
-                                val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                                val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                                if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
-                                if (!ch.pressed) {
-                                    if (!moved && !cardTouched && ch.uptimeMillis - down.uptimeMillis < 350) { handZoom = false; handFocus = null }
-                                    break
-                                }
+        }
+        // Nemám co zahrát → Konec tahu výrazněji pulzuje
+        val noMoves = active && state.playerState.hand.none { c ->
+            c.isXCost || (state.playerState.resources[c.costType] ?: 0) >= c.effectiveCost
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                // Klepnutí mimo ruku = oddálit. Jen sleduje (Initial, nic nekonzumuje); klepnutí
+                // na kartu ruku hned zase přiblíží (karta je potomek → dostane událost až po nás).
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(
+                            requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial
+                        )
+                        // Karta v ruce si dotyk zaznamená (onPressCard) až po nás – při puštění
+                        // tak víme, jestli šlo o kartu. Na kartu nikdy neoddalovat: zaměřená karta
+                        // se pod prstem posune, karta pak klepnutí nepozná a ruka by se zavřela.
+                        cardTouched = false
+                        var moved = false
+                        while (true) {
+                            val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                            if (!ch.pressed) {
+                                if (!moved && !cardTouched && ch.uptimeMillis - down.uptimeMillis < 350) { handZoom = false; handFocus = null }
+                                break
                             }
                         }
                     }
-            ) {
-                // Bojiště přes celou obrazovku: malba, ruka soupeře, hrady, zahraná karta
-                NewBattlefield(
-                    opponentBanner    = oppBanner,
-                    playerState       = state.playerState,
-                    aiState           = state.aiState,
-                    lastCard          = lastCard,
-                    lastCardAction    = lastCardAction,
-                    lastCardIsPlayer  = lastCardIsPlayer,
-                    animateDraws      = gameOver == null,
-                    revealedAiCard    = revealedAiCard,
-                    revealedAiCardIdx = revealedAiCardIdx,
-                    oppLossQueue      = aiHandLossLog,
-                    modifier          = Modifier.fillMaxSize(),
-                    playerWinTarget   = state.playerWinTarget,
-                    aiWinTarget       = state.aiWinTarget,
-                    playerMaxHand     = state.playerMaxHand,
-                    aiMaxHand         = state.aiMaxHand,
-                    playerCastleResId = playerCastleSet().castleRes,
-                    playerWallResId   = playerCastleSet().wallRes,
-                    opponentCastleResId = campaignOpponent?.let { castleSkinDrawable(it.aiCastleSkin) } ?: viewModel.opponentCastleResId.value,
-                    opponentWallResId   = campaignOpponent?.let { wallSkinDrawable(it.aiWallSkin) } ?: viewModel.opponentWallResId.value,
-                    opponentCardBackResId = oppCardBack,
-                    backgroundResId   = viewModel.battleBackgroundResId.value,
-                    arena             = true,
-                    tutorialTargets   = tutorialTargets
-                )
-                // Ztmavení okrajů: nahoře pod rohovými panely, dole pod rukou – střed zůstává světlý
-                Box(
-                    Modifier.fillMaxSize().background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.5f), 0.24f to Color.Transparent,
-                            0.66f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f)
-                        )
-                    )
-                )
-                // Kamenná zeď (parapet) přes celou šířku dole – ruka na ní „leží“ (bez ní karty
-                // visely ve vzduchu nad krajinou). Výška podle šířky (~75 dp na 800 dp).
-                ArenaStoneEdge()
-                ArenaPlayerCorner(
-                    state    = state.playerState,
-                    avatar   = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
-                    name     = PlayerProfileManager.profile?.name ?: s.logActorPlayer,
-                    active   = active,
-                    deckSize = state.playerState.deck.size,
-                    maxHand  = state.playerMaxHand,
-                    passives = playerPassives,
-                    // Zaměřená nebo tažená karta → v panelu se rozsvítí surovina, kterou stojí
-                    inspected = if (viewingOppHand) null
-                                else dragCard
-                                    ?: handFocus?.takeIf { handZoom }?.let { k -> displayHand.firstOrNull { it.id == k.substringBefore("#dup") } },
-                    tutorialTargets = tutorialTargets,
-                    modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 10.dp)
-                )
-                ArenaOpponentCorner(
-                    state    = state.aiState,
-                    avatar   = campaignOpponent?.portrait ?: viewModel.randomOpponentAvatar.value,
-                    name     = campaignOpponent?.displayName ?: s.enemy,
-                    active   = gameOver == null && state.activePlayer != ActivePlayer.PLAYER,
-                    deckSize = state.aiState.deck.size,
-                    maxHand  = state.aiMaxHand,
-                    cardBackResId = oppCardBack,
-                    passives = if (campaignOpponent == null) aiPassives else emptyList(),
-                    bannerSkin = oppBanner,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 10.dp)
-                )
-                ArenaMenuButtons(
-                    onMenu = {
-                        when {
-                            reviewMode && onExitReview != null -> onExitReview()
-                            reviewMode                         -> reviewMode = false
-                            else                               -> showMenuConfirm = true
-                        }
-                    },
-                    onLog    = { showLog = true },
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp)
-                )
-                // Konec tahu / v review přepínač rukou – vpravo dole, nad ním kolo
-                if (gameOver != null) {
-                    ArenaEndTurnButton(
-                        label    = if (showOppHand) s.viewMyHand else s.viewOpponentHand,
-                        round    = null,
-                        active   = true,
-                        glow     = Gold,
-                        onClick  = { showOppHand = !showOppHand },
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
-                    )
-                } else {
-                    val isGameEnding = active && state.playerState.hand.isEmpty() &&
-                                       state.playerState.deck.isEmpty() && state.aiState.deck.isEmpty()
-                    ArenaEndTurnButton(
-                        label    = when {
-                            isComboTurn  -> s.endCombo
-                            isGameEnding -> s.endGame
-                            active       -> s.endTurn
-                            else         -> s.opponentTurn
-                        },
-                        round    = "${s.round} ${state.currentTurn}",
-                        active   = active,
-                        glow     = if (isComboTurn) ChaosOrange else Gold,
-                        hint     = noMoves,
-                        onClick  = if (active) { { if (isComboTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
-                    )
                 }
-                // „Váš tah“ – pod rukou, aby nepřekryl přiblížené karty
-                ArenaTurnBanner(
-                    trigger  = turnBanner,
-                    text     = s.yourTurn,
-                    modifier = Modifier.align(Alignment.TopCenter).offset(y = 132.dp)
-                )
-                // Efekty karet: nad bojištěm a panely, pod mou rukou
-                BattleFxLayer(battleFx)
-                // Moje ruka: vějíř dole uprostřed, zmenšený/přiblížený od spodní hrany
-                ArenaHand(
-                    hand            = displayHand,
-                    isPlayerTurn    = handOpen,
-                    playerResources = if (viewingOppHand) handOwner.resources else PlayQueue.left(handOwner.resources, playQueue),
-                    onPlayCard      = { playFromHand(it) },
-                    onDiscardCard   = { viewModel.discardCard(it) },
-                    playerWallHp    = handOwner.wallHP,
-                    playerCastleHp  = handOwner.castleHP,
-                    oppResources    = handOpp.resources,
-                    oppWallHp       = handOpp.wallHP,
-                    lastPlayedType  = handOwner.lastPlayedType,
-                    onLongPressCard = { cardPreview = it },
-                    animateDraws    = gameOver == null && !skipHandDeal,
-                    deck            = handOwner.deck,
-                    canDiscard      = canDiscardNow,
-                    zoomed          = handZoom,
-                    focusKey        = handFocus,
-                    onPressCard     = { cardTouched = true; if (handZoom) handFocus = it },
-                    // První klepnutí ruku jen přiblíží (bez vybrané karty); kartu vybírá až další
-                    onTapCard       = { if (!handZoom) { handZoom = true; handFocus = null } else handFocus = it },
-                    tutorialCardBaseId = if (tutorialStep == null || isMulligan || gameOver != null) null
-                                         else tutorialStep.handCardId ?: "",
-                    modifier        = Modifier.align(Alignment.BottomCenter)
-                                              .fillMaxWidth()
-                                              .height(ARENA_HAND_BOX)
-                )
-                // Kam taženou kartu pustit (nad rukou, bez gest)
-                ArenaDragHints(canDiscard = canDiscardNow)
-            }
-        } else
-        Column(modifier = Modifier.fillMaxSize()) {
-
-            // ── Separátor – horní okraj obrazovky (oddělení od letterbox pruhu) ──
-            Image(
-                painter = painterResource(R.drawable.bg_separator),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().zIndex(1f),
-                contentScale = ContentScale.FillWidth
+        ) {
+            // Bojiště přes celou obrazovku: malba, ruka soupeře, hrady, zahraná karta
+            NewBattlefield(
+                opponentBanner    = oppBanner,
+                playerState       = state.playerState,
+                aiState           = state.aiState,
+                lastCard          = lastCard,
+                lastCardAction    = lastCardAction,
+                lastCardIsPlayer  = lastCardIsPlayer,
+                animateDraws      = gameOver == null,
+                revealedAiCard    = revealedAiCard,
+                revealedAiCardIdx = revealedAiCardIdx,
+                oppLossQueue      = aiHandLossLog,
+                modifier          = Modifier.fillMaxSize(),
+                playerWinTarget   = state.playerWinTarget,
+                aiWinTarget       = state.aiWinTarget,
+                playerMaxHand     = state.playerMaxHand,
+                aiMaxHand         = state.aiMaxHand,
+                playerCastleResId = playerCastleSet().castleRes,
+                playerWallResId   = playerCastleSet().wallRes,
+                opponentCastleResId = campaignOpponent?.let { castleSkinDrawable(it.aiCastleSkin) } ?: viewModel.opponentCastleResId.value,
+                opponentWallResId   = campaignOpponent?.let { wallSkinDrawable(it.aiWallSkin) } ?: viewModel.opponentWallResId.value,
+                opponentCardBackResId = oppCardBack,
+                backgroundResId   = viewModel.battleBackgroundResId.value,
+                arena             = true,
+                tutorialTargets   = tutorialTargets
             )
-
-            // ── Top bar ───────────────────────────────────────────────────────
-            NewTopBar(
-                playerDeckSize = state.playerState.deck.size,
-                aiDeckSize     = state.aiState.deck.size,
-                opponentCardBackResId = campaignOpponent?.let { cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value,
-                isPlayerTurn   = state.activePlayer == ActivePlayer.PLAYER,
-                isComboTurn    = isComboTurn,
-                currentTurn    = state.currentTurn,
-                playerLabel    = PlayerProfileManager.profile?.name   ?: LocalStrings.current.logActorPlayer,
-                playerAvatar   = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
-                playerLevel    = PlayerProfileManager.profile?.level  ?: -1,
-                opponentLabel  = campaignOpponent?.displayName ?: LocalStrings.current.enemy,
-                opponentAvatar = campaignOpponent?.portrait ?: viewModel.randomOpponentAvatar.value,
-                onMenu         = {
+            // Ztmavení okrajů: nahoře pod rohovými panely, dole pod rukou – střed zůstává světlý
+            Box(
+                Modifier.fillMaxSize().background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.5f), 0.24f to Color.Transparent,
+                        0.66f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f)
+                    )
+                )
+            )
+            // Kamenná zeď (parapet) přes celou šířku dole – ruka na ní „leží“ (bez ní karty
+            // visely ve vzduchu nad krajinou). Výška podle šířky (~75 dp na 800 dp).
+            ArenaStoneEdge()
+            ArenaPlayerCorner(
+                state    = state.playerState,
+                avatar   = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
+                name     = PlayerProfileManager.profile?.name ?: s.logActorPlayer,
+                active   = active,
+                deckSize = state.playerState.deck.size,
+                maxHand  = state.playerMaxHand,
+                passives = playerPassives,
+                // Zaměřená nebo tažená karta → v panelu se rozsvítí surovina, kterou stojí
+                inspected = if (viewingOppHand) null
+                            else dragCard
+                                ?: handFocus?.takeIf { handZoom }?.let { k -> displayHand.firstOrNull { it.id == k.substringBefore("#dup") } },
+                tutorialTargets = tutorialTargets,
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 10.dp)
+            )
+            ArenaOpponentCorner(
+                state    = state.aiState,
+                avatar   = campaignOpponent?.portrait ?: viewModel.randomOpponentAvatar.value,
+                name     = campaignOpponent?.displayName ?: s.enemy,
+                active   = gameOver == null && state.activePlayer != ActivePlayer.PLAYER,
+                deckSize = state.aiState.deck.size,
+                maxHand  = state.aiMaxHand,
+                cardBackResId = oppCardBack,
+                passives = if (campaignOpponent == null) aiPassives else emptyList(),
+                bannerSkin = oppBanner,
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 10.dp)
+            )
+            ArenaMenuButtons(
+                onMenu = {
                     when {
                         reviewMode && onExitReview != null -> onExitReview()
                         reviewMode                         -> reviewMode = false
                         else                               -> showMenuConfirm = true
                     }
                 },
-                playerPassives = playerPassives,
-                aiPassives     = if (campaignOpponent == null) aiPassives else emptyList(),
-                playerAuras    = state.playerState.auras.toList(),
-                glowPlayerAuras = TutTarget.AURAS in tutorialTargets,
-                aiAuras        = state.aiState.auras.toList()
+                onLog    = { showLog = true },
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp)
             )
-
-            // ── Separátor – dolní okraj top baru ─────────────────────────────
-            Image(
-                painter = painterResource(R.drawable.bg_separator),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().zIndex(1f),
-                contentScale = ContentScale.FillWidth
-            )
-
-            // ── Hlavní řada ───────────────────────────────────────────────────
-            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
-
-                val isPlayerActive = state.activePlayer == ActivePlayer.PLAYER && gameOver == null
-                val active         = isPlayerActive || isComboTurn
-
-                // ── Levý panel: zdroje hráče ──────────────────────────────────
-                NewResourcePanel(
-                    playerState = state.playerState,
-                    isAi        = false,
-                    modifier    = Modifier.fillMaxHeight().width(135.dp),
-                    glowMines   = TutTarget.RES_MINES in tutorialTargets,
-                    glowAmounts = TutTarget.RES_AMOUNTS in tutorialTargets,
-                    bottomSlot  = {
-                        NewPanelButton(
-                            label   = "Log",
-                            color   = Gold,
-                            active  = true,
-                            onClick = { showLog = true }
-                        )
-                    }
+            // Konec tahu / v review přepínač rukou – vpravo dole, nad ním kolo
+            if (gameOver != null) {
+                ArenaEndTurnButton(
+                    label    = if (showOppHand) s.viewMyHand else s.viewOpponentHand,
+                    round    = null,
+                    active   = true,
+                    glow     = Gold,
+                    onClick  = { showOppHand = !showOppHand },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
                 )
-
-                // ── Střed: bojiště ────────────────────────────────────────────
-                NewBattlefield(
-                    opponentBanner    = campaignOpponent?.aiBannerSkin ?: opponentBannerSkin(with(viewModel) { "${randomOpponentAvatar.value}${battleBackgroundResId.value}${opponentCastleResId.value}${opponentWallResId.value}${opponentCardBackResId.value}" }),
-                    playerState       = state.playerState,
-                    aiState           = state.aiState,
-                    lastCard          = lastCard,
-                    lastCardAction    = lastCardAction,
-                    lastCardIsPlayer  = lastCardIsPlayer,
-                    animateDraws      = gameOver == null,
-                    revealedAiCard    = revealedAiCard,
-                    revealedAiCardIdx = revealedAiCardIdx,
-                    oppLossQueue      = aiHandLossLog,
-                    modifier          = Modifier.fillMaxHeight().weight(1f),
-                    playerWinTarget   = state.playerWinTarget,
-                    aiWinTarget       = state.aiWinTarget,
-                    playerMaxHand     = state.playerMaxHand,
-                    aiMaxHand         = state.aiMaxHand,
-                    playerCastleResId = playerCastleSet().castleRes,
-                    playerWallResId = playerCastleSet().wallRes,
-                    // Kampaň: AI dostane vzhled hradu/hradby dané lokace (viz
-                    // CampaignOpponent.aiCastleSkin/aiWallSkin); mimo kampaň náhodný skin
-                    // vybraný jednou při startu hry (viewModel.opponentCastleResId/WallResId).
-                    opponentCastleResId = campaignOpponent?.let { castleSkinDrawable(it.aiCastleSkin) }
-                        ?: viewModel.opponentCastleResId.value,
-                    opponentWallResId = campaignOpponent?.let { wallSkinDrawable(it.aiWallSkin) }
-                        ?: viewModel.opponentWallResId.value,
-                    // Rub karet soupeře podle lokace kampaně (roguelike základní); mimo kampaň náhodný
-                    // vybraný jednou při startu hry (viewModel.opponentCardBackResId)
-                    opponentCardBackResId = campaignOpponent?.let { cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value,
-                    tutorialTargets = tutorialTargets,
-                    backgroundResId = viewModel.battleBackgroundResId.value
-                )
-
-                // ── Pravý panel: zdroje AI ────────────────────────────────────
-                NewResourcePanel(
-                    playerState = state.aiState,
-                    isAi        = true,
-                    modifier    = Modifier.fillMaxHeight().width(135.dp),
-                    bottomSlot  = {
-                        if (gameOver != null) {
-                            // Review mód: toggle soupeřovy ruky
-                            NewPanelButton(
-                                label   = if (showOppHand) LocalStrings.current.viewMyHand else LocalStrings.current.viewOpponentHand,
-                                color   = if (showOppHand) TealLight else Gold,
-                                active  = true,
-                                onClick = { showOppHand = !showOppHand }
-                            )
-                        } else {
-                            val s = LocalStrings.current
-                            val isGameEnding = active
-                                && state.playerState.hand.isEmpty() && state.playerState.deck.isEmpty()
-                                && state.aiState.deck.isEmpty()
-                            val btnLabel = when {
-                                isComboTurn  -> s.endCombo
-                                isGameEnding -> s.endGame
-                                else         -> s.endTurn
-                            }
-                            val btnColor = when {
-                                isComboTurn  -> Gold
-                                isGameEnding -> ChaosOrange
-                                active       -> TealLight
-                                else         -> TextMuted.copy(alpha = 0.35f)
-                            }
-                            val btnGlow = when {
-                                !active      -> null
-                                isComboTurn  -> ChaosOrange
-                                isGameEnding -> Crimson
-                                else         -> TealLight   // stejná barva jako popisek tlačítka a „Váš tah"
-                            }
-                            NewPanelButton(
-                                label     = btnLabel,
-                                color     = btnColor,
-                                active    = active,
-                                glowColor = btnGlow,
-                                onClick   = if (active) {
-                                    { if (isComboTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() }
-                                } else null
-                            )
-                        }
-                    }
+            } else {
+                val isGameEnding = active && viewModel.waitEndsGame(state)
+                ArenaEndTurnButton(
+                    label    = when {
+                        isComboTurn  -> s.endCombo
+                        isGameEnding -> s.endGame
+                        active       -> s.endTurn
+                        else         -> s.opponentTurn
+                    },
+                    round    = "${s.round} ${state.currentTurn}",
+                    active   = active,
+                    glow     = if (isComboTurn) ChaosOrange else Gold,
+                    hint     = noMoves,
+                    onClick  = if (active) { { if (isComboTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
                 )
             }
-
-            // ── Separátor – horní okraj prostoru karet ───────────────
-            Image(
-                painter = painterResource(R.drawable.bg_separator),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().zIndex(1f),
-                contentScale = ContentScale.FillWidth
+            // „Váš tah“ – pod rukou, aby nepřekryl přiblížené karty
+            ArenaTurnBanner(
+                trigger  = turnBanner,
+                text     = s.yourTurn,
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = 132.dp)
             )
-
-            // ── Ruka hráče – přes celou šířku dole ───────────────────
-            val viewingOppHand = gameOver != null && showOppHand
-            // Během mulliganu je ruka dole PRÁZDNÁ – karty jsou zatím jen
-            // v mulligan overlayi a do ruky doletí jeho vlastní animací (HANDOFF).
-            val displayHand = when {
-                isMulligan     -> emptyList()
-                viewingOppHand -> state.aiState.hand
-                else           -> state.playerState.hand
-            }
-            // Review soupeřovy ruky: podmínky (✓/✗), dostupnost i X-náhled se musí
-            // vyhodnocovat z pohledu VLASTNÍKA ruky (soupeře), ne hráče
-            val handOwner = if (viewingOppHand) state.aiState else state.playerState
-            val handOpp   = if (viewingOppHand) state.playerState else state.aiState
-            HandPanel(
-                hand             = displayHand,
-                isPlayerTurn     = handOpen,
-                isComboTurn      = if (gameOver != null) false else isComboTurn,
-                playerResources  = if (viewingOppHand) handOwner.resources else PlayQueue.left(handOwner.resources, playQueue),
-                onPlayCard       = { playFromHand(it) },
-                onDiscardCard    = { viewModel.discardCard(it) },
-                onWait           = { viewModel.waitTurn() },
-                onEndTurn        = { viewModel.endPlayerTurn() },
-                showHeader       = false,
-                playerWallHp     = handOwner.wallHP,
-                playerCastleHp   = handOwner.castleHP,
-                oppResources     = handOpp.resources,
-                oppWallHp        = handOpp.wallHP,
-                lastPlayedType   = handOwner.lastPlayedType,
-                onLongPressCard  = { cardPreview = it },
-                // review mód: přepínání rukou bez příletu; skipHandDeal: karty právě
-                // doletěly z mulliganu, nesmí se rozdat podruhé
-                animateDraws     = gameOver == null && !skipHandDeal,
-                deck             = handOwner.deck,
-                canDiscard       = canDiscardNow,
-                // "" = krok tutoriálu žádnou kartu nečeká → žádná nevypadá hratelně
+            // Efekty karet: nad bojištěm a panely, pod mou rukou
+            BattleFxLayer(battleFx)
+            // Moje ruka: vějíř dole uprostřed, zmenšený/přiblížený od spodní hrany
+            ArenaHand(
+                hand            = displayHand,
+                isPlayerTurn    = handOpen,
+                playerResources = if (viewingOppHand) handOwner.resources else PlayQueue.left(handOwner.resources, playQueue),
+                onPlayCard      = { playFromHand(it) },
+                onDiscardCard   = { viewModel.discardCard(it) },
+                playerWallHp    = handOwner.wallHP,
+                playerCastleHp  = handOwner.castleHP,
+                oppResources    = handOpp.resources,
+                oppWallHp       = handOpp.wallHP,
+                lastPlayedType  = handOwner.lastPlayedType,
+                onLongPressCard = { cardPreview = it },
+                animateDraws    = gameOver == null && !skipHandDeal,
+                deck            = handOwner.deck,
+                canDiscard      = canDiscardNow,
+                zoomed          = handZoom,
+                focusKey        = handFocus,
+                onPressCard     = { cardTouched = true; if (handZoom) handFocus = it },
+                // První klepnutí ruku jen přiblíží (bez vybrané karty); kartu vybírá až další
+                onTapCard       = { if (!handZoom) { handZoom = true; handFocus = null } else handFocus = it },
                 tutorialCardBaseId = if (tutorialStep == null || isMulligan || gameOver != null) null
                                      else tutorialStep.handCardId ?: "",
-                modifier         = Modifier.fillMaxWidth().height(152.dp)
-                                           .paint(
-                                               painterResource(R.drawable.hand_background),
-                                               contentScale = ContentScale.Crop
-                                           )
+                modifier        = Modifier.align(Alignment.BottomCenter)
+                                          .fillMaxWidth()
+                                          .height(ARENA_HAND_BOX)
             )
+            // Kam taženou kartu pustit (nad rukou, bez gest)
+            ArenaDragHints(canDiscard = canDiscardNow)
         }
 
-        // Klasické rozložení: efekty nad bojištěm a panely, pruh ruky dole zůstává volný
-        if (!arenaUi) BattleFxLayer(battleFx, handBand = 152.dp)
         BattleFxTopLayer(battleFx)
 
         // ── Dialogy a overlay ─────────────────────────────────────────────────

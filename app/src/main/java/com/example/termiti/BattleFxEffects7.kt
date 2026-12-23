@@ -438,3 +438,79 @@ internal fun BattleFx.mudRoad() {
         t < E
     }
 }
+
+// ── Svatyně (171) ───────────────────────────────────────────────────────────
+private const val CANDLE = 0xFFB450
+/** Skupiny svíček v podílech obrázku (tools/fx_svatyne.py je vypíše), krystal je na (.497, .49). */
+private val CANDLES = listOf(.215 to .755, .803 to .755, .285 to .6, .692 to .6)
+
+/** Svatyňka stojící patou na [y0]; [lit] = rozsvícení 0–1, [c] = kolik skupin svíček hoří (0–4), [z] = zář krystalu. */
+private fun BattleFx.drawShrine(g: G, x: Double, y0: Double, zh: Double, k: Double, lit: Double, c: Double, z: Double) {
+    val w = zh * I.svatyne.w / I.svatyne.h; val top = y0 - zh; val cy = top + zh * .49
+    g.alpha = k; g.img(I.svatyneTma, x - w / 2, top, w, zh)
+    if (lit > 0) { g.alpha = k * lit; g.img(I.svatyne, x - w / 2, top, w, zh) }
+    g.add {
+        for ((i, p) in CANDLES.withIndex()) { val q = clamp(c - i); if (q <= 0) continue
+            val px = x + (p.first - .5) * w; val py = top + p.second * zh; val fl = .85 + .15 * sin(T * 13 + i * 2.1) * sin(T * 7.3 + i)
+            g.alpha = .5 * k * q * fl; g.blit(glow(CANDLE), px, py, zh * .42, zh * .3)
+            for (j in -2..2) { g.alpha = k * q * (.75 + .25 * sin(T * 17 + i * 3 + j * 2)); g.blit(glow(0xFFE6AA), px + j * w * .034, py - zh * .022 - (j and 1) * zh * .012, zh * .022, zh * .05) }
+        }
+        if (z > 0) {
+            g.alpha = .55 * k * z; g.blit(glow(RUNE), x, cy, zh * 1.05)
+            g.alpha = .9 * k * z; g.blit(glow(0xE6FAFF), x, cy, zh * .13, zh * .3)
+        }
+    }
+}
+
+/** Kde svatyňka stojí: před vlastními hradbami. */
+private fun BattleFx.shrineX(): Double { val b = ownW(); return b.cx + dir * (b.s * .2 + 62) }
+
+/**
+ * Svatyně: kamenná svatyňka z karty vyroste v mlze před hradbami, po skupinách se zapálí svíčky a rozzáří se krystal.
+ * Z něj vyletí tři světla (tři kola aury), zakrouží nad střechou a vletí do vlastního hradu.
+ */
+internal fun BattleFx.shrine() {
+    val d = dir; val x = shrineX(); val y0 = GY + 10; val zh = 225.0; val cy = y0 - zh * .51; val s = src(); val hx = s.cx; val hy = GY - s.s * s.hv * .8
+    val C = .55; val B = 1.2; val E = 2.9; var t = 0.0; dimTo = .55
+    val warm = light(x, GY - 40, 260, 0, CANDLE); val blue = light(x, cy, 420, 0, RUNE)
+    snd(FxSnd.KAMEN, .5)
+    for (i in 0..3) at(C + i * .13) { val (u, v) = CANDLES[i]; val px = x + (u - .5) * zh * .85; val py = y0 - zh * (1 - v); snd(FxSnd.OHEN, .22); repeat(6) { spark(px + rnd(-14, 14), py - 6, rnd(-30, 30), rnd(-90, -30), pickC(CANDLE, 0xFFE6AA), rnd(.25, .5), 60, rnd(1, 2)) } }
+    at(B) {
+        snd(FxSnd.KRYSTAL, .9); snd(FxSnd.KOUZLO, .5); shake = max(shake, 2.5); flash = max(flash, .05); flashC = RUNE_L
+        spr(glow(RUNE_L), x, cy, 30, 330, .4, add = true, al = .8, rot = 0.0, ease = 1)
+        repeat(26) { val a = rnd(0, FX_TAU); spark(x, cy, cos(a) * rnd(50, 260), sin(a) * rnd(40, 200), pickC(RUNE, RUNE_L), rnd(.35, .8), 120, rnd(1, 2.4)) }
+    }
+    // tři světla: krouží nad střechou, pak jedno po druhém do hradu
+    for (i in 0..2) { val t0 = B + .18 + i * .1; val go = B + .62 + i * .17; val F = go - t0; val a0 = i / 3.0 * FX_TAU; val oy = y0 - zh - 34
+        fun orbX(q: Double) = lerp(x, x + cos(a0 + q * 5.2) * 74, eo(clamp(q * 1.8)))
+        fun orbY(q: Double) = lerp(cy, oy + sin(a0 + q * 5.2) * 20, eo(clamp(q * 1.8)))
+        at(t0) { var q = 0.0; cust({ g -> g.add { val px = orbX(q); val py = orbY(q); g.alpha = .65; g.blit(glow(RUNE), px, py, 78); g.alpha = 1.0; g.blit(glow(0xFFFFFF), px, py, 22) } }) { dt -> q += dt / F
+            if (R() < dt * 45) spark(orbX(q), orbY(q), rnd(-16, 16), rnd(-10, 30), RUNE_L, rnd(.25, .5), 0, rnd(1, 2)); q < 1 } }
+        at(go) { wisp(orbX(1.0), orbY(1.0), hx + (i - 1) * 26, hy, .5, RUNE, 42.0, bow = d * 70.0) { snd(FxSnd.KRYSTAL, .35 + i * .1); spr(glow(RUNE), hx, hy, 60, 230, .35, add = true, al = .5, rot = 0.0, ease = 1) } }
+    }
+    cust({ g ->
+        val rise = eo(clamp(t / .5)); val k = clamp((E - t) / .45); val c = clamp((t - C) / .52) * 4; val z = eo(clamp((t - B) / .3)) * (.85 + .15 * sin(T * 6))
+        // paprsky z krystalu za svatyňkou
+        if (z > 0) g.add { for (i in 0 until 9) { val a = i / 9.0 * FX_TAU + t * .22; g.alpha = .2 * k * z * (.6 + .4 * sin(t * 3 + i * 1.9)); g.at(x, cy, a) { g.img(glow(RUNE), 10, -13, 330, 26) } } }
+        g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (y0 + 1).toFloat())
+        drawShrine(g, x, y0 + zh * (1 - rise), zh, k, clamp(c * .1 + z * .7), c, z)
+        g.c.restore()
+        // mlha u paty
+        g.add { for (i in 0 until 6) { g.alpha = .15 * k * clamp(t * 4); g.blit(glow(0x8CB4DC), x + (i - 2.5) * 62 + sin(t * 1.1 + i * 1.7) * 26, y0 - 8 - (i and 1) * 10, 210, 52) } }
+    }) { dt ->
+        t += dt; val k = clamp((E - t) / .5); warm.i = .5 * clamp((t - C) / .5) * k; blue.i = .85 * clamp((t - B) / .2) * k
+        if (t < .5 && R() < dt * 45) { dust(x + rnd(-90, 90), GY + 2, 1, .6); shake = max(shake, 1.8) }
+        if (t > B && t < E - .4 && R() < dt * 24) spark(x + rnd(-80, 80), y0 - rnd(0, zh), rnd(-8, 8), rnd(-80, -25), RUNE_L, rnd(.4, .9), 0, rnd(1, 2))
+        if (t > E - .45 && R() < dt * 90) spark(x + rnd(-90, 90), y0 - rnd(0, zh), rnd(-20, 20), rnd(-140, -50), pickC(RUNE, RUNE_L, CANDLE), rnd(.4, .8), 0, rnd(1, 2.4))
+        if (t > E - .6) dimTo = 0.0; if (t < E) true else { warm.dead = true; blue.dead = true; false }
+    }
+}
+
+/** Tik Svatyně: menší svatyňka se rozsvítí na svém místě a krystal pošle jedno světlo do hradu. */
+internal fun BattleFx.shrineTick() {
+    val x = shrineX(); val y0 = GY + 10; val zh = 150.0; val cy = y0 - zh * .51; val s = src(); val hx = s.cx; val hy = GY - s.s * s.hv * .8; val E = 1.35; var t = 0.0; val l = light(x, cy, 260, 0, RUNE)
+    at(.3) { snd(FxSnd.KRYSTAL, .5); spr(glow(RUNE_L), x, cy, 20, 170, .3, add = true, al = .7, rot = 0.0, ease = 1)
+        wisp(x, cy, hx, hy, .55, RUNE, 40.0, bow = dir * 90.0) { spr(glow(RUNE), hx, hy, 50, 210, .35, add = true, al = .5, rot = 0.0, ease = 1); repeat(8) { spark(hx + rnd(-30, 30), hy + rnd(-10, 30), rnd(-20, 20), rnd(-110, -40), RUNE_L, rnd(.4, .7), 0, rnd(1, 2)) } } }
+    cust({ g -> val k = env(t, .25, E, .4); val z = clamp((t - .2) / .2); if (k > 0) drawShrine(g, x, y0, zh, k, .3 + .7 * z, 4.0, z) }) { dt ->
+        t += dt; l.i = .6 * clamp((t - .2) / .2) * clamp((E - t) / .4); if (t < E) true else { l.dead = true; false } }
+}

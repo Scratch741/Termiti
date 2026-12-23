@@ -129,6 +129,7 @@ fun CampaignLocationScreen(
                     // padding UVNITŘ posuvné řady: horizontalScroll ořezává na šířku řady,
                     // záře krajních karet by jinak byla useknutá
                     modifier              = Modifier
+                        .moreArrows(scrollState)
                         .horizontalScroll(scrollState)
                         .padding(horizontal = LOCATION_GLOW),
                     horizontalArrangement = Arrangement.spacedBy(gap),

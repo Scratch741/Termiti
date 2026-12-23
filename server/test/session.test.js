@@ -58,6 +58,37 @@ for (const [name, act] of Object.entries(rejected)) {
   });
 }
 
+test('oba hráči začínají tah s plným časem a TURN_TIMER říká, čí je', () => {
+  const { g, a, b } = startGame();
+  for (const [side, turn] of [['A', 1], ['B', 1], ['A', 2], ['B', 2]]) {
+    assert.equal(g.activeSide, side); assert.equal(g.turnNumber, turn);
+    for (const ws of [a, b]) {
+      const st = ws.sent.filter(m => m.type === 'GAME_STATE').pop();
+      assert.equal(st.activeSide, side); assert.equal(st.turnPaused, true); assert.equal(st.turnRemainingMs, 45_000);
+      ws.sent.length = 0;
+    }
+    g.handleAction(side, 'TURN_READY', { turn });
+    for (const ws of [a, b]) {
+      const t = ws.sent.find(m => m.type === 'TURN_TIMER');
+      assert.equal(t.activeSide, side); assert.ok(t.turnRemainingMs > 44_900 && t.turnRemainingMs <= 45_000);
+    }
+    g.turnStartedAt -= 12_000;   // hráč 12 s přemýšlel
+    g.handleAction(side, 'END_TURN', {});
+  }
+});
+
+test('zpožděný stav comba nese aktuální čas, ne čas z fronty', () => {
+  const { g, b } = startGame();
+  g.handleAction('A', 'TURN_READY', { turn: 1 });
+  b.sent.length = 0;
+  g._sendStateBothPaced('A'); g._sendStateBothPaced('A');   // druhý čeká ve frontě
+  g.turnStartedAt -= 5_000;
+  clearTimeout(g._revealTimer.B); g._revealTimer.B = null; g._pumpRevealQueue('B');
+  const left = b.sent.filter(m => m.type === 'GAME_STATE').map(m => m.turnRemainingMs);
+  assert.equal(left.length, 2);
+  assert.ok(left[1] <= 40_000, `zbývá ${left[1]} ms`);
+});
+
 test('po odmítnuté akci tah opravdu vyprší', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
   const { g } = startGame();
@@ -167,6 +198,26 @@ test('limit kol: 60. kolo se ještě dohraje, pak vyhraje vyšší hrad', () => 
   assert.equal(winner, 'A');
 });
 
+test('předání tahu ukončí hru, jen když soupeř přeskočil, nebo v posledním tahu', () => {
+  const { g } = startGame();
+  const flag = side => g._buildStateFor(side).passEndsGame;
+  g.activeSide = 'A';
+  assert.equal(flag('A'), false, 'plné balíčky');
+  g.state.A.deck = []; g.state.B.deck = [];
+  assert.equal(flag('A'), false, 'soupeř ještě nepřeskočil');
+  g.handleAction('A', 'SKIP_TURN', {});
+  assert.notEqual(g.phase, 'ended');
+  assert.equal(flag('A'), false, 'není na tahu');
+  assert.equal(flag('B'), true, 'soupeř přeskočil');
+  g.actedThisTurn.B = true;
+  assert.equal(flag('B'), false, 'po zahrané kartě se tah jen předá');
+  g.turnNumber = 60;
+  assert.equal(flag('B'), true, 'poslední tah posledního kola');
+  g.turnNumber = 5; g.actedThisTurn.B = false;
+  g.handleAction('B', 'SKIP_TURN', {});
+  assert.equal(g.phase, 'ended');
+});
+
 // Podpora aur a kleteb (188–193)
 function playCard(g, id) {
   const { makeInstance, CARD_MAP } = require(path.join(dir, 'game', 'cards'));
@@ -263,4 +314,31 @@ test('Zloděj run ukradne vybranou auru; bez aur dá chaos', () => {
   const h = startGame(); const before = h.g.state.A.resources.CHAOS;
   playCard(h.g, '195');
   assert.equal(h.g.state.A.resources.CHAOS, before + 3);
+});
+
+test('Otrávený šíp sesílá vlastní kletbu, která běží vedle Moru', () => {
+  const { applyEffects, applyAuraTicks, generateResources } = require(path.join(dir, 'game', 'engine'));
+  const { g } = startGame();
+  const card = id => ALL_CARDS.find(c => c.id === id);
+  const [me, opp] = [g.state.A, g.state.B];
+  opp.auras = []; opp.castleHP = 40; opp.wallHP = 0;
+  applyEffects([...card('C50').effects, ...card('196').effects], me, opp, new Map(), null);
+  assert.deepEqual(opp.auras.map(a => [a.kind, a.turnsLeft, a.amount]), [['PLAGUE', 3, 3], ['POISON', 2, 2]]);
+  const hp = opp.castleHP;
+  applyAuraTicks(generateResources(opp), opp, me);
+  assert.equal(opp.castleHP, hp - 5);
+});
+
+test('Rozbahněná cesta sesílá vlastní kletbu, která běží vedle Ochromení', () => {
+  const { applyEffects, applyAuraTicks, generateResources } = require(path.join(dir, 'game', 'engine'));
+  const { g } = startGame();
+  const card = id => ALL_CARDS.find(c => c.id === id);
+  const [me, opp] = [g.state.A, g.state.B];
+  opp.auras = []; me.castleHP = 40; me.wallHP = 0;
+  applyEffects([...card('163').effects, ...card('197').effects], me, opp, new Map(), null);
+  assert.deepEqual(opp.auras.map(a => [a.kind, a.turnsLeft, a.amount]), [['CRIPPLE', 2, 3], ['MUD', 2, 2]]);
+  applyAuraTicks(generateResources(opp), opp, me);
+  me.wallHP = 0; const hp = me.castleHP;
+  applyEffects([{ type: 'AttackPlayer', amount: 8 }], opp, me, new Map(), null);
+  assert.equal(me.castleHP, hp - 3);   // 8 − 3 − 2
 });

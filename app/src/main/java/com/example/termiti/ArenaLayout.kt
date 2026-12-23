@@ -80,7 +80,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ─── TEST rozložení bojiště „Aréna“ (GameSettings.arenaLayout) ────────────────
+// ─── Rozložení bojiště „Aréna“ ────────────────
 //
 // Bojiště přes celou obrazovku. Prvky jsou ve stylu „Obsidián a bronz“ (ObsidianBronze.kt,
 // schválený u Tvorby balíčku): černé sklo, tenké bronzové hrany, kosočtverce, Cinzel.
@@ -236,7 +236,7 @@ private fun Modifier.arenaStatPlate(): Modifier {
  * Strana, která je na tahu, má kolem prstence pulzující záři své barvy.
  */
 @Composable
-private fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, active: Boolean) {
+internal fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, active: Boolean) {
     val side = arenaSideColor(isPlayer)
     // Pulz běží jen u strany na tahu (dřív obě strany pořád → nekonečné snímky navíc)
     val pulse = if (active) rememberInfiniteTransition(label = "portraitGlow").animateFloat(

@@ -355,11 +355,12 @@ internal fun auraWorth(a: Aura): Int = when (a.kind) {
     AURA_FORGE      -> a.amount * a.turnsLeft / 2
     AURA_OBSERVATORY -> 4 * a.turnsLeft
     AURA_SINKHOLE   -> -a.amount * a.turnsLeft / 2
-    AURA_CRIPPLE    -> -a.amount * a.turnsLeft * 2
+    AURA_CRIPPLE, AURA_MUD -> -a.amount * a.turnsLeft * 2
     AURA_LEECH      -> -a.amount * a.turnsLeft * 2
     AURA_PRICE      -> -a.amount * 6
     AURA_HEX        -> -a.amount * a.turnsLeft
     AURA_BLEED      -> -a.amount * a.turnsLeft
+    AURA_POISON     -> -a.amount * a.turnsLeft
     AURA_WATCH      -> -a.amount * a.turnsLeft / 2
     in MINE_BLOCK_AURAS -> -7 * a.turnsLeft * MINE_BLOCK_AURAS.getValue(a.kind).size
     AURA_FOREMAN    -> a.amount * a.turnsLeft

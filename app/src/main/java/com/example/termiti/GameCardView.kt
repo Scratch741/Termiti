@@ -955,18 +955,11 @@ private fun CardViewTextured(
             )
         }
 
-        // Vrstva 5b: ikony stavu (generováno / splněno / combo) – vpravo nahoře, nebo podle
-        // nastavení vlevo pod cenou (v ruce kartu zprava překrývá další karta)
-        val badgesLeft = GameSettings.cardBadgesLeft
+        // Vrstva 5b: ikony stavu (generováno / splněno / combo) – vlevo pod cenou
+        // (v ruce kartu zprava překrývá další karta)
         Column(
-            modifier = Modifier
-                .align(if (badgesLeft) Alignment.TopStart else Alignment.TopEnd)
-                .padding(
-                    top   = if (badgesLeft) 23.dp else 8.dp,
-                    start = if (badgesLeft) 4.dp else 0.dp,
-                    end   = if (badgesLeft) 0.dp else 8.dp
-                ),
-            horizontalAlignment = if (badgesLeft) Alignment.Start else Alignment.End,
+            modifier = Modifier.align(Alignment.TopStart).padding(top = 23.dp, start = 4.dp),
+            horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // Kopie: rám má barvu podle ceny (Zrcadlo magií, Klon surovinou originálu),

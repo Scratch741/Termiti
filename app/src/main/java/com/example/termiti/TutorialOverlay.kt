@@ -118,11 +118,11 @@ internal val TUTORIAL_STEPS: List<TutStep> = listOf(
 
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_CASTLE, TutTarget.ENEMY_CASTLE)) { s, g -> s.tutGoal.format(g.playerWinTarget) },
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_WALL))  { s, _ -> s.tutCastle },
-    TutStep(TutExpect.Info, setOf(TutTarget.RES_AMOUNTS))  { s, _ -> if (GameSettings.arenaLayout) s.tutResourcesArena else s.tutResources },
-    TutStep(TutExpect.Info, setOf(TutTarget.RES_MINES))    { s, _ -> if (GameSettings.arenaLayout) s.tutMinesArena else s.tutMines },
+    TutStep(TutExpect.Info, setOf(TutTarget.RES_AMOUNTS))  { s, _ -> s.tutResourcesArena },
+    TutStep(TutExpect.Info, setOf(TutTarget.RES_MINES))    { s, _ -> s.tutMinesArena },
     // Aréna: tutoriál učí tažení (ArenaHand ho v tutoriálu zapne vždy) – nahoru zahrát, dolů zahodit
     TutStep(TutExpect.Play("012"), setOf(TutTarget.RES_AMOUNTS)) { s, _ ->
-        (if (GameSettings.arenaLayout) s.tutPlayMobilizeDrag else s.tutPlayMobilize).format(cardName("012")) },
+        s.tutPlayMobilizeDrag.format(cardName("012")) },
     TutStep(TutExpect.Play("007"), setOf(TutTarget.ENEMY_CASTLE)) { s, _ -> s.tutPlayStrike.format(cardName("007")) },
     TutStep(TutExpect.Opponent) { s, _ -> s.tutOpponentTurn },
 
@@ -134,7 +134,7 @@ internal val TUTORIAL_STEPS: List<TutStep> = listOf(
     TutStep(TutExpect.Info) { s, _ -> s.tutPileLog },
     TutStep(TutExpect.Info, setOf(TutTarget.PLAYER_CASTLE, TutTarget.AURAS)) { s, _ -> s.tutAuraTick },
     TutStep(TutExpect.Discard("132"), setOf(TutTarget.RES_AMOUNTS)) { s, _ ->
-        (if (GameSettings.arenaLayout) s.tutDiscardMercDrag else s.tutDiscardMerc).format(cardName("132")) },
+        s.tutDiscardMercDrag.format(cardName("132")) },
     TutStep(TutExpect.Play("001"), setOf(TutTarget.ENEMY_CASTLE)) { s, _ -> s.tutPlayQuick.format(cardName("001")) },
     TutStep(TutExpect.Play("047"), setOf(TutTarget.ENEMY_CASTLE)) { s, _ -> s.tutPlayOgre.format(cardName("047")) },
     TutStep(TutExpect.Opponent) { s, _ -> s.tutOpponentAgain },

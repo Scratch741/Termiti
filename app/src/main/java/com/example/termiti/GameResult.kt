@@ -25,3 +25,6 @@ fun GameResult.isPlayerWin() = this == GameResult.AI_CASTLE_DESTROYED
                              || this == GameResult.PLAYER_CASTLE_BUILT
                              || this == GameResult.PLAYER_HP_WINS
                              || this == GameResult.PLAYER_HP_WINS_TURN_LIMIT
+
+/** Remíza – stejně vysoké hrady, nebo oba padly naráz. */
+val GameResult?.isDraw: Boolean get() = this == GameResult.DRAW || this == GameResult.DRAW_BOTH_DEAD

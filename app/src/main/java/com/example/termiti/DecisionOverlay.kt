@@ -159,8 +159,9 @@ fun DecisionOverlay(
                     }
                 } else {
                     // ── Výběr karet – kliknutím se vybere; při přeplnění scrollovatelné ──
+                    val scroll = rememberScrollState()
                     Row(
-                        modifier              = Modifier.horizontalScroll(rememberScrollState()),
+                        modifier              = Modifier.moreArrows(scroll).horizontalScroll(scroll),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         decision.options.forEach { card ->

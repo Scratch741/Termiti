@@ -379,7 +379,7 @@ private fun OverviewTab(profile: PlayerProfile, onProfileChanged: () -> Unit) {
 }
 
 @Composable
-private fun StatTile(@DrawableRes iconRes: Int, value: String, label: String, modifier: Modifier = Modifier) {
+internal fun StatTile(@DrawableRes iconRes: Int, value: String, label: String, modifier: Modifier = Modifier) {
     TexturedPanel(R.drawable.plain_button, modifier.height(50.dp)) {
         // Popisek na střed pod ikonou s číslem: vedle ikony by různě dlouhé popisky posouvaly každou dlaždici jinam
         Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {

@@ -252,13 +252,14 @@ fun aiChooseAction(
             AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
             AURA_HEX        -> 2 + fx.amount * fx.turns
             AURA_BLEED      -> 6 + fx.amount * fx.turns * 3 / 4 / 4 + (if (oppLowHp) 10 else 0)
+            AURA_POISON     -> 6 + fx.amount * fx.turns * 3 / 4 / 4 + (if (oppLowHp) 10 else 0)
             AURA_WATCH      -> 1 + fx.amount * fx.turns * 2 / 3
             // Stavbyvedoucí: sleva jen na karty STAVBA, které AI má (v ruce / balíčku)
             AURA_FOREMAN    -> if (ai.auras.any { it.kind == AURA_FOREMAN }) 0
                                else ((ai.hand + ai.deck).count { it.type == "Stavba" }.coerceAtMost(fx.turns) * fx.amount * 2 - 1)
             AURA_PRICE      -> 3 + opponent.hand.size * fx.amount * 2
             AURA_LEECH      -> scoreEffect(CardEffect.StealCastle(fx.amount * fx.turns * 3 / 4)) - 1
-            AURA_CRIPPLE    -> if (opponent.auras.any { it.kind == AURA_CRIPPLE }) 0 else 4 + (if (aiLowHp) 10 else 0)
+            AURA_CRIPPLE, AURA_MUD -> if (opponent.auras.any { it.kind == fx.kind }) 0 else 4 + (if (aiLowHp) 10 else 0)
             AURA_LEGION     -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) + fx.turns * 2 * LEGION_SKELETONS - 3
             AURA_SHRINE     -> scoreEffect(CardEffect.AddResource(ResourceType.MAGIC, fx.amount * fx.turns * 3 / 4)) - 1
             AURA_QUARRY     -> scoreEffect(CardEffect.AddResource(ResourceType.STONES, fx.amount * fx.turns * 3 / 4)) - 1

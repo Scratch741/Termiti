@@ -52,6 +52,19 @@ class AuraCards2Test {
         assertEquals(wall - 9, me.wallHP)                                // po 2 kolech bez postihu
     }
 
+    /** Rozbahněná cesta: vlastní druh, sčítá se s Ochromením, drží do konce tahu a Očista vrátí jen její postih. */
+    @Test fun mudRunsBesideCripple() {
+        val me = PlayerState(); val opp = PlayerState(castleHP = 40, wallHP = 10)
+        applyEffects(listOf(CardEffect.AddAura(AURA_CRIPPLE, 2, 3, onOpponent = true), CardEffect.AddAura(AURA_MUD, 2, 2, onOpponent = true)), me, opp, emptyList())
+        assertEquals(listOf(AURA_CRIPPLE to 3, AURA_MUD to 2), opp.auras.map { it.kind to it.amount })
+        startTurn(opp, me); startTurn(opp, me)
+        assertEquals(5, opp.damageMalus)
+        val mud = opp.auras.first { it.kind == AURA_MUD }
+        assertEquals(0, mud.turnsLeft)
+        undoTurnBonus(opp, mud)
+        assertEquals(3, opp.damageMalus)
+    }
+
     @Test fun crippleAppliesToCampTickToo() {
         val me = PlayerState(); val opp = PlayerState(castleHP = 40, wallHP = 0)
         opp.addAura(AURA_CAMP, 2, 5); opp.addAura(AURA_CRIPPLE, 2, 3)

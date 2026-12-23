@@ -80,7 +80,7 @@ fun CampaignResultScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = screenHeight)
-                .verticalScroll(rememberScrollState())
+                .run { val st = rememberScrollState(); scrollRail(st, 0.dp).verticalScroll(st) }
                 // odsazení od kamenného rámu jako na ostatních obrazovkách kampaně + rezerva,
                 // aby nadpis ani tlačítka nelícovaly s rámem
                 .padding(

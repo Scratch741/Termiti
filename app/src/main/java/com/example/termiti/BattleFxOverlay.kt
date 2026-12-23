@@ -663,6 +663,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_OBSERVATORY -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { observatoryTick() } }
             AURA_SINKHOLE   -> fx.start(FxRun(bld(isPlayer, true), -d)) { at(w) { sinkholeTick() } }
             AURA_CRIPPLE    -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick() } }
+            AURA_MUD        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick(0x8A5A2C, 0xE0B880) } }
             AURA_LEECH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { leechTick() } }
             AURA_PRICE      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick() } }
             AURA_HEX        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick(0xB46EFF, 0xE0B4FF) } }
@@ -672,6 +673,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_ALTAR      -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { altarTick() } }
             AURA_FOREMAN    -> fx.start(FxRun(bld(!isPlayer, false), d)) { at(w) { priceTick(0xFFC83C, 0xFFF0A0) } }
             AURA_BLEED      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { bleedTick() } }
+            AURA_POISON     -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { plagueTick() } }
             AURA_WATCH      -> {
                 // počítadlo útoku oběti drží původní hodnotu, každý zásah šípu ubere díl (landRes)
                 val k = (if (isPlayer) 0 else 4) + 1
@@ -776,7 +778,7 @@ internal const val BUILD_JOLT_SKIP = .12
 
 /** Okamžik dopadu animace tiku aury od jejího začátku (s) – měří BattleFxTest.printAuraTickHits. */
 private val AURA_HIT_S = mapOf(
-    AURA_CAMP to .82, AURA_PLAGUE to .57, AURA_LEECH to .05, AURA_PRICE to .2, AURA_HEX to .2, AURA_BLEED to .47,
+    AURA_CAMP to .82, AURA_PLAGUE to .57, AURA_POISON to .57, AURA_LEECH to .05, AURA_PRICE to .2, AURA_HEX to .2, AURA_BLEED to .47,
     AURA_SINKHOLE to .37, AURA_LEGION to .70, AURA_MASONS to .23, AURA_WATCH to .5)
 
 /** Prokletá brána: za jak dlouho po zahrání útoku brána odpoví (s) – útok mezitím dopadne. */

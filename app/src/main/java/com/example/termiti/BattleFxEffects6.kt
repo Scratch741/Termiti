@@ -269,11 +269,11 @@ internal fun BattleFx.sinkholeTick() {
     }
 }
 
-/** Tik Ochromení: kolem hradu oběti se zatočí modré runy (jeho útoky jsou v tomto tahu slabší). */
-internal fun BattleFx.crippleTick() {
+/** Tik Ochromení: kolem hradu oběti se zatočí modré runy (jeho útoky jsou v tomto tahu slabší). Rozbahněná cesta: totéž v barvě bahna. */
+internal fun BattleFx.crippleTick(halo: Int = 0x5A8CFF, rune: Int = 0xC8DCFF) {
     val b = target; val x = b.cx; val y = GY - b.s * .8; var t = 0.0; val E = 1.3; snd(FxSnd.KOV, .45); at(.15) { snd(FxSnd.TEMNY, .4) }
     cust({ g -> val k = clamp(t / .3) * clamp((E - t) / .4)
-        g.add { g.alpha = .4 * k; g.blit(glow(0x5A8CFF), x, y, 200); for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * 2.5; g.alpha = k; g.blit(glow(0xC8DCFF), x + cos(a) * 100, y + sin(a) * 30, 16) } } }) { dt -> t += dt; t < E }
+        g.add { g.alpha = .4 * k; g.blit(glow(halo), x, y, 200); for (i in 0 until 10) { val a = i / 10.0 * FX_TAU + t * 2.5; g.alpha = k; g.blit(glow(rune), x + cos(a) * 100, y + sin(a) * 30, 16) } } }) { dt -> t += dt; t < E }
 }
 
 /**

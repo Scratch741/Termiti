@@ -517,7 +517,7 @@ fun extendAuras(self: PlayerState, turns: Int) {
 fun applyAuraBonuses(fired: List<Aura>, self: PlayerState) {
     for (a in fired) when (a.kind) {
         AURA_BLOOD_MOON -> self.attackBonusTurn += a.amount
-        AURA_CRIPPLE    -> self.damageMalusTurn += a.amount
+        AURA_CRIPPLE, AURA_MUD -> self.damageMalusTurn += a.amount
     }
 }
 
@@ -532,6 +532,7 @@ fun applyAuraTick(a: Aura, self: PlayerState, opponent: PlayerState, allCards: L
         AURA_CAMP   -> applyEffects(listOf(CardEffect.AttackPlayer(a.amount)), self, opponent, emptyList())
         AURA_PLAGUE -> if (!self.warded) self.castleHP -= a.amount
         AURA_BLEED  -> if (!self.warded) self.castleHP -= a.amount
+        AURA_POISON -> if (!self.warded) self.castleHP -= a.amount
         // Strážní věže: oběť ztratí útok
         AURA_WATCH  -> self.resources[ResourceType.ATTACK] = ((self.resources[ResourceType.ATTACK] ?: 0) - a.amount).coerceAtLeast(0)
         // Stavbyvedoucí: náhodná karta STAVBA v ruce zlevní o 1
@@ -607,7 +608,7 @@ fun undoTurnBonus(p: PlayerState, a: Aura) {
     if (a.kind !in p.lastAuraTick) return
     when (a.kind) {
         AURA_BLOOD_MOON -> if (p.attackBonusTurn > 0) p.attackBonusTurn -= minOf(a.amount, p.attackBonusTurn)
-        AURA_CRIPPLE    -> if (p.damageMalusTurn > 0) p.damageMalusTurn -= minOf(a.amount, p.damageMalusTurn)
+        AURA_CRIPPLE, AURA_MUD -> if (p.damageMalusTurn > 0) p.damageMalusTurn -= minOf(a.amount, p.damageMalusTurn)
     }
 }
 

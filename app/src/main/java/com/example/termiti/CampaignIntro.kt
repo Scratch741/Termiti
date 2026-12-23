@@ -91,7 +91,7 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
                             drawRect(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000)))
                         }
                 )
-                Column(Modifier.weight(1f).heightIn(max = artH + 6.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(Modifier.weight(1f).heightIn(max = artH + 6.dp).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) }, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(opponent.displayTitle, color = CiGold, fontSize = 13.sp, fontStyle = FontStyle.Italic)
                     Text(opponent.storyBefore.orEmpty(), color = CiText, fontSize = 14.sp, lineHeight = 19.sp)
                     campaignRules(opponent, s).forEachIndexed { i, r ->

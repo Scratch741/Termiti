@@ -3060,3 +3060,84 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Oprava: `LIMITS_*_KEY` byly vlastnosti deklarované za `init{}`, v něm tedy null – otisk limitů i hlášení se ukládaly pod stejný prázdný klíč. Teď jsou to konstanty, `migrateLimitKeys()` stará data převede.
 - Obranná aliance (062): místo dvou stejných `fx_stit` modrý štít s věží (`fx_stit_vez`) a červený se lvem (`fx_stit_lev`), oba vytažené z artu karty přes Qwen Edit (seedy 925919946641 a 369164828057).
 - Ověřeno v emulátoru (přechod ze starých dat, všechny druhy změn, odkliknutí, animace v boji), testy 167/0 chyb.
+
+## [2026-12-23] fix | Online: „Konec combo" bez comba
+
+- `isComboTurn` v `OnlineGameScreen.kt` se řídil jen tím, že poslední karta byla moje. Když soupeř tah přeskočil, zůstala tam karta z minulého tahu. Nově se porovná `playedAtTurn` ze serveru (`myLastPlayTurn`) s aktuálním kolem. Server beze změny.
+
+## [2026-12-23] ui | Online: nové okno statistik hráče
+
+- `OnlinePlayerStatsOverlay` (`GameOverlay.kt`): širší okno, vlevo `ArenaPortrait` + `ArenaBanner`, vpravo dlaždice `StatTile` z profilu, pruh výher a proher `WinLossBar` a pasivní schopnosti s popisem. Nový parametr `bannerSkin`.
+- Návrhy zobrazení času tahu a rezervy: `design/cas_tahu/navrhy.png` (A cedulka, B prsten, C tlačítko), vybrána kombinace A + B.
+
+## [2026-12-23] ui | Online: čas tahu a rezerva, stránka „versus"
+
+- Nový `ArenaClock.kt`: `PlayerClock` (čas tahu, rezerva, barva) a `ArenaClock` – oblouk kolem portrétu a cedulka TAH / REZERVA. Hráč mimo tah ukazuje jen rezervu. Podíl se počítá z plných 45 s / 60 s; dřív se po každé zprávě serveru počítal od začátku. Délky musí sedět s `TURN_SECONDS` a `TIMEBANK_SECONDS` v `GameSession.js`.
+- Starší rozložení s horní lištou: rezerva má popis („REZERVA 47 s").
+- `VsPanel` v `OnlineVersusIntro.kt`: okno `DialogPanel` se jménem na desce, portrét s praporem; výsledky a schopnosti kreslí společný `PlayerStatsBlock` (`GameOverlay.kt`, `compact = true`).
+- Nové texty `timerTurn`, `timerReserve` (cs, en).
+
+## [2026-12-23] fix | Online: skákající čas tahu, mód Constructed
+
+- Příčina: `turnNumber` je číslo kola, stejné pro oba hráče. Klient podle něj přiřadil druhému hráči v kole starý `TURN_TIMER` prvního → tah začínal na náhodném čase, klient neposlal `TURN_READY` a server čekal na pojistku 15 s.
+- Klient: `TurnTimer`, `withTurnTimer`, `clocks` v `ArenaClock.kt` (párování podle kola i strany). Funguje i se starým serverem.
+- Server: `TURN_TIMER` nese `activeSide`; zpožděné stavy comba mají při odeslání aktuální čas. Projeví se až po nasazení serveru.
+- Ověřeno: emulátor proti botovi na místní kopii dosavadního serveru (appka strana B), nahrávka obou časů po sekundě; `OnlineClockTest`, 2 testy v `session.test.js`.
+- „Rychlý zápas“ → „Constructed“ (versus, statistiky).
+- Návrhy umístění času: `design/cas_tahu/umisteni.png`; na zkoušku varianta 3 (společné hodiny uprostřed, `SharedClock`), druhá v pořadí je varianta 1 (medailonky na prstenu).
+- Po konci tahu se hodiny hned zastaví (`clockStopAt`), dřív tikaly dál, dokud nový stav čekal na animace.
+
+## [2026-12-23] ui | Změny karet: stálá výška, náznak posouvání všude
+
+- `CardChangesOverlay`: všechny karty mají stejný počet řádků (`lineCount`), okno při posouvání nemění výšku. Řada karet je posunutá o půlku obvyklého volného místa (`centering`), aby byla svisle uprostřed.
+- `ScrollRail.kt`: `moreArrows(state)` = ztmavený okraj se zlatou šipkou tam, kde řada pokračuje; `horizontalScrollRail` i pro LazyRow se stejně širokými položkami; `scrollRail(state, reserve = 0.dp)` pro okna, která se rolují jen na malém displeji.
+- Doplněno: Změny karet, Rozhodnutí, spálené a ukradené karty, mapa a lokace kampaně, příběh před bojem, bonusy v roguelike, výsledky (kampaň, roguelike, online), detail karty.
+- **Pravidlo:** každé nové posuvné místo musí mít `scrollRail` / `horizontalScrollRail` nebo `moreArrows`.
+
+## [2026-12-23] cards | Otrávený šíp má vlastní kletbu POISON
+
+- Dřív sesílal druh `PLAGUE`, takže se ukazoval odznak, název a popis Moru (hrad −3 místo −2) a s Morem se slučoval. Teď vlastní druh `POISON` (2 kola, hrad −2): odznak a log podle karty 196, běží vedle Moru i Krvácení.
+- Klient: `PlayerState`, `GameLogic`, `GameViewModel`, `AiEngine`, `AiDecisions`, `AuraUi`, `BattleFxOverlay` (tik zatím stejná animace jako Mor). Server: `cards.js`, `engine.js` – online až po nasazení serveru. Náhodné kletby beze změny.
+
+## [2026-12-23] ui | Detail aury bez vysvětlivky
+
+- `AuraDetail` (`AuraUi.kt`): dole už není vysvětlivka slova Aura/Kletba/Trvalá. Texty `auraKeyword`, `curseKeyword`, `auraKeywordPermanent` odstraněny (cs, en, `LanguagePack`, `AppStrings`).
+
+## [2026-12-23] fx | Svatyně: nová animace
+
+- `shrine()` a `shrineTick()` přesunuty do `BattleFxEffects7.kt`. Svatyňka z artu vyroste před hradbami, zapálí se svíčky, rozzáří krystal, tři světla (kola aury) letí do hradu. Tik: menší svatyňka a jedno světlo.
+- Textury `fx_svatyne`, `fx_svatyne_tma` (`tools/fx_svatyne.py`, zdroj `comfy_edit` z `art_svatyne`, seed 628888878900).
+
+## [2026-12-23] fix | Tlačítko „Ukončení hry" jen u skutečného konce
+
+- Server: `GAME_STATE.passEndsGame` (`_passEndsGame` v `GameSession.js`): soupeř už přeskočil s prázdnými balíčky a já v tahu nejednal, nebo jde o poslední tah limitu kol. Se starším serverem pole chybí a tlačítko ukazuje „Ukončit tah".
+- Offline: `waitEndsGame`, `aiPassedEmpty` (`GameViewModel.kt`). Změna pravidla: přeskočí-li s prázdnými balíčky nejdřív AI a hned po ní hráč, hra skončí (dřív jen v pořadí hráč → AI). Stejné jako online.
+
+## [2026-12-23] fix | Online: text Rozhodnutí u Magického žolíka a Špehování
+
+- `DECISION_REQUEST` v `OnlineLobbyViewModel.kt` neznal `SmartJoker` a `PeekAndStealHand`, podnapis opakoval nadpis. Záložní text je teď „Vyber jednu možnost".
+- **Pravidlo:** nový typ v `DECISION_TYPES` (server) potřebuje text i tady.
+
+## [2026-12-23] ui | Online: čas na medailoncích (varianta 1)
+
+- Společné hodiny uprostřed (`SharedClock`, varianta 3) nahradily medailonky na prstenu: `PortraitClock(clock, me)` a `Medallion` v `ArenaClock.kt`. Kód varianty 3 je odložený v `design/cas_tahu/varianta3_SharedClock.kt.txt`.
+
+## [2026-12-23] ui | Jen Aréna, tažení a ikony vlevo
+
+- Odstraněny volby `dragToPlay`, `cardBadgesLeft`, `arenaLayout` (`GameSettings`, `SettingsScreen`) a klasické rozložení v `GameScreen.kt` a `OnlineGameScreen.kt`. Uložené hodnoty se ignorují.
+- Pryč i texty voleb, klasické verze textů tutoriálu a `waitingTurn`, `timerTurn`, `timerReserve`.
+- Smazány `NewTopBar` a `NewPanelButton`. `HandPanel`, `NewResourcePanel` a `NewBattlefield(arena = false)` zůstaly jen kvůli `ReplayOverlay`, který se ve hře nikde neotevírá.
+
+## [2026-12-23] cards | Rozbahněná cesta má vlastní kletbu MUD
+
+- Dřív sesílala druh `CRIPPLE`: odznak, název a popis Ochromení (−3 místo −2) a s Ochromením se slučovala. Teď vlastní druh `MUD` (2 kola, poškození −2), běží vedle Ochromení a postihy se sčítají (spolu −5).
+- Je v `LINGER_AURAS` (odznak „0" do konce tahu) a `undoTurnBonus` (Očista vrátí jen její postih). Tik `crippleTick(halo, rune)` v barvě bahna. Není v `RANDOM_CURSES`. Online až po nasazení serveru.
+- **Pravidlo:** karta s kletbou jiné síly než původní potřebuje vlastní druh, jinak odznak ukazuje cizí kartu.
+
+## [2026-12-23] fix | Odměna po remíze má nadpis Remíza
+
+- `recordGameResult(draw = …)` v `PlayerProfileManager.kt`: bublina odměny po remíze (online i offline) má text `rewardDraw` a ikonu hradu místo „Prohra" s lebkou. Výše odměny je stejná jako za prohru. Offline remízu pozná `GameResult?.isDraw`.
+
+## [2026-12-23] release | v0.11.2
+
+- **Verze 0.11.2** (versionCode 48), `PROTOCOL_VERSION` beze změny. Online kletby `POISON` a `MUD`, `passEndsGame` a nové časovače potřebují nasadit server.

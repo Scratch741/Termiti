@@ -132,8 +132,7 @@ fun ArenaHand(
     tutorialCardBaseId: String? = null
 ) {
     val flight   = LocalFlightOverlay.current
-    // Tutoriál učí tažení (texty kroků), proto v něm platí vždy
-    val dragMode = (GameSettings.dragToPlay || tutorialCardBaseId != null) && flight != null
+    val dragMode = flight != null
     val density  = LocalDensity.current
     var handRect by remember { mutableStateOf<Rect?>(null) }
     val pressCard by rememberUpdatedState(onPressCard)

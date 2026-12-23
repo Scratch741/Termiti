@@ -503,16 +503,6 @@ internal fun BattleFx.grimoire() {
     at(1.7) { dimTo = 0.0 }
 }
 
-/** Svatyně: modrý krystal se vznáší, kolem něj stoupají modré jiskry a světlo. */
-internal fun BattleFx.shrine() {
-    val p = spot3(210.0); val zh = 150.0; dimTo = .5
-    relic(I.kristal.tint(0x9CC8FF, 0x001030), p, zh, 1.7, 0x5AA0FF, more = { g, t, k ->
-        g.add { for (i in 0 until 16) { val q = (i / 16.0 + t * .6) % 1.0; val a = i * 2.4 + T * 1.5; val r = 70 + 30 * sin(i * 1.3); g.alpha = k * sin(q * PI) * .9; g.blit(glow(if (i % 3 == 0) 0xFFFFFF else 0x8CC8FF), p.x + cos(a) * r, p.y + zh * .5 - q * zh * 1.4, 16) } }
-    })
-    at(.1) { snd(FxSnd.KRYSTAL, .7) }; at(.6) { snd(FxSnd.KOUZLO, .5) }
-    at(1.7) { dimTo = 0.0 }
-}
-
 /** Kamenická huť: krumpáč dvakrát udeří, odletují úlomky kamene a prach. */
 internal fun BattleFx.quarry() {
     val p = spot3(205.0); val zh = 110.0; val hits = doubleArrayOf(.45, .85); dimTo = .4
@@ -604,13 +594,6 @@ internal fun BattleFx.legionTick() {
             if (e >= 1) { b.shake = max(b.shake, 5.0); repeat(10) { spark(x1, y1, rnd(-200, 200), rnd(-260, 40), pickC(0x78FF96, 0xC8FFD2), rnd(.3, .6)) }; onHit((i + 1.0) / 3); false } else true
         }
     }
-}
-
-/** Tik Svatyně: nad vlastním hradem se zvednou modré jiskry magie. */
-internal fun BattleFx.shrineTick() {
-    val s = src(); val x = s.cx; val y = GY - s.s * 1.1; var t = 0.0; val E = 1.3; snd(FxSnd.KRYSTAL, .5)
-    cust({ g -> val k = clamp(t / .3) * clamp((E - t) / .4)
-        g.add { g.alpha = .35 * k; g.blit(glow(0x5AA0FF), x, y, 200); for (i in 0 until 12) { val q = (i / 12.0 + t * .8) % 1.0; val a = i * 2.39; g.alpha = k * sin(q * PI); g.blit(glow(if (i % 3 == 0) 0xFFFFFF else 0x8CC8FF), x + cos(a) * 60, y + 60 - q * 120, 14) } } }) { dt -> t += dt; t < E }
 }
 
 /** Tik Kamenické huti: u paty vlastního hradu dvakrát cvakne krumpáč a odletí úlomky. */

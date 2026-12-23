@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -97,13 +98,21 @@ fun CardChangesOverlay(
     onDismiss  : () -> Unit
 ) {
     val s = LocalStrings.current
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Color(0x99000000))
             .pointerInput(Unit) { detectTapGestures {} },
         contentAlignment = Alignment.Center
     ) {
+        // Všechny karty mají stejně řádků, jinak by okno při posouvání měnilo výšku. Většina jich ale
+        // tolik nepotřebuje → řada se o půlku obvyklého volného místa posune dolů, ať je uprostřed.
+        val counts = rows.map { changeLines(it).size }
+        val lineCount = counts.max()
+        val line = 13.dp
+        val windowHeight = 310.dp + line * lineCount + (if (dustGained > 0) 40.dp else 0.dp) + (if (deckRemoved > 0) 24.dp else 0.dp)
+        val centering = (line * (lineCount - counts.average().toFloat()) / 2)
+            .coerceIn(0.dp, (maxHeight - windowHeight - 8.dp).coerceAtLeast(0.dp))
         DialogPanel(
             // Víc než pět karet: užší okno, aby byla poslední uříznutá a bylo vidět, že jde listovat
             modifier = Modifier.widthIn(max = if (rows.size > 5) 592.dp else 624.dp),
@@ -115,9 +124,12 @@ fun CardChangesOverlay(
                 s.limitChangeSubtitle.format(rows.size) + if (dustGained > 0) "\n${s.limitChangeDismantled}" else "",
                 color = TextPrimary, fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 14.sp
             )
+            val listState = rememberLazyListState()
             LazyRow(
+                state = listState,
+                modifier = Modifier.moreArrows(listState).horizontalScrollRail(listState),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 6.dp)
+                contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 6.dp + centering)
             ) {
                 items(rows, key = { it.card.id }) { row ->
                     Column(
@@ -130,8 +142,9 @@ fun CardChangesOverlay(
                             if (row.removed > 0) RemovedSeal(row.removed, Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-3).dp))
                         }
                         Spacer(Modifier.height(3.dp))
-                        changeLines(row).forEach {
-                            Text(it, color = TextPrimary, fontSize = 10.sp, lineHeight = 13.sp, maxLines = 1, modifier = Modifier.shrinkToWidth())
+                        val lines = changeLines(row)
+                        repeat(lineCount) { i ->
+                            Text(lines.getOrNull(i) ?: AnnotatedString(" "), color = TextPrimary, fontSize = 10.sp, lineHeight = 13.sp, maxLines = 1, modifier = Modifier.shrinkToWidth())
                         }
                     }
                 }

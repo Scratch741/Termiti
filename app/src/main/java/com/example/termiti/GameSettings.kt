@@ -18,9 +18,6 @@ const val FX_QUALITY_LOW  = 2
 const val HAPTICS_DEFAULT = 0.175f
 
 object GameSettings {
-    private const val KEY_DRAG_TO_PLAY = "drag_to_play"
-    private const val KEY_ARENA_LAYOUT = "arena_layout"
-    private const val KEY_BADGES_LEFT  = "card_badges_left"
     private const val KEY_CARD_EFFECTS = "card_effects"
     private const val KEY_FX_QUALITY   = "fx_quality"
     private const val KEY_HAPTICS      = "haptics"
@@ -49,29 +46,6 @@ object GameSettings {
         reduceMotion = value
         prefs?.edit()?.putBoolean(KEY_REDUCE_MOTION, value)?.apply()
     }
-
-    /**
-     * Způsob hraní karet z ruky.
-     * false = klepnutím zahrát, tahem nahoru zahodit.
-     * true (výchozí od 2026-12-03) = kartu přetáhnout nad bojiště a pustit (zahrát), zahodit tahem dolů za spodní okraj.
-     */
-    var dragToPlay by mutableStateOf(true)
-        private set
-
-    /**
-     * Rozložení bojiště „Aréna“ (návrh design/ui_redesign/bojiste2/navrh_A2.png) – malba přes celou
-     * obrazovku, rohové panely hráčů, ruka v oblouku. Výchozí od 2026-12-03 (i v tutoriálu a online);
-     * false = klasické rozložení.
-     */
-    var arenaLayout by mutableStateOf(true)
-        private set
-
-    /**
-     * Ikony stavu na kartě (kladívko = vytvořená, combo, podmínka, lebka) vlevo místo vpravo.
-     * V ruce kartu zprava překrývá další karta, vlevo zůstanou vidět. Výchozí vlevo (od 2026-12-03).
-     */
-    var cardBadgesLeft by mutableStateOf(true)
-        private set
 
     /** Efekty karet na bojišti (viz BattleFxOverlay). Kvalitu určuje [fxQuality]. */
     var cardEffects by mutableStateOf(true)
@@ -106,11 +80,8 @@ object GameSettings {
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("termiti_settings", Context.MODE_PRIVATE)
-        dragToPlay = prefs!!.getBoolean(KEY_DRAG_TO_PLAY, true)
-        arenaLayout = prefs!!.getBoolean(KEY_ARENA_LAYOUT, true)
         cardEffects = prefs!!.getBoolean(KEY_CARD_EFFECTS, true)
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
-        cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, true)
         costIcons = prefs!!.getBoolean(KEY_COST_ICONS, false)
         reduceMotion = prefs!!.getBoolean(KEY_REDUCE_MOTION, false)
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
@@ -118,23 +89,8 @@ object GameSettings {
         Haptics.init(context)
     }
 
-    fun updateArenaLayout(value: Boolean) {
-        arenaLayout = value
-        prefs?.edit()?.putBoolean(KEY_ARENA_LAYOUT, value)?.apply()
-    }
-
-    fun updateCardBadgesLeft(value: Boolean) {
-        cardBadgesLeft = value
-        prefs?.edit()?.putBoolean(KEY_BADGES_LEFT, value)?.apply()
-    }
-
     fun updateCardEffects(value: Boolean) {
         cardEffects = value
         prefs?.edit()?.putBoolean(KEY_CARD_EFFECTS, value)?.apply()
-    }
-
-    fun updateDragToPlay(value: Boolean) {
-        dragToPlay = value
-        prefs?.edit()?.putBoolean(KEY_DRAG_TO_PLAY, value)?.apply()
     }
 }
