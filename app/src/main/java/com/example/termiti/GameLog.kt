@@ -327,8 +327,14 @@ private fun LogCostBadge(entry: LogEntry.CardEvent, modifier: Modifier = Modifie
             .border(1.dp, Color.Black.copy(alpha = 0.7f), RoundedCornerShape(50))
             .padding(horizontal = 3.dp)
     ) {
+        // Volba „ikona u ceny": surovina hned za číslem v témže oválku
+        if (GameSettings.costIcons) Image(
+            painterResource(resourceIconRes(card.costType)), contentDescription = null,
+            modifier = Modifier.align(Alignment.CenterEnd).size(10.dp)
+        )
         Text(
             label,
+            modifier = if (GameSettings.costIcons) Modifier.padding(end = 11.dp) else Modifier,
             color = textColor,
             style = TextStyle(
                 fontSize        = 9.sp,

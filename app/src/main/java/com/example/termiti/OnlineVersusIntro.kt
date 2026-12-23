@@ -180,7 +180,7 @@ internal fun VersusIntroContent(me: VsSide, opp: VsSide, modeLabel: String, iSta
 
         Box(
             Modifier.fillMaxSize().graphicsLayer {
-                val a = shake.value
+                val a = if (GameSettings.reduceMotion) 0f else shake.value
                 translationX = sin(a * 44f) * a * 10.dp.toPx()
                 translationY = cos(a * 37f) * a * 6.dp.toPx()
             }

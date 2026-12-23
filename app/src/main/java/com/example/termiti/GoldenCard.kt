@@ -1,5 +1,6 @@
 package com.example.termiti
 
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.runtime.State
@@ -47,6 +48,8 @@ private const val GOLD_CYCLE_MS = 6000
 
 @Composable
 fun rememberGoldenFx(): GoldenFx {
+    // Méně pohybu: zlatá karta stojí v ustáleném lesku
+    if (GameSettings.reduceMotion) return remember { GoldenFx(mutableFloatStateOf(0.05f)) }
     val tr = rememberInfiniteTransition(label = "golden")
     val t = tr.animateFloat(
         initialValue = 0f, targetValue = 1f,

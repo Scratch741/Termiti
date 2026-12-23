@@ -131,8 +131,9 @@ internal fun rememberMenuTime(): State<Float> {
     val time = remember {
         mutableFloatStateOf(if (menuClockOrigin < 0) 0f else (System.nanoTime() - menuClockOrigin) / 1_000_000_000f)
     }
-    LaunchedEffect(Unit) {
-        while (true) withFrameNanos { n ->
+    val still = GameSettings.reduceMotion   // méně pohybu: hodiny stojí, a s nimi pozadí i pochodně
+    LaunchedEffect(still) {
+        while (!still) withFrameNanos { n ->
             if (menuClockOrigin < 0) menuClockOrigin = n
             time.floatValue = (n - menuClockOrigin) / 1_000_000_000f
         }

@@ -161,6 +161,13 @@ fun localizedDeckName(name: String): String {
         "🕵️ Sabotér"  -> return s.presetSaboteur
         "💀 Nekromant" -> return s.presetNecro
         "✨ Aury"     -> return s.presetAuras
+        "🧛 Upíři" -> return s.presetVampires
+        "🛡️ Prokletá pevnost" -> return s.presetCursedFort
+        "🔥 Pekelný nájezd" -> return s.presetInferno
+        "🐍 Hydra" -> return s.presetHydra
+        "☠️ Lovci duší" -> return s.presetSoulHunters
+        "🐀 Krysy a mor" -> return s.presetRats
+        "🥁 Válečné prapory" -> return s.presetBanners
         "🕯️ Kletby"  -> return s.presetCurses
     }
     val m = DEFAULT_DECK_NAME.find(name) ?: return name
@@ -220,6 +227,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
     /** Roguelike: výběr obtížnosti po klepnutí na Zahájit run. */
     var showDifficulty by remember { mutableStateOf(false) }
     var showDeckPicker by remember { mutableStateOf(false) }
+    var showDeckCode   by remember { mutableStateOf(false) }
     /** Šablona čekající na potvrzení (přepsala by neprázdný balíček). */
     var pendingPreset  by remember { mutableStateOf<Int?>(null) }
     /** Dotaz při odchodu s rozdělaným balíčkem (1–29 karet). */
@@ -485,7 +493,17 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     editingIdx = idx          // aktivním se stane sám, je-li hotový (viz LaunchedEffect)
                     showDeckPicker = false
                 },
-                onDismiss  = { showDeckPicker = false }
+                onDismiss  = { showDeckPicker = false },
+                onCode     = { showDeckPicker = false; showDeckCode = true }
+            )
+        }
+        if (showDeckCode) {
+            DeckCodeOverlay(
+                deck      = editingDeck,
+                allCards  = viewModel.allCards,
+                deckSize  = deckSize,
+                onImport  = { viewModel.loadDeckCode(editingIdx, it, rogue) },
+                onDismiss = { showDeckCode = false }
             )
         }
 
@@ -1105,7 +1123,9 @@ internal fun DeckPickerOverlay(
     /** true = jde vybrat jen úplný balíček (online lobby), ostatní jsou ztlumené. */
     onlyValid: Boolean = false,
     onPick: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Kód upravovaného balíčku (kopírovat / vložit); null = tlačítko se neukáže (online lobby). */
+    onCode: (() -> Unit)? = null
 ) {
     val s = LocalStrings.current
     Box(
@@ -1142,15 +1162,86 @@ internal fun DeckPickerOverlay(
                     }
                 }
             }
-            ObsButton(
-                text     = s.back2,
-                modifier = Modifier.width(110.dp).height(32.dp),
-                fontSize = 11.sp,
-                paddingH = 6.dp,
-                onClick  = onDismiss
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ObsButton(
+                    text     = s.back2,
+                    modifier = Modifier.width(110.dp).height(32.dp),
+                    fontSize = 11.sp,
+                    paddingH = 6.dp,
+                    onClick  = onDismiss
+                )
+                if (onCode != null) ObsButton(
+                    text     = s.dbCode,
+                    modifier = Modifier.width(140.dp).height(32.dp),
+                    fontSize = 11.sp,
+                    paddingH = 6.dp,
+                    onClick  = onCode
+                )
+            }
         }
     }
+}
+
+/** Kód balíčku: zkopírovat do schránky, nebo ze schránky vložit (před přepsáním se zeptá a řekne, co chybí). */
+@Composable
+private fun DeckCodeOverlay(
+    deck: Deck,
+    allCards: List<Card>,
+    deckSize: Int,
+    onImport: (Map<String, Int>) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val clipboard = remember { context.getSystemService(android.content.ClipboardManager::class.java) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var pending by remember { mutableStateOf<DeckCode.Import?>(null) }
+    val name = deckTitle(deck.name)
+
+    val imp = pending
+    if (imp != null) {
+        val shown = imp.missing.take(6).joinToString(", ") { (c, n) -> "${c.displayName} ×$n" } +
+            if (imp.missing.size > 6) "…" else ""
+        val lines = listOfNotNull(
+            if (deck.totalCards > 0) s.dbCodeOverwrite.format(name) else s.dbCodeInto.format(name),
+            if (imp.missing.isNotEmpty()) s.dbCodeMissing.format(imp.missing.sumOf { it.second }, shown) else null,
+            if (imp.unknown > 0) s.dbCodeUnknown.format(imp.unknown) else null
+        )
+        ChoiceOverlay(
+            title     = s.dbCodePasteTitle,
+            message   = lines.joinToString("\n"),
+            onDismiss = onDismiss,
+            choices   = listOf(
+                Choice(s.cancel, onClick = onDismiss),
+                Choice(s.dbPresetConfirmYes, primary = true) { onImport(imp.counts); onDismiss() }
+            )
+        )
+        return
+    }
+    val copy = Choice(s.dbCodeCopy) {
+        note = if (deck.totalCards == 0) s.dbCodeEmpty else {
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText(name, "$name\n${DeckCode.encode(deck.cardCounts)}"))
+            s.dbCodeCopied
+        }
+    }
+    val paste = Choice(s.dbCodePaste, primary = true) {
+        val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+        val wanted = text?.let(DeckCode::decode)
+        when {
+            wanted == null                  -> note = s.dbCodeInvalid
+            wanted.values.sum() > deckSize  -> note = s.dbCodeTooBig.format(wanted.values.sum(), deckSize)
+            else -> {
+                val i = DeckCode.import(wanted, allCards) { CardCollectionManager.usableCopies(it) }
+                if (i.counts.isEmpty()) note = s.dbCodeNothing else pending = i
+            }
+        }
+    }
+    ChoiceOverlay(
+        title     = s.dbCode,
+        message   = note ?: s.dbCodeMsg.format(name),
+        onDismiss = onDismiss,
+        choices   = listOf(Choice(s.back2, onClick = onDismiss), copy, paste)
+    )
 }
 
 
@@ -1337,12 +1428,12 @@ private fun PresetOverlay(presets: List<String>, onPick: (Int) -> Unit, onDismis
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             CampaignTitle(LocalStrings.current.dbTemplates, fontSize = 24.sp)
-            presets.withIndex().chunked(4).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            presets.withIndex().chunked(5).forEach { row ->   // 21 šablon = 5 řad, na výšku se vejdou i na nízký telefon
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     row.forEach { (i, name) ->
                         ObsButton(
                             text     = deckTitle(name),
-                            modifier = Modifier.width(132.dp).height(36.dp),
+                            modifier = Modifier.width(124.dp).height(32.dp),
                             fontSize = 11.sp,
                             paddingH = 6.dp,
                             onClick  = { onPick(i) }
@@ -1451,6 +1542,7 @@ fun CardPreview(card: Card) {
             // Bílá výplň
             Text(costLabel, color = Color.White, modifier = Modifier.fillMaxWidth(), style = costStyle)
         }
+        CostTypeIcon(card.costType)
         // Název — zakřivený text sledující oblouk ribbonu
         ArcCardName(
             name         = card.displayName,
@@ -1948,6 +2040,8 @@ private fun FullCardPreview(card: Card) {
                     textAlign = TextAlign.Center, style = costStyle)
             }
 
+            CostTypeIcon(card.costType, k = 2.52f)
+
             // Název — zakřivený text (× 2.52 od malé karty)
             ArcCardName(
                 name         = card.displayName,
@@ -2439,6 +2533,7 @@ internal fun DeckCardRow(card: Card, count: Int, onClick: (() -> Unit)?) {
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             BronzeMedallion(if (card.isXCost) "X" else "${card.effectiveCost}", size = 19.dp)
+            if (GameSettings.costIcons) Image(painterResource(resourceIconRes(card.costType)), contentDescription = null, modifier = Modifier.size(13.dp))
             Text(
                 card.displayName,
                 color    = ObsText,

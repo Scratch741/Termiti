@@ -430,7 +430,7 @@ fun PackOpeningOverlay(allCards: List<Card>, onProfileChanged: () -> Unit, onClo
                 .onGloballyPositioned { rootTopLeft = it.boundsInRoot().topLeft }
                 .graphicsLayer {
                     // otřes obrazovky (roztržení, legendární karta)
-                    val a = shake.value
+                    val a = if (GameSettings.reduceMotion) 0f else shake.value
                     translationX = sin(a * 46f) * a * 14.dp.toPx()
                     translationY = cos(a * 39f) * a * 9.dp.toPx()
                 }

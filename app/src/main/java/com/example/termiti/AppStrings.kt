@@ -237,6 +237,20 @@ class AppStrings(
     val rulesSuperRandom: String by values
     val rulesRoguelike: String by values
     val rulesCampaign: String by values
+    val dbCode: String by values
+    val dbCodeMsg: String by values
+    val dbCodeCopy: String by values
+    val dbCodePaste: String by values
+    val dbCodeCopied: String by values
+    val dbCodeEmpty: String by values
+    val dbCodeInvalid: String by values
+    val dbCodeTooBig: String by values
+    val dbCodeNothing: String by values
+    val dbCodePasteTitle: String by values
+    val dbCodeOverwrite: String by values
+    val dbCodeInto: String by values
+    val dbCodeMissing: String by values
+    val dbCodeUnknown: String by values
     val dbPresetConfirmTitle: String by values
     val dbPresetConfirmMsg: String by values
     val dbPresetConfirmYes: String by values
@@ -356,6 +370,10 @@ class AppStrings(
     val cardEffectsOn: String by values
     val cardEffectsOff: String by values
     val cardEffectsHint: String by values
+    val costIconsLabel: String by values
+    val costIconsHint: String by values
+    val reduceMotionLabel: String by values
+    val reduceMotionHint: String by values
     val hapticsLabel: String by values
     val hapticsHint: String by values
     val hapticsStrength: String by values
@@ -743,6 +761,13 @@ class AppStrings(
     val presetSaboteur: String by values
     val presetNecro: String by values
     val presetAuras: String by values
+    val presetVampires: String by values
+    val presetCursedFort: String by values
+    val presetInferno: String by values
+    val presetHydra: String by values
+    val presetSoulHunters: String by values
+    val presetRats: String by values
+    val presetBanners: String by values
     val presetCurses: String by values
     val presetAttacker2: String by values
 }

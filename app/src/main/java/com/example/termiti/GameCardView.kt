@@ -1,6 +1,7 @@
 ﻿package com.example.termiti
 
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.text.TextAutoSize
@@ -276,6 +277,23 @@ private fun cardFrameName(costType: ResourceType) = when (costType) {
     ResourceType.STONES -> "card_frame_stones"
 }
 
+/**
+ * Ikona suroviny vpravo od ceny (Nastavení → [GameSettings.costIcons]), ať se typ karty pozná i bez barvy rámu.
+ * Míry platí pro kartu 100 × 140 dp, [k] = kolikrát je karta větší. Kámen má světlé kolečko, na tmavém by splynul.
+ */
+@Composable
+internal fun BoxScope.CostTypeIcon(type: ResourceType, k: Float = 1f, x: Float = 18.5f, y: Float = 4f, size: Float = 13f) {
+    if (!GameSettings.costIcons) return
+    Box(
+        Modifier.align(Alignment.TopStart).offset(x = (x * k).dp, y = (y * k).dp).size((size * k).dp)
+            .background(if (type == ResourceType.STONES) Color(0xFFD9CDB4) else Color(0xFF0C090E), CircleShape)
+            .border((0.6f * k).coerceAtLeast(0.5f).dp, Color(0xFF967846), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(painterResource(resourceIconRes(type)), contentDescription = null, modifier = Modifier.size((size * k * 0.77f).dp))
+    }
+}
+
 /** Miniatura líce karty – stejná velikost jako CardBack (22×32 dp). */
 @Composable
 fun MiniCardFront(card: Card, modifier: Modifier = Modifier, borderColor: Color? = null) {
@@ -330,6 +348,7 @@ fun MiniCardFront(card: Card, modifier: Modifier = Modifier, borderColor: Color?
         ) {
             Text(if (card.isXCost) "X" else "${card.effectiveCost}", color = miniCostColor, fontSize = 6.sp, fontWeight = FontWeight.ExtraBold)
         }
+        CostTypeIcon(card.costType, x = 8f, y = 1f, size = 8f)
         // 🔨 odznak – vygenerovaná karta (vpravo nahoře)
         if (card.isGenerated) {
             Box(
@@ -488,6 +507,7 @@ internal fun PlayedCardSlot(card: Card) {
             card.costModifier > 0  -> Color(0xFFFF5252)   // červená – zdražení
             else                   -> Color.White
         }
+        CostTypeIcon(card.costType, x = 11.5f, y = 1f, size = 9f)
         // Číslo na medailonu rámu
         Box(
             modifier = Modifier.align(Alignment.TopStart).size(width = 11.dp, height = 11.4.dp),
@@ -617,7 +637,8 @@ fun CardView(
     val pulse = showGreenGlow && ownLight
     // Hodnota se čte až při kreslení (lambda) – čtení v kompozici překomponovalo celou kartu
     // (art, texty) každý snímek; ke konci hry svítí víc karet → zasekávání.
-    val glowState = if (pulse) {
+    val still = GameSettings.reduceMotion   // méně pohybu: záře svítí stále stejně
+    val glowState = if (pulse && still) remember { mutableFloatStateOf(0.6f) } else if (pulse) {
         rememberInfiniteTransition(label = "cardGlow").animateFloat(
             initialValue = 0.35f,
             targetValue  = 0.75f,
@@ -633,7 +654,7 @@ fun CardView(
     // Sekundární check přes localizationId kryjí online morph karty, u nichž efekty
     // nebyly zachovány kvůli fallbacku v parseCardArray.
     val isShapeShifter = card.isMorphing
-    val purpleGlowState = if (isShapeShifter && ownLight) {
+    val purpleGlowState = if (isShapeShifter && ownLight && still) remember { mutableFloatStateOf(0.8f) } else if (isShapeShifter && ownLight) {
         rememberInfiniteTransition(label = "morphGlow").animateFloat(
             initialValue = 0.5f,
             targetValue  = 1.0f,
@@ -885,6 +906,8 @@ private fun CardViewTextured(
                 modifier = Modifier.fillMaxWidth(),
                 style = costStyle)
         }
+
+        CostTypeIcon(card.costType)
 
         // Vrstva 4: název karty v obloukovém pásu (~70 dp od vrchu) — zakřivený text
         ArcCardName(
@@ -1160,6 +1183,8 @@ fun CardFullPreviewOverlay(
                 Text(costLabel, color = bigCostFillColor,
                     modifier = Modifier.fillMaxWidth(), style = costStyle)
             }
+
+            CostTypeIcon(card.costType, k = 2.2f)
 
             // Název v obloukovém pásu (69dp × 2.2 = 152dp, výška 22dp × 2.2 = 48dp)
             ArcCardName(

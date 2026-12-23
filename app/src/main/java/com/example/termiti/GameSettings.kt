@@ -25,7 +25,30 @@ object GameSettings {
     private const val KEY_FX_QUALITY   = "fx_quality"
     private const val KEY_HAPTICS      = "haptics"
     private const val KEY_HAPTICS_STR  = "haptics_strength"
+    private const val KEY_COST_ICONS   = "cost_icons"
+    private const val KEY_REDUCE_MOTION = "reduce_motion"
     private var prefs: SharedPreferences? = null
+
+    /** Ikona suroviny vedle ceny karty (pro hráče, kteří hůř rozlišují barvy rámů). Viz CostTypeIcon. */
+    var costIcons by mutableStateOf(false)
+        private set
+
+    /**
+     * Méně pohybu: obrazovka ani stavby se neotřásají, chybí celoobrazovkové záblesky,
+     * pozadí menu a pochodně stojí a záře karet nepulzuje. Efekty karet běží dál.
+     */
+    var reduceMotion by mutableStateOf(false)
+        private set
+
+    fun updateCostIcons(value: Boolean) {
+        costIcons = value
+        prefs?.edit()?.putBoolean(KEY_COST_ICONS, value)?.apply()
+    }
+
+    fun updateReduceMotion(value: Boolean) {
+        reduceMotion = value
+        prefs?.edit()?.putBoolean(KEY_REDUCE_MOTION, value)?.apply()
+    }
 
     /**
      * Způsob hraní karet z ruky.
@@ -88,6 +111,8 @@ object GameSettings {
         cardEffects = prefs!!.getBoolean(KEY_CARD_EFFECTS, true)
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
         cardBadgesLeft = prefs!!.getBoolean(KEY_BADGES_LEFT, true)
+        costIcons = prefs!!.getBoolean(KEY_COST_ICONS, false)
+        reduceMotion = prefs!!.getBoolean(KEY_REDUCE_MOTION, false)
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
         hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, HAPTICS_DEFAULT)
         Haptics.init(context)

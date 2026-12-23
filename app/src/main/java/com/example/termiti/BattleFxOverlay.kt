@@ -91,9 +91,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         pos[idx(isPlayer, wall)] = p to w
     }
     fun buildingShake(isPlayer: Boolean, wall: Boolean): Float =
-        bld(isPlayer, wall).shake.let { if (running && it > .2) (kotlin.math.sin(fx.T * 90) * it * fx.scale).toFloat() else 0f }
+        bld(isPlayer, wall).shake.let { if (running && it > .2 && !GameSettings.reduceMotion) (kotlin.math.sin(fx.T * 90) * it * fx.scale).toFloat() else 0f }
     fun placeTile(i: Int, p: Offset, s: Size) { if (tilePos[i] == null || (fx.tiles[i]?.sh ?: 0.0) < .2) tilePos[i] = p to s }
-    fun tileShake(i: Int): Float = (fx.tiles[i]?.sh ?: 0.0).let { if (running && it > .2) (kotlin.math.sin(fx.T * 80) * it * fx.scale).toFloat() else 0f }
+    fun tileShake(i: Int): Float = (fx.tiles[i]?.sh ?: 0.0).let { if (running && it > .2 && !GameSettings.reduceMotion) (kotlin.math.sin(fx.T * 80) * it * fx.scale).toFloat() else 0f }
 
     /** Přepočet poloh do jednotek efektů. false = bojiště ještě není rozložené. */
     private fun sync(): Boolean {

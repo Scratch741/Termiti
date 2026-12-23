@@ -156,6 +156,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                         )
                         if (GameSettings.cardEffects) FxQualityToggle(GameSettings.fxQuality) { GameSettings.updateFxQuality(it) }
                         HapticsToggle(GameSettings.haptics) { GameSettings.updateHaptics(it) }
+                        OnOffToggle(s.costIconsLabel, s.costIconsHint, GameSettings.costIcons) { GameSettings.updateCostIcons(it) }
+                        OnOffToggle(s.reduceMotionLabel, s.reduceMotionHint, GameSettings.reduceMotion) { GameSettings.updateReduceMotion(it) }
                         // Rozložení bojiště: Aréna (výchozí) / Klasické (texty zatím natvrdo česky)
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             SectionLabel("Bojiště")
@@ -291,6 +293,17 @@ private fun HapticsToggle(on: Boolean, onSelect: (Boolean) -> Unit) {
             }
         }
         Text(s.hapticsHint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
+    }
+}
+
+/** Prostý přepínač zapnuto / vypnuto s vysvětlivkou. */
+@Composable
+private fun OnOffToggle(label: String, hint: String, on: Boolean, onSelect: (Boolean) -> Unit) {
+    val s = LocalStrings.current
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        SectionLabel(label)
+        Segmented(listOf(true to s.cardEffectsOn, false to s.cardEffectsOff), on, onSelect)
+        Text(hint, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
     }
 }
 

@@ -521,8 +521,9 @@ internal class BattleFx {
         dim += (d - dim) * min(1.0, dt * 5)
         lights.removeAll { it.keep && it.run.mark != frame }
     }
-    val shakeX get() = sin(T * 83) * shake * .55
-    val shakeY get() = cos(T * 67) * shake * .32
+    // Méně pohybu: [shake] se počítá dál (řídí se jím vibrace), jen se podle něj nic neposouvá
+    val shakeX get() = if (GameSettings.reduceMotion) 0.0 else sin(T * 83) * shake * .55
+    val shakeY get() = if (GameSettings.reduceMotion) 0.0 else cos(T * 67) * shake * .32
 
     // ── Kreslení ──
     private fun drawParts(arr: ArrayList<FxPart>) {
@@ -562,7 +563,7 @@ internal class BattleFx {
         val f = b.fx ?: return
         if (!b.ready) return
         val bmp = f.art.bmps[f.stage.coerceIn(0, 4)]
-        val s = b.s; val sx = if (b.shake > .2) sin(T * 90) * b.shake else 0.0
+        val s = b.s; val sx = if (b.shake > .2 && !GameSettings.reduceMotion) sin(T * 90) * b.shake else 0.0
         c.save(); c.translate((b.cx + sx).toFloat(), GY.toFloat()); if (b.flip) c.scale(-1f, 1f)
         val x0 = -s / 2; val y0 = -s * b.gv
         rf.set(x0.toFloat(), y0.toFloat(), (x0 + s).toFloat(), (y0 + s).toFloat())
@@ -644,7 +645,7 @@ internal class BattleFx {
         drawParts(fronts)
         g.plus = true
         for (s in sparks) { val k = s.t / s.life; val v = hypot(s.vx, s.vy); val l = min(.03 * v, 26.0) + 1; val ux = s.vx / (v + .001); val uy = s.vy / (v + .001); g.alpha = clamp((1 - k) * 1.6) * .9; g.line(s.x, s.y, s.x - ux * l, s.y - uy * l, s.c, s.w * (1 - .5 * k)) }
-        if (flash > .01) { g.alpha = clamp(flash); g.rect(-60, -60, W + 120, H + 120, flashC) }
+        if (flash > .01 && !GameSettings.reduceMotion) { g.alpha = clamp(flash); g.rect(-60, -60, W + 120, H + 120, flashC) }
         g.plus = false; g.alpha = 1.0
         c.restore()
     }

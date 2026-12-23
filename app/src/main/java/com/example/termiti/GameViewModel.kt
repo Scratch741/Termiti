@@ -436,6 +436,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Předdefinované balíčky – viz [PRESET_DECKS] (PresetDecks.kt). */
     val presetTemplates: List<Pair<String, Map<String, Int>>> = PRESET_DECKS
 
+    /** Nahraje do balíčku [index] karty z kódu ([DeckCode.import] už je srovnal na vlastněné); název zůstává. */
+    fun loadDeckCode(index: Int, counts: Map<String, Int>, rogue: Boolean) {
+        if (!rogue) {
+            decks[index] = decks[index].copy(cardCounts = counts)
+            saveDeck(index)
+            return
+        }
+        roguePresets[index] = roguePresets[index].copy(cardCounts = counts)
+        prefs.edit()
+            .putString("rogue_preset_$index", counts.entries.joinToString(";") { "${it.key}:${it.value}" })
+            .apply()
+        if (index == rogueSlot.value) syncRogueDraft()
+    }
+
     /** Nahraje šablonu do slotu [deckIndex] a balíček po ní pojmenuje. */
     fun loadPreset(deckIndex: Int, presetIndex: Int) {
         val (presetName, template) = presetTemplates[presetIndex]
