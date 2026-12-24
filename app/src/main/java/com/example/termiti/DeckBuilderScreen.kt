@@ -444,6 +444,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) { spawned.forEach { CardPreview(card = it) } }
+                    KeywordColumn(card)
                     FullCardPreview(card)
                     val pvCount  = editingDeck.cardCounts[card.id] ?: 0
                     val pvUsable = when {
@@ -502,7 +503,10 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                 deck      = editingDeck,
                 allCards  = viewModel.allCards,
                 deckSize  = deckSize,
-                onImport  = { viewModel.loadDeckCode(editingIdx, it, rogue) },
+                onImport  = { counts, name ->
+                    viewModel.loadDeckCode(editingIdx, counts, rogue)
+                    if (name != null) { if (rogue) viewModel.renameRoguePreset(editingIdx, name) else viewModel.renameDeck(editingIdx, name) }
+                },
                 onDismiss = { showDeckCode = false }
             )
         }
@@ -1185,7 +1189,7 @@ private fun DeckCodeOverlay(
     deck: Deck,
     allCards: List<Card>,
     deckSize: Int,
-    onImport: (Map<String, Int>) -> Unit,
+    onImport: (Map<String, Int>, String?) -> Unit,
     onDismiss: () -> Unit
 ) {
     val s = LocalStrings.current
@@ -1193,6 +1197,7 @@ private fun DeckCodeOverlay(
     val clipboard = remember { context.getSystemService(android.content.ClipboardManager::class.java) }
     var note by remember { mutableStateOf<String?>(null) }
     var pending by remember { mutableStateOf<DeckCode.Import?>(null) }
+    var pendingName by remember { mutableStateOf<String?>(null) }
     val name = deckTitle(deck.name)
 
     val imp = pending
@@ -1201,6 +1206,7 @@ private fun DeckCodeOverlay(
             if (imp.missing.size > 6) "…" else ""
         val lines = listOfNotNull(
             if (deck.totalCards > 0) s.dbCodeOverwrite.format(name) else s.dbCodeInto.format(name),
+            pendingName?.takeIf { it != name }?.let { s.dbCodeName.format(it) },
             if (imp.missing.isNotEmpty()) s.dbCodeMissing.format(imp.missing.sumOf { it.second }, shown) else null,
             if (imp.unknown > 0) s.dbCodeUnknown.format(imp.unknown) else null
         )
@@ -1210,7 +1216,7 @@ private fun DeckCodeOverlay(
             onDismiss = onDismiss,
             choices   = listOf(
                 Choice(s.cancel, onClick = onDismiss),
-                Choice(s.dbPresetConfirmYes, primary = true) { onImport(imp.counts); onDismiss() }
+                Choice(s.dbPresetConfirmYes, primary = true) { onImport(imp.counts, pendingName); onDismiss() }
             )
         )
         return
@@ -1229,6 +1235,7 @@ private fun DeckCodeOverlay(
             wanted.values.sum() > deckSize  -> note = s.dbCodeTooBig.format(wanted.values.sum(), deckSize)
             else -> {
                 val i = DeckCode.import(wanted, allCards) { CardCollectionManager.usableCopies(it) }
+                pendingName = DeckCode.nameIn(text)
                 if (i.counts.isEmpty()) note = s.dbCodeNothing else pending = i
             }
         }

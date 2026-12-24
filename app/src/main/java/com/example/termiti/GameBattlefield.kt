@@ -3,6 +3,7 @@ package com.example.termiti
 import kotlin.math.cos
 import kotlin.random.Random
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.drawscope.translate
@@ -146,7 +147,9 @@ fun NewBattlefield(
     arena: Boolean = false,
     /** Prapory na hradech (Profil → Vzhled → Prapor; soupeř jeho / lokace); null = bez praporu. */
     playerBanner: String? = playerBannerSkin(),
-    opponentBanner: String? = null
+    opponentBanner: String? = null,
+    /** Klepnutí na odhazovací balíček: naposledy zahrané karty od nejnovější. */
+    onInspectPile: ((List<Card>) -> Unit)? = null
 ) {
     // Životy na bojišti: během efektu karty drží hodnotu z doby před zásahem (viz BattleFxOverlay)
     val fxHp = battleFxHp(playerState, aiState, lastCard, lastCardAction, lastCardIsPlayer, opponentCardBackResId)
@@ -736,6 +739,7 @@ fun NewBattlefield(
         LaunchedEffect(flyKey) {
             if (!displayIsPlayer) flyProgress.animateTo(1f, tween(220))
         }
+        val inspectPile by rememberUpdatedState(onInspectPile)
         val pileContent: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
             // Vrchní karta jede s prstem (hráč ji zná, může ležet pod ním) a starší se za ní
             // táhnou jako rozložený vějíř: k-tá (1 = hned pod vrchní) je o k kroků pozadu.
@@ -863,6 +867,10 @@ fun NewBattlefield(
                 .align(Alignment.TopCenter)
                 .offset(y = cardTopY)
                 .trackFlightTarget()
+                // Klepnutím se vrchní karta ukáže velká, starší se dají prolistovat
+                .pointerInput(Unit) {
+                    detectTapGestures { displayCard?.let { top -> inspectPile?.invoke(listOf(top) + pileUnder.map { it.card }) } }
+                }
                 // Tažením do strany se zpod vrchní karty vysouvají starší; puštěním se vrátí
                 .pointerInput(pileStepPx, pileMaxUnder) {
                     detectDragGestures(
@@ -1469,7 +1477,7 @@ fun battleBackgroundDrawable(id: String): Int = when (id) {
 private val RANDOM_OPPONENT_CARD_BACK_SKIN_IDS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3", "card_back_frame_4",
     "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
-    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak",
+    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak", "card_back_gehenna",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
     "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
     "card_back_vlk", "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska"

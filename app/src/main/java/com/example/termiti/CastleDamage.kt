@@ -133,7 +133,7 @@ private fun ease(x: Float): Float = if (x < 0.5f) 4f * x * x * x else 1f - (-2f 
 /** Načtené obrázky stavů jedné stavby; [px] = zmenšeniny [Q]×[Q] pro porovnávání stavů. */
 internal class StageArt(val images: List<ImageBitmap>, val px: List<IntArray>, val brushes: List<ShaderBrush>, val bmps: List<Bitmap>, val seat: Seat)
 
-private fun loadStages(res: Resources, spec: DamageSpec, @DrawableRes scene: Int): StageArt {
+internal fun loadStages(res: Resources, spec: DamageSpec, @DrawableRes scene: Int): StageArt {
     val raw = spec.stages.map { BitmapFactory.decodeResource(res, it, BitmapFactory.Options().apply { inScaled = false }) }
     val px = raw.map { b ->
         var s = b
@@ -158,7 +158,7 @@ internal class CastleChunk(val stage: Int, val cell: Int, val path: Path, var x:
 internal class RepairStone(val cell: Int, val path: Path, val at: Float, val flight: Float, val sx: Float, val sw: Float, val spin: Float)
 
 /** Jemný kruh pro prach, kouř a světla (přebarvuje se filtrem) – přechody pro každý obláček by byly drahé. */
-private val softDot: ImageBitmap by lazy {
+internal val castleDot: ImageBitmap by lazy {
     val n = 64
     val px = IntArray(n * n) { i ->
         val dx = (i % n - n / 2f + 0.5f) / (n / 2f); val dy = (i / n - n / 2f + 0.5f) / (n / 2f)
@@ -461,6 +461,7 @@ internal fun CrumblingBuilding(spec: DamageSpec, hp: Int, maxHp: Float, isPlayer
             withTransform({ if (!isPlayer) scale(-1f, 1f, center) }) { drawBuilding(fx, scaffold) }
         }
         if (!still && spec.lights.any { it.isNotEmpty() }) CandleLights(fx, isPlayer) { tick }
+        if (!still && !wall) CastleTorches(fx, isPlayer, buildingRes) { tick }
         val anchors = if (bannerRes == null) null else CASTLE_BANNERS[buildingRes]
         if (anchors != null) CastleBanners(fx, isPlayer, anchors, bannerRes!!) { tick }
     }
@@ -486,7 +487,7 @@ private fun CandleLights(fx: CastleFx, isPlayer: Boolean, tick: () -> Long) {
                 val r = r0 * fx.side * fx.vis * (2.1f + 0.5f * f)
                 val x = fx.px(u); val y = fx.py(v)
                 drawImage(
-                    softDot, dstOffset = IntOffset((x - r).roundToInt(), (y - r).roundToInt()), dstSize = IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
+                    castleDot, dstOffset = IntOffset((x - r).roundToInt(), (y - r).roundToInt()), dstSize = IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
                     alpha = (0.12f + 0.42f * f).coerceIn(0f, 0.6f) * fade, colorFilter = TINT_LIGHT, blendMode = BlendMode.Plus
                 )
             }
@@ -568,7 +569,7 @@ private fun DrawScope.drawBuilding(fx: CastleFx, scaffold: ImageBitmap?) {
     fx.motes.forEach { m ->
         val a = ((1f - m.t / m.life) * 2f).coerceIn(0f, 1f)
         drawImage(
-            softDot, dstOffset = IntOffset((m.x - m.s * 3f).roundToInt(), (m.y - m.s * 3f).roundToInt()), dstSize = IntSize((m.s * 6f).roundToInt(), (m.s * 6f).roundToInt()),
+            castleDot, dstOffset = IntOffset((m.x - m.s * 3f).roundToInt(), (m.y - m.s * 3f).roundToInt()), dstSize = IntSize((m.s * 6f).roundToInt(), (m.s * 6f).roundToInt()),
             alpha = a, colorFilter = ColorFilter.tint(m.color), blendMode = BlendMode.Plus
         )
         drawCircle(Color.White, m.s * 0.55f, Offset(m.x, m.y), alpha = a * 0.9f, blendMode = BlendMode.Plus)
@@ -589,7 +590,7 @@ private fun DrawScope.drawBuilding(fx: CastleFx, scaffold: ImageBitmap?) {
 }
 
 private fun DrawScope.dot(x: Float, y: Float, r: Float, alpha: Float, filter: ColorFilter) = drawImage(
-    softDot, dstOffset = IntOffset((x - r).roundToInt(), (y - r).roundToInt()), dstSize = IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
+    castleDot, dstOffset = IntOffset((x - r).roundToInt(), (y - r).roundToInt()), dstSize = IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
     alpha = alpha.coerceIn(0f, 1f), colorFilter = filter
 )
 
@@ -622,7 +623,7 @@ private fun DrawScope.drawRepairStones(fx: CastleFx) {
             val x = sx + (ex - sx) * q + bow * st.sw * 75f * fx.unit; val y = sy + (ey - sy) * q - bow * 30f * fx.unit
             val a = (u * 5f).coerceIn(0f, 1f) * out
             drawImage(
-                softDot, dstOffset = IntOffset((x - z * 1.5f).roundToInt(), (y - z * 1.5f).roundToInt()), dstSize = IntSize((z * 3f).roundToInt(), (z * 3f).roundToInt()),
+                castleDot, dstOffset = IntOffset((x - z * 1.5f).roundToInt(), (y - z * 1.5f).roundToInt()), dstSize = IntSize((z * 3f).roundToInt(), (z * 3f).roundToInt()),
                 alpha = (0.45f * bow + 0.1f) * a, colorFilter = ColorFilter.tint(fx.side0), blendMode = BlendMode.Plus
             )
             drawStone(fx, fx.stage, st.cell, st.path, x, y, (1f - q) * st.spin, k0 * (0.5f + 0.6f * q), a)

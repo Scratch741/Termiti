@@ -308,18 +308,6 @@ internal fun BattleFx.avalanche() {
     }
     at(end) { shake = max(shake, 10.0); snd(FxSnd.TEZKY, .9); poof(b, 12); built(RepairKind.SCAFFOLD, b) }
 }
-/** Prastarý kolos: země se dlouze chvěje, po stavbách přeběhnou runy a obě povyrostou. */
-internal fun BattleFx.titan() {
-    val bs = listOf(ownC(), ownW()); var t = 0.0; val E = 2.0; val F = 1.15; dimTo = .35; var done = false; val l = light((bs[0].cx + bs[1].cx) / 2, GY - 40, 560, 0, 0x5AF0E1); snd(FxSnd.TEZKY, .6)
-    for (b in bs) ring(b, 0x6EFFEB, 1.9, 1.15)
-    cust({ g -> val k = clamp(t / .7) * clamp((E - t) / .6); g.add { for (b in bs) { g.alpha = .5 * k * (.85 + .15 * sin(T * 7)); g.blit(glow(0x46EBDC), b.cx, GY - 4, b.hw * 4.2, 74) } } }, back = true) { t < E }
-    cust { dt ->
-        t += dt; val q = sin(clamp(t / 1.6) * PI); l.i = .8 * q
-        if (t < 1.6) { shake = max(shake, 4.5 * q); for (b in bs) { b.shake = max(b.shake, 4.0 * q); if (R() < dt * 10) dust(b.cx + rnd(-b.hw, b.hw) * 1.3, GY - 2, 1, .5); if (R() < dt * 14) stone(b.cx + rnd(-b.hw, b.hw) * 1.4, GY, rnd(-20, 20), rnd(-120, -40), rnd(2, 4.5)); if (R() < dt * 22) spark(b.cx + rnd(-b.hw, b.hw) * 1.2, GY - 4, rnd(-12, 12), rnd(-130, -50), 0x6EFFEB, rnd(.6, 1.1), 0, rnd(1, 2.2)) } }
-        if (!done && t > F) { done = true; dimTo = 0.0; snd(FxSnd.ZARE, .7); built(RepairKind.RUNES, *bs.distinct().toTypedArray()); for (b in bs) riseWave(b, 0x6EFFEB, .9) }
-        if (t < E) true else { l.dead = true; false }
-    }
-}
 /** Probuzení kolosu: od karty se rozlije modrá záře, po zemi přeběhne světlo a zhasne. */
 internal fun BattleFx.awaken() {
     val c = slot ?: V(W / 2, GY - 190); var t = 0.0; val E = 1.5; dimTo = .3; val l = light(c.x, GY - 30, 700, 0, 0x50AAFF); snd(FxSnd.ZARE, .6)

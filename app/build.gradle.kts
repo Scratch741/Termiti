@@ -54,7 +54,8 @@ android {
             signingConfig = signingConfigs.findByName("release")
         }
         debug {
-            applicationIdSuffix = ".debug"
+            // -PfxPreview: náhled animací (tools/fx_nahled.sh) vedle nainstalované hry, její data nechá být
+            applicationIdSuffix = if (project.hasProperty("fxPreview")) ".fx" else ".debug"
         }
         // Měření plynulosti: stejná aplikace jako debug (balíček .debug, ladicí klíč, data
         // zůstanou), ale bez ladicího režimu – Compose v debuggable buildu běží výrazně pomaleji

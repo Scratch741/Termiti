@@ -371,11 +371,13 @@ private fun OnlineGameplay(
     var showSettings   by remember { mutableStateOf(false) }
     var showOppHand by remember { mutableStateOf(false) }
     var cardPreview by remember { mutableStateOf<Card?>(null) }
+    var pilePreview by remember { mutableStateOf<List<Card>?>(null) }
     // Systémové Zpět: zavře otevřený panel, jinak otevře menu zápasu – nikdy neukončí spojení
     androidx.activity.compose.BackHandler {
         when {
             showSettings        -> showSettings = false
             cardPreview != null -> cardPreview = null
+            pilePreview != null -> pilePreview = null
             statsForMe != null  -> statsForMe = null
             showLostCards       -> showLostCards = false
             showLog             -> showLog = false
@@ -510,7 +512,7 @@ private fun OnlineGameplay(
             onLog  = { showLog = !showLog },
             onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
             onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) },
-            onEndTurn = { if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
+            onEndTurn = { SoundManager.playTurnEnd(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
             onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
         ) {
             NewBattlefield(
@@ -535,7 +537,8 @@ private fun OnlineGameplay(
                 playerWallResId       = playerCastleSet().wallRes,
                 opponentWallResId     = castleSetOf(matchInfo?.opponentCastleSkin).wallRes,
                 backgroundResId       = vm.battleBackgroundResId.value,
-                arena                 = true
+                arena                 = true,
+                onInspectPile         = { SoundManager.playMenuTap(); pilePreview = it }
             )
         }
 
@@ -566,6 +569,8 @@ private fun OnlineGameplay(
                 xPreview  = cardPreviewInput(card, myPs.resources)
             )
         }
+
+        pilePreview?.let { PilePreviewOverlay(it, onDismiss = { pilePreview = null }) }
 
         // Letící karta (hráčova) – nad vším ostatním v Boxu
         FlightOverlayBox(flight)

@@ -1,0 +1,19 @@
+{
+ "tail": "Wide panoramic game battlefield background, horizon at the middle of the picture, the whole lower half is flat empty ground of cracked black obsidian slabs and dark ash that continues to both lower corners, nothing standing on the ground, no characters, no buildings in the foreground, painterly dark fantasy matte painting, fine sharp detail, soft moody light bright enough to read the ground, no text, no border.",
+ "fine": "Dark obsidian underworld plain under a violet sky. ",
+ "items": [
+  {
+   "prompt": "The underworld Gehenna: far away in the centre a tall throne citadel of black crystal spires under a gigantic swirling violet rift in the sky, floating shards of obsidian, thin violet glowing cracks far in the ground, distant jagged mountains. Palette: ultraviolet, blue black, a few hot pink glints.",
+   "seed": 7101
+  },
+  {
+   "prompt": "The underworld Gehenna: a violet stormy sky with a broken glowing ring portal low over the horizon in the centre, silhouettes of colossal chained demon statues far away left and right, rivers of pale violet fire near the horizon. Palette: deep violet, charcoal, pale lilac light.",
+   "seed": 7102
+  },
+  {
+   "prompt": "The underworld Gehenna: black crystal citadel far on the horizon, violet lightning in heavy clouds, violet glowing fissures, drifting ash. Palette: ultraviolet, black, ash grey.",
+   "seed": 7103,
+   "denoise": 0.78
+  }
+ ]
+}

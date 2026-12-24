@@ -60,7 +60,9 @@ data class CampaignOpponent(
     val displayTitle: String get() = LanguageManager.campaignOpponentTitle(id, title)
     /** Localized display description — active language pack (by [id]) → built-in Czech [description] fallback. */
     val displayDescription: String get() = LanguageManager.campaignOpponentDesc(id, description)
-    /** Příběh před bojem a po výhře (jen poslední dvě lokace); null = soupeř příběh nemá. */
+    /** Nástup před bojem ([BossIntro]): bossové lokací a všichni v Gehenně. */
+    val hasIntro: Boolean get() = isBoss || id.startsWith("geh_")
+    /** Příběh před bojem a po výhře; null = soupeř příběh nemá (soupeř roguelike). */
     val storyBefore: String? get() = LanguageManager.campaignStory(id)?.before?.ifBlank { null }
     val storyAfter: String? get() = LanguageManager.campaignStory(id)?.after?.ifBlank { null }
     /**
@@ -101,6 +103,9 @@ data class CampaignLocation(
 //
 object CampaignData {
 
+    /** Poslední boss kampaně – po výhře nad ním následuje epilog. */
+    const val FINAL_BOSS = "geh_sinister"
+
     val locations: List<CampaignLocation> = listOf(
 
         // ════════════════════════════════════════════════════════════════════
@@ -132,7 +137,7 @@ object CampaignData {
                     id = "gob_archer", name = "Goblin Lučištník", title = "Ostrostřelec z kopce",
                     avatar = "player_icon_10", cardArt = "goblin_lucistnik", description = "Střílí šípy na hradby. Aspoň míří správným směrem.",
                     aiCastle = 27, aiWall = 6, aiMaxWall = 6,
-                    deckCardCounts = mapOf("008" to 4, "046" to 4, "012" to 3, "D04" to 3, "022" to 2,
+                    deckCardCounts = mapOf("008" to 2, "196" to 2, "046" to 4, "012" to 3, "D04" to 3, "022" to 2,
                         "019" to 4, "C21" to 2),
                     winTarget = 48, aiWinTarget = 29,
                     rewardGold = 35
@@ -678,8 +683,8 @@ object CampaignData {
                         ResourceType.ATTACK to 2, ResourceType.CHAOS to 1
                     ),
                     deckCardCounts = mapOf(
-                        "115" to 4, "123" to 3, "132" to 2, "008" to 6,
-                        "019" to 4, "022" to 5, "027" to 5, "012" to 4,
+                        "115" to 4, "123" to 3, "132" to 2, "008" to 3, "196" to 3,
+                        "019" to 3, "198" to 1, "022" to 5, "027" to 5, "012" to 4,
                         "C21" to 3, "C45" to 6, "D06" to 2
                     ),
                     winTarget = 83, aiWinTarget = 65,
@@ -1038,6 +1043,209 @@ object CampaignData {
                     rewardGold = 600, rewardGems = 8, rewardXp = 200
                 )
             ).map { it.copy(aiCastleSkin = "castle_drak", aiWallSkin = "wall_drak", aiCardBackSkin = "card_back_drak", aiBannerSkin = "banner_dragon") }
+        ),
+
+        // ════════════════════════════════════════════════════════════════════
+        // LOKACE 6 – Gehenna (závěr příběhu: Sinister a proměna v Temného mága)
+        // Stejná pravidla jako Dračí impérium: winTarget 999, jedno téma na soupeře.
+        // Generováno a laděno simulací (EngineSimulation.campaignCurve), viz wiki/systems/campaign.md
+        // ════════════════════════════════════════════════════════════════════
+        CampaignLocation(
+            id = "loc_gehenna", name = "Gehenna", emoji = "🔥",
+            description = "Peklo, které stvořili lidé. Dole čeká princ s cizí mocí.",
+            opponents = listOf(
+                // 1 ── 34 karet, winTarget 999, AI staví do 85 ───────────────
+                // Vykrvácení: Otrávené šípy, Krvácení a levné údery.
+                CampaignOpponent(
+                    id = "geh_hrdlorez", name = "Hrdlořez", title = "Vrátný stoky",
+                    avatar = "🔥", cardArt = "gehenna_hrdlorez", description = "Bodne, otráví a počká, až vykrvácíš.",
+                    aiCastle = 50, aiWall = 20,
+                    aiStartAttack = 1,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "196" to 4, "179" to 3, "001" to 3, "100" to 2,
+                        "007" to 3, "022" to 2, "054" to 2, "049" to 2,
+                        "104" to 2, "012" to 2, "026" to 2, "059" to 2,
+                        "084" to 2, "029" to 3
+                    ),
+                    winTarget = 999, aiWinTarget = 85,
+                    rewardGold = 300
+                ),
+
+                // 2 ── 34 karet, winTarget 999, AI staví do 85 ───────────────
+                // Pavouci: Pavoučí síť a kletby otvírají cestu Obřím pavoukům.
+                CampaignOpponent(
+                    id = "geh_lycosa", name = "Lycosa", title = "Královna pavouků",
+                    avatar = "🔥", cardArt = "gehenna_lycosa", description = "Zamotá tě do sítě. Prokletou kořist kouše víc.",
+                    aiCastle = 50, aiWall = 18,
+                    aiStartAttack = 1,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "198" to 3, "199" to 3, "176" to 2, "163" to 1,
+                        "196" to 3, "007" to 4, "054" to 2, "100" to 2,
+                        "022" to 2, "104" to 2, "012" to 2, "059" to 3,
+                        "029" to 3, "084" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 85, aiStartHandSize = 5,
+                    rewardGold = 320
+                ),
+
+                // 3 ── 34 karet, winTarget 999, AI staví do 90 ───────────────
+                // Nemrtví: Kostlivci, Nekromant a Nemrtvá legie.
+                CampaignOpponent(
+                    id = "geh_zombieking", name = "Král zombií", title = "Pán zasypaného dolu",
+                    avatar = "🔥", cardArt = "gehenna_zombie_kral", description = "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
+                    aiCastle = 50, aiWall = 20,
+                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf(
+                        "166" to 4, "167" to 3, "168" to 2, "152" to 2,
+                        "181" to 2, "175" to 1, "099" to 2, "037" to 2,
+                        "013" to 3, "050" to 1, "007" to 2, "104" to 2,
+                        "059" to 3, "029" to 3, "084" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 90,
+                    rewardGold = 340
+                ),
+
+                // 4 ── 34 karet, winTarget 999, AI staví do 90 ───────────────
+                // Krádeže a rány do hradu, které jdou mimo hradby.
+                CampaignOpponent(
+                    id = "geh_deathhand", name = "Deathhand", title = "Rytíř s cizí rukou",
+                    avatar = "🔥", cardArt = "gehenna_deathhand", description = "Sahá ti rovnou na hrad a bere si, co se mu líbí.",
+                    aiCastle = 50, aiWall = 22,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "C45" to 4, "C44" to 3, "C47" to 2, "C05" to 2,
+                        "048" to 2, "052" to 1, "022" to 2, "026" to 2,
+                        "C24" to 2, "C25" to 2, "C04" to 2, "013" to 2,
+                        "C11" to 3, "029" to 3, "087" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 90,
+                    playerHandicap = PlayerHandicap(extraCastle = -3),
+                    rewardGold = 360
+                ),
+
+                // 5 ── 37 karet, winTarget 999, AI staví do 85 ───────────────
+                // Jízda: bubny a pochod živí útoky, Momentum a Průlom je zdvojí.
+                CampaignOpponent(
+                    id = "geh_kasadya", name = "Kasadya", title = "Jezdkyně z pekel",
+                    avatar = "🔥", cardArt = "gehenna_kasadya", description = "Bubny, pochod, dva meče. Nezastaví, dokud něco stojí.",
+                    aiCastle = 50, aiWall = 18,
+                    aiStartAttack = 2,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "027" to 3, "054" to 3, "012" to 3, "104" to 2,
+                        "123" to 2, "144" to 2, "023" to 2, "007" to 3,
+                        "017" to 2, "056" to 2, "146" to 2, "C49" to 1,
+                        "189" to 2, "059" to 3, "029" to 3, "087" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 85, aiStartHandSize = 5,
+                    playerHandicap = PlayerHandicap(extraCastle = -3),
+                    rewardGold = 380
+                ),
+
+                // 6 ── 34 karet, winTarget 999, AI staví do 105 ───────────────
+                // Zloděj karet: Telekineze, Krádež osudu, Zákeřný špeh, Zrcadlo a Klon.
+                CampaignOpponent(
+                    id = "geh_shadowsoul", name = "Shadowsoul", title = "Sběratel tváří",
+                    avatar = "🔥", cardArt = "gehenna_shadowsoul", description = "Krade karty a hraje je proti tobě.",
+                    aiCastle = 46, aiWall = 20,
+                    aiStartMagic = 1,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "C17" to 2, "C18" to 1, "C40" to 2, "C41" to 2,
+                        "C42" to 1, "C31" to 2, "C46" to 2, "C05" to 2,
+                        "003" to 3, "099" to 2, "C24" to 2, "037" to 2,
+                        "013" to 2, "C11" to 2, "029" to 3, "059" to 2,
+                        "163" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 105,
+                    playerHandicap = PlayerHandicap(extraCastle = -3),
+                    rewardGold = 400
+                ),
+
+                // 7 ── 35 karet, winTarget 999, AI staví do 95 ───────────────
+                // Oheň: Ohnivé koule, Pyroblast, Meteor a Plamenomet, zásobené Věčným plamenem.
+                CampaignOpponent(
+                    id = "geh_flamewaker", name = "Flamewaker", title = "Pec se srdcem",
+                    avatar = "🔥", cardArt = "gehenna_flamewaker", description = "Oheň na hrad, oheň na hradby, oheň na zbytek.",
+                    aiCastle = 50, aiWall = 20,
+                    aiStartMagic = 1,
+                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf(
+                        "003" to 6, "127" to 3, "147" to 1, "053" to 1,
+                        "021" to 1, "173" to 1, "160" to 1, "126" to 2,
+                        "037" to 3, "013" to 2, "C05" to 1, "051" to 1,
+                        "054" to 2, "023" to 2, "059" to 3, "029" to 3,
+                        "084" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 95, aiStartHandSize = 5,
+                    playerHandicap = PlayerHandicap(extraCastle = -3),
+                    rewardGold = 420
+                ),
+
+                // 8 ── 40 karet, winTarget 999, AI staví do 95 ───────────────
+                // Manipulátor: krade doly i karty, zdražuje a sesílá kletby.
+                CampaignOpponent(
+                    id = "geh_rahovarth", name = "Rahovarth", title = "Hlas ze studny",
+                    avatar = "🔥", cardArt = "gehenna_rahovarth", description = "Vezme ti karty, doly i trpělivost. Vždy s úsměvem.",
+                    aiCastle = 60, aiWall = 30,
+                    aiStartMagic = 2,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1, ResourceType.MAGIC to 1, ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "C13" to 1, "C15" to 1, "C09" to 1, "121" to 1,
+                        "C40" to 2, "C17" to 2, "C46" to 2, "C44" to 4,
+                        "C05" to 4, "C47" to 3, "C06" to 2, "188" to 1,
+                        "003" to 4, "127" to 2, "C24" to 2, "C11" to 3,
+                        "087" to 2, "029" to 3
+                    ),
+                    winTarget = 999, aiWinTarget = 95, aiStartHandSize = 5,
+                    playerHandicap = PlayerHandicap(extraCastle = -5, extraWall = -3),
+                    rewardGold = 460
+                ),
+
+                // 9 ── 35 karet, winTarget 999, AI staví do 110 ───────────────
+                // Legie: Démoni a draci, ekonomiku táhnou rituály.
+                CampaignOpponent(
+                    id = "geh_sitri", name = "Sitri", title = "Kníže tří set legií",
+                    avatar = "🔥", cardArt = "gehenna_sitri", description = "Démoni a draci. Slabší už poslal domů.",
+                    aiCastle = 46, aiWall = 18,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "052" to 2, "051" to 1, "078" to 1, "154" to 1,
+                        "C06" to 1, "C47" to 1, "C49" to 1, "007" to 3,
+                        "100" to 2, "C26" to 2, "C24" to 2, "104" to 2,
+                        "012" to 2, "026" to 1, "C11" to 3, "087" to 3,
+                        "062" to 2, "029" to 3, "084" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 110,
+                    playerHandicap = PlayerHandicap(extraCastle = -3),
+                    rewardGold = 500
+                ),
+
+                // 10 BOSS ── 44 karet, winTarget 999, AI staví do 110 ───────────────
+                // Finále kampaně: kletby zesílené Kodexem a Korunou, Sinister a Temný mág.
+                CampaignOpponent(
+                    id = "geh_sinister", name = "Sinister", title = "Princ, který se omluvil",
+                    avatar = "🔥", cardArt = "gehenna_sinister", description = "Kletby bez konce a Temný mág, kterým se málem stal.",
+                    isBoss = true,
+                    aiCastle = 60, aiWall = 30,
+                    aiStartMagic = 1,
+                    aiStartAttack = 1,
+                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "184" to 2, "L01" to 1, "185" to 1, "186" to 1,
+                        "177" to 3, "107" to 2, "C50" to 2, "191" to 1,
+                        "192" to 1, "188" to 2, "163" to 2, "C44" to 3,
+                        "C47" to 2, "C05" to 3, "003" to 2, "C24" to 2,
+                        "037" to 2, "013" to 2, "C11" to 3, "087" to 3,
+                        "062" to 2, "029" to 2
+                    ),
+                    winTarget = 999, aiWinTarget = 110, aiStartHandSize = 5,
+                    playerHandicap = PlayerHandicap(extraCastle = -5, extraWall = -5),
+                    rewardGold = 800, rewardGems = 12, rewardXp = 300
+                )
+            ).map { it.copy(aiCastleSkin = "castle_gehenna", aiWallSkin = "wall_gehenna", aiCardBackSkin = "card_back_gehenna", aiBannerSkin = "banner_gehenna") }
         )
     )
 }

@@ -34,6 +34,19 @@ class DeckCodeTest {
     }
 
     @Test
+    fun nameIsReadFromTheLineAboveTheCode() {
+        val code = DeckCode.encode(PRESET_DECKS.first().second)
+        assertEquals("Pekelný nájezd", DeckCode.nameIn("Pekelný nájezd\n$code"))
+        assertEquals("Moje karty", DeckCode.nameIn("Čau, tady je můj balíček, zkus ho!\r\n\r\nMoje karty\r\n$code\r\nahoj"))
+        assertNull(DeckCode.nameIn(code))
+        assertNull(DeckCode.nameIn("Zkus tohle: $code"))
+        assertNull(DeckCode.nameIn("Zkus tohle:\n$code"))
+        assertNull(DeckCode.nameIn("Tohle je opravdu dlouhá zpráva nad kódem\n$code"))
+        assertNull(DeckCode.nameIn("Balíček 3\n$code"))
+        assertNull(DeckCode.nameIn("Název\nDM1-0011ZZ"))
+    }
+
+    @Test
     fun damagedCodeIsRejected() {
         val code = DeckCode.encode(PRESET_DECKS.first().second)
         assertNull(DeckCode.decode(""))

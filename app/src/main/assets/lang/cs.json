@@ -197,6 +197,23 @@
     "dbCodeOverwrite": "Přepíše všechny karty v balíčku „%s“.",
     "dbCodeInto": "Karty se nahrají do balíčku „%s“.",
     "dbCodeMissing": "Chybí ti karet: %1$d (%2$s). Vynechají se.",
+    "dbCodeName": "Balíček se přejmenuje na „%s“.",
+    "kwCombo": "Combo",
+    "kwComboDesc": "Karta neukončí tah. Můžeš hrát dál.",
+    "kwDecision": "Rozhodnutí",
+    "kwDecisionDesc": "Dostaneš na výběr několik možností a jednu si vybereš.",
+    "kwAura": "Aura",
+    "kwAuraDesc": "Pomáhá svému majiteli několik kol. Číslo v závorce je počet kol, ∞ platí do konce hry. Najednou můžeš mít 3 aury.",
+    "kwCurse": "Kletba",
+    "kwCurseDesc": "Škodí prokletému hráči několik kol. Číslo v závorce je počet kol. Najednou může mít 3 kletby.",
+    "kwThisTurn": "Toto kolo",
+    "kwThisTurnDesc": "Platí jen do konce tvého tahu.",
+    "kwXCost": "Cena X",
+    "kwXCostDesc": "Spotřebuje celou zásobu suroviny. X je, kolik jí bylo.",
+    "kwTrap": "Past",
+    "kwTrapDesc": "Spustí se sama, jakmile si ji hráč lízne.",
+    "kwDiscard": "Zahození",
+    "kwDiscardDesc": "Spustí se jen tehdy, když kartu zahodíš místo zahrání. Zahodit můžeš 1 kartu za tah a tah tím nekončí.",
     "dbCodeUnknown": "Karet, které tahle verze hry nezná: %d.",
     "dbPresetConfirmTitle": "Použít šablonu?",
     "dbPresetConfirmMsg": "Šablona „%1$s“ přepíše všechny karty v balíčku „%2$s“.",
@@ -214,11 +231,9 @@
     "mulliganOpponentFirst": "Soupeř začíná první",
     "mulliganWaitingOpponent": "Čekám na soupeře…",
     "mulliganWaitingOpponentTimer": "Čekám na soupeře… (%d s)",
-    "mulliganInstruction": "Klikni na karty, které chceš **vyměnit** za nové z balíčku",
     "onlineUnknownCardDesc": "Tuhle kartu tvoje verze hry nezná. Aktualizuj aplikaci, ať vidíš, co dělá.",
     "onlineMaintenanceSoon": "Údržba serveru v %1$s (za %2$s). Fronta se zavře 30 min předem.",
     "onlineMaintenanceClosed": "Údržba serveru v %1$s (za %2$s). Nové hry teď nejde začít.",
-    "mulliganSelected": "**Vybráno: %d** — klikni znovu pro zrušení",
     "mulliganPlayNoSwap": "Hrát bez výměny",
     "mulliganSwap": "Vyměnit",
     "limitChangeTitle": "ZMĚNY KARET",
@@ -707,7 +722,22 @@
     "presetBanners": "🥁 Válečné prapory",
     "presetAuras": "✨ Aury",
     "presetCurses": "🕯️ Kletby",
-    "presetAttacker2": "⚔️ Útočník2"
+    "presetAttacker2": "⚔️ Útočník2",
+    "campaignPrologueTitle": "Ztroskotání",
+    "campaignPrologue1": "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ celé lodi se na břeh dostane jediný člověk: ty.",
+    "campaignPrologue2": "Paměť je pryč. Zůstal plášť, mokré boty a znamení v dlani, které slabě svítí.\nKaždý, koho porazíš, ho rozsvítí o něco víc.",
+    "campaignEpilogueTitle": "Temný mág",
+    "campaignEpilogue1": "Sinister sedí na schodech a dýchá, jako by to dělal poprvé.\n„Démoni mě nikdy neovládali,“ řekne. „Ovládala mě ona. Ta moc. Potřebuje někoho, kdo ji udrží.“",
+    "campaignEpilogue2": "Bez pána se magie utrhne ze řetězu. Protrhne oblohu a udeří do vesnic, hor i moře.\nPřesně tohle hořelo ve tvé vidině. Nezapálil to Sinister. Zapálilo to prázdné místo po něm.",
+    "campaignEpilogue3": "Někdo ji musí nést. Každý poražený tě na to celou cestu připravoval.\nOtevřeš náruč. A tma, celá tma světa, přijde domů.",
+    "campaignEpilogue4": "Vesnice stojí. Princ odchází domů, poprvé jako obyčejný člověk.\nTrůn z černých krystalů nezůstal prázdný. Kápě padne přesně.\nDěti si začnou vyprávět o Temném mágovi. A ten je nechá.",
+    "campaignContinue": "Pokračovat",
+    "campaignSkip": "Přeskočit",
+    "campaignStoryBtn": "Příběh",
+    "campaignFinale": "Dokončit příběh",
+    "castleSetGehenna": "Gehenna",
+    "cardBackGehenna": "Gehenna",
+    "bannerGehenna": "Koruna Gehenny"
   },
   "cards": {
     "001": {
@@ -1808,15 +1838,15 @@
   "campaignLocations": {
     "loc_goblins": {
       "name": "Goblinský tábor",
-      "desc": "Zanedbaný tábor goblinů. Slabí, ale přemnožení."
+      "desc": "Tábor postavený z trosek tvé lodi. Goblini za to mohou jen napůl."
     },
     "loc_swamp": {
       "name": "Magické bažiny",
-      "desc": "Mlžné tůně plné divoké magie. Neubijí tě – vysají tě."
+      "desc": "Mlžné tůně plné divoké magie. Neubijí tě, vysají tě."
     },
     "loc_dwarves": {
       "name": "Trpasličí hory",
-      "desc": "Opevněné horské průsmyky. Trpaslíci staví lépe než bojují."
+      "desc": "Pod horou je čtyři sta let prázdné vězení. Trpaslíci ho pořád hlídají."
     },
     "loc_citadel": {
       "name": "Temná citadela",
@@ -1825,158 +1855,222 @@
     "loc_dragon": {
       "name": "Dračí impérium",
       "desc": "Císař půjčuje světu oheň. Teď chce zpátky ten tvůj."
+    },
+    "loc_gehenna": {
+      "name": "Gehenna",
+      "desc": "Peklo, které stvořili lidé. Dole čeká princ s cizí mocí."
     }
   },
   "campaignOpponents": {
     "gob_scout": {
       "name": "Goblin Průzkumník",
       "title": "Drzý rváč",
-      "desc": "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi."
+      "desc": "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
+      "before": "Moře tě vyplivlo na břeh bez jména i bez vzpomínek. Nad tebou stojí goblin a zouvá ti levou botu. „Nic osobního,“ ujistí tě. „Pravou už mám.“",
+      "after": "Goblin padne a z jeho stínu vyteče pramínek tmy. Vsákne se ti do dlaně jako voda do písku. Nebolí to. Právě to je na tom zvláštní."
     },
     "gob_archer": {
       "name": "Goblin Lučištník",
       "title": "Ostrostřelec z kopce",
-      "desc": "Střílí šípy na hradby. Aspoň míří správným směrem."
+      "desc": "Střílí šípy na hradby. Aspoň míří správným směrem.",
+      "before": "Vrak tvé lodi trčí na útesu a gobliní lučištník si z něj udělal posed. Hroty si nově namáčí do něčeho zeleného. „Tetička říkala, že to pomůže. Neřekla komu.“",
+      "after": "Další pramínek tmy. Tentokrát máš dojem, že si nejdřív prohlédl, komu patříš."
     },
     "gob_shaman": {
       "name": "Goblin Šaman",
       "title": "Čaroděj bez školy",
-      "desc": "Neumí kouzlit, ale dělá, že ano."
+      "desc": "Neumí kouzlit, ale dělá, že ano.",
+      "before": "Šaman předstírá věštění z rybích kostí. Pak se mu ale kosti samy srovnají do kruhu a on zbledne. „Tohle neumím,“ šeptne. „Tohle děláš ty.“",
+      "after": "Kosti v písku ukazují jedním směrem: do vnitrozemí. Šaman je pro jistotu všechny sní."
     },
     "gob_warrior": {
       "name": "Goblin Válečník",
       "title": "Rváč s klackem",
-      "desc": "Přišel o zbraň. Teď bojuje klackem."
+      "desc": "Přišel o zbraň. Teď bojuje klackem.",
+      "before": "Válečník našel mezi troskami lodní deník. Číst neumí, tak si z něj vytrhává listy na podpal. Na jednom je tvůj rukopis.",
+      "after": "Z deníku zbyla půlka věty: „…průchod se zavírá za námi. Pokud to vyjde, ještě se nestal králem.“ Kdo? Paměť mlčí."
     },
     "gob_looter": {
       "name": "Goblin Drancovač",
       "title": "Mistr nepořádku",
-      "desc": "Drancuje vesnice a pak se diví, proč ho nikdo nemá rád."
+      "desc": "Drancuje vesnice a pak se diví, proč ho nikdo nemá rád.",
+      "before": "Drancovač obral celou posádku. Ví o ní víc než ty. „Všichni měli stejné znamení,“ poklepe si na dlaň. „Jen tvoje svítí.“",
+      "after": "V jeho pytli leží dvanáct plášťů. Tvůj je třináctý. Ostatní už nikdo nevyzvedne."
     },
     "gob_berserker": {
       "name": "Goblin Berserk",
       "title": "Zuřivý houf jednoho",
-      "desc": "Překvapí tě dřív, než si vůbec lízneš. Startovní ruka: 3 karty."
+      "desc": "Překvapí tě dřív, než si vůbec lízneš. Startovní ruka: 3 karty.",
+      "before": "Berserk se celý týden vzteká kvůli zlým snům. V každém z nich jsi ty, starší a s kápí přes oči. Hodlá to vyřešit předem.",
+      "after": "„Ve snu to skončilo stejně,“ zafuní Berserk a poprvé po týdnu klidně usne."
     },
     "gob_troll": {
       "name": "Goblin Troll",
       "title": "Boří hradby, staví drby",
-      "desc": "Velký pro goblina. Specialita: boření hradeb."
+      "desc": "Velký pro goblina. Specialita: boření hradeb.",
+      "before": "Troll boří všechno, co stojí. Hradby, stany, jednou i vlastní chýši. Teď si prohlíží tvůj hrad a olizuje se.",
+      "after": "Tma v dlani zesílila. Kámen, kterého se dotkneš, zůstane chvíli chladný. Troll si toho všiml a obešel tě velkým obloukem."
     },
     "gob_commander": {
       "name": "Goblin Velitel",
       "title": "Vůdce tlupy",
-      "desc": "Velí ostatním. Alespoň trochu ví, co dělá."
+      "desc": "Velí ostatním. Alespoň trochu ví, co dělá.",
+      "before": "Velitel má rozkaz dovést tě živým. Král prý platí zlatem každému, kdo přinese „toho z trhliny“. Velitel ovšem slovo živým nikdy nepochopil.",
+      "after": "„Král tě nechce pro sebe,“ vyklopí Velitel. „Slíbil tě tomu hlasu. Tomu, co mluví ze studny.“"
     },
     "gob_warchief": {
       "name": "Goblin Válečný náčelník",
       "title": "Téměř nebezpečný",
-      "desc": "Jeden krok od trůnu. Sekyrníci a přímé zásahy."
+      "desc": "Jeden krok od trůnu. Sekyrníci a přímé zásahy.",
+      "before": "Náčelník chce být králem a ty jsi jeho příležitost. Nejdřív porazí tebe, pak přinese tvou hlavu a na trůn už to bude jen pár kroků.",
+      "after": "Pár kroků od trůnu Náčelník taky zůstal. Tma si vzala i jeho. Začínáš ji slyšet dýchat."
     },
     "gob_king": {
       "name": "Goblin Král",
       "title": "Pán tábora",
-      "desc": "Boss goblinů. 32 karet, startuje s 5 kartami v ruce. Jednorázová odměna: 200 XP."
+      "desc": "Boss goblinů. 32 karet, startuje s 5 kartami v ruce. Jednorázová odměna: 200 XP.",
+      "before": "Král sedí na trůnu z tvého lodního kormidla. Vedle něj zeje studna a z ní stoupá šepot. „Hlas říkal, že přijdeš,“ zachechtá se. „A že za tebe dostanu celý ostrov.“",
+      "after": "Studna promluví, jakmile Král padne. Hlas je klidný a skoro laskavý. „Konečně. Každý poražený tě krmí a ty rosteš. Pojď za mnou přes bažiny, řeknu ti, kdo jsi.“"
     },
     "swp_frog": {
       "name": "Magická Žába",
       "title": "Skokan z tůní",
-      "desc": "Kváká a čaruje magii."
+      "desc": "Kváká a čaruje magii.",
+      "before": "Cesta za hlasem vede přes tůně. První tě vítá žába velká jako pes. V bažině se magie nejí, tady se pije.",
+      "after": "Žába ti vyklopí všechno, co spolkla: tři prsteny, měsíc na hladině a kousek tmy navíc."
     },
     "swp_leech": {
       "name": "Bahenní Pijavice",
       "title": "Saje, co najde",
-      "desc": "Pije nejen krev."
+      "desc": "Pije nejen krev.",
+      "before": "Pijavice ochutnala tvou krev a ztuhla. Takovou chuť pamatuje jen její rod, a to z doby, kdy tu ještě stálo království.",
+      "after": "„Princova,“ zabublá Pijavice, než klesne ke dnu. „Ta moc v tobě kdysi patřila princi.“"
     },
     "swp_witch": {
       "name": "Močálová Čarodějka",
       "title": "Vaří v kotli",
-      "desc": "Míchá lektvary a proklíná narušitele."
+      "desc": "Míchá lektvary a proklíná narušitele.",
+      "before": "Čarodějka míchá lektvar zapomnění. Tobě ho nabízet nebude, ty už jsi zjevně jeden vypil. „Škoda. Zrovna ty máš na co vzpomínat,“ poví kotli.",
+      "after": "V rozlitém lektvaru se na okamžik zrcadlí hořící město. Čarodějka ho rychle zašlápne. „To ještě nebylo,“ řekne. „To teprve bude.“"
     },
     "swp_ratcatcher": {
       "name": "Krysí Zaklínač",
       "title": "Pán zamořených tůní",
-      "desc": "Sype ti krysy a bomby do balíčku."
+      "desc": "Sype ti krysy a bomby do balíčku.",
+      "before": "Zaklínač si ochočil krysy posedlé temnou energií. Dnes ale všechny sedí v řadě a dívají se na tebe. Žárlí.",
+      "after": "Krysy odcházejí za tebou. Na kraji tůně se zastaví, jako by dál nesměly. Moudrá zvířata."
     },
     "swp_alchemist": {
       "name": "Bažinný Alchymista",
       "title": "Míchá, co nemá",
-      "desc": "Rozpustil ti část zásob. Startuješ s −2 magie."
+      "desc": "Rozpustil ti část zásob. Startuješ s −2 magie.",
+      "before": "Alchymista prodává temnou energii v lahvičkách. Prý ji sbírá všude, kde kdysi umřel někdo mocný. Z tebe by jí nacedil celý sud.",
+      "after": "„Kdo to do tebe lije?“ zeptá se udiveně nad rozbitými lahvemi. Ze studny v dálce se ozve tichý smích."
     },
     "swp_hag": {
       "name": "Bahenní Ježibaba",
       "title": "Prokletí na míru",
-      "desc": "Prokletí a demoralizace. Zdroje ti mizí pod rukama."
+      "desc": "Prokletí a demoralizace. Zdroje ti mizí pod rukama.",
+      "before": "Ježibaba vidí lidem do hlavy a nahlas z ní předčítá. U tebe otevře pusu, zavře ji a sáhne po koštěti.",
+      "after": "„Máš v sobě dveře,“ hudruje. „A někdo má klíč. Hádej, zlatíčko, jestli je to někdo hodný.“"
     },
     "swp_serpent": {
       "name": "Močálový Had",
       "title": "Jed v každém zubu",
-      "desc": "Otrávil tvůj zdroj kamenů. Důl kamene −1."
+      "desc": "Otrávil tvůj zdroj kamenů. Důl kamene −1.",
+      "before": "Had spí v ruinách kaple. Na oltáři jsou čtyři sochy mágů a pátý podstavec, ze kterého sochu někdo strhl. Had hlídá právě ten prázdný.",
+      "after": "Na podstavci je vytesané jméno, skoro úplně obroušené: SINIS… Zbytek vzala voda. Hlas v dlani poprvé zmlkl."
     },
     "swp_shade": {
       "name": "Prokletá bludička",
       "title": "Čaruje magii, která tě spálí",
-      "desc": "Pálí ti karty z ruky a krade je. Libuje si v chaosu. Hrad −5."
+      "desc": "Pálí ti karty z ruky a krade je. Libuje si v chaosu. Hrad −5.",
+      "before": "Bludička tu bloudí od války, na kterou už všichni zapomněli. Svítí jen těm, kdo jdou ke zlému konci. Tobě svítí hodně jasně.",
+      "after": "„Princ se omluvil,“ zašeptá, než zhasne. „Přímo na bojišti, své umírající sestře. Démoni o tom mlčí.“"
     },
     "swp_druid": {
       "name": "Mokřadní Druid",
       "title": "Mluví s rákosím",
-      "desc": "Nechá bažinu růst – doly, karty, kouzla. Hrad −3, hradby −3."
+      "desc": "Nechá bažinu růst – doly, karty, kouzla. Hrad −3, hradby −3.",
+      "before": "Druid zapečetil střed bažiny, aby se Pán Mlhy nedostal ven. Tebe dovnitř nepustí. „Co neseš v dlani, by ho probudilo.“",
+      "after": "Pečeť praskne sama, sotva na ni sáhneš. Druid si sedne do bláta. „Tak tedy běž. A až uvidíš, co bude, nevěř tomu, že to jinak nejde.“"
     },
     "swp_lord": {
       "name": "Pán Mlhy",
       "title": "Vládce magických bažin",
-      "desc": "Mlha bere tvou podobu i tvůj hrad. Jednorázová odměna: 200 XP."
+      "desc": "Mlha bere tvou podobu i tvůj hrad. Jednorázová odměna: 200 XP.",
+      "before": "Mlha se rozestoupí jako opona. Pán Mlhy ukazuje každému jeho budoucnost, aby se vzdal bez boje. U tebe je v rozpacích: ta tvoje se už jednou stala.",
+      "after": "V mlze hoří svět. Nad ním stojí král s korunou z krystalů a démoni mu líbají ruce. A dole u přístavu někdo zvedá plachty a míří do fialové trhliny. Poznáš plášť. Je tvůj. Připlouváš z budoucnosti."
     },
     "dwf_miner": {
       "name": "Horník",
       "title": "Stavitel hradeb",
-      "desc": "Celý den kope a staví. Útok? To nezná."
+      "desc": "Celý den kope a staví. Útok? To nezná.",
+      "before": "Hlas tě vede do hor. Horník sedí na bedně výbušnin a svačí. „Do hloubky se nesmí, čtyři sta let,“ ukazuje krumpáčem. „A ty tam chceš, že jo. Každej s tím svitem v ruce tam chce.“",
+      "after": "Horník si odplivne. „Dole není zlato. Dole je vězení. Prázdný. A to je právě ten průšvih.“"
     },
     "dwf_carpenter": {
       "name": "Trpasličí Tesař",
       "title": "Palisádový mistr",
-      "desc": "Staví palisády tak rychle, že mu nestíháš číst jméno."
+      "desc": "Staví palisády tak rychle, že mu nestíháš číst jméno.",
+      "before": "Tesař vyztužuje chodby dubem, protože kámen kolem vězení nedrží tvar. Od rána mu praskly tři trámy. Vždycky, když uděláš krok.",
+      "after": "„Kámen se tě bojí,“ zavrčí Tesař a rovná trám. „Dub ne. Dub je hloupej. Drž se dubu.“"
     },
     "dwf_guardian": {
       "name": "Kamenný Strážce",
       "title": "Neprůstřelný",
-      "desc": "Chodící zeď. Výstavba nestačí – musíš ho prorazit silou."
+      "desc": "Chodící zeď. Výstavba nestačí – musíš ho prorazit silou.",
+      "before": "Strážce je vytesaný ze stejné skály jako cela. Má jediný úkol: poznat moc, která se tu kdysi držela, a nepustit ji zpátky.",
+      "after": "Kamenná tvář se rozlomí a zevnitř zazní hlas dávno mrtvého mága: „Není to on. Je to jen nádoba. Pusťte ji dál.“"
     },
     "dwf_smith": {
       "name": "Trpasličí Kovář",
       "title": "Mistr kovadliny",
-      "desc": "Vyrábí zbraně i hradby. Útok a obrana najednou."
+      "desc": "Vyrábí zbraně i hradby. Útok a obrana najednou.",
+      "before": "Kovář koval okovy pro čtyři mágy. Nemluví o tom rád. „Byly na dětský zápěstí,“ řekne nakonec a rozpálí výheň, aby nemusel pokračovat.",
+      "after": "Dá ti jeden článek řetězu. Je popsaný runami proti magii a v tvé ruce okamžitě zreziví."
     },
     "dwf_ranger": {
       "name": "Horský Ranger",
       "title": "Průsmykový hlídač",
-      "desc": "Hlídá průsmyky a bourá hradby. Rád používá beranidla."
+      "desc": "Hlídá průsmyky a bourá hradby. Rád používá beranidla.",
+      "before": "Ranger stopuje démony, kteří se začali vracet do hor. Stopa dnes vede k tobě. Ranger na stopy nedá dopustit.",
+      "after": "„Nejdeš s nima,“ uzná Ranger. „Jdeš před nima. Tak přidej, mají delší nohy.“"
     },
     "dwf_warrior": {
       "name": "Horský Bojovník",
       "title": "Sekyrový veterán",
-      "desc": "Na rozdíl od ostatních trpaslíků opravdu bojuje."
+      "desc": "Na rozdíl od ostatních trpaslíků opravdu bojuje.",
+      "before": "Bojovníkův rod přišel v poslední válce o polovinu jmen. Zpívá je při boji, aby je nezapomněl. Je to dlouhá píseň.",
+      "after": "Bojovník ztichne. „Baal a Laciel,“ poví ti pak dvě jména, která se v písni vynechávají. „Ti ho ukradli. Princ byl jen klíč.“"
     },
     "dwf_mage": {
       "name": "Trpasličí Mág",
       "title": "Horský čaroděj",
-      "desc": "Sabotoval tvůj kamenolom. Startovní důl kamene −1."
+      "desc": "Sabotoval tvůj kamenolom. Startovní důl kamene −1.",
+      "before": "Trpasličí Mág střeží knihu o čtyřech mázích. Poslední strana chybí. Podezírá tebe, protože tvoje dlaň na ni přesně pasuje.",
+      "after": "Text pod tvou rukou dopíše sám sebe: „Vzali jsme mu tělo. Duši jsme poslali pryč. Spadla z nebe jako plamen a hoří dodnes.“"
     },
     "dwf_general": {
       "name": "Trpasličí Generál",
       "title": "Velitel horské armády",
-      "desc": "Zkušený velitel. Startuje s 5 kartami a s dolem útoku navíc."
+      "desc": "Zkušený velitel. Startuje s 5 kartami a s dolem útoku navíc.",
+      "before": "Generál uzavřel horu. Kdyby se duše prince vrátila do těla, bylo by po světě. A ty jsi první tělo po čtyřech stech letech, které by ji uneslo.",
+      "after": "„Můžu tě zavřít, nebo pustit,“ mne si Generál čelo. „Posledního jsme zavřeli. A podívej, jak to dopadlo.“"
     },
     "dwf_colossus": {
       "name": "Kamenný Kolos",
       "title": "Neprolomitelná pevnost",
-      "desc": "35 karet a winTarget 80. Prolomit nebo zemřít."
+      "desc": "35 karet a winTarget 80. Prolomit nebo zemřít.",
+      "before": "Kolos stojí před celou a nehýbe se už staletí. Teprve tvůj krok ho probere. Zvedá ruku pomalu, jako by si vzpomínal, jak se to dělá.",
+      "after": "Za Kolosem je otevřená cela. Na stěně stovky čárek, jedna za každý den. A pod nimi dětským písmem: UŽ NEBUDU."
     },
     "dwf_thane": {
       "name": "Trpasličí Thane",
       "title": "Pán hor",
-      "desc": "Vládce hor. 38 karet, 5 startovních karet. Útok nebo útok. Jednorázová odměna: 200 XP."
+      "desc": "Vládce hor. 38 karet, 5 startovních karet. Útok nebo útok. Jednorázová odměna: 200 XP.",
+      "before": "Thane zná jméno, které se tu neříká nahlas. „Sinister. Syn krále Erwina. Dítě, do kterého se při narození vlila moc, jakou nemá nést nikdo.“ Zvedne sekeru. „Ani ty ne.“",
+      "after": "„Jeho plamen má Temný Pán pod trůnem,“ vydechne Thane. „Najdi ho dřív než démoni.“ Hlas v dlani spokojeně zapřede. Tuhle větu očividně čekal."
     },
     "cit_knight": {
       "name": "Stínový Rytíř",
@@ -2046,7 +2140,7 @@
       "title": "Dlužník věčného plamene",
       "desc": "Proklíná, krade a nakonec zavolá démona.",
       "before": "Temný Pán nevstane z trůnu. Už to neumí. „Chtěl jsem světlo, které nikdy nezhasne. Půjčili mi ho. Každá vesnice, kterou jsem vypálil, byla jen splátka úroků.“ Plamen pod trůnem se začne smát.",
-      "after": "Trůn je prázdný a plamen se stočí do tvé dlaně, jako by tam patřil. Nepálí. Na jihu se rozsvítí celá obloha: Dračí Císař právě zjistil, kdo teď dluží jemu."
+      "after": "Trůn je prázdný a plamen se stočí do tvé dlaně, jako by tam patřil. Je to princova duše, nebo aspoň její kus. Hlas se zasměje: „Půlka. Tu druhou má Dračí Císař.“ Na jihu se rozsvítí celá obloha: Císař právě zjistil, kdo teď dluží jemu."
     },
     "drg_warden": {
       "name": "Dračí Strážce",
@@ -2081,7 +2175,7 @@
       "title": "Paměť říše",
       "desc": "Kousne jednou. Rána pak krvácí ještě dlouho.",
       "before": "Wyrm je starší než Císař i než hory pod ním. Pamatuje první noc, kdy plamen spadl z nebe. Jenže vzpomínky ho bolí, a tak kouše každého, kdo se zeptá.",
-      "after": "„Císař ten plamen nestvořil,“ vydechne Wyrm. „Našel ho. A zavřel ho, aby mu neodešel. Teď víš, proč má takový strach.“"
+      "after": "„Císař ten plamen nestvořil,“ vydechne Wyrm. „Je to duše jednoho prince. Vyhnali ji z těla a ona spadla sem. Císař ji zavřel, aby mu neodešla. Teď víš, proč má takový strach.“"
     },
     "drg_general": {
       "name": "Dračí Generál",
@@ -2108,7 +2202,7 @@
       "name": "Dračí Archon",
       "title": "Císařovo zrcadlo",
       "desc": "Zkopíruje tvé karty a schová se za neprůraznou magii.",
-      "before": "Archon má tolik tváří, že zapomněl tu první. Teď si nasadí tvou a mluví tvým hlasem: „Opravdu věříš, že na tom trůnu s tebou začne jiný příběh?“",
+      "before": "Archon má tolik tváří, že zapomněl tu první. Teď si nasadí tvou a mluví tvým hlasem: „Opravdu věříš, že na konci té cesty s tebou začne jiný příběh?“",
       "after": "Zrcadla popraskají a v každém střepu je tvoje tvář s kápí přes oči. Archon se ukloní. Ne na rozloučenou. Na uvítanou."
     },
     "drg_emperor": {
@@ -2116,7 +2210,77 @@
       "title": "Věznitel věčného plamene",
       "desc": "Čtyři druhy draků a aury, které nikdy nevyhasnou.",
       "before": "„Každé světlo na světě mi patří,“ řekne Císař. „Svíčky, výhně, hvězdy v kalužích.“ Kolem trůnu krouží draci a jejich stíny jsou na uvězněném plameni přivázané jako psi. „Vrať mi ten poslední kousek.“",
-      "after": "Císař zhasne jako svíčka. Řetězy spadnou, draci se rozletí a plamen má poprvé na vybranou. Usadí se ti v obou dlaních. Trůn z černých krystalů je ještě teplý. Kápě padne přesně. Kdesi daleko si děti začnou vyprávět o Temném mágovi."
+      "after": "Císař zhasne jako svíčka. Řetězy spadnou, draci se rozletí a plamen se ti usadí v obou dlaních, konečně celý. Pak se poprvé pohne sám: dolů. Pod trůnem jsou schody a odněkud zdola někdo volá jméno, které plamen zná. Sinister."
+    },
+    "geh_hrdlorez": {
+      "name": "Hrdlořez",
+      "title": "Vrátný stoky",
+      "desc": "Bodne, otráví a počká, až vykrvácíš.",
+      "before": "Schody do Gehenny začínají v obyčejné stoce. Hrdlořez tu věší poutníky na trámy a dává jim jména. „Pro tebe mám hezký hák. Sinister ti tu hlavu beztak usekne.“",
+      "after": "Hrdlořezova lucerna zhasne, a přesto vidíš jasně. Tma už ti nepřekáží. Začala ti ustupovat z cesty."
+    },
+    "geh_lycosa": {
+      "name": "Lycosa",
+      "title": "Královna pavouků",
+      "desc": "Zamotá tě do sítě. Prokletou kořist kouše víc.",
+      "before": "Lycosa utkala síť přes celou propast. Každé vlákno je jeden slib, který někdo nedodržel. „Tvůj hlas mi slíbil tebe,“ zasyčí osmkrát, jednou pro každé oko.",
+      "after": "Vlákna popraskají a na konci jednoho visí stříbrná jmenovka: RAHOVARTH. Hlas v dlani si odkašle. „To ti vysvětlím.“"
+    },
+    "geh_zombieking": {
+      "name": "Král zombií",
+      "title": "Pán zasypaného dolu",
+      "desc": "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
+      "before": "Král zombií kdysi vládl nad horníky, které Baal proměnil v nemrtvé. Vládne jim dosud. „Srdce ti nechám,“ slibuje velkoryse. „Ale až úplně nakonec.“",
+      "after": "Nemrtví složí krumpáče a lehnou si do hrobů. Jejich síla teče k tobě. Je jí tolik, že se ti od nohou odlamují střípky černého krystalu."
+    },
+    "geh_deathhand": {
+      "name": "Deathhand",
+      "title": "Rytíř s cizí rukou",
+      "desc": "Sahá ti rovnou na hrad a bere si, co se mu líbí.",
+      "before": "Deathhand býval rytíř. Pravou ruku vyměnil za sílu a levou od té doby používá jen k psaní omluvných dopisů. Žádný neodeslal.",
+      "after": "„Můj bratr mě pomstí,“ hlesne Deathhand. „Blackhand je…“ Zarazí se. „Toho máš už taky na svědomí, viď. V té budoucnosti, kterou si nepamatuješ.“"
+    },
+    "geh_kasadya": {
+      "name": "Kasadya",
+      "title": "Jezdkyně z pekel",
+      "desc": "Bubny, pochod, dva meče. Nezastaví, dokud něco stojí.",
+      "before": "Kasadya objíždí bránu na koni, který hoří a je na to pyšný. Lovci nabízejí za její hlavu jmění. Ona nabízí za tvoji dvojnásobek.",
+      "after": "Kůň přikleká a Kasadya vrací meče do pochev. „Jezdím pro toho, kdo vládne temnotě,“ řekne. „Jen mi dej vědět, až se rozhodneš, že jsi to ty.“"
+    },
+    "geh_shadowsoul": {
+      "name": "Shadowsoul",
+      "title": "Sběratel tváří",
+      "desc": "Krade karty a hraje je proti tobě.",
+      "before": "Shadowsoul nemá vlastní tvář, jen sbírku cizích. Vybere si tu tvou. „Dej mi ji. Stejně ji brzy budeš měnit.“",
+      "after": "Stíny se rozprchnou a jeden zůstane. Tvůj. Má teď kápi, i když ty žádnou nenosíš."
+    },
+    "geh_flamewaker": {
+      "name": "Flamewaker",
+      "title": "Pec se srdcem",
+      "desc": "Oheň na hrad, oheň na hradby, oheň na zbytek.",
+      "before": "Do Flamewakera vložil Sinister kus vlastní síly, aby ho měl čím hřát. Oba plameny se poznaly: ten v jeho hrudi i ten v tvých dlaních. Jeden z nich musí zhasnout.",
+      "after": "Pec vychladne a plamen přeskočí k ostatním. „Chutná to, že?“ zašeptá hlas. „Už jen kousek. Čekám za dalšími dveřmi. A tentokrát opravdu.“"
+    },
+    "geh_rahovarth": {
+      "name": "Rahovarth",
+      "title": "Hlas ze studny",
+      "desc": "Vezme ti karty, doly i trpělivost. Vždy s úsměvem.",
+      "before": "Hlas má konečně tvář, napůl lidskou. „Rahovarth, k tvým službám. Sinisterův přítel, později jeho sluha, zítra jeho dědic. Krmil jsem tě celou cestu, protože sám tu moc neunesu. Teď mi ji, prosím, vrať.“",
+      "after": "„Hlupáku,“ směje se Rahovarth a rozpadá se na popel. „Rituál už běží. Tvoje vítězství byla jeho poslední přísada.“ Podlaha se otevře a zespodu zařve něco velmi, velmi starého."
+    },
+    "geh_sitri": {
+      "name": "Sitri",
+      "title": "Kníže tří set legií",
+      "desc": "Démoni a draci. Slabší už poslal domů.",
+      "before": "Kruh nekrolytů shoří ve vlastním ohni a z něj vystoupí Sitri, kníže s leopardí hlavou. Tři sta legií čeká za jeho zády. „Kdo z vás mě volal?“ Všichni ukážou na tebe.",
+      "after": "Sitri padne na koleno a jeho legie s ním. Není to porážka, je to pozdrav. Zbývá poslední sál. V něm sedí někdo, komu nikdy nebylo dovoleno vstát."
+    },
+    "geh_sinister": {
+      "name": "Sinister",
+      "title": "Princ, který se omluvil",
+      "desc": "Kletby bez konce a Temný mág, kterým se málem stal.",
+      "before": "Pod kápí svítí zelené oči. „Víš, co je nejhorší?“ zeptá se Sinister tiše. „Že mi to nikdo nevzal. Zavřeli mě, zabili mě, vyhnali mě. Ale tu moc si nikdy nikdo nevzal. Tak pojď. Zkus to.“ A pak už mluví ona, ne on.",
+      "after": "Růžový krystal pukne a zelené oči zhasnou. Pod kápí je unavený princ, sotva dospělý. „Děkuju,“ řekne. Za ním se zvedá všechno, co v sobě celý život držel."
     }
   }
 }

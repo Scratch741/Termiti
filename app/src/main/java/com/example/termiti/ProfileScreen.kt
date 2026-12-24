@@ -87,7 +87,16 @@ private val AVATARS = listOf(
     "player_icon_49" to 1,
     "player_icon_50" to 1,
     "player_icon_51" to 1,
-    "player_icon_52" to 1
+    "player_icon_52" to 1,
+    // bossové Gehenny
+    "player_icon_53" to 1,
+    "player_icon_54" to 1,
+    "player_icon_55" to 1,
+    "player_icon_56" to 1,
+    "player_icon_57" to 1,
+    "player_icon_58" to 1,
+    "player_icon_59" to 1,
+    "player_icon_60" to 1
 )
 
 private val ENEMY_AVATARS = listOf("enemy_icon_1", "enemy_icon_2", "enemy_icon_3")
@@ -149,6 +158,14 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
     "player_icon_50" -> R.drawable.player_icon_50
     "player_icon_51" -> R.drawable.player_icon_51
     "player_icon_52" -> R.drawable.player_icon_52
+    "player_icon_53" -> R.drawable.player_icon_53
+    "player_icon_54" -> R.drawable.player_icon_54
+    "player_icon_55" -> R.drawable.player_icon_55
+    "player_icon_56" -> R.drawable.player_icon_56
+    "player_icon_57" -> R.drawable.player_icon_57
+    "player_icon_58" -> R.drawable.player_icon_58
+    "player_icon_59" -> R.drawable.player_icon_59
+    "player_icon_60" -> R.drawable.player_icon_60
     "enemy_icon_1"   -> R.drawable.enemy_icon_1
     "enemy_icon_2"   -> R.drawable.enemy_icon_2
     "enemy_icon_3"   -> R.drawable.enemy_icon_3
@@ -500,7 +517,7 @@ private fun Reward(@DrawableRes iconRes: Int, text: String, color: Color) {
 private val CARD_BACK_SKINS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3",
     "card_back_frame_4", "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
-    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak",
+    "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak", "card_back_gehenna",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
     "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
     "card_back_vlk", "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska"
@@ -516,13 +533,14 @@ internal val CARD_BACK_BOSS_REWARDS = mapOf(
     "card_back_baziny"   to "loc_swamp",
     "card_back_trpaslik" to "loc_dwarves",
     "card_back_citadela" to "loc_citadel",
-    "card_back_drak"     to "loc_dragon"
+    "card_back_drak"     to "loc_dragon",
+    "card_back_gehenna"  to "loc_gehenna"
 )
 
 /** Kolik dlaždic se vejde na řádek mřížky vzhledu. */
-private const val LOOK_COLUMNS = 6
+private const val LOOK_COLUMNS = 5
 /** Sety hradů: hrad a hradba vedle sebe potřebují širší dlaždici. */
-private const val SET_COLUMNS = 5
+private const val SET_COLUMNS = 4
 
 @Composable
 private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) -> Unit) {
@@ -534,30 +552,20 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
         onChanged(updated)
     }
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            LookTab.entries.forEach { t ->
-                ObsButton(
-                    text = when (t) {
-                        LookTab.AVATAR    -> s.profileLookAvatar
-                        LookTab.CASTLE    -> s.profileLookCastle
-                        LookTab.CARD_BACK -> s.profileLookCardBack
-                        LookTab.BANNER    -> s.profileLookBanner
-                    }.uppercase(),
-                    modifier = Modifier.weight(1f).height(26.dp),
-                    primary  = t == look,
-                    fontSize = 10.sp,
-                    onClick  = { look = t }
-                )
-            }
+    // Druhy vzhledu stojí svisle vlevo a ukazují, co má hráč právě nasazené – vodorovné záložky
+    // pod záložkami profilu splývaly v jedno dlouhé menu
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.width(78.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            LookTab.entries.forEach { t -> LookCategory(t, profile, t == look, Modifier.fillMaxWidth().weight(1f)) { look = t } }
         }
-        BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
+        BronzeDividerVertical(alpha = 0.7f)
 
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        BoxWithConstraints(Modifier.fillMaxHeight().weight(1f)) {
             val gap   = 6.dp
             val setW  = (maxWidth - SCROLL_RAIL_RESERVE - gap * (SET_COLUMNS - 1)) / SET_COLUMNS
             val tileW = (maxWidth - SCROLL_RAIL_RESERVE - gap * (LOOK_COLUMNS - 1)) / LOOK_COLUMNS
-            val lookScroll = rememberScrollState()
+            // Každý druh roluje zvlášť, jinak by se po přepnutí otevřel uprostřed
+            val lookScroll = key(look) { rememberScrollState() }
             Column(
                 modifier            = Modifier.fillMaxSize().scrollRail(lookScroll).verticalScroll(lookScroll),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -581,12 +589,7 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
                         LookGrid(CARD_BACK_SKINS, profile.cardBackSkin, tileW, tileW * 1.4f, gap,
                             onPick = { save(profile.copy(cardBackSkin = it)) }
                         ) { id ->
-                            Image(
-                                painter            = painterResource(cardBackSkinDrawable(id)),
-                                contentDescription = null,
-                                modifier           = Modifier.fillMaxSize().padding(7.dp),
-                                contentScale       = ContentScale.FillBounds
-                            )
+                            CardBackArt(cardBackSkinDrawable(id), Modifier.fillMaxSize().padding(7.dp), wait = false)
                         }
                         SelectedLabel(cardBackLabel(profile.cardBackSkin))
                     }
@@ -595,7 +598,7 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
                         val banner = profile.bannerSkin.takeIf { it in BANNER_SKINS } ?: BANNER_SKINS.first()
                         LookGrid(BANNER_SKINS, banner, tileW, tileW * 1.6f, gap,
                             onPick = { save(profile.copy(bannerSkin = it)) }
-                        ) { id -> SkinImage(bannerSkinDrawable(id)) }
+                        ) { id -> WavingBanner(bannerSkinDrawable(id), phase = (BANNER_SKINS.indexOf(id) * 1.7f) % 6f, Modifier.fillMaxSize().padding(7.dp)) }
                         SelectedLabel(bannerLabel(banner))
                     }
                 }
@@ -603,6 +606,47 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
         }
     }
 }
+
+/** Druh vzhledu v levém sloupci: náhled toho, co má hráč nasazené, a název pod ním. */
+@Composable
+private fun LookCategory(t: LookTab, profile: PlayerProfile, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val s = LocalStrings.current
+    TexturedPanel(
+        R.drawable.plain_button_mini,
+        modifier
+            .then(if (selected) Modifier.forgedGlow(Color(0xFFFF7A28).copy(alpha = 0.5f), 6.dp) else Modifier)
+            .clip(RoundedCornerShape(2.dp))
+            .clickable(enabled = !selected) { SoundManager.playMenuTap(); onClick() },
+        selected = selected
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(vertical = 5.dp).alpha(if (selected) 1f else 0.72f),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                when (t) {
+                    LookTab.AVATAR    -> avatarResId(profile.avatar)?.let { SkinThumb(it) }
+                    LookTab.CASTLE    -> SkinThumb(playerCastleSet().castleRes)
+                    LookTab.CARD_BACK -> SkinThumb(cardBackSkinDrawable(profile.cardBackSkin))
+                    LookTab.BANNER    -> SkinThumb(bannerSkinDrawable(profile.bannerSkin.takeIf { it in BANNER_SKINS } ?: BANNER_SKINS.first()))
+                }
+            }
+            Text(
+                when (t) {
+                    LookTab.AVATAR    -> s.profileLookAvatar
+                    LookTab.CASTLE    -> s.profileLookCastle
+                    LookTab.CARD_BACK -> s.profileLookCardBack
+                    LookTab.BANNER    -> s.profileLookBanner
+                }.uppercase(),
+                style = obsLabelStyle(10.sp, if (selected) BronzeText else PrMuted), maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun SkinThumb(@DrawableRes resId: Int) =
+    Image(painterResource(resId), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
 
 /** Mřížka dlaždic vzhledu: [LOOK_COLUMNS] na řádek, neúplný řádek na střed. */
 @Composable
@@ -640,16 +684,6 @@ private fun LookGrid(
             }
         }
     }
-}
-
-@Composable
-private fun SkinImage(@DrawableRes resId: Int) {
-    Image(
-        painter            = painterResource(resId),
-        contentDescription = null,
-        modifier           = Modifier.fillMaxSize().padding(7.dp),
-        contentScale       = ContentScale.Fit
-    )
 }
 
 /** Náhled setu: hrad a vpravo dole jeho hradba, jako stojí na bojišti. */
@@ -717,6 +751,7 @@ private fun bannerLabel(id: String): String {
         "banner_dwarves" -> s.bannerDwarves
         "banner_citadel" -> s.bannerCitadel
         "banner_dragon"  -> s.bannerDragon
+        "banner_gehenna" -> s.bannerGehenna
         else            -> s.bannerBlue
     }
 }
@@ -733,6 +768,7 @@ private fun cardBackLabel(id: String): String {
         "card_back_trpaslik" -> s.cardBackDwarf
         "card_back_citadela" -> s.cardBackCitadel
         "card_back_drak"     -> s.cardBackDragon
+        "card_back_gehenna"  -> s.cardBackGehenna
         "card_back_mag"      -> s.cardBackMage
         "card_back_kosti"    -> s.cardBackBones
         "card_back_havran"   -> s.cardBackRaven

@@ -46,7 +46,8 @@ private val CAMPAIGN_SETS = listOf(
     CastleSet("castle_baziny",   R.drawable.castle_baziny,   "wall_baziny",   R.drawable.wall_baziny),
     CastleSet("castle_hory",     R.drawable.castle_hory,     "wall_hory",     R.drawable.wall_hory),
     CastleSet("castle_citadela", R.drawable.castle_citadela, "wall_citadela", R.drawable.wall_citadela),
-    CastleSet("castle_drak",     R.drawable.castle_drak,     "wall_drak",     R.drawable.wall_drak)
+    CastleSet("castle_drak",     R.drawable.castle_drak,     "wall_drak",     R.drawable.wall_drak),
+    CastleSet("castle_gehenna",  R.drawable.castle_gehenna,  "wall_gehenna",  R.drawable.wall_gehenna)
 )
 
 /** Zrušené hrady → nejpodobnější set (staré profily, starší klienti online). */

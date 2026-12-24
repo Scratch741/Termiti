@@ -250,19 +250,6 @@ internal fun BattleFx.current() {
     }
     at(.05) { snd(FxSnd.KOUZLO, .5) }; at(.65) { snd(FxSnd.KOUZLO, .5) }
 }
-/** Archmág: hůl udeří, kolem se rozvine dvojitý kruh run a z krystalu vyšlehnou blesky. */
-internal fun BattleFx.archmage() {
-    val p = spot3(205.0); val zh = 270.0; val hit = .55; val fy = p.y + zh * .46; val top = p.y - zh * .38; dimTo = .65
-    relic(I.hul, p, zh, 2.3, 0x50A0FF, rot = { t -> if (t < hit) -.12 * sin(t / hit * PI) else .0 }, sy = { t -> if (t < hit) 1 + .06 * sin(t / hit * PI) else 1.0 }, more = { g, t, k ->
-        val b = eo(clamp((t - hit) / .35)) * k; if (b > 0) g.add {
-            for (j in 0..1) { val r = (150 - j * 46) * b; val sp = if (j == 0) T * 1.2 else -T * 1.7; g.at(p.x, fy, sy = .3) { g.alpha = .9 * b; g.arc(0, 0, r, 0.0, FX_TAU, 0x8CC8FF, 3.0); g.alpha = b; for (i in 0 until 12) g.at(0.0, 0.0, sp + i / 12.0 * FX_TAU) { g.rect(r * .86, -3, r * .12, 6, 0xC8E6FF); if (i % 3 == 0) g.rect(r * .9, -12, 5, 24, 0xC8E6FF) } } }
-            g.alpha = .9 * b; g.blit(glow(0xB4DCFF), p.x, top, 150 + 20 * sin(T * 15)); for (j in 0..2) g.at(p.x, top, T * 1.3 + j * 2.1) { g.alpha = .8 * b; g.img(I.bolt[((T * 15).toInt() + j) and 3], 0, -22, 110, 44) }
-            g.alpha = .25 * b; g.img(glow(0x64AAFF), p.x - 110, fy - 320, 220, 340)
-        }
-    }, step = { t, dt -> if (t > hit && t < 1.9) { val a = rnd(0, FX_TAU); if (R() < dt * 50) spark(p.x + cos(a) * 140, fy + sin(a) * 40, 0, rnd(-260, -90), pickC(0x8CC8FF, 0xDCF0FF), rnd(.5, 1), 0) } })
-    at(hit) { shake = max(shake, 10.0); flash = max(flash, .12); flashC = 0xA0D2FF; snd(FxSnd.TEZKY, .7); snd(FxSnd.BLESK, .6); snd(FxSnd.KOUZLO, .8); spr(glow(0xC8E6FF), p.x, fy, 80, 480, .35, add = true, rot = 0.0, ease = 1, key = true); dust(p.x, fy, 10, 1.1); repeat(34) { val a = rnd(-PI, 0); val v = rnd(80, 420); spark(p.x, fy, cos(a) * v, sin(a) * v, 0x96CDFF, rnd(.4, .9), 320) } }
-    at(1.8) { dimTo = 0.0 }
-}
 
 // ── Ruce ─────────────────────────────────────────────────────────────────────
 

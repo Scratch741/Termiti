@@ -9,6 +9,8 @@ package com.example.termiti
 object DeckCode {
     private const val PREFIX = "DM1-"
     private const val ID_LEN = 3
+    /** Nejdelší název balíčku (stejně ho zkracuje přejmenování). */
+    const val NAME_MAX = 20
     private val PATTERN = Regex("DM1-([0-9A-Z]+)")
 
     fun encode(cardCounts: Map<String, Int>): String {
@@ -32,6 +34,18 @@ object DeckCode {
             if (ok) return counts
         }
         return null
+    }
+
+    private val DEFAULT_NAME = Regex("""(Balíček|Deck) \d+""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Název balíčku z textu, jaký hra kopíruje: samostatný řádek těsně nad kódem. Běžná zpráva nad kódem se pozná
+     * podle délky nebo dvojtečky; výchozí „Balíček 3“ odesílatele nic neříká a nepřebírá se.
+     */
+    fun nameIn(text: String): String? {
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val at = lines.indexOfFirst { PATTERN.matches(it.uppercase()) && decode(it) != null }
+        return lines.getOrNull(at - 1)?.takeIf { it.length <= NAME_MAX && !it.endsWith(":") && !DEFAULT_NAME.matches(it) && !PATTERN.containsMatchIn(it.uppercase()) }
     }
 
     private fun checksum(body: String): String =

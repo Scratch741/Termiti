@@ -134,7 +134,7 @@ private val BANNER_BASE = listOf(
 
 /** Prapory lokací kampaně (soupeři v lokaci, viz CampaignOpponent.aiBannerSkin). */
 private val BANNER_CAMPAIGN = listOf(
-    "banner_goblins", "banner_swamp", "banner_dwarves", "banner_citadel", "banner_dragon"
+    "banner_goblins", "banner_swamp", "banner_dwarves", "banner_citadel", "banner_dragon", "banner_gehenna"
 )
 
 /**
@@ -187,6 +187,7 @@ fun bannerSkinDrawable(id: String): Int = when (id) {
     "banner_dwarves" -> R.drawable.arena_banner_dwarves
     "banner_citadel" -> R.drawable.arena_banner_citadel
     "banner_dragon"  -> R.drawable.arena_banner_dragon
+    "banner_gehenna" -> R.drawable.arena_banner_gehenna
     else            -> R.drawable.arena_banner_blue
 }
 
@@ -477,7 +478,6 @@ private val ARENA_DECK_H = 45.dp
  */
 @Composable
 private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean, modifier: Modifier = Modifier) {
-    val painter = painterResource(backResId)
     val bump = remember { Animatable(1f) }
     var prev by remember { mutableIntStateOf(count) }
     LaunchedEffect(count) {
@@ -515,8 +515,8 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
                 drawRoundRect(if (l % 2 == 0) Color(0xFF1E1A17) else Color(0xFF574F46), o, size, r)
                 drawRoundRect(Color.Black.copy(alpha = 0.8f), o, size, r, style = Stroke(0.6.dp.toPx()))
             }
-            with(painter) { draw(size) }
         }
+        if (count > 0) CardBackArt(backResId, Modifier.matchParentSize())
         // Počet karet – kroužek na spodním rohu směrem ke středu bojiště
         Box(
             Modifier
@@ -687,8 +687,7 @@ internal fun ArenaCardBack(@DrawableRes resId: Int, modifier: Modifier = Modifie
             }
             .clip(shape)
     ) {
-        Image(painterResource(resId), contentDescription = null, contentScale = ContentScale.FillBounds,
-            modifier = Modifier.matchParentSize())
+        CardBackArt(resId, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().drawBehind {
             drawRoundRect(Color.Black.copy(alpha = 0.7f), style = Stroke(1.dp.toPx()), cornerRadius = CornerRadius(4.dp.toPx()))
         })
@@ -1054,6 +1053,7 @@ fun ArenaTurnBanner(trigger: Int, text: String, modifier: Modifier = Modifier) {
     val sc = remember { Animatable(1f) }
     LaunchedEffect(trigger) {
         if (trigger == 0) return@LaunchedEffect
+        SoundManager.playTurnStart()
         launch { sc.snapTo(1.35f); sc.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 260f)) }
         a.snapTo(0f)
         a.animateTo(1f, tween(200))

@@ -416,8 +416,8 @@ internal fun BattleFx.goblin() {
 }
 
 // ── Krádeže a sabotáže ───────────────────────────────────────────────────────
-private val RC = intArrayOf(0x4696FF, 0xEB463C, 0xD7D7C8, 0xFF8C28)
-private fun BattleFx.tile(me: Boolean, i: Int): FxTile = tiles[(if (me) 0 else 4) + i] ?: FxTile(if (me) 40.0 + i * 92 else W - 400 + i * 92, 14.0, 84.0, 66.0).also { tiles[(if (me) 0 else 4) + i] = it }
+internal val RC = intArrayOf(0x4696FF, 0xEB463C, 0xD7D7C8, 0xFF8C28)
+internal fun BattleFx.tile(me: Boolean, i: Int): FxTile = tiles[(if (me) 0 else 4) + i] ?: FxTile(if (me) 40.0 + i * 92 else W - 400 + i * 92, 14.0, 84.0, 66.0).also { tiles[(if (me) 0 else 4) + i] = it }
 
 private fun BattleFx.orb(i: Int, del: Double, hi: Double, d: Int, style: String) = at(del) {
     val a = tile(d < 0, i); val z = tile(d > 0, i); val x0 = a.x + a.w / 2; val y0 = a.y + a.h / 2; val x1 = z.x + z.w / 2; val y1 = z.y + z.h / 2; a.sh = 4.0; a.gl = .7; a.gc = RC[i]; cur.onSteal(i, false)
@@ -690,10 +690,12 @@ private fun res(run: BattleFx.() -> Unit) = CardFx(FxAim.NONE, run = run)
 private fun build(run: BattleFx.() -> Unit) = CardFx(FxAim.NONE, true, run)
 
 private val CARD_FX: Map<String, CardFx> = mapOf(
+    "C36" to res { hiddenBomb() },
+    "C20" to res { emptyMind() },
     "001" to hp { slash(dir, .86, 0.0) }, "003" to hp { ball(.62, false) }, "006" to hp { slash(dir, .92, 0.0, 4) }, "007" to hp { slash(dir, .84, 0.0, 4) }, "008" to hp { volley(16, false) },
-    "017" to hp { slash(dir, .95, 0.0, 2); at(.9) { steal(listOf(1 to 2), .1, "") } }, "019" to wall { volley(13, true) }, "020" to wall { ram() }, "021" to hp { artillery() }, "022" to hp { bullseye(true) },
-    "023" to hp { slash(dir, 1.0, 0.0, 0, .5, shot(0, 2)); slash(-dir, .96, .22, to = shot(1, 2)) }, "024" to hp { slash(dir, .95, 0.0, 6, .5); slash(-dir, 1.08, .32, 6); for (t in listOf(.6, .92)) at(t) { snd(FxSnd.KREV, .8); snd(FxSnd.KOV, .6) } }, "025" to hp { slash(dir, 1.0, 0.0) }, "026" to hp { snipe() }, "027" to hp { drums() },
-    "046" to hp { goblin() }, "047" to hp { slash(dir, 1.08, 0.0, 3); at(.6) { snd(FxSnd.TEZKY, .9) } }, "048" to hp { vampire() }, "T48" to hp { vampire() }, "049" to hp { poison() }, "050" to wall { undermine() }, "051" to hp { dragon(0) }, "052" to hp { demon() },
+    "017" to hp { axeman() }, "019" to wall { volley(13, true) }, "020" to wall { ram() }, "021" to hp { artillery() }, "022" to hp { bullseye(true) },
+    "023" to hp { slash(dir, 1.0, 0.0, 0, .5, shot(0, 2)); slash(-dir, .96, .22, to = shot(1, 2)) }, "024" to hp { berserker() }, "025" to hp { slash(dir, 1.0, 0.0) }, "026" to hp { snipe() }, "027" to hp { drums() },
+    "046" to hp { goblin() }, "047" to hp { ogre() }, "048" to hp { vampire() }, "T48" to hp { vampire() }, "049" to hp { poison() }, "050" to wall { undermine() }, "051" to hp { dragon(0) }, "052" to hp { demon() },
     "053" to wall { flamer() }, "054" to hp { charge(2, false) }, "055" to hp { plunge() }, "056" to hp { raider() }, "078" to hp { dragon(2); at(2.5) { steal(listOf(0 to 4, 1 to 4), .05, "") } }, "079" to hp { hurl(0.0, 1.0, -.14, 1 / 3.0, to = shot(0, 3)); hurl(.36, 1.0, .12, 2 / 3.0, to = shot(1, 3)); hurl(.72, 1.1, 0.0, 1.0, to = shot(2, 3)) },
     "098" to hp { brickThrow() }, "099" to hp { transfer() }, "100" to hp { slash(dir, 1.0, 0.0, 1) }, "101" to hp { death() }, "104" to hp { slash(dir, .86, 0.0) }, "107" to hp { curse() }, "119" to hp { warcry() }, "123" to hp { stomp() }, "125" to hp { fireAxe() },
     "127" to hp { ball(1.25, true) }, "131" to hp { invasion(); at(2.35) { mineHit(2, "fire") } }, "132" to hp { slash(dir, .7, 0.0); at(.6) { snd(FxSnd.SEK, .9); snd(FxSnd.KAMEN, .45) } }, "136" to hp { slash(dir, 1.05, 0.0, 2) }, "142" to hp { colossus() }, "143" to hp { quake() },
@@ -701,29 +703,29 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "151" to hp { livingWall() }, "152" to hp { necro() }, "153" to res { transmute() }, "154" to hp { hydraNecks() }, "155" to hp { hydraBite() },
     "156" to res { wardRise() }, "C47" to hp { rift() },
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
-    "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { bloodMoon() }, "C50" to hp { poison() }, "176" to res { leechThrow() }, "177" to hp { poison() },
-    "178" to build { plansOnly() }, "179" to hp { slash(dir, .9, 0.0, 7) }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2); at(2.1) { snd(FxSnd.SEK, .9); snd(FxSnd.TEZKY, .6) } },
+    "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { bloodMoon() }, "C50" to hp { plague() }, "176" to res { leechThrow() }, "177" to hp { idolCurse() },
+    "178" to build { plansOnly() }, "179" to hp { bleedDagger() }, "180" to hp { rats(true) }, "181" to hp { boneWarlord() },
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch() },
-    // Sinister: bouře chaosu (útok), pak nad soupeřovým hradem 3 víry kleteb v jeho barvách (fialová, zelená, purpurová)
-    "184" to hp { storm(); at(1.9) { priceTick(0xB46EFF, 0xE0B4FF) }; at(2.25) { priceTick(0x50DC78, 0xB4FFC8) }; at(2.6) { priceTick(0xFF3CC8, 0xFFB4F0) } },
+    // Sinister, Lich, Archmág, Prastarý kolos: BattleFxEffects11.kt
+    "184" to hp { sinister() },
     // Temný kodex: kniha se otevře a vydá 2 karty; Prokletá koruna: zčernalá koruna a fialová mlha k soupeři (res – nikoho hned nezraní, hp efekt by se přeskočil); Válečný kněz: sek a roh (získaná aura)
-    "185" to res { darkCodex() }, "186" to res { cursedCrown() }, "187" to hp { slash(dir, 1.0, 0.0, 7); at(1.0) { horn() } },
+    "185" to res { darkCodex() }, "186" to res { cursedCrown() }, "187" to hp { warPriest() },
     // Podpora aur a kleteb (BattleFxEffects7.kt)
     "188" to hp { soulHunter() }, "189" to hp { bannerman() }, "190" to build { runeMason() }, "191" to build { cursedGate() }, "192" to res { curseBook() }, "193" to res { runeAwakening() }, "194" to hp { shrineBreaker() }, "195" to res { runeThief() },
     "196" to hp { poisonArrow() }, "197" to build { earthwork(); mudRoad() }, "198" to hp { giantSpider() }, "199" to hp { webShot() },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
-    "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0); at(1.9) { snd(FxSnd.SEK, .9); snd(FxSnd.KOV, .7) } }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
-    "149" to build { temple() }, "150" to build { crates(true, 5) },
-    "C05" to hp { chaosBurst() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { slash(dir, 1.05, .5) }, "C44" to hp { chaosTax() }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
+    "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { lichKing() }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
+    "149" to build { cathedral() }, "150" to build { crates(true, 5) },
+    "C05" to hp { chaosBurst() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { horseRaid() }, "C44" to hp { chaosTax() }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
     "065" to res { steal(listOf(1 to 4), .12, "thief") }, "066" to res { steal(listOf(2 to 4), .14, "path") }, "069" to res { steal(listOf(0 to 3, 1 to 3), .1, "agent") }, "071" to res { steal(listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), .2, "spy") },
-    "C04" to res { steal(listOf(3 to 3), .16, "net") }, "C28" to res { steal(listOf(1 to 2), .2, "chain") }, "135" to res { coin() }, "C12" to res { steal(listOf(0 to 5, 1 to 5, 2 to 5, 3 to 5), .045, "fire") },
-    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C09" to res { for (i in 0..3) at(i * .3) { mineHit(i, "crystal") } }, "C16" to res { mineHit(0, "fire"); at(.6) { mineHit(2, "fire") } },
+    "C04" to res { steal(listOf(3 to 3), .16, "net") }, "C28" to res { steal(listOf(1 to 2), .2, "chain") }, "135" to res { coin() }, "C12" to res { anarchy() },
+    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C09" to res { chaosCrisis() }, "C16" to res { greatSabotage() },
     // lízání
     "D01" to res { scout() }, "D02" to res { oracle() }, "D03" to res { tome(3, 0xFFD28C, false) }, "D07" to res { tome(2, 0x64B4FF, true) }, "D08" to res { vision() }, "D09" to res { muse() }, "115" to res { well() },
     // rozhodnutí
     "109" to res { horn() }, "110" to res { memory() }, "111" to res { riffle() }, "112" to res { blueprint() }, "113" to res { shaman() }, "114" to res { sage() }, "117" to res { lantern() }, "118" to res { joker() },
     // toto kolo, ruce, doly, X
-    "141" to res { awaken() }, "116" to res { replicate() }, "126" to res { current() }, "128" to res { archmage() }, "120" to res { discount() }, "C33" to res { swapHands() }, "C39" to res { turmoil() }, "C35" to res { convertMine() }, "103" to res { split() },
+    "141" to res { awaken() }, "116" to res { replicate() }, "126" to res { current() }, "128" to res { highMage() }, "120" to res { discount() }, "C33" to res { swapHands() }, "C39" to res { turmoil() }, "C35" to res { convertMine() }, "103" to res { split() },
     // stavby
     "002" to build { blocks(true, 6) }, "010" to build { stakes(9) }, "009" to build { cornerstone(false) }, "018" to build { bigTower() }, "028" to build { mason(false, 2) },
     "030" to build { earthwork() }, "031" to build { bricks(false, 10) }, "032" to build { aegis(false) }, "033" to build { earthwork() }, "034" to build { mason(false, 4) },
@@ -731,8 +733,8 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "061" to build { tunnel() }, "062" to build { alliance() }, "063" to build { watch() }, "064" to build { crates(false, 5) }, "129" to build { plansBoth() }, "081" to build { bricks(true, 10) },
     "082" to build { monolith(true) }, "083" to build { alarm() }, "084" to build { mason(false, 5) }, "085" to build { crown(false) }, "086" to build { craneBoth() }, "087" to build { aegis(true, 0x8CC8FF) },
     "089" to build { mason(true, 2) }, "091" to build { stakes(8) }, "092" to build { mason(true, 3) }, "093" to build { brickByBrick() }, "094" to build { crates(true, 4) },
-    "096" to build { monolith(true); at(.95) { aegis(true) } }, "097" to build { crown(true) }, "C07" to build { chaosWard() }, "C08" to build { miracle() }, "C11" to build { balance() }, "D05" to build { plansWall() },
-    "122" to build { plansOnly() }, "138" to build { earthwork() }, "139" to build { absorb() }, "140" to build { titan() }, "102" to build { avalanche() }
+    "096" to build { seaFortress() }, "097" to build { crown(true) }, "C07" to build { chaosWard() }, "C08" to build { miracle() }, "C11" to build { balance() }, "D05" to build { plansWall() },
+    "122" to build { plansOnly() }, "138" to build { earthwork() }, "139" to build { absorb() }, "140" to build { stoneTitan() }, "102" to build { avalanche() }
 )
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]
 /** Efekt zahození, který nemíří na stavby (jinak se zahození bez zásahu nepřehrává). */

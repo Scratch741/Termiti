@@ -1,0 +1,5 @@
+{"out": "design/zvuky_dalsi/tah", "count": 4, "items": [
+ {"name": "zacatek", "prompt": "Dark fantasy game notification: one deep resonant temple bell strike with low drum hit and warm metallic shimmer tail, inviting, clean single hit, no melody, no voice", "dur": 2.2},
+ {"name": "zacatek_roh", "prompt": "Short medieval war horn swell with a deep taiko hit and bronze gong shimmer, dark fantasy card game turn start, single event, no melody", "dur": 2.2},
+ {"name": "konec", "prompt": "Heavy stone button pressed into a slot, solid stone click with iron latch clunk, close up foley, short, dry, no music", "dur": 1.0}
+]}

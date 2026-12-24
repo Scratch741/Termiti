@@ -1,0 +1,72 @@
+[
+ {
+  "id": "gehenna_hrad",
+  "size": [
+   896,
+   1152
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Infernal citadel of black obsidian and dark volcanic stone with sharp crystal spires, huge horned demon skull carved above the gate, hanging iron chains, thin cracks glowing dark violet, single compact tall castle building, hand painted dark fantasy game asset, three quarter view from slightly above, main gate facing right, matte weathered surfaces, small glowing violet windows, strong readable silhouette, whole building fully in frame, isolated on a plain flat light grey background, no ground, no island, no shadow, no people, no text"
+ },
+ {
+  "id": "gehenna_zed",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 3,
+  "cut": false,
+  "prompt": "Infernal fortress wall of black obsidian and dark volcanic stone with sharp crystal spires, huge horned demon skull carved on the front of the tower, hanging iron chains, thin cracks glowing dark violet, single short thick fortified wall segment, hand painted dark fantasy game asset, three quarter view from slightly above, nearer massive corner tower on the left and the wall running back to the right to a second smaller tower, battlements, about as wide as tall, matte weathered surfaces, whole wall fully in frame, isolated on a plain flat light grey background, no ground, no shadow, no people, no text"
+ },
+ {
+  "id": "banner_gehenna",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, black and very dark violet cloth, ragged burnt bottom edge ending in two long points, antique gold trim, in the middle of the cloth one large bold simple emblem: a pale silver crown of sharp crystal shards above a burning violet eye. Soft cloth folds. The whole banner is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "pribeh_vrak",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Night storm on a rocky island shore, a wrecked wooden sailing ship broken on the reef, behind it on the sea a huge collapsing violet magic portal, on the wet sand in the foreground one small lone cloaked castaway kneeling seen from behind, violet glow on his hands. Palette: stormy grey blue, violet. Wide cinematic scene, dark fantasy oil painting with visible painterly brushwork, dramatic light, no text, no border, no frame."
+ },
+ {
+  "id": "pribeh_princ",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "A young white-haired prince sitting exhausted on the steps of a shattered black crystal throne, his black armour crumbling into violet dust, looking relieved, broken chains and crystal shards on the floor, warm golden light falling on him from a hole in the ceiling. Palette: warm gold, black, violet dust. Wide cinematic scene, dark fantasy oil painting with visible painterly brushwork, dramatic light, no text, no border, no frame."
+ },
+ {
+  "id": "pribeh_boure",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "A gigantic vortex of wild dark violet magic tears out of a ruined black crystal citadel into the sky over a medieval kingdom, violet lightning striking villages, tiny people fleeing, mountains and castles on the horizon. Palette: ultraviolet, black storm clouds, small orange village lights. Wide cinematic scene, dark fantasy oil painting with visible painterly brushwork, dramatic light, no text, no border, no frame."
+ },
+ {
+  "id": "pribeh_promena",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "A lone hooded mage in black robes seen from the front, arms spread wide, drawing a whole storm of dark violet energy and obsidian shards into his chest, face hidden in the shadow of the hood with two glowing violet eyes, flames in both hands, ground cracking beneath him. Palette: ultraviolet, black, orange fire. Wide cinematic scene, dark fantasy oil painting with visible painterly brushwork, dramatic light, no text, no border, no frame."
+ }
+]

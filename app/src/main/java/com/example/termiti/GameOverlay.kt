@@ -363,7 +363,7 @@ fun MulliganOverlay(
             // badge po potvrzení obou hráčů by navíc posunulo karty pod ním.
             // Badge podtitulek nahrazuje – jakmile soupeř potvrdí, „čekám na
             // soupeře" už stejně neplatí.
-            Box(contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = 14.dp), contentAlignment = Alignment.Center) {
                 when {
                     goesFirst != null -> Row(
                         verticalAlignment     = Alignment.CenterVertically,
@@ -389,16 +389,6 @@ fun MulliganOverlay(
                         tutorialHint,
                         color = Gold, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center, style = MullTextStyle,
                         modifier = Modifier.widthIn(max = 430.dp)
-                    )
-                    else -> Text(
-                        parseCardDesc(
-                            if (selectedIds.isEmpty())
-                                s.mulliganInstruction
-                            else
-                                s.mulliganSelected.format(selectedIds.size),
-                            boldColor = Gold
-                        ),
-                        color = TextPrimary, fontSize = 10.sp, textAlign = TextAlign.Center, style = MullTextStyle
                     )
                 }
             }

@@ -285,8 +285,8 @@ fun applyEffects(
             opponent.hand.clear()
             oppSnapshot.forEach { onOpponentCardLost?.invoke(it, CardAction.BURNED) }
             if (onDrawCard != null) onDrawCard(self, selfCount)
-            else self.drawCards(selfCount).traps.forEach { onTrap?.invoke(it, true) }
-            opponent.drawCards(oppCount).traps.forEach { onTrap?.invoke(it, false) }
+            else self.drawCards(selfCount, maxHandSize ?: 7).traps.forEach { onTrap?.invoke(it, true) }
+            opponent.drawCards(oppCount, opponentMaxHandSize ?: 7).traps.forEach { onTrap?.invoke(it, false) }
         }
 
         // ── X-kost efekty ─────────────────────────────────────────────────────

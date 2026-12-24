@@ -59,6 +59,7 @@ private fun sceneLook(@DrawableRes bg: Int): SceneLook = when (bg) {
     R.drawable.castle_background_swamp -> SceneLook(R.drawable.seat_bazina, 0x0E190F, floatArrayOf(0.74f, 1.0f, 0.94f), 0.75f, 0.62f, 0.1f, 1.0f)
     R.drawable.castle_background_winter -> SceneLook(R.drawable.seat_zima, 0xC6CED9, floatArrayOf(0.86f, 0.97f, 1.16f), 0.8f, 0.5f, 0.26f, 1.9f, 0.42f, dark = 0x213566, top = 0.06f)
     R.drawable.castle_background_vulcan -> SceneLook(R.drawable.seat_sopka, 0x1D1B1C, floatArrayOf(1.14f, 0.84f, 0.76f), 0.85f, 0.7f, 0.085f, 0.9f)
+    R.drawable.castle_background_gehenna -> SceneLook(R.drawable.seat_sopka, 0x17141C, floatArrayOf(0.94f, 0.82f, 1.12f), 0.85f, 0.7f, 0.085f, 0.9f)
     R.drawable.castle_background_citadela -> SceneLook(R.drawable.seat_citadela, 0x1D261F, floatArrayOf(0.92f, 1.0f, 1.06f), 0.8f, 0.68f, 0.075f, 1.3f)
     else -> SceneLook(R.drawable.seat_pustina, 0x3A2511, floatArrayOf(1.1f, 0.96f, 0.74f), 0.78f, 0.62f, 0.075f, 0.95f)
 }

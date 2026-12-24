@@ -290,6 +290,10 @@ Od 2026-12-22 sestavuje `python tools/zvuk_balicky.py` (z kořene repa) z knihov
 - `pack_buy` mince · `pack_charge` kov pod tlakem po celou dobu držení (končí s puštěním) · `pack_crack_1..3` pukliny ve čtvrtinách držení · `pack_open` puknutí, kouzlo a dopad kusů na oltář (otevření balíčku) · `pack_burst` puklý kov a kámen, tlaková vlna, úlomky, kouzlo (už jen při dopadu „VS“ v online úvodu) · `pack_flip_1..3` tlustá karta
 - `pack_tension_short/long` končí přesně s odhalením (0,78 s / 1,07 s – při změně délky otočky uprav i zvuk) · `pack_reveal_rare` kouzlo · `pack_reveal_epic` úder s dozvukem · `pack_reveal_legend` gong, žestě, zvon (ztlumí hudbu) · `pack_dust` krystalky. Běžná karta jen zvuk otočení.
 
+## Zvuky tahu
+
+`turn_start.wav` hraje s nápisem „Tvůj tah“ (`ArenaTurnBanner` → `SoundManager.playTurnStart()`, offline i online): válečný roh, zvon a jemná záře. `turn_end.wav` hraje při stisku „Ukončit tah“ (`playTurnEnd()`): kámen a petlice. Vrstvy z `tools/zvuky_batches/tah.json`, mix `tools/zvuk_tah.py`. Hluboký úder zvonu sám (těžiště kolem 100 Hz) by reproduktor telefonu nepřehrál.
+
 ## Related pages
 - [[systems/art-pipeline]] – grafika karet; „každá karta jiná“ platí i pro zvuky
 - [[architecture]] – `CardPresentation.kt`, `CardRepository.kt`, `SoundManager.kt`

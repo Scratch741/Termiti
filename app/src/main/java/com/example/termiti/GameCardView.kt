@@ -196,6 +196,7 @@ fun cardBackSkinDrawable(skinId: String): Int = when (skinId) {
     "card_back_trpaslik" -> R.drawable.card_back_trpaslik
     "card_back_citadela" -> R.drawable.card_back_citadela
     "card_back_drak"     -> R.drawable.card_back_drak
+    "card_back_gehenna"  -> R.drawable.card_back_gehenna
     "card_back_mag"      -> R.drawable.card_back_mag
     "card_back_kosti"    -> R.drawable.card_back_kosti
     "card_back_havran"   -> R.drawable.card_back_havran
@@ -1056,6 +1057,28 @@ private fun CardViewTextured(
     }
 }
 
+/** Šipka pro listování velkým náhledem. */
+@Composable
+private fun PreviewArrow(left: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.padding(horizontal = 40.dp).size(56.dp)
+            .clickable(remember { MutableInteractionSource() }, indication = null) { SoundManager.playMenuTap(); onClick() },
+        contentAlignment = Alignment.Center
+    ) { ForgedArrow(left, ForgedGold, Modifier.size(20.dp, 24.dp)) }
+}
+
+/** Velký náhled karet z odhazovacího balíčku ([cards] od nejnovější): otevře se na vrchní, šipkami jde listovat staršími. */
+@Composable
+internal fun PilePreviewOverlay(cards: List<Card>, onDismiss: () -> Unit) {
+    var i by remember(cards) { mutableIntStateOf(0) }
+    val card = cards.getOrNull(i) ?: return
+    CardFullPreviewOverlay(
+        card = card, onDismiss = onDismiss,
+        onOlder = if (i < cards.lastIndex) { { i++ } } else null,
+        onNewer = if (i > 0) { { i-- } } else null
+    )
+}
+
 // ─── Fullscreen card preview overlay ─────────────────────────────────────────
 
 /**
@@ -1077,7 +1100,10 @@ fun CardFullPreviewOverlay(
     deckMax: Int = 0,
     canAddToDeck: Boolean = false,
     onAddToDeck: () -> Unit = {},
-    onRemoveFromDeck: () -> Unit = {}
+    onRemoveFromDeck: () -> Unit = {},
+    /** Listování (odhazovací balíček): starší karta vlevo, novější vpravo; null = tím směrem nic není. */
+    onOlder: (() -> Unit)? = null,
+    onNewer: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val frameResId = remember(card.costType) {
@@ -1093,6 +1119,10 @@ fun CardFullPreviewOverlay(
             .clickable(onClick = onDismiss),
         contentAlignment = Alignment.Center
     ) {
+        // Vysvětlivky klíčových slov vedle karty; karta zůstává uprostřed
+        KeywordColumn(card, Modifier.offset(x = 110.dp + 18.dp + KEYWORD_COLUMN / 2, y = (-14).dp))
+        onOlder?.let { PreviewArrow(left = true, Modifier.align(Alignment.CenterStart), it) }
+        onNewer?.let { PreviewArrow(left = false, Modifier.align(Alignment.CenterEnd), it) }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center

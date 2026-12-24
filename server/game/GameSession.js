@@ -632,33 +632,44 @@ class GameSession {
         const elapsedMs       = this._decisionStartedAt ? (Date.now() - this._decisionStartedAt) : totalDecisionMs;
         const remainingMs     = Math.max(5000, totalDecisionMs - elapsedMs);
         console.log(`[Reconnect ${this.gameId}] Znovu posílám DECISION_REQUEST → ${side} (${effect.type}), remainingMs=${remainingMs}`);
-        const reconnectMsg = {
-          type:       'DECISION_REQUEST',
-          effectType: effect.type,
-          cardType:   effect.cardType || null,
-          picks:      effect.picks    || 4,
-          options:    pd.options.map(c => ({
-            id:           c.id,
-            baseId:       c.baseId || c.id,
-            name:         c.name,
-            cost:         c.cost,
-            costType:     c.costType,
-            rarity:       c.rarity,
-            costModifier: c.costModifier || 0
-          })),
-          timeoutMs: remainingMs
-        };
-        if (effect.type === 'DecisionConvertResource') {
-          reconnectMsg.resourceOptions = pd.resourceOptions || [];
-          reconnectMsg.convertStep = pd.convertFrom ? 2 : 1;
-          reconnectMsg.convertFrom = pd.convertFrom || null;
-        } else if (effect.type === 'DecisionChooseResource') {
-          reconnectMsg.resourceOptions = effect.options || [];
-          reconnectMsg.drain = !!effect.drain;
-        }
+        const reconnectMsg = this._decisionRequest(pd, remainingMs);
         this._send(side, reconnectMsg);
       }
     }
+  }
+
+  /** Nabídka výběru pro klienta – stejná při prvním poslání i po návratu do hry. */
+  _decisionRequest(pd, timeoutMs) {
+    const fx  = pd.effect;
+    const msg = {
+      type:       'DECISION_REQUEST',
+      effectType: fx.type,
+      cardType:   fx.cardType || null,
+      picks:      fx.picks    || 4,
+      curse:      !!fx.curse,        // DecisionCastAura: kletba na soupeře
+      copies:     fx.copies   || 0,  // Kronikář věků
+      options:    pd.options.map(c => ({
+        id:           c.id,
+        baseId:       c.baseId || c.id,
+        name:         c.name,
+        cost:         c.cost,
+        costType:     c.costType,
+        rarity:       c.rarity,
+        costModifier: c.costModifier || 0,
+        ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {}),
+        ...(c.auraAmount != null ? { auraAmount: c.auraAmount } : {})
+      })),
+      timeoutMs
+    };
+    if (fx.type === 'DecisionConvertResource') {
+      msg.resourceOptions = pd.resourceOptions || [];
+      msg.convertStep = pd.convertFrom ? 2 : 1;
+      if (pd.convertFrom) { msg.convertFrom = pd.convertFrom; msg.picks = 3; }
+    } else if (fx.type === 'DecisionChooseResource') {
+      msg.resourceOptions = fx.options || [];
+      msg.drain = !!fx.drain;
+    }
+    return msg;
   }
 
   // ── Action dispatcher ──────────────────────────────────────────────────────
@@ -740,10 +751,6 @@ class GameSession {
   // ── Play card ──────────────────────────────────────────────────────────────
 
   _handlePlayCard(side, { cardId }) {
-    // Hráč zahrál kartu → resetuj příznak prázdného přeskočení (není to skip)
-    this.skippedEmptyDeck[side] = false;
-    this.actedThisTurn[side]    = true;
-
     const self = this.state[side];
     const opp  = this.state[side === 'A' ? 'B' : 'A'];
 
@@ -782,6 +789,9 @@ class GameSession {
         return;
       }
     }
+    // Karta je platná → příznaky až teď, odmítnutá akce hru nijak neovlivní (není to skip)
+    this.skippedEmptyDeck[side] = false;
+    this.actedThisTurn[side]    = true;
     // Snapshot zdrojů PŘED zaplacením – ConditionalEffect (ResourceAbove) se
     // vyhodnocuje proti tomuto stavu, aby karta mohla splnit vlastní podmínku.
     self._preCostResources = { ...self.resources };
@@ -812,14 +822,19 @@ class GameSession {
 
     // Handle combo cards: apply effects only if isCombo check passes (always for now)
     // Nastav typ právě hrané karty před applyEffects – podmínka LastPlayedType to přečte
-    self.lastPlayedType = deriveCardType(card);
+    // Zrcadlo, Klon a Měňavec mají typ karty, kterou právě jsou (jako offline updateMirrorCards / updateCloneCards)
+    const isCopy   = t => card.effects.some(fx => fx.type === t);
+    const typeCard = (isCopy('Mirror') && opp.lastPlayedCard) || (isCopy('Clone') && self.lastPlayedCard)
+      || (card.displayBaseId && CARD_MAP.get(card.displayBaseId)) || card;
+    const cardType = typeCard.displayBaseId && CARD_MAP.get(typeCard.displayBaseId)
+      ? deriveCardType(CARD_MAP.get(typeCard.displayBaseId)) : deriveCardType(typeCard);
+    self.lastPlayedType = cardType;
 
     // NextCardIsCombo: flag nastaven předchozí kartou → tato karta se chová jako combo (neukončí tah)
     let nextComboBoost = !!self.nextCardIsCombo;
     if (nextComboBoost) self.nextCardIsCombo = false;
     self.brokeThrough = false;
     // CloneNextPlayed: flag nastaven předchozí kartou → přidej kopie právě zahrané karty do balíčku
-    const cardType = deriveCardType(card);
     const cloneCount = self.cloneNextPlayed || 0;
     if (cloneCount > 0) {
       for (let i = 0; i < cloneCount; i++) {
@@ -940,7 +955,7 @@ class GameSession {
     transformShapeShifters(self.hand, ALL_CARDS, true);
 
     // Momentum: sleduj útočné karty zahranné v tomto tahu
-    if (card.costType === 'ATTACK') self.attackCardsThisTurn = (self.attackCardsThisTurn || 0) + 1;
+    if (res === 'ATTACK') self.attackCardsThisTurn = (self.attackCardsThisTurn || 0) + 1;
     // Mirror/Clone: ulož předchozí lastPlayedCard pro Klon-po-Klonu
     const prevSelfLastPlayed = self.lastPlayedCard;
     // lastPlayedCard nastavit na zahranou kartu (soupeř může zkopírovat přes Zrcadlo)
@@ -1062,33 +1077,7 @@ class GameSession {
       this._decisionTurnPhaseMs = decisionTurnPhaseMs;
 
       // Pošli nabídku aktivnímu hráči
-      const decisionMsg = {
-        type:           'DECISION_REQUEST',
-        effectType:     decisionFx.type,
-        cardType:       decisionFx.cardType || null,
-        picks:          decisionFx.picks   || 4,
-        curse:          !!decisionFx.curse,        // DecisionCastAura: kletba na soupeře
-        copies:         decisionFx.copies  || 0,   // Kronikář věků
-        options:        options.map(c => ({
-          id:           c.id,
-          baseId:       c.baseId || c.id,
-          name:         c.name,
-          cost:         c.cost,
-          costType:     c.costType,
-          rarity:       c.rarity,
-          costModifier: c.costModifier || 0,
-          ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {}),
-          ...(c.auraAmount != null ? { auraAmount: c.auraAmount } : {})
-        })),
-        timeoutMs:      decisionTimeoutMs
-      };
-      if (isConvert) {
-        decisionMsg.resourceOptions = this.pendingDecision.resourceOptions;
-        decisionMsg.convertStep = 1;
-      } else if (isResourceDecision) {
-        decisionMsg.resourceOptions = decisionFx.options || [];
-        decisionMsg.drain = !!decisionFx.drain;
-      }
+      const decisionMsg = this._decisionRequest(this.pendingDecision, decisionTimeoutMs);
       this.pendingDecision.deadline = Date.now() + decisionTimeoutMs;
       this._send(side, decisionMsg);
       // Soupeř ví, že se vybírá: animaci karty u něj spustí až další stav (starší klient zprávu ignoruje)
@@ -1390,6 +1379,8 @@ class GameSession {
             if (self.hand.length < maxH) {
               self.hand.push({ ...card, isGenerated: true });
               this._logFor(side, `${this.name[side]} vrátil ${card.name} z odhazovacího balíčku.`);
+            } else {
+              self.discardPile.push(card);   // plná ruka: karta zůstane v odhozených
             }
           }
         }
@@ -1553,6 +1544,9 @@ class GameSession {
       this.lastPlayedAction = null;
     }
 
+    // Vybraný nebo líznutý Měňavec se promění hned, jinak by šel zahrát naprázdno
+    transformShapeShifters(self.hand, ALL_CARDS, true);
+
     const winner = checkWin(this.state.A, this.state.B, this.winTarget.A, this.winTarget.B);
     if (winner !== null) { this._endGame(winner); return; }
 
@@ -1575,10 +1569,6 @@ class GameSession {
       return;
     }
 
-    // Hráč odhodil kartu → resetuj příznak prázdného přeskočení
-    this.skippedEmptyDeck[side] = false;
-    this.actedThisTurn[side]    = true;
-
     const self = this.state[side];
 
     const cardIdx = self.hand.findIndex(c => c.id === cardId);
@@ -1587,6 +1577,9 @@ class GameSession {
       return;
     }
     this.discardUsedThisTurn[side] = true;
+    // Hráč odhodil kartu → resetuj příznak prázdného přeskočení
+    this.skippedEmptyDeck[side] = false;
+    this.actedThisTurn[side]    = true;
 
     const card = self.hand.splice(cardIdx, 1)[0];
     self.discardPile.push(card);
@@ -1642,6 +1635,9 @@ class GameSession {
         this._send(victimSide, { ...payload, causedByMe: true });
         this._logger.logCardLost(side, action, lc.name || lc.id);
       }
+
+      // Líznutý Měňavec se promění hned, stejně jako po zahrané kartě
+      transformShapeShifters(self.hand, ALL_CARDS, true);
 
       const winner = checkWin(this.state.A, this.state.B, this.winTarget.A, this.winTarget.B);
       if (winner !== null) {
@@ -1845,6 +1841,7 @@ class GameSession {
   // ── Game over ──────────────────────────────────────────────────────────────
 
   _endGame(winner) {
+    this.undelivered = { A: [], B: [] };
     this.phase   = 'ended';
     this._winner = winner;  // uložíme pro případ resendStateTo po reconnectu
     this._clearTurnTimer();
@@ -2208,6 +2205,9 @@ class GameSession {
     const ws = this.ws[side];
     if (ws && ws.readyState === 1 /* OPEN */) {
       ws.send(JSON.stringify(obj));
+    } else if (this.phase === 'ended') {
+      // Hráč je zrovna odpojený → konec hry dostane po návratu (server.js: pendingResults)
+      this.undelivered[side].push(obj);
     }
   }
 

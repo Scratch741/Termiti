@@ -3231,3 +3231,57 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - 36 dopočítaných snímků působilo kostrbatě: polovina póz měla shrbené a polovina vzpřímené tělo a mezisnímky se mezi nimi přelévaly. Teď je 5 póz **stejného těla** (pěsti, řev, ruce nad hlavou, hod, ruce dole), celkem 15 snímků a rychlé přechody.
 - **Pravidlo pro snímkové animace:** všechny pózy dělat úpravou jednoho obrázku a měnit jen ruce; mezisnímky jen těsně u póz.
 - Vydání 0.11.3 (versionCode 49).
+
+## [2026-12-24] update | Velký úkol: příběh kampaně, Gehenna, ohně, revize kódu
+
+- **Příběh:** `before` / `after` pro všech 60 soupeřů (cs, en), prolog a epilog (`CampaignStory.kt`), poslední strana epilogu je živé menu. Podrobně `systems/campaign.md`.
+- **Gehenna** (`loc_gehenna`, 10 soupeřů `geh_*`), vlastní hrad, hradba, bojiště, rub, prapor. `CampaignData.FINAL_BOSS` spouští epilog z `CampaignResultScreen`.
+- **Nástup bosse** `BossIntro.kt`: před mulliganem, jen `CampaignOpponent.hasIntro` (bossové lokací a celá Gehenna), klepnutí přeskočí, respektuje omezení pohybu.
+- **Pochodně na hradech** `CastleTorches.kt`: body v podílech plátna, oheň z `menu_ohen.webp` v poloviční velikosti, barva podle hradu.
+- **Menu:** `TorchFlame.kt` kreslí simulovaný oheň (`tools/menu_ohen.py`) v kované míse.
+- **Revize kódu:** opravy serveru a klienta podle CHANGELOGu, 5 nových testů v `server/test/session.test.js`. Server je potřeba znovu nasadit.
+- **Návrh matchmakingu** v `design/matchmaking/` – jen návrh, neimplementováno.
+
+## [2026-12-24] ui | Živé obrázky kampaně, zbytek profilovek, web má celou kampaň
+
+- `LivingArt.kt` (`LivingArt(res, modifier, shift, top, live)`): z jasných sytých pixelů obrázku si sama spočítá mapu záře a tu mihotá, k tomu jiskry a pomalé přiblížení. Používají ji karty lokací (`CampaignMapScreen`) a soupeřů (`CampaignLocationScreen`); zamčené a při omezeném pohybu stojí.
+- `AvatarFx.kt`: animovaných je všech 52 profilovek. Nové vrstvy dělá konec `tools/avatar_fx.py` (`body` = světlo v prázdných očích, 50 a 52); `Embers` má barvy `hot`/`cold`.
+- `BossIntro.kt`: blesky se skládají půlením úsečky (`boltPath`) s větvemi místo hranaté lomené čáry.
+- Hrad Gehenny: fialové pochodně u brány a oheň v oku lebky (`CASTLE_TORCHES`), usazení `castle_background_gehenna` v `CastleSeat.kt`. Umístění pochodní zkontrolováno na všech 30 hradech složením mimo hru.
+- `tools/regen_deckbuilder_campaign.js`: kampaň v `deckbuilder.html` se generuje z `CampaignData.kt` (6 lokací, 60 soupeřů). Spustit po každé změně soupeřů.
+
+## [2026-12-24] ui | Gehenna dokončená, profilovky bossů, doladěný epilog
+
+- **Profilovky 53–60** = výřezy portrétů bossů Gehenny (`tools/nasad_vzhledy7.py`), svítící místa na konci `tools/avatar_fx.py`, efekty v `AvatarFx.kt`. Server bere každé `player_icon_` s nejvýš dvěma číslicemi, takže se kvůli nim nenasazuje.
+- **Hrad a hradba Gehenny** mají stupně poničení (`castle_gehenna_dmg*`, `wall_gehenna_dmg*`, `tools/castle_damage.py`), bojiště `castle_background_gehenna.webp`.
+- **Epilog:** `StoryPage.top` drží horní okraj obrazu (tvář pod nadpisem), závěrečné menu má oheň v koších, jiskry jsou měkké. S debug odemčením kampaně jde epilog pustit tlačítkem „Příběh“.
+- **Obtížnost:** Rahovarth 60/30, konečná měření v `systems/campaign.md`.
+
+## [2026-12-24] update | Vlastní animace 20 karet (BattleFxEffects11–13)
+
+- **Postavy v pózách** (`tools/fx_pozy.py` → `assets/fx/<jméno>/`, zadání `tools/art_batches/fx_pozy.json`): Sinister 184, Lich 175, Prastarý kolos 140, Archmág 128, Válečný kněz 187, Kostlivý vojevůdce 181, Ogr 047, Berserk 024, Válečný sekyrník 017, Nájezd C43. Dvě až tři pózy téhož těla, mezi nimi jen krátké prolnutí (~0,05–0,1 s); náklon, skok a dopružení počítá kód (`Posed`, `fighter`). Sada zabere 2–3 MB a drží se v paměti jen během efektu.
+- **Předměty a místa** (`drawable-nodpi/fx_*.webp`): Prokletý idol 177, Anarchie C12, Prázdná mysl C20, Katedrála 149, Nedobytná pevnost 096, Mor C50, Chaotická krize C09, Velká sabotáž C16, Skrytá bomba C36, Krvácení 179. Svítivé textury na černém (prstenec, runy, rozeta, vlna) převádí na průhlednost `svit()`.
+- **Náhled:** `tools/fx_nahled.sh` vykreslí efekty na emulátoru do mřížky snímků (androidTest `FxPreview`, build s `-PfxPreview` = samostatná aplikace `com.example.termiti.fx`).
+- **Souřadnice na póze** (oči, hrot zbraně) se měří na plátně nástroje: kotva 500, 900; pak `Posed.at(x, y)`.
+
+## [2026-12-24] fix | Online: ztráta karet až po kartě, která ji způsobila
+
+- Server posílá `CARD_LOST` před `GAME_STATE` se zahranou kartou. Fronta zpráv v `OnlineLobbyViewModel` pak na doběhnutí ztráty čekala, takže moje karty shořely dřív, než se soupeřova karta ukázala. Ztráty způsobené kartou soupeře teď čekají na `lossGate`, který se otevře po zpracování stavu; `waitAnimations` čeká jen na ztráty před ním (`shownLosses`).
+- Beze změny: bomby, přelíznutí a ztráty z mých vlastních karet.
+- Ověřeno v emulátoru proti místnímu serveru (Prázdná mysl C20 od soupeře).
+
+## [2026-12-24] fix | Obrázky v kampani se netřesou
+
+- `LivingArt.kt`: zrušeno pomalé přibližování (poloha a velikost se zaokrouhlovaly na celé pixely každá zvlášť, obrázek poskakoval) a rychlé mihotání záře. Obrázek stojí, záře pomalu dýchá, jiskry zůstaly.
+
+## [2026-12-24] ui | Zpětná vazba od hráče: osm bodů
+
+- **Vysvětlivky klíčových slov** (`CardKeywords.kt`): `cardKeywords()` je bere z efektů karty a z textu, `KeywordColumn` je kreslí vedle velkého náhledu (`CardFullPreviewOverlay`, tvorba balíčku). Nový efekt s aurou, kletbou nebo rozhodnutím přidat do `CardEffect.keywords()`; hlídá to `CardKeywordsTest` (texty všech karet proti efektům).
+- **Odhazovací balíček**: `NewBattlefield(onInspectPile)` → `PilePreviewOverlay` (vrchní karta + nejvýš 6 starších). Tažení vějířem beze změny.
+- **Živé ruby karet** (`CardBackFx.kt`, záře `drawable-nodpi/rub_*_zar.webp` z `tools/cardback_fx.py`): `CardBackArt` v profilu, balíčcích a ruce soupeře. Stříbrný rub `frame_8` má jen odlesky, rub bez záznamu v `BACK_FX` stojí. Vypnuto při omezených animacích a na slabém zařízení, mimo výřez se zastaví.
+- **Prapory v profilu**: `WavingBanner`, stejná síť jako v Aréně, výchylka větší (dlaždice je malá).
+- **Vzhled v profilu**: svislý sloupec druhů vlevo (`LookCategory`), mřížky 5 a 4 sloupce.
+- **Kód balíčku**: `DeckCode.nameIn()` čte název z řádku nad kódem; „Balíček N“ se nepřenáší.
+- **Zvuky tahu**: `turn_start.wav`, `turn_end.wav` (`tools/zvuk_tah.py`), viz `systems/card-sounds.md`. Vybráno podle rozboru, poslechem neověřeno.
+- **Mulligan**: pryč text nad kartami, zůstává „kdo začíná“, čekání na soupeře a nápověda tutoriálu.
+- Ověřeno na emulátoru offline; 180 testů prošlo. Online obrazovka používá stejné části, v zápase proti serveru se nezkoušela.

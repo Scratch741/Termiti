@@ -112,6 +112,7 @@ fun GameScreen(
     var reviewMode       by remember { mutableStateOf(startInReview) }
     var showOppHand      by remember { mutableStateOf(false) }
     var cardPreview      by remember { mutableStateOf<Card?>(null) }
+    var pilePreview      by remember { mutableStateOf<List<Card>?>(null) }
     // Resetuj pohled na soupeřovu ruku při zavření review módu
     LaunchedEffect(reviewMode) { if (!reviewMode) showOppHand = false }
 
@@ -120,6 +121,7 @@ fun GameScreen(
         when {
             showSettings                       -> showSettings = false
             cardPreview != null                -> cardPreview = null
+            pilePreview != null                -> pilePreview = null
             showLostCards                      -> showLostCards = false
             showLog                            -> showLog = false
             reviewMode && onExitReview != null -> onExitReview()
@@ -313,7 +315,8 @@ fun GameScreen(
                 opponentCardBackResId = oppCardBack,
                 backgroundResId   = viewModel.battleBackgroundResId.value,
                 arena             = true,
-                tutorialTargets   = tutorialTargets
+                tutorialTargets   = tutorialTargets,
+                onInspectPile     = { SoundManager.playMenuTap(); pilePreview = it }
             )
             // Ztmavení okrajů: nahoře pod rohovými panely, dole pod rukou – střed zůstává světlý
             Box(
@@ -389,7 +392,7 @@ fun GameScreen(
                     active   = canEnd,
                     glow     = if (isComboTurn) ChaosOrange else Gold,
                     hint     = noMoves,
-                    onClick  = if (canEnd) { { if (isComboTurn || drawingInTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
+                    onClick  = if (canEnd) { { SoundManager.playTurnEnd(); if (isComboTurn || drawingInTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
                 )
             }
@@ -514,6 +517,12 @@ fun GameScreen(
             )
         }
 
+        // ── Nástup bosse kampaně: jen na začátku nového boje, před mulliganem ──
+        var bossIntro by remember { mutableStateOf(isMulligan && tutorialStep == null && campaignOpponent?.hasIntro == true) }
+        campaignOpponent?.let { boss ->
+            if (bossIntro) BossIntro(boss, viewModel.battleBackgroundResId.value, onDone = { bossIntro = false })
+        }
+
         val pendingDecision  by viewModel.pendingDecision
         val decisionSeconds  by viewModel.decisionSecondsLeft
         pendingDecision?.let { decision ->
@@ -570,6 +579,8 @@ fun GameScreen(
                 xPreview  = cardPreviewInput(card, state.playerState.resources)
             )
         }
+
+        pilePreview?.let { PilePreviewOverlay(it, onDismiss = { pilePreview = null }) }
 
         // Letící karta – kreslí se jako poslední, aby byla nad vším
         FlightOverlayBox(flight)

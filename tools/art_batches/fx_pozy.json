@@ -1,0 +1,518 @@
+{
+ "popis": "Zadání obrázků pro tools/fx_pozy.py (lokální ComfyUI, složka fx); pouzito = soubory, které se dostaly do hry",
+ "obrazky": [
+  {
+   "images": [
+    "art_lich.png"
+   ],
+   "prompt": "Remove the three small skeletons, the rocks, the smoke and the background. Keep exactly the same skeletal lich king: same iron crown, same skull face with glowing blue eyes, same long white beard, same ragged dark purple robe with spiked shoulders, same bony hands. He stands upright and majestic, turned slightly to the right, full body visible from the crown to the tattered lower hem of the robe that dissolves into dark smoke, no feet. Both arms hang low, slightly away from the body, bony hands with five separate fingers glowing with blue soul fire. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_lich_g0",
+   "count": 2,
+   "seed": 11001,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_lich_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_sinister.png"
+   ],
+   "prompt": "Zoom out to show the whole figure. Remove the red sky and the smoke. Keep exactly the same hooded figure: same black hood with gold stripes, same completely black void inside the hood with only two narrow glowing green eyes. He wears a long black robe with the same gold stripes along the edges and dark red lining, full body visible from the top of the hood to the torn lower hem of the robe, no feet. He faces the viewer, turned slightly to the right, and holds the same large glowing pink crystal dagger upright in front of his chest with both black-gloved hands, blade pointing up. Same painterly dark fantasy style with bold brush strokes. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_sinister_g0",
+   "count": 2,
+   "seed": 12001,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_sinister_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_ogr.png"
+   ],
+   "prompt": "Remove the broken wall, the bricks, the castle and the green sky. Keep exactly the same green ogre: same face with open roaring mouth and tusks, same spiked shoulders, same huge spiked wooden club. Show his full body from head to feet, thick legs, ragged loincloth, turned to the right side of the picture. He raises the spiked club high above his head with both hands, ready to smash. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole club and both feet fit inside the picture.",
+   "name": "fx_ogr_g0",
+   "count": 2,
+   "seed": 13001,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_ogr_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_kostlivy_vojevudce.png"
+   ],
+   "prompt": "Remove the other skeletons, the army, the smoke and the red sky. Keep exactly the same skeleton warlord in horned helmet and black plate armor with the torn red cape and torn red banner, holding the same sword pointing forward to the right, riding the same skeletal horse. Show the whole horse in full gallop to the right, side view, all four bony legs with hooves visible, tail bones, whole banner visible. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_vojevudce_g0",
+   "count": 2,
+   "seed": 14001,
+   "output_size": "1152x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": []
+  },
+  {
+   "images": [
+    "art_valecny_knez.png"
+   ],
+   "prompt": "Remove the glowing runes, the battlefield, the fires and the sky. Keep exactly the same bald bearded war priest: same face, same chainmail, same white tabard with golden sun, same belt, same cloak, same spiked mace in one hand, same glowing golden holy symbol raised in the other hand. Show his full body from head to boots, turned slightly to the right. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole mace and both boots fit inside the picture.",
+   "name": "fx_knez_g0",
+   "count": 2,
+   "seed": 15001,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_knez_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_proklety_idol.png"
+   ],
+   "prompt": "Remove the candles, the wax, the table, the bones, the smoke, the lightning and the background. Keep only exactly the same black carved stone idol with its many glowing orange eyes, its fangs, the glowing red symbols and its stone base, complete from top to bottom, front view. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_idol_g0",
+   "count": 1,
+   "seed": 16001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_idol_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_anarchie.png"
+   ],
+   "prompt": "Remove the hall, the stairs, the curtains, the statues, the chests, the fire and the smoke. Keep only the same golden royal throne with red upholstery, complete with all legs, front view, large in the picture. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_trun_g0",
+   "count": 1,
+   "seed": 17001,
+   "output_size": "832x1152",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_trun_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_prazdna_mysl.png"
+   ],
+   "prompt": "Remove the flying cards, the smoke, the lightning and the background. Keep only exactly the same glowing orange brain with its dark hollow in the middle and the brain stem, large in the picture. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_mozek_g0",
+   "count": 1,
+   "seed": 18001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_mozek_g0"
+   ]
+  },
+  {
+   "images": [
+    "fx_lich_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arm on the left side of the picture: the same lich king raises that arm high up beside his crown, open bony hand with exactly five separate finger bones, palm up, a tall wild blue soul flame burning above the palm. The other arm stays exactly the same. Keep exactly the same crown, skull, glowing blue eyes, beard, robe, torn hem, same place, same size and scale, same painterly style, plain flat light gray background. Hand and flame fully visible inside the picture.",
+   "name": "fx_lich_p1",
+   "count": 2,
+   "seed": 11101,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_lich_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_lich_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms: the same lich king thrusts the arm on the right side of the picture straight out to the right at shoulder height, open bony hand with exactly five separate finger bones, blue soul fire around the hand, commanding his army to attack. The wide ragged sleeve hangs down from the arm. The other arm on the left stays exactly the same. Keep exactly the same crown, skull, glowing blue eyes, beard, robe, torn hem, same place, same size and scale, same painterly style, plain flat light gray background. The hand is fully visible inside the picture.",
+   "name": "fx_lich_p2",
+   "count": 2,
+   "seed": 11201,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_lich_p2_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_sinister_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms: the same hooded figure raises both arms high above the hood and holds the same glowing pink crystal dagger there with both black-gloved hands, the blade pointing up to the sky, wide sleeves sliding down. Keep exactly the same black hood with gold stripes, same black void with two narrow glowing green eyes, same robe, same torn hem, same place, same size and scale, same painterly style, plain flat light gray background. The hands and the whole dagger are fully visible inside the picture.",
+   "name": "fx_sinister_p1",
+   "count": 2,
+   "seed": 12101,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_sinister_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_sinister_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms: the same hooded figure points the same glowing pink crystal dagger straight to the right with one outstretched arm at shoulder height, black-gloved fist around the handle, blade pointing to the right. The other arm on the left side is lowered and slightly away from the body, open black-gloved hand with five fingers. Keep exactly the same black hood with gold stripes, same black void with two narrow glowing green eyes, same robe, same torn hem, same place, same size and scale, same painterly style, plain flat light gray background. The whole dagger is fully visible inside the picture.",
+   "name": "fx_sinister_p2",
+   "count": 2,
+   "seed": 12201,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_sinister_p2_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_ogr_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms and upper body: the same green ogre has just smashed the same spiked club down in front of him to the lower right. His torso is bent forward to the right, both hands hold the handle, the club is stretched out to the right with the spiked head low near the ground at the height of his knees. Roaring face looking to the right. Keep exactly the same ogre, same face, same spiked shoulders, same loincloth, same legs and feet in the same place, same size and scale, same painterly style, plain flat light gray background. The whole club is fully visible inside the picture.",
+   "name": "fx_ogr_p1",
+   "count": 2,
+   "seed": 13101,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_ogr_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_knez_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms: the same bald bearded war priest raises the same spiked mace high above his head with the arm on the left side of the picture, ready to strike. The other hand holds the same glowing golden holy symbol in front of his chest. Keep exactly the same face, chainmail, tabard with golden sun, belt, cloak, legs and boots, same place, same size and scale, same painterly style, plain flat light gray background. The whole mace is fully visible inside the picture.",
+   "name": "fx_knez_p1",
+   "count": 2,
+   "seed": 15101,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_knez_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_knez_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms: the same bald bearded war priest strikes with the same spiked mace, the arm with the mace is stretched out forward to the right side of the picture at chest height, mace head at the far right. The other hand with the same glowing golden holy symbol is pulled back at his chest. Fierce shouting face looking to the right. Keep exactly the same chainmail, tabard with golden sun, belt, cloak, legs and boots, same place, same size and scale, same painterly style, plain flat light gray background. The whole mace is fully visible inside the picture.",
+   "name": "fx_knez_p2",
+   "count": 2,
+   "seed": 15201,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_knez_p2_v2"
+   ]
+  },
+  {
+   "images": [
+    "fx_vojevudce_g0_v1.png"
+   ],
+   "prompt": "Zoom out a little so that the whole red banner with the top of its pole and the whole cape are inside the picture with a margin. Keep exactly the same skeleton warlord, sword, cape and skeletal horse. All four bony horse legs are complete with hooves, stretched wide in full gallop, front legs reaching far forward to the right, hind legs pushing far back to the left. Same painterly style, plain flat light gray background.",
+   "name": "fx_vojevudce_p0",
+   "count": 2,
+   "seed": 14101,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_vojevudce_p0_v1",
+    "fx_vojevudce_p0_v2"
+   ]
+  },
+  {
+   "images": [
+    "art_berserk.png"
+   ],
+   "prompt": "Remove the smoke and the background. Keep exactly the same black furry horned beast: same horns, same face with blazing red eyes and fangs, same huge muscular body, same long clawed hands. Show his full body from the horns to the clawed feet, hunched and ready to pounce, turned slightly to the right, one clawed arm raised high above his head ready to slash, the other clawed arm low. Each hand has five clawed fingers. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. Everything fits inside the picture.",
+   "name": "fx_berserk_g0",
+   "count": 2,
+   "seed": 19001,
+   "output_size": "1152x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_berserk_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_valecny_sekyrnik.png"
+   ],
+   "prompt": "Remove the battlefield, the fires, the smoke and the sky. Keep exactly the same bald warrior: same face, same scale armor with fur collar, same red sash, same sword at the belt, same huge battle axe held with both hands over his shoulder. Show his full body from head to boots, wide stance, turned to the right. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole axe and both boots fit inside the picture.",
+   "name": "fx_sekyrnik_g0",
+   "count": 2,
+   "seed": 20001,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_sekyrnik_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_berserk_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms: the arm that was raised on the left side of the picture has just slashed down across the body, it now reaches to the lower right in front of the beast with five spread claws. The other arm on the right side of the picture is now raised high above the head, elbow bent, five spread claws ready to slash. Keep exactly the same horned black furry beast, same face with blazing red eyes and fangs, same body, same legs and feet in the same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture.",
+   "name": "fx_berserk_p1",
+   "count": 2,
+   "seed": 19101,
+   "output_size": "1152x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_berserk_p1_v2"
+   ]
+  },
+  {
+   "images": [
+    "fx_sekyrnik_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms and upper body: the same bald warrior has just swung the same huge battle axe down in front of him. Both hands hold the handle, arms stretched forward to the right side of the picture, the axe head is low at the right at the height of his knees. Torso leaning forward to the right, fierce shouting face looking to the right. Keep exactly the same face, scale armor, fur collar, red sash, sword at the belt, legs and boots in the same place, same size and scale, same painterly style, plain flat light gray background. The whole axe is fully visible inside the picture.",
+   "name": "fx_sekyrnik_p1",
+   "count": 2,
+   "seed": 20101,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_sekyrnik_p1_v2"
+   ]
+  },
+  {
+   "images": [
+    "art_prastary_kolos.png"
+   ],
+   "prompt": "Remove the hall, the columns, the floor and the fog. Keep exactly the same ancient stone colossus: same smooth cracked stone head without a face, same huge gray stone muscles with moss on the shoulders, sitting hunched in the same pose with his huge fists on the ground, complete body visible. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole body fits inside the picture with a margin.",
+   "name": "fx_kolos_g0",
+   "count": 1,
+   "seed": 21001,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_kolos_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_archmag.png"
+   ],
+   "prompt": "Zoom in on the wizard. Remove the tower, the clouds, the castles, the glowing ring and the symbols. Keep exactly the same archmage: same old man with long white hair and long white beard, same deep blue flowing robe with lighter trim and belt, same wooden staff with a glowing blue crystal on top. Show his full body large in the picture from head to the hem of the robe and shoes, turned slightly to the right, holding the staff upright beside him with one hand, the other hand lowered at his side, open palm with five fingers. Same painterly fantasy style. Plain flat light gray background, nothing else in the picture. The whole staff fits inside the picture.",
+   "name": "fx_archmag_g0",
+   "count": 2,
+   "seed": 22001,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_archmag_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_najezd.png"
+   ],
+   "prompt": "Remove the other riders, the tents, the soldiers, the grass, the smoke and the sky. Keep exactly the same raider: same face with long dark hair, same leather armor, same curved sabre raised in one hand, same burning torch in the other hand, riding the same dark horse with the same harness. Show the whole horse in full gallop to the right, side view, all four legs with hooves stretched wide. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole sabre, torch flame, tail and hooves fit inside the picture with a margin.",
+   "name": "fx_najezd_g0",
+   "count": 2,
+   "seed": 23001,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_najezd_g0_v2"
+   ]
+  },
+  {
+   "images": [
+    "art_katedrala.png"
+   ],
+   "prompt": "Keep only the large round stained glass rose window with its stone tracery, front view, perfectly round, filling most of the picture, glowing with pink, violet and blue light. Remove everything else. Same painterly style. Plain flat black background.",
+   "name": "fx_rozeta_g0",
+   "count": 1,
+   "seed": 24001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_rozeta_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_nedobytna_pevnost.png"
+   ],
+   "prompt": "Keep only one huge crashing dark green sea wave with white foam and spray, seen from the front, wide wave with curling foamy crest and flat bottom, in the same painterly style as the sea in the picture. Remove the rock, the castle, the sky and the lightning. Plain flat black background, nothing else in the picture. The whole wave fits inside the picture with a margin.",
+   "name": "fx_vlna_g0",
+   "count": 2,
+   "seed": 25001,
+   "output_size": "1280x768",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_vlna_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_mor.png"
+   ],
+   "prompt": "Keep only one black raven, large in the picture, flying to the right with both wings raised high, side view, all feathers visible, beak open, in the same painterly dark fantasy style. Remove everything else. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_havran_g0",
+   "count": 1,
+   "seed": 26001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_havran_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_skryta_bomba.png"
+   ],
+   "prompt": "Zoom out to show the whole round black iron bomb. Same cracked iron sphere with glowing molten orange cracks, same iron collar with glowing runes, same twisted fuse on top but without fire. Remove the flames, sparks and background. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole bomb fits inside the picture with a margin.",
+   "name": "fx_bomba_g0",
+   "count": 1,
+   "seed": 27001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_bomba_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_chaoticka_krize.png"
+   ],
+   "prompt": "Keep only four big glowing fiery runes made of burning molten orange light, placed in a 2 by 2 grid with wide gaps between them, each rune a different simple angular runic symbol like the ones above the bonfire, with small licking flames and sparks along the strokes. Remove everything else. Plain pure black background.",
+   "name": "fx_runy_g0",
+   "count": 1,
+   "seed": 28001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_runy_g0"
+   ]
+  },
+  {
+   "images": [
+    "fx_kolos_g0.png"
+   ],
+   "prompt": "The same ancient stone colossus now stands up on his two massive stone legs, full body from head to feet, both huge stone fists raised high above his head, ready to slam them down. Glowing pale turquoise light shines from the cracks in his chest and from two narrow eye slits in the smooth head. Keep exactly the same smooth cracked stone head, same gray stone muscles, same moss and ivy on the shoulders and arms. Same painterly style, plain flat light gray background. The whole body with both fists and feet fits inside the picture with a margin.",
+   "name": "fx_kolos_p1",
+   "count": 2,
+   "seed": 21101,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_kolos_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_archmag_g0_v1.png"
+   ],
+   "prompt": "Change only the pose of the arms and head: the same old archmage raises the same staff high above his head with the arm on the left side of the picture, the crystal on top blazing with bright blue light, the other arm stretched out to the right with an open hand with five fingers. White hair, beard and blue robe blown by a strong wind to the left. Keep exactly the same face, robe, belt, shoes, same place, same size and scale, same painterly style, plain flat light gray background. The whole staff fits inside the picture.",
+   "name": "fx_archmag_p1",
+   "count": 2,
+   "seed": 22101,
+   "output_size": "1024x1408",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_archmag_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_najezd_g0_v2.png"
+   ],
+   "prompt": "Change only the legs of the horse: the same horse in the stretched phase of a gallop, both front legs reaching far forward to the right, both hind legs stretched far back to the left, four complete legs with hooves. Keep exactly the same rider, sabre, torch, flame, horse head, body, harness and tail, same place, same size and scale, same painterly style, plain flat light gray background.",
+   "name": "fx_najezd_p1",
+   "count": 2,
+   "seed": 23101,
+   "output_size": "1280x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_najezd_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_havran_g0.png"
+   ],
+   "prompt": "Change only the wings: the same black raven flying to the left with both wings stroked fully down below its body, side view. Keep exactly the same head, beak, body, tail, legs, same place, same size, same painterly style, plain flat light gray background. Whole wings inside the picture.",
+   "name": "fx_havran_p1",
+   "count": 2,
+   "seed": 26101,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_havran_p1_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_runy_g0.png"
+   ],
+   "prompt": "Replace the symbols with four different runes in the same places, in the same burning molten orange style with small flames, on the same pure black background. Top left: a rune shaped like an arrow pointing up. Top right: a rune shaped like the letter X. Bottom left: a rune shaped like a zigzag lightning. Bottom right: a rune shaped like a vertical line with two short diagonal branches, like a letter F.",
+   "name": "fx_runy_p1",
+   "count": 1,
+   "seed": 28101,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_runy_p1"
+   ]
+  },
+  {
+   "images": [
+    "art_krvaceni.png"
+   ],
+   "prompt": "Keep only exactly the same jagged black steel dagger covered in blood, complete from the pommel and the leather wrapped grip to the sharp tip, lying horizontally with the tip pointing to the right and the handle on the left. Remove the wall, the cracks and the background. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture. The whole dagger fits inside the picture with a margin.",
+   "name": "fx_dyka_g0",
+   "count": 2,
+   "seed": 29001,
+   "output_size": "1280x768",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_dyka_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "art_velka_sabotaz.png"
+   ],
+   "prompt": "Keep only one large wooden powder keg with iron hoops and a short fuse on top, slightly tilted, large in the picture, in the same painterly dark fantasy style as the picture. Remove everything else. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_sud_g0",
+   "count": 1,
+   "seed": 30001,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_sud_g0"
+   ]
+  },
+  {
+   "images": [
+    "art_sinister.png"
+   ],
+   "prompt": "Keep only the glowing pink crystal blade, complete, standing vertically with the sharp tip up, faceted crystal shard pointed at both ends, large in the picture. Remove the hooded figure and everything else. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_strep_g0",
+   "seed": 31001,
+   "output_size": "768x1280",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_strep_g0"
+   ]
+  },
+  {
+   "prompt": "A closed circular ring of swirling blue magical fire seen exactly from the front, perfect circle centered in the picture, long flowing painterly flame tongues all sweeping clockwise along the ring, bright white-cyan core line, deep blue wispy flame edges, empty black center, thin ring, pure solid black background, hand painted dark fantasy game art, nothing else",
+   "workflow": "krea",
+   "output_size": "1024x1024",
+   "name": "fx_prsten_g0",
+   "seed": 31011,
+   "nastroj": "comfy_generate",
+   "pouzito": [
+    "fx_prsten_g0"
+   ]
+  }
+ ]
+}

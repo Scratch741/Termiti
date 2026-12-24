@@ -15,6 +15,7 @@ object CampaignManager {
     private const val KEY_DEFEATED  = "defeated_opponents"   // JSONArray stringů
     private const val KEY_REWARDED  = "rewarded_opponents"   // JSONArray stringů
     private const val KEY_UNLOCKALL = "debug_unlock_all"     // Boolean
+    private const val KEY_PROLOGUE  = "prologue_seen"        // Boolean
 
     private var prefs: SharedPreferences? = null
 
@@ -36,6 +37,10 @@ object CampaignManager {
 
     fun isDefeated(opponentId: String): Boolean = opponentId in _defeated
     fun isRewarded(opponentId: String): Boolean = opponentId in _rewarded
+
+    /** Prolog kampaně už hráč viděl (sám se ukáže jen jednou). */
+    val prologueSeen: Boolean get() = prefs?.getBoolean(KEY_PROLOGUE, false) ?: true
+    fun markPrologueSeen() { prefs?.edit()?.putBoolean(KEY_PROLOGUE, true)?.apply() }
 
     /**
      * DEBUG: true pokud je aktivní přepínač "vše odemčeno".

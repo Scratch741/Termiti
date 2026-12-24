@@ -485,7 +485,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Předdefinované balíčky – viz [PRESET_DECKS] (PresetDecks.kt). */
     val presetTemplates: List<Pair<String, Map<String, Int>>> = PRESET_DECKS
 
-    /** Nahraje do balíčku [index] karty z kódu ([DeckCode.import] už je srovnal na vlastněné); název zůstává. */
+    /** Nahraje do balíčku [index] karty z kódu ([DeckCode.import] už je srovnal na vlastněné); název mění volající. */
     fun loadDeckCode(index: Int, counts: Map<String, Int>, rogue: Boolean) {
         if (!rogue) {
             decks[index] = decks[index].copy(cardCounts = counts)
@@ -986,6 +986,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // prvním deepCopy v finishTurn – tj. při lízání karty na začátku kola.
                 delay(350L)
                 drawingInTurn.value = false
+                if (endIfDecided(old, player, ai)) return@launch
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
                     gameState.value = old.copy(
@@ -1066,6 +1067,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 delay(350L)
                 drawingInTurn.value = false
+                if (endIfDecided(old, player, ai)) return@launch
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
                     gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.PLAYER)
@@ -1538,6 +1540,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 decisionOld          = old
                 decisionIsCombo      = (card.isCombo || nextComboBoost) && !player.webbedTurn
                 decisionEffect       = decisionFx
+                convertFrom          = null   // volba z nedohraného výběru se nesmí použít znovu
                 // Uložíme pending lízy (DrawPerCardPlayed, DrawCard efekty) –
                 // provedeme je v resolveDecision po výběru karty hráčem.
                 decisionPendingDraws = pendingDrawCount
@@ -1609,6 +1612,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 applyLateHandCost()
                 delay(350L)
                 drawingInTurn.value = false
+                if (endIfDecided(old, player, ai)) return@launch
                 if (isComboCard) {
                     isPlayerComboTurn.value = true
                     gameState.value = old.copy(
@@ -1790,6 +1794,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // ── Mechanika "Zahození": alternativní efekty MÍSTO normálního zahrání ────
         // Karta má tyto efekty jen když je ZAHOZENA (ne zahrána) – card.effects se
         // v tomto případě vůbec neaplikují.
+        val dTraps = mutableListOf<Pair<Card, Boolean>>()
         if (card.discardEffects.isNotEmpty()) {
             log.appendLog(ls.logDiscardEffectTriggered.format(card.displayName))
             // Stejný postup jako u zahrání karty – sbírej, vyhodnoť po applyEffects
@@ -1809,7 +1814,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 onOverdrawBurn = { burned, isSelf ->
                     if (isSelf) showOverdrawBurn(burned, isPlayer = true)
                     else        dOverdrawIds.add(burned.id)
-                })
+                },
+                onTrap = { trap, isSelf -> dTraps.add(trap to isSelf) })
             dOppLosses.forEach { (lostCard, action) ->
                 // přelíznutou kartu si soupeř spálil sám (stejně jako u zahrání karty výše)
                 addCardLog(if (lostCard.id in dOverdrawIds) "AI" else "Hráč", lostCard, action, isMe = false, overdraw = lostCard.id in dOverdrawIds)
@@ -1817,6 +1823,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             }
             revealOpponentLosses(dOppLosses)
             val s1 = old.copy(playerState = player, aiState = ai)
+            if (dTraps.isNotEmpty()) {
+                // Zahození líznulo Bombu: nejdřív je vidět zahozená karta, pak výbuch; hráč zatím nehraje
+                val combo = isPlayerComboTurn.value
+                gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
+                gameScope.launch(crashHandler) {
+                    revealTraps(dTraps, player, ai, old, lead = 900L)
+                    if (endIfDecided(old, player, ai)) return@launch
+                    isPlayerComboTurn.value = combo
+                    gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.PLAYER)
+                }
+                return
+            }
             s1.checkWinCondition()?.let { result ->
                 scheduleGameEnd(result, s1); return
             }
@@ -1824,6 +1842,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         // Zahození NEukončuje tah (1× za kolo) – hráč pokračuje; combo stav se nemění
         gameState.value = old.copy(playerState = player, aiState = ai)
+    }
+
+    /** Hrad na nule (nebo dostavěný) po líznuté Bombě ukončí hru hned, i uprostřed tahu po combo kartě – jako server. */
+    private fun endIfDecided(old: GameState, player: PlayerState, ai: PlayerState): Boolean {
+        val s = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy())
+        val result = s.checkWinCondition() ?: return false
+        drawingInTurn.value = false
+        isPlayerComboTurn.value = false
+        scheduleGameEnd(result, s)
+        return true
     }
 
     private fun finishTurn(
@@ -2080,8 +2108,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                 is CardEffect.DecisionFromDiscard -> {
                                     val opts = buildDecisionOptions(fx, ai, player, excludeId = aiCard.id)
                                     opts.firstOrNull()?.let { chosen ->
-                                        ai.discardPile.remove(chosen)
-                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(chosen)
+                                        if (ai.hand.size < old.aiMaxHand) { ai.discardPile.remove(chosen); ai.hand.add(chosen) }
                                     }
                                 }
                                 is CardEffect.DecisionFromDeck -> {
@@ -2097,7 +2124,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     val opts = buildDecisionOptions(fx, ai, player)
                                     opts.firstOrNull()?.let { chosen ->
                                         ai.deck.removeAll { it.id == chosen.id }
-                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(chosen)
+                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(chosen) else ai.discardPile.add(chosen)
                                     }
                                 }
                                 is CardEffect.DecisionMine -> {
@@ -2275,7 +2302,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             log.appendLog(ls.logDiscardEffectTriggered.format(toDiscard.displayName))
                             val dAiLosses       = mutableListOf<Pair<Card, CardAction>>()
                             val dPlayerOverdraw = mutableSetOf<String>()
+                            val dAiTraps        = mutableListOf<Pair<Card, Boolean>>()
                             applyEffects(toDiscard.discardEffects, ai, player, allCards,
+                                onTrap = { trap, isSelf -> dAiTraps.add(trap to !isSelf) },
                                 onOpponentCardLost = { card, action -> dAiLosses.add(card to action) },
                                 maxHandSize = old.aiMaxHand,
                                 opponentMaxHandSize = old.playerMaxHand,
@@ -2290,6 +2319,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             dAiLosses.forEach { (card, action) ->
                                 recordOpponentLoss(card, action, selfInflicted = card.id in dPlayerOverdraw)
                             }
+                            if (dAiTraps.isNotEmpty()) revealTraps(dAiTraps, player, ai, old, lead = 900L)
                             val midDiscard = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
                             midDiscard.checkWinCondition()?.let { result ->
                                 scheduleGameEnd(result, midDiscard); return@launch
@@ -2448,7 +2478,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      * Během prodlevy je [gameEndPending] = true → UI blokuje veškerý vstup.
      */
     private fun scheduleGameEnd(result: GameResult, snapshot: GameState) {
-        if (matchMode != null) MatchSaveManager.clear()   // dohráno, není co obnovovat
+        // Dohráno, není co obnovovat. Výhra počká na připsání odměny: kdyby systém appku teď zabil,
+        // hráč se vrátí před poslední tah místo toho, aby o výhru přišel.
+        val saved = matchMode != null
+        if (saved && !result.isPlayerWin()) MatchSaveManager.clear()
         matchMode = null
         // Ulož replay před koncem hry
         val profile = PlayerProfileManager.profile
@@ -2472,6 +2505,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (result.isPlayerWin()) SoundManager.playWin() else SoundManager.playLose()
             gameOver.value = result
             gameEndPending.value = false
+            if (saved) { delay(600L); if (matchMode == null) MatchSaveManager.clear() }
         }
     }
 
@@ -2679,6 +2713,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun restartGame(randomDeck: Boolean = false, superRandom: Boolean = false) {
         cancelGameJobs()   // i odchod do menu volá restartGame – stará hra nesmí dohrát na pozadí
+        clearTutorial()
         matchMode = when { superRandom -> MatchMode.GAME_SUPER; randomDeck -> MatchMode.GAME_RANDOM; else -> MatchMode.GAME }
         matchInMemory = true
         gameEndJob?.cancel()
@@ -2795,6 +2830,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun endTutorial() { tutorialActive.value = false }
 
+    /** Opuštěný tutoriál nesmí přetéct do běžné hry (nápověda a zámky kroků). */
+    private fun clearTutorial() {
+        tutorialActive.value = false
+        tutorialStep.value   = 0
+        tutorialAiQueue.clear()
+    }
+
     /** Spustí bitvu v kampani proti danému soupeři. */
     fun startCampaignBattle(opponent: CampaignOpponent, tutorial: Boolean = false) {
         cancelGameJobs()
@@ -2815,6 +2857,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             opponent.id.startsWith("dwf_") -> R.drawable.castle_background_winter
             opponent.id.startsWith("cit_") -> R.drawable.castle_background_citadela
             opponent.id.startsWith("drg_") -> R.drawable.castle_background_vulcan
+            opponent.id.startsWith("geh_") -> R.drawable.castle_background_gehenna
             else                            -> R.drawable.castle_background
         }
         aiPassiveAbilities.value = emptyList()   // kampaňský soupeř má vlastní stats, ne náhodné pasivky
@@ -2958,11 +3001,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             it.drawCards(opponent.aiStartHandSize.coerceIn(1, 10))
         }
 
+        // Tutoriál: začíná vždy hráč. Když začíná AI, kola se počítají od 0 (viz createInitialState).
+        val first = if (tutorialActive.value || Random.nextBoolean()) ActivePlayer.PLAYER else ActivePlayer.AI
         return GameState(
             playerState     = playerState,
             aiState         = aiState,
-            // Tutoriál: začíná vždy hráč
-            activePlayer    = if (tutorialActive.value || Random.nextBoolean()) ActivePlayer.PLAYER else ActivePlayer.AI,
+            activePlayer    = first,
+            currentTurn     = if (first == ActivePlayer.AI) 0 else 1,
             playerWinTarget = playerWinTarget,
             aiWinTarget     = aiWinTarget,
             playerMaxHand   = playerMaxHand
@@ -3118,6 +3163,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Připraví a spustí bitvu proti generovanému soupeři pro aktuální battleIndex. */
     private fun startRogueBattle() {
         cancelGameJobs()
+        clearTutorial()
         matchMode = null
         val run   = rogueRun.value ?: return
         val (enemy, archetype) = generateRogueEnemy(run)
@@ -3420,10 +3466,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             it.drawCards(enemy.aiStartHandSize.coerceIn(1, 10))
         }
 
+        val first = if (Random.nextBoolean()) ActivePlayer.PLAYER else ActivePlayer.AI
         return GameState(
             playerState     = playerState,
             aiState         = aiState,
-            activePlayer    = if (Random.nextBoolean()) ActivePlayer.PLAYER else ActivePlayer.AI,
+            activePlayer    = first,
+            currentTurn     = if (first == ActivePlayer.AI) 0 else 1,
             playerWinTarget = enemy.winTarget,
             aiWinTarget     = enemy.aiWinTarget,
             playerMaxHand   = 7

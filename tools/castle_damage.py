@@ -46,6 +46,7 @@ SETS = [
     ('castle_baziny', 'wall_baziny', ('mossy stone and twisted roots', 'mossy stones and broken roots', 'green magical')),
     ('castle_hory', 'wall_hory', ST), ('castle_citadela', 'wall_citadela', ('dark gothic stone', 'dark stone blocks', 'orange fire')),
     ('castle_drak', 'wall_drak', ('dark stone', 'dark stone blocks and iron', 'orange fire')),
+    ('castle_gehenna', 'wall_gehenna', ('black crystal and dark violet stone', 'black crystal shards and dark violet stone blocks', 'violet magical')),
 ]
 VARS = int(os.environ.get('DMG_VARS', 2))     # kolik variant každého stavu
 KEEP = 'position, scale, camera angle, lighting, colours and the plain flat grey background'

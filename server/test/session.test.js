@@ -415,3 +415,64 @@ test('aura za zahranou kartu platí i v posledním tahu jako „0“ a smaže se
     expireAuras(s); assert.equal(perCardGains(s).length, 0);
   }
 });
+
+// ── Nálezy revize 2026-12-24 ────────────────────────────────────────────────
+const byId = id => ALL_CARDS.find(c => c.id === id);
+let inst = 0;
+const card = (id, extra = {}) => ({ ...byId(id), id: `${id}_t${++inst}`, baseId: id, ...extra });
+/** Hráč A na tahu s danou rukou a dost surovinami. */
+function onTurn(hand) {
+  const x = startGame();
+  x.g.activeSide = 'A';
+  const s = x.g.state.A;
+  s.hand = hand; s.deck = []; x.g.state.B.auras = []; s.auras = [];
+  for (const r of ['MAGIC', 'ATTACK', 'STONES', 'CHAOS']) s.resources[r] = 30;
+  return x;
+}
+
+test('Vzpomínka s plnou rukou kartu neztratí', () => {
+  const { g } = onTurn([card('110'), ...Array.from({ length: 8 }, () => card('002'))]);
+  const lost = card('051');
+  g.state.A.discardPile = [lost];
+  g.handleAction('A', 'PLAY_CARD', { cardId: g.state.A.hand[0].id });
+  g.handleAction('A', 'DECISION_RESPONSE', { chosenId: lost.id });
+  const all = [...g.state.A.hand, ...g.state.A.discardPile];
+  assert.ok(all.some(c => c.baseId === '051'));
+});
+
+test('odmítnutá karta nezmění příznaky přeskočení', () => {
+  const { g } = onTurn([card('002')]);
+  g.skippedEmptyDeck.A = true; g.actedThisTurn.A = false;
+  g.handleAction('A', 'PLAY_CARD', { cardId: 'neexistuje' });
+  g.handleAction('A', 'DISCARD_CARD', { cardId: 'neexistuje' });
+  assert.equal(g.skippedEmptyDeck.A, true);
+  assert.equal(g.actedThisTurn.A, false);
+});
+
+test('Klon útočné karty se počítá jako útok', () => {
+  const { g } = onTurn([card('C42')]);
+  g.state.A.lastPlayedCard = card('007');
+  g.state.A.attackCardsThisTurn = 0;
+  let seen = null;
+  Object.defineProperty(g.state.A, 'lastPlayedType', { set(v) { seen = v; }, get() { return seen; }, configurable: true });
+  g.handleAction('A', 'PLAY_CARD', { cardId: g.state.A.hand[0].id });
+  assert.equal(seen, 'Útok');
+});
+
+test('Měňavec si při proměně nechá slevu', () => {
+  const { transformShapeShifters } = require(path.join(dir, 'game', 'engine'));
+  const hand = [card('C34', { costModifier: -2, isGenerated: true })];
+  transformShapeShifters(hand, ALL_CARDS, true);
+  assert.equal(hand[0].costModifier, -2);
+  assert.equal(hand[0].isGenerated, true);
+  assert.ok(hand[0].displayBaseId);
+});
+
+test('odpojenému hráči zůstane konec hry na později', () => {
+  const { g, a, b } = startGame();
+  a.readyState = 3;
+  g._endGame('B');
+  assert.ok(g.undelivered.A.some(m => m.type === 'GAME_OVER' && m.youWin === false));
+  assert.equal(g.undelivered.B.length, 0);
+  assert.ok(b.sent.some(m => m.type === 'GAME_OVER'));
+});

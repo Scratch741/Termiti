@@ -1,0 +1,90 @@
+[
+ {
+  "art": "gehenna_hrdlorez",
+  "title": "Hrdlořez",
+  "prompt": "Waist-up portrait of a gaunt cutthroat executioner in a torn brown hood, a coiled gallows rope over his shoulder and a wide curved butcher knife at his throat level, one pale mad eye and a crooked grin, standing in a flooded brick sewer lit by one yellow lantern. Palette: lantern yellow, wet brown brick, black. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Low angle shot of a hooded cutthroat stepping out of a sewer tunnel, curved knife in one hand, swinging lantern in the other, dangling gallows ropes behind him. Palette: dirty yellow light, brown, black. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_lycosa",
+  "title": "Lycosa",
+  "prompt": "Gothic portrait of a spider queen: pale woman's upper body with eight glowing crimson eyes and a tall crown of black spider legs, growing out of a huge black tarantula body, sitting in a gigantic silver web hung with cocoons, violet moonlight. Palette: silver web, deep violet, crimson eyes. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a spider queen descending head-first on a silver thread, eight crimson eyes, black chitin crown, white hair floating. Palette: violet, silver, crimson. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_zombie_kral",
+  "title": "Král zombií",
+  "prompt": "Bust portrait of a rotting zombie king with a rusted iron crown sunken into his skull, torn ermine cloak, glowing sickly green eyes, half of his jaw bare bone, raising a broken royal sceptre, countless grasping undead hands behind him in a graveyard fog. Palette: rotten green, bone, rust. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Wide low shot of a huge bloated zombie king sitting on a throne of gravestones, rusted crown, green fog. Palette: rotten green, bone white, rust. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_deathhand",
+  "title": "Deathhand",
+  "prompt": "Three-quarter portrait of a death knight in spiked black plate armour with a horned skull helmet, his right gauntlet is a gigantic skeletal hand burning with pale white ghost fire reaching towards the viewer, tattered grey cape, bone gate behind. Palette: bone white fire, black steel, ash grey. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Medium shot of a skull-helmeted death knight raising one oversized skeletal hand wreathed in white ghost fire. Palette: white fire, black, ash grey. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_kasadya",
+  "title": "Kasadya",
+  "prompt": "Dynamic shot of a female demon rider with curved ram horns, long blood red hair and ember skin, on a rearing black skeletal horse with a burning mane, twin swords crossed in her hands, red lightning sky. Palette: blood red, black, ember orange. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up portrait of a fierce female demon with curved ram horns, ember cracks on her cheeks, two swords crossed before her face, burning horse mane behind. Palette: blood red, black, ember orange. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_shadowsoul",
+  "title": "Shadowsoul",
+  "prompt": "Portrait of a wraith made of torn living shadow with two burning white-violet eyes and a hollow chest in which a small violet soul flame glows, long claws, identical faint shadow copies of him fading into the darkness on both sides. Palette: black ink, ultraviolet, cold white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a shadow wraith's face splitting into three faces, white-violet eyes, smoke tearing off. Palette: black ink, ultraviolet, white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_flamewaker",
+  "title": "Flamewaker",
+  "prompt": "Colossal portrait of an ancient fire demon forged from cracked black iron and molten lava, a furnace grate as a chest with blazing fire inside, crown of flames instead of horns, holding a chain with a glowing violet crystal shard, forge cavern. Palette: molten gold, black iron, one violet spark. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Low angle of a towering lava and black iron demon smashing his furnace fists together, crown of flames. Palette: molten gold, black iron. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_rahovarth",
+  "title": "Rahovarth",
+  "prompt": "Elegant sinister portrait of an ancient demon lord in black and gold courtly robes, tall antler-like horns, handsome ashen face with a knowing smile, one half of the face human and the other half cracked obsidian with a burning purple eye, offering an open hand with a swirling orb of dark violet power, eclipse behind his head. Palette: obsidian black, antique gold, dark violet. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Medium shot of a horned demon lord in black and gold robes bowing with a false smile, hand stretched out with an orb of dark violet power, throne hall. Palette: obsidian, antique gold, violet. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_sitri",
+  "title": "Sitri",
+  "prompt": "Terrifying portrait of the hell prince Sitri: a leopard-headed demon with huge black feathered griffin wings spread wide, golden fangs, burning golden eyes, ritual chains breaking around his neck, rising out of a blood red summoning circle with small kneeling hooded necrolytes silhouettes. Palette: blood red, black feathers, gold. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up portrait of a roaring leopard-headed demon prince with golden fangs, black feathered wings, broken chains, blood red ritual light. Palette: blood red, black, gold. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_sinister",
+  "title": "Sinister",
+  "prompt": "Epic portrait of the fallen prince Sinister: a pale young king with long white hair, a black crystal crown and burning violet eyes, half dissolving into violet smoke, black royal armour with a torn dark cloak, floating obsidian shards orbiting him, holding a colossal sphere of dark violet lightning between his hands. Palette: black crystal, ultraviolet, moon white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Low angle shot of a pale white-haired prince in black crystal crown floating above a shattered throne, cloak turning to violet smoke, obsidian shards and violet lightning around. Palette: black crystal, ultraviolet, white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna",
+  "title": "Gehenna",
+  "prompt": "View into hell realm Gehenna: a gigantic black crystal citadel floating upside down above a bottomless violet abyss, broken stone bridges on chains leading to it, violet lightning, red horizon glow. Painterly landscape, no people, no text, no border, no teal.",
+  "alt": [
+   "Wide shot of a colossal gate of black obsidian in a red desert of bones, violet portal swirling inside, chains and ruined pillars around, purple storm sky. Painterly landscape, no people, no text, no border, no teal."
+  ]
+ }
+]

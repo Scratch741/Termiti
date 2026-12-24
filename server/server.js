@@ -151,6 +151,16 @@ try {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const httpServer = http.createServer((req, res) => {
+  // Nesmyslná adresa nebo cookie nesmí nechat požadavek viset bez odpovědi
+  try { handleHttp(req, res); }
+  catch (e) {
+    console.warn('[http] Chybný požadavek:', e.message);
+    if (!res.headersSent) res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Chybný požadavek');
+  }
+});
+
+function handleHttp(req, res) {
   const url   = new URL(req.url, `http://localhost:${PORT}`);
   const path  = url.pathname;
 
@@ -547,7 +557,7 @@ const httpServer = http.createServer((req, res) => {
 
   res.writeHead(404);
   res.end('Not found');
-});
+}
 
 function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -833,6 +843,17 @@ function log(tag, msg) {
 
 // ── Matchmaking ───────────────────────────────────────────────────────────────
 
+// Výsledky her, které skončily, když byl hráč odpojený: deviceId → { msgs, at }. Pošlou se po WELCOME.
+const pendingResults = new Map();
+const PENDING_RESULT_MS = 2 * 60_000;
+function sendPendingResult(ws, deviceId) {
+  for (const [id, r] of pendingResults) if (Date.now() - r.at > PENDING_RESULT_MS) pendingResults.delete(id);
+  const r = deviceId && pendingResults.get(deviceId);
+  if (!r) return;
+  pendingResults.delete(deviceId);
+  for (const m of r.msgs) send(ws, m);
+}
+
 function tryMatchFromQueue(q, mode) {
   while (q.length >= 2) {
     const wsA = q.shift();
@@ -877,6 +898,11 @@ function tryMatchFromQueue(q, mode) {
     send(wsB, { type: 'MATCH_FOUND', gameId, opponentName: pA.name, opponentAvatar: pA.avatar ?? '👺', opponentCardBackSkin: pA.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pA.castleSkin ?? 'castle_player', opponentWallSkin: pA.wallSkin ?? 'wall_player', opponentBannerSkin: pA.bannerSkin ?? null, opponentLevel: pA.level ?? 1, opponentRating: ratingA, myRating: ratingB, myStats: statsB, opponentStats: statsA, opponentActiveAbilities: pA.activeAbilities ?? [], side: 'B', mode, background });
 
     const onGameEnd = (gid) => {
+      // Konec hry, který odpojenému hráči nedošel → schovat do jeho návratu
+      const ended = games.get(gid);
+      for (const s of ['A', 'B'])
+        if (ended && ended.deviceId[s] && ended.leftSide !== s && ended.undelivered[s].some(m => m.type === 'GAME_OVER'))
+          pendingResults.set(ended.deviceId[s], { msgs: ended.undelivered[s], at: Date.now() });
       // Vyčisti přes přímou WS referenci (standard)
       if (players.get(wsA)) { players.get(wsA).gameId = null; players.get(wsA).side = null; }
       if (players.get(wsB)) { players.get(wsB).gameId = null; players.get(wsB).side = null; }
@@ -1129,7 +1155,7 @@ wss.on('connection', (ws, req) => {
         const KNOWN_CARD_BACKS = new Set([
           'card_back_frame', 'card_back_frame_2', 'card_back_frame_3',
           'card_back_frame_4', 'card_back_frame_5', 'card_back_frame_6', 'card_back_frame_7', 'card_back_frame_8',
-          'card_back_goblin', 'card_back_baziny', 'card_back_trpaslik', 'card_back_citadela', 'card_back_drak',
+          'card_back_goblin', 'card_back_baziny', 'card_back_trpaslik', 'card_back_citadela', 'card_back_drak', 'card_back_gehenna',
           'card_back_mag', 'card_back_kosti', 'card_back_havran', 'card_back_ruze', 'card_back_kraken',
           'card_back_slunce', 'card_back_hodiny', 'card_back_fenix', 'card_back_sever', 'card_back_had',
           'card_back_vlk', 'card_back_mesic', 'card_back_draci_oko', 'card_back_krystal', 'card_back_strom', 'card_back_maska'
@@ -1161,7 +1187,7 @@ wss.on('connection', (ws, req) => {
           'banner_phoenix', 'banner_skull', 'banner_bear', 'banner_moon', 'banner_griffin', 'banner_tower',
           'banner_spider', 'banner_storm', 'banner_boar', 'banner_hourglass', 'banner_frost', 'banner_scorpion',
           'banner_axes', 'banner_sword', 'banner_bloodhand', 'banner_executioner', 'banner_chalice', 'banner_swords', 'banner_redsword', 'banner_deathhead',
-          'banner_goblins', 'banner_swamp', 'banner_dwarves', 'banner_citadel', 'banner_dragon']);
+          'banner_goblins', 'banner_swamp', 'banner_dwarves', 'banner_citadel', 'banner_dragon', 'banner_gehenna']);
         const bannerSkin = KNOWN_BANNERS.has(msg.bannerSkin) ? msg.bannerSkin : null;
         // Pasivní schopnosti – přijmi max 2 známá ID, ignoruj neznámá (anti-cheat)
         const KNOWN_ABILITIES = new Set([
@@ -1193,6 +1219,7 @@ wss.on('connection', (ws, req) => {
           season: adminStore.currentSeason().current,
         });
         if (maintenance) send(ws, maintenanceMsg());
+        sendPendingResult(ws, deviceId);
         broadcastCount();
         break;
       }
@@ -1318,6 +1345,7 @@ wss.on('connection', (ws, req) => {
           // code 1000 = úmyslné odpojení (hráč klikl Vzdát se / Odejít)
           // → hru okamžitě ukonči, žádný reconnect
           if (code === 1000) {
+            session.leftSide = player.side;   // odešel sám, výsledek už zná
             session._endGame(opponent);
             session._send(opponent, { type: 'OPPONENT_LEFT' });
             games.delete(player.gameId);

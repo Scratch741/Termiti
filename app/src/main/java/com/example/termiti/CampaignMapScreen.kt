@@ -11,6 +11,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -52,6 +56,20 @@ fun CampaignMapScreen(
     onLocationSelected: (CampaignLocation) -> Unit,
     onBack: () -> Unit
 ) {
+    // Prolog se ukáže sám jen při prvním vstupu do kampaně, pak na tlačítko „Příběh“
+    var story by remember { mutableStateOf(if (CampaignManager.prologueSeen) null else "prologue") }
+    val strings = LocalStrings.current
+    when (story) {
+        "prologue" -> {
+            CampaignStoryScreen(strings.campaignPrologueTitle, prologuePages(strings)) {
+                val replay = CampaignManager.prologueSeen
+                CampaignManager.markPrologueSeen()
+                story = if (replay && (CampaignManager.isDefeated(CampaignData.FINAL_BOSS) || CampaignManager.allUnlocked)) "epilogue" else null
+            }
+            return
+        }
+        "epilogue" -> { CampaignStoryScreen(strings.campaignEpilogueTitle, epiloguePages(strings)) { story = null }; return }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         // bg_campaign.png má vykreslený kamenný rám po obvodu, takže se nesmí
         // ořezávat (Crop) – rám by z části vypadl mimo obrazovku. FillBounds ho
@@ -79,14 +97,14 @@ fun CampaignMapScreen(
             val insetBottom = campaignInsetBottom(maxHeight)
 
             // Karty: všechny lokace vedle sebe. Zmenší se, aby se vešly na šířku i na výšku
-            // (výška bez nadpisu ~ 60 dp); min. 72 % – menší by nešel přečíst popisek.
+            // (výška bez nadpisu ~ 60 dp); min. 66 % – menší by nešel přečíst popisek.
             val count  = CampaignData.locations.size
-            val gap    = 14.dp
+            val gap    = 10.dp
             val innerW = maxWidth - insetX * 2
             val innerH = maxHeight - insetTop - insetBottom
             val fitW   = (innerW - gap * (count - 1) - LOCATION_GLOW * 2) / (LOCATION_CARD_W * count)
             val fitH   = (innerH - 60.dp) / LOCATION_CARD_H
-            val scale  = minOf(fitW, fitH, 1.1f).coerceAtLeast(0.72f)
+            val scale  = minOf(fitW, fitH, 1.1f).coerceAtLeast(0.66f)
 
             // Nadpis a karty: SpaceEvenly rozdělí volné místo na stejné mezery nad nadpisem,
             // mezi nadpisem a kartami a pod kartami → nadpis sedí mezi rámem a lokacemi.
@@ -127,6 +145,11 @@ fun CampaignMapScreen(
             }
 
             CampaignBackButton(insetX, insetTop, onBack)
+            ObsButton(
+                strings.campaignStoryBtn,
+                Modifier.align(Alignment.TopEnd).padding(end = insetX + 8.dp, top = insetTop + 16.dp).height(34.dp),
+                fontSize = 11.sp, paddingH = 18.dp
+            ) { story = "prologue" }
         }
     }
 }
@@ -295,12 +318,7 @@ private fun LocationCard(location: CampaignLocation, order: Int, scale: Float, o
                 .align(Alignment.TopStart)
                 .clipToBounds()
         ) {
-            Image(
-                painter            = painterResource(locationArtRes(location.id)),
-                contentDescription = null,
-                modifier           = Modifier.fillMaxSize(),
-                contentScale       = ContentScale.Crop
-            )
+            LivingArt(locationArtRes(location.id), Modifier.fillMaxSize(), live = unlocked)
         }
 
         // ── Vrstva 2: card frame (průhledné art okno odkryje ilustraci) ───────
@@ -449,6 +467,7 @@ internal fun locationFrameRes(id: String): Int = when (id) {
     "loc_dwarves" -> R.drawable.card_frame_stones
     "loc_citadel" -> R.drawable.card_frame_magic
     "loc_dragon"  -> R.drawable.card_frame_chaos
+    "loc_gehenna" -> R.drawable.card_frame_chaos
     else          -> R.drawable.card_frame_magic
 }
 
@@ -459,6 +478,7 @@ private fun locationArtRes(id: String): Int = when (id) {
     "loc_dwarves" -> R.drawable.trpaslici_hory
     "loc_citadel" -> R.drawable.temna_citadela
     "loc_dragon"  -> R.drawable.draci_imperium
+    "loc_gehenna" -> R.drawable.gehenna
     else          -> R.drawable.art_magie
 }
 
@@ -469,5 +489,6 @@ private fun locationRarityRes(id: String): Int = when (id) {
     "loc_dwarves" -> R.drawable.rarity_rare
     "loc_citadel" -> R.drawable.rarity_epic
     "loc_dragon"  -> R.drawable.rarity_legendary
+    "loc_gehenna" -> R.drawable.rarity_legendary
     else          -> R.drawable.rarity_common
 }

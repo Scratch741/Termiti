@@ -76,12 +76,12 @@ fun CampaignLocationScreen(
 
             // Karty soupeřů stejně velké jako karty lokací na předchozí obrazovce:
             // měřítko pro stejný počet karet vedle sebe jako na mapě, převedené na návrhovou výšku karty soupeře.
-            val gap      = 14.dp
+            val gap      = 10.dp
             val innerW   = maxWidth - insetX * 2
             val innerH   = maxHeight - insetTop - insetBottom
             val fitW     = (innerW - gap * (CampaignData.locations.size - 1) - LOCATION_GLOW * 2) / (LOCATION_CARD_W * CampaignData.locations.size)
             val fitH     = (innerH - 60.dp) / LOCATION_CARD_H
-            val mapScale = minOf(fitW, fitH, 1.1f).coerceAtLeast(0.72f)
+            val mapScale = minOf(fitW, fitH, 1.1f).coerceAtLeast(0.66f)
             val scale    = mapScale * (LOCATION_CARD_H / OPP_CARD_H)
 
             val defeated = location.opponents.count { CampaignManager.isDefeated(it.id) }
@@ -222,7 +222,8 @@ private fun OpponentCard(
         OpponentCardArt(
             avatar   = opponent.cardArt ?: opponent.avatar,
             artH     = artH,
-            modifier = Modifier.align(Alignment.TopStart)
+            modifier = Modifier.align(Alignment.TopStart),
+            live     = unlocked
         )
 
         // ── Vrstva 2: card frame ──────────────────────────────────────────────
@@ -405,7 +406,9 @@ private val FULL_ART_AVATARS = setOf(
     "citadela_rytir", "citadela_lucistnik", "citadela_carodej", "citadela_nekromant", "citadela_valecnik",
     "citadela_strazce", "citadela_saboter", "citadela_drak", "citadela_general", "citadela_pan",
     "draci_strazce", "draci_saman", "draci_jezdec", "draci_saboter", "draci_wyrm",
-    "draci_general", "draci_jedovaty", "draci_tyran", "draci_archon", "draci_cisar"
+    "draci_general", "draci_jedovaty", "draci_tyran", "draci_archon", "draci_cisar",
+    "gehenna_hrdlorez", "gehenna_lycosa", "gehenna_zombie_kral", "gehenna_deathhand", "gehenna_kasadya",
+    "gehenna_shadowsoul", "gehenna_flamewaker", "gehenna_rahovarth", "gehenna_sitri", "gehenna_sinister"
 )
 
 /** Mapuje avatar ID na drawable resource, nebo null pokud jde o emoji řetězec. */
@@ -466,6 +469,16 @@ internal fun avatarDrawableRes(avatar: String): Int? = when (avatar) {
     "draci_tyran"                -> R.drawable.draci_tyran
     "draci_archon"               -> R.drawable.draci_archon
     "draci_cisar"                -> R.drawable.draci_cisar
+    "gehenna_hrdlorez"           -> R.drawable.gehenna_hrdlorez
+    "gehenna_lycosa"             -> R.drawable.gehenna_lycosa
+    "gehenna_zombie_kral"        -> R.drawable.gehenna_zombie_kral
+    "gehenna_deathhand"          -> R.drawable.gehenna_deathhand
+    "gehenna_kasadya"            -> R.drawable.gehenna_kasadya
+    "gehenna_shadowsoul"         -> R.drawable.gehenna_shadowsoul
+    "gehenna_flamewaker"         -> R.drawable.gehenna_flamewaker
+    "gehenna_rahovarth"          -> R.drawable.gehenna_rahovarth
+    "gehenna_sitri"              -> R.drawable.gehenna_sitri
+    "gehenna_sinister"           -> R.drawable.gehenna_sinister
     else           -> null
 }
 
@@ -534,35 +547,11 @@ private val ART_SHIFT_Y = mapOf(
  * ilustrace (staré enemy_icon_N, emoji lokace) padá zpátky na malou centrovanou AvatarView.
  */
 @Composable
-private fun OpponentCardArt(avatar: String, artH: Dp, modifier: Modifier = Modifier) {
+private fun OpponentCardArt(avatar: String, artH: Dp, modifier: Modifier = Modifier, live: Boolean = true) {
     val resId = avatarDrawableRes(avatar)
     if (avatar in FULL_ART_AVATARS && resId != null) {
         val shift = ART_SHIFT_Y[avatar] ?: 0f
-        if (shift == 0f) {
-            Image(
-                painter            = painterResource(resId),
-                contentDescription = null,
-                modifier           = modifier.fillMaxWidth().height(artH),
-                contentScale       = ContentScale.Crop,
-                alignment           = if (avatar in TOP_ALIGNED_AVATARS) Alignment.TopCenter else Alignment.Center
-            )
-        } else {
-            // Art se kreslí do vyššího (o 2× posun) okna a celý se posune – přesah
-            // pokryje obě strany, takže po ořezu rodiče nikde nezůstane prázdno.
-            // requiredHeight: nesmí ho omezit výška rodiče, jinak by přesah nevznikl.
-            Box(modifier.fillMaxWidth().height(artH).clipToBounds()) {
-                Image(
-                    painter            = painterResource(resId),
-                    contentDescription = null,
-                    modifier           = Modifier
-                        .align(Alignment.Center)
-                        .fillMaxWidth()
-                        .requiredHeight(artH * (1f + 2f * kotlin.math.abs(shift)))
-                        .offset(y = artH * shift),
-                    contentScale       = ContentScale.Crop
-                )
-            }
-        }
+        LivingArt(resId, modifier.fillMaxWidth().height(artH), shift, top = avatar in TOP_ALIGNED_AVATARS, live = live)
     } else {
         Box(
             modifier = modifier.fillMaxWidth().height(artH),

@@ -49,8 +49,8 @@ private class Glint(val x0: Float, val y0: Float, val x1: Float, val y1: Float, 
 private class Fire(val sheet: Int, val x: Int, val y: Int, val w: Int, val h: Int)
 /** Stoupající kouř z bodu (x, y): [dx] = kam ho nese, [rise] = jak vysoko, [z0]–[z1] = velikost obláčku; [from] = barva u zdroje. Vše v podílech velikosti. */
 private class Smoke(val x: Float, val y: Float, val dx: Float, val rise: Float, val sway: Float, val z0: Float, val z1: Float, val alpha: Float, val color: Color, val from: Color? = null, val count: Int = 16, val life: Float = 9.5f, val seed: Float = 0f)
-/** Žhavé jiskry stoupající z úseku x0–x1 ve výšce y. */
-private class Embers(val x0: Float, val x1: Float, val y: Float, val rise: Float, val n: Int)
+/** Žhavé jiskry stoupající z úseku x0–x1 ve výšce y; barvy: [hot] při zrodu, [cold] při dohasnutí. */
+private class Embers(val x0: Float, val x1: Float, val y: Float, val rise: Float, val n: Int, val hot: Color = Color(0xFFFFD890), val cold: Color = Color(0xFFFF5A1A))
 private enum class Mist { NOSTRIL, RAVEN }
 
 private val AVATAR_FX = mapOf(
@@ -91,7 +91,44 @@ private val AVATAR_FX = mapOf(
     "player_icon_47" to AvatarFx(glintMask = R.drawable.avatar_47_lesk, glint = Glint(.08f, .85f, .85f, .10f, .08f, Color(0xFFFFE9F6), .75f)),
     // kouř a mlha
     "player_icon_42" to AvatarFx(base = R.drawable.avatar_42_zaklad, mist = Mist.NOSTRIL),
-    "player_icon_27" to AvatarFx(mist = Mist.RAVEN, front = R.drawable.avatar_27_telo)
+    "player_icon_27" to AvatarFx(mist = Mist.RAVEN, front = R.drawable.avatar_27_telo),
+    // druhá půlka (2026-12-24): oheň a jiskry
+    "player_icon_1"  to AvatarFx(R.drawable.avatar_1_zar, Glow.FLICKER, .0f, .8f, embers = Embers(.2f, .8f, .62f, .5f, 12, cold = Color(0xFFFF2A14))),
+    "player_icon_10" to AvatarFx(R.drawable.avatar_10_zar, Glow.FLICKER, .0f, .5f, waves = listOf(Wave(180f, 280f, 320f, 400f, 6f, 4f)), embers = Embers(.4f, .75f, .88f, .5f, 8)),
+    "player_icon_11" to AvatarFx(R.drawable.avatar_11_zar, Glow.FLICKER, .0f, .65f, embers = Embers(.02f, .95f, .85f, .6f, 12)),
+    "player_icon_26" to AvatarFx(R.drawable.avatar_26_zar, Glow.FLICKER, .0f, .9f, embers = Embers(.0f, .9f, .85f, .7f, 13)),
+    "player_icon_40" to AvatarFx(R.drawable.avatar_40_zar, Glow.FLICKER, .0f, .85f, embers = Embers(.05f, .95f, .85f, .55f, 10)),
+    // oči a magie
+    "player_icon_8"  to AvatarFx(R.drawable.avatar_8_zar, lo = 0f, hi = .95f, period = 4.4f, embers = Embers(.05f, .95f, .8f, .6f, 8, Color(0xFFFF9A7A), Color(0xFFD01A30))),
+    "player_icon_12" to AvatarFx(R.drawable.avatar_12_zar, lo = 0f, hi = 1f, period = 4.8f),
+    "player_icon_15" to AvatarFx(R.drawable.avatar_15_zar, lo = 0f, hi = .95f, period = 4.2f),
+    "player_icon_20" to AvatarFx(R.drawable.avatar_20_zar, lo = 0f, hi = .85f, period = 3.8f),
+    "player_icon_21" to AvatarFx(R.drawable.avatar_21_zar, lo = 0f, hi = .9f, period = 4.6f,
+        smokes = listOf(Smoke(.12f, .62f, -.08f, .42f, .05f, .08f, .24f, .5f, Color(0xFF0C0E12)), Smoke(.86f, .56f, .08f, .42f, .05f, .08f, .24f, .5f, Color(0xFF0C0E12), seed = 4f))),
+    "player_icon_23" to AvatarFx(R.drawable.avatar_23_zar, lo = 0f, hi = .85f, period = 5f),
+    "player_icon_29" to AvatarFx(R.drawable.avatar_29_zar, lo = 0f, hi = .85f, period = 4.6f),
+    "player_icon_30" to AvatarFx(R.drawable.avatar_30_zar, lo = 0f, hi = .85f, period = 4.2f),
+    "player_icon_33" to AvatarFx(R.drawable.avatar_33_zar, lo = 0f, hi = .75f, period = 5f),
+    "player_icon_36" to AvatarFx(R.drawable.avatar_36_zar, lo = 0f, hi = .8f, period = 5f, smokes = listOf(Smoke(.5f, .98f, .0f, .30f, .10f, .16f, .34f, .22f, Color(0xFF6E8A5A), count = 10))),
+    "player_icon_41" to AvatarFx(embers = Embers(.05f, .95f, .95f, .7f, 9, Color(0xFFF2FFB0), Color(0xFF86C43A))),
+    "player_icon_50" to AvatarFx(R.drawable.avatar_50_zar, Glow.FLICKER, .0f, .9f, glintMask = R.drawable.avatar_50_lesk, glint = Glint(.06f, .56f, .30f, .06f, .07f, Color(0xFFFFE0B0))),
+    // dech
+    "player_icon_37" to AvatarFx(smokes = listOf(Smoke(.10f, .70f, -.10f, .16f, .03f, .03f, .20f, .35f, Color(0xFFB9CBD8), count = 10, life = 6f))),
+    "player_icon_39" to AvatarFx(smokes = listOf(Smoke(.51f, .60f, -.24f, .10f, .03f, .03f, .19f, .38f, Color(0xFFB89A94), count = 10, life = 6f), Smoke(.70f, .58f, .20f, .10f, .03f, .03f, .19f, .38f, Color(0xFFB89A94), count = 10, life = 6f, seed = 3f))),
+    // odlesky
+    "player_icon_46" to AvatarFx(glintMask = R.drawable.avatar_46_lesk, glint = Glint(.02f, .75f, .95f, .25f, .10f, Color(0xFFFFF0C0))),
+    "player_icon_51" to AvatarFx(glintMask = R.drawable.avatar_51_lesk, glint = Glint(.05f, .90f, .95f, .20f, .07f, Color(0xFFB9A2FF), .6f)),
+    "player_icon_52" to AvatarFx(R.drawable.avatar_52_zar, lo = 0f, hi = .8f, period = 4.4f, glintMask = R.drawable.avatar_52_lesk, glint = Glint(.50f, .95f, .92f, .08f, .07f, Color(0xFFFFD0DC))),
+    // bossové Gehenny: Sinister, Sitri, Lycosa, Shadowsoul, Deathhand, Flamewaker, Kasadya, Král zombií
+    "player_icon_53" to AvatarFx(R.drawable.avatar_53_zar, lo = 0f, hi = .85f, period = 4.4f, embers = Embers(.05f, .95f, .95f, .8f, 10)),
+    "player_icon_54" to AvatarFx(R.drawable.avatar_54_zar, lo = 0f, hi = .95f, period = 4.2f),
+    "player_icon_55" to AvatarFx(R.drawable.avatar_55_zar, lo = 0f, hi = .9f, period = 4.6f),
+    "player_icon_56" to AvatarFx(R.drawable.avatar_56_zar, lo = 0f, hi = .8f, period = 4.8f,
+        smokes = listOf(Smoke(.10f, .60f, -.08f, .40f, .05f, .07f, .22f, .45f, Color(0xFF4A3568)), Smoke(.92f, .58f, .08f, .40f, .05f, .07f, .22f, .45f, Color(0xFF4A3568), seed = 4f))),
+    "player_icon_57" to AvatarFx(R.drawable.avatar_57_zar, Glow.FLICKER, .0f, .5f, embers = Embers(.02f, .48f, .85f, .7f, 10, Color(0xFFFFFFFF), Color(0xFF8FB4CC))),
+    "player_icon_58" to AvatarFx(R.drawable.avatar_58_zar, Glow.FLICKER, .0f, .75f, embers = Embers(.3f, .7f, .15f, .25f, 6)),
+    "player_icon_59" to AvatarFx(R.drawable.avatar_59_zar, Glow.FLICKER, .0f, .7f, embers = Embers(.1f, .95f, .9f, .7f, 12)),
+    "player_icon_60" to AvatarFx(R.drawable.avatar_60_zar, lo = .05f, hi = .95f, period = 4.4f, smokes = listOf(Smoke(.5f, 1f, .0f, .35f, .12f, .16f, .34f, .28f, Color(0xFF4E7A4A), count = 12)))
 )
 internal val ANIMATED_AVATARS: Set<String> get() = AVATAR_FX.keys
 
@@ -226,8 +263,8 @@ private fun DrawScope.embers(e: Embers, t0: Float) {
         val life = 1.7f + (i * 37 % 11) * .12f; val a = t0 / life + i * .618f; val q = a % 1f; val k = a.toInt() * 31 + i * 17
         val x = (e.x0 + (e.x1 - e.x0) * ((k * 53 % 97 + 97) % 97 / 97f) + .03f * sin(q * 7f + k) + .03f * q * sin(k * 1.7f)) * w
         val y = (e.y - e.rise * q) * w; val al = (q / .1f).coerceAtMost(1f) * (1f - q) * (.7f + .3f * sin(t0 * 17f + k))
-        drawCircle(Color(0xFFFF6A1E), 4.2f * r * (1f - .5f * q), Offset(x, y), alpha = .25f * al, blendMode = BlendMode.Plus)
-        drawCircle(lerp(Color(0xFFFFD890), Color(0xFFFF5A1A), q), 1.7f * r * (1f - .4f * q), Offset(x, y), alpha = al)
+        drawCircle(e.cold, 4.2f * r * (1f - .5f * q), Offset(x, y), alpha = .25f * al, blendMode = BlendMode.Plus)
+        drawCircle(lerp(e.hot, e.cold, q), 1.7f * r * (1f - .4f * q), Offset(x, y), alpha = al)
     }
 }
 

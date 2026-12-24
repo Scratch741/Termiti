@@ -342,6 +342,14 @@ class OnlineLobbyViewModel(
      * aby byla nejdřív vidět karta, která ztrátu způsobila.
      */
     private var cardLostRevealJob: Job? = null
+    /**
+     * Ztráty z karty, kterou právě zahrál soupeř: server je posílá PŘED stavem s tou kartou. Čekají, až se
+     * karta ukáže, a fronta na ně nečeká ([shownLosses]) – jinak by moje karty shořely dřív, než je vidět proč.
+     */
+    private var lossGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    private var lossBeforeGate: Job? = null
+    private fun shownLosses(): Job? = if (lossGate != null) lossBeforeGate else cardLostRevealJob
+    private fun openLossGate() { lossGate?.complete(Unit); lossGate = null; lossBeforeGate = null }
 
     // ── Mulligan watchdog ─────────────────────────────────────────────────────
     /**
@@ -464,6 +472,11 @@ class OnlineLobbyViewModel(
     fun disconnect() {
         ws?.close(1000, "bye")
         ws = null
+        // Zruš i naplánovaný reconnect – jinak by se appka z menu sama připojila zpátky
+        connectionGeneration++
+        isReconnecting.value = false
+        reconnectAttempts    = 0
+        forfeitedGame = null; forfeitResent = false
         resetGameState()
         // Po odchodu z multiplayeru se balíček mohl změnit (Tvorba balíčku) → při příštím
         // vstupu do lobby se znovu předvybere aktivní balíček s aktuálními kartami.
@@ -660,10 +673,16 @@ class OnlineLobbyViewModel(
 
     fun skipTurn() = sendEndTurn("SKIP_TURN")
 
+    /** Hra, kterou jsem vzdal a server konec ještě nepotvrdil (null = žádná). */
+    @Volatile private var forfeitedGame: String? = null
+    /** Spojení se mezitím obnovilo a vzdání šlo znovu. */
+    @Volatile private var forfeitResent = false
+
     /** Vzdání hry – okamžitě registruje prohru a přejde do GAME_OVER bez čekání. */
     fun forfeit() {
         // Pošli serveru – ten ukončí hru a pošle GAME_OVER oběma hráčům
         sendAction("FORFEIT", JSONObject())
+        forfeitedGame = matchInfo.value?.gameId; forfeitResent = false
         // Nastav výsledek lokálně ihned pro okamžitou odezvu UI;
         // server přepíše gameResult svou GAME_OVER zprávou (stejná hodnota)
         gameResult.value = OnlineGameResult(
@@ -790,13 +809,13 @@ class OnlineLobbyViewModel(
 
     private fun clearGameQueue() {
         while (gameQueue.tryReceive().isSuccess) queued.decrementAndGet()
-        holdForOpp = false; lastGateCardId = null; handover = null
+        holdForOpp = false; lastGateCardId = null; handover = null; openLossGate()
     }
 
     /** Konec animací + pauza; při nahromaděné frontě se zkracuje, ať hra nezůstane pozadu. */
     private suspend fun waitAnimations() {
         val behind = queued.get() > 4
-        if (cardLostRevealJob?.isActive == true) kotlinx.coroutines.withTimeoutOrNull(4000L) { cardLostRevealJob?.join() }
+        shownLosses()?.takeIf { it.isActive }?.let { kotlinx.coroutines.withTimeoutOrNull(4000L) { it.join() } }
         val any = BattleFxClock.awaitIdle(if (behind) 1500L else 9000L)
         delay(if (behind) 200L else if (any && BattleFxClock.shortGap) BattleFxClock.SHORT_GAP_MS else ANIM_GAP_MS)
     }
@@ -804,7 +823,7 @@ class OnlineLobbyViewModel(
     /** Jako [waitAnimations], ale pauza jen tehdy, když nějaká animace opravdu běžela. */
     private suspend fun waitRunningAnimations() {
         val behind = queued.get() > 4
-        if (cardLostRevealJob?.isActive == true) kotlinx.coroutines.withTimeoutOrNull(4000L) { cardLostRevealJob?.join() }
+        shownLosses()?.takeIf { it.isActive }?.let { kotlinx.coroutines.withTimeoutOrNull(4000L) { it.join() } }
         if (BattleFxClock.awaitIdle(if (behind) 1500L else 9000L) && !behind) delay(BattleFxClock.SHORT_GAP_MS)
     }
 
@@ -826,6 +845,7 @@ class OnlineLobbyViewModel(
         val wasMine = gameState.value.isMyTurn
         json.put("_hold", isState && oppCard && !wasMine && json.optBoolean("isMyTurn", false))
         dispatch(json).join()
+        if (json.optString("type") != "CARD_LOST") openLossGate()
         if (oppCard) holdForOpp = true
         handover?.let { full ->
             waitAnimations()
@@ -864,6 +884,16 @@ class OnlineLobbyViewModel(
         }
         // Hned při příjmu, ne až ve frontě: fronta čeká na animaci a ta na konec výběru
         if (json.optString("type") == "GAME_STATE" || json.optString("type") == "GAME_OVER") { oppDeciding.value = false; nextDecisionStep = false }
+        if (json.optString("type") == "WELCOME") {
+            if (forfeitedGame != null) forfeitResent = true
+            if (isReconnecting.value) while (gameQueue.tryReceive().isSuccess) queued.decrementAndGet()
+        }
+        // Vzdaná hra je pro mě u konce (výsledek i odměna už proběhly) – její zprávy po návratu nečti
+        if (forfeitResent && json.optString("type").let { it in GAME_MESSAGES || it == "GAME_MULLIGAN" }) {
+            if (json.optString("type") == "GAME_OVER") { forfeitedGame = null; forfeitResent = false }
+            return
+        }
+        if (json.optString("type") == "MATCH_FOUND") forfeitResent = false
         if (json.optString("type") in GAME_MESSAGES) { queued.incrementAndGet(); gameQueue.trySend(json) }
         else dispatch(json)
     }
@@ -893,14 +923,20 @@ class OnlineLobbyViewModel(
                         allModeStats.value = parsed
                         myRating.value = parsed["normal"]?.rating
                     }
-                    if (isReconnecting.value) {
+                    val forfeited = forfeitedGame
+                    if (forfeited != null) {
+                        // Vzdání se při výpadku nemuselo doručit: pošli ho znovu a do hry se nevracej
+                        send("type" to "GAME_ACTION", "gameId" to forfeited, "action" to "FORFEIT")
+                        if (phase.value != OnlinePhase.GAME_OVER) { phase.value = OnlinePhase.LOBBY; statusMsg.value = LanguageManager.currentStrings.lobbyConnected }
+                    } else if (isReconnecting.value) {
                         // Auto-reconnect proběhl – přejdi do lobby a čekej, zda server
                         // pošle GAME_MULLIGAN / GAME_STATE pro obnovení hry.
                         // Pokud server hru nezná (restart bez persistence), klient
                         // správně zůstane v lobby místo aby uvízl v herní fázi.
                         // preserveMatchInfo = true: matchInfo (gameId, side …) zůstane,
                         // aby sendAction() mohlo odeslat akci po příchodu GAME_STATE.
-                        resetGameState(preserveMatchInfo = true)
+                        // Zprávy po WELCOME už můžou čekat ve frontě; starší zahodil handleMessage při jeho příjmu
+                        resetGameState(preserveMatchInfo = true, keepQueue = true)
                         phase.value     = OnlinePhase.LOBBY
                         statusMsg.value = "Reconnect ✓"
                         errorMsg.value  = ""
@@ -937,6 +973,7 @@ class OnlineLobbyViewModel(
                 }
 
                 "MATCH_FOUND" -> {
+                    forfeitedGame = null
                     clearGameQueue()
                     val oppAbilitiesArr = json.optJSONArray("opponentActiveAbilities")
                     val oppAbilities = buildList {
@@ -1280,13 +1317,19 @@ class OnlineLobbyViewModel(
                     // teprve pak ztráta samotná. Bomby (C37/C38) mají vlastní náběh —
                     // exploze v balíčku má působit jako událost, ne jako blik.
                     val prev    = cardLostRevealJob
-                    val chained = prev?.isActive == true
+                    // Vzala mi ji z ruky (nebo si ji sám zahodil) karta, kterou soupeř právě zahrál
+                    val byOppPlay = !isBomb && !fromOverdraw && !causedBySelf && (if (ownCard) causedByMe else !causedByMe && fromHand)
+                    val firstOfOpp = byOppPlay && lossGate == null
+                    if (firstOfOpp) { lossBeforeGate = prev; lossGate = kotlinx.coroutines.CompletableDeferred() }
+                    val gate = if (byOppPlay) lossGate else null
+                    val chained = prev?.isActive == true && !firstOfOpp
                     // Ztrátu způsobila MOJE zahraná karta (spálil/ukradl jsem soupeři
                     // kartu, nebo si moje karta sama vytáhla past) → slot ji ukáže až
                     // po doletu z ruky, náběh proto musí být o let delší.
                     val byMyPlay = causedByMe || ownCard
                     cardLostRevealJob = viewModelScope.launch {
                         prev?.join()
+                        if (gate != null) kotlinx.coroutines.withTimeoutOrNull(12_000L) { gate.await() }
                         val firstLeadIn = PLAYED_BEFORE_LOSS_MS + if (byMyPlay) PLAYED_FLIGHT_MS else 0L
                         val leadIn = if (chained) (if (isBomb) 900L else 0L)   // i s podržením 1,6 s mezi výbuchy
                                     
@@ -1311,6 +1354,8 @@ class OnlineLobbyViewModel(
                 }
 
                 "GAME_OVER" -> {
+                    clearOpponentDisconnect()
+                    forfeitedGame = null
                     val result = OnlineGameResult(
                         winner     = json.optString("winner", "DRAW"),
                         winnerName = json.optString("winnerName").takeIf { it.isNotEmpty() },
@@ -1802,8 +1847,9 @@ class OnlineLobbyViewModel(
      *                           protože akce (PLAY_CARD, END_TURN …) bez gameId tiše selžou.
      *                           false při normálním odchodu ze hry – kompletní reset.
      */
-    private fun resetGameState(preserveMatchInfo: Boolean = false) {
-        clearGameQueue()
+    private fun resetGameState(preserveMatchInfo: Boolean = false, keepQueue: Boolean = false) {
+        if (keepQueue) { holdForOpp = false; lastGateCardId = null; handover = null } else clearGameQueue()
+        clearOpponentDisconnect()
         lateTimer = null; readySentTurn = -1; readyJob?.cancel()
         cancelMulliganTimer()
         cancelMulliganWatchdog()
@@ -1830,6 +1876,13 @@ class OnlineLobbyViewModel(
         lastLoggedPlayedCardId     = null
         shownPlay                  = null; clearEndTurnSent()
         if (!preserveMatchInfo) matchInfo.value = null
+    }
+
+    /** Odpočet „Soupeř se odpojil“ končí i s hrou – jinak by překryl výsledek a přešel do dalšího zápasu. */
+    private fun clearOpponentDisconnect() {
+        oppDisconnectJob?.cancel()
+        opponentDisconnected.value  = false
+        opponentDisconnectSec.value = 0
     }
 
     private fun send(vararg pairs: Pair<String, Any>) {

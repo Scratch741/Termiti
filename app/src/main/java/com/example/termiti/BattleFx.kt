@@ -130,6 +130,13 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val pest = one(res, R.drawable.fx_pest)
     /** Démon (tools/fx_demon.py) a Temný mág (tools/fx_mag.py) – plynulé animace z namalovaných póz. */
     val demon = FxFrames(res, "demon", sample); val mag = FxFrames(res, "mag", sample)
+    /** Postavy v pózách (tools/fx_pozy.py). */
+    val sinister = FxFrames(res, "sinister", sample); val lich = FxFrames(res, "lich", sample); val kolos = FxFrames(res, "kolos", sample); val archmag = FxFrames(res, "archmag", sample)
+    val knez = FxFrames(res, "knez", sample); val vojevudce = FxFrames(res, "vojevudce", sample); val ogr = FxFrames(res, "ogr", sample); val berserk = FxFrames(res, "berserk", sample); val sekyrnik = FxFrames(res, "sekyrnik", sample); val najezd = FxFrames(res, "najezd", sample)
+    val strep = one(res, R.drawable.fx_strep); val prsten = one(res, R.drawable.fx_prsten); val runa = arrayOf(one(res, R.drawable.fx_runa1), one(res, R.drawable.fx_runa2), one(res, R.drawable.fx_runa3))
+    /** Předměty a svítivé textury z obrázků karet. */
+    val idol = one(res, R.drawable.fx_idol); val trun = one(res, R.drawable.fx_trun); val mozek = one(res, R.drawable.fx_mozek); val bomba = one(res, R.drawable.fx_bomba); val dyka = one(res, R.drawable.fx_dyka); val sud = one(res, R.drawable.fx_sud)
+    val havran1 = one(res, R.drawable.fx_havran1); val havran2 = one(res, R.drawable.fx_havran2); val rozeta = one(res, R.drawable.fx_rozeta); val vlna = one(res, R.drawable.fx_vlna)
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
     val armada = one(res, R.drawable.fx_armada)
     /** Táž armáda přemalovaná na kostlivce (Qwen Edit) – Nemrtvá legie a Lich. */

@@ -19,6 +19,47 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Kampaň má souvislý příběh od prologu až po epilog. Každý soupeř má úvod před bojem a dohru po výhře; prolog se ukáže při prvním vstupu do kampaně a tlačítkem „Příběh“ se dá pustit znovu.
+- Nová, šestá lokace kampaně **Gehenna**: Hrdlořez, Lycosa, Král zombií, Deathhand, Kasadya, Shadowsoul, Flamewaker, Rahovarth, Sitri a na konci Sinister. Má vlastní hrad, hradbu, bojiště, rub karet a prapor.
+- Nástup bosse před bojem: portrét, zkřížené zbraně, jméno a živel podle lokace. Klepnutím se přeskočí.
+- Lokace i soupeři na kartách kampaně jemně žijí: ohně a oči pomalu pohasínají a rozhořívají se, stoupají jiskry.
+- Osm nových profilovek s bossy Gehenny: Sinister, Sitri, Lycosa, Shadowsoul, Deathhand, Flamewaker, Kasadya a Král zombií.
+- Všech 60 profilovek je animovaných.
+- Hrady mají živé pochodně u bran a skutečně hoří i svíčky, koše a výhně, které byly dosud jen namalované. Při poničení hradu zhasnou.
+- Velký náhled karty (ve hře i v tvorbě balíčku) vysvětluje klíčová slova, která karta má: Combo, Rozhodnutí, Aura, Kletba, Toto kolo, Cena X, Past a Zahození.
+- Klepnutím na odhazovací balíček se vrchní karta ukáže velká, šipkami jde listovat staršími.
+- Všech 30 rubů karet je živých, v profilu i v bitvě: dračí oko se rozhlíží a mrká, havran mává křídly, v hodinách se sype písek, runové kruhy se otáčejí.
+- Prapory vlají i v profilu.
+- Zvuk na začátku tahu a při stisku „Ukončit tah“.
+- S kódem balíčku se přenese i jeho název.
+
+### Změněno
+- Profil, záložka Vzhled: ikona, hrad, rub karet a prapor jsou ve sloupci vlevo i s náhledem toho, co máš nasazené.
+- Mulligan je bez vysvětlujícího textu nad kartami.
+- **Dvacet karet má vlastní animaci podle svého obrázku.**
+  - *Sinister*: z tmy vystoupí postava v kápi, krystal nad její hlavou pije rudé blesky, pod hradem vyrostou a roztříští se krystalové hroty a nakonec vyletí tři kletby.
+  - *Lich*: vyroste z duchovního ohně, vyvolá tři kostlivce a pošle je na hrad i s ohnivou koulí.
+  - *Prastarý kolos*: kamenný obr vstane ze země, udeří pěstmi a vlna zvedne hrad i hradby.
+  - *Archmág*: čaroděj v prstenci modrého ohně přivolá do hole blesk.
+  - *Anarchie*: hořící trůn se převrátí a vysypou se z něj mince. *Prázdná mysl*: žhnoucí mozek vtáhne tři karty.
+  - *Nedobytná pevnost*: o hrad a hradby se v bouři tříští vlny. *Katedrála*: barevné paprsky z gotické rozety.
+  - *Chaotická krize*: fialové blesky vypálí do dolů runy. *Velká sabotáž*: na dolech vybuchnou sudy s prachem.
+  - *Kostlivý vojevůdce*, *Válečný kněz*, *Ogr*, *Berserk*, *Válečný sekyrník* a *Nájezd*: na hrad zaútočí přímo postavy z obrázků.
+  - *Prokletý idol* chrlí kletbu z tlamy, *Mor* přinesou havrani, *Skrytá bomba* se rozdělí na tři a *Krvácení* zabodne do zdi dýku.
+- Úvodní obrazovka: dva kované koše se skutečným ohněm, jiskrami a světlem na stěně.
+- Temný Lučištník a goblin lučištník střílejí Otrávenými šípy.
+
+### Opraveno
+- Online: když mi karta soupeře spálí nebo ukradne karty z ruky, nejdřív se ukáže ta karta a teprve potom ztráta. Dřív to bylo obráceně.
+- Online: po výpadku na samém konci zápasu se výsledek doručí i po návratu do hry.
+- Online: hráč, který zápas vzdal nebo odešel, se do něj už sám nevrací; hláška o odpojení soupeře nezůstává viset do další hry.
+- Klon, Zrcadlo a Měňavec se počítají do Momenta podle toho, co opravdu zahrály. Vylosovaný Měňavec se promění hned, i po rozhodnutí nebo zahození.
+- Vzpomínka při plné ruce kartu nezničí, vrátí ji na odkládací balíček.
+- Bomby líznuté efektem zahození vybuchnou a rozhodnutá hra skončí hned.
+- Tutoriál nezůstane zapnutý v další hře; rozehraná výprava se po výhře smaže, až když je vyzvednutá odměna.
+- Server nespadne na chybně zadané adrese.
+
 ## [0.11.3] – 2026-12-24
 
 ### Přidáno

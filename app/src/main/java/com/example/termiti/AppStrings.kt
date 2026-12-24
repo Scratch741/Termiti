@@ -246,6 +246,23 @@ class AppStrings(
     val dbCodeOverwrite: String by values
     val dbCodeInto: String by values
     val dbCodeMissing: String by values
+    val dbCodeName: String by values
+    val kwCombo: String by values
+    val kwComboDesc: String by values
+    val kwDecision: String by values
+    val kwDecisionDesc: String by values
+    val kwAura: String by values
+    val kwAuraDesc: String by values
+    val kwCurse: String by values
+    val kwCurseDesc: String by values
+    val kwThisTurn: String by values
+    val kwThisTurnDesc: String by values
+    val kwXCost: String by values
+    val kwXCostDesc: String by values
+    val kwTrap: String by values
+    val kwTrapDesc: String by values
+    val kwDiscard: String by values
+    val kwDiscardDesc: String by values
     val dbCodeUnknown: String by values
     val dbPresetConfirmTitle: String by values
     val dbPresetConfirmMsg: String by values
@@ -266,11 +283,9 @@ class AppStrings(
     val mulliganOpponentFirst: String by values
     val mulliganWaitingOpponent: String by values
     val mulliganWaitingOpponentTimer: String by values   // formát s %d (zbývající sekundy soupeře)
-    val mulliganInstruction: String by values
     val onlineUnknownCardDesc: String by values   // popis zástupné karty, kterou klient nezná (starší verze)
     val onlineMaintenanceSoon: String by values   // banner v lobby: naplánovaná údržba (%1$s čas, %2$s zbývá)
     val onlineMaintenanceClosed: String by values // banner v lobby: fronta už zavřená před údržbou
-    val mulliganSelected: String by values       // formát s %d (počet vybraných karet)
     val mulliganPlayNoSwap: String by values
     val mulliganSwap: String by values
 
@@ -699,6 +714,20 @@ class AppStrings(
     val storyStartHand: String by values
     val storyHandicap: String by values
     val storyMine: String by values
+    val campaignPrologueTitle: String by values
+    val campaignPrologue1: String by values
+    val campaignPrologue2: String by values
+    val campaignEpilogueTitle: String by values
+    val campaignEpilogue1: String by values
+    val campaignEpilogue2: String by values
+    val campaignEpilogue3: String by values
+    val campaignEpilogue4: String by values
+    val campaignContinue: String by values
+    val campaignSkip: String by values
+    val campaignStoryBtn: String by values
+    val campaignFinale: String by values
+    val cardBackGehenna: String by values
+    val bannerGehenna: String by values
     val profileNamePrompt: String by values
     val profileNameHint: String by values
     val profileEnterGame: String by values

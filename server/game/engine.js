@@ -938,7 +938,8 @@ function transformShapeShifters(hand, cardPool, onlyNew = false) {
       const tmpl = validPool[Math.floor(Math.random() * validPool.length)];
       // baseId = 'C34' zachováme → příští kolo se znovu transformuje
       // displayBaseId = ID šablony → klient zobrazí správnou kartu, ne původní Shapeshifter
-      hand[i] = { ...tmpl, id: hand[i].id, baseId: 'C34', displayBaseId: tmpl.id, morphKind: 'shape' };
+      hand[i] = { ...tmpl, id: hand[i].id, baseId: 'C34', displayBaseId: tmpl.id, morphKind: 'shape',
+        costModifier: hand[i].costModifier || 0, isGenerated: hand[i].isGenerated };
     }
   }
 }

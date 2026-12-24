@@ -55,6 +55,12 @@ fun CampaignResultScreen(
 ) {
     val s = LocalStrings.current
     var showIntro by remember { mutableStateOf(false) }
+    // Poražen poslední boss → místo dalšího soupeře závěr příběhu
+    var finale by remember { mutableStateOf(false) }
+    if (finale) {
+        CampaignStoryScreen(s.campaignEpilogueTitle, epiloguePages(s), onDone = onBackToMap)
+        return
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // ── Texturované pozadí ────────────────────────────────────────────────
@@ -221,6 +227,16 @@ fun CampaignResultScreen(
                         onClick  = onReviewGame
                     )
                 }
+                if (playerWon && opponent.id == CampaignData.FINAL_BOSS) {
+                    ObsButton(
+                        text     = s.campaignFinale,
+                        modifier = Modifier.height(40.dp),
+                        primary  = true,
+                        fontSize = 12.sp,
+                        paddingH = 20.dp,
+                        onClick  = { finale = true }
+                    )
+                }
                 if (playerWon && onNextOpponent != null) {
                     ObsButton(
                         text     = s.campaignNextOpponent,
@@ -252,7 +268,7 @@ private fun RewardBadge(@DrawableRes iconRes: Int, value: String, color: Color) 
 }
 
 /**
- * Kulatý portrét soupeře ([CampaignOpponent.portrait] – goblin_*, hory_*, bazina_*, citadela_*, draci_*),
+ * Kulatý portrét soupeře ([CampaignOpponent.portrait] – goblin_*, hory_*, bazina_*, citadela_*, draci_*, gehenna_*),
  * jinak jeho avatar; soupeři bez obrázku (starší emoji avatary) dostanou ikonu nepřítele.
  * Rámeček v barvě výsledku (zlatá výhra / červená prohra).
  */
