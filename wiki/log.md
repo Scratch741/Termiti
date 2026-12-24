@@ -3285,3 +3285,7 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **Zvuky tahu**: `turn_start.wav`, `turn_end.wav` (`tools/zvuk_tah.py`), viz `systems/card-sounds.md`. Vybráno podle rozboru, poslechem neověřeno.
 - **Mulligan**: pryč text nad kartami, zůstává „kdo začíná“, čekání na soupeře a nápověda tutoriálu.
 - Ověřeno na emulátoru offline; 180 testů prošlo. Online obrazovka používá stejné části, v zápase proti serveru se nezkoušela.
+
+## [2026-12-24] update | Jemnější zvuky tahu
+
+- Začátek tahu: místo rohu jedno tiché cinknutí zvonu (`turn_start.wav`, `tools/zvuk_tah.py`). Konec tahu: běžné kliknutí `menu_tap`, `turn_end.wav` smazán.

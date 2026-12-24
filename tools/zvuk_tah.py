@@ -1,10 +1,13 @@
-"""Zvuk začátku tahu (roh, gong a zvon) a tlačítka „Ukončit tah“ (kámen a petlice) ze Stable Audio 3 vrstev
-(tools/sa3_gen.py tools/zvuky_batches/tah.json → design/zvuky_dalsi/tah) + zvuků efektů fxs_*.
-Samotný hluboký úder zvonu (zacatek_v*) má těžiště kolem 100 Hz, v reproduktoru telefonu by nebyl slyšet.
-Varianty vybrány podle rozboru, poslechem neověřeno. Spouštět z kořene repa."""
-import os
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zvuk_karty_mezery.py'), encoding='utf-8').read()
-exec(src.split("\nmake('")[0])          # load(), make(), X()
-D = 'design/zvuky_dalsi/tah/'
-make('turn_start', 1.6, [(D + 'zacatek_roh_v3.wav', 0, 1, 1.15, 0), (X('zvon'), .02, .55, 1, .1), (X('zare'), .1, .3, 1, -.15)], fade=.6, db=-16)
-make('turn_end', .5, [(D + 'konec_v2.wav', 0, 1, .95, 0), (X('kamen'), .03, .45, 1, 0)], fade=.2, db=-17)
+"""Zvuk začátku tahu: jediné tiché cinknutí zvonu (fxs_zvon) s měkkým nástupem a bez ostrých výšek.
+Válečný roh se zvonem a září byl moc výrazný (zpětná vazba 24. 12.). Konec tahu hraje běžné kliknutí menu_tap.
+Spouštět z kořene repa."""
+import numpy as np, soundfile as sf
+a, sr = sf.read('app/src/main/res/raw/fxs_zvon.wav', always_2d=True)
+a = a[:int(1.1 * sr)]; n = len(a); t = np.arange(n) / sr
+S = np.fft.rfft(a, axis=0); f = np.fft.rfftfreq(n, 1 / sr)
+a = np.fft.irfft(S / np.sqrt(1 + (f / 2200) ** 4)[:, None], n, axis=0)          # zakulacené výšky
+a *= (np.clip(t / .025, 0, 1) * np.exp(-t * 1.6) * np.clip((1.1 - t) / .5, 0, 1))[:, None]
+a *= .22 / np.abs(a).max()
+sf.write('app/src/main/res/raw/turn_start.wav', a, sr, subtype='PCM_16')
+m = a.mean(1); P = np.abs(np.fft.rfft(m)) ** 2
+print(f'{n / sr:.2f} s, vrchol {np.abs(a).max():.2f}, rms {np.sqrt((m ** 2).mean()):.3f}, teziste {(P * f).sum() / P.sum():.0f} Hz, nad 300 Hz {P[f > 300].sum() / P.sum():.2f}')

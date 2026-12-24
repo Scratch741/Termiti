@@ -292,7 +292,7 @@ Od 2026-12-22 sestavuje `python tools/zvuk_balicky.py` (z kořene repa) z knihov
 
 ## Zvuky tahu
 
-`turn_start.wav` hraje s nápisem „Tvůj tah“ (`ArenaTurnBanner` → `SoundManager.playTurnStart()`, offline i online): válečný roh, zvon a jemná záře. `turn_end.wav` hraje při stisku „Ukončit tah“ (`playTurnEnd()`): kámen a petlice. Vrstvy z `tools/zvuky_batches/tah.json`, mix `tools/zvuk_tah.py`. Hluboký úder zvonu sám (těžiště kolem 100 Hz) by reproduktor telefonu nepřehrál.
+`turn_start.wav` hraje s nápisem „Tvůj tah“ (`ArenaTurnBanner` → `SoundManager.playTurnStart()`, offline i online): jedno tiché, zakulacené cinknutí zvonu z `fxs_zvon` (`tools/zvuk_tah.py`). „Ukončit tah“ hraje běžné kliknutí `menu_tap`. První verze (válečný roh se zvonem, kámen s petlicí) byla moc výrazná.
 
 ## Related pages
 - [[systems/art-pipeline]] – grafika karet; „každá karta jiná“ platí i pro zvuky

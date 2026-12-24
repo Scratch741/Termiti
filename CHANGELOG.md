@@ -31,7 +31,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Klepnutím na odhazovací balíček se vrchní karta ukáže velká, šipkami jde listovat staršími.
 - Všech 30 rubů karet je živých, v profilu i v bitvě: dračí oko se rozhlíží a mrká, havran mává křídly, v hodinách se sype písek, runové kruhy se otáčejí.
 - Prapory vlají i v profilu.
-- Zvuk na začátku tahu a při stisku „Ukončit tah“.
+- Tiché cinknutí na začátku tahu a kliknutí při stisku „Ukončit tah“.
 - S kódem balíčku se přenese i jeho název.
 
 ### Změněno

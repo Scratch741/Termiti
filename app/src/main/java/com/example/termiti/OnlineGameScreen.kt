@@ -512,7 +512,7 @@ private fun OnlineGameplay(
             onLog  = { showLog = !showLog },
             onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
             onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) },
-            onEndTurn = { SoundManager.playTurnEnd(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
+            onEndTurn = { SoundManager.playMenuTap(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
             onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
         ) {
             NewBattlefield(

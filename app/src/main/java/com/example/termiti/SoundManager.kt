@@ -80,8 +80,8 @@ object SoundManager {
     private var sndWinBattle: Int = 0
     private var sndLostBattle: Int = 0
     private var sndResource: Int = 0
-    // Začátek mého tahu a stisk „Ukončit tah“ (tools/zvuk_tah.py)
-    private var sndTurnStart = 0; private var sndTurnEnd = 0
+    // Začátek mého tahu (tools/zvuk_tah.py)
+    private var sndTurnStart = 0
 
     fun initSounds(context: Context) {
         appContext = context.applicationContext
@@ -111,7 +111,6 @@ object SoundManager {
         sndLostBattle   = soundPool!!.load(context, R.raw.lost_battle,             1)
         sndResource     = soundPool!!.load(context, R.raw.card_resource,           1)
         sndTurnStart    = soundPool!!.load(context, R.raw.turn_start,              1)
-        sndTurnEnd      = soundPool!!.load(context, R.raw.turn_end,                1)
         soundPool!!.let { sp ->
             sndPackBuy          = sp.load(context, R.raw.pack_buy, 1)
             sndPackCharge       = sp.load(context, R.raw.pack_charge, 1)
@@ -411,8 +410,6 @@ object SoundManager {
 
     /** Nápis „Tvůj tah“ na začátku mého tahu. */
     fun playTurnStart() { if (enabled && sndTurnStart != 0) soundPool?.play(sndTurnStart, sfx(0.7f), sfx(0.7f), 2, 0, 1f) }
-    /** Stisk tlačítka „Ukončit tah“. */
-    fun playTurnEnd() { if (enabled && sndTurnEnd != 0) soundPool?.play(sndTurnEnd, sfx(0.7f), sfx(0.7f), 2, 0, 1f) }
 
     /** Přidání/odebrání karty v deck builderu. */
     fun playDeckSelect() {

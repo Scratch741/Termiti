@@ -392,7 +392,7 @@ fun GameScreen(
                     active   = canEnd,
                     glow     = if (isComboTurn) ChaosOrange else Gold,
                     hint     = noMoves,
-                    onClick  = if (canEnd) { { SoundManager.playTurnEnd(); if (isComboTurn || drawingInTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
+                    onClick  = if (canEnd) { { SoundManager.playMenuTap(); if (isComboTurn || drawingInTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
                 )
             }
