@@ -1300,9 +1300,28 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Karty čekající na dolíznutí, v pořadí zahrání. V pravidlech jsou pořád v ruce. */
     val playQueue = mutableStateOf<List<Card>>(emptyList())
     private var queueJob: Job? = null
+    /** Hráč ukončil tah, ještě když dolízával nebo čekaly připravené karty: tah skončí hned po nich. */
+    val endQueued = mutableStateOf(false)
+    private var endJob: Job? = null
+    /** true = konec tahu si počká (animace lízání / připravené karty), volající má skončit. */
+    private fun queueEnd(end: () -> Unit): Boolean {
+        if (endQueued.value) return true
+        if (!drawingInTurn.value && playQueue.value.isEmpty()) return false
+        if (tutorialExpect != null || gameOver.value != null || gameEndPending.value) return true
+        endQueued.value = true
+        endJob = gameScope.launch(crashHandler) {
+            try {
+                while (drawingInTurn.value || playQueue.value.isNotEmpty() || decisionOpen) delay(40L)
+            } finally { endQueued.value = false }
+            // Poslední připravená karta mohla tah ukončit sama
+            if (gameOver.value == null && !gameEndPending.value && gameState.value.activePlayer == ActivePlayer.PLAYER) end()
+        }
+        return true
+    }
 
     /** Zahrání z ruky: během dolízávání (nebo za čekající kartu) se karta zařadí, jinak se zahraje hned. */
     fun playFromHand(card: Card) {
+        if (endQueued.value) return
         val queued = playQueue.value
         if (!drawingInTurn.value && queued.isEmpty()) { playCard(card); return }
         if (tutorialExpect != null || gameOver.value != null || gameEndPending.value) return
@@ -1329,6 +1348,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun clearQueue() {
         queueJob?.cancel(); queueJob = null
+        endJob?.cancel(); endJob = null; endQueued.value = false
         playQueue.value = emptyList()
         drawingInTurn.value = false
     }
@@ -1365,11 +1385,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
         player.hand.remove(card)
         player.discardPile.add(card)
-        recordCard(card, CardAction.PLAYED, isPlayer = true)
+        val shownCard = card.withPlayedValue(player, xValue)
+        val snapshot  = PlaySnapshot(player, ai)
+        recordCard(shownCard, CardAction.PLAYED, isPlayer = true)
         // nextCardIsCombo se vynuluje až níž – tady ještě říká, jestli karta jde jako combo
-        addCardLog("Hráč", card, CardAction.PLAYED, isMe = true,
+        addCardLog("Hráč", shownCard, CardAction.PLAYED, isMe = true,
             paidCost = if (card.isXCost) xValue else card.effectiveCost,
-            asCombo  = card.isCombo || player.nextCardIsCombo,
+            asCombo  = (card.isCombo || player.nextCardIsCombo) && !player.webbedTurn,
             note     = necroNote(card, player) ?: cleanseNote(card, player))
         playSoundForCard(card)
 
@@ -1452,6 +1474,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             onTrap = { trap, isSelf -> traps.add(trap to isSelf) },
             onHandCostAfterDraw = { lateHandCost += it })
         // Průlom: zásah hradu dělá z karty combo
+        playNotes(ls, snapshot.casts(card, ai), snapshot.gate(player), snapshot.auras(card, player), snapshot.got(card, player))
+            ?.let { noteLastPlay(true, it) }
         val nextComboBoost = boostedCombo || player.brokeThrough
         player.brokeThrough = false
         // Log: kartu, kterou soupeř PŘELÍZL (plná ruka při Studni vědomostí apod.), si spálil
@@ -1512,7 +1536,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 decisionPlayer       = player
                 decisionAi           = ai
                 decisionOld          = old
-                decisionIsCombo      = card.isCombo || nextComboBoost
+                decisionIsCombo      = (card.isCombo || nextComboBoost) && !player.webbedTurn
                 decisionEffect       = decisionFx
                 // Uložíme pending lízy (DrawPerCardPlayed, DrawCard efekty) –
                 // provedeme je v resolveDecision po výběru karty hráčem.
@@ -1547,7 +1571,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
         if (pendingDrawCount > 0 || traps.isNotEmpty()) {
             // Postupný líz: každá karta dolízne zvlášť se zvukem + animací
-            val isComboCard = card.isCombo || nextComboBoost
+            val isComboCard = (card.isCombo || nextComboBoost) && !player.webbedTurn
             // Předchozí karta ještě čeká na animaci / hraje → líz až za frontou animací (i této karty)
             val fxQueued = BattleFxClock.pending > 0
             drawingInTurn.value = isComboCard && traps.isEmpty()
@@ -1600,7 +1624,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
 
-        if (card.isCombo || nextComboBoost) {
+        if ((card.isCombo || nextComboBoost) && !player.webbedTurn) {
             // Combo: neukončuj kolo, hráč může hrát dál
             isPlayerComboTurn.value = true
             gameState.value = s1
@@ -1698,6 +1722,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 AURA_WATCH    -> ls.logAuraWatch.format(name, who, a.amount)
                 AURA_FOREMAN  -> ls.logAuraForeman.format(name, who, a.amount)
                 AURA_CRIPPLE, AURA_MUD -> ls.logAuraCripple.format(name, who, a.amount)
+                AURA_WEB      -> ls.logAuraWeb.format(name, who)
                 AURA_SHRINE   -> ls.logAuraMagic.format(name, who, a.amount)
                 AURA_QUARRY   -> ls.logAuraStone.format(name, who, a.amount)
                 AURA_LEGION   -> ls.logAuraLegion.format(name, who, (a.amount + self.attackBonus - self.damageMalus).coerceAtLeast(0))
@@ -1709,6 +1734,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Hráč explicitně ukončí tah (po sehrání combo karet). */
     fun endPlayerTurn() {
+        if (queueEnd { endPlayerTurn() }) return
         val old = gameState.value
         if (old.activePlayer != ActivePlayer.PLAYER || playQueue.value.isNotEmpty()) return
         if (tutorialExpect != null) return   // skript tutoriálu ukončení tahu nikde nečeká
@@ -1720,6 +1746,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun waitTurn() {
+        if (queueEnd { waitTurn() }) return
         val old = gameState.value
         if (old.activePlayer != ActivePlayer.PLAYER || gameOver.value != null || playQueue.value.isNotEmpty()) return
         if (tutorialExpect != null) return   // skript tutoriálu ukončení tahu nikde nečeká
@@ -1945,7 +1972,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         val aiCardHandIdx = ai.hand.indexOf(aiCard)
                         ai.hand.remove(aiCard)
                         ai.discardPile.add(aiCard)
-                        val aiNecroNote = necroNote(aiCard, ai) ?: cleanseNote(aiCard, ai)
+                        val aiShownCard = aiCard.withPlayedValue(ai, aiXValue)
+                        val aiSnapshot  = PlaySnapshot(ai, player)
+                        // AI se do logu zapisuje až po efektech – poznámky se sbírají tady (karty do ruky AI jsou tajné)
+                        var aiNote = necroNote(aiCard, ai) ?: cleanseNote(aiCard, ai)
+                        fun addAiNote(n: String?) { if (n != null) aiNote = listOfNotNull(aiNote, n).joinToString("\n") }
                         // Karty, které se mají ukázat AŽ PO zahrané kartě AI
                         // (přelíznutí, spálení z balíčku Likvidací). Slot ve středu
                         // si nejdřív musí vzít zahraná karta (recordCard níž), jinak
@@ -1984,6 +2015,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             onTrap = { trap, isSelf -> aiTraps.add(trap to !isSelf) }
                         )
                         // Průlom: zásah hradu dělá z karty combo
+                        addAiNote(playNotes(ls, aiSnapshot.casts(aiCard, player), aiSnapshot.gate(ai), aiSnapshot.auras(aiCard, ai)))
                         val aiNextComboBoost = aiBoostedCombo || ai.brokeThrough
                         ai.brokeThrough = false
                         aiCausedLosses.forEach { (card, action) ->
@@ -2119,10 +2151,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     }
                                 }
                                 is CardEffect.DecisionDispelAura -> bestDispel(ai, player)?.let { id ->
-                                    dispelChosenAura(id, ai, player)?.let { noteLastPlay(false, ls.logNoteDispel.format(it)) }
+                                    dispelChosenAura(id, ai, player)?.let { addAiNote(ls.logNoteDispel.format(it)) }
                                 }
                                 is CardEffect.DecisionStealAura -> bestSteal(ai, player)?.let { id ->
-                                    stealChosenAura(id, ai, player)?.let { noteLastPlay(false, ls.logNoteSteal.format(it)) }
+                                    stealChosenAura(id, ai, player)?.let { addAiNote(ls.logNoteSteal.format(it)) }
                                 }
                                 is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, player))?.let { effs ->
                                     applyEffects(effs, ai, player, allCards)
@@ -2163,12 +2195,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         updateMirrorCards(ai.hand, player.lastPlayedCard, allCards)
                         updateMirrorCards(player.hand, ai.lastPlayedCard, allCards)
                         addReplayFrame(old.copy(playerState = player, aiState = ai), aiCard, isPlayer = false, action = CardAction.PLAYED)
-                        recordCard(aiCard, CardAction.PLAYED, isPlayer = false)
-                        addCardLog("AI", aiCard, CardAction.PLAYED, isMe = false,
+                        recordCard(aiShownCard, CardAction.PLAYED, isPlayer = false)
+                        addCardLog("AI", aiShownCard, CardAction.PLAYED, isMe = false,
                             paidCost = if (aiCard.isXCost) aiXValue else aiCard.effectiveCost,
-                            asCombo  = aiCard.isCombo || aiNextComboBoost,
-                            note     = aiNecroNote)
-                        revealedAiCard.value    = aiCard
+                            asCombo  = (aiCard.isCombo || aiNextComboBoost) && !ai.webbedTurn,
+                            note     = aiNote)
+                        revealedAiCard.value    = aiShownCard
                         revealedAiCardIdx.value = aiCardHandIdx.takeIf { it >= 0 }
                         playSoundForCard(aiCard)
 
@@ -2183,7 +2215,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         }
                         if (aiTraps.isNotEmpty()) revealTraps(aiTraps, player, ai, old, lead = 1000L)
 
-                        if (aiCard.isCombo || aiNextComboBoost) {
+                        if ((aiCard.isCombo || aiNextComboBoost) && !ai.webbedTurn) {
                             // Combo: pauza + mezistate + pokračuj.
                             // activePlayer musí zůstat AI, aby hráč nemohl kliknout
                             // v okně delay a nespustil druhou souběžnou finishTurn coroutinu.
@@ -2552,7 +2584,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun noteLastPlay(isMe: Boolean, note: String) {
         val i = log.value.indexOfLast { it is LogEntry.CardEvent && it.action == CardAction.PLAYED && it.isMe == isMe }
         if (i < 0) return
-        log.value = log.value.toMutableList().also { it[i] = (it[i] as LogEntry.CardEvent).copy(note = note) }
+        log.value = log.value.toMutableList().also { val e = it[i] as LogEntry.CardEvent; it[i] = e.copy(note = listOfNotNull(e.note, note).joinToString("\n")) }
     }
 
     /** Očista: které kletby na hrajícím zruší (před vyhodnocením karty). */

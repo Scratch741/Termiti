@@ -1159,6 +1159,8 @@ wss.on('connection', (ws, req) => {
           'banner_gold', 'banner_white', 'banner_orange', 'banner_wolf', 'banner_lion', 'banner_serpent', 'banner_sun',
           'banner_raven', 'banner_stag', 'banner_kraken', 'banner_rose', 'banner_eye',
           'banner_phoenix', 'banner_skull', 'banner_bear', 'banner_moon', 'banner_griffin', 'banner_tower',
+          'banner_spider', 'banner_storm', 'banner_boar', 'banner_hourglass', 'banner_frost', 'banner_scorpion',
+          'banner_axes', 'banner_sword', 'banner_bloodhand', 'banner_executioner', 'banner_chalice', 'banner_swords', 'banner_redsword', 'banner_deathhead',
           'banner_goblins', 'banner_swamp', 'banner_dwarves', 'banner_citadel', 'banner_dragon']);
         const bannerSkin = KNOWN_BANNERS.has(msg.bannerSkin) ? msg.bannerSkin : null;
         // Pasivní schopnosti – přijmi max 2 známá ID, ignoruj neznámá (anti-cheat)

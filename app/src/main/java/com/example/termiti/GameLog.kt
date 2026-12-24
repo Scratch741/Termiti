@@ -166,14 +166,15 @@ private fun LogEntryRow(entry: LogEntry, rowAlpha: Float = 1f) {
                             color      = actionColor,
                             fontSize   = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            maxLines   = 1,
+                            lineHeight = 11.sp,
+                            maxLines   = 4,      // Sinister: 3 kletby + kletba z brány
                             overflow   = TextOverflow.Ellipsis
                         )
                     }
                     // ── řádek 3: popis karty (barva textu jako na kartě) ──────
                     if (entry.card.displayDescription.isNotBlank()) {
                         Text(
-                            text       = parseCardDesc(entry.card.displayDescription),
+                            text       = parseCardDesc(entry.card.displayDescription + entry.card.playedValue.orEmpty()),
                             color      = Color(0xFFDDD0B0).copy(alpha = 0.88f),
                             fontSize   = 8.sp,
                             lineHeight = 10.sp,

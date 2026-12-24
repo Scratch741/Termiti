@@ -1,0 +1,177 @@
+{
+ "popis": "Pózy démona z karty 052 (comfy_edit, Qwen Image Edit 2.1, enhance=false); snímky dopočítá tools/fx_demon.py. Použité pózy: p2_v2, p1_v2, c_v2, p3_v1, p0_v2 (ostatní jsou starší pokusy).",
+ "polozky": [
+  {
+   "name": "fx_demon_a",
+   "image": "app/src/main/res/drawable/art_demon.png",
+   "size": "1024x1024",
+   "seed": 954648744003,
+   "vybrano": "v1",
+   "prompt": "Remove the castle, the ground, the fire, the smoke and the sky. Keep exactly the same horned demon with cracked black lava skin, same curved horns, same glowing face with burning teeth, same pose, both clawed arms complete and fully visible, solid black charred body with glowing orange cracks down to the waist, where the body dissolves into flames. Same painterly style. Plain flat light gray background, nothing else in the picture."
+  },
+  {
+   "name": "fx_demon_b",
+   "image": "fx_demon_a_v1.png",
+   "size": "1024x1280",
+   "seed": 650368390076,
+   "vybrano": "v1",
+   "prompt": "Change only the pose of the arms: the same demon now raises both clawed arms high above his head, elbows bent, open clawed hands facing each other above the horns as if holding a huge invisible sphere. His mouth is wide open, roaring. Keep the same horned head, same face, same cracked black lava body, same flames at the waist, same size and position of the body, same painterly style, plain flat light gray background. The whole demon including both hands fits inside the picture."
+  },
+  {
+   "name": "fx_demon_k1",
+   "images": [
+    "fx_demon_b_v1.png"
+   ],
+   "size": "1024x1280",
+   "seed": 4101,
+   "count": 2,
+   "vybrano": "-",
+   "prompt": "Change only the pose of the arms and head: the same demon now holds both arms low, elbows slightly bent and pointing outwards, open clawed hands in front of his hips at waist height, about to lift them. His head is bowed a little, mouth closed in a burning toothy grin. Keep the same horned demon, same horns, same cracked black lava body in the same place, same flames at the waist, same size and scale, same painterly style, plain flat light gray background. The whole demon including both hands fits inside the picture."
+  },
+  {
+   "name": "fx_demon_k2",
+   "images": [
+    "fx_demon_b_v1.png"
+   ],
+   "size": "1024x1280",
+   "seed": 4201,
+   "count": 2,
+   "vybrano": "-",
+   "prompt": "Change only the pose of the arms: the same demon is halfway through raising his arms. Upper arms stretched out sideways at shoulder height, elbows bent, open clawed hands at the height of his chin on both sides of his head, palms facing each other. His mouth is half open. Keep the same horned head, same cracked black lava body in the same place, same flames at the waist, same size and scale, same painterly style, plain flat light gray background. The whole demon including both hands fits inside the picture."
+  },
+  {
+   "name": "fx_demon_k3",
+   "images": [
+    "fx_demon_b_v1.png"
+   ],
+   "size": "1024x1280",
+   "seed": 4301,
+   "count": 2,
+   "vybrano": "-",
+   "prompt": "Change only the pose of the upper body: the same demon is hurling something heavy to the right side of the picture. His torso twists and leans to the right, both arms are stretched out forward to the right at the height of his head, open clawed hands just released the throw, mouth wide open roaring, head turned to the right. Keep the same horned demon, same horns, same cracked black lava body, same flames at the waist in the same place, same size and scale, same painterly style, plain flat light gray background. The whole demon including both hands fits inside the picture."
+  },
+  {
+   "name": "fx_demon_k4",
+   "images": [
+    "fx_demon_b_v1.png"
+   ],
+   "size": "1024x1280",
+   "seed": 4401,
+   "count": 2,
+   "vybrano": "-",
+   "prompt": "Change only the pose of the upper body: the same demon has just finished throwing something to the right side of the picture. He is hunched forward to the right, both arms swung down in front of him to the lower right, open clawed hands at the height of his waist, head turned to the right, burning toothy grin. Keep the same horned demon, same horns, same cracked black lava body, same flames at the waist in the same place, same size and scale, same painterly style, plain flat light gray background. The whole demon including both hands fits inside the picture."
+  },
+  {
+   "name": "fx_demon_c",
+   "images": [
+    "fx_demon_b_v1.png",
+    "fx_demon_oblicej.png"
+   ],
+   "size": "1024x1280",
+   "seed": 5101,
+   "count": 4,
+   "vybrano": "v2",
+   "prompt": "Repaint only the face of the demon in <image1> so that it is the same face as in <image2>: the inside of his mouth is filled with blazing bright yellow-orange fire, the same long thin jagged burning teeth glowing like molten metal, fire light spilling over his jaw and chin, the same narrow glowing orange eyes. The mouth is open wider in a roar and full of fire, no dark mouth, no white teeth, no tongue. Keep everything else in <image1> exactly the same: raised arms, hands, horns, body, flames, position, size, plain light gray background."
+  },
+  {
+   "name": "fx_demon_m1",
+   "images": [
+    "fx_demon_a_v1.png"
+   ],
+   "size": "1024x1024",
+   "seed": 6101,
+   "count": 2,
+   "vybrano": "v1, v2",
+   "prompt": "Change only the pose of the arms: the same demon starts lifting both arms. Elbows bent and pointing outwards, both open clawed hands raised in front of his chest, palms up, fingers spread. The body straightens up a little. Keep exactly the same horned head, same face with narrow glowing eyes and burning molten teeth, same cracked black lava body, same flames at the waist in the same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_m2",
+   "images": [
+    "fx_demon_c_v2.png",
+    "fx_demon_oblicej.png"
+   ],
+   "size": "1024x1280",
+   "seed": 6201,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the arms in <image1>: the same demon is halfway through raising his arms. Upper arms stretched out sideways at shoulder height, elbows bent, open clawed hands at the height of his chin on both sides of his head. His mouth is only half open, with the burning molten teeth and fire inside like in <image2>. Keep the same horned head, same eyes, same cracked black lava body in the same place, same flames at the waist, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_h1",
+   "images": [
+    "fx_demon_c_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 6301,
+   "count": 3,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the upper body: the same demon hurls something heavy to the right side of the picture. His torso leans to the right, both arms are stretched out to the right at the height of his head, open clawed hands with spread fingers just released the throw. Head turned to the right, mouth wide open roaring, full of the same blazing yellow-orange fire with the same burning molten teeth. Keep the same horns, same glowing eyes, same cracked black lava body, same flames at the waist in the same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_h2",
+   "images": [
+    "fx_demon_a_v1.png"
+   ],
+   "size": "1024x1024",
+   "seed": 6401,
+   "count": 2,
+   "vybrano": "v2, v1",
+   "prompt": "Change only the pose of the arms: the same demon has just finished a throw to the right side of the picture. Both arms are swung forward and down to the right, hands with open claws at the height of his waist on the right side of his body. Keep exactly the same horned head, same face with narrow glowing eyes and burning molten teeth, same cracked black lava body hunched forward, same flames at the waist in the same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_m3",
+   "images": [
+    "fx_demon_m1_v2.png"
+   ],
+   "size": "1024x1024",
+   "seed": 6501,
+   "count": 3,
+   "vybrano": "v1",
+   "prompt": "Change only the pose of the arms and the mouth: the same demon raises his arms higher. Elbows bent and pointing outwards at chest height, forearms up, both open clawed hands at the height of his shoulders, fingers spread. He lifts his chin and opens his burning mouth, blazing yellow-orange fire inside between the same molten teeth. Keep the same horns, same narrow glowing eyes, same cracked black lava body, same flames at the waist in the same place, same size and scale, same painterly style, plain flat light gray background. Both hands and horns fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_p1",
+   "images": [
+    "fx_demon_c_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 9101,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the arms: the same horned demon now holds both arms spread wide to the sides at chest height, elbows bent, open clawed hands with palms up and five long separate claws on each hand, menacing roar. Keep exactly the same horned head, same face with the same burning yellow mouth and teeth, same chest with the same glowing cracks, same waist, same flames at the bottom, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_p0",
+   "images": [
+    "fx_demon_c_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 9201,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the arms: the same horned demon now holds both arms down beside his body, elbows slightly bent outwards, open clawed hands with five long separate claws hanging at waist height away from the body, ready to attack. Keep exactly the same horned head, same face with the same burning yellow mouth and teeth, same chest with the same glowing cracks, same waist, same flames at the bottom, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_p3",
+   "images": [
+    "fx_demon_c_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 9301,
+   "count": 2,
+   "vybrano": "v1",
+   "prompt": "Change only the pose of the arms: the same horned demon leans forward to the right side of the picture and hurls with both arms, both long arms stretched out straight to the right at shoulder height, open clawed hands with five long separate claws each, one hand slightly above the other. Head turned to the right, flames blown to the left. Keep exactly the same horned head, same face with the same burning yellow mouth and teeth, same chest with the same glowing cracks, same waist, same flames at the bottom, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_demon_p2",
+   "images": [
+    "fx_demon_c_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 9401,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the arms: the same horned demon now raises both clenched clawed fists in front of his chest, elbows bent and lowered, fists close to each other just below the chin, muscles tense, gathering power. Keep exactly the same horned head, same face with the same burning yellow mouth and teeth, same chest with the same glowing cracks, same waist, same flames at the bottom, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  }
+ ]
+}

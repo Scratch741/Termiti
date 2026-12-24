@@ -260,13 +260,14 @@ fun aiChooseAction(
             AURA_PRICE      -> 3 + opponent.hand.size * fx.amount * 2
             AURA_LEECH      -> scoreEffect(CardEffect.StealCastle(fx.amount * fx.turns * 3 / 4)) - 1
             AURA_CRIPPLE, AURA_MUD -> if (opponent.auras.any { it.kind == fx.kind }) 0 else 4 + (if (aiLowHp) 10 else 0)
+            AURA_WEB        -> if (opponent.auras.any { it.kind == AURA_WEB }) 0 else 7
             AURA_LEGION     -> scoreEffect(CardEffect.AttackPlayer(fx.amount * fx.turns * 3 / 4)) + fx.turns * 2 * LEGION_SKELETONS - 3
             AURA_SHRINE     -> scoreEffect(CardEffect.AddResource(ResourceType.MAGIC, fx.amount * fx.turns * 3 / 4)) - 1
             AURA_QUARRY     -> scoreEffect(CardEffect.AddResource(ResourceType.STONES, fx.amount * fx.turns * 3 / 4)) - 1
-            // Za kartu typu X surovina: tento tah karty v ruce, příští tah zhruba další dvě
+            // Za kartu typu X surovina: tento tah karty v ruce, každý další tah zhruba další dvě
             AURA_DRUMS, AURA_ZEAL, AURA_FLOW -> if (ai.auras.any { it.kind == fx.kind }) 0 else {
                 val m = matchingTypeCount(PER_CARD_AURAS.getValue(fx.kind).second, ownerId)
-                2 + (m + 2 * (fx.turns - 1)) * (fx.amount + 1)
+                2 + (m + 2 * fx.turns) * (fx.amount + 1)
             }
             // Lich: Kostlivci +amount, dokud aura vydrží (v ruce, balíčku a ti, co přijdou)
             AURA_LICH       -> if (ai.auras.any { it.kind == AURA_LICH }) 0
@@ -595,6 +596,7 @@ fun aiChooseAction(
         }
         val attacks = ai.hand.map { it to gateDamage(it) }.filter { it.second > 0 }.sortedByDescending { it.second }
         val finisher = attacks.filter { !it.first.isCombo }.firstOrNull { pay(it.first) }?.second ?: 0
+        if (ai.webbedTurn) attacks.firstOrNull { pay(it.first) }?.second ?: 0 else
         finisher + attacks.filter { it.first.isCombo }.sumOf { (c, n) -> if (pay(c)) n else 0 }
     }
 
@@ -679,7 +681,8 @@ fun aiChooseAction(
         val totoKoloPenalty = if (isTotoKolo) {
             val residualRes = ai.resources.toMutableMap()
             residualRes[card.costType] = ((residualRes[card.costType] ?: 0) - card.effectiveCost).coerceAtLeast(0)
-            val canAffordPayoff = totoFilters.any { filter ->
+            // Pavoučí síť: po téhle kartě tah končí, žádná další nepřijde
+            val canAffordPayoff = !ai.webbedTurn && totoFilters.any { filter ->
                 ai.hand.any { other ->
                     other.id != card.id &&
                     typeMatches(filter, other.type) &&
@@ -714,7 +717,7 @@ fun aiChooseAction(
                 other.id != card.id && (residualRes[other.costType] ?: 0) >= other.effectiveCost
             }
             when {
-                followUpCards.isEmpty() -> -30  // žádná follow-up karta → silná penalta
+                ai.webbedTurn || followUpCards.isEmpty() -> -30  // žádná follow-up karta → silná penalta
                 else -> {
                     // Hodnota kopií nejlepšího cíle; bez hodnotného cíle (nudná karta,
                     // konec hry) se Replikace nehraje – kopie by jen ředily balíček.
@@ -756,6 +759,7 @@ fun aiChooseAction(
         is CardEffect.StealResource -> fx.amount * 4
         is CardEffect.DrainResource -> fx.amount * 2
         is CardEffect.BurnCard      -> 6
+        is CardEffect.RandomCurseCards -> fx.count * 3
         is CardEffect.StealCard     -> 6
         else                        -> 0
     }
@@ -883,6 +887,7 @@ fun aiChooseAction(
     // Bez tohoto AI vidí jen jednokrokové lethal a unikne jí výhra (např.
     // Vojenský rozkaz +6 útok → Démon).
     fun comboSetupForLethal(): Card? {
+        if (ai.webbedTurn) return null   // Pavoučí síť: po combo kartě tah skončí
         for (setup in affordable) {
             if (!setup.isCombo) continue
             // Zdroje po zahrání setup karty (zaplať cenu, přičti vygenerované zdroje)

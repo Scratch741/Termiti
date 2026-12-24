@@ -355,8 +355,11 @@ private fun OnlineGameplay(
     // Karta musí být z tohoto kola: když soupeř tah přeskočí, je poslední karta pořád moje minulá.
     val handLocked by vm.handLocked
     // Smí hrát teď: na tahu, tah nekončí (mezistav po poslední kartě) a nečeká se na odpověď na kartu
-    val canAct = gs.isMyTurn && !gs.turnEnding && !handLocked
-    val isComboTurn = gs.isMyTurn && !gs.turnEnding && vm.myLastPlayTurn.value == gs.turnNumber
+    val endSent by vm.endTurnSent   // konec tahu odeslán: tlačítko i ruka zhasnou hned, i když ještě běží animace
+    val canAct = gs.isMyTurn && !gs.turnEnding && !handLocked && !endSent
+    // Ukončit tah jde i během čekání na odpověď na kartu – ta může stát ve frontě za animacemi
+    val canEnd = gs.isMyTurn && !gs.turnEnding && !endSent
+    val isComboTurn = canEnd && vm.myLastPlayTurn.value == gs.turnNumber
     val oppPlayedFromHand = !lastCardByMe &&
         (lastCardAction == CardAction.PLAYED || lastCardAction == CardAction.DISCARDED)
 
@@ -493,7 +496,7 @@ private fun OnlineGameplay(
             displayHand = if (viewingOppHand) oppPs.hand else myPs.hand,
             handOwner   = if (viewingOppHand) oppPs else myPs,
             handOpp     = if (viewingOppHand) myPs else oppPs,
-            viewingOppHand = viewingOppHand, myTurn = myTurn, isGameOver = isGameOver,
+            viewingOppHand = viewingOppHand, myTurn = myTurn, canEnd = canEnd && !isGameOver, isGameOver = isGameOver,
             isComboTurn = isComboTurn && !isGameOver,
             opponentName = opponentName, opponentAvatar = matchInfo?.opponentAvatar ?: "enemy_icon_1",
             // Skutečný prapor soupeře ze serveru; bez něj (starší server) vylosovaný podle jména
@@ -825,7 +828,7 @@ private fun OnlineGameOverOverlay(
 private fun OnlineArena(
     gs: OnlineGameState, myPs: PlayerState, oppPs: PlayerState, flight: FlightOverlayState, battleFx: BattleFxHost,
     displayHand: List<Card>, handOwner: PlayerState, handOpp: PlayerState,
-    viewingOppHand: Boolean, myTurn: Boolean, isGameOver: Boolean, isComboTurn: Boolean,
+    viewingOppHand: Boolean, myTurn: Boolean, canEnd: Boolean, isGameOver: Boolean, isComboTurn: Boolean,
     opponentName: String, opponentAvatar: String, opponentBanner: String, oppCardBack: Int,
     playerPassives: List<PassiveAbility>, opponentPassives: List<PassiveAbility>,
     myClock: PlayerClock, oppClock: PlayerClock,
@@ -920,18 +923,18 @@ private fun OnlineArena(
             onClick = onToggleHand,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp)
         ) else {
-            val ending = myTurn && gs.passEndsGame
+            val ending = canEnd && gs.passEndsGame
             ArenaEndTurnButton(
                 label = when {
                     ending      -> s.endGame
                     isComboTurn -> s.endCombo
-                    myTurn      -> s.endTurn
+                    canEnd      -> s.endTurn
                     LocalBattleFx.current?.deciding?.invoke(false) == true -> s.opponentDeciding
                     else        -> s.opponentTurn
                 },
-                round = "${s.round} ${gs.turnNumber}", active = myTurn,
+                round = "${s.round} ${gs.turnNumber}", active = canEnd,
                 glow = if (isComboTurn) OgChaosOrange else OgGold, hint = noMoves,
-                onClick = if (myTurn) onEndTurn else null,
+                onClick = if (canEnd) onEndTurn else null,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp)
             )
         }
@@ -940,7 +943,7 @@ private fun OnlineArena(
         ArenaHand(
             hand = displayHand, isPlayerTurn = myTurn, playerResources = handOwner.resources,
             onPlayCard = onPlay, onDiscardCard = onDiscard,
-            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources, oppWallHp = handOpp.wallHP,
+            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources, oppWallHp = handOpp.wallHP, oppCursed = handOpp.cursed,
             lastPlayedType = handOwner.lastPlayedType,
             onLongPressCard = onPreview,
             animateDraws = !isGameOver, deck = handOwner.deck,

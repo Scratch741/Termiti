@@ -318,23 +318,23 @@ private const val HOLY_L = 0xFFF0BE
 private const val EMER = 0x46DC82
 private const val EMER_L = 0xC8FFDC
 
-/** Bořitel svatyní: nad soupeřovým hradem svítí zlatý runový kruh (jeho aura); dopadne obří palice, kruh praskne a střepy se rozletí. */
+/** Bořitel svatyní: nad soupeřovým hradem svítí zlatý runový kruh (jeho aura); dopadne obří válečné kladivo z obrázku karty, kruh praskne a střepy se rozletí. */
 internal fun BattleFx.shrineBreaker() {
-    val b = target; val d = dir; val (u, v) = b.surf(.42, .58, .34, .48); val (x, y) = b.P(u, v); val ph = 270.0; val pw = ph * I.palicka.w / I.palicka.h
+    val b = target; val d = dir; val (u, v) = b.surf(.42, .58, .34, .48); val (x, y) = b.P(u, v); val kl = 320.0; val kh = kl * I.kladivo.h / I.kladivo.w
     val H = .74; val E = 1.75; var t = 0.0; var hit = false; dimTo = .45; val l = light(x, y, 380, 0, HOLY); snd(FxSnd.KOUZLO, .5); at(H - .16) { snd(FxSnd.SVIST, .9) }
     cust({ g ->
         // aura: dva protiběžné kruhy s runami, po zásahu zmizí
         if (!hit) { val f = eo(clamp(t / .3)); val r = 92 * f; g.add {
             g.alpha = .4 * f; g.blit(glow(HOLY), x, y, 330 * f); g.alpha = .9 * f; g.arc(x, y, r, 0.0, FX_TAU, HOLY, 3.5); g.arc(x, y, r * .72, T * 2, T * 2 + 4.6, HOLY_L, 2.0)
             for (i in 0 until 8) { val a = i / 8.0 * FX_TAU + T * .9; glyph(g, i, x + cos(a) * r * .86, y + sin(a) * r * .86, 9.0, HOLY_L) } } }
-        // palice: nápřah, úder, krátké dojetí
-        val q = clamp(t / H); val rot = if (t > H) .34 - .1 * exp(-(t - H) * 10) * cos((t - H) * 45) else if (q < .7) lerp(-.35, -1.45, eo(q / .7)) else lerp(-1.45, .34, ((q - .7) / .3).pow(2.2))
-        g.alpha = clamp(t * 7) * clamp((H + .4 - t) / .22); g.at(x - d * (pw * .3 + ph * .5), y + ph * .55, 0.0, d < 0) { g.rot(rot); g.img(I.palicka, -pw * .5, -ph, pw, ph) }
+        // kladivo (v obrázku leží, hlavicí doprava): nápřah, úder, krátké dojetí
+        val q = clamp(t / H); val rot = if (t > H) .75 - .1 * exp(-(t - H) * 10) * cos((t - H) * 45) else if (q < .7) lerp(-.2, -1.2, eo(q / .7)) else lerp(-1.2, .75, ((q - .7) / .3).pow(2.2))
+        g.alpha = clamp(t * 7) * clamp((H + .4 - t) / .22); g.at(x - d * kl * .76, y + kl * .64, 0.0, d < 0) { g.rot(rot - PI / 2); g.img(I.kladivo, 0.0, -kh * .5, kl, kh) }
     }) { dt ->
         t += dt; l.i = if (!hit) .5 * clamp(t / .3) else clamp((E - t) / .8)
         if (!hit && R() < dt * 30) { val a = rnd(0, FX_TAU); spark(x + cos(a) * 92, y + sin(a) * 92, rnd(-20, 20), rnd(-60, -10), HOLY_L, rnd(.3, .6), 0, rnd(1, 2)) }
         if (!hit && t >= H) {
-            hit = true; stop = .07; shake = max(shake, 15.0); b.shake = 13.0; flash = .08; flashC = HOLY; snd(FxSnd.TEZKY, 1.0); snd(FxSnd.KRYSTAL, 1.0); snd(FxSnd.ZEDNIK, .7); repeat(2) { crack(b, u, v, if (b.wall) .6 else .3) }; onHit(1.0)
+            hit = true; stop = .07; shake = max(shake, 15.0); b.shake = 13.0; flash = .08; flashC = HOLY; snd(FxSnd.TEZKY, 1.0); snd(FxSnd.KRYSTAL, 1.0); repeat(2) { crack(b, u, v, if (b.wall) .6 else .3) }; onHit(1.0)
             spr(glow(HOLY_L), x, y, 80, 380, .26, add = true, rot = 0.0, layer = 2, ease = 1, key = true); light(x, y, 420, 1.4, HOLY, 3)
             repeat(36) { val a = rnd(0, FX_TAU); val q = rnd(120, 560); spark(x + cos(a) * 60, y + sin(a) * 60, cos(a) * q, sin(a) * q - 60, pickC(HOLY, HOLY_L), rnd(.35, .8), 420) }
             repeat(16) { stone(x, y, rnd(-300, 300), rnd(-360, -20), rnd(3, 9)) }; repeat(5) { smoke(x, y, rnd(-70, 70), rnd(-50, 10), 30, rnd(110, 160), rnd(.8, 1.2), .5) }

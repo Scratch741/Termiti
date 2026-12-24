@@ -119,9 +119,7 @@ private fun Deck.cardIdList(): List<String> = cardCounts.flatMap { (id, count) -
 // s hráčem, uprostřed záhlaví + tělo, vpravo deska s kulatými ikonami. Záhlaví zabírá přesně
 // místo loga DARKMAGE a tělo místo čtyř tlačítek, takže při přechodu z menu nic neposkočí.
 
-/** Výška jednoho tlačítka menu (button_N.png, 662×107) při šířce 90 % středu. */
-internal fun menuButtonHeight(centerW: Dp): Dp = centerW * 0.9f * 107f / 662f
-/** Mezera mezi tlačítky menu. */
+/** Mezera mezi volbami. */
 internal fun menuGap(H: Dp): Dp = H * 0.010f
 
 @Composable
@@ -216,54 +214,7 @@ internal fun MenuFrame(
     }
 }
 
-/** Záhlaví na místě loga: nadpis, zdobená linka a volitelný řádek pod ní. */
-@Composable
-internal fun MenuHeader(
-    centerW  : Dp,
-    H        : Dp,
-    title    : String,
-    titleSize: TextUnit = (centerW.value * 0.095f).sp,
-    gradient : List<Color> = TitleGold,
-    sub      : @Composable () -> Unit = {}
-) {
-    Box(
-        Modifier
-            .requiredWidth(centerW * 1.1f)
-            .aspectRatio(1400f / 377f)
-            .offset(y = H * 0.01f),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(H * 0.012f)
-        ) {
-            CampaignTitle(title, fontSize = titleSize, gradient = gradient)
-            Image(
-                painter            = painterResource(R.drawable.bg_separator),
-                contentDescription = null,
-                modifier           = Modifier.width(centerW * 0.82f),
-                contentScale       = ContentScale.FillWidth
-            )
-            sub()
-        }
-    }
-    Spacer(Modifier.height(H * 0.01f))
-}
-
-/** Tělo na místě čtyř tlačítek menu – drží výšku, aby záhlaví stálo na všech obrazovkách stejně. */
-@Composable
-internal fun MenuBody(centerW: Dp, H: Dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier            = Modifier
-            .fillMaxWidth()
-            .height(menuButtonHeight(centerW) * 4 + menuGap(H) * 3),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(menuGap(H)),
-        content             = content
-    )
-}
-
-/** Malý řádek pod linkou záhlaví. */
+/** Malý řádek pod titulkem desky. */
 @Composable
 internal fun HeaderNote(text: String, H: Dp, color: Color = TextMuted) {
     Text(
@@ -472,6 +423,28 @@ private val backLabel: String
 private val cancelLabel: String
     @Composable get() = LocalStrings.current.mpCancel.removePrefix("← ")
 
+/**
+ * Obsah multiplayeru v desce ve stylu dialogu jako Profil a Žebříček (v [MenuFrame] s centerFill):
+ * titulek v kovaném štítu, řádek pod ním ([sub]) a volby na střed zbytku desky.
+ */
+@Composable
+private fun ColumnScope.MpTable(title: String, H: Dp, gradient: List<Color> = TitleGold, sub: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.weight(1f).fillMaxWidth().dialogFrame().padding(start = 26.dp, end = 26.dp, top = DialogTitleTop, bottom = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        DialogTitle(title, gradient = gradient)
+        // Pevná výška: volby stojí stejně, ať je pod titulkem hláška, nebo nic
+        Box(Modifier.heightIn(min = H * 0.06f), contentAlignment = Alignment.Center) { sub() }
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(menuGap(H), Alignment.CenterVertically),
+            content = content
+        )
+    }
+}
+
 // ─── Lobby ────────────────────────────────────────────────────────────────────
 @Composable
 private fun LobbyPanel(
@@ -499,6 +472,7 @@ private fun LobbyPanel(
     val deckName = decks.getOrNull(selectedDeckIdx)?.let { deckTitle(localizedDeckName(it.name)) } ?: s.mpDeckRandom
 
     MenuFrame(
+        centerFill = true,
         left    = { H -> LobbyProfile(vm, H) },
         right   = { _, iconSize -> LobbyStatus(vm, iconSize, backLabel, onBack) },
         overlay = {
@@ -516,10 +490,9 @@ private fun LobbyPanel(
             rules?.let { (mode, text) -> RulesOverlay(s.rulesTitle.format(mode), text, s.close) { rules = null } }
         }
     ) { centerW, H ->
-        MenuHeader(centerW, H, "Online lobby") {
+        MpTable("Online lobby", H, sub = {
             if (errorMsg.isNotBlank()) HeaderNote(errorMsg, H, OnRed)
-        }
-        MenuBody(centerW, H) {
+        }) {
             // Volby jako nápisy a otazníky s pravidly stejně jako v hlavním menu a v nabídce Hrát
             val optW = centerW * 0.95f
             // Upozornění na údržbu: vlastní tmavý box nad volbami (v hlavičce s pevnou výškou se nevešel)
@@ -544,7 +517,7 @@ private fun LobbyPanel(
                     )
                 }
             }
-            Column(Modifier.menuVeil(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 MenuTextOption(s.ownDeck, H, optW, enabled = !queueClosed, onHelp = { rules = s.ownDeck to s.rulesOnlineConstructed }, onClick = { vm.joinQueue(superRandom = false) })
                 MenuOptionDivider(centerW * 0.55f)
                 MenuTextOption(s.superRandom, H, optW, enabled = !queueClosed, onHelp = { rules = s.superRandom to s.rulesOnlineSuperRandom }, onClick = { vm.joinQueue(superRandom = true) })
@@ -570,13 +543,13 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
     val error by vm.errorMsg
 
     MenuFrame(
+        centerFill = true,
         left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
         right = { _, iconSize -> BackOnly(iconSize, backLabel, onBack) }
     ) { centerW, H ->
-        MenuHeader(centerW, H, "Multiplayer") {
+        MpTable("Multiplayer", H, sub = {
             HeaderNote(if (error.isNotBlank()) error else s.mpConnectHint, H, if (error.isNotBlank()) OnRed else TextMuted)
-        }
-        MenuBody(centerW, H) {
+        }) {
             OutlinedTextField(
                 value         = name,
                 onValueChange = { vm.setName(it) },
@@ -609,13 +582,13 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
 @Composable
 private fun ConnectingPanel(onCancel: () -> Unit) {
     MenuFrame(
+        centerFill = true,
         left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
         right = { _, iconSize -> BackOnly(iconSize, cancelLabel, onCancel) }
     ) { centerW, H ->
-        MenuHeader(centerW, H, "Multiplayer") {
+        MpTable("Multiplayer", H, sub = {
             HeaderNote(LocalStrings.current.mpConnecting, H)
-        }
-        MenuBody(centerW, H) {
+        }) {
             Spacer(Modifier.weight(1f))
             BusyMedallion(R.drawable.button_8, H * 0.26f)
             Spacer(Modifier.weight(1.6f))
@@ -641,13 +614,13 @@ private fun QueuingPanel(vm: OnlineLobbyViewModel) {
     val queueTime = "%d:%02d".format(elapsedSec / 60, elapsedSec % 60)
 
     MenuFrame(
+        centerFill = true,
         left  = { H -> LobbyProfile(vm, H) },
         right = { _, iconSize -> LobbyStatus(vm, iconSize, cancelLabel) { vm.leaveQueue() } }
     ) { centerW, H ->
-        MenuHeader(centerW, H, s.mpSearching.trimEnd('…', '.'), titleSize = (centerW.value * 0.078f).sp) {
+        MpTable(s.mpSearching.trimEnd('…', '.'), H, sub = {
             HeaderNote(modeLabel.uppercase(), H, Gold.copy(alpha = 0.85f))
-        }
-        MenuBody(centerW, H) {
+        }) {
             Spacer(Modifier.weight(1f))
             BusyMedallion(if (isSuperRandom) R.drawable.button_10 else R.drawable.button_14, H * 0.26f)
             Text(
@@ -679,6 +652,7 @@ private fun MatchFoundPanel(vm: OnlineLobbyViewModel) {
     }
 
     MenuFrame(
+        centerFill = true,
         left  = { H ->
             PlateColumn(H) {
                 PlateIdentity(PlayerProfileManager.profile?.avatar ?: "player_icon_1", playerName, H)
@@ -699,13 +673,12 @@ private fun MatchFoundPanel(vm: OnlineLobbyViewModel) {
             }
         }
     ) { centerW, H ->
-        MenuHeader(centerW, H, s.mpOpponentFound.trimEnd('!'), titleSize = (centerW.value * 0.078f).sp) {
+        MpTable(s.mpOpponentFound.trimEnd('!'), H, sub = {
             HeaderNote(
                 if (match?.side == "A") s.mulliganYouFirst else s.mulliganOpponentFirst, H,
                 if (match?.side == "A") Gold.copy(alpha = 0.85f) else TextMuted
             )
-        }
-        MenuBody(centerW, H) {
+        }) {
             Spacer(Modifier.weight(1f))
             CampaignTitle("VS", fontSize = (centerW.value * 0.22f).sp)
             Text(
@@ -725,11 +698,11 @@ private fun ErrorPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
     val leave = { vm.disconnect(); onBack() }
 
     MenuFrame(
+        centerFill = true,
         left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
         right = { _, iconSize -> BackOnly(iconSize, backLabel, leave) }
     ) { centerW, H ->
-        MenuHeader(centerW, H, s.mpConnectionError, titleSize = (centerW.value * 0.078f).sp, gradient = TitleBlood)
-        MenuBody(centerW, H) {
+        MpTable(s.mpConnectionError, H, gradient = TitleBlood) {
             Spacer(Modifier.weight(1f))
             Column(
                 Modifier.fillMaxWidth(0.94f),

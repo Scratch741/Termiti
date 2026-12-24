@@ -89,6 +89,10 @@
     "decisionSteal": "Vyber soupeřovu auru, kterou **ukradneš**",
     "logNoteSteal": "Ukradená aura: %s",
     "logNoteCleanse": "Zrušené kletby: %s",
+    "logNoteCurses": "Seslané kletby: %s",
+    "logNoteAuras": "Spuštěné aury: %s",
+    "logNoteGot": "Do ruky: %s",
+    "logNoteGate": "Prokletá brána: %s",
     "logNoteNoCurse": "Žádná kletba ke zrušení",
     "logNoteDamage": "Poškození: %d",
     "logAuraCastle": "%s: %s hrad +%d",
@@ -105,6 +109,7 @@
     "logAuraWatch": "%s: %s útok −%d",
     "logAuraForeman": "%s: %s zlevní kartu STAVBA o %d",
     "logAuraCripple": "%s: %s poškození v tomto tahu −%d",
+    "logAuraWeb": "%s: %s zahraje v tomto tahu jen 1 kartu",
     "decisionWarTitle": "VÁLEČNÁ RADA",
     "decisionCastCurse": "Vyber kletbu, kterou **sešleš** na soupeře",
     "decisionCastAura": "Vyber auru, kterou **spustíš**",
@@ -285,6 +290,20 @@
     "bannerMoon": "Měsíc",
     "bannerGriffin": "Gryf",
     "bannerTower": "Meče a věž",
+    "bannerSpider": "Pavouk",
+    "bannerStorm": "Blesk",
+    "bannerBoar": "Kanec",
+    "bannerHourglass": "Přesýpací hodiny",
+    "bannerFrost": "Sněhová vločka",
+    "bannerScorpion": "Škorpion",
+    "bannerAxes": "Zkřížené sekyry",
+    "bannerSword": "Meč",
+    "bannerBloodhand": "Krvavá ruka",
+    "bannerExecutioner": "Katova sekyra",
+    "bannerChalice": "Krvavý pohár",
+    "bannerSwords": "Tři meče",
+    "bannerRedsword": "Krvavý meč",
+    "bannerDeathhead": "Umrlčí hlava",
     "cardBackWolf": "Vlk",
     "cardBackMoon": "Měsíc",
     "cardBackDragonEye": "Dračí oko",
@@ -1705,7 +1724,7 @@
     },
     "194": {
       "name": "Bořitel svatyní",
-      "desc": "Zaútočí za 7. Zruš soupeři náhodnou auru."
+      "desc": "Zaútočí za 7. Zruš soupeři náhodnou auru.\n[Combo]"
     },
     "195": {
       "name": "Zloděj run",
@@ -1718,6 +1737,14 @@
     "197": {
       "name": "Rozbahněná cesta",
       "desc": "Hradby +6. **Kletba (2):** poškození −2."
+    },
+    "198": {
+      "name": "Obří pavouk",
+      "desc": "Zaútočí za 9. Pokud má soupeř kletbu, zaútočí za dalších 7. | **Zahození:** zamíchej kletbu do balíčku."
+    },
+    "199": {
+      "name": "Pavoučí síť",
+      "desc": "Zaútočí za 4. **Kletba (2):** jen 1 karta za tah."
     }
   },
   "abilities": {

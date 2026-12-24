@@ -3,7 +3,7 @@
 > Generováno `node tools/card_catalog.js` ze `server/game/cards.js` + `assets/lang/cs.json`. **Neupravovat ručně** – po změně karet přegenerovat.
 > Před návrhem nové karty nebo změny balancu VŽDY porovnat s kartami stejné suroviny a ceny tady.
 
-Karet: 256 (útok 61, magie 84, kámen 61, chaos 50). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
+Karet: 258 (útok 63, magie 84, kámen 61, chaos 50). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
 
 ## Kolik efektu dá 1 surovina (jednoduché karty)
 
@@ -44,6 +44,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 132 | Zoufalý žold | 2 | R | Zaútočí za 6. / Zahození: útok +3. | 6.0 |
 | 155 | Hlava hydry ⚡ *(jen vložená)* | 2 | C | Zaútočí za 8. [Combo] | 9.5 |
 | 196 | Otrávený šíp | 2 | C | Zaútočí za 3. Kletba (2): hrad −2. |  |
+| 199 | Pavoučí síť | 2 | E | Zaútočí za 4. Kletba (2): jen 1 karta za tah. |  |
 | D04 | Bojová taktika | 2 | C | Zaútočí za 4. Lízni 1 kartu. | 7.0 |
 | 006 | Převaha síly | 3 | R | Pokud máš více útoku než soupeř, poškodí hrad −10. |  |
 | 020 | Beranidlo ⚡ | 3 | R | Poškodí hradby −12. [Combo] | 7.5 |
@@ -62,7 +63,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 161 | Kovárna | 3 | C | Aura (3): útok +3. |  |
 | 164 | Válečná rada ⚡ | 3 | R | Rozhodnutí: zaútočí za 6, hradby +8, nebo útok +5. [Combo] |  |
 | 189 | Praporečník | 3 | R | Zaútočí za 8. Lízni kartu s aurou. / Zahození: získáš náhodnou kartu s aurou. |  |
-| 194 | Bořitel svatyní | 3 | R | Zaútočí za 7. Zruš soupeři náhodnou auru. |  |
+| 194 | Bořitel svatyní ⚡ | 3 | R | Zaútočí za 7. Zruš soupeři náhodnou auru. [Combo] |  |
 | 007 | Silný úder | 4 | C | Zaútočí za 12. | 12.0 |
 | 017 | Válečný sekyrník | 4 | R | Zaútočí za 8, ukradni 2 útoku. | 9.8 |
 | 024 | Berserk | 4 | R | Pokud máš <5 hradeb, poškodí hrad −12. |  |
@@ -72,6 +73,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 119 | Válečný pokřik ⚡ | 4 | E | Zaútočí za 7. Dostaneš náhodnou kartu ÚTOK do ruky. [Combo] |  |
 | 158 | Polní tábor | 4 | R | Zaútočí za 5. Aura (2): zaútočí za 5. |  |
 | 179 | Krvácení | 4 | R | Zaútočí za 4. Kletba (3): hrad −3. |  |
+| 198 | Obří pavouk | 4 | E | Zaútočí za 9. Pokud má soupeř kletbu, zaútočí za dalších 7. / Zahození: zamíchej kletbu do balíčku. |  |
 | D06 | Elitní zvěd | 4 | C | Zaútočí za 8. Lízni 1 kartu. | 11.0 |
 | 023 | Dvojitý úder | 5 | E | Poškodí hrad −7, zaútočí za 7. | 16.1 |
 | 054 | Válečný pochod | 5 | R | Zaútočí za 13, útok +2. | 14.0 |

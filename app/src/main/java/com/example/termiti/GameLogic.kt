@@ -518,6 +518,7 @@ fun applyAuraBonuses(fired: List<Aura>, self: PlayerState) {
     for (a in fired) when (a.kind) {
         AURA_BLOOD_MOON -> self.attackBonusTurn += a.amount
         AURA_CRIPPLE, AURA_MUD -> self.damageMalusTurn += a.amount
+        AURA_WEB -> self.webbedTurn = true
     }
 }
 
@@ -609,6 +610,7 @@ fun undoTurnBonus(p: PlayerState, a: Aura) {
     when (a.kind) {
         AURA_BLOOD_MOON -> if (p.attackBonusTurn > 0) p.attackBonusTurn -= minOf(a.amount, p.attackBonusTurn)
         AURA_CRIPPLE, AURA_MUD -> if (p.damageMalusTurn > 0) p.damageMalusTurn -= minOf(a.amount, p.damageMalusTurn)
+        AURA_WEB -> p.webbedTurn = false
     }
 }
 
@@ -785,6 +787,7 @@ fun checkCondition(condition: Condition, player: PlayerState, opponent: PlayerSt
         val r = player.preCostResources ?: player.resources
         (r[condition.type] ?: 0) > condition.threshold
     }
+    is Condition.OpponentCursed -> opponent?.cursed == true
     is Condition.WallAbove     -> player.wallHP   > condition.threshold
     is Condition.WallBelow     -> player.wallHP   < condition.threshold
     is Condition.CastleAbove    -> player.castleHP > condition.threshold

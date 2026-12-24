@@ -154,22 +154,22 @@ function convertResource(state, from, to) {
 }
 
 /** Aury spouštěné na začátku tahu vlastníka (Cech stavitelů, Polní tábor, Mor). */
-const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'POISON', 'MUD', 'WATCH']);
+const TICK_AURAS = new Set(['HEX', 'PRICE', 'LEECH', 'MASONS', 'CAMP', 'PLAGUE', 'BLOOD_MOON', 'BONFIRE', 'FORGE', 'OBSERVATORY', 'SINKHOLE', 'CRIPPLE', 'LEGION', 'SHRINE', 'QUARRY', 'ALTAR', 'FOREMAN', 'BLEED', 'POISON', 'MUD', 'WATCH', 'WEB']);
 /** Kletby (aury seslané soupeřem) – Průzkumník je neruší. */
-const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'POISON', 'MUD', 'WATCH',
+const CURSE_AURAS = new Set(['PLAGUE', 'SINKHOLE', 'CRIPPLE', 'LEECH', 'PRICE', 'HEX', 'BLEED', 'POISON', 'MUD', 'WATCH', 'WEB',
   'SHELLING', 'TUNNELS', 'SABOTAGE', 'QUARRY_WRECK', 'TREACHERY', 'GREAT_SABOTAGE', 'FREEZE']);
-/** Náhodná kletba na soupeře (Prokletý idol, Sinister) – všech 14 kleteb s hodnotami karet, které je sesílají. Klient RANDOM_CURSES. */
+/** Náhodná kletba na soupeře (Prokletý idol, Sinister) – 15 kleteb s hodnotami karet, které je sesílají. Klient RANDOM_CURSES. */
 const RANDOM_CURSES = [
   ['PLAGUE', 3, 3], ['SINKHOLE', 3, 6], ['CRIPPLE', 2, 3], ['LEECH', 3, 3], ['PRICE', 1, 1], ['HEX', 2, 2], ['BLEED', 3, 3],
   ['WATCH', 2, 3], ['SHELLING', 1, 0], ['TUNNELS', 1, 0], ['SABOTAGE', 2, 0], ['QUARRY_WRECK', 2, 0], ['TREACHERY', 2, 0],
-  ['GREAT_SABOTAGE', 2, 0],
+  ['GREAT_SABOTAGE', 2, 0], ['WEB', 2, 1],
 ];
 /** Aury bez odpočtu kol (Lich): platí, dokud je někdo nezruší. Klient PERMANENT_AURAS. */
 const PERMANENT_AURAS = new Set(['LICH', 'CODEX', 'CROWN']);
 const AURA_SOURCE = { WARD: '156', MASONS: '157', CAMP: '158', BLOOD_MOON: 'C49', PLAGUE: 'C50',
   BONFIRE: '160', FORGE: '161', OBSERVATORY: '162', SINKHOLE: 'C51', CRIPPLE: '163',
   LEGION: '168', SHRINE: '171', QUARRY: '172', ALTAR: '174', LICH: '175', LEECH: '176', PRICE: '121', HEX: '107',
-  FOREMAN: '178', BLEED: '179', POISON: '196', MUD: '197', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126', CURSED_GATE: '191',
+  FOREMAN: '178', BLEED: '179', POISON: '196', MUD: '197', WEB: '199', WATCH: '183', CODEX: '185', CROWN: '186', DRUMS: '027', ZEAL: '125', FLOW: '126', CURSED_GATE: '191',
   SHELLING: '021', TUNNELS: '061', SABOTAGE: 'C13', QUARRY_WRECK: 'C14', TREACHERY: 'C15', GREAT_SABOTAGE: 'C16', FREEZE: 'C09' };
 /** Nemrtvá legie: kolik Kostlivců zamíchá každý tik. */
 const LEGION_SKELETONS = 1;
@@ -183,7 +183,7 @@ const RANDOM_AURAS = [['BONFIRE', 2, 3], ['FORGE', 3, 3], ['OBSERVATORY', 3, 1],
 const PER_CARD_AURAS = { DRUMS: ['ATTACK', 'Útok'], ZEAL: ['CHAOS', 'Útok'], FLOW: ['CHAOS', 'Magie'] };
 /** GainResourcePerCardPlayed tohoto kola + z aktivních aur (Válečné bubny, Válečný zápal, Magický proud). Klient perCardGains. */
 function perCardGains(state) {
-  const fromAuras = (state.auras || []).filter(a => a.turnsLeft > 0 && PER_CARD_AURAS[a.kind])
+  const fromAuras = (state.auras || []).filter(a => PER_CARD_AURAS[a.kind])   // i s „0“ koly: platí do konce tahu (LINGER_AURAS)
     .map(a => ({ type: 'GainResourcePerCardPlayed', resType: PER_CARD_AURAS[a.kind][0], amount: a.amount, cardType: PER_CARD_AURAS[a.kind][1] }));
   return [...(state.gainResourcePerCardPlayed || []), ...fromAuras];
 }
@@ -192,7 +192,7 @@ function extendAuras(state, turns) {
   for (const a of state.auras || []) if (!CURSE_AURAS.has(a.kind) && a.kind !== 'WARD' && !PERMANENT_AURAS.has(a.kind)) a.turnsLeft += turns;
 }
 /** Aury, jejichž účinek trvá celý tah – po posledním tiku zůstanou s 0 až do konce tahu vlastníka. */
-const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE', 'MUD']);
+const LINGER_AURAS = new Set(['BLOOD_MOON', 'CRIPPLE', 'MUD', 'WEB', ...Object.keys(PER_CARD_AURAS)]);
 /** Konec tahu vlastníka: aury s počtem kol 0 dosloužily. */
 function expireAuras(state) { state.auras = (state.auras || []).filter(a => a.turnsLeft > 0); }
 /** Zrušená aura, která v tomto tahu tikla (Krvavý měsíc / Ochromení hrajícího), vezme s sebou i bonus k útokům. */
@@ -202,6 +202,7 @@ function undoTurnBonus(state, a) {
   if (a.kind === 'BLOOD_MOON' && b > 0) state.attackBonusTurn = b - Math.min(a.amount || 0, b);
   const m = state.damageMalusTurn || 0;
   if ((a.kind === 'CRIPPLE' || a.kind === 'MUD') && m > 0) state.damageMalusTurn = m - Math.min(a.amount || 0, m);
+  if (a.kind === 'WEB') state.webbedTurn = false;
 }
 /** Hvězdná observatoř: kolik karet navíc líznout (z aur vrácených generateResources). */
 function auraExtraDraw(fired) { return (fired || []).filter(a => a.kind === 'OBSERVATORY').reduce((n, a) => n + (a.amount || 0), 0); }
@@ -217,6 +218,7 @@ function applyAuraTicks(fired0, self, opponent) {
   for (const a of [...(fired || [])].sort((x, y) => first(x.kind) - first(y.kind))) {
     if (a.kind === 'BLOOD_MOON') self.attackBonusTurn = (self.attackBonusTurn || 0) + (a.amount || 0);
     else if (a.kind === 'CRIPPLE' || a.kind === 'MUD') self.damageMalusTurn = (self.damageMalusTurn || 0) + (a.amount || 0);
+    else if (a.kind === 'WEB') self.webbedTurn = true;   // Pavoučí síť: tah skončí první zahranou kartou, i když má [Combo]
     else if (a.kind === 'BONFIRE') self.castleHP = Math.min(MAX_CASTLE, self.castleHP + a.amount);
     else if (a.kind === 'FORGE') self.resources.ATTACK = Math.min(MAX_RESOURCE, (self.resources.ATTACK || 0) + a.amount);
     else if (a.kind === 'SHRINE') self.resources.MAGIC = Math.min(MAX_RESOURCE, (self.resources.MAGIC || 0) + a.amount);
@@ -243,6 +245,7 @@ function generateResources(state) {
   // 0. Aury (trvající efekty) – odpočet na začátku vlastního tahu
   state.attackBonusTurn = 0;
   state.damageMalusTurn = 0;
+  state.webbedTurn = false;
   state.gateFired = false;   // Prokletá brána: 1× za soupeřův tah
   state.auras = (state.auras || []).filter(a => a.turnsLeft > 0);   // pojistka: aura „0“ z minula
   // Kletby na doly platí v tomto tahu, pokud trvaly na jeho začátku (Kletba (1) = 1 tah bez produkce)
@@ -325,6 +328,7 @@ function checkCondition(cond, player, opponent) {
       const r = player._preCostResources || player.resources;
       return (r[cond.resType] || 0) > cond.threshold;
     }
+    case 'OpponentCursed': return ((opponent && opponent.auras) || []).some(a => CURSE_AURAS.has(a.kind) && a.turnsLeft > 0);
     case 'WallAbove':     return player.wallHP   > cond.threshold;
     case 'WallBelow':     return player.wallHP   < cond.threshold;
     case 'CastleAbove':    return player.castleHP > cond.threshold;
@@ -960,7 +964,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  isWarded, addAura, attackBonus, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, isAuraCard, curseCardPool, castChoices, castChosenAura,
   checkCondition, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,

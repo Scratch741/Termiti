@@ -14,6 +14,7 @@ const COND = {
   CastleAbove:                c => ({ t: 'CA',  v: c.threshold }),
   CastleBelow:                c => ({ t: 'CB',  v: c.threshold }),
   LastPlayedType:             c => ({ t: 'LPT', r: c.cardType }),
+  OpponentCursed:             () => ({ t: 'OC' }),
   ResourceMoreThanOpponent:   c => ({ t: 'RMO', r: c.resType }),
 };
 

@@ -3161,3 +3161,73 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - `boure_chaosu.wav` (2,6 s) a nový zvuk dopadu `FxSnd.HROM` (`fxs_hrom.wav`, 0,5 s) ze stažených nahrávek blesků (podle názvů souborů z Pixabay). Sestaví je `tools/zvuk_blesky.py`; zdroje jsou v `design/zvuky/blesky` (mimo git).
 - `BattleFx.storm` pouští `HROM` u každého z osmi úderů místo elektrického `BLESK`, poslední je nejhlasitější. `CARD_CUES["C06"]` = `cue(0.55, 0.05)`. Ostatní karty mají dál `BLESK`.
 - Delší než běžných 1,5 s schválně: efekt trvá 2,5 s.
+
+## [2026-12-23] ingest | 6 praporů a 6 profilovek
+
+- Prapory `banner_spider`, `storm`, `boar`, `hourglass`, `frost`, `scorpion` (každý s jiným spodním střihem) a `player_icon_44`–`49` (kočka, ropucha, šašek, krystaly, lich, pavouk). Dávka `tools/art_batches/vzhledy5.json`, nasazení `tools/nasad_vzhledy5.py`, přehled `design/art_review/vzhledy5.png`. Vybral uživatel; orkyně a paladinka vyřazeny.
+- Černý znak na pruhovaném podkladu zaniká (první škorpion) – znak dávat na jednobarevnou látku.
+- Server: nové prapory v `KNOWN_BANNERS` – bez nasazení uvidí soupeř online náhodný prapor. Profilovky bere podle vzoru.
+
+## [2026-12-23] art | dávka pavouci (tools/art_batch.py)
+
+- Obří pavouk: Oil painting, low angle view of one colossal hairy black spider climbing over the broken battlements of a stone castle tower at night, its long front legs gripp… (krea, varianta 2, seed 80790453512) + reflektor.
+- Pavoučí síť: Oil painting, extreme close-up of a knight's steel sword and gauntlet stuck fast in a thick sticky spider web stretched across a dark stone archway, taut pale s… (krea, varianta 1, seed 651978795280) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-23] ingest | Obří pavouk (198) a Pavoučí síť (199)
+
+- Podmínka `OpponentCursed` (server i klient), kletba `WEB` (`webbedTurn`: tah skončí první kartou i po combu; platí i pro rozhodnutí a AI). Efekty `BattleFxEffects8.kt` (`giantSpider` – druhé kousnutí jen s `FxRun.bonus`, `webShot`, `webTick`), sprite `fx_pavouk.webp`.
+- Simulace proti prázdné kartě (celá hra / tempo, ±1,3): super náhodný – Obří pavouk +7,9 / +2,8, Pavoučí síť −0,3 / −1,6, Silný úder +11,0 / +6,8. Balanced – pavouk +10,5 / +5,6, síť +1,4 / −4,3, síť za 2 +4,0 / +0,9, síť s útokem 6 +4,5 / −0,3, Silný úder +15,4 / +9,4. Samotná kletba sítě v náhodných balíčcích nemá měřitelnou hodnotu (útok 4 za 3 bez kletby: +1,5 / −3,0).
+
+## [2026-12-23] ui | Log: co karta způsobila, hodnota po zahrání
+
+- `PlayNotes.kt`: `PlaySnapshot` porovná aury před kartou a po ní; `Card.playedValue` nese závorku do slotu, historie i logu. Online posílá server v `lastPlayedCard` pole `pv`, `pvBonus`, `casts`, `gate`, `auras`, `cleansed`; `got` (karty kleteb do ruky) jen majiteli (`_lastPlayedFor`). Karty zamíchané do balíčku se nevypisují nikomu.
+- Textové řádky serveru o Nekromantovi a Očistě nahradila poznámka u karty. Vyžaduje nasadit server; `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-24] fix | Online: odhazovací balíček, ukončení tahu, zvuky, Krvavý měsíc
+- `OnlineLobbyViewModel`: server posílá `lastPlayedCard` i v dalších stavech (nový tah, po Rozhodnutí). Když ji ve slotu vystřídala ztráta (bomba, Likvidace), klient ji už podruhé neukáže (`shownPlay` = karta + kolo + akce).
+- Příčina „nemohu ukončit tah“: tlačítko viselo na `canAct` (tedy i `handLocked`) a klepnutí hned po zahrání karty se ztratilo; odpověď na kartu navíc může stát ve frontě za animacemi. Tlačítko teď řídí `canEnd`; klepnutí počká na odpověď serveru přečtenou hned při přijetí (`cardAnswered`, `serverMayEnd`) a pak odejde `END_TURN`.
+- Konec tahu: `endTurnSent` – tlačítko i ruka zhasnou hned po klepnutí, stav nového tahu dál čeká na doběhnutí animací. Zruší ho stav, kde nejsem na tahu, `GAME_ERROR`, nebo 6 s bez odpovědi. Offline `queueEnd`/`endQueued`: konec tahu během dolízávání nebo s připravenými kartami se provede hned po nich.
+- Krvavý měsíc `"C49"`: `bloodMoon` (`BattleFxEffects6.kt`), rudé pozadí a měsíc kreslí `BattleFx.drawBack` podle `skyTo`; stejně krátce `moonTick`. Obrázek `fx_mesic.webp` (`tools/fx_mesic.py`).
+- Zvuky `sabotaz.wav`, `valecna_rada.wav` nově z nahrávek (`tools/zvuk_karty_2412.py`), poslechem neověřeno.
+- Multiplayer: `MpTable` (`OnlineMpScreen.kt`) – všechny fáze před hrou v `dialogFrame` + `DialogTitle` s `centerFill`, místo nadpisu na místě loga (`MenuHeader`/`MenuBody` zrušeny).
+
+## [2026-12-24] fix | Aury za zahranou kartu platí i v „nultém“ kole
+- `DRUMS`, `ZEAL`, `FLOW` přidány do `LINGER_AURAS` (klient i server): po odpočtu na 0 zůstanou do konce tahu a dál dávají surovinu. Aura (2) = zbytek tahu zahrání + 2 celé tahy (dřív 1). AI počítá s tahem navíc. Vyžaduje nasadit server.
+
+## [2026-12-24] balance | Pavoučí síť za 2
+- `"199"` cena 3 → 2 útoku (rozhodnutí uživatele; v simulaci za 3 slabá, za 2 v pásmu). Vyžaduje nasadit server.
+
+## [2026-12-24] ui | Démon: animace podle obrázku karty
+- `"052"`: nový `demon()` v `BattleFxEffects9.kt` (starý pařát v `BattleFxEffects2.kt` smazán, `fx_sparn.webp` už nic nepoužívá). Trhlina před cílem → démon z ní vyroste → zvedne ruce, nad nimi naroste koule ohně → v 2,02 s zásah (65 %), v 2,32 s plameny z paty stavby (100 %) → propadne se. Celkem 3,25 s.
+- Obrázky `fx_demon.webp` (póza z karty) a `fx_demon_ruce.webp` (zdvižené ruce) vznikly úpravou artu karty přes `comfy_edit`; zadání `tools/art_batches/fx_demon.json`, výřez `tools/fx_demon.py` (BiRefNet nechával u plamenů kus pozadí).
+- Zvuk karty zůstal; smích začíná, když démon vyrůstá ze země (`cue(0.55, 0.35)`).
+
+## [2026-12-24] balance | Bořitel svatyní má Combo
+- `"194"`: přidáno Combo, cena 3 a efekty beze změny (rozhodnutí uživatele – byl slabý). Vyžaduje nasadit server.
+
+## [2026-12-24] ui | Krvavé prapory, parťáci kata, animované profilovky, kladivo Bořitele
+- Prapory `banner_axes`, `banner_sword`, `banner_bloodhand`, `banner_executioner`, `banner_chalice`, `banner_swords`, `banner_redsword`, `banner_deathhead` a profilovky `player_icon_50`–`52` (ComfyUI krea, `tools/nasad_vzhledy6.py`). Prapory jsou i v `KNOWN_BANNERS` na serveru – vyžaduje nasadit server.
+- `AvatarFx.kt` (`AnimatedAvatar`, volá ho `AvatarDisplay`): 27 animovaných profilovek, tabulka `AVATAR_FX`. Typy: `Wave` (plamen na síti), žár `avatar_N_zar` (`FLICKER`/`BREATHE`/`FLASH`), odlesk `avatar_N_lesk` jednou za 8–9,5 s, `Mist` (kouř draka 42, mlha havrana 27). Vrstvy dělá `tools/avatar_fx.py`; další profilovka = řádek tam + řádek v `AVATAR_FX`.
+- `shrineBreaker` kreslí `I.kladivo` místo `I.palicka`, zednický zvuk odebrán.
+
+## [2026-12-24] fx | Temný mág a Démon po snímcích, hydra bez trhání krků
+
+- **Snímkové postavy:** `tools/fx_snimky.py` z několika namalovaných póz (klouby zadané ručně) dopočítá mezisnímky do `assets/fx/<jméno>/NN.webp` + `frames.txt`. Ve hře je načítá `FxFrames` (BattleFx.kt) až se začátkem efektu na pozadí a po něm je pustí; v paměti je nejvýš jedna sada (mág 19 MB, démon 31 MB). Kreslí je `FxFigure` s `frameAt` (BattleFxEffects9.kt).
+- **Démon (052):** 36 snímků, asi 3 s; v tlamě má oheň a stejné zuby jako na kartě. Staré `fx_demon.webp` a `fx_demon_ruce.webp` smazány.
+- **Temný mág (L01):** `BattleFxEffects10.kt`, 24 snímků, 6,5 s (s doletem surovin do 7,8 s – server zastavuje čas soupeře nejvýš na 8 s, delší animace by mu ubírala tah). Temnofialové pozadí s vírem = `voidTo` / `voidX`. Generátor maloval rukám čtyři prsty, proto `tools/fx_mag.py` přesazuje jednu správnou ruku do ostatních póz.
+- `FX_HOLD_MAX_MS` 4,5 → 8 s, čekání na předchozí animaci 9 → 12 s; test `BattleFxTest` má pro L01 vlastní limit 7,8 s.
+- **Hydra (154):** krk se kreslí na síti, spodních 16 % stojí v ramenou a otáčí se až část nad ním.
+- Zadání obrázků: `tools/art_batches/fx_mag.json`, `fx_demon.json`.
+
+## [2026-12-24] ui | Oheň, kouř, světla a blesk na profilovkách; znaky praporů pod jmenovkou
+
+- `tools/avatar_ohen.py`: oheň mága (14) a vikinga (16) = simulace stoupajícího plynu, smyčka 64 snímků v mřížce 8×8 (`avatar_N_ohen`). Obrázky 2, 3, 5, 6, 14 bez namalovaného ohně/kouře/světel = `avatar_N_zaklad`.
+- `AvatarFx.kt`: nové `Fire`, `Smoke` (lebky 2, 3, 17), `Embers` (jiskry 14, 16, 17, 34), `lights` (okna hradů 5 a 6 ve čtyřech skupinách, každá svítí a zhasíná po svém), `bolts` (hrad 5, blesk jednou za 15 s, střídají se dva). Plamínky svíček se místo houpání do stran natahují a krčí. Hýbe se 30 z 52 profilovek.
+- `tools/banner_emblem_down2.py`: znak posunutý pod jmenovku (kryje horních 21 % praporu) u 21 praporů; sekyra kata, meč a blesk navíc zmenšené na 80–87 %. Původní obrázky nových praporů jsou v `design/prapory_puvodni` (mimo git). **Nový prapor musí mít znak až od 26 % výšky** (135 z 512).
+
+## [2026-12-24] fx | Démon překreslený po vzoru Temného mága
+
+- 36 dopočítaných snímků působilo kostrbatě: polovina póz měla shrbené a polovina vzpřímené tělo a mezisnímky se mezi nimi přelévaly. Teď je 5 póz **stejného těla** (pěsti, řev, ruce nad hlavou, hod, ruce dole), celkem 15 snímků a rychlé přechody.
+- **Pravidlo pro snímkové animace:** všechny pózy dělat úpravou jednoho obrázku a měnit jen ruce; mezisnímky jen těsně u póz.
+- Vydání 0.11.3 (versionCode 49).

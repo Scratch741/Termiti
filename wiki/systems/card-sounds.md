@@ -199,7 +199,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"162"` | Hvězdná observatoř | `hvezdna_observator.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,5 s |
 | `"C51"` | Propadlina | `propadlina.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,8 s |
 | `"163"` | Ochromení | `ochromeni.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,6 s |
-| `"164"` | Válečná rada | `valecna_rada.wav` | `fxs_roh` + Stable Audio, `tools/zvuk_karty_aury2.py` | 1,5 s |
+| `"164"` | Válečná rada | `valecna_rada.wav` | list knihy (GDC2024 Mechanical Wave) + tasení (RPG Sound Pack) + úder do dřeva (344 Audio) + figurky (Epic Stock Media Board Game), `tools/zvuk_karty_2412.py` | 1,6 s |
 | `"165"` | Kronikář věků | `kronikar_veku.wav` | Stable Audio + `fxs_*`, `tools/zvuk_karty_aury2.py` | 1,5 s |
 | `"108"` | Likvidace | `likvidace.wav` | GDC2024 Mechanical Wave - Cardboard and Paper – PAPRHndl_Paper Sheet Crumple_ 04_MWSFX_CDAP<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – FIREBurn_Loop Elements Fire Crackling Crunchy Flame Burn 03_ | 1,5 s |
 | `"109"` | Rekrut | `rekrut.wav` | RPG Sound Pack (CC0) – coin<br>RPG Sound Pack (CC0) – chainmail1 | 0,88 s |
@@ -218,7 +218,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"C09"` | Chaotická krize | `chaoticka_krize.wav` | GDC2024 BluezoneCorp - High Voltage – Bluezone_BC0299_electricity_surge_discharge_electrical_arc_c<br>GDC2024 Pole Position - Artillery Vehicle Bandkanon 1C – Bandkanon 1C - t10 - VAR SFX - Simulated Shell Ejection 1 -  | 1,5 s |
 | `"C11"` | Chaos a řád | `chaos_a_rad.wav` | zvon_hluboky_2x + fxs_temny – `tools/zvuk_zvon.py` | 3,0 s |
 | `"C12"` | Anarchie | `anarchie.wav` | GDC2026 344 Audio - Haunting Ambiences Vol. 5 – FIRECrkl_Fire Crackling, Popping, Witch's Cauldron_344 Audio<br>GDC2024 Mechanical Wave - Glass – GLASBrk_Glass Break Hit_04_MWSFX_GL | 1,4 s |
-| `"C13"` | Sabotáž | `sabotaz.wav` | GDC2024 Rescopic Sound - High Voltage – ELECEmf_Electrical Panel Pitchdown 12st_RSCPC_HV | 1,4 s |
+| `"C13"` | Sabotáž | `sabotaz.wav` | el. oblouk + rána do kamene (Bluezone), sklo (Mechanical Wave), praskající dřevo (InMotionAudio), suť; výbuch v 0,65 s, `tools/zvuk_karty_2412.py` | 1,5 s |
 | `"C14"` | Ničení kamenolomu | `niceni_kamenolomu.wav` | GDC2024 DavidDumais - Explosion SFX Pack – EXPLDsgn_Nuclear Explosion 07_DDUMAIS_NONE | 1,4 s |
 | `"C15"` | Zákeřnost | `zakernost.wav` | GDC2024 Justsoundeffects - Melee Weapons – WEAPAxe_One-Handed Axe Drops_JSE_MW<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – FIREBurn_Loop Elements Fire Crackling Crunchy Flame Burn 03_ | 1,5 s |
 | `"C16"` | Velká sabotáž | `velka_sabotaz.wav` | GDC2024 BluezoneCorp - Steampunk Weapon And Textures – Bluezone_BC0296_steampunk_weapon_flare_shot_explosion_003<br>GDC2024 InMotionAudio - Wood – WOODBrk_Snap09_InMotionAudio_Wood | 1,14 s |
@@ -296,6 +296,7 @@ Od 2026-12-22 sestavuje `python tools/zvuk_balicky.py` (z kořene repa) z knihov
 - [[cards/types]] – typy karet (Útok, Stavba, Magie, Důl, Chaos)
 
 ## Changelog
+- 2026-12-23: Obří pavouk a Pavoučí síť (`tools/zvuk_karty_pavouci.py`, vrstvy Stable Audio 3 + `fxs_*`); poslechem neověřeno.
 - 2026-12-23: Zvony ve hře nově ze dvou nahrávek od uživatele (`design/zvuky/zvon_jasny.wav`, `zvon_jasny_2x.wav`, `zvon_hluboky_2x.wav`; původní soubory `freesound_community-church-clock-strikes-7-74800.mp3` a `traian1984-ambience-church-bell-ring-downtown-with-traffic-01-186987.mp3`, podle názvu z Pixabay – licenci ověřit před vydáním). Dva po sobě jdoucí údery vyříznuté vcelku i s oběma dozněními, stažené na 3,0 s beze změny výšky (fázový vokodér, úder zůstává ostrý; přání uživatele). SoundPool unese jen 1 MB na zvuk (≈ 5,9 s), víc neprodlužovat. `fxs_zvon.wav` = 1 jasný úder.
 - 2026-12-22: Zvuky otevírání balíčků nově z knihovny (kov, kámen, gong, zvon), `tools/zvuk_balicky.py`.
 - 2026-11-23: Zvuky otevírání balíčků z nahrávek (400 Sounds Pack CC0 + Sonniss).

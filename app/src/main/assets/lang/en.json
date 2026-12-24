@@ -89,6 +89,10 @@
     "decisionSteal": "Choose the opponent's aura to **steal**",
     "logNoteSteal": "Aura stolen: %s",
     "logNoteCleanse": "Curses removed: %s",
+    "logNoteCurses": "Curses cast: %s",
+    "logNoteAuras": "Auras activated: %s",
+    "logNoteGot": "Added to hand: %s",
+    "logNoteGate": "Cursed Gate: %s",
     "logNoteNoCurse": "No curse to remove",
     "logNoteDamage": "Damage: %d",
     "logAuraCastle": "%s: %s castle +%d",
@@ -105,6 +109,7 @@
     "logAuraWatch": "%s: %s Attack −%d",
     "logAuraForeman": "%s: %s BUILD card costs %d less",
     "logAuraCripple": "%s: %s damage this turn −%d",
+    "logAuraWeb": "%s: %s can play only 1 card this turn",
     "decisionWarTitle": "WAR COUNCIL",
     "decisionCastCurse": "Choose a curse to **cast** on the opponent",
     "decisionCastAura": "Choose an aura to **activate**",
@@ -285,6 +290,20 @@
     "bannerMoon": "Moon",
     "bannerGriffin": "Griffin",
     "bannerTower": "Swords and Tower",
+    "bannerSpider": "Spider",
+    "bannerStorm": "Lightning",
+    "bannerBoar": "Boar",
+    "bannerHourglass": "Hourglass",
+    "bannerFrost": "Snowflake",
+    "bannerScorpion": "Scorpion",
+    "bannerAxes": "Crossed Axes",
+    "bannerSword": "Sword",
+    "bannerBloodhand": "Bloody Hand",
+    "bannerExecutioner": "Executioner's Axe",
+    "bannerChalice": "Blood Chalice",
+    "bannerSwords": "Three Swords",
+    "bannerRedsword": "Bloody Sword",
+    "bannerDeathhead": "Death's Head",
     "cardBackWolf": "Wolf",
     "cardBackMoon": "Moon",
     "cardBackDragonEye": "Dragon Eye",
@@ -1705,7 +1724,7 @@
     },
     "194": {
       "name": "Shrine Breaker",
-      "desc": "Attack for 7. Remove a random aura from the opponent."
+      "desc": "Attack for 7. Remove a random aura from the opponent.\n[Combo]"
     },
     "195": {
       "name": "Rune Thief",
@@ -1718,6 +1737,14 @@
     "197": {
       "name": "Muddy Road",
       "desc": "Walls +6. **Curse (2):** damage −2."
+    },
+    "198": {
+      "name": "Giant Spider",
+      "desc": "Attack for 9. If the opponent is cursed, attack for 7 more. | **Discard:** shuffle a curse card into your deck."
+    },
+    "199": {
+      "name": "Spider Web",
+      "desc": "Attack for 4. **Curse (2):** only 1 card per turn."
     }
   },
   "abilities": {

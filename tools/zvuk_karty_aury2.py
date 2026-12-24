@@ -21,5 +21,5 @@ make('kovarna', 1.4, [(X('kov'), .05, .9, 1, -.15), (X('kov'), .4, .8, 1.05, .1)
 make('hvezdna_observator', 1.5, [(D + 'hvezdna_observator_v2.wav', 0, 1, 1, 0), (X('krystal'), .2, .35, 1, -.2), (X('kouzlo'), .8, .3, 1, .2)], fade=.4)
 make('propadlina', 1.8, [(D + 'propadlina_v3.wav', 0, 1, 1, 0), (X('tezky'), .05, .5, .9, 0), (X('kamen'), .35, .45, 1, .25)], fade=.5)
 make('ochromeni', 1.6, [(D + 'ochromeni_v2.wav', 0, 1, 1, 0), (X('kov'), .25, .45, .9, -.2), (X('kouzlo'), .55, .35, 1, .2)], fade=.45)
-make('valecna_rada', 1.5, [(X('roh'), 0, .7, 1, -.15), (D + 'valecna_rada_v2.wav', .15, 1, 1, .1), (X('drevo'), .55, .5, 1, .2)], fade=.4)
+# valecna_rada: od 2026-12-24 tools/zvuk_karty_2412.py
 make('kronikar_veku', 1.5, [(D + 'kronikar_veku_v2.wav', 0, 1, 1, 0), (X('list'), .1, .4, 1, -.2), (X('kouzlo'), .5, .3, 1, .2)], fade=.4)

@@ -368,3 +368,50 @@ test('konec hry pošle oběma skóre už se započtenou hrou, i po opětovném p
   g.resendStateTo('A', a);
   assert.deepEqual(lastMsg(a, 'GAME_OVER').opponentStats, lost);
 });
+
+test('Obří pavouk: 9, proti prokletému soupeři 16', () => {
+  const { applyEffects } = require(path.join(dir, 'game', 'engine'));
+  for (const [cursed, dmg] of [[false, 9], [true, 16]]) {
+    const { g } = startGame(); const [me, opp] = [g.state.A, g.state.B];
+    opp.castleHP = 40; opp.wallHP = 0; opp.auras = cursed ? [{ kind: 'MUD', turnsLeft: 1, amount: 2 }] : [];
+    applyEffects(ALL_CARDS.find(c => c.id === '198').effects, me, opp, new Map(), null);
+    assert.equal(opp.castleHP, 40 - dmg);
+  }
+});
+
+test('Pavoučí síť: oběť zahraje v tahu jen 1 kartu, ani combo tah neprodlouží', () => {
+  const { applyAuraTicks, generateResources } = require(path.join(dir, 'game', 'engine'));
+  const combo = ALL_CARDS.find(c => c.isCombo && c.costType === 'ATTACK' && c.effects.every(f => f.type === 'AttackPlayer')).id;
+  for (const web of [false, true]) {
+    const h = startGame(); const s = h.g.state.A;
+    s.auras = web ? [{ kind: 'WEB', turnsLeft: 2, amount: 1 }] : []; applyAuraTicks(generateResources(s), s, h.g.state.B);
+    playCard(h.g, combo);
+    assert.equal(h.g.activeSide === 'A' && !h.g._turnEnding, !web);
+  }
+});
+
+test('log: kletby Sinistera vidí oba, karty z Temného kodexu jen majitel', () => {
+  const h = startGame(); h.g.state.B.auras = []; playCard(h.g, '184');
+  assert.equal(h.g.lastPlayedCard.casts.length, 3);
+  assert.deepEqual(h.g._buildStateFor('B').lastPlayedCard.casts, h.g.lastPlayedCard.casts);
+  const k = startGame(); playCard(k.g, '185');
+  assert.equal(k.g._buildStateFor('A').lastPlayedCard.got.length, 2);
+  assert.equal('got' in k.g._buildStateFor('B').lastPlayedCard, false);
+});
+
+test('Nekromant posílá hodnotu, se kterou zaútočil', () => {
+  const id = ALL_CARDS.find(c => c.effects.some(f => f.type === 'AttackPerDiscard')).id;
+  const h = startGame(); h.g.state.A.attackBonusTurn = 2; playCard(h.g, id);
+  const l = h.g._buildStateFor('B').lastPlayedCard;
+  assert.equal(l.pv, h.g.state.A.discardPile.length); assert.equal(l.pvBonus, 2);
+});
+
+test('aura za zahranou kartu platí i v posledním tahu jako „0“ a smaže se na jeho konci', () => {
+  const { generateResources, perCardGains, expireAuras } = require(path.join(dir, 'game', 'engine'));
+  for (const kind of ['DRUMS', 'ZEAL', 'FLOW']) {
+    const s = startGame().g.state.A; s.auras = [{ kind, turnsLeft: 2, amount: 2 }]; s.gainResourcePerCardPlayed = [];
+    generateResources(s); assert.equal(perCardGains(s).length, 1);
+    generateResources(s); assert.equal(s.auras[0].turnsLeft, 0); assert.equal(perCardGains(s).length, 1);
+    expireAuras(s); assert.equal(perCardGains(s).length, 0);
+  }
+});

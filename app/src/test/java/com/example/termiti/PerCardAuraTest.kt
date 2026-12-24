@@ -5,13 +5,16 @@ import org.junit.Test
 
 /** Aury „za zahranou kartu typu X surovina“ (Válečné bubny, Válečný zápal, Magický proud). */
 class PerCardAuraTest {
-    @Test fun auraGivesGainForCastTurnAndNextTurn() {
+    @Test fun auraGivesGainForCastTurnAndTwoFullTurns() {
         val p = PlayerState()
         p.addAura(AURA_ZEAL, 2, 2)
         assertEquals(listOf(CardEffect.GainResourcePerCardPlayed(ResourceType.CHAOS, 2, "Útok")), p.perCardGains())
         p.generateResources()                       // začátek dalšího tahu: aura ještě platí
         assertEquals(1, p.perCardGains().size)
-        p.generateResources()                       // tah poté: pryč
+        p.generateResources()                       // druhý další tah: „0“, platí do konce tahu
+        assertEquals(0, p.auras.single().turnsLeft)
+        assertEquals(1, p.perCardGains().size)
+        p.expireAuras()                             // konec tahu: pryč
         assertEquals(0, p.perCardGains().size)
     }
 

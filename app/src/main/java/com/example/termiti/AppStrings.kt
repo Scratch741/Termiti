@@ -129,6 +129,10 @@ class AppStrings(
     val decisionSteal: String by values
     val logNoteSteal: String by values
     val logNoteCleanse: String by values
+    val logNoteCurses: String by values
+    val logNoteAuras: String by values
+    val logNoteGot: String by values
+    val logNoteGate: String by values
     val logNoteNoCurse: String by values
     val logNoteDamage: String by values
     val logAuraCastle: String by values
@@ -145,6 +149,7 @@ class AppStrings(
     val logAuraWatch: String by values
     val logAuraForeman: String by values
     val logAuraCripple: String by values
+    val logAuraWeb: String by values
     val decisionWarTitle: String by values
     val decisionCastCurse: String by values
     val decisionCastAura: String by values
@@ -331,6 +336,20 @@ class AppStrings(
     val bannerMoon: String by values
     val bannerGriffin: String by values
     val bannerTower: String by values
+    val bannerSpider: String by values
+    val bannerStorm: String by values
+    val bannerBoar: String by values
+    val bannerHourglass: String by values
+    val bannerFrost: String by values
+    val bannerScorpion: String by values
+    val bannerAxes: String by values
+    val bannerSword: String by values
+    val bannerBloodhand: String by values
+    val bannerExecutioner: String by values
+    val bannerChalice: String by values
+    val bannerSwords: String by values
+    val bannerRedsword: String by values
+    val bannerDeathhead: String by values
     val cardBackWolf: String by values
     val cardBackMoon: String by values
     val cardBackDragonEye: String by values

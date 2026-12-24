@@ -218,6 +218,7 @@ object CardRepository {
 
     private fun parseCondition(obj: JSONObject): Condition = when (val t = obj.getString("type")) {
         "ResourceAbove"           -> Condition.ResourceAbove(resType(obj), obj.getInt("threshold"))
+        "OpponentCursed"          -> Condition.OpponentCursed
         "WallAbove"               -> Condition.WallAbove(obj.getInt("threshold"))
         "WallBelow"               -> Condition.WallBelow(obj.getInt("threshold"))
         "CastleAbove"             -> Condition.CastleAbove(obj.getInt("threshold"))

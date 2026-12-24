@@ -11,8 +11,12 @@ const {
   createPlayerState, generateResources, drawCards, perCardGains, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, addAura, isAuraCard, curseCardPool, castChoices, castChosenAura,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
-  transformShapeShifters, checkCondition
+  transformShapeShifters, checkCondition, attackBonus
 } = require('./engine');
+
+/** Síla aur podle druhu (kola a hodnota) – pro porovnání před kartou a po ní. */
+const auraPower   = p => new Map((p.auras || []).map(a => [a.kind, a.turnsLeft * 1000 + (a.amount || 0)]));
+const gainedAuras = (p, before) => (p.auras || []).filter(a => a.turnsLeft * 1000 + (a.amount || 0) > (before.get(a.kind) || 0)).map(a => a.kind);
 
 const DECISION_TYPES = new Set(['DecisionStealAura', 'DecisionCastAura', 'DecisionChooseEffect', 'DecisionDiscardCopies', 'DecisionDispelAura', 'DecisionBurnOpponent', 'DecisionChooseType', 'DecisionFromDiscard', 'DecisionFromDeck', 'DecisionDrawFromDeck', 'DecisionMine', 'SmartJoker', 'PeekAndStealHand', 'DecisionChooseResource', 'DecisionConvertResource']);
 const RES_TYPES = ['MAGIC', 'ATTACK', 'STONES', 'CHAOS'];
@@ -892,18 +896,20 @@ class GameSession {
 
     const lostCards     = [];
     const selfLostCards = [];
-    // Nekromant: poškození do logu (stejně jako offline poznámka u karty)
-    const oppHpBefore = (opp.wallHP || 0) + (opp.castleHP || 0);
     // Očista: které kletby na hrajícím zruší (do logu jako u offline poznámky)
-    if (card.effects.some(fx => fx.type === 'CleanseCurses')) {
-      const names = (self.auras || []).filter(a => CURSE_AURAS.has(a.kind)).map(a => (CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind);
-      this._log(names.length ? `${this.name[side]} – Očista: zrušené kletby ${names.join(', ')}` : `${this.name[side]} – Očista: žádná kletba ke zrušení`);
-    }
-    // Zrcadlo / Klon hrají efekty jiné karty (soupeřovy / mé poslední) – Nekromant přes ně také
-    const isNecro = c => !!(c && Array.isArray(c.effects) && c.effects.some(fx => fx.type === 'AttackPerDiscard'));
-    const necro = isNecro(card)
-      || (card.effects.some(fx => fx.type === 'Mirror') && isNecro(opp.lastPlayedCard))
-      || (card.effects.some(fx => fx.type === 'Clone') && isNecro(self.lastPlayedCard));
+    if (card.effects.some(fx => fx.type === 'CleanseCurses'))
+      this.lastPlayedCard.cleansed = (self.auras || []).filter(a => CURSE_AURAS.has(a.kind)).map(a => a.kind);
+    // Zrcadlo / Klon hrají efekty jiné karty (soupeřovy / mé poslední)
+    const shownFx = [...card.effects,
+      ...(card.effects.some(fx => fx.type === 'Mirror') && opp.lastPlayedCard ? opp.lastPlayedCard.effects || [] : []),
+      ...(card.effects.some(fx => fx.type === 'Clone') && self.lastPlayedCard ? self.lastPlayedCard.effects || [] : [])];
+    const hasFx = t => shownFx.some(fx => fx.type === t);
+    // Hodnota, se kterou se karta hraje (závorka v popisu a poškození v logu) – vstup stejný jako v Card.withPlayedValue
+    const pv = card.isXCost ? xValue : hasFx('AttackPerDiscard') ? self.discardPile.length
+      : hasFx('WallStrike') ? self.wallHP : hasFx('MomentumAttack') ? (self.attackCardsThisTurn || 0) : null;
+    if (pv !== null) { this.lastPlayedCard.pv = pv; this.lastPlayedCard.pvBonus = attackBonus(self); }
+    const aurasBefore = [auraPower(self), auraPower(opp)];
+    const handBefore  = new Set(self.hand.map(c => c.id));
     applyEffects(
       playEffects(card, self),
       self,
@@ -915,7 +921,18 @@ class GameSession {
     );
     // Snapshot už není potřeba – vyčistit, aby neovlivnil další vyhodnocení
     delete self._preCostResources;
-    if (necro) this._log(`${this.name[side]} – ${card.name}: poškození ${Math.max(0, oppHpBefore - (opp.wallHP || 0) - (opp.castleHP || 0))}.`);
+    // Do logu obou hráčů: seslané kletby, kletby z Prokleté brány a náhodně získané aury (na hráčích je oba vidí)
+    const casts = gainedAuras(opp, aurasBefore[1]).filter(k => CURSE_AURAS.has(k) && AURA_SOURCE[k] !== card.baseId);
+    const mine  = gainedAuras(self, aurasBefore[0]);
+    const gate  = mine.filter(k => CURSE_AURAS.has(k));
+    const gainA = hasFx('RandomAura') ? mine.filter(k => !CURSE_AURAS.has(k) && AURA_SOURCE[k] !== card.baseId) : [];
+    if (casts.length) this.lastPlayedCard.casts = casts;
+    if (gate.length)  this.lastPlayedCard.gate  = gate;
+    if (gainA.length) this.lastPlayedCard.auras = gainA;
+    // Karty kleteb do ruky (Temný kodex) jsou TAJNÉ – _buildStateFor je pošle jen majiteli
+    const got = shownFx.some(fx => fx.type === 'RandomCurseCards' && fx.toHand)
+      ? self.hand.filter(c => !handBefore.has(c.id) && c.isGenerated).map(c => c.baseId || c.id) : [];
+    if (got.length) this.lastPlayedCard.got = got;
     // Průlom: zásah hradu dělá z karty combo
     if (self.brokeThrough) { nextComboBoost = true; self.brokeThrough = false; }
     // DrawCard efekt mohl přidat Shapeshifter do ruky – ihned ho transformuj,
@@ -1025,7 +1042,7 @@ class GameSession {
         console.log(`[Decision ${this.gameId}] Žádné options pro ${decisionFx.type} – přeskakuji`);
         // (pokračuje pod blokem if decisionFx)
       } else {
-      this.pendingDecision = { side, effect: decisionFx, isCombo: card.isCombo || nextComboBoost, options };
+      this.pendingDecision = { side, effect: decisionFx, isCombo: (card.isCombo || nextComboBoost) && !self.webbedTurn, options };
       // Kámen mudrců, 1. krok: suroviny, které hráč má (co dá)
       if (isConvert) this.pendingDecision.resourceOptions = RES_TYPES
         .filter(t => (this.state[side].resources[t] || 0) > 0)
@@ -1101,7 +1118,8 @@ class GameSession {
 
     // Non-combo karta → automaticky ukončí tah (jako offline hra)
     // nextComboBoost: flag nastaven předchozí kartou (NextCardIsCombo efekt) – tato karta se chová jako combo
-    if (!card.isCombo && !nextComboBoost) {
+    // Pavoučí síť (webbedTurn): tah končí i po combo kartě
+    if ((!card.isCombo && !nextComboBoost) || self.webbedTurn) {
       this._advanceTurn(true);   // tah ukončila právě zahraná karta – nech ji vidět
     } else {
       // Combo karta (nebo boost z NextCardIsCombo) → hráč pokračuje v tahu
@@ -1741,7 +1759,7 @@ class GameSession {
     const ticks = generateResources(next);
     if (ticks.length) {
       applyAuraTicks(ticks, next, this.state[this.activeSide === 'A' ? 'B' : 'A']);
-      for (const a of ticks) this._log(`${this.name[this.activeSide]}: aura ${a.kind} (${cursePower(a, this.state[this.activeSide === 'A' ? 'B' : 'A']).amount}).`);
+      for (const a of ticks) this._log(`${this.name[this.activeSide]}: ${(CARD_MAP.get(AURA_SOURCE[a.kind]) || {}).name || a.kind}${a.kind === 'WEB' ? ' – v tomto tahu jen 1 karta' : ` (${cursePower(a, this.state[this.activeSide === 'A' ? 'B' : 'A']).amount})`}.`);
     }
 
     // quick_draw: hráč B (jde druhý) dostane 1 kartu navíc na začátku svého 1. tahu
@@ -1959,6 +1977,13 @@ class GameSession {
    * Build the state payload to send to one player.
    * @param {boolean} revealOppHand – true = odhal soupeřovu ruku (posílá se jen při konci hry)
    */
+  /** Poslední zahraná karta; karty, které si hrající vzal do ruky (got), vidí jen on. */
+  _lastPlayedFor(side) {
+    if (!this.lastPlayedCard || !this.lastPlayedCard.got || this.lastPlayedBySide === side) return this.lastPlayedCard;
+    const { got, ...open } = this.lastPlayedCard;
+    return open;
+  }
+
   _buildStateFor(side, revealOppHand = false) {
     const mySide  = side;
     const oppSide = side === 'A' ? 'B' : 'A';
@@ -2030,7 +2055,7 @@ class GameSession {
       myWinTarget:  this.winTarget[mySide],
       oppWinTarget: this.winTarget[oppSide],
       log:              [...this.lastLog, ...this.privateLog[side]],
-      lastPlayedCard:   this.lastPlayedCard,
+      lastPlayedCard:   this._lastPlayedFor(side),
       lastPlayedAction: this.lastPlayedAction,
       lastPlayedByMe:   this.lastPlayedBySide === side,
 

@@ -78,7 +78,16 @@ private val AVATARS = listOf(
     "player_icon_40" to 1,
     "player_icon_41" to 1,
     "player_icon_42" to 1,
-    "player_icon_43" to 1
+    "player_icon_43" to 1,
+    "player_icon_44" to 1,
+    "player_icon_45" to 1,
+    "player_icon_46" to 1,
+    "player_icon_47" to 1,
+    "player_icon_48" to 1,
+    "player_icon_49" to 1,
+    "player_icon_50" to 1,
+    "player_icon_51" to 1,
+    "player_icon_52" to 1
 )
 
 private val ENEMY_AVATARS = listOf("enemy_icon_1", "enemy_icon_2", "enemy_icon_3")
@@ -131,6 +140,15 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
     "player_icon_41" -> R.drawable.player_icon_41
     "player_icon_42" -> R.drawable.player_icon_42
     "player_icon_43" -> R.drawable.player_icon_43
+    "player_icon_44" -> R.drawable.player_icon_44
+    "player_icon_45" -> R.drawable.player_icon_45
+    "player_icon_46" -> R.drawable.player_icon_46
+    "player_icon_47" -> R.drawable.player_icon_47
+    "player_icon_48" -> R.drawable.player_icon_48
+    "player_icon_49" -> R.drawable.player_icon_49
+    "player_icon_50" -> R.drawable.player_icon_50
+    "player_icon_51" -> R.drawable.player_icon_51
+    "player_icon_52" -> R.drawable.player_icon_52
     "enemy_icon_1"   -> R.drawable.enemy_icon_1
     "enemy_icon_2"   -> R.drawable.enemy_icon_2
     "enemy_icon_3"   -> R.drawable.enemy_icon_3
@@ -147,7 +165,9 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
 @Composable
 fun AvatarDisplay(avatar: String, sizeDp: Float, modifier: Modifier = Modifier) {
     val resId = avatarResId(avatar)
-    if (resId != null) {
+    if (avatar in ANIMATED_AVATARS) {
+        AnimatedAvatar(avatar, modifier.size(sizeDp.dp))
+    } else if (resId != null) {
         Image(
             painter            = painterResource(resId),
             contentDescription = null,
@@ -678,6 +698,20 @@ private fun bannerLabel(id: String): String {
         "banner_moon" -> s.bannerMoon
         "banner_griffin" -> s.bannerGriffin
         "banner_tower" -> s.bannerTower
+        "banner_spider" -> s.bannerSpider
+        "banner_storm" -> s.bannerStorm
+        "banner_boar" -> s.bannerBoar
+        "banner_hourglass" -> s.bannerHourglass
+        "banner_frost" -> s.bannerFrost
+        "banner_scorpion" -> s.bannerScorpion
+        "banner_axes" -> s.bannerAxes
+        "banner_sword" -> s.bannerSword
+        "banner_bloodhand" -> s.bannerBloodhand
+        "banner_executioner" -> s.bannerExecutioner
+        "banner_chalice" -> s.bannerChalice
+        "banner_swords" -> s.bannerSwords
+        "banner_redsword" -> s.bannerRedsword
+        "banner_deathhead" -> s.bannerDeathhead
         "banner_goblins" -> s.bannerGoblins
         "banner_swamp"   -> s.bannerSwamp
         "banner_dwarves" -> s.bannerDwarves

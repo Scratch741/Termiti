@@ -127,7 +127,9 @@ private val BANNER_BASE = listOf(
     "banner_gold", "banner_white", "banner_orange", "banner_wolf",
     "banner_lion", "banner_serpent", "banner_sun", "banner_raven",
     "banner_stag", "banner_kraken", "banner_rose", "banner_eye",
-    "banner_phoenix", "banner_skull", "banner_bear", "banner_moon", "banner_griffin", "banner_tower"
+    "banner_phoenix", "banner_skull", "banner_bear", "banner_moon", "banner_griffin", "banner_tower",
+    "banner_spider", "banner_storm", "banner_boar", "banner_hourglass", "banner_frost", "banner_scorpion",
+    "banner_axes", "banner_sword", "banner_bloodhand", "banner_executioner", "banner_chalice", "banner_swords", "banner_redsword", "banner_deathhead"
 )
 
 /** Prapory lokací kampaně (soupeři v lokaci, viz CampaignOpponent.aiBannerSkin). */
@@ -166,6 +168,20 @@ fun bannerSkinDrawable(id: String): Int = when (id) {
     "banner_moon" -> R.drawable.arena_banner_moon
     "banner_griffin" -> R.drawable.arena_banner_griffin
     "banner_tower" -> R.drawable.arena_banner_tower
+    "banner_spider" -> R.drawable.arena_banner_spider
+    "banner_storm" -> R.drawable.arena_banner_storm
+    "banner_boar" -> R.drawable.arena_banner_boar
+    "banner_hourglass" -> R.drawable.arena_banner_hourglass
+    "banner_frost" -> R.drawable.arena_banner_frost
+    "banner_scorpion" -> R.drawable.arena_banner_scorpion
+    "banner_axes" -> R.drawable.arena_banner_axes
+    "banner_sword" -> R.drawable.arena_banner_sword
+    "banner_bloodhand" -> R.drawable.arena_banner_bloodhand
+    "banner_executioner" -> R.drawable.arena_banner_executioner
+    "banner_chalice" -> R.drawable.arena_banner_chalice
+    "banner_swords" -> R.drawable.arena_banner_swords
+    "banner_redsword" -> R.drawable.arena_banner_redsword
+    "banner_deathhead" -> R.drawable.arena_banner_deathhead
     "banner_goblins" -> R.drawable.arena_banner_goblins
     "banner_swamp"   -> R.drawable.arena_banner_swamp
     "banner_dwarves" -> R.drawable.arena_banner_dwarves

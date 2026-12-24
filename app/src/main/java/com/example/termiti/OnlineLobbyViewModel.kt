@@ -306,6 +306,8 @@ class OnlineLobbyViewModel(
      * tu ztracenou kartu). Bez dedup by se stejná karta zalogovala do gameLog 2×.
      */
     private var lastLoggedPlayedCardId: String? = null
+    /** Zahrání, které už slot ukázal (karta, kolo, akce) – opakované poslání ho nesmí vrátit přes ztrátu. */
+    private var shownPlay: String? = null
 
     // ── Online Rozhodnutí ─────────────────────────────────────────────────────
     /** Čekající výběr karty (Rozhodnutí); null = žádné */
@@ -616,24 +618,47 @@ class OnlineLobbyViewModel(
     private fun unlockHand() { handLockJob?.cancel(); handLockJob = null; handLocked.value = false }
 
     fun playCard(cardId: String) {
-        if (handLocked.value || gameState.value.turnEnding) return
-        lockHand()
+        if (handLocked.value || endTurnSent.value || gameState.value.turnEnding) return
+        lockHand(); cardAnswered = false
         sendAction("PLAY_CARD", JSONObject().apply { put("cardId", cardId) })
     }
 
     fun discardCard(cardId: String) {
-        if (handLocked.value || gameState.value.turnEnding) return
-        lockHand()
+        if (handLocked.value || endTurnSent.value || gameState.value.turnEnding) return
+        lockHand(); cardAnswered = false
         sendAction("DISCARD_CARD", JSONObject().apply { put("cardId", cardId) })
     }
 
-    fun endTurn() {
-        sendAction("END_TURN", JSONObject())
+    /**
+     * Konec tahu už odešel na server. Stav nového tahu se ukáže, až doběhnou animace mých karet
+     * (waitRunningAnimations) – bez tohoto příznaku tlačítko do té doby vypadalo, že na klepnutí nereaguje.
+     * Zhasne se stavem, ve kterém už nejsem na tahu, nebo když server konec tahu odmítl / neodpověděl.
+     */
+    var endTurnSent = mutableStateOf(false); private set
+    private var endTurnJob: Job? = null
+    /** Podle zpráv hned při přijetí (ne až po frontě s animacemi): server odpověděl na kartu / tah jde ukončit. */
+    @Volatile private var cardAnswered = true
+    @Volatile private var serverMayEnd = true
+    private fun clearEndTurnSent() { endTurnJob?.cancel(); endTurnJob = null; endTurnSent.value = false }
+    private fun sendEndTurn(action: String) {
+        if (endTurnSent.value) return
+        endTurnSent.value = true
+        val turn = receivedTurn
+        endTurnJob?.cancel()
+        endTurnJob = viewModelScope.launch {
+            // Právě zahraná karta: konec tahu odejde, až na ni server odpoví (tah mohla ukončit sama)
+            var left = 6_000L
+            if (!cardAnswered) { while (!cardAnswered && left > 0) { delay(20L); left -= 20L }; delay(80L) }   // Rozhodnutí chodí hned po stavu
+            if (!serverMayEnd) { endTurnSent.value = false; return@launch }
+            sendAction(action, JSONObject())
+            delay(6_000L)
+            if (receivedTurn == turn) endTurnSent.value = false
+        }
     }
 
-    fun skipTurn() {
-        sendAction("SKIP_TURN", JSONObject())
-    }
+    fun endTurn() = sendEndTurn("END_TURN")
+
+    fun skipTurn() = sendEndTurn("SKIP_TURN")
 
     /** Vzdání hry – okamžitě registruje prohru a přejde do GAME_OVER bez čekání. */
     fun forfeit() {
@@ -820,7 +845,11 @@ class OnlineLobbyViewModel(
         json.put("_at", System.currentTimeMillis())
         // Server posílá stav nového tahu vždy před jeho TURN_TIMER (starší server v něm stranu neuvádí)
         when (json.optString("type")) {
+            "DECISION_REQUEST" -> serverMayEnd = false
+            "GAME_ERROR"       -> cardAnswered = true
             "GAME_STATE" -> {
+                serverMayEnd = json.optBoolean("isMyTurn", false) && !json.optBoolean("turnEnding", false)
+                cardAnswered = true
                 lastActiveSide = json.optString("activeSide").ifEmpty { null }
                 val key = json.optInt("turnNumber", 1) to json.optString("activeSide", "A")
                 val old = receivedTurn
@@ -971,6 +1000,7 @@ class OnlineLobbyViewModel(
                     lastPlayedByMe.value       = false
                     myLastPlayTurn.value       = 0
                     lastLoggedPlayedCardId     = null
+                    shownPlay                  = null; clearEndTurnSent()
                     cancelMulliganWatchdog()            // reset při reconnectu / novém mulliganu
                     phase.value = OnlinePhase.GAME_MULLIGAN
                     // Klient dostane timer o 2s kratší než serverový deadline → stihne
@@ -1002,6 +1032,7 @@ class OnlineLobbyViewModel(
                         bombQueued = 0 to 0
                     }
                     val parsed = parseGameState(json)
+                    if (!parsed.isMyTurn) clearEndTurnSent()
                     if (json.optBoolean("_hold")) {
                         // Soupeř kartou ukončil tah: nejdřív ať doběhne její animace – bez mého tahu a nově líznutých karet
                         val before = gameState.value.myState
@@ -1097,7 +1128,10 @@ class OnlineLobbyViewModel(
                                 // text ve slotu rozjede s textem v ruce, když se mezi parsováním
                                 // a vykreslením změní stav jazykového packu.
                                 localizationId = if (displayBaseId != null) "__morph__" else null
-                            )
+                            ).let { c ->
+                                // Hodnota, se kterou se karta zahrála („(24)“ u Nekromanta) – pošle ji server
+                                if (lpc.has("pv")) c.copy(playedValue = xPreviewSuffix(c, lpc.optInt("pv"), lpc.optInt("pvBonus", 0)).ifEmpty { null }) else c
+                            }
                             val isMe = json.optBoolean("lastPlayedByMe", false)
                             val action = when (json.optString("lastPlayedAction", "PLAYED")) {
                                 "DISCARDED" -> CardAction.DISCARDED
@@ -1114,20 +1148,27 @@ class OnlineLobbyViewModel(
                             // doběhnutí jejího revealu) → hráč viděl zahranou kartu
                             // DVAKRÁT: před ztrátou i po ní (Telekineze → ukradená →
                             // Telekineze).
-                            lastPlayedCard.value   = card
-                            lastPlayedByMe.value   = isMe
+                            //
+                            // Server posílá poslední zahranou kartu i v dalších stavech (začátek nového
+                            // tahu, po Rozhodnutí). Když ji ve slotu mezitím vystřídala ztráta (výbuch
+                            // bomby, karta spálená Likvidací), nesmí se tam vrátit podruhé.
+                            val shown = "${card.id}#${lpc.optInt("playedAtTurn", 0)}#$action"
+                            if (shown != shownPlay || lastPlayedCard.value?.id == card.id) {
+                                shownPlay = shown
+                                lastPlayedCard.value   = card
+                                lastPlayedByMe.value   = isMe
+                                lastPlayedAction.value = action
+                            }
                             if (isMe) myLastPlayTurn.value = lpc.optInt("playedAtTurn", 0)
-                            lastPlayedAction.value = action
                             // Log dedup podle instance id: server u DecisionBurnOpponent/
                             // PeekAndStealHand posílá STEJNOU kartu vícekrát (viz komentář
-                            // u lastLoggedPlayedCardId) – lastPlayedCard/Action se má aktualizovat
-                            // pokaždé (opraví zobrazený slot), ale do logu jde jen jednou.
+                            // u lastLoggedPlayedCardId) – do logu jde jen jednou.
                             if (card.id != lastLoggedPlayedCardId) {
                                 lastLoggedPlayedCardId = card.id
                                 val actorName = if (isMe) playerName.value
                                                 else (matchInfo.value?.opponentName ?: LanguageManager.currentStrings.opponentDefault)
                                 val turn = gameState.value.turnNumber
-                                gameLog.value = (gameLog.value + LogEntry.CardEvent(actorName, card, action, isMe, turn)).takeLast(50)
+                                gameLog.value = (gameLog.value + LogEntry.CardEvent(actorName, card, action, isMe, turn, note = serverPlayNote(lpc, card))).takeLast(50)
                             }
                         }
                     }
@@ -1461,7 +1502,7 @@ class OnlineLobbyViewModel(
 
                 "GAME_ERROR" -> {
                     // Dočasná chyba hry (špatná akce) – zobraz jako zprávu, nepřeruš hru
-                    unlockHand()
+                    unlockHand(); clearEndTurnSent()
                     val msg = json.optString("msg", "Chyba")
                     gameLog.appendLog(msg)
                 }
@@ -1787,6 +1828,7 @@ class OnlineLobbyViewModel(
         myLastPlayTurn.value       = 0
         lastPlayedAction.value     = null
         lastLoggedPlayedCardId     = null
+        shownPlay                  = null; clearEndTurnSent()
         if (!preserveMatchInfo) matchInfo.value = null
     }
 
@@ -1819,4 +1861,15 @@ class OnlineLobbyViewModel(
             return OnlineLobbyViewModel(allCards, deviceId) as T
         }
     }
+}
+
+/** Poznámka v logu podle toho, co o zahrané kartě poslal server (tajné věci posílá jen tomu, komu patří). */
+private fun serverPlayNote(lpc: org.json.JSONObject, card: Card): String? {
+    val ls = LanguageManager.currentStrings
+    fun list(k: String) = lpc.optJSONArray(k)?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList()
+    val necro = card.fxSource().effects.firstNotNullOfOrNull { it as? CardEffect.AttackPerDiscard }
+        ?.takeIf { lpc.has("pv") }?.let { ls.logNoteDamage.format((it.damage(lpc.optInt("pv")) + lpc.optInt("pvBonus", 0)).coerceAtLeast(0)) }
+    val cleansed = if (!lpc.has("cleansed")) null else list("cleansed").mapNotNull { k -> AURA_SOURCE[k]?.let { LanguageManager.cardName(it, it) } }
+        .let { if (it.isEmpty()) ls.logNoteNoCurse else ls.logNoteCleanse.format(it.joinToString(", ")) }
+    return listOfNotNull(necro, cleansed, playNotes(ls, list("casts"), list("gate"), list("auras"), list("got"))).joinToString("\n").ifEmpty { null }
 }

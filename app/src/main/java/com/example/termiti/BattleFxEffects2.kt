@@ -211,40 +211,6 @@ internal fun BattleFx.burn(x: Double, y1: Double, w: Double, h: Double, t0: Doub
     }
 }
 
-/** Démon: pařát z trhliny sevře stavbu. */
-internal fun BattleFx.demon() {
-    val b = target; val d = dir; val h = if (b.wall) 300.0 else 430.0; val w = h * I.sparn.w / I.sparn.h; val x = b.cx - d * (if (b.wall) 88 else 150); var age = 0.0; var hit = 0; val T1 = .4; val T2 = .95; val T3 = 1.25; val T4 = 1.42; val T5 = 2.2; val T6 = 2.7; dimTo = .55; val l = light(b.cx - d * 60, GY, 480, 0, 0xFF5A19)
-    fun up() = if (age < T1) 0.0 else if (age < T2) eo((age - T1) / (T2 - T1)) else if (age < T5) 1.0 else 1 - clamp((age - T5) / (T6 - T5)).pow(1.6)
-    fun rt() = if (age < T2) -.22 else if (age < T3) lerp(-.22, -.3, eo((age - T2) / (T3 - T2))) else if (age < T4) lerp(-.3, .3, ((age - T3) / (T4 - T3)).pow(2)) else .3 + .02 * sin(age * 34) * (if (age < T5) 1 else 0)
-    // Zápěstí zaostává za paží (nápřah dozadu, švihnutí do zdi), prsty se rozevřou a pak drtí
-    fun sm(a: Double, z: Double, v: Double) = clamp((v - a) / (z - a)).let { it * it * (3 - 2 * it) }
-    fun wrist() = if (age < T2) lerp(.55, -.12, eo(clamp((age - T1) / (T2 - T1)))) + .07 * sin(age * 7) else if (age < T3 + .05) lerp(-.12, -.62, eo((age - T2) / (T3 + .05 - T2))) else if (age < T4 + .06) lerp(-.62, .5, ((age - T3 - .05) / (T4 + .01 - T3)).pow(1.6)) else if (age < T5) .36 + .14 * exp(-(age - T4) * 6) + .05 * sin(age * 13) else lerp(.36, -.35, eo(clamp((age - T5) / .35)))
-    fun curl() = if (age < T2) lerp(.5, -.12, eo(clamp((age - T1 - .1) / (T2 - T1 - .1)))) + .06 * sin(age * 9) else if (age < T4 - .05) lerp(-.12, -.32, eo((age - T2) / (T4 - .05 - T2))) else if (age < T5) .42 * eo(clamp((age - T4 + .05) / .14)) + .09 * sin(age * 13) else lerp(.42, -.05, clamp((age - T5) / .3))
-    val nx = 10; val ny = 18; val verts = FloatArray((nx + 1) * (ny + 1) * 2)
-    fun bend() {
-        val wa = wrist(); val ca = curl(); var i = 0
-        for (r in 0..ny) for (q in 0..nx) {
-            val u = q / nx.toDouble(); val v = r / ny.toDouble(); var px = (u - .42) * w; var py = (v - 1) * h
-            fun turn(pu: Double, pv: Double, an: Double) { val ox = (pu - .42) * w; val oy = (pv - 1) * h; val c = cos(an); val s = sin(an); val dx = px - ox; val dy = py - oy; px = ox + dx * c - dy * s; py = oy + dx * s + dy * c }
-            turn(.5, .3, ca * sm(.46, .85, u) * (1 - sm(.3, .38, v)))            // prsty shora
-            turn(.48, .43, -ca * .8 * sm(.5, .85, u) * sm(.33, .4, v) * (1 - sm(.5, .58, v)))   // palec zdola
-            turn(.3, .58, wa * (1 - sm(.45, .66, v)))                            // zápěstí
-            turn(.3, .95, wa * .18 * (1 - sm(.6, 1.0, v)))                       // předloktí trochu s ním
-            verts[i++] = px.toFloat(); verts[i++] = py.toFloat()
-        }
-    }
-    cust({ g -> val k = eo(clamp(age / T1)); val a = clamp((T6 + .5 - age) / .5); g.at(b.cx - d * 70, GY + 14) { g.alpha = a; g.img(I.trhlina, -230 * k, -38, 460 * k, 78); g.add { g.alpha = a * .6; g.img(I.trhlina, -230 * k, -38, 460 * k, 78); g.alpha = a * .5 * k; g.img(glow(0xFF5A14), -260, -46, 520, 92) } } }, back = true) { age < T6 + .5 }
-    cust({ g -> val u = up(); if (u > .01) { g.c.save(); g.c.clipRect(-200f, -200f, (W + 200).toFloat(), (GY + 14).toFloat()); g.at(x, GY + 24 + (1 - u) * h, 0.0, d < 0) { g.rot(rt()); bend(); g.alpha = 1.0; g.mesh(I.sparn, nx, ny, verts); g.add { g.alpha = .4 + .12 * sin(T * 8); g.mesh(I.sparn, nx, ny, verts); g.alpha = .4; g.img(glow(0xFF5014), -w * .5, -h * .55, w, h * .6) } }; g.c.restore() } }) { dt ->
-        age += dt; l.i = if (age < T4) clamp(age / T1) * rnd(.6, .85) else max(if (age < T5) .6 else 0.0, l.i - dt)
-        if (age < T6 && R() < dt * 40) flame(b.cx - d * rnd(-40, 190), GY + 16, rnd(50, 100))
-        if (age < T2) { shake = max(shake, 4.0); if (R() < dt * 40) stone(x + rnd(-70, 90), GY, rnd(-120, 120), rnd(-380, -120), rnd(3, 10)); if (R() < dt * 20) dust(x + rnd(-80, 80), GY, 1, .7) }
-        if (age > T1 && age < T6 && R() < dt * 30) spark(x + rnd(-60, 60), GY - rnd(0, h * .7), rnd(-40, 40), rnd(-180, -60), 0xFF8232, gv = -40)
-        if (hit == 0 && age > T4) { hit = 1; snd(FxSnd.VYBUCH, .8); stop = .1; shake = 20.0; b.shake = 16.0; l.i = 1.5; val (cx, cy) = b.P(.5, b.gv - b.hv * .55); explosion(cx, cy, if (b.wall) .5 else .7); scorch(b, cx, cy, .4); onHit(.65) }
-        if (hit > 0 && age < T5) { b.shake = max(b.shake, 5.0); if (R() < dt * 24) { val (fx, fy) = b.spot(.25, .75, .2, .85); flame(fx, fy, rnd(60, 100)) }; if (R() < dt * 20) { val (sx, sy) = b.spot(); stone(sx, sy, rnd(-90, 90), rnd(-120, 20), rnd(3, 9)) }; if (age > T4 + .4 && hit == 1) { hit = 2; shake = 12.0; onHit(1.0) } }
-        if (age > T5) dimTo = 0.0; if (age > T6 + .5) { l.dead = true; false } else true
-    }
-}
-
 internal fun BattleFx.poison() {
     val b = target; val s = src(); val d = dir; val x0 = s.cx + d * 70; val y0 = GY - s.s * .66; val (u, v) = b.surf(.4, .6, .3, .55); val (x1, y1) = b.P(u, v); val F = .75; var t = 0.0; var x = x0; var y = y0; var rot = 0.0; var hit = 0; dimTo = .3; val l = light(x, y, 200, .5, 0x78FF3C)
     cust({ g -> if (t < F) { val z = 58.0; val zh = z * I.banka.h / I.banka.w; g.add { g.alpha = .5; g.blit(glow(0x78FF3C), x, y, 130) }; g.alpha = 1.0; g.at(x, y, rot) { g.img(I.banka, -z / 2, -zh / 2, z, zh) } } }) { dt ->
@@ -345,31 +311,6 @@ private fun BattleFx.drip(x: Double, y: Double) {
         g.alpha = .5 * k; g.line(x, y, x, y1, 0x1E0A32, w)
         g.add { g.alpha = .5 * k; g.line(x, max(y, y1 - 22), x, y1, 0x9646FF, w * .7); g.alpha = .7 * k; g.blit(glow(0xC88CFF), x, y1, w * 4) }
     }) { dt -> t += dt; t < life }
-}
-
-internal fun BattleFx.darkmage() {
-    val b = target; val s0 = src(); val ox = b.cx; val oy = 96.0; var age = 0.0; val E = 2.9; var sx = false; dimTo = .68; val l = light(ox, oy, 620, 0, 0xFF781E)
-    val dia = Path().apply { moveTo(0f, -16f); lineTo(9f, 0f); lineTo(0f, 16f); lineTo(-9f, 0f); close() }
-    val tri = Path().apply { for (t in 0..1) { for (i in 0..3) { val a = i / 3.0 * FX_TAU + t * PI; val x = (cos(a) * 195).toFloat(); val y = (sin(a) * 195).toFloat(); if (i == 0) moveTo(x, y) else lineTo(x, y) } } }
-    cust({ g -> val k = eo(clamp(age / .6)) * clamp((E - age) / .5); if (k > 0) g.add { g.at(ox, oy, sy = .34) { g.alpha = k; g.img(glow(0xFF6414), -330, -330, 660, 660); g.alpha = .9 * k
-        g.arc(0, 0, 250 * k, 0.0, FX_TAU, 0xFF8C32, 8.0); g.arc(0, 0, 205 * k, 0.0, FX_TAU, 0xFF8C32, 4.0); g.arc(0, 0, 120 * k, 0.0, FX_TAU, 0xFF8C32, 5.0)
-        for (i in 0 until 12) g.at(cos(i / 12.0 * FX_TAU + T * .5) * 228 * k, sin(i / 12.0 * FX_TAU + T * .5) * 228 * k, i / 12.0 * FX_TAU + T * .5) { g.path(dia, 0xFFBE6E) }
-        g.at(0.0, 0.0, -T * .8, sx = k, sy = k) { g.alpha = .7 * k; g.path(tri, 0xFFA046, 3.0) } } } }, back = true) { age < E }
-    for (i in 0..10) {
-        val big = i == 10; val x0 = if (big) ox else ox + rnd(-190, 190); val (u, v) = if (big) b.surf(.45, .55, .4, .55) else b.surf(.22, .78, .14, .75); val (tx, ty) = b.P(u, v); val w = if (big) 58.0 else rnd(26, 38); val h = w * I.obsidian.h / I.obsidian.w; var t = -(.65 + i * .12 + rnd(0, .04)); var st = 0.0
-        cust({ g ->
-            if (t < -.45) return@cust
-            if (t < 0) { val k = clamp((t + .45) / .35); g.alpha = k; g.img(I.obsidian, x0 - w / 2, oy + 20 - (1 - k) * 40 - h * .6, w, h); g.add { g.alpha = .6 * k; g.blit(glow(0xFF781E), x0, oy + 20, 90) } }
-            else { val e = clamp(t / .18).pow(1.5); val x = lerp(x0, tx, e); val y = lerp(oy + 20, ty, e); val a = atan2(ty - oy - 20, tx - x0) - PI / 2; g.alpha = if (st > 0) clamp((1.4 - st) / .4) else 1.0; g.at(x, y, a) { g.img(I.obsidian, -w / 2, -h * .92, w, h); if (st == 0.0) g.add { g.rot(-PI / 2); g.alpha = .7; g.img(I.beam, 20, -18, 300, 36) } }; if (st > 0) g.add { g.alpha = .5 * clamp((1.4 - st) / .8); g.blit(glow(0xFF781E), x, y, 110) } }
-        }) { dt ->
-            t += dt
-            if (st > 0) { st += dt; st < 1.4 } else {
-                if (t > .18) { snd(FxSnd.KRYSTAL, if (big) 1.0 else .6); if (big) snd(FxSnd.TEMNY, 1.33); st = .001; stop = max(stop, if (big) .1 else .015); shake = max(shake, if (big) 22.0 else 8.0); b.shake = if (big) 16.0 else 8.0; light(tx, ty, if (big) 520 else 240, if (big) 1.5 else .8, 0xFF8C32, 4.5); repeat(if (big) 40 else 12) { val q = rnd(0, FX_TAU); val z = rnd(80, 480); spark(tx, ty, cos(q) * z, sin(q) * z - 80, pickC(0xFF963C, 0xFFD282)) }; repeat(if (big) 18 else 5) { stone(tx, ty, rnd(-240, 240), rnd(-340, -20), rnd(3, 10)) }; crack(b, u, v, if (b.wall) .7 else if (big) .55 else .3, 3.6); if (big) { explosion(tx, ty, .55); flash = .05; flashC = 0xFF963C }; onHit(if (big) 1.0 else (i + 1) * .06) }
-                true
-            }
-        }
-    }
-    cust { dt -> age += dt; l.i = if (age < E - .5) clamp(age / .6) * rnd(.4, .6) else max(0.0, l.i - dt * 2); if (age < .7 && R() < dt * 50) { val a = rnd(0, FX_TAU); spark(ox + cos(a) * 300, oy + sin(a) * 100, -cos(a) * 500, -sin(a) * 170, 0xFF963C, .5, 0, drag = 0) }; if (age > 2.3 && !sx) { sx = true; stream(b, s0, 0.0, .7, 40.0, false); steal(listOf(0 to 3, 1 to 3, 2 to 3), .06, ""); at(1) { onHeal() } }; if (age > E - .4) dimTo = 0.0; if (age > E + .5) { l.dead = true; false } else true }
 }
 
 // ── Země a vojsko ────────────────────────────────────────────────────────────
@@ -760,7 +701,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "151" to hp { livingWall() }, "152" to hp { necro() }, "153" to res { transmute() }, "154" to hp { hydraNecks() }, "155" to hp { hydraBite() },
     "156" to res { wardRise() }, "C47" to hp { rift() },
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
-    "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { warcry() }, "C50" to hp { poison() }, "176" to res { leechThrow() }, "177" to hp { poison() },
+    "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { bloodMoon() }, "C50" to hp { poison() }, "176" to res { leechThrow() }, "177" to hp { poison() },
     "178" to build { plansOnly() }, "179" to hp { slash(dir, .9, 0.0, 7) }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2); at(2.1) { snd(FxSnd.SEK, .9); snd(FxSnd.TEZKY, .6) } },
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch() },
     // Sinister: bouře chaosu (útok), pak nad soupeřovým hradem 3 víry kleteb v jeho barvách (fialová, zelená, purpurová)
@@ -769,7 +710,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "185" to res { darkCodex() }, "186" to res { cursedCrown() }, "187" to hp { slash(dir, 1.0, 0.0, 7); at(1.0) { horn() } },
     // Podpora aur a kleteb (BattleFxEffects7.kt)
     "188" to hp { soulHunter() }, "189" to hp { bannerman() }, "190" to build { runeMason() }, "191" to build { cursedGate() }, "192" to res { curseBook() }, "193" to res { runeAwakening() }, "194" to hp { shrineBreaker() }, "195" to res { runeThief() },
-    "196" to hp { poisonArrow() }, "197" to build { earthwork(); mudRoad() },
+    "196" to hp { poisonArrow() }, "197" to build { earthwork(); mudRoad() }, "198" to hp { giantSpider() }, "199" to hp { webShot() },
     "160" to build { aegis(false, 0xFF8C32); repeat(12) { at(rnd(.15, 1.0)) { val (x, y) = target.spot(.2, .8, .02, .25); flame(x, y, rnd(40, 70)) } } },
     "161" to res { forge() }, "162" to res { observatory() }, "163" to res { cripple() }, "C51" to hp { quake() }, "165" to res { memory() }, "166" to hp { slash(dir, .78, 0.0, 0) }, "167" to res { raiseDead() }, "168" to res { legion() }, "175" to hp { legion(); slash(dir, .95, 1.3, 0); at(1.9) { snd(FxSnd.SEK, .9); snd(FxSnd.KOV, .7) } }, "169" to hp { dragon(3) }, "170" to res { grimoire() }, "171" to res { shrine() }, "172" to res { quarry() }, "173" to res { eternalFlame() }, "174" to build { altarLight() },
     "149" to build { temple() }, "150" to build { crates(true, 5) },

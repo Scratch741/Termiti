@@ -1,0 +1,129 @@
+{
+ "popis": "Pózy Temného mága L01 (comfy_edit, Qwen Image Edit 2.1, enhance=false); prsty opraví a snímky dopočítá tools/fx_mag.py. fx_mag_r* byly pokusy o opravu prstů generátorem, nepoužité.",
+ "polozky": [
+  {
+   "name": "fx_mag_g0",
+   "images": [
+    "C:/Users/Scratch/AndroidStudioProjects/Termiti/app/src/main/res/drawable/art_darkmage.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7101,
+   "count": 4,
+   "vybrano": "v2",
+   "prompt": "Remove the throne, the crystals, the candles, the hall, the smoke and the glowing circle. Keep exactly the same dark mage: the same black hooded robe with gold-trimmed shoulder cape, the same completely black empty void inside the hood with no face, the same burning orange runes on the chest and on the long front panel, the same belt. He now floats upright in the air, tall and majestic, full body visible from the top of the hood to the tattered lower hem of the robe, turned slightly to the right. Both arms hang low and slightly away from the body, bony hands glowing with orange embers. The bottom of the robe is torn and dissolves into black smoke, no feet. Same painterly dark fantasy style. Plain flat light gray background, nothing else in the picture."
+  },
+  {
+   "name": "fx_mag_g1",
+   "images": [
+    "fx_mag_g0_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7201,
+   "count": 2,
+   "vybrano": "v1",
+   "prompt": "Change only the pose of the arms: the same hooded dark mage spreads both arms wide to the sides at chest height, elbows slightly bent, palms turned up, burning orange bony hands with spread fingers, wide sleeves hanging down. Keep exactly the same hood with black empty void, same robe with orange runes, same torn smoky hem, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_mag_g2",
+   "images": [
+    "fx_mag_g0_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7301,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the arms and head: the same hooded dark mage raises both arms high above his head towards the sky, summoning dark power, burning orange bony hands with spread fingers above the hood, wide sleeves sliding down, hood tilted slightly up. Keep exactly the same hood with black empty void, same robe with orange runes, same torn smoky hem, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_mag_g3",
+   "images": [
+    "fx_mag_g0_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7401,
+   "count": 2,
+   "vybrano": "v1",
+   "prompt": "Change only the pose of the arms and torso: the same hooded dark mage turns to the right side of the picture and thrusts one straight arm out to the right at shoulder height, burning orange open hand at the end casting a spell, the other arm is pulled back behind him to the left with a burning clenched hand. Keep exactly the same hood with black empty void, same robe with orange runes, same torn smoky hem, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_mag_g4",
+   "images": [
+    "fx_mag_g0_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7501,
+   "count": 2,
+   "vybrano": "-",
+   "prompt": "Change only the pose of the arms and torso: the same hooded dark mage leans forward to the right side of the picture and thrusts both straight arms out to the right at chest height, both burning orange open hands side by side releasing a huge beam of power, sleeves blown back to the left. Keep exactly the same hood with black empty void, same robe with orange runes, same torn smoky hem blown to the left, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_mag_g5",
+   "images": [
+    "fx_mag_g0_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7601,
+   "count": 2,
+   "vybrano": "v1",
+   "prompt": "Change only the pose of the arms and head: the same hooded dark mage bows his head and crosses both arms tightly on his chest, burning orange hands on his shoulders, robe wrapped around him. Keep exactly the same hood with black empty void, same robe with orange runes on the long front panel, same torn smoky hem, same place, same size and scale, same painterly style, plain flat light gray background."
+  },
+  {
+   "name": "fx_mag_g7",
+   "images": [
+    "fx_mag_g4_v1.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7701,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Remove the beam of fire and all flames and sparks in front of the hands. Keep only the hooded dark mage with both arms stretched out to the right, his burning orange bony hands with open spread fingers clearly visible with nothing in front of them. Keep everything else exactly the same: hood, robe, runes, sleeves blown back, torn smoky hem, position, size, plain flat light gray background."
+  },
+  {
+   "name": "fx_mag_g6",
+   "images": [
+    "fx_mag_g0_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 7801,
+   "count": 2,
+   "vybrano": "v2",
+   "prompt": "Change only the pose of the arms: the same hooded dark mage, chest facing the viewer, thrusts his arm on the right side of the picture straight out to the right and slightly up, burning orange open hand with spread fingers casting a spell. His other arm on the left side of the picture is bent and raised, burning hand next to his shoulder ready to strike. Keep exactly the same hood with black empty void looking to the right, same robe with orange runes, same torn smoky hem, same place, same size and scale, same painterly style, plain flat light gray background. Both hands fully visible inside the picture."
+  },
+  {
+   "name": "fx_mag_r1",
+   "images": [
+    "fx_mag_g1_v1.png",
+    "fx_mag_g6_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 8101,
+   "count": 3,
+   "vybrano": "-",
+   "prompt": "Repaint only the two hands in <image1>: anatomically correct open human hands, each hand has exactly five fingers, one thumb and four long separate fingers, all clearly visible and spread, palms up, the same burning orange glow like the raised hand in <image2>. Keep everything else in <image1> exactly the same: pose, arms, hood, robe, runes, hem, position, size, plain light gray background."
+  },
+  {
+   "name": "fx_mag_r3",
+   "images": [
+    "fx_mag_g3_v1.png",
+    "fx_mag_g6_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 8201,
+   "count": 3,
+   "vybrano": "-",
+   "prompt": "Repaint only the outstretched hand on the right in <image1>: an anatomically correct open human hand with exactly five fingers, one thumb and four long separate fingers, all clearly visible and widely spread, casting a spell to the right, the same burning orange glow like the raised hand in <image2>. Keep everything else in <image1> exactly the same: pose, arms, fist, hood, robe, runes, hem, position, size, plain light gray background."
+  },
+  {
+   "name": "fx_mag_r7",
+   "images": [
+    "fx_mag_g7_v2.png",
+    "fx_mag_g6_v2.png"
+   ],
+   "size": "1024x1280",
+   "seed": 8301,
+   "count": 3,
+   "vybrano": "-",
+   "prompt": "Repaint only the two outstretched hands in <image1>: anatomically correct open human hands, each hand has exactly five fingers, one thumb and four long separate fingers, all clearly visible and spread, casting a spell to the right, the same bright burning orange glow like the raised hand in <image2>. Keep everything else in <image1> exactly the same: pose, arms, hood, robe, runes, sleeves blown back, hem, position, size, plain light gray background."
+  }
+ ]
+}

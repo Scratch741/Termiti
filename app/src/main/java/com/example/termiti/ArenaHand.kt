@@ -119,6 +119,7 @@ fun ArenaHand(
     onLongPressCard: ((Card) -> Unit)?,
     /** Hradby soupeře (✓/✗ u Průlomu). */
     oppWallHp: Int? = null,
+    oppCursed: Boolean = false,
     animateDraws: Boolean,
     canDiscard: Boolean,
     zoomed: Boolean,
@@ -238,7 +239,7 @@ fun ArenaHand(
                 val playable   = isPlayerTurn && affordable && (tutorialCardBaseId == null || card.baseId == tutorialCardBaseId)
                 val discardOk  = isPlayerTurn && canDiscard
 
-                val met = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp)
+                val met = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp, oppCursed)
                 val light = if (dragMode) handLight(card, playable, met) else null
 
                 val conjureIdx = remember(card.id) { newIds.filter { it in conjured }.indexOf(card.id) }

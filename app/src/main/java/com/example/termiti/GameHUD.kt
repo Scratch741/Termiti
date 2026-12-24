@@ -59,7 +59,9 @@ internal fun cardConditionMet(
     oppResources: Map<ResourceType, Int> = emptyMap(),
     lastPlayedType: String? = null,
     /** Hradby soupeře – pro Průlom ([CardEffect.Breakthrough]): útok zasáhne hrad, jen když je přeroste. null = neznámé. */
-    oppWallHp: Int? = null
+    oppWallHp: Int? = null,
+    /** Je na soupeři kletba (Obří pavouk)? */
+    oppCursed: Boolean = false
 ): Boolean? {
     val src = card.fxSource().effects   // Zrcadlo / Klon / Shapeshifter: efekty kopírované karty
     if (oppWallHp != null && src.any { it is CardEffect.Breakthrough }) {
@@ -74,6 +76,7 @@ internal fun cardConditionMet(
     return conditionalEffects.all { ce ->
         when (val c = ce.condition) {
             is Condition.ResourceAbove            -> (resources[c.type] ?: 0) > c.threshold
+            is Condition.OpponentCursed           -> oppCursed
             is Condition.WallAbove                -> wallHp   > c.threshold
             is Condition.WallBelow                -> wallHp   < c.threshold
             is Condition.CastleAbove              -> castleHp > c.threshold
@@ -526,6 +529,7 @@ fun HandPanel(
     oppResources: Map<ResourceType, Int> = emptyMap(),
     lastPlayedType: String? = null,
     oppWallHp: Int? = null,
+    oppCursed: Boolean = false,
     onLongPressCard: ((Card) -> Unit)? = null,
     animateDraws: Boolean = true,    // false = review mód (přepínání rukou nemá „přilétat")
     canDiscard: Boolean = true,      // false = zahození už v tomto kole použito (1× za kolo)
@@ -635,7 +639,7 @@ fun HandPanel(
                             handBounds = { handRect },
                             onPlay     = { onPlayCard(card) },
                             onDiscard  = { onDiscardCard(card) },
-                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp),
+                            conditionMet = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp, oppCursed),
                             xPreview   = cardPreviewInput(card, playerResources)
                         ) else Modifier)
                         .graphicsLayer { if (flightState?.isHiddenByDrag(card.id) == true) alpha = 0f }
@@ -672,7 +676,8 @@ fun HandPanel(
                             playerCastleHp,
                             oppResources,
                             lastPlayedType,
-                            oppWallHp
+                            oppWallHp,
+                            oppCursed
                         )
                     )
                     if (tutorialCardBaseId != null && card.baseId == tutorialCardBaseId) {

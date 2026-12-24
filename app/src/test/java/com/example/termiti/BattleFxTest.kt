@@ -26,6 +26,7 @@ class BattleFxTest {
                 Spr::class.java            -> put(a, f, Img(bmp))
                 Array<Spr>::class.java     -> put(a, f, Array<Spr>(4) { Img(bmp) })
                 Bitmap::class.java         -> put(a, f, bmp)
+                FxFrames::class.java       -> put(a, f, FxFrames(null, "", 1))
                 HashMap::class.java        -> put(a, f, HashMap<Int, Spr>())
             }
         }
@@ -56,7 +57,7 @@ class BattleFxTest {
             e.onHit = { if (it > f) f = it }
             cf.run(e)
             while (e.acting && t < 8) { e.step(1 / 60.0); e.drawBack(c); e.drawFront(c); t += 1 / 60.0 }
-            if (t >= 4.5) bad += "$tag trvá $t"
+            if (t >= (if (id == "L01") 7.8 else 4.5))   // server zastaví čas nejvýš na 8 s bad += "$tag trvá $t"
             if (cf.aim != FxAim.NONE && abs(f - 1) > 1e-6) bad += "$tag zásah $f"
             while (e.busy && t < 20) { e.step(1 / 60.0); e.drawFront(c); t += 1 / 60.0 }
             if (t >= 14) bad += "$tag nedohasl"

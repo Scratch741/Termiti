@@ -119,7 +119,12 @@ data class Card(
      * Prázdný seznam = karta se chová jako dřív (zahození beze zvláštního efektu).
      * UI zobrazí lebku jako varování, že zahození není "zadarmo".
      */
-    val discardEffects: List<CardEffect> = emptyList()
+    val discardEffects: List<CardEffect> = emptyList(),
+    /**
+     * Hodnota, se kterou se karta opravdu zahrála („ **(24)**“ – Nekromant, X-karty, Živá hradba, Momentum).
+     * Nese ji jen podoba pro zobrazení (odhazovací slot, historie, log), ne karta v balíčku. Null = nic.
+     */
+    val playedValue: String? = null
 ) {
     /**
      * Skutečná cena, která se platí a zobrazuje.

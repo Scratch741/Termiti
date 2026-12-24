@@ -580,23 +580,24 @@ fun cardPreviewInput(card: Card, resources: Map<ResourceType, Int>): Int? {
     }
 }
 
-fun xPreviewSuffix(card: Card, available: Int?): String {
+/** [bonus] = bonus − malus poškození hrajícího (Krvavý měsíc, Ochromení); počítá se do všech útoků. */
+fun xPreviewSuffix(card: Card, available: Int?, bonus: Int = CardPreview.dmgBonus): String {
     if (available == null) return ""
     val effects = card.fxSource().effects
     if (!card.isXCost) {
         val per = effects.firstNotNullOfOrNull { it as? CardEffect.AttackPerDiscard }
         return when {
-            per != null -> " **(${per.damage(available)})**"
-            effects.any { it is CardEffect.WallStrike } -> " **($available)**"
+            per != null -> " **(${(per.damage(available) + bonus).coerceAtLeast(0)})**"
+            effects.any { it is CardEffect.WallStrike } -> " **(${(available + bonus).coerceAtLeast(0)})**"
             effects.any { it is CardEffect.MomentumAttack } -> effects.firstNotNullOf { it as? CardEffect.MomentumAttack }
-                .let { m -> " **(${(m.base + available * m.bonusPerAttack + CardPreview.dmgBonus).coerceAtLeast(0)})**" }
+                .let { m -> " **(${(m.base + available * m.bonusPerAttack + bonus).coerceAtLeast(0)})**" }
             else -> ""
         }
     }
     val n = effects.firstNotNullOfOrNull { fx ->
         when (fx) {
-            is CardEffect.XScaledAttackPlayer -> available / fx.divisor
-            is CardEffect.XScaledAttackCastle -> available / fx.divisor
+            is CardEffect.XScaledAttackPlayer -> (available / fx.divisor + bonus).coerceAtLeast(0)
+            is CardEffect.XScaledAttackCastle -> (available / fx.divisor + bonus).coerceAtLeast(0)
             is CardEffect.XScaledBuildCastle  -> available / fx.divisor
             is CardEffect.XScaledDualResource -> available / fx.divisor
             else -> null
@@ -935,7 +936,7 @@ private fun CardViewTextured(
         ) {
             // Dlouhý popis se nevejde → písmo se plynule zmenší, dokud se nevejde celý (autoSize); bez useknutí „…“
             BasicText(
-                parseCardDesc(boostedDescription(card) + xPreviewSuffix(card, xPreview)),
+                parseCardDesc(boostedDescription(card) + (card.playedValue ?: xPreviewSuffix(card, xPreview))),
                 modifier = Modifier.fillMaxWidth().heightIn(max = 34.dp),
                 autoSize = TextAutoSize.StepBased(minFontSize = 4.5.sp, maxFontSize = 7.sp, stepSize = 0.25.sp),
                 overflow = TextOverflow.Ellipsis,
@@ -1204,7 +1205,7 @@ fun CardFullPreviewOverlay(
             ) {
                 // Dlouhý popis se nevejde → písmo se plynule zmenší, dokud se nevejde celý (autoSize); bez useknutí „…“
                 BasicText(
-                    parseCardDesc(boostedDescription(card) + xPreviewSuffix(card, xPreview)),
+                    parseCardDesc(boostedDescription(card) + (card.playedValue ?: xPreviewSuffix(card, xPreview))),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 76.dp),
                     autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 0.5.sp),
                     overflow = TextOverflow.Ellipsis,

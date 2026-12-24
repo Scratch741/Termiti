@@ -1,0 +1,152 @@
+[
+ {
+  "id": "banner_spider",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, deep violet cloth, a straight bottom edge torn into ragged tatters with thin silver cobwebs, dull silver trim, in the upper half of the cloth one large bold simple emblem: a large silver spider seen from above with long legs. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_storm",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, bright steel blue cloth, a zigzag bottom edge cut into three sharp points, pale gold trim, in the upper half of the cloth one large bold simple emblem: a jagged golden lightning bolt striking from a dark cloud. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_boar",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, brick red and cream vertically halved two-colour cloth, a straight horizontal bottom edge with a thick golden fringe, dark iron studded leather trim, in the upper half of the cloth one large bold simple emblem: a black charging boar head with big ivory tusks seen from the side. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_hourglass",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, sand beige cloth, a single long pointed bottom end with one large tassel, dark bronze trim, in the upper half of the cloth one large bold simple emblem: a dark brown hourglass with small wings. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_frost",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, icy white and pale cyan cloth, a rounded semicircular bottom edge with hanging icicles, silver trim, in the upper half of the cloth one large bold simple emblem: a large dark blue six-pointed snowflake crystal. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "banner_toxic",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, acid lime green and black diagonal striped cloth, a bottom edge cut into two uneven torn tongues, rusty chain trim, in the upper half of the cloth one large bold simple emblem: a black scorpion with a raised tail. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ },
+ {
+  "id": "avatar5_kocka",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Close-up face of a sleek black cat with huge amber eyes and a small golden bell collar, looking straight ahead, warm candle light from the left. Palette: amber, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_zaba",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Side view of a fat bright green toad wearing a tiny golden crown, sitting on a mossy stone, wet shiny skin, teal swamp light. Palette: bright green, gold, teal. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_sasek",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Front view of a sinister grinning court jester with white face paint and a two-pointed red and yellow cap with bells, tilted head, magenta light. Palette: magenta, yellow, white. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_krystal",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "A cluster of sharp glowing pink and turquoise crystals growing out of cracked black rock, macro still life, no character. Palette: pink, turquoise, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_ork",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Three-quarter view of an orc war chief woman with green skin, small tusks, white war paint and a mohawk of red hair, golden sunset light. Palette: olive green, orange, red. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_lich",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Side profile of an ancient lich king with thin parchment skin, a tall icy crown and pale blue fire burning in the eye socket, looking to the left. Palette: ice blue, bone white, navy. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_pavouk",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Extreme close-up of a hairy giant spider face with eight glossy ruby eyes and wet fangs. Palette: ruby red, violet, black. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "avatar5_rytirka",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 2,
+  "cut": false,
+  "prompt": "Bust of a paladin woman with short blonde hair and a scar over the cheek, polished white and gold armour, sun halo behind her head, bright morning light, eyes raised up. Palette: white, gold, sky blue. Game avatar portrait, painterly brush strokes, centered, bold silhouette readable when small, strong single light source, uncluttered dark background, no text, no letters, no frame. dark fantasy oil painting with visible painterly brushwork, moody atmosphere"
+ },
+ {
+  "id": "banner_scorpion",
+  "size": [
+   704,
+   1408
+  ],
+  "count": 2,
+  "cut": true,
+  "prompt": "A single medieval heraldic banner hanging straight down from a short dark iron horizontal rod at the very top, front view, flat, perfectly vertical, plain solid acid lime green cloth, a bottom edge cut into two uneven torn tongues, black trim, in the upper half of the cloth one large bold simple emblem: a black scorpion with a raised tail. Soft cloth folds, saturated rich colour. The whole banner from rod to tassels is visible and fills the height of the image, plain light grey background, isolated object. dark fantasy oil painting with visible painterly brushwork, moody atmosphere. No text, no letters, no frame, no border."
+ }
+]

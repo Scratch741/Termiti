@@ -134,9 +134,10 @@ fun GameScreen(
     // Karty zahrané během dolízávání: čekají na bojišti, ruka zůstává barevná a počítá s jejich cenou
     val playQueue     by viewModel.playQueue
     val drawingInTurn by viewModel.drawingInTurn
+    val endQueued     by viewModel.endQueued
     val cardDensity   = LocalDensity.current.density
     val inTurn        = state.activePlayer == ActivePlayer.PLAYER || drawingInTurn
-    val handOpen      = inTurn && gameOver == null && PlayQueue.open(playQueue)
+    val handOpen      = inTurn && gameOver == null && !endQueued && PlayQueue.open(playQueue)
     val canDiscardNow = !viewModel.playerDiscardUsed.value && state.activePlayer == ActivePlayer.PLAYER && playQueue.isEmpty()
     fun playFromHand(card: Card) {
         viewModel.playFromHand(card)
@@ -375,19 +376,20 @@ fun GameScreen(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
                 )
             } else {
+                val canEnd = (active || drawingInTurn) && !endQueued   // i během dolízávání: tah skončí hned po něm
                 val isGameEnding = active && viewModel.waitEndsGame(state)
                 ArenaEndTurnButton(
                     label    = when {
+                        !canEnd      -> s.opponentTurn
                         isComboTurn  -> s.endCombo
                         isGameEnding -> s.endGame
-                        active       -> s.endTurn
-                        else         -> s.opponentTurn
+                        else         -> s.endTurn
                     },
                     round    = "${s.round} ${state.currentTurn}",
-                    active   = active,
+                    active   = canEnd,
                     glow     = if (isComboTurn) ChaosOrange else Gold,
                     hint     = noMoves,
-                    onClick  = if (active) { { if (isComboTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
+                    onClick  = if (canEnd) { { if (isComboTurn || drawingInTurn) viewModel.endPlayerTurn() else viewModel.waitTurn() } } else null,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 0.dp)
                 )
             }
@@ -410,6 +412,7 @@ fun GameScreen(
                 playerCastleHp  = handOwner.castleHP,
                 oppResources    = handOpp.resources,
                 oppWallHp       = handOpp.wallHP,
+                oppCursed       = handOpp.cursed,
                 lastPlayedType  = handOwner.lastPlayedType,
                 onLongPressCard = { cardPreview = it },
                 animateDraws    = gameOver == null && !skipHandDeal,

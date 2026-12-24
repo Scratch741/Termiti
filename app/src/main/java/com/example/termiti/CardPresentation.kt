@@ -618,7 +618,7 @@ object CardPresentation {
         "193" to CardPres("**Rozhodnutí:** Spusť 1 auru ze hry. | **Zahození:** zamíchej 2 karty s aurou.",
             R.drawable.art_probuzeni_run, "Magie",
             artScale = 0.80f),
-        "194" to CardPres("Zaútočí za 7. Zruš soupeři náhodnou auru.",
+        "194" to CardPres("Zaútočí za 7. Zruš soupeři náhodnou auru.\n[Combo]",
             R.drawable.art_boritel_svatyni, "Útok",
             artScale = 0.80f),
         "195" to CardPres("**Rozhodnutí:** Ukradni soupeři 1 auru. Pokud žádnou nemá, chaos +3.",
@@ -631,6 +631,13 @@ object CardPresentation {
         "197" to CardPres("Hradby +6. **Kletba (2):** poškození −2.",
             R.drawable.art_rozbahnena_cesta, "Stavba",
             artScale = 0.80f, soundResId = R.raw.rozbahnena_cesta),
+        // Pavouci (2026-12-23); arty tools/art_batches/pavouci.json, zvuky tools/zvuk_karty_pavouci.py
+        "198" to CardPres("Zaútočí za 9. Pokud má soupeř kletbu, zaútočí za dalších 7. | **Zahození:** zamíchej kletbu do balíčku.",
+            R.drawable.art_obri_pavouk, "Útok",
+            artScale = 0.80f, soundResId = R.raw.obri_pavouk),
+        "199" to CardPres("Zaútočí za 4. **Kletba (2):** jen 1 karta za tah.",
+            R.drawable.art_pavouci_sit, "Útok",
+            artScale = 0.80f, soundResId = R.raw.pavouci_sit),
 
         "108" to CardPres("**Rozhodnutí:** Nahlédni do soupeřova balíku a zahoď 1 kartu.",
             R.drawable.art_likvidace, "Chaos",

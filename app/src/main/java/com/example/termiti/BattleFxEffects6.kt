@@ -18,7 +18,8 @@ import kotlin.math.sin
  * Hydra: před cílem se rozlije bažinatá tůň a vynoří se z ní jeden mohutný šupinatý tvor (`fx_hydra_telo`)
  * se třemi krky z ramen (`fx_hydra1..3`). Krky se zakývají, jeden po druhém se napřáhnou a zakousnou
  * do stavby (tělo se s každým kousnutím pohne dopředu), pak se celá hydra stáhne zpátky pod hladinu.
- * Krk se otáčí kolem paty v ramenou; pod hladinou se sprity oříznou.
+ * Krk se ohýbá na síti: pata zůstává nehybně schovaná v ramenou, otáčí a natahuje se až část nad ní.
+ * Pod hladinou se sprity oříznou.
  */
 internal fun BattleFx.hydraNecks() {
     val b = target; val d = dir; val sc = (b.s / 200.0).coerceIn(.8, 1.3)
@@ -39,7 +40,7 @@ internal fun BattleFx.hydraNecks() {
     fun lift(h: Double) = (1 - rise()) * h
     val rootY = GY + 12 - bh * vis + bh * .3           // horní obrys ramen
     // Poloha krku i: pata (px, py), natočení r, rozměry spritu (w, h)
-    class Pose(val px: Double, val py: Double, val r: Double, val w: Double, val h: Double)
+    class Pose(val px: Double, val py: Double, val r: Double, val w: Double, val h: Double, val k: Double, val mx: Double, val my: Double)
     fun pose(i: Int): Pose {
         val im = I.hydra[i]; val h = hgt[i] * sc; val w = im.w * h / im.h
         val p0x = bx + d * (off[i] + surge()); val p0y = rootY + 26 + lift(bh * vis + h * .95)
@@ -55,7 +56,17 @@ internal fun BattleFx.hydraNecks() {
         // když natažení nestačí, pata se posune jen málo (zůstane u těla)
         val rest = (1 - k * hypot(mx, my) / hypot(tx, ty)).coerceIn(0.0, .18)
         val r = lerp(idle + wind, rb, lunge) + (if (q in .12..0.3) sin(q * 90) * .03 else 0.0)
-        return Pose(p0x + (hits[i].x - p0x) * rest * lunge, p0y + (hits[i].y - p0y) * rest * lunge, r, w * sx, h * sx)
+        return Pose(p0x, p0y, r, w, h, sx, (hits[i].x - p0x) * rest * lunge, (hits[i].y - p0y) * rest * lunge)
+    }
+    val nx = 4; val ny = 16; val mesh = FloatArray((nx + 1) * (ny + 1) * 2)
+    fun neck(g: G, i: Int) {
+        val p = pose(i); var n = 0
+        for (row in 0..ny) for (c in 0..nx) {
+            val v = row / ny.toDouble(); val e = clamp((1 - v - .16) / .34); val s = e * e * (3 - 2 * e)      // 0 = pata, 1 = volná část krku
+            val x = d * (c / nx.toDouble() - baseU[i]) * p.w; val y = -(1 - v) * p.h; val k = lerp(1.0, p.k, s); val a = p.r * s
+            mesh[n++] = (p.px + p.mx * s + (x * kotlin.math.cos(a) - y * sin(a)) * k).toFloat(); mesh[n++] = (p.py + p.my * s + (x * sin(a) + y * kotlin.math.cos(a)) * k).toFloat()
+        }
+        g.mesh(I.hydra[i], nx, ny, mesh)
     }
     val order = intArrayOf(0, 1, 2)                    // vzdálenější krk vzadu
     cust({ g ->
@@ -68,7 +79,7 @@ internal fun BattleFx.hydraNecks() {
         g.c.save(); g.c.clipRect((-W).toFloat(), -4000f, (2 * W).toFloat(), (GY + 12).toFloat())
         if (ri > 0) {
             g.alpha = clamp(ri * 3)
-            for (i in order) { val p = pose(i); g.at(p.px, p.py, p.r, d < 0) { g.img(I.hydra[i], -p.w * baseU[i], -p.h, p.w, p.h) } }
+            for (i in order) neck(g, i)
             // tělo přes paty krků: ramena (pravý okraj spritu) u bx
             val by = GY + 12 - bh * vis + lift(bh * vis + 20) + sin(t * 2.1) * 3
             g.at(bx + d * surge() * .6, by, 0.0, d < 0) { g.img(tb, -bw * .9, 0.0, bw, bh) }
@@ -107,8 +118,40 @@ internal fun BattleFx.masonsTick() { mason(true, 3) }
 internal fun BattleFx.campTick() { volley(7, true) }
 
 /** Tik Krvavého měsíce: rudá záře a pulz nad vlastním hradem (útoky v tomto tahu silnější). */
+/**
+ * Krvavý měsíc: celé pozadí zrudne, za hrady vyjde krvavý měsíc ([BattleFx.sky]) a jeho rudý paprsek udeří
+ * do soupeře. Pak měsíc zase zapadne.
+ */
+internal fun BattleFx.bloodMoon() {
+    val b = target; val hitY = GY - b.s * .5; var t = 0.0; val H1 = 1.45; val E = 3.0; dimTo = .25; skyTo = 1.0; moonSide = -dir
+    val l = light(b.cx, hitY, 480, 0, 0xFF3A1E)
+    cust({ g ->
+        val k = clamp((t - H1 + .22) / .2) * clamp((H1 + .55 - t) / .4)
+        if (k > 0) {
+            val dx = b.cx - moonX; val dy = hitY - moonY; val len = kotlin.math.hypot(dx, dy); val a = kotlin.math.atan2(dy, dx)
+            g.add { g.at(moonX, moonY, a) {
+                g.alpha = .55 * k; g.img(glow(0xFF2A14), -60.0, -85.0, len + 170, 170.0)
+                g.alpha = .75 * k; g.img(glow(0xFF8250), -20.0, -26.0, len + 60, 52.0)
+            } }
+        }
+    }) { dt ->
+        t += dt; l.i = if (t < H1) .25 * clamp(t / 1.0) else max(0.0, l.i - dt * .8)
+        // Rudý popel stoupá po celém bojišti
+        if (t < 2.4 && R() < dt * 34) spark(rnd(0, W), GY + rnd(-20, 30), rnd(-30, 30), rnd(-190, -70), pickC(0xFF4628, 0xFF8C46), rnd(.8, 1.5), 0)
+        if (t > 2.35) { dimTo = 0.0; skyTo = 0.0 }
+        if (t > E) { l.dead = true; false } else true
+    }
+    at(H1) {
+        snd(FxSnd.TEZKY, .8); stop = .06; shake = max(shake, 13.0); b.shake = 14.0; l.i = 1.4; flash = .06; flashC = 0xFF3C1E
+        repeat(9) { spr(pick(I.bloodFire), b.cx + rnd(-50, 50), hitY + rnd(-40, 40), rnd(50, 80), rnd(150, 220), rnd(.5, .8), rnd(-160, 160), rnd(-140, 60), drag = 1.4, add = R() < .5, al = .6, vr = rnd(-3, 3), fi = .1) }
+        repeat(26) { val a = rnd(0, 2 * PI); spark(b.cx, hitY, cos(a) * rnd(90, 420), sin(a) * rnd(90, 380), pickC(0xFF4628, 0xFFA05A)) }
+        repeat(3) { val (q, z) = b.surf(); crack(b, q, z, if (b.wall) .6 else .32) }
+        onHit(1.0)
+    }
+}
+
 internal fun BattleFx.moonTick() {
-    val s = src(); val x = s.cx; val y = GY - s.s * .9; var t = 0.0; val E = 1.3; dimTo = .25
+    val s = src(); val x = s.cx; val y = GY - s.s * .9; var t = 0.0; val E = 1.6; dimTo = .2; skyTo = .85; moonSide = -dir   // měsíc na chvíli znovu vyjde
     val l = light(x, y, 360, 0, 0xFF2A2A)
     snd(FxSnd.TEMNY, .55)
     cust({ g ->
@@ -120,7 +163,7 @@ internal fun BattleFx.moonTick() {
     }) { dt ->
         t += dt; l.i = .45 * clamp(t / .3) * clamp((E - t) / .4)
         if (R() < dt * 30) { val a = rnd(0, 2 * PI); spark(x + cos(a) * 60, y - 40 + sin(a) * 40, cos(a) * 60, rnd(-120, -30), pickC(0xFF4646, 0xFF9696), rnd(.4, .8), 0) }
-        if (t > E - .3) dimTo = 0.0
+        if (t > E - .5) { dimTo = 0.0; skyTo = 0.0 }
         if (t > E) { l.dead = true; false } else true
     }
 }

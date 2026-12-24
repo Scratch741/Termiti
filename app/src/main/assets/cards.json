@@ -5905,7 +5905,7 @@
     "name": "Bořitel svatyní",
     "cost": 3,
     "costType": "ATTACK",
-    "isCombo": false,
+    "isCombo": true,
     "effects": [
       {
         "type": "AttackPlayer",
@@ -5992,6 +5992,66 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "197"
+  },
+  {
+    "id": "198",
+    "name": "Obří pavouk",
+    "cost": 4,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 9
+      },
+      {
+        "type": "ConditionalEffect",
+        "condition": {
+          "type": "OpponentCursed"
+        },
+        "effect": {
+          "type": "AttackPlayer",
+          "amount": 7
+        }
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [
+      {
+        "type": "RandomCurseCards",
+        "count": 1
+      }
+    ],
+    "baseId": "198"
+  },
+  {
+    "id": "199",
+    "name": "Pavoučí síť",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 4
+      },
+      {
+        "type": "AddAura",
+        "kind": "WEB",
+        "turns": 2,
+        "amount": 1,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 2,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "199"
   },
   {
     "id": "175",

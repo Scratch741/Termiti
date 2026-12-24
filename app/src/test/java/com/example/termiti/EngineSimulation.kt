@@ -289,7 +289,7 @@ class EngineSimulation {
                     updateMirrorCards(opp.hand, me.lastPlayedCard, allCards)
 
                     gs.checkWinCondition()?.let { return TurnEnd(result = it, finisher = card.name) }
-                    if (card.isCombo || comboBoost || me.brokeThrough) {
+                    if ((card.isCombo || comboBoost || me.brokeThrough) && !me.webbedTurn) {
                         pending = chooseAction(me, opp, gs, !discardUsed, oppWaited)
                     } else {
                         return TurnEnd()

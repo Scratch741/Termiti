@@ -51,8 +51,8 @@ private val HEAL_LATE = setOf("048", "T48", "099", "100", "L01", "C44", "C45", "
 private const val FX_LEAD_MS = 330L
 /** Jak dlouho se po náběhu čeká na změnu životů (online přijde stav zvlášť). */
 private const val FX_HP_WAIT_MS = 700L
-/** Pojistka: déle životy nikdy nedržet (efekty trvají nejvýš ~4 s). */
-private const val FX_HOLD_MAX_MS = 4500L
+/** Pojistka: déle životy nikdy nedržet (efekty trvají nejvýš ~4 s, Temný mág ~7 s). */
+private const val FX_HOLD_MAX_MS = 8000L
 /** Pojistka: nejdelší čekání na výběr v Rozhodnutí (tah + časová banka). */
 private const val DECISION_MAX_MS = 180_000L
 /** Pauza mezi animacemi mých vlastních karet. */
@@ -132,7 +132,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         val p = t.prev ?: return false
         t.prev = null
         if (p.done.isCompleted) return false
-        kotlinx.coroutines.withTimeoutOrNull(9000L) { p.done.await() }
+        kotlinx.coroutines.withTimeoutOrNull(12_000L) { p.done.await() }
         delay(MY_GAP_MS)
         return true
     }
@@ -193,7 +193,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         fun map(o: Int) = ResourceType.entries.associateWith { resPrev[o + resIdx(it)] }
         return (if (discarded) card.discardEffects else card.fxSource().effects).flatMap { e ->
             if (e is CardEffect.ConditionalEffect) {
-                val ok = cardConditionMet(card.copy(effects = listOf(e)), map(me), actual[hpMe + 1], actual[hpMe], map(opp))
+                val ok = cardConditionMet(card.copy(effects = listOf(e)), map(me), actual[hpMe + 1], actual[hpMe], map(opp), oppCursed = cursesSeen[if (byPlayer) 1 else 0]?.isNotEmpty() == true)
                 if (ok == true) listOf(e.effect) else emptyList()
             } else listOf(e)
         }
@@ -535,6 +535,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             h.victim = if (dir > 0) 2 else 0
             if (h.cf.aim == FxAim.HP) { run.lossCastle = loss(h, h.victim); run.lossWall = loss(h, h.victim + 1); run.castleB = bld(dir < 0, false); run.wallB = bld(dir < 0, true) }
             h.run = run
+            run.bonus = activeEffects(h.card, h.byPlayer, false).count { it is CardEffect.AttackPlayer } > 1
             run.avail = h.avail
             if (h.steal != null) run.onSteal = { i, landed -> landRes(if (landed) h.byPlayer else !h.byPlayer, i) }
             run.selfGain = change(h, if (dir > 0) 0 else 2)
@@ -664,6 +665,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             AURA_SINKHOLE   -> fx.start(FxRun(bld(isPlayer, true), -d)) { at(w) { sinkholeTick() } }
             AURA_CRIPPLE    -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick() } }
             AURA_MUD        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { crippleTick(0x8A5A2C, 0xE0B880) } }
+            AURA_WEB        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { webTick() } }
             AURA_LEECH      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { leechTick() } }
             AURA_PRICE      -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick() } }
             AURA_HEX        -> fx.start(FxRun(bld(isPlayer, false), -d)) { at(w) { priceTick(0xB46EFF, 0xE0B4FF) } }

@@ -1,0 +1,5 @@
+{"out": "design/zvuky_dalsi/karty_pavouci", "count": 3, "items": [
+ {"name": "pavouk_nohy", "prompt": "Giant spider crawling fast on stone, many hard chitin legs clicking and skittering, close up, dry creature foley, no music", "dur": 2.0},
+ {"name": "pavouk_syceni", "prompt": "Monster giant spider hissing screech then wet venomous bite crunch, creature sound effect, no music", "dur": 1.6},
+ {"name": "sit_vrh", "prompt": "Sticky spider web being shot and stretching taut, elastic silk threads whoosh and sticky snap, foley, no music", "dur": 1.6}
+]}

@@ -49,6 +49,42 @@ internal open class Spr(val bmp: Bitmap, val f: ColorFilter? = null, val k: Doub
     fun matrix(vararg m: Float) = Spr(bmp, ColorMatrixColorFilter(ColorMatrix(m)), k)
 }
 
+/**
+ * Postava animovaná po snímcích (assets/fx/<dir>, dělá tools/fx_snimky.py). Snímky zaberou desítky MB, proto se
+ * načítají až se začátkem efektu na pozadí ([open]) a s jeho koncem se pustí ([close]); v paměti je vždy jen jedna sada.
+ * Rozměry a [ax], [ay] (kotva, kterou postava stojí na zemi) jsou v jednotkách plátna nástroje.
+ */
+internal class FxFrames(private val res: Resources?, private val dir: String, private val sample: Int) {
+    class Frame(val spr: Spr, val x: Double, val y: Double, val w: Double, val h: Double)
+    @Volatile private var frames: Array<Frame?> = emptyArray()
+    @Volatile private var run = 0
+    @Volatile var ax = 0.0; private set
+    @Volatile var ay = 0.0; private set
+    fun open() {
+        val r = res ?: return
+        current?.takeIf { it !== this }?.close(); current = this
+        if (frames.isNotEmpty()) return
+        val me = ++run
+        kotlin.concurrent.thread(isDaemon = true, name = "fx-$dir") {
+            runCatching {
+                val rows = r.assets.open("fx/$dir/frames.txt").bufferedReader().readLines().filter { it.isNotBlank() }.map { l -> l.split(' ').map { it.toDouble() } }
+                ax = rows[0][0]; ay = rows[0][1]
+                val out = arrayOfNulls<Frame>(rows.size - 1); if (run == me) frames = out
+                val o = BitmapFactory.Options().apply { inScaled = false; inSampleSize = sample }
+                for (i in out.indices) {
+                    if (run != me) return@thread
+                    val b = r.assets.open("fx/$dir/%02d.webp".format(java.util.Locale.ROOT, i)).use { BitmapFactory.decodeStream(it, null, o) } ?: continue
+                    b.prepareToDraw(); val q = rows[i + 1]; out[i] = Frame(Spr(b), q[0], q[1], q[2], q[3])
+                }
+            }
+        }
+    }
+    fun close() { run++; frames = emptyArray(); if (current === this) current = null }
+    /** Snímek [i], nebo nejbližší předchozí, který už je načtený. */
+    operator fun get(i: Int): Frame? { val f = frames; if (f.isEmpty()) return null; for (k in i.coerceIn(0, f.size - 1) downTo 0) f[k]?.let { return it }; return null }
+    private companion object { @Volatile var current: FxFrames? = null }
+}
+
 /** Obrázky efektů. Načítá se mimo hlavní vlákno ([load]). */
 internal class FxArt private constructor(res: Resources, low: Boolean) {
     /** Úsporný režim: sprity v polovičním rozlišení (~8 MB místo ~32 MB). */
@@ -70,6 +106,9 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val warm   = smoke.tint(0x6A4636)
     val green  = smoke.tint(0x58A824)
     val violetSmoke = smoke.tint(0x5A3A86)
+    /** Temná energie: ohnivé textury přebarvené do fialova. */
+    private fun Array<Spr>.void() = Array(size) { this[it].matrix(.62f, 0f, 0f, 0f, 0f, 0f, .42f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f) }
+    val voidFire = fire.void(); val voidSwirl = swirl.void()
     val bloodFire = Array(4) { fire[it].matrix(.95f, 0f, 0f, 0f, 10f, .28f, .28f, 0f, 0f, -60f, .25f, .25f, 0f, 0f, -50f, 0f, 0f, 0f, 1f, 0f) }
     val violet = Array(4) { blood[it].matrix(.42f, .3f, 0f, 0f, 0f, .16f, 0f, 0f, 0f, 0f, 1.05f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f) }
     val sip = one(res, R.drawable.fx_sip).tint(0xFFFFFF, 0x1C130E)
@@ -88,7 +127,9 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val kostHlava = one(res, R.drawable.fx_kostdrak_hlava); val kostTlama = one(res, R.drawable.fx_kostdrak_tlama)
     val hydra = arrayOf(one(res, R.drawable.fx_hydra1).tint(0xB4B4B4), one(res, R.drawable.fx_hydra2), one(res, R.drawable.fx_hydra3).tint(0xE6E6E6)); val hydraTelo = one(res, R.drawable.fx_hydra_telo)
     val kosa = one(res, R.drawable.fx_kosa); val smrtka = one(res, R.drawable.fx_smrtka).tint(0x7C8488)
-    val pest = one(res, R.drawable.fx_pest); val sparn = one(res, R.drawable.fx_sparn).tint(0x9A7058)
+    val pest = one(res, R.drawable.fx_pest)
+    /** Démon (tools/fx_demon.py) a Temný mág (tools/fx_mag.py) – plynulé animace z namalovaných póz. */
+    val demon = FxFrames(res, "demon", sample); val mag = FxFrames(res, "mag", sample)
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
     val armada = one(res, R.drawable.fx_armada)
     /** Táž armáda přemalovaná na kostlivce (Qwen Edit) – Nemrtvá legie a Lich. */
@@ -110,7 +151,7 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     /** Svatyně: rozsvícená a zhasnutá svatyňka (tools/fx_svatyne.py). */
     val svatyne = one(res, R.drawable.fx_svatyne); val svatyneTma = one(res, R.drawable.fx_svatyne_tma)
     /** Podpora aur a kleteb: kuše a duše (Lovec duší, Kniha kleteb), brána, prapor, runový kámen. */
-    val kuse = one(res, R.drawable.fx_kuse); val duse = one(res, R.drawable.fx_duse); val brana = one(res, R.drawable.fx_brana); val branaHlava = one(res, R.drawable.fx_brana_hlava); val prapor = one(res, R.drawable.fx_prapor); val runak = one(res, R.drawable.fx_runak)
+    val kuse = one(res, R.drawable.fx_kuse); val duse = one(res, R.drawable.fx_duse); val pavouk = one(res, R.drawable.fx_pavouk); val mesic = one(res, R.drawable.fx_mesic); val brana = one(res, R.drawable.fx_brana); val branaHlava = one(res, R.drawable.fx_brana_hlava); val prapor = one(res, R.drawable.fx_prapor); val runak = one(res, R.drawable.fx_runak)
     val icons = arrayOf(one(res, R.drawable.fx_magie), one(res, R.drawable.fx_utok), one(res, R.drawable.fx_kamen), one(res, R.drawable.fx_chaos))
 
     /** Měkká bílá tečka – záře, světla. */
@@ -250,6 +291,10 @@ internal class FxRun(var target: Bld, var dir: Int) {
     var onHit: (Double) -> Unit = {}
     var onHeal: () -> Unit = {}
     var dimTo = 0.0
+    /** Krvavá obloha s měsícem 0–1 (Krvavý měsíc). */
+    var skyTo = 0.0
+    /** Temnofialová obloha s vírem 0–1 (Temný mág); [voidX] = střed víru. */
+    var voidTo = 0.0; var voidX = 0.0
     var mark = 0L
     /** Vlastní ztráta hrajícího se už ukázala (Hod cihlou: cihla vytržená z jeho zdi). */
     var selfHit = false
@@ -266,6 +311,8 @@ internal class FxRun(var target: Bld, var dir: Int) {
     var onSteal: (Int, Boolean) -> Unit = { _, _ -> }
     /** Kolik hradu hrající získal (Daň z chaosu: nesplněná podmínka = 0 → bez krádeže). */
     var selfGain = 0
+    /** Platí i podmíněný útok navíc (Obří pavouk: druhé kousnutí). */
+    var bonus = false
 }
 internal enum class DecalKind { SCORCH, GASH, CRACK }
 internal class FxDecal(val k: DecalKind, val u: Double, val v: Double, val s: Double, val r: Double, val life: Double, val cool: Double, val im: Spr? = null, val blood: Boolean = false, val shape: Path? = null, val thin: Path? = null) { var t = 0.0 }
@@ -360,6 +407,10 @@ internal class BattleFx {
         set(v) { cur.dir = v }
     var dimTo: Double get() = cur.dimTo
         set(v) { cur.dimTo = v }
+    var voidTo: Double get() = cur.voidTo
+        set(v) { cur.voidTo = v }
+    var skyTo: Double get() = cur.skyTo
+        set(v) { cur.skyTo = v }
     var onHit: (Double) -> Unit get() = cur.onHit
         set(v) { cur.onHit = v }
     var onHeal: () -> Unit get() = cur.onHeal
@@ -395,6 +446,13 @@ internal class BattleFx {
     fun snd(s: FxSnd, vol: Double = 1.0) = onSnd(s, vol.toFloat())
 
     var T = 0.0; var shake = 0.0; var flash = 0.0; var flashC = 0xFFEBC8; var dim = 0.0; var stop = 0.0
+    /** Krvavá obloha: 0 = nic, 1 = celé pozadí rudé a měsíc nahoře. */
+    var sky = 0.0
+    /** Temnofialová obloha: 0 = nic, 1 = celé pozadí ve tmě a za mágem vír. */
+    var voidK = 0.0; var voidX = 0.0
+    /** Měsíc vychází stranou od zahrané karty uprostřed, na straně hrajícího (-1 vlevo, 1 vpravo). */
+    var moonSide = -1
+    val moonX get() = W * (.5 + .155 * moonSide); val moonY get() = lerp(GY - 60, GY - 285, sky)
     val parts = ArrayList<FxPart>(); val backs = ArrayList<FxPart>(); val fronts = ArrayList<FxPart>()
     val sparks = ArrayList<FxSpark>(); val stones = ArrayList<FxStone>(); val lights = ArrayList<FxLight>(); val beams = ArrayList<FxBeam>()
     var custom = ArrayList<FxCust>(); val queue = ArrayList<FxQ>(); val ground = ArrayList<FxGround>()
@@ -404,7 +462,7 @@ internal class BattleFx {
     /** Efekt se ještě děje (stopy na zdivu a dohasínání se nepočítají). */
     val acting get() = custom.any { !it.run.tail } || queue.any { !it.run.tail }
     val busy get() = custom.isNotEmpty() || queue.isNotEmpty() || parts.isNotEmpty() || backs.isNotEmpty() || fronts.isNotEmpty() || sparks.isNotEmpty() || stones.isNotEmpty() || lights.isNotEmpty() || beams.isNotEmpty() ||
-        ground.isNotEmpty() || shake > .2 || flash > .01 || dim > .01 || all.any { it.decals.isNotEmpty() || it.stuck.isNotEmpty() || it.shake > .2 } || tiles.any { it != null && (it.gl > .02 || it.sh > .2 || it.crack > .02) }
+        ground.isNotEmpty() || shake > .2 || flash > .01 || dim > .01 || sky > .01 || voidK > .01 || all.any { it.decals.isNotEmpty() || it.stuck.isNotEmpty() || it.shake > .2 } || tiles.any { it != null && (it.gl > .02 || it.sh > .2 || it.crack > .02) }
 
     /** Zruší běžící děj (nová karta přišla dřív); částice a stopy dohasnou samy. */
     fun abort() { custom.clear(); queue.clear(); lights.removeAll { it.keep }; dimTo = 0.0; stop = 0.0 }
@@ -413,7 +471,7 @@ internal class BattleFx {
         parts.clear(); backs.clear(); fronts.clear(); sparks.clear(); stones.clear(); lights.clear(); beams.clear(); custom.clear(); queue.clear(); ground.clear()
         all.forEach { it.decals.clear(); it.stuck.clear(); it.shake = 0.0 }
         tiles.forEach { it?.apply { sh = 0.0; gl = 0.0; crack = 0.0 } }
-        shake = 0.0; flash = 0.0; dim = 0.0; dimTo = 0.0; stop = 0.0
+        shake = 0.0; flash = 0.0; dim = 0.0; dimTo = 0.0; sky = 0.0; voidK = 0.0; stop = 0.0
     }
 
     // ── Pomocníci se jmény z ukázky ──
@@ -517,9 +575,10 @@ internal class BattleFx {
         shake *= exp(-dt * 7.5); 
         // Ztmavení podle běžících efektů; světlo doběhlého efektu nesmí zůstat viset
         frame++
-        var d = 0.0
-        for (c in custom) { c.run.mark = frame; d = max(d, c.run.dimTo) }
-        for (q in queue) { q.run.mark = frame; d = max(d, q.run.dimTo) }
+        var d = 0.0; var m = 0.0; var vo = 0.0
+        for (c in custom) { c.run.mark = frame; d = max(d, c.run.dimTo); m = max(m, c.run.skyTo); if (c.run.voidTo > vo) { vo = c.run.voidTo; voidX = c.run.voidX } }
+        for (q in queue) { q.run.mark = frame; d = max(d, q.run.dimTo); m = max(m, q.run.skyTo) }
+        sky += (m - sky) * min(1.0, dt * 3.2); voidK += (vo - voidK) * min(1.0, dt * 3.6)
         dim += (d - dim) * min(1.0, dt * 5)
         lights.removeAll { it.keep && it.run.mark != frame }
     }
@@ -548,6 +607,23 @@ internal class BattleFx {
         if (art == null) return
         g.c = c; c.save(); c.scale(scale, scale)
         if (dim > .01) { g.alpha = dim; g.rect(-60, -60, W + 120, H + 120, 0x040206); g.alpha = 1.0 }
+        if (sky > .01) {
+            g.alpha = .50 * sky; g.rect(-60, -60, W + 120, H + 120, 0x8E1606); g.alpha = 1.0
+            val r = 120.0; val x = moonX; val y = moonY
+            g.plus = true
+            g.alpha = .42 * sky; g.raw(glow(0xFF4A18), x - W * .62, y - H * .75, W * 1.24, H * 1.5)
+            g.alpha = .55 * sky; g.raw(glow(0xFF7830), x - r * 2.1, y - r * 2.1, r * 4.2, r * 4.2)
+            g.plus = false; g.alpha = clamp(sky * 1.3); g.raw(I.mesic, x - r, y - r, 2 * r, 2 * r); g.alpha = 1.0
+        }
+        if (voidK > .01) {
+            val y = GY - 300
+            g.alpha = .88 * voidK; g.rect(-60, -60, W + 120, H + 120, 0x08020F); g.alpha = 1.0
+            for (i in 0..11) { val a = i / 12.0 * FX_TAU + T * .16; val r = 470 + 90 * sin(i * 2.1); g.alpha = .6 * voidK; g.blit(I.violetSmoke[i % 4], voidX + cos(a) * r * 1.25, y + sin(a) * r * .55, 460, 340, i + T * .2) }
+            g.plus = true
+            g.alpha = .22 * voidK; g.raw(glow(0x5A1EB4), voidX - W * .55, y - H * .8, W * 1.1, H * 1.6)
+            for (i in 0..2) { g.alpha = (.22 - i * .04) * voidK; val z = (980 - i * 230) * (1 + .03 * sin(T * 1.7 + i)); g.blit(I.voidSwirl[i], voidX, y, z, z * .62, T * (.35 + i * .25)) }
+            g.plus = false; g.alpha = 1.0
+        }
         g.plus = true
         for (l in lights) { val f = clamp(1 - abs(GY - l.y) / (l.r * 1.2)) * l.i; if (f < .02) continue; g.alpha = clamp(f * .5); g.raw(glow(l.c), l.x - l.r * .9, GY + 6 - l.r * .13, l.r * 1.8, l.r * .26) }
         g.alpha = 1.0; g.plus = false

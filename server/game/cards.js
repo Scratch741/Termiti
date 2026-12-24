@@ -78,6 +78,7 @@ const ddc  = (n=2,p=4)   => ({ type:'DecisionDiscardCopies', copies:n, picks:p }
 // Conditions
 const rA  = (t,v) => ({ type:'ResourceAbove',           resType:t, threshold:v });
 const rMO = (t)   => ({ type:'ResourceMoreThanOpponent', resType:t });
+const oCu = ()    => ({ type:'OpponentCursed' });   // na soupeři je aspoň 1 kletba (Obří pavouk)
 const wA  = (v)   => ({ type:'WallAbove',     threshold:v });
 const wB  = (v)   => ({ type:'WallBelow',     threshold:v });
 const cA  = (v)   => ({ type:'CastleAbove',   threshold:v });
@@ -420,11 +421,14 @@ const RAW = [
   ['191','Prokletá brána', 4,'STONES',0,[bw(8), aura('CURSED_GATE',2,1)], 'EPIC'],
   ['192','Kniha kleteb',   3,'MAGIC', 1,[dct('CURSE',4,2)], 'RARE'],
   ['193','Probuzení run',  4,'MAGIC', 0,[dca(false)], 'EPIC',   false, undefined, false, [rac(2,false)]],
-  ['194','Bořitel svatyní',3,'ATTACK',0,[ap(7), dra()], 'RARE'],
+  ['194','Bořitel svatyní',3,'ATTACK',1,[ap(7), dra()], 'RARE'],
   ['195','Zloděj run',     4,'MAGIC', 0,[dsa(3)], 'EPIC'],
   // Běžné kletby (2026-12-23)
   ['196','Otrávený šíp',   2,'ATTACK',0,[ap(3), aura('POISON',2,2,true)], 'COMMON'],
   ['197','Rozbahněná cesta',3,'STONES',0,[bw(6), aura('MUD',2,2,true)], 'COMMON'],
+  // Pavouci (2026-12-23)
+  ['198','Obří pavouk',    4,'ATTACK',0,[ap(9), cd(oCu(), ap(7))], 'EPIC', false, undefined, false, [rcc(1,false)]],
+  ['199','Pavoučí síť',    2,'ATTACK',0,[ap(4), aura('WEB',2,1,true)], 'EPIC'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
 ];
 

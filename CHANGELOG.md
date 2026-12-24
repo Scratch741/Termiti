@@ -19,12 +19,40 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.11.3] – 2026-12-24
+
+### Přidáno
+- 8 krvavých praporů: Zkřížené sekyry, Meč, Krvavá ruka, Katova sekyra, Krvavý pohár, Tři meče, Krvavý meč a Umrlčí hlava.
+- 3 profilovky ve stylu kata, každá v jedné barvě: pytlový zabiják, zakuklenec a démonická maska.
+- Přes polovinu profilovek (30) se jemně hýbe, vždy jen jedna část obrázku: plameny a svíčky se vlní, oči, runy a láva žhnou, drakovi stoupá kouř z nozdry, od havrana klesá fialová mlha a po katově sekeře, žabí koruně a krystalech občas přejede odlesk.
+- Nová karta **Obří pavouk** (4 útok, epická): zaútočí za 9, proti prokletému soupeři za dalších 7. Zahození: zamíchej kletbu do balíčku.
+- Nová karta **Pavoučí síť** (2 útok, epická): zaútočí za 4 a sešle kletbu (2) – soupeř zahraje jen 1 kartu za tah, i když má Combo. Může ji seslat i náhodná kletba.
+- Log ukazuje, co karta způsobila: seslané kletby (Sinister), kletby z Prokleté brány a náhodné aury. Karty získané do ruky (Temný kodex) vidí jen jejich majitel.
+- 6 nových praporů (Pavouk, Blesk, Kanec, Přesýpací hodiny, Sněhová vločka, Škorpion) a 6 profilovek (kočka, ropucha s korunkou, šašek, krystaly, lich, pavouk).
+
 ### Změněno
+- **Bořitel svatyní** bije v animaci válečným kladivem z obrázku karty místo zednické paličky.
+- **Bořitel svatyní** má Combo.
+- Multiplayer (připojování, lobby, hledání soupeře, chyba) je v desce jako Profil a Žebříček.
+- **Temný mág** má novou, nejdelší animaci ve hře: obloha potemní do fialova, mág se zhmotní z trhliny před hradem, pálí obsidián, oheň a temnou energii, všechno zakončí paprskem a zase zmizí.
+- **Démon** má novou animaci: démon z obrázku karty vyroste z trhliny před hradem se zaťatými pěstmi, rozpřáhne se a zařve, zvedne pařáty nad hlavu a mrští na hrad kouli pekelného ohně.
+- **Profilovky:** mág a viking mají skutečně hořící oheň s jiskrami, z lebek stoupá kouř, na hradech se rozsvěcují a zhasínají okna a do bouřkového hradu občas uhodí blesk.
+- **Prapory:** znak už nezakrývá jmenovka hráče, u 21 praporů je posunutý níž.
+- **Hydra:** krky se při útoku ohýbají a jejich začátky zůstávají schované v těle.
+- **Krvavý měsíc**: celé pozadí zrudne, za hrady vyjde krvavý měsíc a jeho paprsek udeří do soupeře. Měsíc krátce vyjde i na začátku tahu, kdy aura působí.
+- Nové zvuky **Sabotáže** (praskání energie, výbuch krystalu a sesuv dolu) a **Válečné rady** (rozvinutí mapy, dýka zabodnutá do stolu, posun figurek).
+- Nekromant a další karty s proměnnou hodnotou mají v závorce i bonus a postih k poškození (Krvavý měsíc, Ochromení).
+- Online log píše u aur a kleteb jména karet místo kódů.
 - Lišta s počtem karet má vždy dvě místa pro pasivní schopnosti. Nevyužité místo je prázdný kroužek, takže počet karet zůstává na svém místě.
 - Online: po skončení zápasu ukazuje okno statistik obou hráčů už nové hodnocení, výhry a prohry.
 - Bouře chaosu má zvuk skutečného hromu: velká rána s duněním a prásknutí u každého blesku.
 
 ### Opraveno
+- **Válečné bubny, Válečný zápal a Magický proud**: aura v posledním tahu nezmizí hned na jeho začátku, ale platí do konce tahu (odznak „0“) jako Krvavý měsíc.
+- Online: po výbuchu bomby nebo po spálení karty Likvidací se do odhazovacího balíčku znovu vrátila karta, která to způsobila (Skrytá bomba, Likvidace).
+- Ukončení tahu během animace: tlačítko i ruka zareagují hned. Proti počítači jde tah ukončit i při dolízávání karet, skončí hned po něm.
+- Po zahrání zůstane u karty závorka s hodnotou (Nekromant, X-karty, Živá hradba) – u mých i soupeřových, ve slotu i v logu.
+- Offline: poznámka o zrušené nebo ukradené auře se u AI psala k její předchozí kartě.
 - Online: po konci tahu soupeři až 15 s viselo 45 s. Čekání na jeho animace teď trvá nejvýš 8 s a číslo se ukáže, až čas opravdu běží.
 
 ## [0.11.2] – 2026-12-23
