@@ -20,12 +20,6 @@ internal fun resourceColor(type: ResourceType) = when (type) {
     ResourceType.CHAOS  -> ChaosOrange
 }
 
-internal fun resourceIcon(type: ResourceType) = when (type) {
-    ResourceType.MAGIC  -> "✨"
-    ResourceType.ATTACK -> "⚔️"
-    ResourceType.STONES -> "🪨"
-    ResourceType.CHAOS  -> "🌀"
-}
 
 @DrawableRes
 internal fun resourceIconRes(type: ResourceType): Int = when (type) {
@@ -44,14 +38,10 @@ internal fun resourceIconRes(type: ResourceType): Int = when (type) {
 // ── Pozadí ───────────────────────────────────────────────────────────────────
 internal val BgDeep      = Color(0xFF0D0A0E)   // nejhlubší pozadí
 internal val BgCard      = Color(0xFF1A1320)   // pozadí karet / panelů
-internal val BgPanel     = Color(0xFF13101A)   // tmavší panel
-
-// ── Zlatá / akcentová ─────────────────────────────────────────────────────────
 internal val Gold        = Color(0xFFD4A843)   // zlatý akcent (tlačítka, bordery)
 
 // ── Červené / útočné ──────────────────────────────────────────────────────────
 internal val Crimson     = Color(0xFFBF2D2D)   // útok, krev
-internal val CrimsonDark = Color(0xFF8B1A1A)   // tmavší červená
 internal val HpRed       = Color(0xFFE53935)   // nízké HP, zahazování
 internal val AttackRed   = Color(0xFFBF2D2D)   // útočný resource (= Crimson)
 internal val DiscardRed  = HpRed               // alias – zvýraznění zahazování karty
@@ -72,5 +62,4 @@ internal val MagicPurple  = Color(0xFF9B59B6)  // EPIC rarity (ponecháno pro zp
 internal val MagicBlue    = Color(0xFF0D68BA)  // resource MAGIC – barva rámu karet magie
 internal val StoneColor   = Color(0xFFB8A898)  // resource STONES
 internal val ChaosOrange  = Color(0xFFE67E22)  // resource CHAOS
-internal val WallBlue     = Color(0xFF5C9BD6)  // hradby
 internal val ComboYellow  = Color(0xFFFFD600)  // zvýraznění combo karet

@@ -114,6 +114,7 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val sip = one(res, R.drawable.fx_sip).tint(0xFFFFFF, 0x1C130E)
     val mec = one(res, R.drawable.fx_mec); val mecK = one(res, R.drawable.fx_mec_krev)
     val sekera = one(res, R.drawable.fx_sekera); val kyj = one(res, R.drawable.fx_kyj); val kladivo = one(res, R.drawable.fx_kladivo)
+    val kovadlina = one(res, R.drawable.fx_kovadlina); val kladivko = one(res, R.drawable.fx_kladivko)
     val svih = one(res, R.drawable.fx_svih3)
     val svihK = svih.matrix(.37f, .37f, .37f, 0f, 60f, .3f, .3f, .3f, 0f, -150f, .27f, .27f, .27f, 0f, -150f, 0f, 0f, 0f, 1f, 0f)
     val svihF = svih.matrix(.4f, .4f, .4f, 0f, 70f, .28f, .28f, .28f, 0f, 0f, .3f, .3f, .3f, 0f, -120f, 0f, 0f, 0f, 1f, 0f)
@@ -132,11 +133,11 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val demon = FxFrames(res, "demon", sample); val mag = FxFrames(res, "mag", sample)
     /** Postavy v pózách (tools/fx_pozy.py). */
     val sinister = FxFrames(res, "sinister", sample); val lich = FxFrames(res, "lich", sample); val kolos = FxFrames(res, "kolos", sample); val archmag = FxFrames(res, "archmag", sample)
-    val knez = FxFrames(res, "knez", sample); val vojevudce = FxFrames(res, "vojevudce", sample); val ogr = FxFrames(res, "ogr", sample); val berserk = FxFrames(res, "berserk", sample); val sekyrnik = FxFrames(res, "sekyrnik", sample); val najezd = FxFrames(res, "najezd", sample)
+    val knez = FxFrames(res, "knez", sample); val ogr = FxFrames(res, "ogr", sample); val berserk = FxFrames(res, "berserk", sample); val sekyrnik = FxFrames(res, "sekyrnik", sample); val najezd = FxFrames(res, "najezd", sample)
     val strep = one(res, R.drawable.fx_strep); val prsten = one(res, R.drawable.fx_prsten); val runa = arrayOf(one(res, R.drawable.fx_runa1), one(res, R.drawable.fx_runa2), one(res, R.drawable.fx_runa3))
     /** Předměty a svítivé textury z obrázků karet. */
     val idol = one(res, R.drawable.fx_idol); val trun = one(res, R.drawable.fx_trun); val mozek = one(res, R.drawable.fx_mozek); val bomba = one(res, R.drawable.fx_bomba); val dyka = one(res, R.drawable.fx_dyka); val sud = one(res, R.drawable.fx_sud)
-    val havran1 = one(res, R.drawable.fx_havran1); val havran2 = one(res, R.drawable.fx_havran2); val rozeta = one(res, R.drawable.fx_rozeta); val vlna = one(res, R.drawable.fx_vlna)
+    val havran1 = one(res, R.drawable.fx_havran1); val havran2 = one(res, R.drawable.fx_havran2); val rozeta = one(res, R.drawable.fx_rozeta);
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
     val armada = one(res, R.drawable.fx_armada)
     /** Táž armáda přemalovaná na kostlivce (Qwen Edit) – Nemrtvá legie a Lich. */
@@ -439,6 +440,8 @@ internal class BattleFx {
     private var frame = 0L
     /** Střed zahrané karty a místa karet v ruce oběti (Kletba cen), v jednotkách efektů. */
     var slot: V? = null
+    /** Střed balíčku na obrazovce (true = hráčův); null = neznámý. */
+    var deckSrc: ((Boolean) -> V?)? = null
     var hexRects: List<RectF> = emptyList()
     /** Aktuální místa karet v ruce (Archmág: líznuté karty doletí až během efektu). */
     var hexSource: (() -> List<RectF>)? = null
@@ -494,7 +497,6 @@ internal class BattleFx {
     fun wallT() = if (dir > 0) ew else pw
     fun at(d: Number, f: () -> Unit) { queue.add(FxQ(cur, T + d.toDouble(), f)) }
     fun cust(draw: (G) -> Unit = {}, back: Boolean = false, step: (Double) -> Boolean) { custom.add(FxCust(cur, back, draw, step)) }
-    fun maybe(p: Double) = R() < p
 
     fun spr(im: Spr, x: Number, y: Number, s0: Number, s1: Number, life: Number, vx: Number = 0, vy: Number = 0, add: Boolean = false, al: Number = 1, drag: Number = 0, ay: Number = 0,
             vr: Number = 0, rot: Double? = null, fi: Number = 0, fo: Number = .35, ease: Int = 0, layer: Int = 0, sx: Number = 1, wide: Boolean = false, sm: Boolean = false, key: Boolean = false) {

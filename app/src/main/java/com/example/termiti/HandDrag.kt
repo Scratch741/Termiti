@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,7 +26,7 @@ import kotlin.math.abs
 
 /**
  * Hraní tažením: kartu z ruky hráč přetáhne nad bojiště
- * a pustí (= zahraje), nebo ji stáhne dolů za spodní okraj (= zahodí). Puštění jinde
+ * a pustí (= zahraje), nebo ji stáhne dolů za spodní okraj či v Aréně do strany vedle ruky (= zahodí). Puštění jinde
  * kartu vrátí do ruky.
  *
  * Tažená karta se kreslí ve vrstvě letu ([FlightOverlayState.dragGhost]); karta v ruce se
@@ -38,7 +37,8 @@ import kotlin.math.abs
  * Gesto začne jen převážně svislým pohybem – vodorovný tah dál posouvá ruku (LazyRow).
  *
  * @param handBounds  okraje panelu ruky (okenní souřadnice): střed karty nad horní hranou
- *                    = zahrát, pod spodní hranou (mimo obrazovku) = zahodit
+ *                    = zahrát, pod spodní hranou (mimo obrazovku) = zahodit;
+ *                    s [anyDirection] i vlevo a vpravo od okrajů = zahodit
  */
 internal fun Modifier.cardDragToPlay(
     card: Card,
@@ -87,6 +87,8 @@ internal fun Modifier.cardDragToPlay(
         return when {
             r.center.y < hb.top    -> DragZone.PLAY
             r.center.y > hb.bottom -> DragZone.DISCARD
+            // Vedle vějíře (jen Aréna – posuvná ruka má vodorovný tah pro posun)
+            anyDirection && (r.center.x < hb.left || r.center.x > hb.right) -> DragZone.DISCARD
             else                   -> DragZone.NONE
         }
     }
@@ -139,9 +141,15 @@ internal fun Modifier.cardDragToPlay(
                 flight.dragGhost = DragGhost(card, rect, zoneOf(rect), playOk, rot0, grab, cond, xVal)
             }
             follow(slop.position)
-            val finished = drag(slop.id) { ch ->
-                ch.consume()
+            // Vlastní smyčka místo drag(): počítá i polohu, kde se prst zvedl. Při rychlém švihu (nebo zaseknutém
+            // snímku) je poslední pohyb až v ní a karta by se jinak vrátila do ruky, i když ji hráč dotáhl.
+            var finished = false
+            while (true) {
+                val ch = awaitPointerEvent().changes.firstOrNull { it.id == slop.id } ?: break
+                if (ch.isConsumed) break
                 follow(ch.position)
+                if (!ch.pressed) { finished = true; ch.consume(); break }
+                ch.consume()
             }
 
             val off  = rect.topLeft - base.topLeft
@@ -149,9 +157,15 @@ internal fun Modifier.cardDragToPlay(
             when {
                 zone == DragZone.PLAY && playOk -> release(rect) { play() }
                 zone == DragZone.DISCARD && discOk -> scope.launch {
-                    // Karta dojede dolů za okraj, pak se zahodí
+                    // Karta dojede za okraj tam, kam ji hráč táhl (dolů nebo do strany), pak se zahodí
+                    val hb  = handBounds()
+                    val out = when {
+                        hb == null || rect.center.y > hb.bottom -> Offset(0f, rect.height)
+                        rect.center.x < hb.left                 -> Offset(-rect.width * 1.4f, rect.height * 0.3f)
+                        else                                    -> Offset(rect.width * 1.4f, rect.height * 0.3f)
+                    }
                     val a = Animatable(off, Offset.VectorConverter)
-                    a.animateTo(off + Offset(0f, rect.height), tween(140, easing = FastOutSlowInEasing)) {
+                    a.animateTo(off + out, tween(140, easing = FastOutSlowInEasing)) {
                         flight.dragGhost = DragGhost(card, base.translate(value), DragZone.DISCARD, rot0 = rot0, grab = grab, conditionMet = cond, xPreview = xVal)
                     }
                     release(base.translate(a.value)) { discard() }

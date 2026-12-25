@@ -11,11 +11,11 @@ import kotlin.math.sin
 
 // ============================================================
 // BattleFxEffects12.kt – bojovníci z obrázků karet (pózy z tools/fx_pozy.py): Válečný kněz (187),
-// Kostlivý vojevůdce (181), Ogr (047), Berserk (024), Válečný sekyrník (017) a Nájezd (C43).
+// Ogr (047), Berserk (024), Válečný sekyrník (017) a Nájezd (C43).
 // ============================================================
 
 /** Pohyb bojovníka v jednom okamžiku. */
-internal class Pohyb { var x = 0.0; var y = 0.0; var rot = 0.0; var sx = 1.0; var sy = 1.0; var f = 0.0; var al = 1.0 }
+internal class Pohyb { var x = 0.0; var y = 0.0; var rot = 0.0; var sx = 1.0; var sy = 1.0; var f = 0.0; var al = 1.0; var bow = 0.0 }
 
 /**
  * Jeden bojovník: [move] nastaví polohu a pózu v čase t, [under] a [over] kreslí za a před ním, [step] řídí dění.
@@ -26,8 +26,8 @@ internal fun BattleFx.fighter(fr: FxFrames, k: Double, D: Double, c: Int, move: 
     cust({ g ->
         p.x = m.x; p.y = GY - 2 + m.y; under(g, t, p)
         g.alpha = .16 * m.al * clamp(1 + m.y / 260); for (i in 0..2) g.oval(m.x, GY + 2, (250 - 55 * i) * k, (32 - 7 * i) * k, 0)
-        for (i in 2 downTo 0) if (abs(hx[i] - m.x) > 26) { p.x = hx[i]; p.y = GY - 2 + hy[i]; p.draw(g, m.f, m.al * (.26 - .07 * i), t, m.rot, m.sx, m.sy) }
-        p.x = m.x; p.y = GY - 2 + m.y; p.draw(g, m.f, m.al, t, m.rot, m.sx, m.sy); over(g, t, p); g.alpha = 1.0
+        for (i in 2 downTo 0) if (abs(hx[i] - m.x) > 26) { p.x = hx[i]; p.y = GY - 2 + hy[i]; p.draw(g, m.f, m.al * (.26 - .07 * i), t, m.rot, m.sx, m.sy, bow = m.bow) }
+        p.x = m.x; p.y = GY - 2 + m.y; p.draw(g, m.f, m.al, t, m.rot, m.sx, m.sy, bow = m.bow); over(g, t, p); g.alpha = 1.0
     }) { dt ->
         t += dt; hx[2] = lerp(hx[2], hx[1], min(1.0, dt * 38)); hx[1] = lerp(hx[1], hx[0], min(1.0, dt * 38)); hx[0] = lerp(hx[0], m.x, min(1.0, dt * 38)); hy[2] = hy[1]; hy[1] = hy[0]; hy[0] = m.y
         move(t, m); p.x = m.x; p.y = GY - 2 + m.y; l.x = m.x; l.i = .4 * m.al; step(t, dt, p)
@@ -53,18 +53,24 @@ private fun BattleFx.wham(b: Bld, x: Double, y: Double, k: Double, frac: Double,
 private fun BattleFx.vanish(x: Double, h: Double, dt: Double, set: Array<Spr> = I.dark) { if (R() < dt * 38) smoke(x + rnd(-60, 60), GY - rnd(10, h), rnd(-50, 50), rnd(-90, -20), 50, rnd(120, 180), rnd(.5, .9), .6, set) }
 
 // ── Ogr ──────────────────────────────────────────────────────────────────────
-/** Ogr: dopadne skokem před stavbu, až se zatřese zem, rozmáchne se ostnatým kyjem a rozdrtí zdivo. */
+/**
+ * Ogr: s palicí za hlavou seskočí před stavbu, ztěžka se zakloní a jedním tahem ji vede vrchem dopředu až do zdiva.
+ * Nohy po dopadu stojí, hýbe se jen tělo od pasu ([Pohyb.bow]); nic nepruží, je těžký.
+ */
 internal fun BattleFx.ogre() {
-    val b = target; val d = dir; val k = .5; val x1 = (b.cx - d * (340 * k + b.s * .10)).coerceIn(80.0, W - 80); val x0 = x1 - d * 330; val L = .42; val HIT = .92; val OUT = 1.4; val E = 1.75; var st = 0; dimTo = .4
-    val keys = doubleArrayOf(HIT - .06, 0.0, HIT - .01, 1.0); snd(FxSnd.SVIST, .7)
+    val b = target; val d = dir; val k = .5; val x1 = (b.cx - d * (330 * k + b.s * .10)).coerceIn(80.0, W - 80); val x0 = x1 - d * 200; val L = .36; val GO = .86; val HIT = 1.02; val OUT = 1.6; val E = 1.95; var st = 0; dimTo = .4
+    val keys = doubleArrayOf(GO + .05, 0.0, GO + .09, 1.0, HIT - .04, 1.0, HIT, 2.0); snd(FxSnd.SVIST, .5)
     fighter(I.ogr, k, E, 0xB4DC78, { t, m ->
-        m.x = lerp(x0, x1, clamp(t / L)); m.y = hop(t, L, 150.0); m.f = frameAt(t, keys); m.al = clamp(t / .12) * clamp((E - t) / (E - OUT))
-        val sq = if (t > L) exp(-(t - L) * 11) * cos((t - L) * 20) else 0.0; val bk = eo(clamp((t - L - .06) / .3)) * (if (t < HIT - .06) 1.0 else 0.0); val af = if (t > HIT) exp(-(t - HIT) * 9) * cos((t - HIT) * 26) else 0.0
-        m.sy = 1 - .15 * sq + .03 * bk - .07 * af; m.sx = 1 + .10 * sq + .05 * af; m.rot = -.13 * bk + (if (t < L) .10 else 0.0) + (if (t > HIT - .06) .05 else 0.0); m.x -= d * 20 * bk; if (t > HIT - .06) m.x += d * 14
-    }, over = { g, t, p -> if (t in L..HIT) { val q = sin(clamp((t - L) / (HIT - L)) * PI); val h = p.at(636.0, 290.0); g.add { g.alpha = .35 * q; g.blit(glow(0xE6FFB4), h.x, h.y, 120) } } }) { t, dt, p ->
-        if (st == 0 && t >= L) { st = 1; shake = max(shake, 14.0); snd(FxSnd.TEZKY); dust(x1 - 60, GY, 6, 1.3); dust(x1 + 60, GY, 6, 1.3); repeat(16) { stone(x1 + rnd(-100, 100), GY, rnd(-170, 170), rnd(-330, -90), rnd(3, 9), 0x6A6A58) } }
-        if (st == 1 && t >= HIT - .06) { st = 2; snd(FxSnd.SVIST); arc(x1 + d * 10, GY - 190, 300.0, -120.0, 32.0, .12, I.svih, .5, c = 0xE6FFB4) }
-        if (st == 2 && t >= HIT) { st = 3; val h = p.at(840.0, 826.0); val (ux, uy) = b.P(.42, b.gv - b.hv * .2); wham(b, lerp(h.x, ux, .5), min(uy, GY - 40), 1.25, 1.0); snd(FxSnd.TEZKY); snd(FxSnd.KAMEN); dust(h.x, GY, 9, 1.4); val (u, v) = b.inv(ux, uy); crack(b, u + .08, v - .14, .45, .8) }
+        val q = clamp(t / L); m.x = lerp(x0, x1, q); m.y = hop(t, L, 110.0); m.f = frameAt(t, keys); m.al = clamp(t / .12) * clamp((E - t) / (E - OUT))
+        val dop = if (t > L) clamp((t - L) / .05) * exp(-(t - L) * 9) else 0.0                      // váha po dopadu: jen dolů a zpět, bez houpání
+        val zad = clamp((t - L - .04) / (GO - L - .04)); val sw = clamp((t - GO) / (HIT - GO)); val po = clamp((t - HIT) / .5)
+        m.sy = 1 - .09 * dop; m.sx = 1 + .05 * dop
+        m.bow = if (t < GO) -.17 * zad * zad * (3 - 2 * zad) + .10 * dop else if (t < HIT) lerp(-.17, .10, sw * sw) else .10 - .05 * po * po * (3 - 2 * po) + .008 * sin((t - HIT) * 5)
+        m.x += d * (-10 * zad + 34 * sw * sw)
+    }) { t, dt, p ->
+        if (st == 0 && t >= L) { st = 1; shake = max(shake, 12.0); snd(FxSnd.TEZKY); dust(x1 - 60, GY, 6, 1.3); dust(x1 + 60, GY, 6, 1.3); repeat(12) { stone(x1 + rnd(-100, 100), GY, rnd(-150, 150), rnd(-280, -80), rnd(3, 8), 0x6A6A58) } }
+        if (st == 1 && t >= GO + .06) { st = 2; snd(FxSnd.SVIST); arc(x1 + d * 30, GY - 190, 200.0, -140.0, 44.0, .16, I.svih, .45, c = 0xE6FFB4) }
+        if (st == 2 && t >= HIT) { st = 3; val h = p.at(890.0, 850.0); val (ux, uy) = b.P(.42, b.gv - b.hv * .2); wham(b, lerp(h.x, ux, .5), min(uy, GY - 40), 1.25, 1.0); snd(FxSnd.TEZKY); snd(FxSnd.KAMEN); dust(h.x, GY, 9, 1.4); val (u, v) = b.inv(ux, uy); crack(b, u + .08, v - .14, .45, .8) }
         if (t > OUT) { dimTo = 0.0; vanish(x1, 260.0, dt, I.dustS) }
     }
 }
@@ -150,44 +156,6 @@ private fun BattleFx.torch(x0: Double, y0: Double, b: Bld, frac: Double?) {
             if (frac != null) onHit(frac); false
         }
     }
-}
-
-// ── Kostlivý vojevůdce ───────────────────────────────────────────────────────
-/**
- * Kostlivý vojevůdce: s rudou korouhví přicválá na kostěném koni, vzepne se a tne mečem do hradu.
- * Za ním se ze země vyhrabou dva kostlivci a promění se v karty, které letí do ruky.
- */
-internal fun BattleFx.boneWarlord() {
-    val b = target; val d = dir; val k = .62; val x1 = (b.cx - d * (b.s * .16 + 190)).coerceIn(100.0, W - 100); val x0 = src().cx - d * 60; val L = .85; val REAR = 1.0; val HIT = 1.42; val OUT = 2.15; val E = 2.6; var st = 0; var hoof = 0; dimTo = .62; val sk = I.kostlivec
-    snd(FxSnd.ROH, .9); snd(FxSnd.TEMNY, .6)
-    fun ph(t: Double) = (t * 3.3) % 1.0
-    fun fr(t: Double): Double = if (t > L) (if (t > HIT - .08) clamp((t - HIT + .08) / .06) else 0.0) else { val q = ph(t); clamp((q - .42) / .08) - clamp((q - .92) / .08) }
-    fighter(I.vojevudce, k, E, 0xFF5A32, { t, m ->
-        val q = clamp(t / L); m.x = lerp(x0, x1, q * (1.25 - .25 * q)); m.f = fr(t); m.al = clamp(t / .15) * clamp((E - t) / (E - OUT)); m.y = if (t < L) -14 * sin(ph(t) * 2 * PI).coerceAtLeast(0.0) else 0.0
-        val r = eo(clamp((t - L) / .3)) * (1 - clamp((t - HIT + .12) / .12).pow(2)); val af = if (t > HIT) exp(-(t - HIT) * 7) else 0.0
-        m.rot = -.38 * r + .06 * af + (if (t < L) -.02 + .05 * m.f else 0.0); m.y -= 30 * r; m.x += d * (-34 * r + 46 * af + (if (t > HIT - .12) 22 else 0)); m.sy = 1 - .04 * af
-    }, under = { g, t, p -> val a = clamp(t / .4) * clamp((E - t) / .4); g.add { g.alpha = .34 * a; g.blit(glow(0xB4281E), p.x, GY - 150, 700, 520); g.alpha = .3 * a; g.blit(glow(0xFF5A28), p.x, GY, 460, 110) } }, over = { g, t, p ->
-        val e = clamp(t / .1) * clamp((E - t) / .3); val h = p.at(698.0, 462.0); if (t in REAR..HIT - .1) { val q = sin(clamp((t - REAR) / .3) * PI); g.add { g.alpha = .9 * q * e; g.blit(glow(0xFFDCC8), h.x - d * 40, h.y - 46, 70) } }
-    }) { t, dt, p ->
-        if (t < L) { val n = (t * 3.3 * 2).toInt(); if (n > hoof) { hoof = n; snd(FxSnd.TEZKY, .3); shake = max(shake, 4.0); dust(p.x - d * 60, GY, 2, 1.0) }; if (R() < dt * 30) dust(p.x - d * rnd(20, 150), GY, 1, rnd(.8, 1.4)); if (R() < dt * 24) stone(p.x - d * 60, GY, -d * rnd(40, 200), rnd(-240, -60), rnd(2, 6), 0x5A5046) }
-        if (R() < dt * 26) spark(p.x + rnd(-190, 190), GY - rnd(0, 300), rnd(-40, 40), rnd(-130, -50), pickC(0xFF5A28, 0xFF9646), rnd(.5, 1.1), -40, rnd(1.3, 2.5))
-        if (st == 0 && t >= L) { st = 1; snd(FxSnd.SEK, .5); dust(p.x + d * 70, GY, 7, 1.2) }
-        if (st == 1 && t >= HIT - .07) { st = 2; snd(FxSnd.SVIST); arc(p.x + d * 30, GY - 235, 330.0, -100.0, 42.0, .13, I.svihK, 1.0, false, 0xFF3C28) }
-        if (st == 2 && t >= HIT) { st = 3; val (x, y) = b.P(.42, b.gv - b.hv * .46); wham(b, x, y, 1.35, 1.0, 0xFF9664); snd(FxSnd.SEK); snd(FxSnd.TEZKY); snd(FxSnd.KAMEN, .8); val (u, v) = b.inv(x, y); crack(b, u + .12, v + .16, .5, .8); dust(p.x + d * 90, GY, 8, 1.3) }
-        if (t > OUT) { dimTo = 0.0; vanish(p.x, 300.0, dt) }
-    }
-    for (i in 0..1) {
-        val hh = 150.0; val ww = hh * sk.w / sk.h; val sx = x1 - d * (230.0 + i * 120); val t0 = 1.05 + i * .16; val go = 1.72 + i * .14; var a = 0.0; var born = false; val hnd = hand3(true)
-        cust({ g -> val r = eo(clamp((a - t0) / .45)); val o = clamp((a - go) / .18); if (r > 0) { g.add { g.alpha = .4 * r * (1 - o); g.blit(glow(0xFF5A32), sx, GY - 60, 170, 200) }; g.c.save(); g.c.clipRect(-200f, -900f, (W + 200).toFloat(), (GY + 6).toFloat()); g.alpha = 1 - o; g.at(sx, GY + 6 + (1 - r) * hh, .05 * sin(a * 7 + i), d < 0, 1 - .3 * o, 1 + .15 * o) { g.img(sk, -ww / 2, -hh, ww, hh) }; g.c.restore(); g.alpha = 1.0 } }) { dt ->
-            a += dt; if (!born && a >= t0) { born = true; snd(FxSnd.KAMEN, .5); dust(sx, GY, 4, .9); repeat(12) { stone(sx + rnd(-ww, ww) * .4, GY, rnd(-140, 140), rnd(-320, -110), rnd(2, 6), 0x4A443E) } }
-            if (a < go + .18) true else { boneCard(sx, GY - hh * .5, hnd.x + (i * 2 - 1) * 60, hnd.y); false }
-        }
-    }
-}
-/** Karta, která se z kostlivce otočí a odletí do ruky. */
-private fun BattleFx.boneCard(x0: Double, y0: Double, x1: Double, y1: Double) {
-    var t = 0.0; val F = .5; val im = I.karta; val h = 96.0; val w = h * im.w / im.h; snd(FxSnd.KARTA, .8); spr(glow(0xFFB48C), x0, y0, 40, 190, .25, add = true, al = .8, rot = 0.0, ease = 1)
-    cust({ g -> val e = clamp(t / F); val q = e * e * (3 - 2 * e); val x = lerp(x0, x1, q); val y = lerp(y0, y1, q) - 110 * sin(q * PI); val al = clamp((1 - e) * 5); g.add { g.alpha = .6 * al; g.blit(glow(0xFF6E3C), x, y, 150) }; g.alpha = al; g.at(x, y, .4 * sin(q * 5), sx = max(.12, abs(cos(t * 11)))) { g.img(im, -w / 2, -h / 2, w, h) }; g.alpha = 1.0 }) { dt -> t += dt; if (R() < .6) { val q = clamp(t / F).let { it * it * (3 - 2 * it) }; spark(lerp(x0, x1, q), lerp(y0, y1, q) - 110 * sin(q * PI), rnd(-40, 40), rnd(-40, 40), 0xFF8C50, .4, 0) }; t < F }
 }
 
 // ── Válečný kněz ─────────────────────────────────────────────────────────────

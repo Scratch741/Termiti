@@ -80,8 +80,6 @@ object SoundManager {
     private var sndWinBattle: Int = 0
     private var sndLostBattle: Int = 0
     private var sndResource: Int = 0
-    // Začátek mého tahu (tools/zvuk_tah.py)
-    private var sndTurnStart = 0
 
     fun initSounds(context: Context) {
         appContext = context.applicationContext
@@ -110,7 +108,6 @@ object SoundManager {
         sndWinBattle    = soundPool!!.load(context, R.raw.win_battle,              1)
         sndLostBattle   = soundPool!!.load(context, R.raw.lost_battle,             1)
         sndResource     = soundPool!!.load(context, R.raw.card_resource,           1)
-        sndTurnStart    = soundPool!!.load(context, R.raw.turn_start,              1)
         soundPool!!.let { sp ->
             sndPackBuy          = sp.load(context, R.raw.pack_buy, 1)
             sndPackCharge       = sp.load(context, R.raw.pack_charge, 1)
@@ -408,9 +405,6 @@ object SoundManager {
         if (sndMenuTap != 0) pool.play(sndMenuTap, sfx(0.65f), sfx(0.65f), 1, 0, 1.0f)
     }
 
-    /** Nápis „Tvůj tah“ na začátku mého tahu. */
-    fun playTurnStart() { if (enabled && sndTurnStart != 0) soundPool?.play(sndTurnStart, sfx(0.7f), sfx(0.7f), 2, 0, 1f) }
-
     /** Přidání/odebrání karty v deck builderu. */
     fun playDeckSelect() {
         if (!enabled) return
@@ -447,7 +441,6 @@ object SoundManager {
             playAsync { fanfare(ascending = false) }
         }
     }
-    fun playAiTurn()    = playAsync { toneEnv(freq = 330f,  dur = 0.08f, vol = 0.15f) }
 
     /**
      * Přehraje libovolný zvukový soubor z res/raw (R.raw.xxx) jako one-shot.
@@ -563,43 +556,6 @@ object SoundManager {
         return buf
     }
 
-    /**
-     * Zvonek: základní tón se dvěma alikvoty a exponenciálním dozvukem – zní čistěji
-     * než sinus s lineární obálkou ([toneEnv]). [decay] = rychlost útlumu (vyšší = kratší).
-     */
-    private fun bell(freq: Float, dur: Float, vol: Float, decay: Float = 6f): ShortArray {
-        val n = (SAMPLE_RATE * dur).toInt()
-        val fadeOut = minOf(n, SAMPLE_RATE / 50)          // 20 ms na konci proti lupnutí
-        return ShortArray(n) { i ->
-            val t      = i.toDouble() / SAMPLE_RATE
-            val attack = minOf(1.0, i / (SAMPLE_RATE * 0.004))
-            val tail   = if (i > n - fadeOut) (n - i).toDouble() / fadeOut else 1.0
-            val wave   = sin(2 * PI * freq * t) + 0.45 * sin(2 * PI * freq * 2 * t) + 0.20 * sin(2 * PI * freq * 3.01 * t)
-            (wave / 1.65 * attack * exp(-decay * t) * tail * vol * Short.MAX_VALUE).toInt().toShort()
-        }
-    }
-
-    /** Šum s exponenciálním útlumem (roztržení, záblesk, sypání prachu). */
-    private fun noiseBurst(dur: Float, vol: Float, decay: Float): ShortArray {
-        val n   = (SAMPLE_RATE * dur).toInt()
-        val rng = java.util.Random()
-        return ShortArray(n) { i ->
-            val t = i.toDouble() / SAMPLE_RATE
-            (rng.nextGaussian() * 0.5 * exp(-decay * t) * vol * Short.MAX_VALUE)
-                .toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-        }
-    }
-
-    /** Smíchá zvuky přes sebe; každý začíná ve svém čase (v sekundách). Součet se ořízne. */
-    private fun mix(vararg parts: Pair<Float, ShortArray>): ShortArray {
-        val total = parts.maxOfOrNull { (at, a) -> (at * SAMPLE_RATE).toInt() + a.size } ?: 0
-        val sum = IntArray(total)
-        for ((at, a) in parts) {
-            val off = (at * SAMPLE_RATE).toInt()
-            for (i in a.indices) sum[off + i] += a[i]
-        }
-        return ShortArray(total) { sum[it].coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() }
-    }
 
     /** Jednoduché vítězné / porážkové fanfáry. */
     private fun fanfare(ascending: Boolean): ShortArray {

@@ -27,11 +27,12 @@ internal class Posed(private val e: BattleFx, private val fr: FxFrames, val k: D
     fun at(cx: Double, cy: Double) = V(x + d * (cx - PX) * k, y + (cy - PY) * k)
     fun open() = fr.open()
     fun close() = fr.close()
-    /** [f] = póza (zlomek = prolnutí), [lean] náklon dopředu, [sway] vlání spodku roucha. */
-    fun draw(g: G, f: Double, al: Double, t: Double, lean: Double = 0.0, sx: Double = 1.0, sy: Double = 1.0, sway: Double = 0.0, dx: Double = 0.0, dy: Double = 0.0) {
+    /** [f] = póza (zlomek = prolnutí), [lean] náklon dopředu, [sway] vlání spodku roucha, [bow] předklon od pasu (nohy stojí). */
+    fun draw(g: G, f: Double, al: Double, t: Double, lean: Double = 0.0, sx: Double = 1.0, sy: Double = 1.0, sway: Double = 0.0, dx: Double = 0.0, dy: Double = 0.0, bow: Double = 0.0) {
         if (al <= .01) return
         g.at(x + d * dx, y + dy, lean, d < 0, sx, sy) {
-            fig.draw(g, f, al) { px, py, v, o -> val low = (1 - v) * (1 - v); o[0] = px + sway * low * (9 * sin(t * 3.1 - v * 6) - 8 * low); o[1] = py + sway * low * 4 * sin(t * 2.4 + px * .02) }
+            fig.draw(g, f, al) { px, py, v, o -> val low = (1 - v) * (1 - v); o[0] = px + sway * low * (9 * sin(t * 3.1 - v * 6) - 8 * low); o[1] = py + sway * low * 4 * sin(t * 2.4 + px * .02)
+                if (bow != 0.0) { val u = ((-py / k - 200) / 260).coerceIn(0.0, 1.0); val a = bow * u * u * (3 - 2 * u); val hy = o[1] + 280 * k; val c = kotlin.math.cos(a); val z = sin(a); val hx = o[0]; o[0] = hx * c - hy * z; o[1] = hx * z + hy * c - 280 * k } }
         }
         g.alpha = 1.0; e.g.plus = false
     }
@@ -159,7 +160,7 @@ internal fun BattleFx.lichKing() {
     val R0 = .15; val UP = .85; val CMD = 1.8; val OUT = 3.0; val E = 3.5
     val p = Posed(this, I.lich, k, x, d); p.open(); val fire = I.fire.soul(); val tong = I.tongue.soul(); val sw = I.swirl.soul(); val sk = I.kostlivec; val H = 660 * k
     var t = 0.0; var cast = false; dimTo = .68; val l = light(x, GY - 160, 520, 0, SOUL); val lf = light(x, GY - 300, 320, 0, SOUL)
-    val palm = p.at(329.0, 340.0); val hand = p.at(690.0, 395.0)
+    val palm = p.at(672.0, 345.0); val hand = p.at(735.0, 395.0)
     val keys = doubleArrayOf(UP, 0.0, UP + .1, 1.0, CMD - .02, 1.0, CMD + .06, 2.0)
     val (tu, tv) = b.surf(.38, .62, .35, .6); val (tx, ty) = b.P(tu, tv)
     fun rise() = eo(clamp((t - R0) / .6)) * (1 - clamp((t - OUT) / .45).pow(2))
@@ -236,38 +237,36 @@ private fun BattleFx.soulBurst(x: Double, y: Double, k: Double, fire: Array<Spr>
 private const val RUNE = 0x6EFFEB
 
 /**
- * Prastarý kolos: před hradem se vyboulí zem a vynoří se sedící kamenný obr. Rozsvítí se mu oči a puklina v hrudi,
- * vstane, zvedne pěsti a udeří do země – vlna vyžene kameny k jeho hradu a hradbám. Pak zkamení a rozpadne se
+ * Prastarý kolos: před hradem se vyboulí zem a vynoří se sedící kamenný obr. Rozsvítí se mu oči,
+ * zapře se pěstmi do země a vlna vyžene kameny k jeho hradu a hradbám. Celou dobu sedí. Pak se rozpadne
  * (jeho probuzení se zamíchá do balíčku).
  */
 internal fun BattleFx.stoneTitan() {
-    val c = if (dir > 0) pc else ec; val w = ownW(); val d = dir; val k = .60; val x = w.cx + d * 265; val R0 = .1; val EYES1 = .85; val UP = 1.1; val SLAM = 1.72; val OUT = 2.45; val E = 3.0
+    val c = if (dir > 0) pc else ec; val w = ownW(); val d = dir; val k = .60; val x = w.cx + d * 265; val R0 = .1; val EYES1 = .8; val SLAM = 1.3; val OUT = 2.2; val E = 2.75
     val p = Posed(this, I.kolos, k, x, d, GY + 8); p.open(); var t = 0.0; var st = 0; dimTo = .5; val l = light(x, GY - 200, 420, 0, RUNE); val H = 520 * k
-    val keys = doubleArrayOf(UP, 0.0, UP + .1, 1.0, SLAM - .07, 1.0, SLAM, 0.0)
-    val e0 = p.at(503.0, 455.0); val e1 = p.at(505.0, 393.0); val ch = p.at(500.0, 520.0)
-    snd(FxSnd.KAMEN, .9); snd(FxSnd.TEZKY, .6); at(EYES1) { snd(FxSnd.ZARE, .7) }; at(UP) { snd(FxSnd.TEMNY, .7); snd(FxSnd.KAMEN) }
+    val eye = p.at(503.0, 455.0)
+    snd(FxSnd.KAMEN, .9); snd(FxSnd.TEZKY, .6); at(EYES1) { snd(FxSnd.ZARE, .7) }
     fun rise() = eo(clamp((t - R0) / .7))
     cust({ g -> val a = clamp(t / .4) * clamp((E - t) / .4); g.add { g.alpha = .3 * a; g.blit(glow(0x2A8C82), x, GY - 170, 640, 560); g.alpha = .4 * a * clamp((t - EYES1) * 3); g.blit(glow(RUNE), x, GY, 560, 90) }; g.alpha = .9 * a; g.img(I.crackD, x - 230, GY - 26, 460, 74); g.alpha = 1.0 }, back = true) { t < E }
     cust({ g ->
         val r = rise(); val o = clamp((t - OUT) / .35)
         if (r > 0 && o < 1) {
-            val f = frameAt(t, keys); val sq = if (t > SLAM) -.10 * kotlin.math.exp(-(t - SLAM) * 8) * cos((t - SLAM) * 24) else if (t > UP) .05 * spring(t - UP) else 0.0
+            // nadechne se, zapře se do země a dopruží
+            val sq = if (t > SLAM) -.05 * kotlin.math.exp(-(t - SLAM) * 7) * cos((t - SLAM) * 20) else .03 * sin(clamp((t - SLAM + .4) / .4) * Math.PI * .5)
             val tr = if (t < .85) 3 * sin(t * 80) * (1 - r) else 0.0
             g.c.save(); g.c.clipRect(-200f, -900f, (W + 200).toFloat(), (GY + 16).toFloat())
-            p.draw(g, f, 1 - o, t, .0, 1 - sq * .6, 1 + sq, 0.0, tr, (1 - r) * H + 30 * o)
-            if (t > UP + .1 && t < SLAM) g.add { p.draw(g, 1.0, .10 + .05 * sin(T * 11), t, 0.0, 1 - sq * .6, 1 + sq) }
+            p.draw(g, 0.0, 1 - o, t, .0, 1 - sq * .6, 1 + sq, 0.0, tr, (1 - r) * H + 30 * o)
             g.c.restore()
-            // oči a puklina v hrudi
-            val q = clamp((t - EYES1) / .2) * (1 - o); if (q > 0) { val e = if (t > UP + .05 && t < SLAM - .03) e1 else e0; g.add { for (s in intArrayOf(-1, 1)) { val z = if (e === e1) .45 else 1.0; g.alpha = .8 * q * z; g.blit(glow(RUNE), e.x + s * 12, e.y, 26, 14); g.alpha = q * z; g.blit(glow(0xF0FFFC), e.x + s * 12, e.y, 11, 5) }; if (t > UP && t < SLAM) { g.alpha = .5 * q; g.blit(glow(RUNE), ch.x, ch.y, 80, 170) } } }
+            // oči: rozsvítí se, při úderu vzplanou
+            val q = clamp((t - EYES1) / .2) * (1 - o); if (q > 0) { val z = 1 + if (t > SLAM) .9 * kotlin.math.exp(-(t - SLAM) * 4) else 0.0; g.add { for (s in intArrayOf(-1, 1)) { g.alpha = .8 * q; g.blit(glow(RUNE), eye.x + s * 12, eye.y, 26 * z, 14 * z); g.alpha = q; g.blit(glow(0xF0FFFC), eye.x + s * 12, eye.y, 11, 5) } } }
         }
         g.alpha = 1.0
     }) { dt ->
         t += dt; l.i = .6 * clamp((t - EYES1) / .3) * clamp((E - t) / .4)
         if (t < .85) { shake = max(shake, 6.0); if (R() < dt * 60) stone(x + rnd(-170, 170), GY, rnd(-150, 150), rnd(-380, -120), rnd(4, 13), 0x6A7068); if (R() < dt * 26) dust(x + rnd(-170, 170), GY, 1, 1.3) }
         if (t in .2..OUT && R() < dt * 14) stone(x + rnd(-120, 120), GY - rnd(120, 300), rnd(-20, 20), 20, rnd(2, 5), 0x6A7068)       // drolí se z něj kamínky
-        if (st == 0 && t >= UP) { st = 1; shake = max(shake, 12.0); dust(x, GY, 9, 1.4); repeat(18) { stone(x + rnd(-150, 150), GY - rnd(0, 160), rnd(-200, 200), rnd(-260, 0), rnd(4, 11), 0x6A7068) } }
-        if (st == 1 && t >= SLAM) {
-            st = 2; stop = .06; shake = 26.0; snd(FxSnd.TEZKY); snd(FxSnd.VYBUCH, .6); snd(FxSnd.KAMEN); light(x, GY - 20, 620, 1.3, RUNE, 3)
+        if (st == 0 && t >= SLAM) {
+            st = 2; stop = .06; shake = 18.0; snd(FxSnd.TEZKY); snd(FxSnd.VYBUCH, .6); snd(FxSnd.KAMEN); light(x, GY - 20, 620, 1.3, RUNE, 3)
             for (s in intArrayOf(-1, 1)) { dust(x + s * 150, GY, 9, 1.5); repeat(14) { stone(x + s * 150 + rnd(-40, 40), GY, s * rnd(-60, 260), rnd(-520, -140), rnd(4, 13), 0x6A7068) } }
             spr(glow(RUNE), x, GY, 160, 760, .4, add = true, al = .8, rot = 0.0, ease = 1, wide = true, sx = .2, key = true)
             // vlna běží zemí ke stavbám a vyhazuje kameny

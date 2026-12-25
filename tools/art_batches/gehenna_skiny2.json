@@ -18,5 +18,18 @@
   "count": 3,
   "cut": true,
   "prompt": "Fantasy trading card back, single ornate vertical rectangular card with rounded corners, front view, perfectly flat, thick frame of black obsidian and dark bronze with sharp crystal spikes in the corners, dark violet cracked volcanic stone field, in the center a large glowing pink-red crystal shard held in a bronze setting between two curved demon horns, symmetrical, hand painted dark fantasy game asset, whole card fully in frame, isolated on a plain flat light grey background, no text"
+ },
+ {
+  "id": "pribeh_princ_b",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 3,
+  "cut": false,
+  "seed": 12401,
+  "nastroj": "comfy_edit z pribeh_princ_v1.png",
+  "pouzito": "v1",
+  "prompt": "Replace only the small seated man on the throne. He is now a gaunt, weathered man in his forties with realistic adult proportions, broad shoulders, sunken cheeks, short dark stubble and long lank dark hair streaked with grey hanging over his lowered face, a thin tarnished iron crown on his head. He sits slumped and exhausted, one elbow on the armrest, forehead resting on his hand, wearing heavy battered black plate armour and a torn dark wolf fur cloak. Painted like a classic western dark fantasy oil painting, rough visible brushstrokes, gritty and realistic, no anime, no manga, no white hair, no youthful face. Keep exactly the same throne, black crystals, chains, stairs, golden light, camera and composition."
  }
 ]

@@ -37,6 +37,8 @@ data class PlayerProfile(
     val winsOffline: Int = 0,
     val winsOnline: Int = 0,
     val totalGames: Int = 0,
+    /** Posledních 5 online zápasů, nejnovější vpravo: W výhra, L prohra, D remíza (síň soubojů). */
+    val recentOnline: String = "",
 
     // ── Pasivní schopnosti ────────────────────────────────────────────────────
     val unlockedAbilities: Set<String> = emptySet(),   // koupené ability IDs

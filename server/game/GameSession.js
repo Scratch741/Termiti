@@ -205,6 +205,14 @@ const TURN_READY_MAX_MS     = 8_000;
 // dorazí další, když hráč zahraje 2+ combo karty rychle po sobě.
 const REVEAL_MIN_INTERVAL_MS = 1000;
 
+/**
+ * Karta z výběru (Rozhodnutí, krádež) jde do ruky; když je plná, skončí v odkládacím balíčku.
+ * Stejné pravidlo jako offline (PlayerState.takeCard) – dřív se tu vybraná karta při plné ruce ztratila.
+ */
+function takeCard(state, card) {
+  (state.hand.length < (state.maxHandSize || 7) ? state.hand : state.discardPile).push(card);
+}
+
 class GameSession {
 
   /**
@@ -276,6 +284,7 @@ class GameSession {
     this.timebank          = { A: TIMEBANK_SECONDS, B: TIMEBANK_SECONDS };
     this.turnStartedAt     = 0;   // kdy začal aktuální tah (fáze 1)
     this.timebankStartedAt = null; // null = ve fázi tahu; timestamp = ve fázi timebanku
+    this.handFocus         = { A: -1, B: -1 }; // karta v ruce, které se hráč dotýká (pořadí)
     this.turnPaused        = false; // nový tah čeká na TURN_READY (odpočet stojí)
     this._readyTimer       = null;
     this._turnTimer        = null;
@@ -691,6 +700,12 @@ class GameSession {
       if (data.turn == null || data.turn === this.turnNumber) this._turnReady(side);
       return;
     }
+    // Hráč se dotkl karty v ruce: soupeř uvidí vysunutý rub (jen pořadí, ne která karta to je).
+    // Není to tah – nesmí hýbat odpočtem ani čekat na Rozhodnutí.
+    if (action === 'HAND_FOCUS') {
+      this._setHandFocus(side, this.state[side].hand.findIndex(c => c.id === data.cardId));
+      return;
+    }
     // Hráč hraje dřív, než nahlásil připravenost → odpočet začíná teď
     if (this.turnPaused && side === this.activeSide) this._turnReady(side);
 
@@ -726,8 +741,8 @@ class GameSession {
 
     try {
       switch (action) {
-        case 'PLAY_CARD':    this._handlePlayCard(side, data); break;
-        case 'DISCARD_CARD': this._handleDiscardCard(side, data); break;
+        case 'PLAY_CARD':    this._setHandFocus(side, -1); this._handlePlayCard(side, data); break;
+        case 'DISCARD_CARD': this._setHandFocus(side, -1); this._handleDiscardCard(side, data); break;
         case 'END_TURN':     this._handleEndTurn(side); break;
         case 'SKIP_TURN':    this._handleSkipTurn(side); break;
         default:
@@ -736,6 +751,13 @@ class GameSession {
     } finally {
       this._ensureTurnTimer(this._remainingTurnMsAtAction);
     }
+  }
+
+  /** Pořadí karty v ruce, které se hráč dotýká (-1 = žádné) → soupeři, jen při změně. */
+  _setHandFocus(side, idx) {
+    if (this.handFocus[side] === idx) return;
+    this.handFocus[side] = idx;
+    this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_FOCUS', idx });
   }
 
   /**
@@ -1327,7 +1349,6 @@ class GameSession {
 
     const self = this.state[side];
     const opp  = this.state[side === 'A' ? 'B' : 'A'];
-    const maxH = self.maxHandSize || 7;
 
     switch (effect.type) {
       case 'DecisionCastAura': {
@@ -1360,11 +1381,11 @@ class GameSession {
       case 'DecisionChooseType': {
         if (chosenId) {
           const tmpl = CARD_MAP.get(chosenId);
-          if (tmpl && self.hand.length < maxH) {
+          if (tmpl) {
             const costReduction = effect.costReduction || 0;
             const newCard = { ...makeInstance(tmpl), isGenerated: true };
             if (costReduction > 0) newCard.costModifier = -costReduction;
-            self.hand.push(newCard);
+            takeCard(self, newCard);
             const discountStr = costReduction > 0 ? ` (−${costReduction})` : '';
             this._logFor(side, `${this.name[side]} přidal ${tmpl.name}${discountStr} do ruky.`);
           }
@@ -1376,12 +1397,8 @@ class GameSession {
           const idx = self.discardPile.findIndex(c => c.id === chosenId);
           if (idx !== -1) {
             const [card] = self.discardPile.splice(idx, 1);
-            if (self.hand.length < maxH) {
-              self.hand.push({ ...card, isGenerated: true });
-              this._logFor(side, `${this.name[side]} vrátil ${card.name} z odhazovacího balíčku.`);
-            } else {
-              self.discardPile.push(card);   // plná ruka: karta zůstane v odhozených
-            }
+            takeCard(self, { ...card, isGenerated: true });
+            this._logFor(side, `${this.name[side]} vrátil ${card.name} z odhazovacího balíčku.`);
           }
         }
         break;
@@ -1392,10 +1409,8 @@ class GameSession {
           if (orig) {
             // Kopie – originál zůstane v balíčku, do ruky přijde kopie s novým ID
             const copy = { ...orig, id: `${orig.baseId || orig.id}_copy_${Date.now()}_${++_genCounter}`, isGenerated: true };
-            if (self.hand.length < maxH) {
-              self.hand.push(copy);
-              this._logFor(side, `${this.name[side]} zkopíroval z balíčku: ${orig.name}.`);
-            }
+            takeCard(self, copy);
+            this._logFor(side, `${this.name[side]} zkopíroval z balíčku: ${orig.name}.`);
           }
         }
         break;
@@ -1406,12 +1421,8 @@ class GameSession {
           if (idx !== -1) {
             const drawn = self.deck.splice(idx, 1)[0]; // pravý draw – karta opustí balíček
             const orig  = effect.costReduction ? { ...drawn, costModifier: (drawn.costModifier || 0) - effect.costReduction } : drawn;
-            if (self.hand.length < maxH) {
-              self.hand.push(orig);
-              this._logFor(side, `${this.name[side]} vytáhl z balíčku: ${orig.name}.`);
-            } else {
-              self.discardPile.push(orig);
-            }
+            takeCard(self, orig);
+            this._logFor(side, `${this.name[side]} vytáhl z balíčku: ${orig.name}.`);
           }
         }
         break;
@@ -1419,9 +1430,9 @@ class GameSession {
       case 'DecisionMine': {
         if (chosenId) {
           const tmpl = CARD_MAP.get(chosenId);
-          if (tmpl && self.hand.length < maxH) {
+          if (tmpl) {
             const newCard = { ...makeInstance(tmpl), isGenerated: true };
-            self.hand.push(newCard);
+            takeCard(self, newCard);
             this._logFor(side, `${this.name[side]} si vybral důl: ${tmpl.name}.`);
           }
         }
@@ -1430,9 +1441,9 @@ class GameSession {
       case 'SmartJoker': {
         if (chosenId) {
           const tmpl = CARD_MAP.get(chosenId);
-          if (tmpl && self.hand.length < maxH) {
+          if (tmpl) {
             const newCard = { ...makeInstance(tmpl), isGenerated: true };
-            self.hand.push(newCard);
+            takeCard(self, newCard);
             this._logFor(side, `${this.name[side]} si zvolil Magického žolíka: ${tmpl.name}.`);
           }
         }
@@ -1453,11 +1464,7 @@ class GameSession {
               ? { ...makeInstance(CARD_MAP.get('C34') || stolen) }
               : { ...stolen, id: `${stolen.baseId || stolen.id}_stolen_${Date.now()}_${++_genCounter}` };
             stolenBase.isGenerated = true;
-            if (self.hand.length < maxH) {
-              self.hand.push(stolenBase);
-            } else {
-              self.discardPile.push(stolenBase);
-            }
+            takeCard(self, stolenBase);
             this._log(`${this.name[side]} ukradl ze soupeřovy ruky: ${stolen.name}.`);
           }
         }
@@ -2022,6 +2029,7 @@ class GameSession {
       gameId:     this.gameId,   // klient potřebuje gameId pro GAME_ACTION po restartu appky
       mySide:     side,          // klient potřebuje vědět, která strana je jeho
       background: this.background, // stejné pro oba hráče – vybráno serverem při matchmakingu
+      handFocus:  true,          // server umí HAND_FOCUS
       activeSide: this.activeSide,
       isMyTurn:   this.activeSide === side,
       turnEnding: !!this._turnEnding,   // tah právě skončil zahranou kartou, začátek dalšího přijde vzápětí

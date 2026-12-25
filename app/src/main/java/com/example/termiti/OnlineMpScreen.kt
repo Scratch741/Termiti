@@ -84,6 +84,19 @@ fun OnlineMpScreen(
         }
     }
 
+    // Síň soubojů: lobby, hledání a nalezení soupeře jsou jedna scéna. Server pošle mulligan hned po
+    // nalezení, proto se scéna „nalezen“ dohraje ještě přes něj a teprve pak naváže úvod „versus“.
+    var hall by remember { mutableStateOf(false) }
+    SideEffect { if (phase == OnlinePhase.QUEUING) hall = true else if (phase == OnlinePhase.LOBBY || phase == OnlinePhase.GAME_OVER) hall = false }
+    val foundScene = hall && phase == OnlinePhase.GAME_MULLIGAN
+    if (!showLeaderboard && (phase == OnlinePhase.LOBBY || phase == OnlinePhase.QUEUING || foundScene)) {
+        DuelHall(
+            vm, decks, allCards, queuing = phase == OnlinePhase.QUEUING, found = foundScene,
+            onFoundShown = { hall = false }, onBack = { vm.disconnect(); onBack() }, onLeaderboard = { showLeaderboard = true }
+        )
+        return
+    }
+
     // Herní fáze: plná obrazovka bez lobby
     if (phase == OnlinePhase.GAME_MULLIGAN ||
         phase == OnlinePhase.GAME_PLAYING  ||
@@ -103,15 +116,12 @@ fun OnlineMpScreen(
             if (!PlayerProfileManager.profile?.name.isNullOrBlank()) ConnectingPanel(onCancel = leave)
             else NameInputPanel(vm, onBack)
         OnlinePhase.CONNECTING  -> ConnectingPanel(onCancel = leave)
-        OnlinePhase.LOBBY       -> LobbyPanel(vm, decks, allCards, onBack = leave, onLeaderboard = { showLeaderboard = true })
-        OnlinePhase.QUEUING     -> QueuingPanel(vm)
-        OnlinePhase.MATCH_FOUND -> MatchFoundPanel(vm)
         OnlinePhase.ERROR       -> ErrorPanel(vm, onBack)
         else                    -> {}
     }
 }
 
-private fun Deck.cardIdList(): List<String> = cardCounts.flatMap { (id, count) -> List(count) { id } }
+internal fun Deck.cardIdList(): List<String> = cardCounts.flatMap { (id, count) -> List(count) { id } }
 
 // ─── Společný rám menu ────────────────────────────────────────────────────────
 //
@@ -219,7 +229,7 @@ internal fun MenuFrame(
 internal fun HeaderNote(text: String, H: Dp, color: Color = TextMuted) {
     Text(
         text,
-        color = color, fontSize = (H.value * 0.030f).sp, fontWeight = FontWeight.Bold,
+        color = color, fontFamily = ObsNum, fontSize = (H.value * 0.030f).sp, fontWeight = FontWeight.Bold,
         letterSpacing = 0.5.sp, textAlign = TextAlign.Center, maxLines = 2
     )
 }
@@ -316,12 +326,12 @@ internal fun RatingBlock(label: String, stats: OnlineModeStats?, H: Dp, showWinR
     ) {
         Text(
             label.uppercase(),
-            color = TextMuted, fontSize = (H.value * 0.021f).sp, style = tight((H.value * 0.021f).sp), fontWeight = FontWeight.Bold,
+            color = TextMuted, fontFamily = ObsNum, fontSize = (H.value * 0.021f).sp, style = tight((H.value * 0.021f).sp), fontWeight = FontWeight.Bold,
             letterSpacing = 0.6.sp, maxLines = 1
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.010f)) {
             Image(painterResource(R.drawable.star_icon), contentDescription = null, modifier = Modifier.size(H * 0.034f))
-            Text("${s.rating}", color = Gold, fontSize = (H.value * 0.036f).sp, style = tight((H.value * 0.036f).sp), fontWeight = FontWeight.Bold)
+            Text("${s.rating}", color = Gold, fontFamily = ObsNum, fontSize = (H.value * 0.036f).sp, style = tight((H.value * 0.036f).sp), fontWeight = FontWeight.Bold)
         }
         val wrColor = when {
             s.games == 0    -> TextMuted
@@ -332,10 +342,10 @@ internal fun RatingBlock(label: String, stats: OnlineModeStats?, H: Dp, showWinR
         Row(horizontalArrangement = Arrangement.spacedBy(H * 0.012f)) {
             Text(
                 "${s.wins}–${s.losses}–${s.draws}",
-                color = TextPrimary.copy(alpha = 0.85f), fontSize = (H.value * 0.025f).sp, style = tight((H.value * 0.025f).sp), fontWeight = FontWeight.Bold
+                color = TextPrimary.copy(alpha = 0.85f), fontFamily = ObsNum, fontSize = (H.value * 0.025f).sp, style = tight((H.value * 0.025f).sp), fontWeight = FontWeight.Bold
             )
             if (showWinRate && s.games > 0) {
-                Text("${s.winRate} %", color = wrColor, fontSize = (H.value * 0.025f).sp, style = tight((H.value * 0.025f).sp), fontWeight = FontWeight.Bold)
+                Text("${s.winRate} %", color = wrColor, fontFamily = ObsNum, fontSize = (H.value * 0.025f).sp, style = tight((H.value * 0.025f).sp), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -368,19 +378,6 @@ internal fun PlateSeparator(H: Dp) {
     )
 }
 
-/** Levá deska lobby: hráč a jeho hodnocení v obou módech. */
-@Composable
-private fun ColumnScope.LobbyProfile(vm: OnlineLobbyViewModel, H: Dp) {
-    val name         by vm.playerName
-    val allModeStats by vm.allModeStats
-    PlateColumn(H) {
-        PlateIdentity(PlayerProfileManager.profile?.avatar ?: "player_icon_1", name, H)
-        PlateSeparator(H)
-        RatingBlock("Constructed", allModeStats["normal"], H)
-        RatingBlock(LocalStrings.current.mpModeSuperRandom, allModeStats["super_random"], H)
-    }
-}
-
 /** Číslo s popiskem ve stejném půdorysu jako [IconMenuButton] – drží pozice ikon pod ním. */
 @Composable
 private fun PlateCounter(value: Int, label: String, color: Color, size: Dp) {
@@ -389,24 +386,14 @@ private fun PlateCounter(value: Int, label: String, color: Color, size: Dp) {
         verticalArrangement = Arrangement.spacedBy(size * 0.03f)
     ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            Text("$value", color = color, fontSize = (size.value * 0.50f).sp, fontWeight = FontWeight.Bold)
+            Text("$value", color = color, fontFamily = ObsNum, fontSize = (size.value * 0.50f).sp, fontWeight = FontWeight.Bold)
         }
         Text(
             label.uppercase(),
-            color = TextMuted, fontSize = (size.value * 0.20f).sp,
+            color = TextMuted, fontFamily = ObsNum, fontSize = (size.value * 0.20f).sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
     }
-}
-
-/** Pravá deska: kolik hráčů je online a ve frontě + tlačítko zpět na obvyklém místě. */
-@Composable
-private fun ColumnScope.LobbyStatus(vm: OnlineLobbyViewModel, iconSize: Dp, backLabel: String, onBack: () -> Unit) {
-    val onlineCount by vm.onlineCount
-    val queueSize   by vm.queueSize
-    PlateCounter(onlineCount, LocalStrings.current.mpOnline, OnGreen, iconSize)
-    PlateCounter(queueSize,   LocalStrings.current.mpQueue,  Gold,    iconSize)
-    IconMenuButton(imageRes = R.drawable.button_6, label = backLabel, size = iconSize, onClick = onBack)
 }
 
 /** Pravá deska bez počítadel – jen tlačítko zpět na obvyklém místě. */
@@ -442,96 +429,6 @@ private fun ColumnScope.MpTable(title: String, H: Dp, gradient: List<Color> = Ti
             verticalArrangement = Arrangement.spacedBy(menuGap(H), Alignment.CenterVertically),
             content = content
         )
-    }
-}
-
-// ─── Lobby ────────────────────────────────────────────────────────────────────
-@Composable
-private fun LobbyPanel(
-    vm: OnlineLobbyViewModel,
-    decks: List<Deck>,
-    allCards: List<Card>,
-    onBack: () -> Unit,
-    onLeaderboard: () -> Unit
-) {
-    val s               = LocalStrings.current
-    val selectedDeckIdx by vm.selectedDeckIndex
-    val errorMsg        by vm.errorMsg
-    val maintAt         by vm.maintenanceAt
-    val maintCloseAt    by vm.maintenanceCloseAt
-    val maintNote       by vm.maintenanceNote
-    // Odpočet do údržby (obnova po 15 s); po jejím čase banner zmizí
-    val now by produceState(System.currentTimeMillis(), maintAt) {
-        while (maintAt > 0) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(15_000L) }
-    }
-    val maintActive = maintAt > now
-    val queueClosed = maintActive && now >= maintCloseAt
-    var pickingDeck     by remember { mutableStateOf(false) }
-    var rules           by remember { mutableStateOf<Pair<String, String>?>(null) }
-
-    val deckName = decks.getOrNull(selectedDeckIdx)?.let { deckTitle(localizedDeckName(it.name)) } ?: s.mpDeckRandom
-
-    MenuFrame(
-        centerFill = true,
-        left    = { H -> LobbyProfile(vm, H) },
-        right   = { _, iconSize -> LobbyStatus(vm, iconSize, backLabel, onBack) },
-        overlay = {
-            if (pickingDeck) {
-                DeckPickerOverlay(
-                    decks       = decks,
-                    allCards    = allCards,
-                    editingIdx  = selectedDeckIdx,
-                    activeIdx   = -1,
-                    onlyValid   = true,
-                    onPick      = { idx -> vm.setDeckChoice(idx, decks[idx].cardIdList()); pickingDeck = false },
-                    onDismiss   = { pickingDeck = false }
-                )
-            }
-            rules?.let { (mode, text) -> RulesOverlay(s.rulesTitle.format(mode), text, s.close) { rules = null } }
-        }
-    ) { centerW, H ->
-        MpTable("Online lobby", H, sub = {
-            if (errorMsg.isNotBlank()) HeaderNote(errorMsg, H, OnRed)
-        }) {
-            // Volby jako nápisy a otazníky s pravidly stejně jako v hlavním menu a v nabídce Hrát
-            val optW = centerW * 0.95f
-            // Upozornění na údržbu: vlastní tmavý box nad volbami (v hlavičce s pevnou výškou se nevešel)
-            if (maintActive && errorMsg.isBlank()) {
-                val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(maintAt))
-                val mins = ((maintAt - now + 59_999) / 60_000).toInt()
-                val left = if (mins >= 60) "${mins / 60} h ${mins % 60} min" else "$mins min"
-                val accent = if (queueClosed) OnRed else Gold
-                Box(
-                    Modifier
-                        .padding(bottom = H * 0.012f)
-                        .width(centerW * 0.9f)
-                        .forgedTag(accent)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        (if (queueClosed) s.onlineMaintenanceClosed else s.onlineMaintenanceSoon).format(clock, left) +
-                            (if (maintNote.isNotBlank()) " $maintNote" else ""),
-                        color = accent, fontSize = (H.value * 0.026f).sp, fontWeight = FontWeight.Bold,
-                        lineHeight = (H.value * 0.033f).sp, textAlign = TextAlign.Center, maxLines = 3
-                    )
-                }
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                MenuTextOption(s.ownDeck, H, optW, enabled = !queueClosed, onHelp = { rules = s.ownDeck to s.rulesOnlineConstructed }, onClick = { vm.joinQueue(superRandom = false) })
-                MenuOptionDivider(centerW * 0.55f)
-                MenuTextOption(s.superRandom, H, optW, enabled = !queueClosed, onHelp = { rules = s.superRandom to s.rulesOnlineSuperRandom }, onClick = { vm.joinQueue(superRandom = true) })
-                MenuOptionDivider(centerW * 0.55f)
-                MenuTextOption(
-                    "${s.mpDeckLabel} · ", H, optW,
-                    highlight = deckName,
-                    enabled = decks.any { it.isValid },
-                    onClick = { pickingDeck = true }
-                )
-                MenuOptionDivider(centerW * 0.55f)
-                MenuTextOption(s.mpLeaderboard, H, optW, onClick = onLeaderboard)
-            }
-        }
     }
 }
 
@@ -592,100 +489,6 @@ private fun ConnectingPanel(onCancel: () -> Unit) {
             Spacer(Modifier.weight(1f))
             BusyMedallion(R.drawable.button_8, H * 0.26f)
             Spacer(Modifier.weight(1.6f))
-        }
-    }
-}
-
-// ─── Ve frontě ───────────────────────────────────────────────────────────────
-@Composable
-private fun QueuingPanel(vm: OnlineLobbyViewModel) {
-    val s             = LocalStrings.current
-    val queueSize     by vm.queueSize
-    val isSuperRandom by vm.isSuperRandom
-    val modeLabel     = if (isSuperRandom) s.superRandom else s.ownDeck
-
-    var elapsedSec by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(1000L)
-            elapsedSec++
-        }
-    }
-    val queueTime = "%d:%02d".format(elapsedSec / 60, elapsedSec % 60)
-
-    MenuFrame(
-        centerFill = true,
-        left  = { H -> LobbyProfile(vm, H) },
-        right = { _, iconSize -> LobbyStatus(vm, iconSize, cancelLabel) { vm.leaveQueue() } }
-    ) { centerW, H ->
-        MpTable(s.mpSearching.trimEnd('…', '.'), H, sub = {
-            HeaderNote(modeLabel.uppercase(), H, Gold.copy(alpha = 0.85f))
-        }) {
-            Spacer(Modifier.weight(1f))
-            BusyMedallion(if (isSuperRandom) R.drawable.button_10 else R.drawable.button_14, H * 0.26f)
-            Text(
-                queueTime,
-                color = TextPrimary, fontSize = (H.value * 0.058f).sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp
-            )
-            Text(
-                if (queueSize > 1) s.mpInQueue.format(queueSize) else " ",
-                color = TextMuted, fontSize = (H.value * 0.030f).sp, fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.weight(1f))
-        }
-    }
-}
-
-// ─── Zápas nalezen ───────────────────────────────────────────────────────────
-@Composable
-private fun MatchFoundPanel(vm: OnlineLobbyViewModel) {
-    val s              = LocalStrings.current
-    val match          by vm.matchInfo
-    val myRating       by vm.myRating
-    val opponentRating by vm.opponentRating
-    val playerName     by vm.playerName
-    val modeLabel      = if (match?.mode == "super_random") s.mpModeSuperRandom else "Constructed"
-
-    // tečky za „Připravuji hru" přibývají, ať je vidět, že se něco děje
-    val dots by produceState(0) {
-        while (true) { kotlinx.coroutines.delay(400L); value = (value + 1) % 4 }
-    }
-
-    MenuFrame(
-        centerFill = true,
-        left  = { H ->
-            PlateColumn(H) {
-                PlateIdentity(PlayerProfileManager.profile?.avatar ?: "player_icon_1", playerName, H)
-                PlateSeparator(H)
-                RatingBlock(modeLabel, match?.myStats ?: myRating?.let { OnlineModeStats(rating = it) }, H)
-            }
-        },
-        // pravá deska = soupeř; svislý posun srovnaný s levou deskou (sloupec ikon stojí o 5 dp níž)
-        right = { H, _ ->
-            PlateColumn(H, columnShift = 35.dp) {
-                PlateIdentity(
-                    match?.opponentAvatar ?: "enemy_icon_1",
-                    match?.opponentName ?: s.opponentDefault, H,
-                    accent = OnRed
-                )
-                PlateSeparator(H)
-                RatingBlock(modeLabel, match?.opponentStats ?: opponentRating?.let { OnlineModeStats(rating = it) }, H)
-            }
-        }
-    ) { centerW, H ->
-        MpTable(s.mpOpponentFound.trimEnd('!'), H, sub = {
-            HeaderNote(
-                if (match?.side == "A") s.mulliganYouFirst else s.mulliganOpponentFirst, H,
-                if (match?.side == "A") Gold.copy(alpha = 0.85f) else TextMuted
-            )
-        }) {
-            Spacer(Modifier.weight(1f))
-            CampaignTitle("VS", fontSize = (centerW.value * 0.22f).sp)
-            Text(
-                s.mpPreparing.trimEnd('…', '.') + ".".repeat(dots) + " ".repeat(3 - dots),
-                color = TextMuted, fontSize = (H.value * 0.030f).sp, fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.weight(1.3f))
         }
     }
 }

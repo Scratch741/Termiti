@@ -24,11 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val ShGold  = Color(0xFFD4A843)
-private val ShText  = Color(0xFFEDE0C4)
-private val ShMuted = Color(0xFF7A6E5F)
-private val ShGreen = Color(0xFF4CAF50)
-private val ShDust  = Color(0xFFB39DDB)
-private val ShBgCard = Color(0xFF1A1320)
 
 private fun shRarityColor(r: Rarity) = when (r) {
     Rarity.COMMON    -> Color(0xFF9E9E9E)

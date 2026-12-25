@@ -522,23 +522,6 @@ internal fun BattleFx.chaosBurst() {
     }
 }
 
-/** Nepoužitý: výboje z víru nad stavbou (dřív Chaotický výbuch) – schovaný pro novou kartu. Umí dělení na hradbu a hrad. */
-internal fun BattleFx.chaosBlast() {
-    val b = target; val ox = b.cx; val oy = max(70.0, GY - b.s * b.hv - 70); var age = 0.0; val TC = .7; val END = 1.8; dimTo = .55; val l = light(ox, oy, 380, 0, 0xFF8228)
-    cust({ g -> val k = eo(clamp(age / TC)) * (if (age > END) clamp(1 - (age - END) / .3) else 1.0); if (k > .01) { g.add { g.alpha = .6 * k; g.blit(glow(0xFF6E14), ox, oy, 300 * k); g.alpha = .9 * k; g.blit(glow(0xFFC878), ox, oy, 110 * k) }; g.alpha = k; g.blit(I.swirl[1], ox, oy, 120 * k, 120 * k, T * 5); g.blit(I.swirl[3], ox, oy, 80 * k, 80 * k, -T * 7) } }) { dt ->
-        age += dt; l.i = clamp(age / TC) * rnd(.6, .9) * (if (age > END) 0 else 1)
-        if (age < TC) { if (R() < dt * 60) { val a = rnd(0, FX_TAU); val q = rnd(90, 200); spark(ox + cos(a) * q, oy + sin(a) * q, -cos(a) * q * 3, -sin(a) * q * 3, 0xFF9632, .32, 0, drag = 0) }; if (R() < dt * 9) { val a = rnd(0, FX_TAU); bolt(ox, oy, ox + cos(a) * rnd(90, 170), oy + sin(a) * rnd(60, 130), rnd(70, 110), .14) } }
-        if (age > END + .4) { l.dead = true; false } else true
-    }
-    listOf(0.0, .15, .3, .42, .56).forEachIndexed { i, q -> at(TC + q) {
-        val b = shot(i, 5)
-        val (u, v) = b.surf(.28, .72, .22, .8); val (x, y) = b.P(u, v); val big = i == 4; snd(FxSnd.BLESK, if (big) .9 else .6); bolt(ox, oy, x, y, if (big) 300.0 else 230.0, if (big) .34 else .26); if (big) repeat(2) { val (p, r) = b.spot(.25, .75, .3, .85); bolt(ox, oy, p, r, 240.0, .3) }
-        shake = max(shake, if (big) 16.0 else 7.0); b.shake = if (big) 13.0 else 7.0; light(x, y, if (big) 460 else 280, if (big) 1.4 else .9, 0xFF8C32, 4); stop = if (big) .06 else .02; if (big) { flash = .07; flashC = 0xFF963C }
-        spr(glow(0xFFC882), x, y, 60, if (big) 300 else 170, .16, add = true, rot = 0.0, layer = 2, ease = 1); repeat(if (big) 36 else 14) { val a = rnd(0, FX_TAU); val w = rnd(80, 460); spark(x, y, cos(a) * w, sin(a) * w - 80, pickC(0xFF8C28, 0xFFBE5A)) }; repeat(if (big) 14 else 5) { stone(x, y, rnd(-220, 220), rnd(-320, -30), rnd(3, 9)) }
-        crack(b, u, v, if (b.wall) .8 else if (big) .5 else .36, 3.4); if (big) explosion(x, y, .45); onHit(if (big) 1.0 else (i + 1) * (if (cur.share > 0) .2 else .18))
-    } }
-    at(TC + .7) { dimTo = 0.0 }
-}
 
 internal fun BattleFx.storm() {
     val es = if (target.flip) listOf(ec, ew) else listOf(pc, pw); val cx = es.sumOf { it.cx } / es.size; var age = 0.0; dimTo = .62; val l = light(cx, 40, 620, 0, 0xFF781E)

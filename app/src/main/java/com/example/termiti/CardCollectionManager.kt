@@ -121,11 +121,6 @@ object CardCollectionManager {
         return true
     }
 
-    /** Přidá balíčky do zásoby zdarma (odměny). */
-    fun grantPacks(count: Int) {
-        val p = PlayerProfileManager.profile ?: return
-        if (count > 0) PlayerProfileManager.save(p.copy(unopenedPacks = p.unopenedPacks + count))
-    }
 
     /**
      * Otevře jeden balíček ze zásoby:
@@ -254,21 +249,6 @@ object CardCollectionManager {
 
     // ── Startovní kolekce ─────────────────────────────────────────────────────
 
-    /**
-     * Udělí hráči startovní kolekci: 2 kopie každé COMMON karty.
-     * Zavolej jednou při vytvoření nového profilu (pokud allCardsUnlocked = false).
-     * Existující kopie se neovepíší (bere maximum).
-     */
-    fun grantStarterCollection(allCards: List<Card>) {
-        val p = PlayerProfileManager.profile ?: return
-        val starter = allCards
-            .filter { it.isBasic }
-            .associate { it.id to 2 }
-        val merged = (p.cardCollection.keys + starter.keys).distinct().associateWith { id ->
-            maxOf(p.cardCollection.getOrDefault(id, 0), starter.getOrDefault(id, 0))
-        }
-        PlayerProfileManager.save(p.copy(cardCollection = merged))
-    }
 
     // ── Interní ───────────────────────────────────────────────────────────────
 

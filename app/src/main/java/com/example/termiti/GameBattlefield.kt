@@ -18,7 +18,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -112,6 +112,8 @@ fun NewBattlefield(
     modifier: Modifier = Modifier,
     revealedAiCard: Card? = null,     // karta zahrána soupeřem
     revealedAiCardIdx: Int? = null,   // původní index v ruce (před zahráním)
+    /** Online: karta v ruce soupeře, které se právě dotýká (vysune se), null = žádná. */
+    oppFocusIdx: Int? = null,
     // Ordered fronta karet ztracených ze soupeřovy ruky (spálené/ukradené hráčem) –
     // offline GameViewModel.aiHandLossLog, online OnlineLobbyViewModel.opponentHandLoss.
     oppLossQueue: List<CardHistoryEntry> = emptyList(),
@@ -329,19 +331,8 @@ fun NewBattlefield(
             }
         }
 
-        // Položky stripu: ruby + odhalená zahraná karta na své původní pozici.
-        // Klíč obsahuje id karty → při combo sérii (více karet za sebou) se pop
-        // animace spustí pro každou novou odhalenou kartu.
-        val revealKey = "revealed:${revealedAiCard?.id}"
-        val stripItems: List<Pair<Any, Boolean>> = buildList {
-            val total = aiSlotIds.size + if (showReveal) 1 else 0
-            var back = 0
-            for (slot in 0 until total) {
-                if (showReveal && slot == revealedAiCardIdx) add(revealKey as Any to true)
-                else if (back < aiSlotIds.size) add(aiSlotIds[back++] as Any to false)
-            }
-            if (showReveal && none { it.second }) add(revealKey as Any to true)
-        }
+        // Zahraná karta se v ruce neodhaluje (je vidět uprostřed bojiště) – v ruce jsou jen ruby.
+        val stripItems: List<Int> = aiSlotIds.toList()
 
         if (arena) {
             // ── Aréna: ruka soupeře jako obrácený vějíř přesně uprostřed nahoře ──
@@ -383,30 +374,15 @@ fun NewBattlefield(
             }
             for (stripIdx in stripItems.indices.reversed()) {
                 val item = stripItems[stripIdx]
-                key(item.first) {
+                key(item) {
                     val slot = fanSlot(stripIdx, nItems, oStep, oRadius, oCx, oCy, down = false)
                     val ax by animateFloatAsState(slot.x, fanSpec, label = "oppFanX")
                     val ay by animateFloatAsState(slot.y, fanSpec, label = "oppFanY")
                     val ar by animateFloatAsState(slot.rot, fanSpec, label = "oppFanRot")
-                    if (item.second) {
-                        // Zahraná karta: líc na svém místě ve vějíři, vysune se dolů a zvětší
-                        val pop = remember { Animatable(0.6f) }
-                        LaunchedEffect(Unit) { pop.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
-                        val faceHalfW = with(dens) { 14.75.dp.toPx() }
-                        val faceHalfH = with(dens) { 21.dp.toPx() }
-                        Box(
-                            Modifier
-                                .zIndex(1f)
-                                .offset { IntOffset((ax - faceHalfW).roundToInt(), (ay - faceHalfH + 14.dp.toPx() * pop.value).roundToInt()) }
-                                .graphicsLayer {
-                                    val s = 1.6f * pop.value
-                                    scaleX = s; scaleY = s
-                                    // Stejný náklon jako rub na tom místě vějíře
-                                    rotationZ = ar
-                                }
-                        ) { PlayedCardSlot(revealedAiCard!!) }
-                    } else {
-                        val slotKey   = item.first as Int
+                    // Karta, které se soupeř právě dotýká (jen online): vysune se z vějíře ke středu
+                    val pull by animateFloatAsState(if (stripIdx == oppFocusIdx) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium), label = "oppPull")
+                    run {
+                        val slotKey   = item
                         val appearIdx = remember(slotKey) {
                             if (animateDraws && slotKey in aiNewSlotIds && slotKey !in aiConjuredIds) aiNewSlotIds.sorted().indexOf(slotKey) else -1
                         }
@@ -426,7 +402,7 @@ fun NewBattlefield(
                         ArenaCardBack(
                             resId    = opponentCardBackResId,
                             modifier = Modifier
-                                .offset { IntOffset((ax - oHalfW).roundToInt(), (ay - oHalfH).roundToInt()) }
+                                .offset { IntOffset((ax - oHalfW).roundToInt(), (ay - oHalfH + 20.dp.toPx() * pull).roundToInt()) }
                                 .size(backW, backH)
                                 .onGloballyPositioned { c ->
                                     flyStartPx = c.findRootCoordinates().size.width - c.positionInRoot().x
@@ -467,28 +443,10 @@ fun NewBattlefield(
             verticalAlignment     = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
         ) {
-            itemsIndexed(stripItems, key = { _, it -> it.first }) { stripIdx, item ->
-                if (item.second) {
-                    // Odhalená zahraná karta – pop na své původní pozici v ruce, klidový
-                    // stav 1.15× (o 15 % větší než okolní ruby) → jasně vyčnívá jako
-                    // "právě zahraná". Vizuální scale (graphicsLayer) – nemění layout
-                    // box, takže nezasahuje do ghost/pozičního počítání jinde.
-                    // transformOrigin = horní hrana: růst jde jen DOLŮ do bojiště,
-                    // ne nahoru – jinak by karta přesahovala nad AI strip do separátoru
-                    // pod horní lištou (ten má zIndex(1f) → schovával by horní část karty).
-                    val pop = remember { Animatable(0.6f) }
-                    LaunchedEffect(Unit) { pop.animateTo(1.15f, tween(260, easing = FastOutSlowInEasing)) }
-                    Box(
-                        Modifier
-                            .animateItem()
-                            .graphicsLayer {
-                                scaleX = pop.value; scaleY = pop.value
-                                transformOrigin = TransformOrigin(0.5f, 0f)
-                            }
-                    ) { PlayedCardSlot(revealedAiCard!!) }
-                } else {
+            items(stripItems, key = { it }) { item ->
+                run {
                     // Nově líznutý rub přilétá zprava (od balíčku) – zrcadlí animaci hráče
-                    val slotKey   = item.first as Int
+                    val slotKey   = item
                     val appearIdx = remember(slotKey) {
                         if (animateDraws && slotKey in aiNewSlotIds) aiNewSlotIds.sorted().indexOf(slotKey) else -1
                     }
@@ -576,7 +534,8 @@ fun NewBattlefield(
                         .align(Alignment.TopStart)
                         .offset(x = xDisplay, y = yDisplay),
                     size = fSz,
-                    seed = f.seed
+                    seed = f.seed,
+                    holder = false
                 )
             }
         }
@@ -1728,7 +1687,7 @@ private fun CastleHpBadge(
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     icon()
-                    Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text(text, color = color, fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
             Stat(if (winTarget >= 999) "$castleHp" else "$castleHp/$winTarget", accent, 59.dp) {
@@ -1789,72 +1748,6 @@ fun LogOverlay(log: List<LogEntry>, onDismiss: () -> Unit, lostCards: List<CardH
 
 // ─── Offline mini history card ────────────────────────────────────────────────
 
-@Composable
-private fun OfflineMiniHistoryCard(
-    card: Card, action: CardAction, isMine: Boolean,
-    onClick: () -> Unit = {}
-) {
-    val borderColor = when (action) {
-        CardAction.BURNED    -> Color(0xFFE07B39).copy(alpha = 0.85f)
-        CardAction.STOLEN    -> Color(0xFF9B59B6).copy(alpha = 0.85f)
-        CardAction.DISCARDED -> if (isMine) Teal.copy(alpha = 0.55f) else Crimson.copy(alpha = 0.55f)
-        CardAction.PLAYED    -> if (isMine) TealLight.copy(alpha = 0.80f) else Crimson.copy(alpha = 0.80f)
-    }
-    val bgColor = when (action) {
-        CardAction.BURNED    -> Color(0xFF1A1000)
-        CardAction.STOLEN    -> Color(0xFF1A0A2A)
-        CardAction.DISCARDED -> Color(0xFF250A0A)
-        CardAction.PLAYED    -> Color(0xFF1A1320)
-    }
-    val overlayIcon = when (action) {
-        CardAction.BURNED    -> null   // burn_icon se vykreslí samostatně níže
-        CardAction.STOLEN    -> "🃏"
-        CardAction.DISCARDED -> null   // cross_icon se vykreslí samostatně níže
-        CardAction.PLAYED    -> null
-    }
-    Box(
-        modifier = Modifier
-            .size(width = 22.dp, height = 32.dp)
-            .clip(RoundedCornerShape(3.dp))
-            .background(bgColor)
-            .border(1.5.dp, borderColor, RoundedCornerShape(3.dp))
-            .clickable(onClick = onClick)
-    ) {
-        MiniCardFront(card = card)
-        if (overlayIcon != null) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    overlayIcon,
-                    color      = borderColor.copy(alpha = 0.95f),
-                    fontSize   = if (action == CardAction.BURNED) 9.sp else 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-        if (action == CardAction.DISCARDED || action == CardAction.BURNED) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painterResource(
-                        if (action == CardAction.BURNED) R.drawable.burn_icon
-                        else                             R.drawable.cross_icon
-                    ),
-                    contentDescription = null,
-                    modifier = Modifier.size(12.dp)
-                )
-            }
-        }
-    }
-}
 
 // ─── Změny v ruce soupeře ────────────────────────────────────────────────────
 
@@ -1906,66 +1799,4 @@ internal class OppHandTrack(private var size: Int, private var deck: Int, privat
 }
 
 // ─── AI Hand Row ──────────────────────────────────────────────────────────────
-@Composable
-fun AiHandRow(
-    handSize: Int,
-    lastPlayed: Card?,
-    currentTurn: Int,
-    onMenu: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .background(BgPanel.copy(alpha = 0.65f))
-            .padding(vertical = 5.dp)
-    ) {
-        // Menu tlačítko vlevo
-        Box(
-            Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 8.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(Color.White.copy(alpha = 0.05f))
-                .border(1.dp, Gold.copy(alpha = 0.2f), RoundedCornerShape(5.dp))
-                .clickable { onMenu() }
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-        ) {
-            Text("☰ Menu", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        }
-
-        // Karty AI uprostřed
-        Row(
-            modifier = Modifier.align(Alignment.Center),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            if (lastPlayed != null) {
-                CardBackPlayed(lastPlayed)
-                Spacer(Modifier.width(5.dp))
-            }
-            repeat(handSize) { i ->
-                if (i > 0) Spacer(Modifier.width(5.dp))
-                CardBack()
-            }
-        }
-
-        // Vpravo: čítač kol
-        Row(
-            Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            PlainButton(
-                text      = LocalStrings.current.roundN.format(currentTurn),
-                buttonRes = R.drawable.plain_button,
-                modifier  = Modifier.size(width = 72.dp, height = 34.dp),
-                textColor = Gold.copy(alpha = 0.85f),
-                fontSize  = 11.sp,
-                lighten   = 0.05f,
-                paddingH  = 0.dp,
-                paddingV  = 0.dp,
-            )
-        }
-    }
-}
 

@@ -585,6 +585,16 @@ class AppStrings(
     val mpConnect: String by values
     val mpConnecting: String by values
     val mpCancel: String by values
+    val hallTitle: String by values
+    val hallRating: String by values
+    val hallRecent: String by values
+    val hallGateDeck: String by values
+    val hallGateRandom: String by values
+    val hallFind: String by values
+    val hallWho: String by values
+    val hallChangeDeck: String by values
+    val hallCards: String by values
+    val hallTips: String by values
     val mpSearching: String by values
     val mpInQueue: String by values
     val mpBackPlain: String by values

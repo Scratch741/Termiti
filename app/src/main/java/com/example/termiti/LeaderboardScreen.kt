@@ -212,7 +212,7 @@ private val COL_PCT    = 46.dp
 @Composable
 private fun ColumnScope.CenterNote(text: String, color: Color) {
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = color, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -262,7 +262,7 @@ private fun PlayerRow(player: LeaderboardPlayer, isMe: Boolean) {
     ) {
         Text(
             "${player.rank}",
-            color = rankColor, fontSize = if (top) 13.sp else 11.sp, fontWeight = FontWeight.Bold,
+            color = rankColor, fontFamily = ObsNum, fontSize = if (top) 13.sp else 11.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.width(COL_RANK)
         )
         Text(
@@ -279,10 +279,10 @@ private fun PlayerRow(player: LeaderboardPlayer, isMe: Boolean) {
             verticalAlignment     = Alignment.CenterVertically
         ) {
             Image(painterResource(R.drawable.star_icon), contentDescription = null, modifier = Modifier.size(10.dp))
-            Text("${player.rating}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("${player.rating}", color = Gold, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
-        Text("${player.wins}",   color = LbGreen, fontSize = 11.sp, modifier = Modifier.width(COL_NUM), textAlign = TextAlign.End)
-        Text("${player.losses}", color = LbRed,   fontSize = 11.sp, modifier = Modifier.width(COL_NUM), textAlign = TextAlign.End)
+        Text("${player.wins}",   color = LbGreen, fontFamily = ObsNum, fontSize = 11.sp, modifier = Modifier.width(COL_NUM), textAlign = TextAlign.End)
+        Text("${player.losses}", color = LbRed,   fontFamily = ObsNum, fontSize = 11.sp, modifier = Modifier.width(COL_NUM), textAlign = TextAlign.End)
         val wrColor = when {
             player.winRate >= 60 -> LbGreen
             player.winRate >= 45 -> Gold
@@ -290,7 +290,7 @@ private fun PlayerRow(player: LeaderboardPlayer, isMe: Boolean) {
         }
         Text(
             "${player.winRate} %",
-            color = wrColor, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+            color = wrColor, fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.width(COL_PCT), textAlign = TextAlign.End
         )
     }

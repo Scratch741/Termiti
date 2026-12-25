@@ -704,7 +704,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "156" to res { wardRise() }, "C47" to hp { rift() },
     // Trvající efekty: zahrání ukáže jen úvod, účinek přijde na začátku dalších tahů
     "157" to res { blueprint() }, "159" to res { cleanse() }, "158" to hp { horn(); at(.8) { volley(10, true) } }, "C49" to hp { bloodMoon() }, "C50" to hp { plague() }, "176" to res { leechThrow() }, "177" to hp { idolCurse() },
-    "178" to build { plansOnly() }, "179" to hp { bleedDagger() }, "180" to hp { rats(true) }, "181" to hp { boneWarlord() },
+    "178" to build { plansOnly() }, "179" to hp { bleedDagger() }, "180" to hp { rats(true) }, "181" to hp { raiseDead(); slash(dir, 1.0, 1.5, 2); at(2.1) { snd(FxSnd.SEK, .9); snd(FxSnd.TEZKY, .6) } },
     "182" to build { temple(); at(1.1) { cleanse() } }, "183" to build { watch() },
     // Sinister, Lich, Archmág, Prastarý kolos: BattleFxEffects11.kt
     "184" to hp { sinister() },
@@ -733,7 +733,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "061" to build { tunnel() }, "062" to build { alliance() }, "063" to build { watch() }, "064" to build { crates(false, 5) }, "129" to build { plansBoth() }, "081" to build { bricks(true, 10) },
     "082" to build { monolith(true) }, "083" to build { alarm() }, "084" to build { mason(false, 5) }, "085" to build { crown(false) }, "086" to build { craneBoth() }, "087" to build { aegis(true, 0x8CC8FF) },
     "089" to build { mason(true, 2) }, "091" to build { stakes(8) }, "092" to build { mason(true, 3) }, "093" to build { brickByBrick() }, "094" to build { crates(true, 4) },
-    "096" to build { seaFortress() }, "097" to build { crown(true) }, "C07" to build { chaosWard() }, "C08" to build { miracle() }, "C11" to build { balance() }, "D05" to build { plansWall() },
+    "096" to build { stronghold() }, "097" to build { crown(true) }, "C07" to build { chaosWard() }, "C08" to build { miracle() }, "C11" to build { balance() }, "D05" to build { plansWall() },
     "122" to build { plansOnly() }, "138" to build { earthwork() }, "139" to build { absorb() }, "140" to build { stoneTitan() }, "102" to build { avalanche() }
 )
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]

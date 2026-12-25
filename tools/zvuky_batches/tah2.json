@@ -1,0 +1,5 @@
+{"out": "design/zvuky_dalsi/tah", "count": 3, "items": [
+ {"name": "harfa", "prompt": "Single soft warm low harp pluck, two gentle notes, intimate, close and quiet, fantasy board game turn notification, short decay, no reverb wash, no bells", "dur": 1.6},
+ {"name": "buben", "prompt": "One soft muted frame drum tap with felt mallet, warm round tone, quiet, short, close recording, dry, no cymbal, no music", "dur": 1.2},
+ {"name": "karty", "prompt": "Quick soft card fan flick and gentle wooden tap on a tavern table, tabletop card game foley, close, dry, short, no music", "dur": 1.2}
+]}

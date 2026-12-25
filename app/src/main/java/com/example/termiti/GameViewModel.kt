@@ -34,7 +34,6 @@ data class CardLimitChange(
 data class CardLimitReport(val changes: List<CardLimitChange>) {
     val dustGained            : Int get() = changes.sumOf { it.dustGained }
     val deckCardsRemoved      : Int get() = changes.sumOf { it.fromDecks }
-    val collectionCardsRemoved: Int get() = changes.sumOf { it.fromCollection }
 }
 
 // ── Rozhodnutí ────────────────────────────────────────────────────────────────
@@ -476,10 +475,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         saveDeck(deckIndex)
     }
 
-    fun clearDeck(deckIndex: Int) {
-        decks[deckIndex] = decks[deckIndex].copy(cardCounts = emptyMap())
-        saveDeck(deckIndex)
-    }
 
     // ── Předpřipravené šablony (každá přesně 30 karet) ───────────────────────
     /** Předdefinované balíčky – viz [PRESET_DECKS] (PresetDecks.kt). */
@@ -514,12 +509,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         renameDeck(deckIndex, presetName)
     }
 
-    /** Vygeneruje vyvážený náhodný balíček (9/9/9/3) a uloží ho do slotu [deckIndex]. */
-    fun generateBalancedDeck(deckIndex: Int) {
-        val counts = buildBalancedDeck(allCards)
-        decks[deckIndex] = decks[deckIndex].copy(cardCounts = counts)
-        saveDeck(deckIndex)
-    }
 
     /** Pasivní schopnosti, které AI dostala na začátku aktuální (offline) hry.
      *  Musí být inicializováno PŘED gameState, protože createInitialState() do něj zapisuje. */
@@ -791,17 +780,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         else -> DecisionState("", "", emptyList())
     }
 
-    private fun startDecisionTimer(seconds: Int = 30) {
-        decisionTimerJob?.cancel()
-        decisionSecondsLeft.value = seconds
-        decisionTimerJob = gameScope.launch(crashHandler) {
-            for (s in seconds downTo 0) {
-                decisionSecondsLeft.value = s
-                kotlinx.coroutines.delay(1000L)
-            }
-            autoResolveDecision()
-        }
-    }
 
     private fun cancelDecisionTimer() {
         decisionTimerJob?.cancel()
@@ -872,26 +850,26 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     isGenerated  = true,
                     costModifier = -effect.costReduction   // záporná = sleva; 0 = beze změny
                 )
-                if (player.hand.size < old.playerMaxHand) player.hand.add(newCard) else player.discardPile.add(newCard)
+                player.takeCard(newCard, old.playerMaxHand)
                 val discountMsg = if (effect.costReduction > 0) " (−${effect.costReduction} ${resLabel(chosen.costType)})" else ""
                 log.appendLog(ls.logChose.format(chosen.displayName) + discountMsg)
             }
             is CardEffect.DecisionFromDiscard -> {
                 player.discardPile.remove(chosen)
                 val retrieved = chosen.copy(isGenerated = true)
-                if (player.hand.size < old.playerMaxHand) player.hand.add(retrieved) else player.discardPile.add(retrieved)
+                player.takeCard(retrieved, old.playerMaxHand)
                 log.appendLog(ls.logTookFromDiscard.format(chosen.displayName))
             }
             is CardEffect.DecisionFromDeck -> {
                 // Kopie – originál zůstane v balíčku, do ruky jde kopie s novým ID
                 val copy = chosen.copy(id = "${chosen.id}_${java.util.UUID.randomUUID()}", isGenerated = true)
-                if (player.hand.size < old.playerMaxHand) player.hand.add(copy) else player.discardPile.add(copy)
+                player.takeCard(copy, old.playerMaxHand)
                 log.appendLog(ls.logCopiedFromDeck.format(chosen.displayName))
             }
             is CardEffect.DecisionDrawFromDeck -> {
                 // Pravý draw – karta se odstraní z balíčku a přijde do ruky (podle id: nabídka může mít slevu)
                 player.deck.removeAll { it.id == chosen.id }
-                if (player.hand.size < old.playerMaxHand) player.hand.add(chosen) else player.discardPile.add(chosen)
+                player.takeCard(chosen, old.playerMaxHand)
                 log.appendLog(ls.logDrewFromDeck.format(chosen.displayName))
             }
             is CardEffect.DecisionMine -> {
@@ -899,7 +877,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     id          = "${chosen.id}_${java.util.UUID.randomUUID()}",
                     isGenerated = true
                 )
-                if (player.hand.size < old.playerMaxHand) player.hand.add(newCard) else player.discardPile.add(newCard)
+                player.takeCard(newCard, old.playerMaxHand)
                 log.appendLog(ls.logChoseMine.format(chosen.displayName))
             }
             is CardEffect.SmartJoker -> {
@@ -907,13 +885,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     id          = "${chosen.id}_${java.util.UUID.randomUUID()}",
                     isGenerated = true
                 )
-                if (player.hand.size < old.playerMaxHand) player.hand.add(newCard) else player.discardPile.add(newCard)
+                player.takeCard(newCard, old.playerMaxHand)
                 log.appendLog(ls.logJoker.format(chosen.displayName))
             }
             is CardEffect.PeekAndStealHand -> {
                 ai.hand.remove(chosen)
                 val stolen = chosen.copy(id = "${chosen.id}_stolen_${java.util.UUID.randomUUID()}", isGenerated = true)
-                if (player.hand.size < old.playerMaxHand) player.hand.add(stolen) else player.discardPile.add(stolen)
+                player.takeCard(stolen, old.playerMaxHand)
                 log.appendLog(ls.logStoleFromHand.format(chosen.displayName))
                 cardHistory.appendHistory(chosen, CardAction.STOLEN, isMine = false)
                 addCardLog("Hráč", chosen, CardAction.STOLEN, isMe = false)
@@ -1015,12 +993,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Automaticky vybere první možnost (timeout nebo AI). */
-    fun autoResolveDecision() {
-        val pending = pendingDecision.value ?: return
-        val first = pending.options.firstOrNull() ?: return
-        resolveDecision(first)
-    }
 
     /** Hráč si vybral zdroj v overlay DecisionChooseResource — aplikuje efekt a pokračuje. */
     fun resolveResourceDecision(type: ResourceType, amount: Int) {
@@ -1642,6 +1614,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val AI_PAUSE_MS = 1500L
     /** Po konci poslední animace: než soupeř zahraje další kartu / než předá tah. */
     private val AI_AFTER_FX_MS = 1000L
+    /** Let líznuté karty do ruky soupeře (400 ms) a krátká chvíle na rozmyšlenou. */
+    private val AI_DRAW_MS = 750L
     private val HANDOVER_MS = 500L
     /** Banner „Tvůj tah“ (příchod 0,2 s + držení 0,9 s): aury začnou, jak se banner rozplývá. */
     private val TURN_BANNER_LEAD_MS = TURN_BANNER_MS + 80L
@@ -1896,6 +1870,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
             }
             val aiDrawN = (if (aiDrawsAtStart) 1 else 0) + auraExtraDraw(aiTicks)   // + Hvězdná observatoř
+            val aiHandBefore = ai.hand.size
             if (aiDrawN > 0 && ai.deck.isNotEmpty()) {
                 SoundManager.playCardDraw()
                 val drawResult = ai.drawCards(aiDrawN, old.aiMaxHand)
@@ -1922,6 +1897,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // Bez toho AI ruka vždy ukazuje plain Mirror art místo hráčovy poslední karty.
             updateMirrorCards(ai.hand, player.lastPlayedCard, allCards)
             updateCloneCards(ai.hand, ai.lastPlayedCard, allCards)
+            // Líznutá karta nejdřív doletí do ruky, teprve pak soupeř zahraje
+            if (aiDrawN > 0 && ai.hand.size > aiHandBefore) {
+                gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai.deepCopy(), activePlayer = ActivePlayer.AI)
+                delay(AI_DRAW_MS + 200L * (aiDrawN - 1))
+            }
 
             // AI hraje v cyklu (podporuje combo karty)
             var aiContinues = true
@@ -2102,7 +2082,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                             isGenerated  = true,
                                             costModifier = -fx.costReduction
                                         )
-                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(newCard)
+                                        ai.takeCard(newCard, old.aiMaxHand)
                                     }
                                 }
                                 is CardEffect.DecisionFromDiscard -> {
@@ -2116,7 +2096,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     val opts = buildDecisionOptions(fx, ai, player)
                                     opts.firstOrNull()?.let { chosen ->
                                         val copy = chosen.copy(id = "${chosen.id}_${java.util.UUID.randomUUID()}", isGenerated = true)
-                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(copy)
+                                        ai.takeCard(copy, old.aiMaxHand)
                                     }
                                 }
                                 is CardEffect.DecisionDrawFromDeck -> {
@@ -2124,7 +2104,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     val opts = buildDecisionOptions(fx, ai, player)
                                     opts.firstOrNull()?.let { chosen ->
                                         ai.deck.removeAll { it.id == chosen.id }
-                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(chosen) else ai.discardPile.add(chosen)
+                                        ai.takeCard(chosen, old.aiMaxHand)
                                     }
                                 }
                                 is CardEffect.DecisionMine -> {
@@ -2136,7 +2116,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                             id          = "${chosen.id}_${java.util.UUID.randomUUID()}",
                                             isGenerated = true
                                         )
-                                        if (ai.hand.size < old.aiMaxHand) ai.hand.add(newCard)
+                                        ai.takeCard(newCard, old.aiMaxHand)
                                     }
                                 }
                                 is CardEffect.SmartJoker -> {
@@ -2148,7 +2128,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                                 id          = "${chosen.id}_${java.util.UUID.randomUUID()}",
                                                 isGenerated = true
                                             )
-                                            if (ai.hand.size < old.aiMaxHand) ai.hand.add(newCard)
+                                            ai.takeCard(newCard, old.aiMaxHand)
                                             log.appendLog(ls.logAiJoker.format(chosen.displayName))
                                         }
                                 }
@@ -2159,7 +2139,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                         ?.let { chosen ->
                                             player.hand.remove(chosen)
                                             val stolen = chosen.copy(id = "${chosen.id}_stolen_${java.util.UUID.randomUUID()}", isGenerated = true)
-                                            if (ai.hand.size < old.aiMaxHand) ai.hand.add(stolen)
+                                            ai.takeCard(stolen, old.aiMaxHand)
                                             log.appendLog(ls.logAiStoleFromHand.format(chosen.displayName))
                                             recordOpponentLoss(chosen, CardAction.STOLEN)
                                         }
@@ -3077,25 +3057,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString("rogue_preset_name_$index", trimmed).apply()
     }
 
-    /** Uloží aktuální rozestavěný draft (rogueDraft) do slotu [index], přepíše starý obsah. */
-    fun saveRoguePreset(index: Int) {
-        val counts = rogueDraft.groupingBy { it.baseId }.eachCount()
-        roguePresets[index] = roguePresets[index].copy(cardCounts = counts)
-        prefs.edit()
-            .putString("rogue_preset_$index", counts.entries.joinToString(";") { "${it.key}:${it.value}" })
-            .apply()
-    }
-
-    /** Nahradí rozestavěný draft obsahem uloženého slotu (respektuje vlastnictví/rozpočet). */
-    fun loadRoguePreset(index: Int) {
-        val counts = roguePresets[index].cardCounts
-        if (counts.isEmpty()) return
-        rogueDraft.clear()
-        counts.forEach { (baseId, count) ->
-            val card = allCards.find { it.id == baseId } ?: return@forEach
-            repeat(count) { rogueAddCard(card) }
-        }
-    }
 
     fun startRoguelike() {
         trimAllDecksToOwned()   // uložené roguelike balíčky bez rozebraných karet
@@ -3109,28 +3070,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Aktuálně utracené body rozpočtu (součet cen rarit v balíčku). */
     fun rogueBudgetSpent(): Int = rogueDraft.sumOf { RogueConfig.rarityBudgetCost(it.rarity) }
 
-    /** Kolik kopií dané karty je právě v roguelike balíčku. */
-    fun rogueCountOf(card: Card): Int = rogueDraft.count { it.baseId == card.baseId }
-
-    /**
-     * Přidá kartu do balíčku. Vrátí false (a nepřidá), pokud:
-     *  – balíček je plný (DECK_SIZE),
-     *  – nemáš víc kopií (vlastněný počet),
-     *  – by přesáhla rozpočet.
-     */
-    fun rogueAddCard(card: Card): Boolean {
-        if (rogueDraft.size >= RogueConfig.DECK_SIZE) return false
-        val owned = CardCollectionManager.usableCopies(card)
-        if (rogueCountOf(card) >= owned) return false
-        if (rogueBudgetSpent() + RogueConfig.rarityBudgetCost(card.rarity) > RogueConfig.BUDGET) return false
-        rogueDraft.add(card)
-        return true
-    }
-
-    fun rogueRemoveCard(card: Card) {
-        val idx = rogueDraft.indexOfLast { it.baseId == card.baseId }
-        if (idx >= 0) rogueDraft.removeAt(idx)
-    }
 
     /**
      * Spustí run z hotového balíčku (přesně DECK_SIZE karet, v rozpočtu, jen vlastněné kopie)

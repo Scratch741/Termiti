@@ -68,7 +68,7 @@ private fun FloatingDeltaNumber(delta: Int, sizeSp: Float = 15f, startOffsetY: D
         Text(
             text       = text,
             color      = color,
-            fontSize   = sizeSp.sp,
+            fontFamily = ObsNum, fontSize   = sizeSp.sp,
             fontWeight = FontWeight.ExtraBold,
             style      = androidx.compose.ui.text.TextStyle(
                 shadow = androidx.compose.ui.graphics.Shadow(
@@ -118,58 +118,6 @@ internal fun HpFloats(hp: Int, sizeSp: Float = 15f, startOffsetY: Dp = 0.dp) {
 // ─── Resource delta badge ────────────────────────────────────────────────────
 // Statický (+N / -N), nevznáší se – jen zobrazí na ~2 s a zmizí.
 
-/** Jedno číslo změny suroviny: zelené pro přírůstek, červené pro úbytek. */
-@Composable
-private fun ResourceDeltaNumber(delta: Int) {
-    val positive = delta > 0
-    val color    = if (positive) Color(0xFF4CAF50) else Color(0xFFE53935)
-    val text     = if (positive) "+$delta" else "$delta"
-    val alpha    = remember { Animatable(1f) }
-
-    LaunchedEffect(Unit) {
-        delay(1200)
-        alpha.animateTo(0f, tween(900))
-    }
-
-    Text(
-        text       = text,
-        color      = color,
-        fontSize   = 13.sp,
-        fontWeight = FontWeight.ExtraBold,
-        style      = androidx.compose.ui.text.TextStyle(
-            shadow = androidx.compose.ui.graphics.Shadow(
-                color = Color.Black, offset = Offset(0f, 1f), blurRadius = 4f
-            )
-        ),
-        modifier   = Modifier.graphicsLayer { this.alpha = alpha.value }
-    )
-}
-
-/**
- * Wrapper sledující změny [amount]: pro každou změnu zobrazí [ResourceDeltaNumber].
- * Vkládej do Row vedle čísla suroviny.
- */
-@Composable
-internal fun ResourceDelta(amount: Int, modifier: Modifier = Modifier) {
-    val events = remember { mutableStateListOf<DeltaEvt>() }
-    val prev   = remember { mutableIntStateOf(amount) }
-
-    LaunchedEffect(amount) {
-        val d = amount - prev.intValue
-        prev.intValue = amount
-        if (d == 0) return@LaunchedEffect
-        val evt = DeltaEvt(System.nanoTime(), d)
-        events += evt
-        delay(2500)
-        events -= evt
-    }
-
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        events.forEach { evt ->
-            key(evt.id) { ResourceDeltaNumber(evt.delta) }
-        }
-    }
-}
 
 // ─── Mulligan Overlay ────────────────────────────────────────────────────────
 
@@ -336,7 +284,7 @@ fun MulliganOverlay(
                 // Bez něj byl posunutý doleva o půl šířky timeru – nejvíc vidět po potvrzení,
                 // kdy je timer průhledný a zbyde jen nadpis.
                 if (secondsLeft != null) {
-                    Text("${secondsLeft}s", color = Color.Transparent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("${secondsLeft}s", color = Color.Transparent, fontFamily = ObsNum, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 DialogTitle(s.mulliganTitle, fontSize = 22.sp, modifier = Modifier.widthIn(min = 248.dp))
                 if (secondsLeft != null) {
@@ -350,7 +298,7 @@ fun MulliganOverlay(
                     }
                     Text(
                         "${secondsLeft}s",
-                        color = timerColor, fontSize = 13.sp,
+                        color = timerColor, fontFamily = ObsNum, fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         style = if (submitted) TextStyle.Default else MullTextStyle
                     )
@@ -383,7 +331,7 @@ fun MulliganOverlay(
                             s.mulliganWaitingOpponentTimer.format(waitingSecondsLeft)
                         else
                             s.mulliganWaitingOpponent,
-                        color = Teal, fontSize = 10.sp, textAlign = TextAlign.Center, style = MullTextStyle
+                        color = Teal, fontFamily = ObsNum, fontSize = 10.sp, textAlign = TextAlign.Center, style = MullTextStyle
                     )
                     tutorialHint != null -> Text(
                         tutorialHint,
@@ -762,9 +710,9 @@ private fun WinLossBar(stats: OnlineModeStats) {
     val win = Color(0xFF5FB56A); val loss = Color(0xFFC2463F)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("${s.profileWins}  ${stats.wins}", color = Color(0xFF8FDB97), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            if (stats.draws > 0) Text("${s.statDraws}  ${stats.draws}", color = StatsMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("${s.profileLosses}  ${stats.losses}", color = Color(0xFFF0857D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("${s.profileWins}  ${stats.wins}", color = Color(0xFF8FDB97), fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            if (stats.draws > 0) Text("${s.statDraws}  ${stats.draws}", color = StatsMuted, fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("${s.profileLosses}  ${stats.losses}", color = Color(0xFFF0857D), fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Box(Modifier.fillMaxWidth().height(8.dp).drawBehind {
             val g = stats.games.toFloat()

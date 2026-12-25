@@ -286,12 +286,8 @@ internal fun BattleFx.bonfireTick() {
     }
 }
 
-/** Tik Kovárny: u paty vlastního hradu třikrát zazvoní kladivo a vyletí jiskry. */
-internal fun BattleFx.forgeTick() {
-    val s = src(); val x = s.cx + dir * s.s * .55; val y = GY - 10; val l = light(x, y, 240, 0, 0xFF8C32); var t = 0.0
-    for (i in 0..2) at(.1 + i * .28) { snd(FxSnd.KOV, .5); repeat(14) { val a = rnd(-PI, 0); val v = rnd(100, 380); spark(x, y, cos(a) * v, sin(a) * v, pickC(0xFFB450, 0xFFE6A0, 0xFF7814), rnd(.3, .6), 600) } }
-    cust({ _ -> }) { dt -> t += dt; l.i = .45 * clamp((1.2 - t) / .4); if (t > 1.2) { l.dead = true; false } else true }
-}
+/** Tik Kovárny: před vlastním hradem zabuší kladívko do kovadliny. */
+internal fun BattleFx.forgeTick() { val s = src(); anvil(s.cx + dir * s.s * .55, 150.0, doubleArrayOf(.4, .75, 1.1), 1.55, .5) }
 
 /** Tik Hvězdné observatoře: nad vlastním hradem se rozblikají hvězdy. */
 internal fun BattleFx.observatoryTick() {

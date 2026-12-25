@@ -22,11 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-private val StBgCard      = Color(0xFF1A1320)
-private val StGold        = Color(0xFFD4A843)
-private val StTealLight   = Color(0xFF3DBFAD)
-private val StTextPrimary = Color(0xFFEDE0C4)
-private val StTextMuted   = Color(0xFF7A6E5F)
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {

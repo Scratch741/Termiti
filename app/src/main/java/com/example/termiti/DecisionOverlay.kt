@@ -66,7 +66,7 @@ fun DecisionOverlay(
                         Text(
                             "${secondsLeft}s",
                             color      = timerColor,
-                            fontSize   = 12.sp,
+                            fontFamily = ObsNum, fontSize   = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -100,7 +100,7 @@ fun DecisionOverlay(
                         val timerColor = if (secondsLeft <= 10) Color(0xFFFF4444) else TextMuted
                         Text(
                             "${secondsLeft}s",
-                            color = timerColor, fontSize = 13.sp,
+                            color = timerColor, fontFamily = ObsNum, fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -143,13 +143,13 @@ fun DecisionOverlay(
                                     Text(
                                         "+${rc.amount}",
                                         color      = accent,
-                                        fontSize   = 22.sp,
+                                        fontFamily = ObsNum, fontSize   = 22.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         label,
                                         color      = TextMuted,
-                                        fontSize   = 11.sp,
+                                        fontFamily = ObsNum, fontSize   = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         textAlign  = TextAlign.Center
                                     )

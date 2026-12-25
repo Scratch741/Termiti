@@ -141,7 +141,7 @@ private fun LogEntryRow(entry: LogEntry, rowAlpha: Float = 1f) {
                             Text(
                                 text       = "T${entry.turn}",
                                 color      = TextPrimary.copy(alpha = 0.90f * rowAlpha),
-                                fontSize   = 9.sp,
+                                fontFamily = ObsNum, fontSize   = 9.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -394,7 +394,7 @@ fun LogPanel(
     if (!scrollable) {
         // ── Kompaktní styl (poslední záznamy) ─────────────────────────────────
         Column(modifier = modifier.background(BgDeep).padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Text("LOG", color = TextMuted, fontSize = 9.sp, letterSpacing = 2.sp,
+            Text("LOG", color = TextMuted, fontFamily = ObsNum, fontSize = 9.sp, letterSpacing = 2.sp,
                 fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             if (log.isEmpty()) {
@@ -432,8 +432,4 @@ fun LogPanel(
     }
 }
 
-@Composable
-internal fun ActionChip(label: String, color: Color, onClick: () -> Unit) {
-    ObsButton(text = label, modifier = Modifier.height(24.dp), textColor = color, fontSize = 10.sp, paddingH = 12.dp, onClick = onClick)
-}
 

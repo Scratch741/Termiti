@@ -34,29 +34,31 @@ private fun noise(t: Float): Float {
 }
 
 /**
- * Pochodeň menu: kovaná mísa s uhlíky na kamenném výstupku, nad ní oheň ze simulace hořícího plynu
+ * Pochodeň menu: louč v kovaném držáku přišroubovaném ke zdi, nad ní oheň ze simulace hořícího plynu
  * (menu_ohen.webp, 64 snímků, `tools/menu_ohen.py`), stoupající jiskry a světlo, které se mihotá na stěně.
  *
- * Patka výstupku leží ve čtverci [size] na 80 % výšky; oheň, jiskry i světlo přesahují ven.
+ * Hlava louče je ve čtverci [size] zhruba na 45 % výšky; držák, oheň, jiskry i světlo přesahují ven.
+ * [holder] = false: jen oheň pro louč namalovanou v pozadí, její hrdlo leží na 80 % výšky čtverce.
  * [seed] posune smyčku, aby dvě pochodně vedle sebe nehořely stejně.
  */
 @Composable
-fun TorchFlame(modifier: Modifier = Modifier, size: Dp = 28.dp, seed: Float = 0f) {
+fun TorchFlame(modifier: Modifier = Modifier, size: Dp = 28.dp, seed: Float = 0f, holder: Boolean = true) {
     val clock by rememberMenuTime()   // sdílené hodiny menu: při přepnutí obrazovky oheň pokračuje
     val sheet = ImageBitmap.imageResource(R.drawable.menu_ohen)
-    val bowl = ImageBitmap.imageResource(R.drawable.menu_misa)
+    val louc = ImageBitmap.imageResource(R.drawable.menu_louc)
     Canvas(modifier.size(size)) {
         val s = this.size.width; val t = clock + seed * 13f; val cx = s / 2f
-        val feet = s * 1.06f; val bw = s * .84f; val bh = bw * bowl.height / bowl.width
-        val coals = feet - bh * .74f                                            // střed žhavých uhlíků
+        val top = s * .42f; val bw = s * .62f; val bh = bw * louc.height / louc.width
+        val coals = if (holder) top + bh * .035f else s * .8f                                            // žhavý konec louče
         val power = .62f + .38f * noise(t * 7f) * (.6f + .4f * noise(t * 2.3f))
 
         // Světlo na stěně: široké teplé a užší jasné, obě se mihotají s ohněm
         light(Offset(cx, coals - s * .35f), s * (1.9f + .1f * power), Color(0xFFFF6A1A), .30f * power)
         light(Offset(cx, coals - s * .25f), s * .85f, Color(0xFFFFA040), .34f * power)
 
-        drawImage(bowl, dstOffset = IntOffset((cx - bw / 2f).roundToInt(), (feet - bh).roundToInt()), dstSize = IntSize(bw.roundToInt(), bh.roundToInt()), filterQuality = FilterQuality.Medium)
-        light(Offset(cx, coals), bw * .42f, Color(0xFFFF4A10), .35f + .3f * noise(t * 1.7f + 5f), flat = .35f)   // uhlíky dýchají
+        if (holder) drawImage(louc, dstOffset = IntOffset((cx - bw / 2f).roundToInt(), top.roundToInt()), dstSize = IntSize(bw.roundToInt(), bh.roundToInt()), filterQuality = FilterQuality.Medium)
+        light(Offset(cx, coals + bh * .03f), bw * .34f, Color(0xFFFF5A18), .55f + .3f * noise(t * 1.7f + 5f))   // žhavý konec
+        if (holder) light(Offset(cx, coals + bh * .22f), bw * .8f, Color(0xFFFF7A2A), .26f * power)   // oheň osvětluje kov pod sebou
 
         val i = (t * 30f).toInt().mod(FRAMES); val fw = s * .76f; val fh = fw * FRAME_H / FRAME_W
         drawImage(sheet, IntOffset(i % 8 * FRAME_W, i / 8 * FRAME_H), IntSize(FRAME_W, FRAME_H),

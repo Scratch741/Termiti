@@ -3289,3 +3289,49 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 ## [2026-12-24] update | Jemnější zvuky tahu
 
 - Začátek tahu: místo rohu jedno tiché cinknutí zvonu (`turn_start.wav`, `tools/zvuk_tah.py`). Konec tahu: běžné kliknutí `menu_tap`, `turn_end.wav` smazán.
+
+## [2026-12-24] update | Démon, Prastarý kolos, vibrace, zvuk tahu
+
+- **Démon (052)**: koule se drží místa mezi dlaněmi na každém snímku (`hold()`, `palmX/palmY` na plátně 880) a letí až od `LET` = 2,05 s; dřív visela na pevném bodě a vyletěla na začátku švihu. Démon stojí dál od stavby, aby bylo let vidět. Zásah zůstal ve 2,24 s. Smích (`CARD_CUES`) má vrchol při řevu v 1,0 s.
+- **Prastarý kolos (140)**: zůstává v sedě, póza vstoje (`fx/kolos/01.webp`) smazána, animace je kratší (2,75 s).
+- **Vibrace**: `HAPTICS_DEFAULT` 0,35 = 70 %. Kdo si sílu sám nastavil, tomu zůstane.
+- **Začátek tahu**: drnknutí harfy místo zvonu.
+
+## [2026-12-25] fix | Lich hledí na soupeře, začátek tahu bez zvuku
+
+- **Lich (175)**: pózy hleděly doleva, i když útok letí doprava. Klid a zvednutá dlaň jsou zrcadlené, napřažená póza vygenerovaná znovu (`fx_lich_r2`, zadání ve `fx_pozy.json`), posunuté body dlaní.
+- **Začátek tahu**: zvuk odebrán na přání, `turn_start.wav` smazán. Kandidáti zůstávají v `design/zvuky_dalsi/tah/vyber`.
+- **Kostlivý vojevůdce (181)**: jezdec na kostěném koni odebrán (póza se nehýbala), vrácena původní animace: kostlivci ze země a sek mečem. Smazáno `boneWarlord()` a `assets/fx/vojevudce` (v historii commit `51049eb`).
+
+## [2026-12-25] feat | Zahození do strany, vysunutý rub u soupeře, portrét Shadowsoula
+
+- **Zahození (Aréna)**: karta puštěná v pásu ruky vedle vějíře (dál než okraj vějíře + 30 dp, nejméně 150 dp od středu) se zahodí stejně jako dole; rudá záře i u krajů obrazovky, texty `arenaDragDiscard`, `tutDiscardMercDrag`.
+- **Tažení karty** (`HandDrag.kt`): počítá se i poloha zvednutí prstu; `drag()` ji vynechával a rychlý švih se vrátil do ruky. Dolní hranice zahození je 42 dp nad okrajem.
+- **Ruka soupeře**: zahraná karta se v ní už neodhaluje (offline ani online), `PlayedCardSlot` smazán.
+- **Online dotyk karty**: klient posílá `HAND_FOCUS {cardId}` (100 ms prodleva), server soupeři `OPPONENT_FOCUS {idx}` – jen pořadí, ne karta. Nehýbe odpočtem. Server to hlásí polem `handFocus` v `GAME_STATE`, starý server ani klient nic nepozná (PROTOCOL_VERSION beze změny). Potřebuje nasadit server.
+- **Shadowsoul**: portrét varianta 3 (kápě, plamen v hrudi), z něj i profilovka 56 a její záře.
+
+## [2026-12-25] feat | Kovárna s kovadlinou, menší Krvácení, barvy lokací, nový Sinister na trůnu
+
+- **Kovárna (161)**: `anvil()` – kovadlina `fx_kovadlina` + kladívko `fx_kladivko` (z obrázku karty, `fx_pozy.json`), společné pro zahrání i tik aury. Náhled tiku: `fx_nahled.sh … 161t`.
+- **Krvácení (179)**: dýka 400 → 200, krev, trhliny a otřes úměrně menší.
+- **Mapa kampaně**: vlastní rámy `card_frame_gehenna` (temně fialový) a `card_frame_citadel` (černý s rudými drahokamy), `tools/ramy_lokaci.py`.
+- **Příběh**: `pribeh_princ` přemalován (dřív anime mladík s bílými vlasy), text „na trůnu“ místo „na schodech“.
+
+## [2026-12-25] feat | Síň soubojů, plná ruka, zvětšení vzhledu, úklid kódu
+
+- **Síň soubojů** (`DuelHall.kt`, návrh `design/matchmaking`): jedna scéna pro lobby, hledání i nález soupeře (stage 1200×540). `LobbyPanel`, `QueuingPanel`, `MatchFoundPanel` smazány. Posledních 5 výsledků v `PlayerProfile.recentOnline` (W/L/D), plní se od této verze.
+- **Plná ruka**: všechny karty z Rozhodnutí jdou přes `PlayerState.takeCard()` / `takeCard()` v `GameSession.js`; nevejde-li se karta, končí v odkládacím balíčku. Test v `session.test.js`. Potřebuje nasadit server.
+- **Vzhled**: podržení dlaždice zvětší ikonu, hrad s hradbou, rub i prapor (`LookZoom`).
+- **Kampaň, výsledek** (`CampaignResultScreen`): rozvržení jako `CampaignIntro`, zrcadlově; poražený portrét zešedne a dostane `MulliganCross`.
+- **Písmo**: čísla a počty mají `ObsCinzel` místo systémového písma; věty zůstávají.
+- **Tvorba balíčku**: `BronzeMedallion(color)` / `forgedDisc(color)` – kroužek ceny v barvě suroviny.
+- **Louče v menu**: mísa s uhlíky nahrazena držákem na zdi (`menu_louc.webp`, krea, seed 915, `tools/menu_ohen.py`).
+- **Ogr (047)**: tři pózy se stejným úchopem (palice za hlavou → vpředu → na zemi; zadání níže), předklon od pasu `Pohyb.bow` místo pružení celého těla. Obrázky: Qwen Edit `fx_ogr_n0_v3` (seed 822), `fx_ogr_m1_v3` (4713), `fx_ogr_u2_v2` (601).
+- **Nedobytná pevnost (096)**: `stronghold()` (zpevnění hradu i hradby kamenem, pak štít `aegis`) místo vln, zvuk `nedobytna_pevnost.wav` kamenný místo vodního (seed 42). **Kamenická huť (172)**: `quarry()` – krumpáč do kvádru, i při tiku.
+- **Demoralizace (068)**: `demoralizace.wav` z ComfyUI (Stable Audio, klesající roh, seed 78).
+- **Nepoužívaný kód**: smazáno asi 90 deklarací (~1 900 řádků) – staré HUD, stará ruka, `ReplayOverlay`, stará tlačítka menu, nepoužité barvy. Ponechány plánované (`CARD_BACK_BOSS_REWARDS`, zlaté karty) a ty, které používají testy.
+- **Vystředěná čísla**: `ObsNum` = `cinzel_num.ttf` (`tools/pismo_cisla.py`): řádek vysoký jako u Roboto a číslice přesně uprostřed. Čistý Cinzel má řádek 1,348 em a číslice 0,055 em nad středem, čísla v kroužcích proto ujížděla nahoru. Nové číselné texty psát v `ObsNum`, nadpisy v `ObsCinzel`.
+- **AI líže před hrou**: stav po líznutí se zveřejní hned a AI čeká `AI_DRAW_MS` = 750 ms (let karty 400 ms).
+- **Skrytá bomba (C36)**: bomby letí do balíčku (`deck3()`, polohu dává `BattleFx.deckSrc` z `ArenaDecks`).
+- **Louče na výchozím bojišti**: `TorchFlame(holder = false)` – jen oheň, sloupky jsou namalované v pozadí.

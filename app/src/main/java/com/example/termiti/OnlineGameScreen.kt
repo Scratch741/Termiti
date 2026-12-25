@@ -45,10 +45,6 @@ import kotlinx.coroutines.delay
 // ─── Palette (mirrors GameScreen private palette) ────────────────────────────
 private val OgBgDeep      = Color(0xFF0D0A0E)
 private val OgGold        = Color(0xFFD4A843)
-private val OgTextPrimary = Color(0xFFEDE0C4)
-private val OgTextMuted   = Color(0xFF7A6E5F)
-private val OgTealLight   = Color(0xFF3DBFAD)
-private val OgCrimson     = Color(0xFFBF2D2D)
 private val OgChaosOrange = Color(0xFFE67E22)
 
 // ─── Converter: OnlinePlayerState → PlayerState ───────────────────────────────
@@ -511,7 +507,7 @@ private fun OnlineGameplay(
             onMenu = { if (reviewMode) onShowResult() else showMenu = true },
             onLog  = { showLog = !showLog },
             onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
-            onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) },
+            onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) }, onHold = { if (!isGameOver) vm.holdCard(it) },
             onEndTurn = { SoundManager.playMenuTap(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
             onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
         ) {
@@ -526,6 +522,7 @@ private fun OnlineGameplay(
                 modifier              = Modifier.fillMaxSize(),
                 revealedAiCard        = if (oppPlayedFromHand) lastCard else null,
                 revealedAiCardIdx     = if (oppPlayedFromHand) gs.oppState.lastPlayedIdx else null,
+                oppFocusIdx           = if (isGameOver) null else vm.oppFocusIdx.value,
                 oppLossQueue          = oppHandLoss,
                 playerWinTarget       = gs.myWinTarget,
                 aiWinTarget           = gs.oppWinTarget,
@@ -780,13 +777,13 @@ private fun OnlineGameOverOverlay(
                     Text(
                         "Rating: $newRating",
                         color    = OgGold,
-                        fontSize = 12.sp,
+                        fontFamily = ObsNum, fontSize = 12.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     Text(
                         "($deltaStr)",
                         color    = deltaColor,
-                        fontSize = 12.sp,
+                        fontFamily = ObsNum, fontSize = 12.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                 }
@@ -840,7 +837,7 @@ private fun OnlineArena(
     showOppHand: Boolean,
     onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit,
     onMyStats: () -> Unit, onOppStats: () -> Unit,
-    onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
+    onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onHold: (String?) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
     field: @Composable () -> Unit
 ) {
     val s = LocalStrings.current
@@ -956,6 +953,7 @@ private fun OnlineArena(
             zoomed = handZoom, focusKey = handFocus,
             onPressCard = { cardTouched = true; if (handZoom) handFocus = it },
             onTapCard = { if (!handZoom) { handZoom = true; handFocus = null } else handFocus = it },
+            onHoldCard = onHold,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ARENA_HAND_BOX)
         )
         ArenaDragHints(canDiscard = !gs.myState.discardUsed)

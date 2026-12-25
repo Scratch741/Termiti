@@ -123,7 +123,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"065"` | Zloděj | `lupic.wav` | GDC2026 Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms – CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide L<br>RPG Sound Pack (CC0) – coin2 | 0,85 s |
 | `"066"` | Kamenná daň | `kamenna_dan.wav` | GDC2024 Rescopic Sound - Distinct Whooshes – WHSH_Deviant-Whoosh Flabby Slow 09_RSCPC_DW<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_015 | 1,5 s |
 | `"067"` | Sabotér | `saboter.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_steel_bar_01_010<br>GDC2024 Mechanical Wave - Sound Effects Collection – ICEMisc_Ice Sizzle_05_MWSFX_SEC | 1,5 s |
-| `"068"` | Demoralizace | `demoralizace.wav` | RPG Sound Pack (CC0) – shade9<br>GDC2026 Epic Stock Media - Synthesized Nature Loops and Sounds – WINDInt_Loop Weather Wind Whipping Constricted Flow Turbulen | 1,46 s |
+| `"068"` | Demoralizace | `demoralizace.wav` | ComfyUI (Stable Audio 3): klesající válečný roh, seed 78 | 1,48 s |
 | `"069"` | Dvojitý agent | `dvojity_agent.wav` | GDC2024 Mechanical Wave - Glass – GLASTonl_Dark Tone Thrill_07_MWSFX_GL | 1,5 s |
 | `"070"` | Krize zásobování | `krize_zasobovani.wav` | GDC2024 InMotionAudio - Wood – WOODBrk_Snap09_InMotionAudio_Wood<br>GDC2024 InMotionAudio - Wood – WOODImpt_Drops20_InMotionAudio_Wood | 0,7 s |
 | `"071"` | Špión | `spion.wav` | GDC2026 344 Audio - Antique Small Metals – METLMvmt_  Tinkering Antique Lock_344 Audio_Antique Small Me<br>GDC2026 Epic Stock Media - Fantasy Game 2 – CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide Light 02 | 0,94 s |
@@ -153,7 +153,7 @@ Z knihoven (2026-11-22, 176 karet):
 | `"093"` | Cihla na cihlu | `cihla_na_cihlu.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_hammer_015 | 1,01 s |
 | `"094"` | Sklad materiálu | `sklad_materialu.wav` | GDC2024 InMotionAudio - Wood – WOODImpt_Drops20_InMotionAudio_Wood<br>GDC2024 Sonic Bat - Videogame Foley Essentials Vol. II – SBvfe2_Dry Tree Branches Contact 024<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_015 | 0,9 s |
 | `"095"` | Obchod s kamenem | `obchod_s_kamenem.wav` | GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_015<br>GDC2026 Cinematic Sound Design - Hybrid Game & UI Elements – Foley Coin Flip Single Fast | 0,66 s |
-| `"096"` | Nedobytná pevnost | `nedobytna_pevnost.wav` | GDC2026 Epic Stock Media - Elemental Mutation Whooshes and Impacts – WATRImpt_Impact Water Deep Submerge Bubble Drown Ship Hit 05<br>GDC2026 Jake Fielding - Interior Wind Rain and Storms – THUN_Interior Thunder Rumble_JF_INT Storm_01 | 1,5 s |
+| `"096"` | Nedobytná pevnost | `nedobytna_pevnost.wav` | ComfyUI (Stable Audio 3): kamenné bloky zapadnou do zdi, seed 42 | 2,0 s |
 | `"097"` | Obnova království | `obnova_kralovstvi.wav` | zvon_jasny_2x – `tools/zvuk_zvon.py` | 3,0 s |
 | `"098"` | Hod cihlou | `hod_cihlou.wav` | GDC2026 Cinematic Sound Design - Ultra Transitions & Impacts – Woosh Sweep Slide Infographics Basic<br>GDC2024 BluezoneCorp - Stone Impact – Bluezone_BC0297_stone_impact_041<br>GDC2024 Sonic Bat - Videogame Foley Essentials Vol. II – SBvfe2_Medium Rock Dropping 011 | 0,9 s |
 | `"099"` | Temný přenos | `temny_prenos.wav` | Stable Audio 3 (ComfyUI), varianta 2 | 1,4 s |
@@ -292,7 +292,7 @@ Od 2026-12-22 sestavuje `python tools/zvuk_balicky.py` (z kořene repa) z knihov
 
 ## Zvuky tahu
 
-`turn_start.wav` hraje s nápisem „Tvůj tah“ (`ArenaTurnBanner` → `SoundManager.playTurnStart()`, offline i online): jedno tiché, zakulacené cinknutí zvonu z `fxs_zvon` (`tools/zvuk_tah.py`). „Ukončit tah“ hraje běžné kliknutí `menu_tap`. První verze (válečný roh se zvonem, kámen s petlicí) byla moc výrazná.
+„Ukončit tah“ hraje běžné kliknutí `menu_tap`. Začátek tahu je zatím bez zvuku (odloženo 2026-12-25): zamítnutý válečný roh se zvonem (moc výrazný) a samotný zvon; kandidáti harfa, bubínek a karty jsou v `design/zvuky_dalsi/tah/vyber` (`tools/zvuk_tah.py`).
 
 ## Related pages
 - [[systems/art-pipeline]] – grafika karet; „každá karta jiná“ platí i pro zvuky

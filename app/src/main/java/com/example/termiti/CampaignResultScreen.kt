@@ -1,14 +1,19 @@
 package com.example.termiti
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.Image
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -25,17 +30,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.BoxWithConstraints
 
 private val CrGold  = Color(0xFFD4A843)
-private val CrGreen = Color(0xFF4CAF50)
-private val CrRed   = Color(0xFFE57373)
 private val CrText  = Color(0xFFEDE0C4)
-private val CrMuted = Color(0xFF7A6E5F)
 private val CrTeal  = Color(0xFF3DBFAD)
 
 @Composable
@@ -98,9 +99,10 @@ fun CampaignResultScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-          // Celý výsledek v rámu dialogů s bronzovou deskou (jako mulligan, konec hry)
-          DialogPanel(horizontalPadding = 32.dp, bottomPadding = 24.dp) {
-            // ── Výsledek – nadpis na desce v horním lemu rámu ─────────────────
+          // Stejná deska jako úvod před bojem (CampaignIntro), jen zrcadlově: text vlevo, portrét
+          // vpravo. Poražený soupeř zešedne a přes portrét se vypálí ohnivý šrám.
+          val artH = (screenHeight - 208.dp).coerceIn(120.dp, 230.dp)
+          DialogPanel(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(0.92f), horizontalPadding = 30.dp, bottomPadding = 20.dp) {
             DialogTitle(
                 if (playerWon) s.campaignVictory else s.campaignDefeat,
                 fontSize = 26.sp,
@@ -108,96 +110,34 @@ fun CampaignResultScreen(
                 modifier = Modifier.widthIn(min = 260.dp)
             )
             Spacer(modifier = Modifier.height(10.dp))
-
-            // ── Soupeř: portrét, jméno, titul – na ose; s příběhem vedle sebe, ať zbude místo na text ──
-            val after = opponent.storyAfter.takeIf { playerWon }
-            val names: @Composable (TextAlign) -> Unit = { align ->
-                Text(
-                    opponent.displayName,
-                    color      = CrText,
-                    fontSize   = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign  = align,
-                    style      = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f))
-                )
-                Text(
-                    opponent.displayTitle,
-                    color     = CrGold.copy(alpha = 0.85f),
-                    fontSize  = 12.sp,
-                    fontStyle = FontStyle.Italic,
-                    textAlign = align
-                )
-            }
-            if (after != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    OpponentPortrait(opponent, ringColor = CrGold, size = 50.dp)
-                    Column { names(TextAlign.Start) }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(after, color = CrText, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 540.dp))
-            } else {
-                OpponentPortrait(opponent, ringColor = if (playerWon) CrGold else CrRed)
-                Spacer(modifier = Modifier.height(6.dp))
-                names(TextAlign.Center)
-            }
-
-            Spacer(modifier = Modifier.height(if (after != null) 9.dp else 14.dp))
-
-            // ── Odměna (pouze při výhře) ──────────────────────────────────────
-            if (playerWon && rewardClaimed) {
-                Box(
-                    modifier = Modifier
-                        .forgedPanel()
-                        .padding(horizontal = 32.dp, vertical = if (after != null) 9.dp else 18.dp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    Modifier.weight(1f).heightIn(max = artH + 6.dp).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(if (after != null) 3.dp else 8.dp)
-                    ) {
-                        Text(
-                            s.campaignRewardFirstKill,
-                            color         = CrGold,
-                            fontSize      = 13.sp,
-                            fontWeight    = FontWeight.Bold,
-                            letterSpacing = 1.5.sp,
-                            textAlign     = TextAlign.Center
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                            verticalAlignment     = Alignment.CenterVertically
-                        ) {
-                            RewardBadge(R.drawable.star_icon,     "+${opponent.rewardXp} XP", Color(0xFF7EE8A2))
-                            RewardBadge(R.drawable.goldcoin_icon, "${opponent.rewardGold}",   CrGold)
-                            if (opponent.rewardGems > 0) {
-                                RewardBadge(R.drawable.diamond_icon, "${opponent.rewardGems}", CrTeal)
+                    Column {
+                        CampaignTitle(opponent.displayName, fontSize = 19.sp)
+                        Text(opponent.displayTitle, color = CrGold.copy(alpha = 0.85f), fontSize = 13.sp, fontStyle = FontStyle.Italic)
+                    }
+                    opponent.storyAfter.takeIf { playerWon }?.let { Text(it, color = CrText, fontSize = 14.sp, lineHeight = 19.sp) }
+                    if (playerWon) {
+                        BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
+                        if (rewardClaimed) {
+                            Text(s.campaignRewardFirstKill, style = obsLabelStyle(11.sp, CrGold, letterSpacing = 1.sp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RewardBadge(R.drawable.star_icon,     "+${opponent.rewardXp} XP", Color(0xFF7EE8A2))
+                                RewardBadge(R.drawable.goldcoin_icon, "${opponent.rewardGold}",   CrGold)
+                                if (opponent.rewardGems > 0) RewardBadge(R.drawable.diamond_icon, "${opponent.rewardGems}", CrTeal)
                             }
+                        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Image(painterResource(R.drawable.check_icon), contentDescription = null, modifier = Modifier.size(14.dp))
+                            Text(s.campaignRewardAlreadyClaimed, color = CrText.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
-            } else if (playerWon) {
-                Box(
-                    modifier = Modifier
-                        .forgedPlate()
-                        .padding(horizontal = 32.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment     = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Image(painterResource(R.drawable.check_icon), contentDescription = null, modifier = Modifier.size(14.dp))
-                        Text(
-                            s.campaignRewardAlreadyClaimed,
-                            color      = CrText.copy(alpha = 0.9f),
-                            fontSize   = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign  = TextAlign.Center
-                        )
-                    }
-                }
+                OpponentPortrait(opponent, defeated = playerWon, height = artH)
             }
-
-            Spacer(modifier = Modifier.height(if (after != null) 10.dp else 18.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // ── Tlačítka ──────────────────────────────────────────────────────
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -263,29 +203,31 @@ private fun RewardBadge(@DrawableRes iconRes: Int, value: String, color: Color) 
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(24.dp))
-        Text(value, color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = color, fontFamily = ObsNum, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 /**
- * Kulatý portrét soupeře ([CampaignOpponent.portrait] – goblin_*, hory_*, bazina_*, citadela_*, draci_*, gehenna_*),
- * jinak jeho avatar; soupeři bez obrázku (starší emoji avatary) dostanou ikonu nepřítele.
- * Rámeček v barvě výsledku (zlatá výhra / červená prohra).
+ * Velký portrét soupeře ve stejném rámu jako v úvodu před bojem. [defeated] = po chvilce zešedne
+ * a přes tvář se vypálí ohnivý šrám; po prohře zůstane barevný v krvavém rámu.
  */
 @Composable
-private fun OpponentPortrait(opponent: CampaignOpponent, ringColor: Color, size: Dp = 64.dp) {
-    val resId = avatarResId(opponent.portrait)   // zná ikony i portréty kampaně
-        ?: R.drawable.enemy_icon_1
-    Image(
-        painter            = painterResource(resId),
-        contentDescription = null,
-        contentScale       = ContentScale.Crop,
-        alignment          = Alignment.TopCenter,
-        modifier           = Modifier
-            .size(size)
-            .shadow(10.dp, CircleShape, ambientColor = ringColor, spotColor = ringColor)
-            .forgedHoop(Color(ringColor.red * 0.3f, ringColor.green * 0.3f, ringColor.blue * 0.3f))
-            .clip(CircleShape)
-            .background(Color.Black)
-    )
+private fun OpponentPortrait(opponent: CampaignOpponent, defeated: Boolean, height: Dp) {
+    val grey = remember(defeated) { Animatable(0f) }
+    var slashed by remember(defeated) { mutableStateOf(false) }
+    if (defeated) LaunchedEffect(Unit) { delay(350); slashed = true; grey.animateTo(1f, tween(450)) }
+    Box(Modifier.size(height * 0.86f, height).forgedClaws(if (defeated) null else Color(0xFF5A1610)).padding(5.dp).clip(RoundedCornerShape(2.dp))) {
+        Image(
+            painter            = rememberNativePainter(avatarResId(opponent.portrait) ?: R.drawable.enemy_icon_1),   // zná ikony i portréty kampaně
+            contentDescription = null,
+            contentScale       = ContentScale.Crop,
+            colorFilter        = if (grey.value > 0f) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1f - 0.85f * grey.value) }) else null,
+            modifier           = Modifier.fillMaxSize().drawWithContent {
+                drawContent()
+                drawRect(Color.Black, alpha = 0.12f * grey.value)
+                drawRect(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000)))
+            }
+        )
+        if (slashed) MulliganCross(Modifier.fillMaxSize().graphicsLayer { alpha = 0.85f }, centerY = 0.5f)
+    }
 }

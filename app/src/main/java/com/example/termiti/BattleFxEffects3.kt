@@ -23,6 +23,8 @@ private fun BattleFx.card3() = slot ?: V(W / 2, GY - 190)
 internal fun BattleFx.spot3(dx: Double = 175.0, dy: Double = 0.0) = card3().let { V(it.x - dir * dx, it.y + dy) }
 /** Ruka hrajícího a soupeře (přibližný střed). */
 internal fun BattleFx.hand3(own: Boolean): V = if ((dir > 0) == own) V(W / 2, H - 60) else V(W / 2, 30.0)
+/** Balíček zahrávajícího ([own]) nebo jeho soupeře; neznámý = místo u ruky. */
+internal fun BattleFx.deck3(own: Boolean): V = deckSrc?.invoke((dir > 0) == own) ?: hand3(own)
 /** Náběh a doznění: 0 → 1 → 0. */
 internal fun BattleFx.env(t: Double, a: Double, end: Double, b: Double) = eo(clamp(t / a)) * clamp((end - t) / b)
 
@@ -387,14 +389,48 @@ internal fun BattleFx.transmute() {
 
 // ── Aury (2026-12-03) ────────────────────────────────────────────────────────
 
-/** Kovárna: kladivo třikrát udeří, z kovadliny létají oranžové jiskry. */
-internal fun BattleFx.forge() {
-    val p = spot3(205.0); val zh = 80.0; val hits = doubleArrayOf(.45, .8, 1.15); dimTo = .45
-    // kladivo (sprite vodorovně, hlava vpravo): zvednuté −1,0 rad, při úderu dopadne na +0,25
-    relic(I.kladivo, p, zh, 1.6, 0xFF8C32, dir < 0, rot = { t -> val q = hits.minOf { kotlin.math.abs(t - it) }; lerp(.25, -1.0, clamp(q / .16)) })
-    for (h in hits) at(h) { snd(FxSnd.KOV, .7); shake = max(shake, 4.0); repeat(22) { val a = rnd(-PI, 0); val v = rnd(120, 460); spark(p.x + dir * 40, p.y + zh * .3, cos(a) * v, sin(a) * v, pickC(0xFFB450, 0xFFE6A0, 0xFF7814), rnd(.3, .7), 600) } }
-    at(1.6) { dimTo = 0.0 }
+/**
+ * Kovadlina se žhavou čepelí na zemi v [x], široká [w]: kovářské kladívko se nad ní zvedá a v časech [hits] do čepele buší.
+ * Rukojeť drží neviditelná ruka vlevo, kladívko se otáčí kolem ní; při úderu leží hlava přesně na čepeli.
+ */
+internal fun BattleFx.anvil(x: Double, w: Double, hits: DoubleArray, E: Double, loud: Double) {
+    val im = I.kovadlina; val h = w * im.h / im.w; val kw = w * .74; val km = I.kladivko; val kh = kw * km.h / km.w; val d = dir; val foot = GY + 12
+    val sx = w * .10; val sy = -h * .96                                       // místo úderu na čepeli (od paty kovadliny)
+    val hot = V(x + d * sx, foot + sy); val l = light(hot.x, hot.y, w * 1.5, 0, 0xFF8C32); var t = 0.0
+    /** Natočení kladívka: pomalý nápřah, rychlý pád, po dopadu krátce odskočí. */
+    fun swing(): Double {
+        val next = hits.firstOrNull { it > t }; val last = hits.lastOrNull { it <= t }
+        val up = if (last == null) 1.0 else eo(clamp((t - last) / .2)); if (next == null) return -.55 * up
+        return -1.15 * up * (1 - clamp((t - (next - .09)) / .09).pow(2))
+    }
+    fun flash() = hits.lastOrNull { it <= t }?.let { clamp(1 - (t - it) / .22) } ?: 0.0
+    cust({ g ->
+        val k = env(t, .2, E, .3); if (k > 0) {
+            val f = flash(); val r = swing(); val jolt = -3 * f
+            g.add { g.alpha = (.30 + .35 * f) * k; g.blit(glow(0xFF8C32), hot.x, hot.y, w * (1.3 + .4 * f)) }
+            g.alpha = k * .6; g.blit(I.dark[1], x, foot - 4, w * 1.1, w * .22); g.alpha = k
+            g.at(x, foot + jolt, 0.0, d < 0) { g.img(im, -w / 2, -h, w, h) }
+            g.add { g.alpha = (.25 + .6 * f) * k; g.at(x, foot + jolt, 0.0, d < 0) { g.img(im, -w / 2, -h, w, h) } }
+            g.alpha = k
+            g.at(hot.x, hot.y, 0.0, d < 0) {
+                g.c.save(); g.c.translate((-kw * .82).toFloat(), (-kh * .5 + kh * .35 * r).toFloat()); g.rot(r); g.img(km, -kw * .08, -kh / 2, kw, kh); g.c.restore()
+            }
+            if (f > 0) g.add { g.alpha = f * k; g.blit(glow(0xFFF0C8), hot.x, hot.y, w * .55 * (1.3 - .5 * f)) }
+            g.alpha = 1.0
+        }
+    }) { dt ->
+        t += dt; l.i = env(t, .2, E, .3) * (.4 + .6 * flash())
+        if (R() < dt * 14) spark(hot.x + rnd(-w, w) * .25, hot.y, rnd(-14, 14), rnd(-70, -20), 0xFF8C32, rnd(.4, .8), 0, rnd(1, 2))
+        if (t < E) true else { l.dead = true; false }
+    }
+    for (q in hits) at(q) {
+        snd(FxSnd.KOV, loud); shake = max(shake, 4.0 * loud)
+        repeat(24) { val a = rnd(-PI * .95, -PI * .05); val v = rnd(120, 480) * (.5 + w / 440); spark(hot.x + rnd(-8, 8), hot.y, cos(a) * v, sin(a) * v, pickC(0xFFB450, 0xFFE6A0, 0xFF7814), rnd(.3, .7), 700) }
+    }
 }
+
+/** Kovárna: na bojišti vyroste kovadlina a kladívko na ní třemi údery vyková čepel. */
+internal fun BattleFx.forge() { dimTo = .45; anvil(spot3(215.0).x, 230.0, doubleArrayOf(.5, .95, 1.4), 2.05, .7); at(1.8) { dimTo = 0.0 } }
 
 /** Hvězdná observatoř: mosazný dalekohled míří vzhůru, nad ním se rozsvítí hvězdy a jedna spadne do ruky. */
 internal fun BattleFx.observatory() {
@@ -490,13 +526,61 @@ internal fun BattleFx.grimoire() {
     at(1.7) { dimTo = 0.0 }
 }
 
-/** Kamenická huť: krumpáč dvakrát udeří, odletují úlomky kamene a prach. */
-internal fun BattleFx.quarry() {
-    val p = spot3(205.0); val zh = 110.0; val hits = doubleArrayOf(.45, .85); dimTo = .4
-    relic(I.krumpac, p, zh, 1.5, 0xD2B48C, dir < 0, rot = { t -> val q = hits.minOf { kotlin.math.abs(t - it) }; lerp(.35, -.9, clamp(q / .18)) })
-    for (h in hits) at(h) { snd(FxSnd.KAMEN, .8); shake = max(shake, 5.0); dust(p.x + dir * 30, p.y + zh * .4, 4, .8); repeat(16) { stone(p.x + dir * 30, p.y + zh * .35, rnd(-220, 220), rnd(-380, -80), rnd(3, 9), pickC(0xC8B48C, 0xA89070, 0xE0D0B0)) } }
-    at(1.5) { dimTo = 0.0 }
+/**
+ * Kamenný kvádr na zemi v [x], široký [w]: krumpáč se nad ním zvedá a v časech [hits] se do něj zasekne.
+ * S každou ranou přibudou praskliny; poslední ho rozštípne vedví a půlky se rozestoupí.
+ */
+internal fun BattleFx.hewStone(x: Double, w: Double, hits: DoubleArray, E: Double, loud: Double) {
+    val im = I.kvadr; val h = w * im.h / im.w; val pk = I.krumpac; val pw = w * .92; val ph = pw * pk.h / pk.w; val d = dir; val foot = GY + 12
+    val sx = -w * .06; val sy = -h * .84                                     // kam dopadá hrot (od paty kvádru)
+    val split = hits.last(); val l = light(x, foot - h, w * 1.4, 0, 0xE6C89A); var t = 0.0
+    // praskliny: lomené čáry z místa úderu, s každou ranou se rozběhnou další
+    val cracks = List(hits.size * 3) { i ->
+        val pts = ArrayList<V>(); var a = PI * (.5 + .34 * ((i % 3) - 1)) + rnd(-.15, .15); var px = sx; var py = sy; pts.add(V(px, py))
+        repeat(4) { val q = h * rnd(.10, .17); px += cos(a) * q; py += sin(a) * q; a += rnd(-.5, .5); pts.add(V(px, py)) }; pts
+    }
+    // lom: klikatá hrana shora dolů, každá půlka má svou stranu
+    val hrana = List(9) { i -> V(-w * .04 + (if (i % 2 == 0) -1 else 1) * w * rnd(.015, .05), -h * 1.05 + h * 1.15 * i / 8) }
+    fun lom(s: Int) = android.graphics.Path().apply { moveTo((s * w).toFloat(), hrana[0].y.toFloat()); hrana.forEach { lineTo(it.x.toFloat(), it.y.toFloat()) }; lineTo((s * w).toFloat(), hrana.last().y.toFloat()); close() }
+    val lomL = lom(-1); val lomR = lom(1)
+    /** Natočení krumpáče: pomalý nápřah, rychlý pád, po dopadu zůstane chvilku zaseknutý. */
+    fun swing(): Double {
+        val next = hits.firstOrNull { it > t }; val last = hits.lastOrNull { it <= t }
+        val up = if (last == null) 1.0 else eo(clamp((t - last - .07) / .22)); if (next == null) return -.5 * up
+        return -1.2 * up * (1 - clamp((t - (next - .1)) / .1).pow(2))
+    }
+    fun jolt() = hits.lastOrNull { it <= t }?.let { clamp(1 - (t - it) / .16) } ?: 0.0
+    cust({ g ->
+        val k = env(t, .2, E, .3); if (k > 0) {
+            val b = eo(clamp((t - split) / .35)); val y = foot + 3 * jolt()
+            g.alpha = k * .6; g.blit(I.dark[1], x, foot - 4, w * (1.15 + .3 * b), w * .24); g.alpha = k
+            g.at(x, y, 0.0, d < 0) {
+                if (b <= 0) g.img(im, -w / 2, -h, w, h) else for (s in listOf(-1, 1)) {
+                    g.c.save(); g.c.translate((s * b * w * .11).toFloat(), 0f); g.rot(s * b * .13)
+                    g.c.clipPath(if (s < 0) lomL else lomR); g.img(im, -w / 2, -h, w, h)
+                    g.c.restore()
+                }
+                if (b < .3) for ((i, c) in cracks.withIndex()) { val q = eo(clamp((t - hits[i / 3]) / .14)) * (c.size - 1); for (n in 0 until c.size - 1) if (q > n) { val u = min(1.0, q - n); g.alpha = k * .85; g.line(c[n].x, c[n].y, lerp(c[n].x, c[n + 1].x, u), lerp(c[n].y, c[n + 1].y, u), 0x14100C, w * .016) } }
+            }
+            g.alpha = k
+            // krumpáč se točí kolem konce násady; při úderu leží hrot přesně v místě dopadu
+            g.at(x + d * sx, y + sy + h * .06, 0.0, d < 0) {
+                g.c.save(); g.c.translate((-pw * .94).toFloat(), (ph * .10).toFloat()); g.rot(swing()); g.img(pk, -pw * .05, -ph * .93, pw, ph); g.c.restore()
+            }
+            g.alpha = 1.0
+        }
+    }) { dt -> t += dt; l.i = env(t, .2, E, .3) * (.25 + .5 * jolt()); if (t < E) true else { l.dead = true; false } }
+    for (q in hits) at(q) {
+        val last = q == split; val hx = x + d * sx; val hy = foot + sy
+        snd(FxSnd.KAMEN, loud); if (last) snd(FxSnd.TEZKY, .7 * loud); shake = max(shake, (if (last) 7.0 else 4.0) * loud)
+        repeat(8) { val a = rnd(-PI * .9, -PI * .1); val v = rnd(140, 420); spark(hx, hy, cos(a) * v, sin(a) * v, pickC(0xFFE6B4, 0xFFFFFF), rnd(.15, .35), 500) }
+        repeat(if (last) 20 else 11) { stone(hx + rnd(-10, 10), hy, rnd(-240, 240), rnd(-400, -90), rnd(2.5, w * .035), pickC(0x8C8478, 0x6E675C, 0xB4AA98)) }
+        dust(x, if (last) foot - 6 else hy, if (last) 6 else 2, .7)
+    }
 }
+
+/** Kamenická huť: na bojišti stojí kvádr a krumpáč ho třemi ranami rozštípne. */
+internal fun BattleFx.quarry() { dimTo = .4; hewStone(spot3(215.0).x, 220.0, doubleArrayOf(.5, .95, 1.4), 2.1, .85); at(1.85) { dimTo = 0.0 } }
 
 /** Věčný plamen: zlatý plamen bez paliva vyšlehne a kolem něj se roztočí prstence (aury vydrží déle). */
 internal fun BattleFx.eternalFlame() {
@@ -583,11 +667,8 @@ internal fun BattleFx.legionTick() {
     }
 }
 
-/** Tik Kamenické huti: u paty vlastního hradu dvakrát cvakne krumpáč a odletí úlomky. */
-internal fun BattleFx.quarryTick() {
-    val s = src(); val x = s.cx + dir * s.s * .55; val y = GY - 8
-    for (i in 0..1) at(.1 + i * .3) { snd(FxSnd.KAMEN, .5); dust(x, y, 2, .6); repeat(10) { stone(x, y, rnd(-160, 160), rnd(-300, -80), rnd(3, 7), pickC(0xC8B48C, 0xA89070)) } }
-}
+/** Tik Kamenické huti: menší kvádr u vlastního hradu, dvě rány krumpáčem. */
+internal fun BattleFx.quarryTick() { val s = src(); hewStone(s.cx + dir * s.s * .55, 140.0, doubleArrayOf(.4, .8), 1.4, .6) }
 
 /** Tik Oltáře světla: krátký sloup světla na vlastní hrad. */
 internal fun BattleFx.altarTick() {

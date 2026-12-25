@@ -2,7 +2,10 @@ package com.example.termiti
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,11 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val PrGold   = Color(0xFFD4A843)
-private val PrText   = Color(0xFFEDE0C4)
 private val PrMuted  = Color(0xFFA89A86)
-/** Dlaždice a řádky leží na obsidiánovém panelu – o stupeň světlejší, ať se od něj odliší. */
-private val PrTileTop    = Color(0xFF2B252A)
-private val PrTileBottom = Color(0xFF19151A)
 private val PrGems   = Color(0xFF7EC8E3)
 private val PrGreen  = Color(0xFF3DBFAD)
 private val PrDust   = Color(0xFFB39DDB)
@@ -214,6 +213,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
     androidx.activity.compose.BackHandler { onBack() }
     var profile by remember { mutableStateOf(PlayerProfileManager.profile) }
     var tab     by remember { mutableStateOf(ProfileTab.OVERVIEW) }
+    var zoomedLook by remember { mutableStateOf<Pair<LookTab, String>?>(null) }   // vzhled zvětšený podržením
     val s = LocalStrings.current
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -308,7 +308,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             when (tab) {
                                 ProfileTab.OVERVIEW  -> OverviewTab(p) { profile = PlayerProfileManager.profile }
-                                ProfileTab.LOOK      -> LookTabContent(p) { profile = it }
+                                ProfileTab.LOOK      -> LookTabContent(p, onZoom = { t, id -> zoomedLook = t to id }) { profile = it }
                                 ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
                                 ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial) { profile = PlayerProfileManager.profile }
                             }
@@ -335,6 +335,44 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                 }
             }
         }
+        zoomedLook?.let { (t, id) -> LookZoom(t, id) { zoomedLook = null } }
+    }
+}
+
+/** Ikona, hrad s hradbou, rub nebo prapor přes celou obrazovku (podržení ve Vzhledu), jako zvětšená karta; klepnutí kamkoli zavře. */
+@Composable
+private fun LookZoom(tab: LookTab, id: String, onDismiss: () -> Unit) {
+    androidx.activity.compose.BackHandler { onDismiss() }
+    val grow = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.tween(220)) }
+    Column(
+        Modifier.fillMaxSize().graphicsLayer { alpha = grow.value }.background(Color.Black.copy(alpha = 0.86f))
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss).padding(vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            Modifier.weight(1f).graphicsLayer { val z = 0.8f + 0.2f * grow.value; scaleX = z; scaleY = z; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
+            verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            when (tab) {
+                LookTab.AVATAR -> BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(1f)) {
+                    AvatarDisplay(id, sizeDp = maxHeight.value, modifier = Modifier.clip(RoundedCornerShape(8.dp)))
+                }
+                LookTab.CASTLE -> {
+                    val set = castleSetOf(id)
+                    Image(painterResource(set.castleRes), contentDescription = null, modifier = Modifier.fillMaxHeight(), contentScale = ContentScale.FillHeight)
+                    Image(painterResource(set.wallRes), contentDescription = null, modifier = Modifier.fillMaxHeight(0.5f), contentScale = ContentScale.FillHeight)
+                }
+                LookTab.CARD_BACK -> CardBackArt(cardBackSkinDrawable(id), Modifier.fillMaxHeight().aspectRatio(1f / 1.4f), wait = false)
+                LookTab.BANNER    -> WavingBanner(bannerSkinDrawable(id), phase = 0f, Modifier.fillMaxHeight().aspectRatio(1f / 1.6f))
+            }
+        }
+        when (tab) {
+            LookTab.AVATAR    -> null
+            LookTab.CASTLE    -> castleSetLabel(id)
+            LookTab.CARD_BACK -> cardBackLabel(id)
+            LookTab.BANNER    -> bannerLabel(id)
+        }?.let { CampaignTitle(it, fontSize = 20.sp) }
     }
 }
 
@@ -543,7 +581,7 @@ private const val LOOK_COLUMNS = 5
 private const val SET_COLUMNS = 4
 
 @Composable
-private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) -> Unit) {
+private fun LookTabContent(profile: PlayerProfile, onZoom: (LookTab, String) -> Unit, onChanged: (PlayerProfile) -> Unit) {
     var look by remember { mutableStateOf(LookTab.AVATAR) }
     val s = LocalStrings.current
 
@@ -573,21 +611,22 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
             ) {
                 when (look) {
                     LookTab.AVATAR -> LookGrid(AVATARS.map { it.first }, profile.avatar, tileW, tileW, gap,
-                        onPick = { save(profile.copy(avatar = it)) }
+                        onPick = { save(profile.copy(avatar = it)) }, onLong = { onZoom(look, it) }
                     ) { id -> AvatarDisplay(id, sizeDp = (tileW - 12.dp).value, modifier = Modifier.clip(RoundedCornerShape(4.dp))) }
 
                     LookTab.CASTLE -> {
                         // Hrad a hradba patří k sobě – vybírá se celý set
                         val set = playerCastleSet()
                         LookGrid(CASTLE_SETS.map { it.castle }, set.castle, setW, setW * 1.02f, gap, columns = SET_COLUMNS,
-                            onPick = { save(profile.copy(castleSkin = it, wallSkin = castleSetOf(it).wall)) }
+                            onPick = { save(profile.copy(castleSkin = it, wallSkin = castleSetOf(it).wall)) },
+                            onLong = { onZoom(look, it) }
                         ) { id -> CastleSetImage(castleSetOf(id)) }
                         SelectedLabel(castleSetLabel(set.castle))
                     }
 
                     LookTab.CARD_BACK -> {
                         LookGrid(CARD_BACK_SKINS, profile.cardBackSkin, tileW, tileW * 1.4f, gap,
-                            onPick = { save(profile.copy(cardBackSkin = it)) }
+                            onPick = { save(profile.copy(cardBackSkin = it)) }, onLong = { onZoom(look, it) }
                         ) { id ->
                             CardBackArt(cardBackSkinDrawable(id), Modifier.fillMaxSize().padding(7.dp), wait = false)
                         }
@@ -597,7 +636,7 @@ private fun LookTabContent(profile: PlayerProfile, onChanged: (PlayerProfile) ->
                     LookTab.BANNER -> {
                         val banner = profile.bannerSkin.takeIf { it in BANNER_SKINS } ?: BANNER_SKINS.first()
                         LookGrid(BANNER_SKINS, banner, tileW, tileW * 1.6f, gap,
-                            onPick = { save(profile.copy(bannerSkin = it)) }
+                            onPick = { save(profile.copy(bannerSkin = it)) }, onLong = { onZoom(look, it) }
                         ) { id -> WavingBanner(bannerSkinDrawable(id), phase = (BANNER_SKINS.indexOf(id) * 1.7f) % 6f, Modifier.fillMaxSize().padding(7.dp)) }
                         SelectedLabel(bannerLabel(banner))
                     }
@@ -649,6 +688,7 @@ private fun SkinThumb(@DrawableRes resId: Int) =
     Image(painterResource(resId), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
 
 /** Mřížka dlaždic vzhledu: [LOOK_COLUMNS] na řádek, neúplný řádek na střed. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun LookGrid(
     ids: List<String>,
@@ -658,6 +698,8 @@ private fun LookGrid(
     gap: Dp,
     columns: Int = LOOK_COLUMNS,
     onPick: (String) -> Unit,
+    /** Podržení dlaždice (i té vybrané). */
+    onLong: (String) -> Unit,
     preview: @Composable BoxScope.(String) -> Unit
 ) {
     ids.chunked(columns).forEach { row ->
@@ -671,7 +713,7 @@ private fun LookGrid(
                         .size(tileW, tileH)
                         .then(if (selected) Modifier.forgedGlow(Color(0xFFFF7A28).copy(alpha = 0.6f), 7.dp) else Modifier)
                         .clip(shape)
-                        .clickable(enabled = !selected) { SoundManager.playMenuTap(); onPick(id) },
+                        .combinedClickable(onLongClick = { onLong(id) }) { if (!selected) { SoundManager.playMenuTap(); onPick(id) } },
                     selected = selected
                 ) {
                     preview(id)

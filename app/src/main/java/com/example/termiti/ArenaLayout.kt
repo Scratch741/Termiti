@@ -113,6 +113,7 @@ private fun DrawScope.bronzeRing(c: Offset, r: Float, width: Float) {
 
 private fun arenaText(size: TextUnit, color: Color, weight: FontWeight = FontWeight.Bold) = TextStyle(
     color      = color,
+    fontFamily = ObsNum,
     fontSize   = size,
     fontWeight = weight,
     shadow     = Shadow(Color.Black, Offset(0f, 1.5f), 3f),
@@ -1001,6 +1002,17 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
                 drawCircle(Brush.radialGradient(listOf(discCol.copy(alpha = a), Color.Transparent), c, rx), rx, c)
             }
         }
+        // Stejná záře u levého a pravého okraje vedle ruky
+        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ARENA_HAND_BAND)) {
+            val a = if (inDisc) 0.6f + 0.15f * pulse else 0.24f
+            val ry = size.height / 2f
+            for (x in listOf(0f, size.width)) {
+                val c = Offset(x, ry)
+                scale(scaleX = 46.dp.toPx() / ry, scaleY = 1f, pivot = c) {
+                    drawCircle(Brush.radialGradient(listOf(discCol.copy(alpha = a), Color.Transparent), c, ry), ry, c)
+                }
+            }
+        }
         if (!inPlay && !inDisc) Text(
             if (canDiscard) s.arenaDragDiscard else s.arenaDiscardUsed,
             style = obsLabelStyle(11.sp, if (canDiscard) Color(0xFFFFC2B8) else ObsTextMuted, 1.sp)
@@ -1053,7 +1065,6 @@ fun ArenaTurnBanner(trigger: Int, text: String, modifier: Modifier = Modifier) {
     val sc = remember { Animatable(1f) }
     LaunchedEffect(trigger) {
         if (trigger == 0) return@LaunchedEffect
-        SoundManager.playTurnStart()
         launch { sc.snapTo(1.35f); sc.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 260f)) }
         a.snapTo(0f)
         a.animateTo(1f, tween(200))

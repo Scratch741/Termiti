@@ -182,6 +182,8 @@ internal fun BattleFx.watch() {
         if (t < E) true else { l.dead = true; false }
     }
 }
+/** Nedobytná pevnost: hradby i hrad na sebe ze země vytáhnou plášť z kvádrů a spojí je dopadlý štít s erbem. */
+internal fun BattleFx.stronghold() { monolith(true); at(.4) { monolith(false) }; at(1.35) { aegis(true) } }
 /** Štít s erbem dopadne před stavbu, zazní kov a přejede ji zlatá vlna. */
 internal fun BattleFx.aegis(both: Boolean, c: Int = 0xFFD278) {
     val bc = ownC(); val bw = ownW(); val cx = if (both) (bc.cx + bw.cx) / 2 else bc.cx; val im = I.stit; val zh = bc.ht * .72; val w = zh * im.w / im.h; val cy = GY - zh * .52; var t = 0.0; val F = .34; val E = 1.5; var done = false; dimTo = .35

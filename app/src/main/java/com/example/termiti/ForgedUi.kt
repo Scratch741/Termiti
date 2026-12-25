@@ -256,11 +256,17 @@ internal fun DrawScope.drawForgedDisc(bmp: ImageBitmap, grow: Float = 1.18f, fil
 }
 
 /** Medailon pod číslo nebo ikonu: hladký bronzový kroužek s tmavým středem (kovaný se v malém slil). */
-internal fun Modifier.forgedDisc(): Modifier = drawBehind {
-    val r = size.minDimension / 2
+internal fun Modifier.forgedDisc(color: Color? = null): Modifier = drawBehind {
+    val r = size.minDimension / 2; val ri = r - 1.5.dp.toPx()
     drawCircle(Color.Black.copy(alpha = 0.8f), r)
-    drawCircle(Brush.verticalGradient(listOf(BronzeLight, BronzeDark)), r - 0.5f)
-    drawCircle(Brush.verticalGradient(listOf(Color(0xFF221C1E), Color(0xFF0C0A0C))), r - 1.5.dp.toPx())
+    if (color == null) {
+        drawCircle(Brush.verticalGradient(listOf(BronzeLight, BronzeDark)), r - 0.5f)
+        drawCircle(Brush.verticalGradient(listOf(Color(0xFF221C1E), Color(0xFF0C0A0C))), ri)
+    } else {
+        // kámen v barvě suroviny: nahoře světlejší, dole tmavý, aby bílé číslo zůstalo čitelné
+        drawCircle(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.35f), lerp(color, Color.Black, 0.45f))), r - 0.5f)
+        drawCircle(Brush.verticalGradient(listOf(lerp(color, Color.Black, 0.28f), lerp(color, Color.Black, 0.68f))), ri)
+    }
 }
 
 /** Dutý kovaný kroužek přes okraj kulatého portrétu. Patří PŘED ořez (clip) – přesahuje. */

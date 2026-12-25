@@ -25,9 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val PmBgCard    = Color(0xFF1A1320)
-private val PmGold      = Color(0xFFD4A843)
-private val PmMuted     = Color(0xFF7A6E5F)
 
 @Composable
 fun PlayMenuScreen(

@@ -29,30 +29,29 @@ def nacti(jm, puv, bile=False):
     q = np.maximum(a / 255, .06)[..., None]; im[..., :3] = np.where(a[..., None] > 250, src, np.clip((src - bg * (1 - q)) / q, 0, 255)); im[..., 3] = a
     return im
 
-def kotva(im, pas=.03):
-    """Střed spodku postavy (nohy / cíp roucha)."""
-    ys, xs = np.where(im[..., 3] > 128); y1 = np.percentile(ys, 99.95); m = ys > y1 - im.shape[0] * pas
+def kotva(im, pas=.03, do=None):
+    """Střed spodku postavy (nohy / cíp roucha); [do] = hledat jen vlevo od tohoto x (zbraň na zemi se nepočítá)."""
+    ys, xs = np.where(im[:, :do, 3] > 128); y1 = np.percentile(ys, 99.95); m = ys > y1 - im.shape[0] * pas
     return (xs[m].min() + xs[m].max()) / 2, y1
 
 # jméno: [(výřez, původní obrázek, měřítko, posun x v bodech plátna)], cílová výška první pózy, bílé plochy
 S = dict(
     sinister=([('cut_sinister0', 'fx_sinister_g0_v1', 1, 0), ('cut_sinister1', 'fx_sinister_p1_v1', 1.2, 0), ('cut_sinister2', 'fx_sinister_p2_v1', 1, 0)], 660, False),
-    lich=([('cut_lich0', 'fx_lich_g0_v1', 1, 0), ('cut_lich1', 'fx_lich_p1_v1', 1, 0), ('cut_lich2', 'fx_lich_p2_v1', 1, 0)], 660, True),
+    lich=([('cut_lichr0', 'fx_lich_r0', 1, 0), ('cut_lichr1', 'fx_lich_r1', 1, 0), ('cut_lichr2', 'fx_lich_r2_v1', 1, 0)], 660, True),   # r0, r1 = zrcadlené g0_v1, p1_v1: hledí doprava
     kolos=([('cut_kolos0', 'fx_kolos_g0', 1, 0), ('cut_kolos1', 'fx_kolos_p1_v1', 1, 0)], 520, False),
     archmag=([('cut_archmag0', 'fx_archmag_g0_v1', 1, 0), ('cut_archmag1', 'fx_archmag_p1_v1', .93, 0)], 640, "vlasy"),
     knez=([('cut_knez0', 'fx_knez_g0_v1', 1, 0), ('cut_knez1', 'fx_knez_p1_v1', 1, 0), ('cut_knez2', 'fx_knez_p2_v2', 1, 0)], 620, True),
-    ogr=([('cut_ogr0', 'fx_ogr_g0_v1', 1, 138), ('cut_ogr1', 'fx_ogr_p1_v1', 1, -148)], 640, False),
-    vojevudce=([('cut_vojev0', 'fx_vojevudce_p0_v1', 1, 0), ('cut_vojev1', 'fx_vojevudce_p0_v2', 1, -200)], 560, False),
+    ogr=([('cut_ogrn0', 'fx_ogr_n0_v3', 1, 0), ('cut_ogrn1', 'fx_ogr_m1_v3', 1, 0), ('cut_ogrn2', 'fx_ogr_u2_v2', 1, 0, 780)], 690, False),   # palice za hlavou → vpředu → na zemi, úchop vždy za konec
     berserk=([('cut_berserk0', 'fx_berserk_g0_v1', 1, 0), ('cut_berserk1', 'fx_berserk_p1_v2', 1, -126)], 600, False),
     sekyrnik=([('cut_sekyrnik0', 'fx_sekyrnik_g0_v1', 1, 80), ('cut_sekyrnik1', 'fx_sekyrnik_p1_v2', 1, 0)], 600, False),
     najezd=([('cut_najezd0', 'fx_najezd_g0_v2', 1, 0), ('cut_najezd1', 'fx_najezd_p1_v1', 1, 195)], 520, False),
 )
 # výřez, výsledný fx_*.webp, šířka, původní obrázek
 PREDMETY = [('cut_strep', 'strep', 110, 'fx_strep_g0'), ('cut_idol', 'idol', 330, 'fx_idol_g0'), ('cut_trun', 'trun', 220, 'fx_trun_g0'), ('cut_mozek', 'mozek', 420, 'fx_mozek_g0'),
-            ('cut_bomba', 'bomba', 260, 'fx_bomba_g0'), ('cut_dyka', 'dyka', 460, 'fx_dyka_g0_v1'), ('cut_sud', 'sud', 220, 'fx_sud_g0'), ('cut_havran0', 'havran1', 260, 'fx_havran_g0'), ('cut_havran1', 'havran2', 230, 'fx_havran_p1_v1')]
+            ('cut_bomba', 'bomba', 260, 'fx_bomba_g0'), ('cut_dyka', 'dyka', 460, 'fx_dyka_g0_v1'), ('cut_sud', 'sud', 220, 'fx_sud_g0'), ('cut_kovadlina', 'kovadlina', 420, 'fx_kovadlina_g0_v2'), ('cut_kladivko', 'kladivko', 320, 'fx_kladivko_g0_v1'), ('cut_havran0', 'havran1', 260, 'fx_havran_g0'), ('cut_havran1', 'havran2', 230, 'fx_havran_p1_v1')]
 
 # svítivé textury na černém: zdroj, výsledný fx_*.webp, výřez (zlomky x0 y0 x1 y1), šířka
-SVITIVE = [('fx_prsten_g0', 'prsten', (0, 0, 1, 1), 512), ('fx_rozeta_g0', 'rozeta', (.18, .18, .82, .82), 420), ('fx_vlna_g0_v1', 'vlna', (0, 0, 1, 1), 640),
+SVITIVE = [('fx_prsten_g0', 'prsten', (0, 0, 1, 1), 512), ('fx_rozeta_g0', 'rozeta', (.18, .18, .82, .82), 420),
            ('fx_runy_p1', 'runa1', (.57, .11, .83, .45), 96), ('fx_runy_g0', 'runa2', (.57, .11, .83, .45), 96), ('fx_runy_p1', 'runa3', (.57, .50, .83, .87), 96)]
 
 def svit(zdroj, vystup, vyrez, w):
@@ -63,8 +62,8 @@ def svit(zdroj, vystup, vyrez, w):
 def sada(jm):
     pozy, vyska, bile = S[jm]; d = OUT + jm + '/'; os.makedirs(d, exist_ok=True); rows = []; k0 = None; px = 0
     for f in os.listdir(d): os.remove(d + f)
-    for i, (f, puv, m, dx) in enumerate(pozy):
-        im = nacti(f, puv, bile); ax, ay = kotva(im); ys, xs = np.where(im[..., 3] > 24)
+    for i, (f, puv, m, dx, *do) in enumerate(pozy):
+        im = nacti(f, puv, bile); ax, ay = kotva(im, do=do[0] if do else None); ys, xs = np.where(im[..., 3] > 24)
         if k0 is None: k0 = vyska / (ys.max() - ys.min())
         k = k0 * m; x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; w, h = round((x1 - x0) * k), round((y1 - y0) * k)
         p = im[y0:y1, x0:x1]; a = p[..., 3:] / 255; p = np.dstack([p[..., :3] * a, p[..., 3]])                       # zmenšení s předem násobenou průhledností

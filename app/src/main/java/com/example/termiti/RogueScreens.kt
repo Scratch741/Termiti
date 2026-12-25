@@ -124,10 +124,10 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Image(painterResource(R.drawable.castle_icon), contentDescription = null, modifier = Modifier.size(15.dp))
-                        Text("${run.hp}/${run.maxCastle}", color = HpGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text("${run.hp}/${run.maxCastle}", color = HpGreen, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         Spacer(Modifier.width(4.dp))
                         Image(painterResource(R.drawable.wall_icon), contentDescription = null, modifier = Modifier.size(15.dp))
-                        Text("${run.wall}", color = StoneColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text("${run.wall}", color = StoneColor, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
                 DbSeparator()
@@ -345,7 +345,7 @@ private fun RogueMinesRow(mines: Map<ResourceType, Int>) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(14.dp))
-                Text("$n", color = resColor(t), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("$n", color = resColor(t), fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(3.dp))
         }
@@ -370,7 +370,7 @@ private fun RogueBonusCard(@DrawableRes icon: Int, value: String, label: String,
     ) {
         Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
         Spacer(Modifier.height(4.dp))
-        Text(value, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(value, color = accent, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(label.uppercase(), style = obsLabelStyle(7.5.sp, ObsTextMuted, 0.5.sp))
     }
 }
@@ -449,7 +449,7 @@ private fun RogueDifficultyTile(d: RogueDifficulty, cleared: Set<String>, select
         val dim = if (unlocked) 1f else 0.45f
         Text(
             d.displayName.uppercase(), color = if (selected) Gold else TextPrimary,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+            fontFamily = ObsNum, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
             maxLines = 1, modifier = Modifier.alpha(dim)
         )
         Text(
@@ -470,11 +470,11 @@ private fun RogueDifficultyTile(d: RogueDifficulty, cleared: Set<String>, select
             verticalAlignment     = Alignment.CenterVertically
         ) {
             Image(painterResource(R.drawable.goldcoin_icon), contentDescription = null, modifier = Modifier.size(13.dp))
-            Text("${d.totalRunGold}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("${d.totalRunGold}", color = Gold, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             if (d.finalPacks > 0) {
                 Spacer(Modifier.width(4.dp))
                 Image(painterResource(R.drawable.pack_art), contentDescription = null, modifier = Modifier.size(15.dp))
-                Text("${d.finalPacks}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("${d.finalPacks}", color = Gold, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
         when {
@@ -488,12 +488,12 @@ private fun RogueDifficultyTile(d: RogueDifficulty, cleared: Set<String>, select
                     fontSize = 8.sp, textAlign = TextAlign.Center, lineHeight = 10.sp
                 )
             }
-            done -> Text("\u2713 ${s.rogueDiffCleared}", color = HpGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            done -> Text("\u2713 ${s.rogueDiffCleared}", color = HpGreen, fontFamily = ObsNum, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             else -> Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment     = Alignment.CenterVertically
             ) {
-                Text("+${d.firstClearPacks}", color = HpGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("+${d.firstClearPacks}", color = HpGreen, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Image(painterResource(R.drawable.pack_art), contentDescription = null, modifier = Modifier.size(13.dp))
                 Text(s.rogueDiffFirstClear, color = HpGreen, fontSize = 8.sp)
             }
@@ -560,7 +560,7 @@ fun RogueEndScreen(viewModel: GameViewModel, onBack: () -> Unit) {
                 Image(painterResource(R.drawable.trophy_icon), contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
                     s.rogueBattlesWon.format(battlesWon, RogueConfig.TOTAL_BATTLES),
-                    color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                    color = Gold, fontFamily = ObsNum, fontSize = 14.sp, fontWeight = FontWeight.Bold
                 )
             }
             // Dvanáct bitev ve třech aktech – vyhrané zlatě, boss každého aktu větší
@@ -604,7 +604,7 @@ private fun RogueEndRewards(r: RogueEndReward) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(s.rogueRewardsTitle, color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text(s.rogueRewardsTitle, color = TextMuted, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         if (r.gold == 0 && r.packs == 0 && r.xp == 0) {
             Text(s.rogueNoReward, color = TextMuted, fontSize = 11.sp, textAlign = TextAlign.Center)
             return@Column
@@ -615,23 +615,23 @@ private fun RogueEndRewards(r: RogueEndReward) {
         ) {
             if (r.gold > 0) {
                 Image(painterResource(R.drawable.goldcoin_icon), contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("+${r.gold}", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("+${r.gold}", color = Gold, fontFamily = ObsNum, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
             if (r.packs > 0) {
                 Spacer(Modifier.width(8.dp))
                 Image(painterResource(R.drawable.pack_art), contentDescription = null, modifier = Modifier.size(22.dp))
-                Text("+${r.packs}", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("+${r.packs}", color = Gold, fontFamily = ObsNum, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
             if (r.xp > 0) {
                 Spacer(Modifier.width(8.dp))
-                Text("+${r.xp} XP", color = TealLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("+${r.xp} XP", color = TealLight, fontFamily = ObsNum, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (r.firstClearPacks > 0) {
             Text(s.rogueFirstClearBonus.format(r.firstClearPacks), color = HpGreen, fontSize = 11.sp)
         }
         r.unlocked?.let {
-            Text(s.rogueUnlockedDiff.format(it.displayName), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(s.rogueUnlockedDiff.format(it.displayName), color = Gold, fontFamily = ObsNum, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

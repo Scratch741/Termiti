@@ -151,7 +151,9 @@ data class OnlineGameState(
     /** Server umí TURN_READY (posílá turnPaused) – starý server ne. */
     val readySupported   : Boolean           = false,
     /** Kdy přišel stav dalšího tahu, který ještě čeká ve frontě (0 = tah běží). */
-    val clockStopAt      : Long              = 0L
+    val clockStopAt      : Long              = 0L,
+    /** Server přeposílá dotyk karty v ruce (HAND_FOCUS) – starý server ne. */
+    val focusSupported   : Boolean           = false
 )
 
 // ─── Statistiky pro jeden herní mód ──────────────────────────────────────────
@@ -313,8 +315,6 @@ class OnlineLobbyViewModel(
     /** Čekající výběr karty (Rozhodnutí); null = žádné */
     var onlinePendingDecision     = mutableStateOf<DecisionState?>(null); private set
     var onlineDecisionSecondsLeft = mutableStateOf<Int?>(null); private set
-    /** Mapování baseId → instanceId pro aktuální Decision nabídku */
-    private var onlineDecisionOptionsById: Map<String, String> = emptyMap()
     private var onlineDecisionTimerJob: Job? = null
     /** Kámen mudrců: po 1. kroku server pošle ještě druhý výběr. */
     private var nextDecisionStep = false
@@ -411,6 +411,9 @@ class OnlineLobbyViewModel(
         connect()
     }
 
+    /** Brána zvolená v síni soubojů (true = Super náhodný); drží se i po zápase. */
+    val lobbySuperRandom = mutableStateOf(false)
+
     fun joinQueue(superRandom: Boolean = false) {
         errorMsg.value = ""
         if (superRandom) {
@@ -489,12 +492,6 @@ class OnlineLobbyViewModel(
         queueSize.value   = 0
     }
 
-    fun clearError() {
-        ws?.cancel()
-        ws = null
-        errorMsg.value = ""
-        phase.value    = OnlinePhase.NAME_INPUT
-    }
 
     // ── Mulligan akce ─────────────────────────────────────────────────────────
 
@@ -694,8 +691,24 @@ class OnlineLobbyViewModel(
         // WebSocket zůstane otevřený → hráč se normálně vrátí do lobby přes overlay
     }
 
+    /** Karta v ruce soupeře, které se právě dotýká (pořadí v ruce), null = žádná. */
+    var oppFocusIdx = mutableStateOf<Int?>(null); private set
+    private var focusSent: String? = null
+    private var focusJob: Job? = null
+
+    /** Prst na kartě v ruce ([cardId], null = pustil) → soupeř uvidí vysunutý rub. Bez identity karty, posílá se nanejvýš 10× za sekundu. */
+    fun holdCard(cardId: String?) {
+        focusJob?.cancel()
+        focusJob = viewModelScope.launch {
+            delay(100L)
+            if (cardId == focusSent || !gameState.value.focusSupported || phase.value != OnlinePhase.GAME_PLAYING) return@launch
+            focusSent = cardId
+            sendAction("HAND_FOCUS", JSONObject().put("cardId", cardId ?: ""))
+        }
+    }
+
     private fun sendAction(action: String, data: JSONObject) {
-        CrashReporter.lastAction = action
+        if (action != "HAND_FOCUS") CrashReporter.lastAction = action
         val gameId = matchInfo.value?.gameId ?: return
         val json = JSONObject().apply {
             put("type", "GAME_ACTION")
@@ -1419,6 +1432,7 @@ class OnlineLobbyViewModel(
                 }
 
                 "OPPONENT_DISCONNECTED" -> {
+                    oppFocusIdx.value = null
                     val sec = json.optInt("timeoutSec", 60)
                     opponentDisconnected.value  = true
                     opponentDisconnectSec.value = sec
@@ -1440,6 +1454,8 @@ class OnlineLobbyViewModel(
                 }
 
                 "OPPONENT_DECIDING" -> oppDeciding.value = true
+
+                "OPPONENT_FOCUS" -> oppFocusIdx.value = json.optInt("idx", -1).takeIf { it >= 0 }
 
                 "DECISION_REQUEST" -> {
                     nextDecisionStep = false
@@ -1793,7 +1809,8 @@ class OnlineLobbyViewModel(
             timebankOppMs   = json.optLong("timebankOppMs",   60_000L),
             receivedAt      = json.optLong("_at", System.currentTimeMillis()),
             turnPaused      = json.optBoolean("turnPaused", false),
-            readySupported  = json.has("turnPaused")
+            readySupported  = json.has("turnPaused"),
+            focusSupported  = json.optBoolean("handFocus", false)
         ).let { stopEndedClock(applyLateTimer(it)) }
     }
 
@@ -1866,6 +1883,7 @@ class OnlineLobbyViewModel(
         gameLog.value              = emptyList()
         lostToOpponent.value       = emptyList()
         opponentHandLoss.value     = emptyList()
+        oppFocusIdx.value          = null; focusSent = null
         deckBurns.value            = emptyList()
         bombShown.value            = 0 to 0
         bombQueued                 = 0 to 0

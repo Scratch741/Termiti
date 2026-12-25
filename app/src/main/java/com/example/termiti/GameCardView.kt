@@ -91,96 +91,6 @@ internal fun glueNumbers(text: String): String = text
     .replace(GLUE_NUM_BEFORE, " ")
     .replace(GLUE_SHORT) { it.groupValues[1] + " " }
 
-internal fun effectIcon(card: Card) = when (card.effects.firstOrNull()) {
-    is CardEffect.AttackPlayer      -> "⚔️"
-    is CardEffect.AttackCastle      -> "🎯"
-    is CardEffect.AttackWall        -> "💣"
-    is CardEffect.BuildCastle       -> "🏰"
-    is CardEffect.ConvertWallToCastle -> "🔄"
-    is CardEffect.BuildWall         -> "🧱"
-    is CardEffect.AddResource       -> "💰"
-    is CardEffect.AddMine           -> "⛏️"
-    is CardEffect.StealResource     -> "🗡️"
-    is CardEffect.DrainResource     -> "☠️"
-    is CardEffect.ConditionalEffect -> "🔮"
-    is CardEffect.DestroyMine       -> "💥"
-    is CardEffect.StealCard         -> "🃏"
-    is CardEffect.BurnCard          -> "🔥"
-    is CardEffect.AddCardsToDeck    -> "📦"
-    is CardEffect.AddToOpponentDeck -> "💣"
-    is CardEffect.TrapOnDraw        -> "💥"
-    is CardEffect.DrawCard          -> "🎴"
-    is CardEffect.StealCastle       -> "🧛"
-    is CardEffect.AddResourceDelayed  -> "⏳"
-    is CardEffect.XScaledAttackPlayer -> "⚔️"
-    is CardEffect.XScaledAttackCastle -> "🎯"
-    is CardEffect.XScaledBuildCastle  -> "🏰"
-    is CardEffect.XScaledDualResource -> "💰"
-    is CardEffect.SwapHands           -> "🔄"
-    is CardEffect.RandomizeHands      -> "🎲"
-    is CardEffect.GiveRandomCard      -> "🎴"
-    is CardEffect.ModifyHandCost      -> "🏷️"
-    is CardEffect.DrawPerCardPlayed        -> "🎴"
-    is CardEffect.GainResourcePerCardPlayed -> "⚡"
-    is CardEffect.GainCastlePerCardPlayed   -> "🏯"
-    is CardEffect.ShapeShift                -> "🎭"
-    is CardEffect.ConvertMine               -> "🔀"
-    is CardEffect.DecisionBurnOpponent      -> "🔥"
-    is CardEffect.DecisionChooseType        -> "🎯"
-    is CardEffect.DecisionFromDiscard       -> "♻️"
-    is CardEffect.DecisionFromDeck          -> "🔍"
-    is CardEffect.DecisionDrawFromDeck      -> "📥"
-    is CardEffect.DecisionMine              -> "⛏️"
-    is CardEffect.DrawBoth                  -> "🎴"
-    is CardEffect.CloneNextPlayed           -> "🔁"
-    is CardEffect.SmartJoker                -> "🃏"
-    is CardEffect.Breakthrough              -> "⚡"
-    is CardEffect.MomentumAttack            -> "⚡"
-    is CardEffect.PeekAndStealHand          -> "🕵️"
-    is CardEffect.DecisionChooseResource    -> "⚗️"
-    is CardEffect.DecisionConvertResource   -> "⚗️"
-    is CardEffect.WallStrike                -> "⚔️"
-    is CardEffect.AttackPerDiscard          -> "⚔️"
-    is CardEffect.Ward                      -> "🛡️"
-    is CardEffect.AddAura                   -> "⏳"
-    is CardEffect.ExtendAuras, is CardEffect.RandomAura -> "⏳"
-    is CardEffect.RandomCurse               -> "⏳"
-    is CardEffect.RandomCurseCards          -> "🃏"
-    is CardEffect.DecisionCastAura          -> "⏳"
-    is CardEffect.DecisionStealAura         -> "⏳"
-    is CardEffect.DrawAuraCard, is CardEffect.RandomAuraCard -> "🎴"
-    is CardEffect.AddCardsToHand            -> "💀"
-    is CardEffect.BoostCardAttack           -> "💀"
-    is CardEffect.DecisionDispelAura        -> "✨"
-    is CardEffect.DecisionChooseEffect      -> "⚖️"
-    is CardEffect.DecisionDiscardCopies     -> "♻️"
-    is CardEffect.DispelRandomAura          -> "✨"
-    is CardEffect.CleanseCurses             -> "✨"
-    is CardEffect.ResourcePerWall           -> "💰"
-    is CardEffect.Mirror                    -> "🪞"
-    is CardEffect.Clone                     -> "🧬"
-    is CardEffect.NextCardIsCombo           -> "⚡"
-    is CardEffect.DiscountRandomCard        -> "🏷️"
-    null                              -> "❓"
-}
-
-/** Zobrazí ikonu efektu karty — PNG pro efekty s ikonou, emoji pro ostatní. */
-@Composable
-internal fun EffectIconView(card: Card, size: androidx.compose.ui.unit.Dp, fontSizeSp: Float) {
-    val iconRes: Int? = when (card.effects.firstOrNull()) {
-        is CardEffect.AttackPlayer, is CardEffect.XScaledAttackPlayer, is CardEffect.MomentumAttack -> R.drawable.utok_icon
-        is CardEffect.BuildCastle, is CardEffect.XScaledBuildCastle, is CardEffect.ConvertWallToCastle -> R.drawable.castle_icon
-        is CardEffect.BuildWall                                                                      -> R.drawable.stavba_icon
-        is CardEffect.AttackWall, is CardEffect.AttackCastle, is CardEffect.XScaledAttackCastle,
-        is CardEffect.DestroyMine, is CardEffect.TrapOnDraw, is CardEffect.AddToOpponentDeck        -> R.drawable.explode_icon
-        else -> null
-    }
-    if (iconRes != null) {
-        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(size))
-    } else {
-        Text(effectIcon(card), fontSize = fontSizeSp.sp)
-    }
-}
 
 /** Mapuje ID skinu rubu karty na drawable resource. */
 fun cardBackSkinDrawable(skinId: String): Int = when (skinId) {
@@ -292,243 +202,6 @@ internal fun BoxScope.CostTypeIcon(type: ResourceType, k: Float = 1f, x: Float =
         contentAlignment = Alignment.Center
     ) {
         Image(painterResource(resourceIconRes(type)), contentDescription = null, modifier = Modifier.size((size * k * 0.77f).dp))
-    }
-}
-
-/** Miniatura líce karty – stejná velikost jako CardBack (22×32 dp). */
-@Composable
-fun MiniCardFront(card: Card, modifier: Modifier = Modifier, borderColor: Color? = null) {
-    val borderColor = borderColor ?: rarityColor(card.rarity)
-    val context = LocalContext.current
-    val frameResId = remember(card.costType) {
-        context.resources.getIdentifier(cardFrameName(card.costType), "drawable", context.packageName)
-    }
-    Box(
-        modifier = modifier
-            .size(width = 22.dp, height = 32.dp)
-            .clip(RoundedCornerShape(3.dp))
-            .border(1.dp, borderColor.copy(alpha = 0.8f), RoundedCornerShape(3.dp))
-    ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .fillMaxWidth()
-                .height(16.dp)
-                .clipToBounds()
-        ) {
-            Image(
-                painter = painterResource(card.effectiveArtResId()),
-                contentDescription = null,
-                modifier = artModifier(card),
-                contentScale = ContentScale.Crop,
-                alignment = artAlignment(card)
-            )
-        }
-        if (frameResId != 0) {
-            Image(
-                painter = painterResource(frameResId),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds
-            )
-        }
-        // Cena v levém horním rohu
-        val miniCostColor = when {
-            card.isXCost           -> Color.White
-            card.costModifier < 0  -> Color(0xFF00E676)
-            card.costModifier > 0  -> Color(0xFFFF5252)
-            else                   -> Color.White
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .offset(x = 1.dp, y = 1.dp)
-                .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(2.dp))
-                .padding(horizontal = 1.5.dp, vertical = 0.5.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(if (card.isXCost) "X" else "${card.effectiveCost}", color = miniCostColor, fontSize = 6.sp, fontWeight = FontWeight.ExtraBold)
-        }
-        CostTypeIcon(card.costType, x = 8f, y = 1f, size = 8f)
-        // 🔨 odznak – vygenerovaná karta (vpravo nahoře)
-        if (card.isGenerated) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(1.dp)
-                    .size(8.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.Black.copy(alpha = 0.65f))
-                    .border(0.5.dp, Color(0xFFFFD54F).copy(alpha = 0.8f), RoundedCornerShape(2.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(painterResource(R.drawable.hammer_icon), contentDescription = null, modifier = Modifier.size(5.dp))
-            }
-        }
-        // Název karty ve spodní části mini karty
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(15.dp)
-                .background(Color.Black.copy(alpha = 0.40f))
-                .padding(horizontal = 1.5.dp, vertical = 1.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                card.displayName,
-                color      = Color.White,
-                fontSize   = 3.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign  = TextAlign.Center,
-                maxLines   = 2,
-                overflow   = TextOverflow.Ellipsis,
-                lineHeight = 4.5.sp,
-                style      = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
-            )
-        }
-    }
-}
-
-// Zvýrazněná odhalená mini karta – poslední zahraná AI kartou
-@Composable
-internal fun CardBackPlayed(card: Card) {
-    val costColor = resourceColor(card.costType)
-    val modifiedCostColor = when {
-        card.isXCost           -> costColor
-        card.costModifier < 0  -> Color(0xFF00E676)
-        card.costModifier > 0  -> Color(0xFFFF5252)
-        else                   -> costColor
-    }
-    Box(
-        modifier = Modifier
-            .size(width = 36.dp, height = 48.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(BgCard)
-            .border(1.5.dp, Crimson, RoundedCornerShape(4.dp))
-    ) {
-        // Efektová ikona – nahoře uprostřed
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 5.dp)) {
-            EffectIconView(card, size = 14.dp, fontSizeSp = 11f)
-        }
-        // Název karty – dole
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .background(Color.Black.copy(alpha = 0.45f))
-                .padding(horizontal = 2.dp, vertical = 1.5.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(card.displayName, color = TextPrimary, fontSize = 5.sp,
-                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 6.sp)
-        }
-        // Cena – nahoře vlevo
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .offset(x = 2.dp, y = 2.dp)
-                .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(2.dp))
-                .padding(horizontal = 2.dp, vertical = 1.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                Image(painterResource(resourceIconRes(card.costType)), contentDescription = null, modifier = Modifier.size(7.dp))
-                Text(if (card.isXCost) "X" else "${card.effectiveCost}", color = modifiedCostColor, fontSize = 5.5.sp)
-            }
-        }
-    }
-}
-
-/**
- * Zahraná karta soupeře v pruhu jeho ruky: ilustrace přes celou kartu, kolem kovaný rám karty
- * s velkým medailonem ceny (tools/mini_ramy.py) a zpod ní rudé světlo jako u karty na stole.
- */
-@Composable
-internal fun PlayedCardSlot(card: Card) {
-    Box(
-        modifier = Modifier
-            .size(width = 29.5.dp, height = 42.dp)
-            .cardGlow(Crimson)
-            .clip(RoundedCornerShape(1.5.dp))
-            .background(BgCard)
-    ) {
-        // Art přes celou kartu (respektuje per-karta bias/scale)
-        Box(Modifier.fillMaxSize().clipToBounds()) {
-            Image(
-                painter            = painterResource(card.effectiveArtResId()),
-                contentDescription = null,
-                modifier           = artModifier(card),
-                contentScale       = ContentScale.Crop,
-                alignment          = artAlignment(card)
-            )
-        }
-        // Gradient: jemné ztmavení nahoře (kontrast ceny) + silnější dole (jméno)
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0.00f to Color.Black.copy(alpha = 0.30f),
-                    0.30f to Color.Transparent,
-                    0.58f to Color.Transparent,
-                    1.00f to Color.Black.copy(alpha = 0.82f)
-                )
-            )
-        )
-        Image(rememberSharedTexture(when (card.costType) {
-            ResourceType.MAGIC  -> R.drawable.mini_frame_magic
-            ResourceType.ATTACK -> R.drawable.mini_frame_attack
-            ResourceType.STONES -> R.drawable.mini_frame_stones
-            ResourceType.CHAOS  -> R.drawable.mini_frame_chaos
-        }), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-        // Název karty – dole na gradientu, nad spodní hranou rámu
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(start = 3.dp, end = 3.dp, bottom = 3.5.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                card.displayName,
-                color      = Color.White,
-                fontSize   = 6.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign  = TextAlign.Center,
-                maxLines   = 2,
-                overflow   = TextOverflow.Ellipsis,
-                lineHeight = 6.5.sp,
-                style      = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false), shadow = Shadow(Color.Black, blurRadius = 3f))
-            )
-        }
-        // Cena – kulatý odznak vlevo nahoře (jako u velké karty), prstenec v barvě typu suroviny
-        val costFill = when {
-            card.isXCost           -> Color.White
-            card.costModifier < 0  -> Color(0xFF00E676)   // zelená – sleva
-            card.costModifier > 0  -> Color(0xFFFF5252)   // červená – zdražení
-            else                   -> Color.White
-        }
-        CostTypeIcon(card.costType, x = 11.5f, y = 1f, size = 9f)
-        // Číslo na medailonu rámu
-        Box(
-            modifier = Modifier.align(Alignment.TopStart).size(width = 11.dp, height = 11.4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                if (card.isXCost) "X" else "${card.effectiveCost}",
-                color      = costFill,
-                fontSize   = 7.sp,
-                fontWeight = FontWeight.ExtraBold,
-                style      = TextStyle(
-                    shadow          = Shadow(Color.Black, blurRadius = 4f),
-                    platformStyle   = PlatformTextStyle(includeFontPadding = false),
-                    lineHeightStyle = LineHeightStyle(
-                        alignment = LineHeightStyle.Alignment.Center,
-                        trim      = LineHeightStyle.Trim.Both
-                    )
-                )
-            )
-        }
     }
 }
 
@@ -888,7 +561,7 @@ private fun CardViewTextured(
             }
             // TextStyle s LineHeightStyle.Trim.Both = glyf přesně uprostřed boxu
             val costStyle = TextStyle(
-                fontSize = 9.sp,
+                fontFamily = ObsNum, fontSize = 9.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -1029,7 +702,7 @@ private fun CardViewTextured(
                 Text(
                     card.displayType.uppercase(),
                     color = Color(0xFFD4B870),
-                    fontSize = 6.sp,
+                    fontFamily = ObsNum, fontSize = 6.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
                     textAlign = TextAlign.Center,
@@ -1190,7 +863,7 @@ fun CardFullPreviewOverlay(
                     else                   -> Color.White
                 }
                 val costStyle = TextStyle(
-                    fontSize        = 20.sp,
+                    fontFamily = ObsNum, fontSize        = 20.sp,
                     fontWeight      = FontWeight.ExtraBold,
                     textAlign       = TextAlign.Center,
                     platformStyle   = PlatformTextStyle(includeFontPadding = false),
@@ -1268,7 +941,7 @@ fun CardFullPreviewOverlay(
                     Text(
                         card.displayType.uppercase(),
                         color         = Color(0xFFD4B870),
-                        fontSize      = 11.sp,
+                        fontFamily = ObsNum, fontSize      = 11.sp,
                         fontWeight    = FontWeight.Bold,
                         letterSpacing = 2.sp,
                         textAlign     = TextAlign.Center,

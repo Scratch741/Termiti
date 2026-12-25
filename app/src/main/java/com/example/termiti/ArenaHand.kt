@@ -126,6 +126,8 @@ fun ArenaHand(
     focusKey: String?,
     onPressCard: (String) -> Unit,
     onTapCard: (String) -> Unit,
+    /** Karta, na které leží prst (id), null = žádná – online se ukáže soupeři. */
+    onHoldCard: (String?) -> Unit = {},
     modifier: Modifier = Modifier,
     /** Balíček majitele ruky – podle něj se pozná líznutá karta od vytvořené. */
     deck: List<Card>? = null,
@@ -144,6 +146,10 @@ fun ArenaHand(
     val cardShadow = androidx.compose.ui.res.painterResource(R.drawable.arena_card_shadow)
     val dragging by remember(flight) { androidx.compose.runtime.derivedStateOf { flight?.dragGhost != null } }
     var pressedKey by remember { mutableStateOf<String?>(null) }
+    val holdCard by rememberUpdatedState(onHoldCard)
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { flight?.dragGhost?.takeIf { it.land == 0f }?.card?.id ?: pressedKey?.substringBefore("#dup") }.collect { holdCard(it) }
+    }
     val zoom     = zoomed && !dragging
     val bandPx   = with(density) { ARENA_HAND_BAND.toPx() }
 
@@ -186,6 +192,8 @@ fun ArenaHand(
 
         // ── Klid: oblouk, krok po oblouku 44–80 dp (5 karet skoro vedle sebe, plná ruka víc přes sebe)
         val restStep = if (n <= 1) 0f else px(((330f / (n - 1)).coerceIn(44f, 80f)) * HAND_SCALE)
+        // Vedle vějíře v klidu (střed karty dál než tohle od středu ruky) se karta zahazuje
+        val sideX    = maxOf(restStep * (n - 1) / 2f + cardW * HAND_SCALE / 2f + px(30f), px(150f))
         // ── Přiblížení: skoro rovná řada přes celou šířku, mezi kartami jen malá mezera
         val zW       = cardW * HAND_ZOOM_SCALE
         val zoomStep = if (n <= 1) 0f else minOf(zW + px(4f), (W - px(24f) - zW) / (n - 1))
@@ -345,8 +353,9 @@ fun ArenaHand(
                             card         = card,
                             canPlay      = playable,
                             canDiscard   = discardOk && (tutorialCardBaseId == null || card.baseId == tutorialCardBaseId),
+                            // Dole stačí střed karty 42 dp nad okrajem: prst u okraje displeje dál nemůže.
                             // Zóny tažení podle pásu ruky v klidu (plocha ruky je vyšší kvůli zaměřené kartě)
-                            handBounds   = { handRect?.let { Rect(it.left, it.bottom - bandPx, it.right, it.bottom) } },
+                            handBounds   = { handRect?.let { Rect(it.center.x - sideX, it.bottom - bandPx, it.center.x + sideX, it.bottom - px(42f)) } },
                             onPlay       = { onPlayCard(card) },
                             onDiscard    = { onDiscardCard(card) },
                             anyDirection = true,

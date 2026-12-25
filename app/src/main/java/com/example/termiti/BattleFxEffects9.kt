@@ -1,6 +1,8 @@
 package com.example.termiti
 
+import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -42,23 +44,30 @@ internal class FxFigure(private val fr: FxFrames, private val k: Double, private
  */
 internal fun BattleFx.demon() {
     val b = target; val d = dir; val k = .57                                  // k = jednotek na bod plátna
-    val x = b.cx - d * (if (b.wall) 175.0 else b.s * .5 + 40)
-    val R0 = .25; val R1 = .8; val UP = .9; val THROW = 2.04; val OUT = 2.8; val E = 3.35; val H = 880 * k; val BALL = 1.36
+    val x = b.cx - d * (if (b.wall) 390.0 else b.s * .5 + 300)          // tak daleko, aby koule z natažených rukou měla kam letět
+    val R0 = .25; val R1 = .8; val UP = .9; val THROW = 1.94; val LET = 2.05; val OUT = 2.8; val E = 3.35; val H = 880 * k; val BALL = 1.36
     val (hu, hv) = b.surf(.38, .62, .3, .55); val (tx, ty) = b.P(hu, hv)
-    var t = 0.0; var hit = 0; var bx = 0.0; var by = 0.0; val bx0 = x + d * 22 * k; val by0 = GY + 14 - 775 * k
+    var t = 0.0; var hit = 0; var bx = x; var by = GY - 430; var rx0 = 0.0; var ry0 = 0.0
     dimTo = .55
-    val l = light(x, GY - 60, 460, 0, 0xFF5A19); val lb = light(bx0, by0, 380, 0, 0xFF8C37)
+    val l = light(x, GY - 60, 460, 0, 0xFF5A19); val lb = light(bx, by, 380, 0, 0xFF8C37)
     fun rise() = if (t < R0) 0.0 else if (t < R1) eo((t - R0) / (R1 - R0)) else 1 - clamp((t - OUT) / (E - .1 - OUT)).pow(2)
     // Snímky póz (vypisuje tools/fx_demon.py): 0 pěsti, 3 řev s rozpřaženýma rukama, 8 ruce nad hlavou, 11 hod, 14 ruce dole
-    val keys = doubleArrayOf(UP, 0.0, UP + .1, 3.0, BALL - .06, 3.0, BALL + .2, 8.0, THROW, 8.0, THROW + .09, 11.0, DOOM + .26, 11.0, DOOM + .4, 14.0)
+    val keys = doubleArrayOf(UP, 0.0, UP + .1, 3.0, BALL - .06, 3.0, BALL + .2, 8.0, THROW, 8.0, LET, 11.0, DOOM + .26, 11.0, DOOM + .4, 14.0)
     val fig = FxFigure(I.demon, k); I.demon.open()
     fun lean() = when {
         t < UP -> .03 * sin(t * 3)
         t < BALL -> -.03 * eo(clamp((t - UP) / .12)) + .007 * sin(t * 80)             // řev s ním otřásá
-        t < THROW - .16 -> -.03 + .004 * sin(t * 70)
-        t < THROW -> lerp(-.03, -.13, eo((t - THROW + .16) / .16))             // nápřah
-        t < DOOM -> lerp(-.13, .15, eo(clamp((t - THROW) / .13)))              // hod celým tělem
-        else -> lerp(.15, .02, eo(clamp((t - DOOM) / .7)))
+        t < THROW - .24 -> -.03 + .004 * sin(t * 70)
+        t < THROW -> lerp(-.03, -.13, eo((t - THROW + .24) / .24))             // nápřah
+        t < DOOM -> lerp(-.13, .13, clamp((t - THROW) / (LET - THROW)))        // hod celým tělem
+        else -> lerp(.13, .02, eo(clamp((t - DOOM) / .7)))
+    }
+    // Místo mezi dlaněmi na snímcích 8–11 (plátno 880×880); koule se ho drží, dokud ji démon nepustí
+    val palmX = doubleArrayOf(402.0, 470.0, 700.0, 770.0); val palmY = doubleArrayOf(105.0, 112.0, 250.0, 285.0)
+    fun hold() {
+        val f = (frameAt(t, keys) - 8).coerceIn(0.0, 3.0); val i = min(2, f.toInt()); val q = f - i
+        val px = (lerp(palmX[i], palmX[i + 1], q) - 380) * k + 4 * sin(t * 2.7); val py = (lerp(palmY[i], palmY[i + 1], q) - 880) * k; val a = lean()
+        bx = x + d * (px * cos(a) - py * sin(a)); by = GY + 14 + px * sin(a) + py * cos(a)
     }
     /** Rozpřáhnutí: na okamžik se nafoukne a usadí. */
     fun roar() = if (t < UP) -.6 * clamp((t - UP + .25) / .25) else sin(clamp((t - UP) / .34) * Math.PI) * 1.2
@@ -69,7 +78,7 @@ internal fun BattleFx.demon() {
             o[0] = x * (1 + .05 * roar() * v) + v * 5 * sin(t * 2.7) + fire * 9 * sin(t * 15 - v * 26); o[1] = y * br * (1 + .03 * roar())
         }
     }
-    snd(FxSnd.TEMNY, .7); at(.2) { snd(FxSnd.KAMEN, .9) }; at(UP) { snd(FxSnd.TEMNY, .9); shake = max(shake, 14.0) }; at(BALL) { snd(FxSnd.OHEN, .8) }; at(THROW) { snd(FxSnd.SVIST) }
+    snd(FxSnd.TEMNY, .7); at(.2) { snd(FxSnd.KAMEN, .9) }; at(UP) { snd(FxSnd.TEMNY, .9); shake = max(shake, 14.0) }; at(BALL) { snd(FxSnd.OHEN, .8) }; at(LET - .04) { snd(FxSnd.SVIST) }
     // Trhlina v zemi, rudý opar za démonem (černé tělo by v noci zaniklo)
     cust({ g ->
         val o = eo(clamp(t / .35)); val a = clamp((E - t) / .35); val u = rise()
@@ -91,7 +100,7 @@ internal fun BattleFx.demon() {
             g.alpha = 1.0
         }
         if (t > BALL && t < DOOM) {
-            val z = eo(clamp((t - BALL) / (THROW - BALL - .1))) * (1 + .06 * sin(T * 41)); val r = 118 * z
+            val z = eo(clamp((t - BALL - .1) / (THROW - BALL - .2))) * (1 + .06 * sin(T * 41)); val r = 118 * z
             g.add { g.alpha = .6 * z; g.blit(glow(0xFF5A14), bx, by, r * 3.2); g.alpha = .8 * z; g.blit(glow(0xFFBE6E), bx, by, r * 1.3) }
             g.alpha = .9; g.blit(I.dark[1], bx, by, r * 1.5, r * 1.5, T * 3); g.alpha = 1.0
             g.blit(I.swirl[0], bx, by, r * 1.25, r * 1.25, T * 7); g.blit(I.fire[1], bx, by, r, r, -T * 10)
@@ -107,14 +116,14 @@ internal fun BattleFx.demon() {
             if (R() < dt * 9) smoke(x - d * rnd(20, 130), GY - rnd(220, 320) * u, -d * rnd(20, 60), rnd(-80, -30), 40, rnd(100, 160), rnd(.8, 1.3), .55, I.dark)   // kouř z ramen jako na kartě
         }
         if (t in UP..UP + .1) repeat(5) { spark(x + rnd(-90, 90), GY - rnd(120, 380), rnd(-260, 260), rnd(-320, 0), 0xFFA046, rnd(.3, .6)) }
-        if (t < THROW) {
-            bx = bx0; by = by0 + 3 * sin(t * 20)
+        if (t < LET) {
+            hold(); rx0 = bx; ry0 = by
             if (t > BALL) {
                 lb.i = clamp((t - BALL) / .4); shake = max(shake, 3.0)
-                if (R() < dt * 60) { val a = rnd(0, FX_TAU); val q = rnd(90, 170); spark(bx + kotlin.math.cos(a) * q, by + sin(a) * q, -kotlin.math.cos(a) * q * 3, -sin(a) * q * 3, 0xFF9640, .3, 0, 2, 0) }   // žár se stahuje do koule
+                if (R() < dt * 60) { val a = rnd(0, FX_TAU); val q = rnd(90, 170); spark(bx + cos(a) * q, by + sin(a) * q, -cos(a) * q * 3, -sin(a) * q * 3, 0xFF9640, .3, 0, 2, 0) }   // žár se stahuje do koule
             }
         } else if (t < DOOM) {
-            val e = (t - THROW) / (DOOM - THROW); val f = e * e * .6 + e * .4; bx = lerp(bx0, tx, f); by = lerp(by0, ty, f) - 26 * sin(e * Math.PI)
+            val e = (t - LET) / (DOOM - LET); bx = lerp(rx0, tx, e); by = lerp(ry0, ty, e) - 14 * sin(e * Math.PI)   // rovnoměrně: rychlost má už z rukou
             repeat(2) { spr(pick(I.fire), bx + rnd(-14, 14), by + rnd(-14, 14), rnd(70, 110), 20, rnd(.25, .4), add = R() < .4, vr = rnd(-3, 3)) }
         }
         lb.x = bx; lb.y = by

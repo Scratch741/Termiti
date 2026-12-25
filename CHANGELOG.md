@@ -20,6 +20,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- **Síň soubojů** nahradila online lobby: dvě brány vedle sebe (vlastní balíček a super náhodný), mezi nimi tvoje hodnocení a posledních pět výsledků. Hledání i nalezení soupeře se odehraje ve stejné síni. Poslední výsledky se počítají od této verze.
+- Podržením ikony, hradu, rubu nebo praporu v profilu (Vzhled) se obrázek zvětší přes celou obrazovku.
 - Kampaň má souvislý příběh od prologu až po epilog. Každý soupeř má úvod před bojem a dohru po výhře; prolog se ukáže při prvním vstupu do kampaně a tlačítkem „Příběh“ se dá pustit znovu.
 - Nová, šestá lokace kampaně **Gehenna**: Hrdlořez, Lycosa, Král zombií, Deathhand, Kasadya, Shadowsoul, Flamewaker, Rahovarth, Sitri a na konci Sinister. Má vlastní hrad, hradbu, bojiště, rub karet a prapor.
 - Nástup bosse před bojem: portrét, zkřížené zbraně, jméno a živel podle lokace. Klepnutím se přeskočí.
@@ -31,26 +33,43 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Klepnutím na odhazovací balíček se vrchní karta ukáže velká, šipkami jde listovat staršími.
 - Všech 30 rubů karet je živých, v profilu i v bitvě: dračí oko se rozhlíží a mrká, havran mává křídly, v hodinách se sype písek, runové kruhy se otáčejí.
 - Prapory vlají i v profilu.
-- Tiché cinknutí na začátku tahu a kliknutí při stisku „Ukončit tah“.
+- Kliknutí při stisku „Ukončit tah“.
 - S kódem balíčku se přenese i jeho název.
 
 ### Změněno
+- Výsledek souboje v kampani má stejnou desku jako úvod před bojem, jen zrcadlově: vlevo příběh a odměna, vpravo velký portrét. Poražený soupeř zešedne a přes portrét se mu vypálí ohnivý šrám.
+- Tvorba balíčku: kroužek s cenou v seznamu karet má barvu suroviny, kterou karta stojí.
+- Čísla a počty (30/30 v balíčku, stránky, ceny, počty ve výpravě, žebříček, historie) mají stejné písmo jako zbytek hry.
+- Demoralizace má nový zvuk: klesající válečný roh.
+- Kamenická huť: krumpáč seká do kamenného kvádru, při zahrání i každé kolo.
 - Profil, záložka Vzhled: ikona, hrad, rub karet a prapor jsou ve sloupci vlevo i s náhledem toho, co máš nasazené.
 - Mulligan je bez vysvětlujícího textu nad kartami.
-- **Dvacet karet má vlastní animaci podle svého obrázku.**
+- Démon drží ohnivou kouli v rukou po celý nápřah a pustí ji, až když je má natažené; jeho smích sedí na řev.
+- Kovárna: kladívko teď opravdu buší do kovadliny se žhavou čepelí, při zahrání i každé kolo.
+- Krvácení: dýka a krev jsou o polovinu menší.
+- Kampaň: Gehenna má temně fialovou kartu, Temná citadela černou. Sinister na trůnu v závěru příběhu je namalovaný znovu, realističtěji.
+- Kartu jde zahodit i tažením do strany vedle ruky, nejen dolů. Dolů ji stačí stáhnout o kousek méně a rychlý švih už se počítá celý (dřív se karta občas vrátila do ruky).
+- Karta, kterou soupeř právě zahrál, se už neukazuje v jeho ruce. V online hře se místo toho vysune rub karty, které se soupeř zrovna dotýká nebo ji táhne (až po nasazení nového serveru).
+- Shadowsoul má nový portrét v kampani i jako profilovka.
+- Lich hledí na soupeře a mává na něj správnou rukou.
+- Výchozí síla vibrací je 70 % (dřív 35 %).
+- **Devatenáct karet má vlastní animaci podle svého obrázku.**
   - *Sinister*: z tmy vystoupí postava v kápi, krystal nad její hlavou pije rudé blesky, pod hradem vyrostou a roztříští se krystalové hroty a nakonec vyletí tři kletby.
   - *Lich*: vyroste z duchovního ohně, vyvolá tři kostlivce a pošle je na hrad i s ohnivou koulí.
-  - *Prastarý kolos*: kamenný obr vstane ze země, udeří pěstmi a vlna zvedne hrad i hradby.
+  - *Prastarý kolos*: ze země se vynoří sedící kamenný obr, rozsvítí se mu oči a vlna zvedne hrad i hradby.
   - *Archmág*: čaroděj v prstenci modrého ohně přivolá do hole blesk.
   - *Anarchie*: hořící trůn se převrátí a vysypou se z něj mince. *Prázdná mysl*: žhnoucí mozek vtáhne tři karty.
-  - *Nedobytná pevnost*: o hrad a hradby se v bouři tříští vlny. *Katedrála*: barevné paprsky z gotické rozety.
+  - *Nedobytná pevnost*: hrad i hradba zesílí kamenem a před ně dopadne štít s erbem. *Katedrála*: barevné paprsky z gotické rozety.
   - *Chaotická krize*: fialové blesky vypálí do dolů runy. *Velká sabotáž*: na dolech vybuchnou sudy s prachem.
-  - *Kostlivý vojevůdce*, *Válečný kněz*, *Ogr*, *Berserk*, *Válečný sekyrník* a *Nájezd*: na hrad zaútočí přímo postavy z obrázků.
+  - *Válečný kněz*, *Ogr* (palici vede zpoza hlavy vrchem až na zem), *Berserk*, *Válečný sekyrník* a *Nájezd*: na hrad zaútočí přímo postavy z obrázků.
   - *Prokletý idol* chrlí kletbu z tlamy, *Mor* přinesou havrani, *Skrytá bomba* se rozdělí na tři a *Krvácení* zabodne do zdi dýku.
-- Úvodní obrazovka: dva kované koše se skutečným ohněm, jiskrami a světlem na stěně.
+- Úvodní obrazovka: dvě louče v kovaných držácích na zdi se skutečným ohněm, jiskrami a světlem na stěně.
 - Temný Lučištník a goblin lučištník střílejí Otrávenými šípy.
 
 ### Opraveno
+- Soupeř řízený počítačem počká, až mu líznutá karta doletí do ruky, a teprve pak zahraje.
+- Skrytá bomba: bomby v animaci padají do soupeřova balíčku, ne do ruky.
+- Plná ruka: vybraná karta z Rozhodnutí, která se do ruky nevejde, jde vždy do odkládacího balíčku, online i offline stejně. Dřív se v některých případech ztratila (online až po nasazení nového serveru).
 - Online: když mi karta soupeře spálí nebo ukradne karty z ruky, nejdřív se ukáže ta karta a teprve potom ztráta. Dřív to bylo obráceně.
 - Online: po výpadku na samém konci zápasu se výsledek doručí i po návratu do hry.
 - Online: hráč, který zápas vzdal nebo odešel, se do něj už sám nevrací; hláška o odpojení soupeře nezůstává viset do další hry.

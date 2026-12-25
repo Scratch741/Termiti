@@ -367,7 +367,7 @@ private fun AuraBadge(aura: Aura, alignEnd: Boolean, appear: Boolean = false) {
         ) {
             // Bez písmového odsazení – jinak číslice sedí v kroužku níž než střed
             Text(if (aura.kind in PERMANENT_AURAS) "∞" else "${aura.turnsLeft}", textAlign = TextAlign.Center, style = TextStyle(
-                color = Color(0xFFFFF0C8), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 12.sp,
+                color = Color(0xFFFFF0C8), fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 12.sp,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)))
         }
@@ -457,11 +457,11 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (aura.kind in PERMANENT_AURAS) {
-                Text(s.auraPermanent, color = info.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(s.auraPermanent, color = info.color, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             } else if (last) {
-                Text(s.auraThisTurn, color = info.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(s.auraThisTurn, color = info.color, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             } else {
-                Text(s.auraTurnsLabel, color = ObsTextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(s.auraTurnsLabel, color = ObsTextMuted, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically) {
                     repeat(aura.turnsLeft.coerceAtMost(6)) {

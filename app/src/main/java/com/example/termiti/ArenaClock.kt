@@ -127,7 +127,7 @@ private fun Hourglass(sand: Color, modifier: Modifier = Modifier) = Canvas(modif
 private fun ClockNumber(seconds: Long, color: Color, size: TextUnit) = Text(
     "$seconds", maxLines = 1,
     style = TextStyle(
-        color = color, fontSize = size, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum",
+        color = color, fontFamily = ObsNum, fontSize = size, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum",
         shadow = Shadow(Color.Black, Offset(0f, 2f), 4f)
     )
 )

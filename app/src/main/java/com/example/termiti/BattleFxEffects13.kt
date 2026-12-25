@@ -13,7 +13,7 @@ import kotlin.math.sin
 
 // ============================================================
 // BattleFxEffects13.kt – předměty a místa z obrázků karet (výřezy a svítivé textury z tools/fx_pozy.py):
-// Prokletý idol (177), Anarchie (C12), Prázdná mysl (C20), Katedrála (149), Nedobytná pevnost (096), Mor (C50),
+// Prokletý idol (177), Anarchie (C12), Prázdná mysl (C20), Katedrála (149), Mor (C50),
 // Chaotická krize (C09), Velká sabotáž (C16), Skrytá bomba (C36) a Krvácení (179).
 // ============================================================
 
@@ -149,41 +149,6 @@ internal fun BattleFx.cathedral() {
     }
 }
 
-// ── Nedobytná pevnost ────────────────────────────────────────────────────────
-/** Nedobytná pevnost: za bouře se o hrad i hradby roztříští mořské vlny; když opadnou, stavby stojí vyšší a neotřesené. */
-internal fun BattleFx.seaFortress() {
-    val c = if (dir > 0) pc else ec; val w = ownW(); val d = dir; val im = I.vlna; var t = 0.0; var st = 0; val C1 = .62; val C2 = 1.25; val OUT = 2.0; val E = 2.6; dimTo = .55
-    val mid = (c.cx + w.cx) / 2; val l = light(mid, GY - 200, 700, 0, 0xB4D2FF); val top = GY - c.hv * c.s; val mist = I.smoke[1].tint(0xB4D2D2); val cloud = Array(4) { I.smoke[it].tint(0x3A444E) }; val white = Array(4) { I.bolt[it].matrix(.5f, .5f, 0f, 0f, 0f, .5f, .5f, .1f, 0f, 20f, .4f, .4f, .3f, 0f, 70f, 0f, 0f, 0f, 1f, 0f) }; snd(FxSnd.VICHR); snd(FxSnd.VODA)
-    /** Vlna přijde zdálky ze strany -[s], vzepne se u [tx] a zhroutí se. */
-    fun wave(g: G, t0: Double, F: Double, tx: Double, s: Int, h: Double, al: Double) {
-        val e = (t - t0) / F; if (e <= 0 || e >= 1.6) return; val q = min(1.0, e); val x = lerp(tx - s * 560, tx, 1 - (1 - q) * (1 - q)); val up = if (e < 1) .55 + .45 * sin(q * PI * .5) else (1 - (e - 1) / .6).coerceAtLeast(0.0); val hh = h * up; val ww = h * im.w / im.h * 1.1
-        g.alpha = al * clamp(e * 5) * (if (e > 1) up else 1.0); g.at(x, GY + 26, 0.0, s < 0) { g.img(im, -ww * .55, -hh, ww, hh * 1.05) }
-    }
-    fun splash(x: Double, k: Double) {
-        shake = max(shake, 13 * k); snd(FxSnd.VODA); snd(FxSnd.TEZKY, .5)
-        repeat((26 * k).toInt()) { val a = rnd(-PI * .95, -PI * .05); val v = rnd(160, 640) * k; spark(x + rnd(-90, 90), GY - rnd(0, 60), cos(a) * v, sin(a) * v, pickC(0xDCF0F0, 0xAADCDC, 0xFFFFFF), rnd(.5, 1.1), 760, rnd(.9, 2.0)) }
-        repeat((20 * k).toInt()) { spr(mist, x + rnd(-100, 100), GY - rnd(0, 90), 50, rnd(150, 230) * k, rnd(.6, 1.1), rnd(-90, 90), rnd(-260, -60), ay = 260, al = .7, vr = rnd(-1, 1), drag = 1, sm = true) }
-    }
-    fun storm(x: Double) { flash = max(flash, .16); flashC = 0xC8DCFF; snd(FxSnd.HROM, .9); zap(x, -40.0, x + rnd(-70, 70), GY - 170, 150.0, white, .26); zap(x + 30, -40.0, x + rnd(-150, 150), GY - 260, 90.0, white, .22) }
-    cust({ g ->
-        val a = clamp(t / .4) * clamp((E - t) / .5); for (i in 0..6) { g.alpha = .7 * a; g.blit(cloud[i % 4], mid + (i - 3) * 120 + 30 * sin(t + i), 40 + 24 * sin(i * 2.0), 330, 200, i + t * .12) }
-        g.add { g.alpha = .22 * a; g.blit(glow(0x286464), mid, GY - 20, 900, 260) }; wave(g, .08, C1 - .08, c.cx - d * 40, d, 250.0, .85); wave(g, .72, C2 - .72, w.cx + d * 90, -d, 290.0, .85); g.alpha = 1.0
-    }, back = true) { t < E }
-    cust({ g ->
-        wave(g, .2, C1 - .1, w.cx + d * 130, -d, 210.0, .95); wave(g, .82, C2 - .82, c.cx - d * 70, d, 200.0, .95)
-        val a = clamp((t - .3) / .4) * clamp((E - t) / .5); g.add { for (i in 0..5) { g.alpha = .30 * a; g.blit(glow(0x8CD2CD), mid + (i - 2.5) * 150 + 40 * sin(t * 1.6 + i), GY + 14 + 5 * sin(t * 4 + i), 220, 24) } }; g.alpha = 1.0
-    }) { dt ->
-        t += dt; l.i = .25 * clamp(t / .3) * clamp((E - t) / .5) + (if (flash > .05) .8 else 0.0)
-        if (t < OUT && R() < dt * 60) spark(mid + rnd(-460, 460), -20, -d * 170, rnd(620, 820), 0x96B4C8, .75, 0, 1.2, 0)
-        if (st == 0 && t >= .3) { st = 1; storm(mid + d * 230) }
-        if (st == 1 && t >= C1) { st = 2; splash(c.cx - d * 60, 1.0); splash(w.cx + d * 60, .8); c.shake = 6.0; w.shake = 6.0 }
-        if (st == 2 && t >= C2) { st = 3; splash(w.cx + d * 40, 1.25); splash(c.cx, 1.0); storm(mid - d * 40); at(.06) { built(RepairKind.RUNES, w, c); riseWave(w, 0xAAF0F0, .8); riseWave(c, 0xAAF0F0, .9); snd(FxSnd.KAMEN); snd(FxSnd.ZEDNIK, .6); poof(w); poof(c) } }
-        if (t > C2 && R() < dt * 50) { val b = if (R() < .5) c else w; spark(b.cx + rnd(-b.s, b.s) * .24, lerp(top, GY, R()), 0, rnd(20, 90), 0xBEE6E6, rnd(.4, .8), 500, rnd(1, 2.4)) }          // voda stéká po zdech
-        if (t > OUT) dimTo = 0.0
-        if (t < E) true else { l.dead = true; false }
-    }
-}
-
 // ── Mor ──────────────────────────────────────────────────────────────────────
 /** Mor: slétne hejno havranů, snese se s ním na hrad jedovatě zelená mlha a zdivo začne chytat hnilobu. */
 internal fun BattleFx.plague() {
@@ -263,9 +228,9 @@ private fun BattleFx.keg(i: Int) {
 }
 
 // ── Skrytá bomba ─────────────────────────────────────────────────────────────
-/** Skrytá bomba: popraskaná žhavá koule s hořícím doutnákem zmizí v dýmu a tři jiskřící bomby vklouznou k soupeři. */
+/** Skrytá bomba: popraskaná žhavá koule s hořícím doutnákem zmizí v dýmu a tři jiskřící bomby se zmenší a zapadnou do soupeřova balíčku. */
 internal fun BattleFx.hiddenBomb() {
-    val p = spot3(190.0); val im = I.bomba; val zh = 200.0; val zw = zh * im.w / im.h; val GO = 1.0; val E = 1.35; var t = 0.0; var st = 0; dimTo = .5; val l = light(p.x, p.y, 380, 0, 0xFF7820); val h = hand3(false); val fx = p.x + zw * .20; val fy = p.y - zh * .48; snd(FxSnd.OHEN, .8); snd(FxSnd.TEMNY, .5)
+    val p = spot3(190.0); val im = I.bomba; val zh = 200.0; val zw = zh * im.w / im.h; val GO = 1.0; val E = 1.35; var t = 0.0; var st = 0; dimTo = .5; val l = light(p.x, p.y, 380, 0, 0xFF7820); val h = deck3(false); val fx = p.x + zw * .20; val fy = p.y - zh * .48; snd(FxSnd.OHEN, .8); snd(FxSnd.TEMNY, .5)
     cust({ g ->
         val k = eo(clamp(t / .28)); val o = clamp((t - GO) / .22); val s = k * (if (t < .3) 1 + .12 * sin(t / .3 * PI) else 1.0) * (1 - .75 * o * o); val hot = .35 + .3 * sin(t * 14) + .3 * clamp((t - .5) / .5)
         g.add { g.alpha = .5 * k * (1 - o); g.blit(glow(0xFF6418), p.x, p.y, 380) }; for (i in 0..2) { g.alpha = .5 * k * (1 - o); g.blit(I.dark[i], p.x + (i - 1) * 60, p.y + 70, 190, 130, t * .4 + i) }
@@ -276,29 +241,29 @@ internal fun BattleFx.hiddenBomb() {
         if (t in .12..GO) { if (R() < dt * 40) flame(fx + rnd(-8, 8), fy + 12, rnd(46, 80)); repeat(2) { val a = rnd(-PI, 0); spark(fx, fy, cos(a) * rnd(60, 280), sin(a) * rnd(90, 300), pickC(0xFFC864, 0xFF8C32), rnd(.3, .6), 260, rnd(1.4, 2.6)) } }
         if (st == 0 && t >= GO + .16) {
             st = 1; dimTo = 0.0; snd(FxSnd.VICHR, .5); repeat(12) { val a = rnd(0, FX_TAU); smoke(p.x, p.y, cos(a) * rnd(40, 170), sin(a) * rnd(40, 130), 50, rnd(130, 190), rnd(.6, 1.1), .8) }
-            for (i in 0..2) at(i * .12) { bombFly(p.x, p.y, h.x + (i - 1) * 90, h.y, (i - 1) * 140.0 + 40) }
+            for (i in 0..2) at(i * .12) { bombFly(p.x, p.y, h.x + (i - 1) * 8, h.y, (i - 1) * 140.0 + 40) }
         }
         if (t < E) true else { l.dead = true; false }
     }
 }
 private fun BattleFx.bombFly(x0: Double, y0: Double, x1: Double, y1: Double, bow: Double) {
     var t = 0.0; val F = .55; val im = I.bomba; val z = 58.0; val d = dir; var x = x0; var y = y0; snd(FxSnd.SVIST, .5)
-    cust({ g -> val a = clamp((1 - t / F) * 5); g.add { g.alpha = .7 * a; g.blit(glow(0xFF7820), x, y, 130) }; g.alpha = a; g.blit(im, x, y, z * im.w / im.h, z, d * t * 11); g.alpha = 1.0 }) { dt ->
+    cust({ g -> val a = clamp((1 - t / F) * 8); val m = 1 - .5 * clamp(t / F).pow(2); g.add { g.alpha = .7 * a; g.blit(glow(0xFF7820), x, y, 130 * m) }; g.alpha = a; g.blit(im, x, y, z * m * im.w / im.h, z * m, d * t * 11); g.alpha = 1.0 }) { dt ->
         t += dt; val e = clamp(t / F); val q = e * e * (3 - 2 * e); x = lerp(x0, x1, q) + sin(q * PI) * bow; y = lerp(y0, y1, q); repeat(2) { spark(x + rnd(-8, 8), y - 22, rnd(-60, 60), rnd(-60, 60), 0xFFC864, rnd(.25, .5), 100, 1.6) }; if (R() < .4) flame(x, y - 14, 34.0)
-        if (t < F) true else { snd(FxSnd.KARTA, .6); spr(glow(0xFF8C28), x1, y1, 30, 150, .25, add = true, al = .8, rot = 0.0, ease = 1); false }
+        if (t < F) true else { snd(FxSnd.KARTA, .6); spr(glow(0xFF8C28), x1, y1, 30, 110, .25, add = true, al = .8, rot = 0.0, ease = 1); false }
     }
 }
 
 // ── Krvácení ─────────────────────────────────────────────────────────────────
 /** Krvácení: černá zubatá dýka se zabodne do zdi, trhliny prosáknou krví a ta stéká až k zemi. */
 internal fun BattleFx.bleedDagger() {
-    val b = target; val d = dir; val s = src(); val (u, v) = b.surf(.36, .5, .5, .66); val (x1, y1) = b.P(u, v); val x0 = s.cx + d * 90; val y0 = GY - 230; val im = I.dyka; val len = 400.0; val h = len * im.h / im.w
+    val b = target; val d = dir; val s = src(); val (u, v) = b.surf(.36, .5, .5, .66); val (x1, y1) = b.P(u, v); val x0 = s.cx + d * 90; val y0 = GY - 230; val im = I.dyka; val len = 200.0; val h = len * im.h / im.w
     val F = .34; val T0 = .22; val OUT = 1.45; val E = 1.85; var t = 0.0; var hit = false; dimTo = .45; val an = atan2(y1 - y0, abs(x1 - x0)); snd(FxSnd.KOV, .4); at(T0) { snd(FxSnd.SVIST) }; val l = light(x0, y0, 240, 0, 0xFF2820)
     // stružky krve: posun, délka, šířka, zpoždění
-    val run = Array(6) { doubleArrayOf((it - 2.5) * 19 + rnd(-5, 5), rnd(.55, 1.0) * (GY - y1), rnd(16, 30), abs(it - 2.5) * .05 + rnd(0, .08)) }
+    val run = Array(6) { doubleArrayOf((it - 2.5) * 10 + rnd(-3, 3), rnd(.35, .7) * (GY - y1), rnd(9, 16), abs(it - 2.5) * .05 + rnd(0, .08)) }
     cust({ g ->
         val e = clamp((t - T0) / F).pow(1.5); val a = clamp(t / .14) * clamp((E - t) / (E - OUT)); val th = t - T0 - F
-        if (hit) for ((i, r) in run.withIndex()) { val z = clamp((th - r[3]) / .8); if (z <= 0) continue; val hh = r[1] * (1 - (1 - z).pow(2)); val bl = I.blood[i and 3]; g.alpha = .85 * a; g.img(bl, x1 + r[0] - r[2] * 1.1, y1 - 14 - hh * .15, r[2] * 2.2, hh * 1.3 + 20); g.img(bl, x1 + r[0] - r[2], y1 + hh - 26, r[2] * 2, 44) }
+        if (hit) for ((i, r) in run.withIndex()) { val z = clamp((th - r[3]) / .8); if (z <= 0) continue; val hh = r[1] * (1 - (1 - z).pow(2)); val bl = I.blood[i and 3]; g.alpha = .85 * a; g.img(bl, x1 + r[0] - r[2] * 1.1, y1 - 7 - hh * .15, r[2] * 2.2, hh * 1.3 + 10); g.img(bl, x1 + r[0] - r[2], y1 + hh - 14, r[2] * 2, 24) }
         val bx = if (hit) x1 else lerp(x0, x1, e); val by = if (hit) y1 else lerp(y0, y1, e) - 26 * sin(e * PI); val qv = if (hit) .10 * exp(-th * 9) * sin(th * 70) else 0.0
         // po zásahu vězí špička ve zdi (kreslí se jen část před ní)
         g.at(bx, by, d * (an * (if (hit) 1.0 else clamp(e * 3)) + qv), d < 0) {
@@ -308,12 +273,12 @@ internal fun BattleFx.bleedDagger() {
         g.alpha = 1.0
     }) { dt ->
         t += dt; val e = clamp((t - T0) / F).pow(1.5); l.x = lerp(x0, x1, e); l.y = lerp(y0, y1, e); l.i = .6 * clamp(t / .2) * clamp((E - t) / .4)
-        if (!hit && t >= T0) repeat(2) { spr(pick(I.blood), l.x - d * rnd(20, 170), l.y + rnd(-10, 10), rnd(12, 24), 6, rnd(.25, .5), -d * rnd(0, 80), rnd(-20, 40), ay = 500, al = .9) }
+        if (!hit && t >= T0) repeat(2) { spr(pick(I.blood), l.x - d * rnd(10, 85), l.y + rnd(-6, 6), rnd(8, 14), 6, rnd(.25, .5), -d * rnd(0, 80), rnd(-20, 40), ay = 500, al = .9) }
         if (!hit && t >= T0 + F) {
-            hit = true; stop = .06; shake = max(shake, 13.0); b.shake = 13.0; snd(FxSnd.SEK); snd(FxSnd.KREV); crack(b, u, v, .62, .4); crack(b, u + .03, v - .06, .4, .4); light(x1, y1, 260, 1.0, 0xFF3C28, 5)
-            repeat(16) { val a = rnd(-PI, PI); val z = rnd(80, 420); spr(pick(I.blood), x1, y1, rnd(20, 44), 12, rnd(.35, .8), cos(a) * z - d * 130, sin(a) * z - 90, ay = 850, al = .95, vr = rnd(-5, 5)) }; repeat(12) { stone(x1, y1, rnd(-160, 160) - d * 90, rnd(-300, -20), rnd(3, 8)) }; onHit(1.0)
+            hit = true; stop = .06; shake = max(shake, 8.0); b.shake = 9.0; snd(FxSnd.SEK); snd(FxSnd.KREV); crack(b, u, v, .34, .4); light(x1, y1, 160, 1.0, 0xFF3C28, 5)
+            repeat(12) { val a = rnd(-PI, PI); val z = rnd(50, 240); spr(pick(I.blood), x1, y1, rnd(11, 24), 7, rnd(.35, .8), cos(a) * z - d * 70, sin(a) * z - 60, ay = 700, al = .95, vr = rnd(-5, 5)) }; repeat(7) { stone(x1, y1, rnd(-160, 160) - d * 90, rnd(-300, -20), rnd(3, 8)) }; onHit(1.0)
         }
-        if (hit && t < OUT && R() < dt * 26) spr(pick(I.blood), x1 + rnd(-40, 40), y1 + rnd(0, 50), rnd(16, 30), 10, rnd(.4, .7), rnd(-12, 12), 30, ay = 620, al = .95, layer = 2)
+        if (hit && t < OUT && R() < dt * 26) spr(pick(I.blood), x1 + rnd(-20, 20), y1 + rnd(0, 25), rnd(9, 16), 6, rnd(.4, .7), rnd(-12, 12), 30, ay = 620, al = .95, layer = 2)
         if (t > OUT) dimTo = 0.0
         if (t < E) true else { l.dead = true; false }
     }

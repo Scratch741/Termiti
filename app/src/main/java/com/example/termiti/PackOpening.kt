@@ -89,9 +89,6 @@ private val PkGold  = Color(0xFFD4A843)
 private val PkText  = Color(0xFFEDE0C4)
 private val PkMuted = Color(0xFF9A8C78)
 private val PkDust  = Color(0xFFB39DDB)
-private val PkGreen = Color(0xFF6FCF73)
-
-/** Barva vzácnosti pro záře, jiskry a paprsky. */
 internal fun packRarityColor(r: Rarity) = when (r) {
     Rarity.COMMON    -> Color(0xFFBDBDBD)
     Rarity.RARE      -> Color(0xFF4A90D9)
@@ -1003,7 +1000,7 @@ private fun PackCard(
                 // dole, mezera z letterSpacing za posledním písmenem) a „NOVÁ“ pak ve
                 // štítku nesedělo na střed.
                 val badgeMeasurer = rememberTextMeasurer()
-                val badgeStyle = TextStyle(color = Color(0xFFFFE2A6), shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 1.5f), 4f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                val badgeStyle = TextStyle(fontFamily = ObsNum, color = Color(0xFFFFE2A6), shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 1.5f), 4f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Box(
                     Modifier
                         .align(Alignment.TopCenter)

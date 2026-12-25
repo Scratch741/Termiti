@@ -14,8 +14,8 @@ const val FX_QUALITY_AUTO = 0
 const val FX_QUALITY_FULL = 1
 const val FX_QUALITY_LOW  = 2
 
-/** Výchozí síla vibrací: 0,175 = 35 % na posuvníku. */
-const val HAPTICS_DEFAULT = 0.175f
+/** Výchozí síla vibrací: 0,35 = 70 % na posuvníku. */
+const val HAPTICS_DEFAULT = 0.35f
 
 object GameSettings {
     private const val KEY_CARD_EFFECTS = "card_effects"
@@ -59,7 +59,7 @@ object GameSettings {
     var haptics by mutableStateOf(true)
         private set
 
-    /** Síla vibrací – posuvník 0–1, ukazuje se jako 0–200 %; 0,5 = 100 % (původní síla). Výchozí 35 % (odladěno na telefonu 2026-12-09). */
+    /** Síla vibrací – posuvník 0–1, ukazuje se jako 0–200 %; 0,5 = 100 % (původní síla). Výchozí 70 % (od 2026-12-24, předtím 35 %). */
     var hapticsStrength by mutableStateOf(HAPTICS_DEFAULT)
         private set
 

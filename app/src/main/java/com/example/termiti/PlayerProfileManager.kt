@@ -91,6 +91,7 @@ object PlayerProfileManager {
         var p = before.copy(
             winsOffline = before.winsOffline + if (win && !online && !campaign) 1 else 0,
             winsOnline  = before.winsOnline  + if (win && online)               1 else 0,
+            recentOnline = if (!online) before.recentOnline else (before.recentOnline + if (win) 'W' else if (draw) 'D' else 'L').takeLast(5),
             totalGames  = before.totalGames  + if (!campaign) 1 else 0,
             gold        = before.gold  + gold,
             gems        = before.gems  + gems

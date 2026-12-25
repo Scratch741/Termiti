@@ -42,13 +42,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val CmGold  = Color(0xFFD4A843)
-private val CmTeal  = Color(0xFF3DBFAD)
-private val CmText  = Color(0xFFEDE0C4)
 private val CmMuted = Color(0xFF7A6E5F)
-private val CmGreen = Color(0xFF4CAF50)
-
-// Výška art okna card_frame: 64.3 % výšky karty (změřeno z GameCardView: 90dp / 140dp)
 private const val ART_RATIO = 0.643f
 
 @Composable
@@ -347,7 +341,7 @@ private fun LocationCard(location: CampaignLocation, order: Int, scale: Float, o
         ) {
             val orderLabel = "$order"
             val orderStyle = TextStyle(
-                fontSize      = 13.sp,
+                fontFamily = ObsNum, fontSize      = 13.sp,
                 fontWeight    = FontWeight.ExtraBold,
                 textAlign     = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -465,9 +459,9 @@ internal fun locationFrameRes(id: String): Int = when (id) {
     "loc_goblins" -> R.drawable.card_frame_attack
     "loc_swamp"   -> R.drawable.card_frame_magic
     "loc_dwarves" -> R.drawable.card_frame_stones
-    "loc_citadel" -> R.drawable.card_frame_magic
+    "loc_citadel" -> R.drawable.card_frame_citadel
     "loc_dragon"  -> R.drawable.card_frame_chaos
-    "loc_gehenna" -> R.drawable.card_frame_chaos
+    "loc_gehenna" -> R.drawable.card_frame_gehenna
     else          -> R.drawable.card_frame_magic
 }
 

@@ -65,6 +65,12 @@ internal val ObsCinzel = FontFamily(
     Font(R.font.cinzel, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600)))
 )
 
+/** Cinzel pro čísla a krátké popisky v kroužcích a tabulkách: číslice stojí přesně uprostřed řádku (tools/pismo_cisla.py). */
+@OptIn(ExperimentalTextApi::class)
+internal val ObsNum = FontFamily(
+    Font(R.font.cinzel_num, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600)))
+)
+
 private fun Color.lit(k: Float) = Color(
     (red * k).coerceIn(0f, 1f), (green * k).coerceIn(0f, 1f), (blue * k).coerceIn(0f, 1f), alpha
 )
@@ -200,17 +206,17 @@ internal fun obsLabelStyle(fontSize: TextUnit, color: Color, letterSpacing: Text
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
 )
 
-/** Cena karty v bronzovém medailonu (seznam balíčku). */
+/** Cena karty v bronzovém medailonu (seznam balíčku); [color] = surovina, kterou karta stojí. */
 @Composable
-internal fun BronzeMedallion(label: String, size: Dp = 20.dp) {
+internal fun BronzeMedallion(label: String, size: Dp = 20.dp, color: Color? = null) {
     Box(
-        Modifier.size(size).forgedDisc(),
+        Modifier.size(size).forgedDisc(color),
         contentAlignment = Alignment.Center
     ) {
         Text(
             label,
             style = TextStyle(
-                color = ObsText, fontSize = (size.value * 0.5f).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                color = if (color == null) ObsText else Color.White, fontFamily = ObsNum, fontSize = (size.value * 0.5f).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
             )
@@ -218,49 +224,6 @@ internal fun BronzeMedallion(label: String, size: Dp = 20.dp) {
     }
 }
 
-/**
- * Medailon výměny karty (mulligan): kovaný bronzový prstenec, obsidiánový střed a dvě
- * zahnuté šipky do kruhu – kreslené, takže jsou přesně na středu (znak „⇄“ z písma nebyl).
- */
-@Composable
-internal fun SwapMedallion(size: Dp = 40.dp, modifier: Modifier = Modifier) {
-    val disc = forgedBitmap(R.drawable.kov_krouzek)
-    Canvas(modifier.size(size)) {
-        val c = center
-        val r = this.size.minDimension / 2 - 1.dp.toPx()
-        // stín pod medailonem, kovaný kroužek a kamenný střed
-        drawCircle(Color.Black.copy(alpha = 0.55f), r + 1.dp.toPx(), c + Offset(0f, 2.dp.toPx()))
-        drawForgedDisc(disc)
-        val ri = r * 0.76f
-
-        // dvě šipky po kružnici, otočené o 180° – symbol výměny
-        val ra  = ri * 0.52f
-        val sw  = ri * 0.15f
-        val head = ri * 0.30f
-        fun arrow(start: Float, sweep: Float, color: Brush, shift: Offset) {
-            val end = Math.toRadians((start + sweep).toDouble())
-            drawArc(
-                color, start, sweep - 14f, useCenter = false,
-                topLeft = c - Offset(ra, ra) + shift, size = Size(ra * 2, ra * 2),
-                style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            )
-            val p   = c + shift + Offset((ra * kotlin.math.cos(end)).toFloat(), (ra * kotlin.math.sin(end)).toFloat())
-            val t   = Offset((-kotlin.math.sin(end)).toFloat(), kotlin.math.cos(end).toFloat())   // tečna po směru
-            val n   = Offset(kotlin.math.cos(end).toFloat(), kotlin.math.sin(end).toFloat())      // radiála
-            val tip = p + t * (head * 0.55f)
-            val b1  = p - t * (head * 0.45f) + n * (head * 0.55f)
-            val b2  = p - t * (head * 0.45f) - n * (head * 0.55f)
-            drawPath(Path().apply { moveTo(tip.x, tip.y); lineTo(b1.x, b1.y); lineTo(b2.x, b2.y); close() }, color)
-        }
-        val shadow = Brush.linearGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Black.copy(alpha = 0.7f)))
-        val metal  = Brush.verticalGradient(listOf(Color(0xFFF2D49A), BronzeLight, Bronze), startY = c.y - ra, endY = c.y + ra)
-        val drop = Offset(0f, 1.2.dp.toPx())
-        for ((brush, shift) in listOf(shadow to drop, metal to Offset.Zero)) {
-            arrow(200f, 125f, brush, shift)
-            arrow(20f, 125f, brush, shift)
-        }
-    }
-}
 
 /**
  * Křížek přes kartu vybranou k výměně (mulligan): malovaný ohnivý řez rudé magie

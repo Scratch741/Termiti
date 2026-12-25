@@ -240,7 +240,7 @@ fun TutorialOverlay(
     ) {
         Text(
             s.tutTitle.format(stepIndex + 1, TUTORIAL_STEPS.size),
-            color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
+            color = Gold, fontFamily = ObsNum, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         Text(
             parseCardDesc(step.text(s, state), Gold),   // **tučně** jako v popisu karet (Aura)

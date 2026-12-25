@@ -83,7 +83,7 @@ private fun RemovedSeal(count: Int, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text("−$count", style = TextStyle(
-            color = Color(0xFFFFE9C4), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 13.sp, textAlign = TextAlign.Center,
+            color = Color(0xFFFFE9C4), fontFamily = ObsNum, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 13.sp, textAlign = TextAlign.Center,
             platformStyle = PlatformTextStyle(includeFontPadding = false),
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)))
     }

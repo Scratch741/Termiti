@@ -369,6 +369,9 @@ class PlayerState(
         return fired
     }
 
+    /** Vybraná nebo ukradená karta jde do ruky; když je plná, skončí v odkládacím balíčku (stejně jako na serveru). */
+    fun takeCard(card: Card, maxHand: Int) { (if (hand.size < maxHand) hand else discardPile).add(card) }
+
     /**
      * Líže [count] karet. Pokud narazí na pascu (TrapOnDraw), spustí efekt okamžitě,
      * karta jde do odhodiště a hráč lízne náhradní kartu (nezapočítává se do limitu).

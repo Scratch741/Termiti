@@ -571,6 +571,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         run.onHeal = { if (!h.healed) { h.healed = true; hpTick++ } }
         fx.slot = slotPos()
+        fx.deckSrc = { mine -> (if (mine) ArenaDecks.mine else ArenaDecks.opponent)?.center?.let { V((it.x - origin.x).toDouble() / fx.scale, (it.y - origin.y).toDouble() / fx.scale) } }
         h.startT = fx.T
         // Kletba cen a Hromadná sleva míří na karty v ruce → kreslí se nad ní
         val eng = if (h.card.fxId in HAND_FX) hi else fx

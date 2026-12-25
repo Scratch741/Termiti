@@ -135,9 +135,22 @@
    "seed": 11201,
    "output_size": "1024x1280",
    "nastroj": "comfy_edit",
+   "pouzito": []
+  },
+  {
+   "images": [
+    "fx_lich_r0.png"
+   ],
+   "prompt": "Change only the pose of one arm: the same lich king thrusts the arm on the right side of the picture straight out to the right at shoulder height, open bony hand with exactly five separate finger bones, blue soul fire around the hand, commanding his army to attack to the right. The wide ragged sleeve hangs down from the arm. His head and skull face stay turned to the right, looking along the outstretched arm. The other arm on the left stays exactly the same, low beside the body. Keep exactly the same crown, skull, glowing blue eyes, beard, robe, torn hem, same place, same size and scale, same painterly style, plain flat light gray background. The hand is fully visible inside the picture.",
+   "name": "fx_lich_r2",
+   "count": 2,
+   "seed": 11301,
+   "output_size": "1024x1280",
+   "nastroj": "comfy_edit",
    "pouzito": [
-    "fx_lich_p2_v1"
-   ]
+    "fx_lich_r2_v1"
+   ],
+   "poznamka": "fx_lich_r0 a r1 = vodorovně zrcadlené fx_lich_g0_v1 a fx_lich_p1_v1"
   },
   {
    "images": [
@@ -513,6 +526,74 @@
    "pouzito": [
     "fx_prsten_g0"
    ]
+  },
+  {
+   "images": [
+    "art_kovarna.png"
+   ],
+   "prompt": "Remove the furnace, the fire, the tongs, the hammer, the tables and the whole background. Keep only the black iron anvil standing on its round wooden stump, with the glowing red-hot sword blade lying flat across the top of the anvil. Straight side view at eye level, the flat top of the anvil is perfectly horizontal, the horn points to the left, the whole anvil and stump fully visible and centered. Same painterly dark fantasy style, warm orange glow from the blade on the iron. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_kovadlina_g0",
+   "count": 2,
+   "seed": 11401,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_kovadlina_g0_v2"
+   ]
+  },
+  {
+   "images": [
+    "art_kovarna.png"
+   ],
+   "prompt": "Remove everything except the blacksmith hammer. Show only this one hammer in a straight side view: the worn wooden handle lies perfectly horizontal and points to the left, the heavy square steel head is at the right end, perpendicular to the handle, with its flat striking face pointing straight down. Whole hammer fully visible and centered. Same painterly dark fantasy style, dark steel with warm orange light on the edges. Plain flat light gray background, nothing else in the picture.",
+   "name": "fx_kladivko_g0",
+   "count": 2,
+   "seed": 11501,
+   "output_size": "1024x1024",
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_kladivko_g0_v1"
+   ]
+  },
+  {
+   "images": [
+    "fx_ogr_g0_v1.png"
+   ],
+   "prompt": "Change only the arms and upper body: the same green ogre is in the middle of a powerful downward swing. His arms are stretched forward to the right at the height of his face, both hands hold the handle, the same spiked club points up and to the right in front of him, at about 45 degrees above horizontal. His torso leans slightly forward to the right. Roaring face looking to the right. Keep exactly the same ogre, same face, same spiked shoulders, same loincloth, same legs and feet in the same place, same size and scale, same painterly style, plain flat light gray background. The whole club is fully visible inside the picture.",
+   "name": "fx_ogr_m1",
+   "count": 3,
+   "seed": 4711,
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_ogr_m1_v3"
+   ]
+  },
+  {
+   "images": [
+    "fx_ogr_m1_v3.png"
+   ],
+   "prompt": "Change only the arms and the club: the same green ogre winds up for an overhead smash like a man chopping wood with an axe. Both fists grip the bottom end of the handle together, raised just above and behind the top of his head, elbows bent and pointing up. From his fists the spiked club points backwards, to the upper LEFT side of the picture, behind his head and back, the spiked end is at the far upper left. No part of the club is on the right side of his head. His chest is open and he leans slightly back to the left. Roaring face looking to the right. Keep exactly the same ogre, same face, same spiked shoulders, same loincloth, same legs and feet in the same place, same size and scale, same painterly style, plain flat light gray background. The whole club is fully visible inside the picture.",
+   "name": "fx_ogr_n0",
+   "count": 4,
+   "seed": 820,
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_ogr_n0_v3"
+   ]
+  },
+  {
+   "images": [
+    "fx_ogr_m1_v3.png"
+   ],
+   "prompt": "Change only the arms, the upper body and the club: the same green ogre has just finished an overhead smash like a man chopping wood. His torso is bent forward to the right, both arms are stretched down and forward to the right, both fists grip the bottom end of the handle together in front of his knees, the club continues straight from his fists to the lower right, and its spiked head lies on the ground at the far right, at the height of his feet. No handle sticks out behind his hands. Roaring face looking to the right. Keep exactly the same ogre, same face, same spiked shoulders, same loincloth, same legs and feet in the same place, same size and scale, same painterly style, plain flat light gray background. The whole club is fully visible inside the picture.",
+   "name": "fx_ogr_u2",
+   "count": 4,
+   "seed": 600,
+   "nastroj": "comfy_edit",
+   "pouzito": [
+    "fx_ogr_u2_v2"
+   ],
+   "output_size": "1280x1280"
   }
  ]
 }

@@ -266,7 +266,7 @@ fun MenuScreen(
         Text(
             text     = "v${BuildConfig.VERSION_NAME}",
             color    = TextPrimary.copy(alpha = 0.75f),
-            fontSize = 10.sp,
+            fontFamily = ObsNum, fontSize = 10.sp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 10.dp, bottom = 6.dp)
@@ -293,57 +293,26 @@ fun ProfileInfo(profile: PlayerProfile, H: Dp, onAvatarClick: (() -> Unit)? = nu
         AvatarDisplay(profile.avatar, sizeDp = H.value * 0.144f)
     }
     // Level pod avatarem
-    Text("Lv. ${profile.level}", color = Gold, fontSize = fs, fontWeight = FontWeight.Bold)
+    Text("Lv. ${profile.level}", color = Gold, fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
     // Gold
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.015f)) {
         Image(painterResource(R.drawable.goldcoin_icon), contentDescription = null, modifier = Modifier.size(fs.value.dp))
-        Text("${profile.gold}", color = Gold, fontSize = fs, fontWeight = FontWeight.Bold)
+        Text("${profile.gold}", color = Gold, fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
     }
     // Gems
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.015f)) {
         Image(painterResource(R.drawable.diamond_icon), contentDescription = null, modifier = Modifier.size(fs.value.dp))
-        Text("${profile.gems}", color = Color(0xFF7EC8E3), fontSize = fs, fontWeight = FontWeight.Bold)
+        Text("${profile.gems}", color = Color(0xFF7EC8E3), fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
     }
     // Dust
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.015f)) {
         Image(painterResource(R.drawable.dust_icon), contentDescription = null, modifier = Modifier.size(fs.value.dp))
-        Text("${profile.dust}", color = Color(0xFFB39DDB), fontSize = fs, fontWeight = FontWeight.Bold)
+        Text("${profile.dust}", color = Color(0xFFB39DDB), fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
     }
 }
 
 // ── Emoji ikonkové tlačítko (bez image assetu) ────────────────────────────────
 
-@Composable
-private fun EmojiIconMenuButton(
-    emoji: String,
-    label: String,
-    size: Dp,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(size * 0.08f)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(Gold.copy(alpha = 0.14f))
-                .border(1.5.dp, Gold.copy(alpha = 0.55f), CircleShape)
-                .clickable { SoundManager.playMenuTap(); onClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(emoji, fontSize = (size.value * 0.42f).sp)
-        }
-        Text(
-            label,
-            color         = TextMuted,
-            fontSize      = (size.value * 0.20f).sp,
-            fontWeight    = FontWeight.Bold,
-            letterSpacing = 1.sp
-        )
-    }
-}
 
 // ── Ikonkové tlačítko ─────────────────────────────────────────────────────────
 
@@ -383,7 +352,7 @@ fun IconMenuButton(
         Text(
             label,
             color         = TextMuted,
-            fontSize      = (size.value * 0.20f).sp,
+            fontFamily = ObsNum, fontSize      = (size.value * 0.20f).sp,
             fontWeight    = FontWeight.Bold,
             letterSpacing = 1.sp
         )
@@ -392,172 +361,8 @@ fun IconMenuButton(
 
 // ── Tlačítko menu ─────────────────────────────────────────────────────────────
 
-/** Text vedlejších tlačítek menu: světlý pergamen → tlumený bronz (hlavní má [TitleGold]). */
-private val MenuTextParchment = listOf(Color(0xFFF6EBD0), Color(0xFFDCC69C), Color(0xFFA98B5A))
-
-/** Barva žhavé záře hlavního tlačítka (bronz/žár jako bronzové tlačítko v dialozích). */
 private val MenuEmber = Color(0xFFE8A83A)
 
-/**
- * Tlačítko hlavního menu a sub-menu (textura button_* 662×107: medailon s ikonou vlevo,
- * tmavá deska s bronzovým lemem).
- *
- * - [primary] = hlavní volba obrazovky: pulzující žhavá záře kolem a teplé nasvícení
- *   desky, text v plném zlatě. Vedlejší tlačítka mají text v tlumeném pergamenu.
- * - Text je Cinzel se svislým přechodem jako logo DARKMAGE a nadpisy.
- * - Stisk: tlačítko se zmáčkne na 97 % a rozjasní (místo obdélníkového ripple efektu,
- *   který na tvar textury neseděl).
- */
-@Composable
-fun MenuButton(
-    label: String,
-    accent: Color,
-    modifier: Modifier = Modifier.fillMaxWidth(0.9f),
-    enabled: Boolean = true,
-    @DrawableRes imageRes: Int? = null,
-    /** Volitelná ikonka před textem (např. mince u ceny). */
-    @DrawableRes leadingIconRes: Int? = null,
-    /** Hlavní volba obrazovky (v hlavním menu HRÁT). */
-    primary: Boolean = false,
-    onClick: () -> Unit
-) {
-    val alphaVal = if (enabled) 1f else 0.4f
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(if (pressed && enabled) 0.97f else 1f, tween(90), label = "menuPress")
-    val clickMod = if (enabled) Modifier.clickable(interaction, indication = null) { SoundManager.playMenuTap(); onClick() } else Modifier
-
-    if (imageRes != null) {
-        // Pomalé „dýchání“ záře hlavního tlačítka
-        val glow = if (primary && enabled) {
-            val t = rememberInfiniteTransition(label = "menuGlow")
-            t.animateFloat(
-                initialValue  = 0.55f,
-                targetValue   = 1f,
-                animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                label         = "menuGlowA"
-            ).value
-        } else 0f
-        val lighten = if (pressed && enabled) 0.14f else 0f
-
-        // Varianta s obrázkem – BoxWithConstraints pro proporcionální text offset
-        BoxWithConstraints(
-            modifier = modifier
-                .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
-                .drawBehind {
-                    if (glow <= 0f) return@drawBehind
-                    // Žhavá záře za deskou: soustředné obrysy s klesající průhledností
-                    // (deska začíná kousek od levého okraje, medailon je kulatý a vyšší)
-                    val steps = 7
-                    val reach = 9.dp.toPx()
-                    val left  = size.width * 0.07f
-                    for (i in steps downTo 1) {
-                        val g = reach * i / steps
-                        drawRoundRect(
-                            color        = MenuEmber.copy(alpha = 0.10f * glow * (1f - (i - 1f) / steps)),
-                            topLeft      = Offset(left - g, size.height * 0.06f - g),
-                            size         = Size(size.width - left + 2 * g - size.width * 0.005f, size.height * 0.88f + 2 * g),
-                            cornerRadius = CornerRadius(6.dp.toPx() + g)
-                        )
-                    }
-                }
-                .then(clickMod)
-                .alpha(alphaVal)
-        ) {
-            val btnW = maxWidth
-            Image(
-                painter            = painterResource(imageRes),
-                contentDescription = null,
-                modifier           = Modifier.fillMaxWidth(),
-                contentScale       = ContentScale.FillWidth,
-                colorFilter        = if (lighten > 0f) ColorFilter.tint(Color.White.copy(alpha = lighten), BlendMode.Screen) else null
-            )
-            if (primary) {
-                // Teplé nasvícení tmavé plochy desky (jako by za ní žhnul oheň)
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .padding(start = btnW * 0.20f, end = btnW * 0.02f, top = btnW * 0.022f, bottom = btnW * 0.022f)
-                        .drawBehind {
-                            drawRect(
-                                Brush.radialGradient(
-                                    0f to MenuEmber.copy(alpha = 0.22f * (0.6f + 0.4f * glow)),
-                                    1f to Color.Transparent,
-                                    center = Offset(size.width * 0.35f, size.height * 0.5f),
-                                    radius = size.width * 0.6f
-                                )
-                            )
-                        }
-                )
-            }
-            // Ikonka zabírá ~1/6 šířky → text začíná za ní
-            Box(
-                modifier         = Modifier
-                    .matchParentSize()
-                    .padding(start = btnW * 0.23f, end = btnW * 0.03f),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                Row(
-                    verticalAlignment     = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(btnW * 0.02f)
-                ) {
-                    if (leadingIconRes != null) {
-                        Image(
-                            painter            = painterResource(leadingIconRes),
-                            contentDescription = null,
-                            modifier           = Modifier.size(btnW * 0.055f)
-                        )
-                    }
-                    Text(
-                        label.uppercase(),
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        style    = TextStyle(
-                            fontFamily    = CinzelBold,
-                            fontWeight    = FontWeight.Bold,
-                            fontSize      = (btnW.value * (if (primary) 0.050f else 0.045f)).sp,
-                            letterSpacing = 2.sp,
-                            brush         = Brush.verticalGradient(if (primary) TitleGold else MenuTextParchment),
-                            shadow        = Shadow(Color.Black.copy(alpha = 0.9f), Offset(0f, 3f), 6f)
-                        )
-                    )
-                }
-            }
-        }
-    } else {
-        // Fallback bez obrázku
-        Box(
-            modifier = modifier
-                .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
-                .clip(RoundedCornerShape(10.dp))
-                .background(accent.copy(alpha = if (enabled) 0.12f else 0.05f))
-                .border(1.dp, accent.copy(alpha = if (enabled) 0.5f else 0.2f), RoundedCornerShape(10.dp))
-                .then(clickMod)
-                .padding(vertical = 9.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                if (leadingIconRes != null) {
-                    Image(
-                        painter            = painterResource(leadingIconRes),
-                        contentDescription = null,
-                        modifier           = Modifier.size(15.dp).alpha(alphaVal)
-                    )
-                }
-                Text(
-                    label,
-                    color         = if (enabled) TextPrimary.copy(alpha = alphaVal) else TextMuted.copy(alpha = alphaVal),
-                    fontSize      = 13.sp,
-                    fontWeight    = FontWeight.Bold,
-                    letterSpacing = 2.sp
-                )
-            }
-        }
-    }
-}
 
 // ── Menu „jen nápisy“ (varianta B, 2026-11-23) ───────────────────────────────
 // Volby bez desek: mág v pozadí zůstává celý vidět. Nápis v Cinzelu s tmavým obrysem,

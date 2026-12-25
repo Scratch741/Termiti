@@ -34,9 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val ClGold  = Color(0xFFD4A843)
-private val ClTeal  = Color(0xFF3DBFAD)
-private val ClMuted = Color(0xFF7A6E5F)
-private val ClGreen = Color(0xFF4CAF50)
 private val ClXp    = Color(0xFF7EE8A2)   // stejná zelená jako XP badge na obrazovce výsledku
 private val ClGem   = Color(0xFF7EC8E3)
 
@@ -254,7 +251,7 @@ private fun OpponentCard(
             val orderLabel = "$order"
             val fillColor  = if (opponent.isBoss) Color(0xFFFF5252) else Color.White
             val orderStyle = TextStyle(
-                fontSize      = 13.sp,
+                fontFamily = ObsNum, fontSize      = 13.sp,
                 fontWeight    = FontWeight.ExtraBold,
                 textAlign     = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -286,7 +283,7 @@ private fun OpponentCard(
                     contentDescription = null,
                     modifier           = Modifier.height(9.dp).width(20.dp)
                 )
-                Text("BOSS", color = ClGold, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("BOSS", color = ClGold, fontFamily = ObsNum, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
         }
 

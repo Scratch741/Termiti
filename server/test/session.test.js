@@ -476,3 +476,39 @@ test('odpojenému hráči zůstane konec hry na později', () => {
   assert.equal(g.undelivered.B.length, 0);
   assert.ok(b.sent.some(m => m.type === 'GAME_OVER'));
 });
+
+test('dotyk karty v ruce vidí soupeř jako pořadí, ne kartu, a odpočet se nehne', () => {
+  const { g, a, b } = startGame();
+  g.handleAction('A', 'TURN_READY', {});
+  const timer = g._turnTimer;
+  a.sent.length = b.sent.length = 0;
+  const card = g.state.A.hand[2];
+  g.handleAction('A', 'HAND_FOCUS', { cardId: card.id });
+  g.handleAction('A', 'HAND_FOCUS', { cardId: card.id });
+  g.handleAction('A', 'HAND_FOCUS', { cardId: '' });
+  g.handleAction('B', 'HAND_FOCUS', { cardId: g.state.B.hand[0].id });   // i mimo tah
+  assert.deepEqual(b.sent, [{ type: 'OPPONENT_FOCUS', idx: 2 }, { type: 'OPPONENT_FOCUS', idx: -1 }]);
+  assert.deepEqual(a.sent, [{ type: 'OPPONENT_FOCUS', idx: 0 }]);
+  assert.equal(g._turnTimer, timer);
+});
+
+test('vybraná karta při plné ruce skončí v odkládacím balíčku, neztratí se', () => {
+  const full = () => Array.from({ length: 8 }, () => card('002'));
+  // zdroj nabídky → jak se karta pozná v odkládacím balíčku
+  const cases = {
+    DecisionChooseType: s => { s.deck = []; return '007'; },
+    DecisionMine:       s => { s.deck = []; return '007'; },
+    SmartJoker:         s => { s.deck = []; return '007'; },
+    DecisionFromDeck:   s => { s.deck = [card('051')]; return s.deck[0].id; }
+  };
+  for (const [type, prepare] of Object.entries(cases)) {
+    const { g } = onTurn(full());
+    const s = g.state.A; s.discardPile = [];
+    const chosenId = prepare(s);
+    g.pendingDecision = { effect: { type }, options: [{ id: chosenId, name: 'x' }], isCombo: true };
+    g.pendingDecision.side = 'A';
+    g._resolveDecision('A', chosenId);
+    assert.equal(s.hand.length, 8, type);
+    assert.equal(s.discardPile.length, 1, type);
+  }
+});

@@ -136,11 +136,6 @@ private fun CardEffect.toCategory(): String? = when (this) {
     else                            -> null
 }
 
-/** Vrátí všechny kategorie efektů karty (karta může mít víc najednou, např. Obrana + Doly). */
-internal fun Card.categories(): Set<String> =
-    effects.mapNotNull { it.toCategory() }.toSet().ifEmpty { setOf("Ostatní") }
-
-private fun Card.category() = categories().first()
 
 /**
  * Lokalizuje auto-generovaný název balíčku ("Balíček 1" / "Deck 1" → aktivní jazyk).
@@ -1045,7 +1040,7 @@ private fun CatalogBottomBar(
         Text(
             "$page / $pageCount",
             color      = ObsTextMuted,
-            fontSize   = 9.sp,
+            fontFamily = ObsNum, fontSize   = 9.sp,
             textAlign  = TextAlign.End,
             modifier   = Modifier.width(38.dp)
         )
@@ -1300,7 +1295,7 @@ private fun DeckSlotTile(
         if (active) {
             Text(
                 s.dbActiveShort,
-                color = TealLight, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold,
+                color = TealLight, fontFamily = ObsNum, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopEnd)
             )
         }
@@ -1331,14 +1326,14 @@ private fun DeckSlotTile(
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         deckTitle(deck.name),
-                        color = TextPrimary, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
+                        color = TextPrimary, fontFamily = ObsNum, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 118.dp)
                     )
                     Text(
                         "${deck.totalCards} / $deckSize",
                         color = if (full) HpGreen else Gold.copy(alpha = 0.85f),
-                        fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold
+                        fontFamily = ObsNum, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -1347,7 +1342,7 @@ private fun DeckSlotTile(
                 split.forEach { (t, n) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         Image(painterResource(resourceIconRes(t)), contentDescription = null, modifier = Modifier.size(13.dp))
-                        Text("$n", color = resourceColor(t), fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("$n", color = resourceColor(t), fontFamily = ObsNum, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1529,7 +1524,7 @@ fun CardPreview(card: Card) {
         ) {
             val costLabel = if (card.isXCost) "X" else "${card.cost}"
             val costStyle = TextStyle(
-                fontSize = 9.sp,
+                fontFamily = ObsNum, fontSize = 9.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -1603,7 +1598,7 @@ fun CardPreview(card: Card) {
             ) {
                 Text(
                     card.displayType.uppercase(), color = Color(0xFFD4B870),
-                    fontSize = 6.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
+                    fontFamily = ObsNum, fontSize = 6.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
                     textAlign = TextAlign.Center,
                     style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
                 )
@@ -1697,12 +1692,12 @@ private fun CardActionPanel(
                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)
             ) {
                 RarityGem(card.rarity, 15.dp)
-                Text(card.rarity.displayLabel, color = rc, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(card.rarity.displayLabel, color = rc, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(5.dp))
                 Image(painterResource(resourceIconRes(card.costType)), contentDescription = null, modifier = Modifier.size(14.dp))
                 Text(
                     if (card.isXCost) "X" else "${card.cost}",
-                    color = costColor, fontSize = 10.sp, fontWeight = FontWeight.Bold
+                    color = costColor, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold
                 )
                 if (collectible) {
                     Spacer(Modifier.width(5.dp))
@@ -1710,7 +1705,7 @@ private fun CardActionPanel(
                     Text(
                         "$realOwned/${card.rarity.maxCopies}",
                         color = if (realOwned >= card.rarity.maxCopies) HpGreen else TealLight,
-                        fontSize = 10.sp, fontWeight = FontWeight.Bold
+                        fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -1761,13 +1756,13 @@ private fun CardActionPanel(
                         Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Bronze.copy(alpha = 0.6f)))))
                         Spacer(Modifier.width(4.dp))
                         Image(painterResource(R.drawable.dust_icon), contentDescription = null, modifier = Modifier.size(12.dp))
-                        Text("$dust", color = if (hasPending) TextMuted else DustColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("$dust", color = if (hasPending) TextMuted else DustColor, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         if (hasPending) {
                             Text("→", color = TextMuted, fontSize = 10.sp)
                             Text(
                                 "$dustAfter",
                                 color = if (pendingCraft > 0) DustColor else dismantleAccent,
-                                fontSize = 10.sp, fontWeight = FontWeight.Bold
+                                fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold
                             )
                         }
                         Spacer(Modifier.width(4.dp))
@@ -1818,53 +1813,6 @@ private fun CardActionPanel(
 
 private val DustColor = Color(0xFFB39DDB)
 
-/**
- * Pozadí z bg_side_panels.png (336×704) pro panel libovolné výšky bez deformace rohů.
- *
- * FillBounds by obrázek 1 : 2,1 natáhl do tvaru panelu (např. 210×300 = 1 : 1,4) a kulaté
- * medailony v rozích by byly šišaté. Proto se kreslí po třech pásech v jednotném měřítku
- * podle šířky: horní a dolní pás s rohy a ornamenty v přesném poměru stran, natahuje se
- * jen střední pás – rovné bočnice.
- */
-@Composable
-internal fun Modifier.sidePanelBackground(): Modifier {
-    val bmp = ImageBitmap.imageResource(R.drawable.bg_side_panels)
-    return drawBehind {
-        val scale  = size.width / bmp.width
-        // Rohy s ornamenty zabírají horních a dolních ~112 px z výšky 704
-        val capSrc = (bmp.height * 112f / 704f).roundToInt()
-        val w      = size.width.roundToInt()
-        val h      = size.height.roundToInt()
-        val capDst = (capSrc * scale).roundToInt().coerceAtMost(h / 2)
-        drawImage(bmp, IntOffset(0, 0), IntSize(bmp.width, capSrc),
-                  IntOffset(0, 0), IntSize(w, capDst))
-        drawImage(bmp, IntOffset(0, capSrc), IntSize(bmp.width, bmp.height - 2 * capSrc),
-                  IntOffset(0, capDst), IntSize(w, (h - 2 * capDst).coerceAtLeast(0)))
-        drawImage(bmp, IntOffset(0, bmp.height - capSrc), IntSize(bmp.width, capSrc),
-                  IntOffset(0, h - capDst), IntSize(w, capDst))
-    }
-}
-
-/** Název ve stylu názvu na kartě (ArcCardName): tučný bílý s černým obrysem, na střed. */
-@Composable
-private fun OutlinedTitle(text: String, modifier: Modifier = Modifier) {
-    val base = TextStyle(
-        fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
-    )
-    val strokePx = with(LocalDensity.current) { 17.sp.toPx() * 0.28f }
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Text(
-            text, maxLines = 2, modifier = Modifier.fillMaxWidth(),
-            style = base.copy(
-                color = Color.Black,
-                drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(
-                    width = strokePx, join = androidx.compose.ui.graphics.StrokeJoin.Round
-                )
-            )
-        )
-        Text(text, maxLines = 2, modifier = Modifier.fillMaxWidth(), style = base.copy(color = Color.White))
-    }
-}
 
 /**
  * Drahokam rarity – výřez z overlaye rámu karty (rarity_*.png, 800×1195, drahokam
@@ -1940,7 +1888,7 @@ private fun ActionCounter(
         Text(
             "$count",
             color    = if (active) accent else TextMuted,
-            fontSize = 11.sp,
+            fontFamily = ObsNum, fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = 14.dp)
@@ -1963,7 +1911,6 @@ private fun CardEffect.spawnIds(): List<String> = when (this) {
 @Composable
 private fun FullCardPreview(card: Card) {
     val costColor    = resColor(card.costType)
-    val rarityCol    = rarityColor(card.rarity)
     val artResId     = card.effectiveArtResId()
     val context      = LocalContext.current
     val frameResId   = remember(card.costType) {
@@ -2028,7 +1975,7 @@ private fun FullCardPreview(card: Card) {
                     .size(45.dp),
                 contentAlignment = Alignment.Center
             ) {
-                val costStyle = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
+                val costStyle = TextStyle(fontFamily = ObsNum, platformStyle = PlatformTextStyle(includeFontPadding = false))
                 val costLabel = if (card.isXCost) "X" else "${card.cost}"
                 // Černý obrys – 4 posunuté kopie
                 Text(costLabel, color = Color.Black, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold,
@@ -2101,7 +2048,7 @@ private fun FullCardPreview(card: Card) {
                 ) {
                     Text(
                         card.displayType.uppercase(), color = Color(0xFFD4B870),
-                        fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
+                        fontFamily = ObsNum, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
                         textAlign = TextAlign.Center,
                         style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
                     )
@@ -2118,69 +2065,6 @@ private fun FullCardPreview(card: Card) {
 }
 
 // ─── Catalog Card Item ────────────────────────────────────────────────────────
-@Composable
-internal fun CatalogCardItem(
-    card: Card,
-    count: Int,
-    usable: Int,
-    isNew: Boolean,
-    deckFull: Boolean,
-    onIncrement: () -> Unit,
-    onDecrement: () -> Unit,
-    onPreview: () -> Unit
-) {
-    val hasAny    = count > 0
-    val isLocked  = usable == 0 && !CardCollectionManager.isBasicCard(card)
-    val costColor = resColor(card.costType)
-    val rc        = rarityColor(card.rarity)
-
-    // Klik → náhled karty; přidání do decku přes tlačítko [+] uvnitř dlaždice
-    val itemModifier = Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(7.dp))
-        .clickable { onPreview() }
-
-        // ── Texturovaná karta ─────────────────────────────────────────────────
-        Box(itemModifier) {
-            Column(
-                Modifier
-                    .forgedPlate(if (isNew) ForgedWarm else if (hasAny) Color(costColor.red * 0.4f, costColor.green * 0.4f, costColor.blue * 0.4f) else null)
-                    .padding(4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                CardPreview(card = card)
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CountBtn("−", enabled = count > 0, onClick = onDecrement)
-                    Spacer(Modifier.width(4.dp))
-                    CopyDots(
-                        maxCopies  = card.rarity.maxCopies,
-                        inDeck     = count,
-                        usable     = usable,
-                        rarityColor = rc
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    CountBtn("+", enabled = count < usable && !deckFull, onClick = onIncrement)
-                }
-            }
-            // Zámek overlay
-            if (isLocked) {
-                Box(
-                    Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.65f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(painterResource(R.drawable.lock_icon), contentDescription = null, modifier = Modifier.size(22.dp))
-                }
-            }
-            // Badge "NOVÉ"
-            if (isNew) {
-                NewBadge(Modifier.align(Alignment.TopEnd).offset(x = (-3).dp, y = 3.dp))
-            }
-        }
-}
 
 // ─── Badge „NOVÉ" ─────────────────────────────────────────────────────────────
 @Composable
@@ -2204,7 +2088,7 @@ private fun NewBadge(modifier: Modifier = Modifier) {
         Text(
             LocalStrings.current.dbBadgeNew,
             color      = Color(0xFF1A1320),
-            fontSize   = 6.sp,
+            fontFamily = ObsNum, fontSize   = 6.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 0.5.sp
         )
@@ -2244,7 +2128,7 @@ private fun CopyDots(
                     Text(
                         "×",
                         color    = Color.White.copy(alpha = 0.75f),
-                        fontSize = 6.sp,
+                        fontFamily = ObsNum, fontSize = 6.sp,
                         fontWeight = FontWeight.Bold,
                         lineHeight = 6.sp
                     )
@@ -2284,7 +2168,7 @@ internal fun DeckCountStepper(
         Text(
             "$count / $maxCount",
             color      = if (count > 0) TealLight else TextMuted,
-            fontSize   = 11.sp,
+            fontFamily = ObsNum, fontSize   = 11.sp,
             fontWeight = FontWeight.Bold
         )
         CountBtn("+", enabled = canAdd, onClick = onAdd)
@@ -2421,52 +2305,6 @@ private fun DeckPanel(
     }
 }
 
-/**
- * Cenovka karty jako malý kruhový výřez ze skutečného rámu karty (card_frame_magic/
- * attack/stones/chaos.png) – stejná grafika jako "kolečko" na herní kartě (viz
- * GameCardView.kt CardViewTextured/CardPreview: cena je vždy jen text přes kruh
- * NAKRESLENÝ v rámu, ne samostatný flat kruh). Referenční geometrie: na kartě
- * 100×140dp sedí ten kruh na offsetu (1.5dp, 2dp) o velikosti 18dp – tady se
- * stejný poměr jen přeškáluje na [size], ať vizuálně sedí i mimo plnou kartu.
- */
-@Composable
-private fun CardCostBadge(card: Card, size: Dp = 20.dp) {
-    val context = LocalContext.current
-    val frameResId = remember(card.costType) {
-        context.resources.getIdentifier(cardFrameName(card.costType), "drawable", context.packageName)
-    }
-    Box(modifier = Modifier.size(size).clip(CircleShape)) {
-        if (frameResId != 0) {
-            // Výřez odznaku z rámu (jen ten kousek, z cache): celý rám se dřív dekódoval
-            // zvětšený v hlavním vlákně a otevření obrazovky kvůli tomu škubalo.
-            val app = context.applicationContext
-            val badge = remember(frameResId) { costBadgeBitmap(app, frameResId) }
-            if (badge != null) Canvas(modifier = Modifier.matchParentSize()) {
-                drawImage(badge, dstSize = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt()))
-            }
-        }
-        Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-            val costLabel = if (card.isXCost) "X" else "${card.effectiveCost}"
-            val costStyle = TextStyle(
-                fontSize        = (size.value / 18f * 9f).sp,
-                fontWeight      = FontWeight.ExtraBold,
-                textAlign       = TextAlign.Center,
-                platformStyle   = PlatformTextStyle(includeFontPadding = false),
-                lineHeightStyle = LineHeightStyle(
-                    alignment = LineHeightStyle.Alignment.Center,
-                    trim      = LineHeightStyle.Trim.Both
-                )
-            )
-            val outline = size / 18f
-            // Černý obrys – 4 posunuté kopie (stejná technika jako na skutečné kartě)
-            Text(costLabel, color = Color.Black, modifier = Modifier.fillMaxWidth().offset(x = -outline), style = costStyle)
-            Text(costLabel, color = Color.Black, modifier = Modifier.fillMaxWidth().offset(x = outline),  style = costStyle)
-            Text(costLabel, color = Color.Black, modifier = Modifier.fillMaxWidth().offset(y = -outline), style = costStyle)
-            Text(costLabel, color = Color.Black, modifier = Modifier.fillMaxWidth().offset(y = outline),  style = costStyle)
-            Text(costLabel, color = Color.White, modifier = Modifier.fillMaxWidth(), style = costStyle)
-        }
-    }
-}
 
 /** Barva řádku seznamu, do které mizí art. */
 private val RowObsidian = Color(0xFF181311)
@@ -2536,7 +2374,7 @@ internal fun DeckCardRow(card: Card, count: Int, onClick: (() -> Unit)?) {
             verticalAlignment    = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            BronzeMedallion(if (card.isXCost) "X" else "${card.effectiveCost}", size = 19.dp)
+            BronzeMedallion(if (card.isXCost) "X" else "${card.effectiveCost}", size = 20.dp, color = costColor)
             if (GameSettings.costIcons) Image(painterResource(resourceIconRes(card.costType)), contentDescription = null, modifier = Modifier.size(13.dp))
             Text(
                 card.displayName,
@@ -2563,7 +2401,7 @@ internal fun DeckCardRow(card: Card, count: Int, onClick: (() -> Unit)?) {
             Text(
                 "×$count",
                 color      = BronzeText,
-                fontSize   = 8.sp,
+                fontFamily = ObsNum, fontSize   = 8.sp,
                 fontWeight = FontWeight.ExtraBold,
                 style = TextStyle(
                     platformStyle   = PlatformTextStyle(includeFontPadding = false),
@@ -2631,7 +2469,7 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 2.dp),
                         style    = TextStyle(
-                            fontSize        = 9.sp,
+                            fontFamily = ObsNum, fontSize        = 9.sp,
                             fontWeight      = FontWeight.Bold,
                             lineHeight      = 10.sp,
                             platformStyle   = PlatformTextStyle(includeFontPadding = false),
@@ -2677,7 +2515,7 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
                     if (i < 7) "$i" else "7+",
                     modifier   = Modifier.weight(1f),
                     color      = if (buckets[i] > 0) ObsText.copy(alpha = 0.85f) else ObsTextMuted.copy(alpha = 0.7f),
-                    fontSize   = 8.sp,
+                    fontFamily = ObsNum, fontSize   = 8.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign  = TextAlign.Center
                 )
@@ -2707,7 +2545,7 @@ private fun DeckStats(
             Text(
                 "${deck.totalCards}/$deckSize",
                 color      = if (complete) HpGreen else AttackRed,
-                fontSize   = 11.sp,
+                fontFamily = ObsNum, fontSize   = 11.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines   = 1
             )
@@ -2725,7 +2563,7 @@ private fun DeckStats(
                 Text(
                     label.substringAfter(':', label).trim(),
                     color      = if (budget.first > budget.second) AttackRed else HpGreen,
-                    fontSize   = 11.sp,
+                    fontFamily = ObsNum, fontSize   = 11.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines   = 1
                 )
@@ -2756,7 +2594,7 @@ private fun DeckStats(
                             Text(
                                 "$count",
                                 color      = if (count > 0) ObsText else ObsTextMuted,
-                                fontSize   = 13.sp,
+                                fontFamily = ObsNum, fontSize   = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }

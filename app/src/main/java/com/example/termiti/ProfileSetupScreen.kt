@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val PsGold        = Color(0xFFD4A843)
-private val PsTealLight   = Color(0xFF3DBFAD)
 private val PsTextPrimary = Color(0xFFEDE0C4)
 private val PsTextMuted   = Color(0xFF7A6E5F)
 
