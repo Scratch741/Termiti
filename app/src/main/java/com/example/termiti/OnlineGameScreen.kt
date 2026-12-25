@@ -910,6 +910,7 @@ private fun OnlineArena(
             lastPlayedType = handOwner.lastPlayedType,
             onLongPressCard = onPreview,
             animateDraws = !isGameOver, deck = handOwner.deck,
+            maxHand = if (viewingOppHand) gs.oppState.maxHandSize else gs.myState.maxHandSize,
             canDiscard = !gs.myState.discardUsed,
             zoomed = handZoom, focusKey = handFocus,
             onPressCard = { cardTouched = true; if (handZoom) handFocus = it },

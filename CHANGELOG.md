@@ -20,6 +20,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- Počet karet v ruce je vidět i dole uprostřed pod kartami.
+- Cena karet v seznamu balíčku je na stejném kameni jako na kartách; nadpisy statistik mají tmavý obrys.
 - **Síň soubojů** nahradila online lobby: dvě brány vedle sebe (vlastní balíček a super náhodný), mezi nimi tvoje hodnocení a posledních pět výsledků. Hledání i nalezení soupeře se odehraje ve stejné síni. Poslední výsledky se počítají od této verze.
 - Podržením ikony, hradu, rubu nebo praporu v profilu (Vzhled) se obrázek zvětší přes celou obrazovku.
 - Kampaň má souvislý příběh od prologu až po epilog. Každý soupeř má úvod před bojem a dohru po výhře; prolog se ukáže při prvním vstupu do kampaně a tlačítkem „Příběh“ se dá pustit znovu.
@@ -37,7 +39,11 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - S kódem balíčku se přenese i jeho název.
 
 ### Změněno
-- Neprůrazná magie má na kartě napsané „Aura (1)“, pravidla se nemění. Věčný plamen říká, že ji neprodlužuje.
+- Názvy šablon balíčků už nemají na začátku emoji; zmizí i z balíčků, které se podle šablony pojmenovaly dřív.
+- Tvorba balíčku: filtry (surovina, doly, vzácnost, cena, jen moje karty) se rozbalí tlačítkem Filtry, které ukazuje, kolik jich je zapnutých. Spodní lišta zmizela, karty jsou větší a mají mezi řadami víc místa.
+- Tvorba balíčku: balíček se přejmenuje tužkou u jména ve výběru balíčků. Složení balíčku a mana křivka mají větší, vystředěné písmo a počet karet je pod nadpisem.
+- Neprůrazná magie má na kartě napsané „Aura (1)“ a „Nelze prodloužit“, pravidla se nemění.
+- Mor má novou animaci: v patě hradu praskne zeď a z díry se vyhrnou krysy se zelenou mlhou.
 - Výsledek souboje v kampani má stejnou desku jako úvod před bojem, jen zrcadlově: vlevo příběh a odměna, vpravo velký portrét. Poražený soupeř zešedne a přes portrét se mu vypálí ohnivý šrám.
 - Tvorba balíčku: kroužek s cenou v seznamu karet má barvu suroviny, kterou karta stojí.
 - Čísla a počty (30/30 v balíčku, stránky, ceny, počty ve výpravě, žebříček, historie) mají stejné písmo jako zbytek hry. Ceny na kartách jsou větší a tučnější.
@@ -68,6 +74,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Temný Lučištník a goblin lučištník střílejí Otrávenými šípy.
 
 ### Opraveno
+- Výběr balíčku: štítek „aktivní“ už nepřekrývá delší název a systémové Zpět zavře jen otevřené okno (výběr, detail karty, šablony…), ne celou tvorbu balíčku.
 - Online: soupeřova karta je vidět, i když ji má zvětšenou v ruce; když ji chce zahrát, drží ji vedle odhazovací hromádky, a když ji chce zahodit, drží ji z druhé strany hromádky s křížkem. (Vyžaduje nový server.)
 - Zahraná i zahozená karta soupeře letí z jeho ruky na hromádku a cestou se otočí lícem (online i offline).
 - Online: vstup do lobby sám pozná rozehranou hru a vrátí tě do ní se správným soupeřem, i po zavření a novém spuštění hry. (Vyžaduje nový server.)

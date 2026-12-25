@@ -1,6 +1,7 @@
 package com.example.termiti
 
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.Size
@@ -132,7 +133,9 @@ fun ArenaHand(
     /** Balíček majitele ruky – podle něj se pozná líznutá karta od vytvořené. */
     deck: List<Card>? = null,
     /** Tutoriál: karta, kterou má hráč zahrát/zahodit (svítí zlatě), "" = žádná, null = tutoriál neběží. */
-    tutorialCardBaseId: String? = null
+    tutorialCardBaseId: String? = null,
+    /** Strop ruky pro počítadlo pod kartami. */
+    maxHand: Int = 7
 ) {
     val flight   = LocalFlightOverlay.current
     val dragMode = flight != null
@@ -190,6 +193,9 @@ fun ArenaHand(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f))))
         )
 
+        // Počítadlo pod vějířem; v přiblížené ruce by leželo přes karty, tak zmizí
+        ArenaHandCount(hand.size, maxHand, Modifier.align(Alignment.BottomCenter).zIndex(600f).padding(bottom = 2.dp).graphicsLayer { alpha = 1f - dim.value })
+
         val n      = hand.size
         val px     = { v: Float -> v * density.density }       // dp → px
         val W      = constraints.maxWidth.toFloat()
@@ -208,7 +214,7 @@ fun ArenaHand(
         val step     = if (zoom) zoomStep else restStep
         val radius   = if (zoom) px(3200f) else px(900f * HAND_SCALE)
         val scale    = if (zoom) HAND_ZOOM_SCALE else HAND_SCALE
-        val margin   = if (zoom) px(8f) else px(21f)
+        val margin   = if (zoom) px(8f) else px(27f)
         val cy       = H - margin - cardH / 2f * scale
 
         val focusIdx = if (zoom) handKeys.indexOf(focusKey) else -1

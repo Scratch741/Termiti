@@ -367,7 +367,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun loadDecks() {
         decks.forEachIndexed { i, deck ->
-            val name = prefs.getString("deck_name_$i", deck.name) ?: deck.name
+            val name = withoutPresetEmoji(prefs.getString("deck_name_$i", deck.name) ?: deck.name)
             val str  = prefs.getString("deck_$i", "") ?: ""
             val cardCounts = if (str.isNotEmpty()) {
                 str.split(";").mapNotNull { entry ->
@@ -505,7 +505,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }.toMap()
         decks[deckIndex] = decks[deckIndex].copy(cardCounts = filtered)
         saveDeck(deckIndex)
-        // Název se ukládá česky i s ikonou šablony – localizedDeckName ho podle něj přeloží.
+        // Název se ukládá česky, localizedDeckName ho podle něj přeloží.
         renameDeck(deckIndex, presetName)
     }
 
@@ -3021,7 +3021,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     else null
                 }.toMap()
             } else emptyMap()
-            val name = prefs.getString("rogue_preset_name_$i", preset.name) ?: preset.name
+            val name = withoutPresetEmoji(prefs.getString("rogue_preset_name_$i", preset.name) ?: preset.name)
             roguePresets[i] = preset.copy(name = name, cardCounts = counts)
         }
         rogueSlot.value = prefs.getInt("rogue_slot", 0).coerceIn(0, roguePresets.lastIndex)

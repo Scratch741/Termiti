@@ -150,34 +150,59 @@ internal fun BattleFx.cathedral() {
 }
 
 // ── Mor ──────────────────────────────────────────────────────────────────────
-/** Mor: slétne hejno havranů, snese se s ním na hrad jedovatě zelená mlha a zdivo začne chytat hnilobu. */
+/** Mor: v patě hradu praskne zeď, z díry se vyhrnou krysy, rozběhnou se kolem i vzhůru po zdech a s nimi se valí žlutozelená mlha. */
 internal fun BattleFx.plague() {
-    val b = target; val d = dir; var t = 0.0; var st = 0; val HIT = 1.0; val E = 2.3; dimTo = .55; val l = light(b.cx, GY - 90, 420, 0, 0x8CC828); val top = GY - b.hv * b.s; val pero = I.smoke[0].tint(0x1C1C22)
-    // výchozí výška, zpoždění, velikost, fáze mávání, místo nad hradem (x, y)
-    val a1 = I.havran1.tint(0xFFFFFF, 0x0E141C); val a2 = I.havran2.tint(0xFFFFFF, 0x0E141C); val bird = Array(6) { doubleArrayOf(rnd(20, 190), it * .07, rnd(86, 122), rnd(0, 1), (it - 2.5) * b.s * .15 + rnd(-10, 10), rnd(0, 70)) }
-    snd(FxSnd.VICHR, .7); snd(FxSnd.TEMNY, .7); for (i in 0..4) at(.1 + i * .16) { snd(FxSnd.SVIST, .35) }
+    val b = target; var t = 0.0; var st = 0; val OPEN = .5; val HIT = 1.0; val E = 2.9; dimTo = .5
+    val hw = b.s * .3; val hh = hw * I.dira.h / I.dira.w; val hy = GY + 6; val my = hy - hh * .42; val l = light(b.cx, my, 420, 0, 0xA0C828)
+    snd(FxSnd.TEMNY, .6); snd(FxSnd.KRYSY, .5)
+    for (i in 0..3) at(.06 + i * .12) { val (u, v) = b.surf(.36, .64, .66, .9); crack(b, u, v, .3 + i * .05, 1.2); b.shake = 3.0; snd(FxSnd.KAMEN, .3); dust(b.cx + rnd(-30, 30), GY, 1, .4) }
+    // díra: vyrazí se zevnitř, uvnitř se zalesknou oči
+    val eyes = Array(4) { V(rnd(-.2, .2), rnd(-.12, .16)) }
     cust({ g ->
-        
-        for ((i, q) in bird.withIndex()) {
-            val e = clamp((t - q[1]) / .8); val o = clamp((t - 1.35 - i * .05) / .7); if (e <= 0 || o >= 1) continue
-            val s = 1 - (1 - e).pow(2); val hov = clamp((e - .8) * 5); val f = sin((t * (if (o > 0 || e < .8) 4.2 else 5.4) + q[3]) * FX_TAU); val x = lerp(b.cx - d * 760, b.cx + q[4], s) + hov * 12 * sin(t * 5 + i) + d * 620 * o * o
-            val y = lerp(q[0], top + 20 + q[5], s) - 80 * sin(s * PI) + hov * 8 * cos(t * 6 + i * 2) - 260 * o * o; val z = q[2]; val h1 = z * a1.h / a1.w; g.alpha = clamp(e * 6) * clamp((1 - o) * 4)
-            g.at(x, y - 6 * f, d * (.12 - .3 * o), d > 0) { if (f > 0) g.img(a1, -z / 2, -h1 / 2, z, h1) else g.img(a2, -z * .475, -h1 * .16, z * .95, z * .95 * a2.h / a2.w) }
+        val o = clamp((t - OPEN) / .13); if (o > 0) {
+            val k = .45 + .55 * eo(o); val out = clamp((E - t) / .5); g.alpha = o * out; g.img(I.dira, b.cx - hw * k / 2, hy - hh * (.3 + .7 * k), hw * k, hh * k)
+            val e = clamp((t - OPEN - .08) * 8) * clamp((1.9 - t) * 3); if (e > 0) g.add { for (q in eyes) for (z in intArrayOf(-4, 4)) { g.alpha = e * out; g.blit(glow(0xD8FF50), b.cx + q.x * hw + z, my + q.y * hh, 11) } }
         }
         g.alpha = 1.0
-    }) { dt ->
-        t += dt; l.i = .7 * clamp((t - .6) / .4) * clamp((E - t) / .6)
-        if (t in .55..1.6) {
-            repeat(2) { if (R() < dt * 40) spr(pick(I.green), b.cx + rnd(-b.s, b.s) * .34, top + rnd(-20, 60), 50, rnd(130, 200), rnd(.9, 1.5), rnd(-30, 30), rnd(60, 190), al = .62, vr = rnd(-1, 1), sm = true, fi = .2) }
-            if (R() < dt * 16) spr(pero, b.cx + rnd(-b.s, b.s) * .3, top + rnd(-30, 40), 10, 8, rnd(.8, 1.3), rnd(-60, 60), rnd(30, 90), al = .9, vr = rnd(-6, 6), sx = .4)
+    }) { t < E }
+    // krysy: vyskočí z díry, dopadnou a běží podél hradu; každá třetí leze po zdi vzhůru
+    val n = if (ql < .7) 10 else 15
+    for (i in 0 until n) {
+        val climb = i % 3 == 2 && !b.wall; val m = if (i % 2 == 0) 1.0 else -1.0; val z = rnd(74, 112) * (if (climb) .8 else 1.0); val del = OPEN + .1 + i * .075 + rnd(0, .05); val sp = rnd(300, 460); val ph = rnd(0, 6)
+        val x0 = b.cx + rnd(-.16, .16) * hw; val y0 = my + rnd(0, .2) * hh; val yy = GY + rnd(2, 26); val x1 = b.cx + m * hw * rnd(.5, .75); val lean = rnd(-.2, .2); val up = b.hv * b.s * rnd(.45, .7); var x = x0
+        cust({ g ->
+            val a = t - del; if (a > 0) {
+                val c = sin(t * 24 + ph); val im = if (c > 0) I.krysa else I.krysa2; val j = clamp(a / .26); val zz = z * (.5 + .5 * j); val iw = if (c > 0) zz * 1.08 else zz; val ih = iw * im.h / im.w; val al = clamp(a * 9)
+                if (climb) {
+                    val q = clamp(a / 1.15); val y = lerp(y0, hy - up, q); val xx = x0 + m * hw * .3 * sin(min(1.0, q * 1.6) * PI / 2) + 5 * sin(t * 9 + ph)
+                    g.at(xx, y, -PI / 2 + lean + m * .5 * (1 - q), false) { g.rot(c * .08); g.alpha = al * clamp((1 - q) * 5); g.img(im, -iw / 2, -ih / 2, iw, ih); g.add { g.alpha = .5 * al * clamp((1 - q) * 5); g.blit(glow(0xB4DC3C), iw * .41, -ih * .22, 14) } }
+                } else {
+                    val y = if (j < 1) lerp(y0, yy, j * j) - 26 * sin(j * PI) else yy; val off = clamp((b.s * .5 + 230 - abs(x - b.cx)) / 70); g.alpha = al * off * .5 * j; g.oval(x, yy + 2, zz * .38, 5, 0)
+                    g.at(x, y - max(0.0, c) * 7, 0.0, m < 0) { g.rot(c * .07 + (if (j < 1) .25 * (1 - j) else 0.0)); g.alpha = al * off; g.img(im, -iw / 2, -ih, iw, ih); g.add { g.alpha = al * off * .5; g.blit(glow(0xB4DC3C), iw * .41, -ih * .72, 16) } }
+                }
+            }
+            g.alpha = 1.0
+        }) { dt ->
+            val a = t - del
+            if (a > 0 && !climb) { val j = clamp(a / .26); x = if (j < 1) lerp(x0, x1, j) else x + m * sp * dt * (.85 + .15 * sin(t * 9 + ph)); if (j >= 1 && R() < dt * 6) dust(x - m * z * .4, yy, 1, .24) }
+            t < E && (if (climb) a < 1.15 else abs(x - b.cx) < b.s * .5 + 230)
         }
-        if (t > .8 && t < E - .3 && R() < dt * 26) spr(pick(I.green), b.cx + rnd(-b.s, b.s) * .5, GY - rnd(0, 24), 70, rnd(170, 240), rnd(.9, 1.4), rnd(-70, 70), rnd(-16, 4), al = .5, vr = rnd(-.6, .6), sm = true, fi = .25)
-        if (t > .6 && R() < dt * 24) spark(b.cx + rnd(-b.s, b.s) * .4, GY - rnd(0, 200), rnd(-20, 20), rnd(-60, -10), 0xAADC3C, rnd(.5, 1.0), -20, rnd(1.2, 2.6))
-        if (st == 0 && t >= HIT) {
-            st = 1; b.shake = 9.0; shake = max(shake, 7.0); snd(FxSnd.KREV, .7); snd(FxSnd.KRYSY, .5)
-            for (i in 0..3) { val (u, v) = b.surf(.2, .8, .15, .75); val (x, y) = b.P(u, v); at(i * .09) { crack(b, u, v, .3, 1.6); light(x, y, 150, .8, 0x96DC28, 2.5); repeat(3) { spr(pick(I.green), x + rnd(-14, 14), y + rnd(-14, 14), 30, rnd(80, 120), rnd(.8, 1.3), rnd(-16, 16), rnd(-20, 20), al = .8, sm = true) } } }; onHit(1.0)
+    }
+    cust { dt ->
+        t += dt; l.i = (if (t > OPEN) .75 else .35 * t / OPEN) * clamp((E - t) / .6)
+        if (st == 0 && t >= OPEN) {
+            st = 1; b.shake = 9.0; shake = max(shake, 7.0); snd(FxSnd.KAMEN, 1.0); snd(FxSnd.TEZKY, .7); snd(FxSnd.KRYSY, .9); dust(b.cx, GY, 5, 1.0)
+            repeat(16) { stone(b.cx + rnd(-.3, .3) * hw, my + rnd(-.3, .3) * hh, rnd(-340, 340), rnd(-360, -60), rnd(3, 9)) }
         }
-        if (t > 1.7) dimTo = 0.0
+        // mlha se valí z díry po zemi do stran a pomalu stoupá po zdi
+        if (t in OPEN..E - .7 && R() < dt * 34) { val m = if (R() < .5) -1.0 else 1.0; spr(pick(I.green), b.cx + m * rnd(0, .3) * hw, GY - rnd(4, 40), 50, rnd(150, 230), rnd(.9, 1.5), m * rnd(60, 210), rnd(-24, 4), al = .55, vr = rnd(-.7, .7), sm = true, fi = .2) }
+        if (t in HIT..E - .8 && R() < dt * 14) spr(pick(I.green), b.cx + rnd(-b.s, b.s) * .25, GY - rnd(30, 120), 40, rnd(110, 170), rnd(.9, 1.4), rnd(-20, 20), rnd(-120, -50), al = .4, vr = rnd(-.7, .7), sm = true, fi = .25)
+        if (t > OPEN && t < E - .5 && R() < dt * 24) spark(b.cx + rnd(-b.s, b.s) * .4, GY - rnd(0, 160), rnd(-20, 20), rnd(-60, -10), 0xAADC3C, rnd(.5, 1.0), -20, rnd(1.2, 2.6))
+        if (st == 1 && t >= HIT) {
+            st = 2; b.shake = 8.0; snd(FxSnd.KREV, .7)
+            for (i in 0..2) { val (u, v) = b.surf(.2, .8, .15, .7); val (x, y) = b.P(u, v); at(i * .1) { crack(b, u, v, .3, 1.6); light(x, y, 150, .7, 0x96DC28, 2.5) } }; onHit(1.0)
+        }
+        if (t > 2.1) dimTo = 0.0
         if (t < E) true else { l.dead = true; false }
     }
 }

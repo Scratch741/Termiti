@@ -122,7 +122,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 126 | Magický proud | 2 | E | Chaos +3. Aura (2): za každou zahranou kartu MAGIE chaos +2. |  |
 | 153 | Kámen mudrců ⚡ | 2 | L | Přeměň celou zásobu jedné suroviny na jinou. [Combo] |  |
 | 159 | Očista | 2 | R | Zruší všechny kletby na tobě. / Zahození: magie +2. |  |
-| 173 | Věčný plamen ⚡ | 2 | E | Tvé aury (kromě Neprůrazné magie) vydrží o 2 kola déle. [Combo] / Zahození: získáš náhodnou auru. |  |
+| 173 | Věčný plamen ⚡ | 2 | E | Tvé aury vydrží o 2 kola déle. [Combo] / Zahození: získáš náhodnou auru. |  |
 | C24 | Temný rituál ⚡ | 2 | R | Chaos +5. [Combo] | 4.0 |
 | C27 | Odraz magie | 2 | R | Pokud máš >5 magie, chaos +7. |  |
 | C42 | Klon ⚡ | 2 | L | Zkopíruje efekt poslední karty, co jsi zahrál. Cena +1. [Combo] |  |
@@ -163,7 +163,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 016 | Velký pramen | 5 | E | Doly magie +2. | 9.0 |
 | 042 | Velký kamenolom | 5 | E | Doly kamene +2. | 9.0 |
 | 043 | Výcvikové centrum | 5 | E | Doly útoku +2. | 9.0 |
-| 156 | Neprůrazná magie | 5 | E | Aura (1): Do začátku tvého dalšího tahu nemůžeš přijít o hrad ani hradby. |  |
+| 156 | Neprůrazná magie | 5 | E | Aura (1): Do tvého dalšího tahu nepřijdeš o hrad ani hradby. Nelze prodloužit. |  |
 | 168 | Nemrtvá legie | 5 | E | Aura (3): zaútočí za 5 a zamíchá do balíčku 1 Kostlivce. |  |
 | 176 | Pijavice | 5 | E | Kletba (3): ukradne 3 hradu. |  |
 | C29 | Bouřlivá mysl | 5 | E | Chaos +3, důl chaosu +1. | 6.0 |

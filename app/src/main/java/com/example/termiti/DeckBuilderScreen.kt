@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -81,6 +82,14 @@ private fun cardFrameName(costType: ResourceType) = when (costType) {
     ResourceType.ATTACK -> "card_frame_attack"
     ResourceType.CHAOS  -> "card_frame_chaos"
     ResourceType.STONES -> "card_frame_stones"
+}
+
+/** Rám karty dané suroviny – odtud je kámen ceny v seznamu balíčku. */
+private fun costFrameRes(type: ResourceType) = when (type) {
+    ResourceType.MAGIC  -> R.drawable.card_frame_magic
+    ResourceType.ATTACK -> R.drawable.card_frame_attack
+    ResourceType.STONES -> R.drawable.card_frame_stones
+    ResourceType.CHAOS  -> R.drawable.card_frame_chaos
 }
 
 private fun resColor(type: ResourceType) = when (type) {
@@ -147,23 +156,23 @@ fun localizedDeckName(name: String): String {
     // Vestavěné názvy (startovní balíček, šablony) jsou uložené česky – přelož je.
     when (name) {
         "Začátečník"  -> return s.deckStarter
-        "⚔️ Útočník"  -> return s.presetAttacker
-        "⚔️ Útočník2" -> return s.presetAttacker2
-        "🔮 Mágik"    -> return s.presetMage
-        "🏰 Obránce"  -> return s.presetDefender
-        "🏰 Obránce2" -> return s.presetDefender2
-        "📚 Kartář"   -> return s.presetCardsmith
-        "🕵️ Sabotér"  -> return s.presetSaboteur
-        "💀 Nekromant" -> return s.presetNecro
-        "✨ Aury"     -> return s.presetAuras
-        "🧛 Upíři" -> return s.presetVampires
-        "🛡️ Prokletá pevnost" -> return s.presetCursedFort
-        "🔥 Pekelný nájezd" -> return s.presetInferno
-        "🐍 Hydra" -> return s.presetHydra
-        "☠️ Lovci duší" -> return s.presetSoulHunters
-        "🐀 Krysy a mor" -> return s.presetRats
-        "🥁 Válečné prapory" -> return s.presetBanners
-        "🕯️ Kletby"  -> return s.presetCurses
+        "Útočník"  -> return s.presetAttacker
+        "Útočník2" -> return s.presetAttacker2
+        "Mágik"    -> return s.presetMage
+        "Obránce"  -> return s.presetDefender
+        "Obránce2" -> return s.presetDefender2
+        "Kartář"   -> return s.presetCardsmith
+        "Sabotér"  -> return s.presetSaboteur
+        "Nekromant" -> return s.presetNecro
+        "Aury"     -> return s.presetAuras
+        "Upíři" -> return s.presetVampires
+        "Prokletá pevnost" -> return s.presetCursedFort
+        "Pekelný nájezd" -> return s.presetInferno
+        "Hydra" -> return s.presetHydra
+        "Lovci duší" -> return s.presetSoulHunters
+        "Krysy a mor" -> return s.presetRats
+        "Válečné prapory" -> return s.presetBanners
+        "Kletby"  -> return s.presetCurses
     }
     val m = DEFAULT_DECK_NAME.find(name) ?: return name
     return s.deckDefaultName.format(m.groupValues[1].toInt())
@@ -217,6 +226,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
     var filterRarity   by remember { mutableStateOf<Rarity?>(null) }
     /** Jen karty s dolem (typ DŮL nebo efekt, který důl přidá / mění). */
     var filterMines    by remember { mutableStateOf(false) }
+    var filtersOpen    by remember { mutableStateOf(false) }
 
     var showPresets    by remember { mutableStateOf(false) }
     /** Roguelike: výběr obtížnosti po klepnutí na Zahájit run. */
@@ -230,6 +240,18 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
     val requestBack = {
         // Roguelike balíček se ukládá průběžně a nikam se „nedoplňuje" → bez dotazu
         if (!rogue && editingDeck.totalCards in 1..29) showIncomplete = true else onBack()
+    }
+    // Systémové Zpět zavře nejdřív otevřené okno (výběr, filtry a přejmenování mají vlastní), pak se chová jako tlačítko Zpět
+    androidx.activity.compose.BackHandler {
+        when {
+            previewCard != null   -> previewCard = null
+            pendingPreset != null -> pendingPreset = null
+            showPresets           -> showPresets = false
+            showDeckCode          -> showDeckCode = false
+            showDifficulty        -> showDifficulty = false
+            showIncomplete        -> showIncomplete = false
+            else                  -> requestBack()
+        }
     }
 
     val filteredCards = remember(filterRes, filterUnlocked, searchQuery, filterCost, filterRarity, filterMines, profile) {
@@ -267,24 +289,26 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
 
             // ── Left: album katalogu (listuje se po stránkách 4×2) ────────────
             Column(Modifier.weight(CATALOG_WEIGHT).fillMaxHeight()) {
-                ResourceTabBar(
-                    filterRes   = filterRes,
-                    onResFilter = { filterRes = if (filterRes == it) null else it },
-                    filterRarity   = filterRarity,
-                    onRarityFilter = { filterRarity = if (filterRarity == it) null else it },
-                    filterMines    = filterMines,
-                    onMinesFilter  = { filterMines = !filterMines },
-                    onBack      = requestBack
-                )
-                SectionSeparator()
-
                 val pageCount  = maxOf(1, (filteredCards.size + CARDS_PER_PAGE - 1) / CARDS_PER_PAGE)
                 val pagerState = rememberPagerState(pageCount = { pageCount })
                 val scope      = rememberCoroutineScope()
                 // Nový filtr = jiná sada karet → zpět na první stranu
                 LaunchedEffect(filterRes, filterUnlocked, searchQuery, filterCost, filterRarity, filterMines) { pagerState.scrollToPage(0) }
 
-                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                CatalogTopBar(
+                    onBack         = requestBack,
+                    filterCount    = listOf(filterRes != null, filterRarity != null, filterCost != null, filterMines, filterUnlocked).count { it },
+                    filtersOpen    = filtersOpen,
+                    onFilters      = { filtersOpen = !filtersOpen },
+                    searchQuery    = searchQuery,
+                    onSearchChange = { searchQuery = it },
+                    page           = pagerState.currentPage + 1,
+                    pageCount      = pageCount
+                )
+                SectionSeparator()
+
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     PageArrow(left = true, enabled = pagerState.currentPage > 0) {
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                     }
@@ -340,17 +364,26 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     }
                 }
 
-                SectionSeparator()
-                CatalogBottomBar(
-                    filterCost     = filterCost,
-                    onCostFilter   = { filterCost = if (filterCost == it) null else it },
-                    searchQuery    = searchQuery,
-                    onSearchChange = { searchQuery = it },
-                    filterUnlocked = filterUnlocked,
-                    onUnlocked     = { filterUnlocked = !filterUnlocked },
-                    page           = pagerState.currentPage + 1,
-                    pageCount      = pageCount
-                )
+                if (filtersOpen) {
+                    androidx.activity.compose.BackHandler { filtersOpen = false }
+                    // Klepnutí vedle panelu ho zavře
+                    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { filtersOpen = false })
+                    FilterPanel(
+                        filterRes      = filterRes,
+                        onResFilter    = { filterRes = if (filterRes == it) null else it },
+                        filterMines    = filterMines,
+                        onMinesFilter  = { filterMines = !filterMines },
+                        filterRarity   = filterRarity,
+                        onRarityFilter = { filterRarity = if (filterRarity == it) null else it },
+                        filterCost     = filterCost,
+                        onCostFilter   = { filterCost = if (filterCost == it) null else it },
+                        filterUnlocked = filterUnlocked,
+                        onUnlocked     = { filterUnlocked = !filterUnlocked },
+                        onClear        = { filterRes = null; filterMines = false; filterRarity = null; filterCost = null; filterUnlocked = false },
+                        modifier       = Modifier.padding(start = BAR_INSET + 86.dp, top = 2.dp)
+                    )
+                }
+                }
             }
 
             VerticalSeparatorImage()
@@ -370,7 +403,6 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     deckIconRes = deckIconRes(editingDeck, viewModel.allCards),
                     onPickDeck  = { showDeckPicker = true },
                     onShowPresets = { showPresets = true },
-                    onRename    = { if (rogue) viewModel.renameRoguePreset(editingIdx, it) else viewModel.renameDeck(editingIdx, it) },
                     // Roguelike: místo Šablon tlačítko, které s hotovým balíčkem zahájí běh
                     startRunEnabled = if (rogue) deckComplete else null,
                     onStartRun  = { viewModel.setRogueSlot(editingIdx); showDifficulty = true }
@@ -490,7 +522,8 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     showDeckPicker = false
                 },
                 onDismiss  = { showDeckPicker = false },
-                onCode     = { showDeckPicker = false; showDeckCode = true }
+                onCode     = { showDeckPicker = false; showDeckCode = true },
+                onRename   = { idx, name -> if (rogue) viewModel.renameRoguePreset(idx, name) else viewModel.renameDeck(idx, name) }
             )
         }
         if (showDeckCode) {
@@ -583,8 +616,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
 }
 
 /**
- * Název balíčku vedle ikony převládající suroviny (hlavička, výběr balíčku): bez
- * úvodního emoji, které si název nese ze šablony („⚔️ Útočník") – jinak by měl ikony dvě.
+ * Název balíčku k zobrazení: přeložený a bez případného emoji na začátku (balíček má svou ikonu suroviny).
  */
 internal fun deckTitle(name: String): String =
     localizedDeckName(name).dropWhile { !it.isLetterOrDigit() }.ifEmpty { localizedDeckName(name) }
@@ -596,15 +628,10 @@ private fun TopBar(
     @DrawableRes deckIconRes: Int,
     onPickDeck: () -> Unit,
     onShowPresets: () -> Unit,
-    onRename: (String) -> Unit,
     /** null = konstruovaný režim (tlačítko Šablony); jinak roguelike tlačítko pro zahájení běhu. */
     startRunEnabled: Boolean? = null,
     onStartRun: () -> Unit = {}
 ) {
-    var isEditingName  by remember(editingDeck.id) { mutableStateOf(false) }
-    var nameInput      by remember(editingDeck.name) { mutableStateOf(editingDeck.name) }
-    val focusRequester = remember { FocusRequester() }
-
     Row(
         // Vpravo víc místa: zaoblený roh displeje jinak usekává tlačítko Šablony
         Modifier.fillMaxWidth().height(TOP_BAR_HEIGHT).background(DbBarColor)
@@ -612,72 +639,31 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // Název decku (editovatelný)
-        if (isEditingName) {
-            BasicTextField(
-                value           = nameInput,
-                onValueChange   = { if (it.length <= 20) nameInput = it },
-                singleLine      = true,
-                textStyle       = TextStyle(
-                    color      = TextPrimary,
-                    fontSize   = 10.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    onRename(nameInput); isEditingName = false
-                }),
-                cursorBrush     = SolidColor(Gold),
-                modifier = Modifier
-                    .width(150.dp)
-                    .focusRequester(focusRequester)
-                    .height(28.dp)
-                    .forgedField()
-                    .wrapContentHeight()
-                    .padding(horizontal = 10.dp)
-            )
-            LaunchedEffect(Unit) { focusRequester.requestFocus() }
-            ObsButton(
-                text     = "✓",
-                modifier = Modifier.size(26.dp),
-                fontSize = 11.sp,
-                paddingH = 0.dp,
-                onClick  = { onRename(nameInput); isEditingName = false }
-            )
-        } else {
-            // Ikona převládající suroviny + název; klik otevře výběr balíčku
-            Box(
-                Modifier
-                    .widthIn(min = 150.dp, max = 190.dp)   // bez weight: jinak by se o místo dělil s mezerou před Šablonami
-                    .height(28.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { SoundManager.playMenuTap(); onPickDeck() },
-                contentAlignment = Alignment.Center
+        // Ikona převládající suroviny + název; klik otevře výběr balíčku (tam jde balíček i přejmenovat)
+        Box(
+            Modifier
+                .widthIn(min = 150.dp, max = 190.dp)   // bez weight: jinak by se o místo dělil s mezerou před Šablonami
+                .height(28.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { SoundManager.playMenuTap(); onPickDeck() },
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.matchParentSize().forged(Forged.IDLE))
+            Row(
+                Modifier.padding(horizontal = 12.dp),
+                verticalAlignment     = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Box(Modifier.matchParentSize().forged(Forged.IDLE))
-                Row(
-                    Modifier.padding(horizontal = 12.dp),
-                    verticalAlignment     = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Image(painterResource(deckIconRes), contentDescription = null, modifier = Modifier.size(15.dp), contentScale = ContentScale.Fit)
-                    Text(
-                        deckTitle(editingDeck.name),
-                        style    = obsLabelStyle(12.sp, Color.Unspecified).copy(brush = ForgedGold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Image(painterResource(deckIconRes), contentDescription = null, modifier = Modifier.size(15.dp), contentScale = ContentScale.Fit)
+                Text(
+                    deckTitle(editingDeck.name),
+                    style    = obsLabelStyle(12.sp, Color.Unspecified).copy(brush = ForgedGold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            ObsButton(
-                text     = "✎",
-                modifier = Modifier.size(26.dp),
-                fontSize = 12.sp,
-                paddingH = 0.dp,
-                onClick  = { nameInput = editingDeck.name; isEditingName = true }
-            )
         }
 
         Spacer(Modifier.weight(1f))
@@ -719,12 +705,12 @@ private fun deckIconRes(deck: Deck, allCards: List<Card>): Int =
     deck.dominantResource(allCards)?.let { resourceIconRes(it) } ?: R.drawable.card_icon
 
 // ─── Rozložení ───────────────────────────────────────────────────────────────
-/** Poměr šířky katalogu a panelu balíčku (pruh filtrů má pevnou šířku [RAIL_WIDTH]). */
+/** Poměr šířky katalogu a panelu balíčku. */
 private const val CATALOG_WEIGHT = 1.5f
 private const val DECK_WEIGHT    = 1f
 /** Album: karet na řádek a na stránku (2 řádky). */
 private const val CARDS_PER_ROW  = 4
-/** Levé odsazení obsahu horní i spodní lišty – v zákrytu s levým okrajem první karty alba. */
+/** Levé odsazení obsahu horní lišty – v zákrytu s levým okrajem první karty alba. */
 private val BAR_INSET = 33.dp
 private const val CARDS_PER_PAGE = 8
 private val RAIL_CHIP  = 30.dp
@@ -778,20 +764,17 @@ internal fun DbDeckPanel(deck: Deck, allCards: List<Card>, deckSize: Int, modifi
     DeckPanel(deck = deck, allCards = allCards, onRemove = {}, deckSize = deckSize, complete = true, modifier = modifier)
 
 // ─── Záložky surovin ──────────────────────────────────────────────────────────
-/**
- * Horní lišta katalogu: Zpět, filtr suroviny a filtr vzácnosti. Suroviny jsou jen ikony
- * (dřív tlačítka s názvem), aby se vedle nich vešly čtyři drahokamy vzácností.
- * Klik na aktivní filtr ho zruší.
- */
+/** Jediná lišta katalogu: Zpět, rozbalení filtrů ([FilterPanel]), hledání a číslo strany. */
 @Composable
-private fun ResourceTabBar(
-    filterRes: ResourceType?,
-    onResFilter: (ResourceType) -> Unit,
-    filterRarity: Rarity?,
-    onRarityFilter: (Rarity) -> Unit,
-    filterMines: Boolean,
-    onMinesFilter: () -> Unit,
-    onBack: () -> Unit
+private fun CatalogTopBar(
+    onBack: () -> Unit,
+    filterCount: Int,
+    filtersOpen: Boolean,
+    onFilters: () -> Unit,
+    searchQuery: String,
+    onSearchChange: (String) -> Unit,
+    page: Int,
+    pageCount: Int
 ) {
     val s = LocalStrings.current
     Row(
@@ -801,7 +784,7 @@ private fun ResourceTabBar(
             .background(DbBarColor)
             .padding(start = BAR_INSET, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ObsButton(
             text     = s.back,
@@ -809,24 +792,89 @@ private fun ResourceTabBar(
             fontSize = 10.sp,
             onClick  = onBack
         )
-        // Obě skupiny drží pevnou šířku a sedí uprostřed zbylého místa
-        Spacer(Modifier.weight(1f))
-        FilterGroup(5.dp) {
-            ResourceType.entries.forEach { type ->
-                IconChip(resourceIconRes(type), filterRes == type, size = 30.dp) { onResFilter(type) }
-            }
-            // Doly – kombinuje se se surovinou (Magie + Doly = doly magie)
-            IconChip(R.drawable.mine_icon, filterMines, size = 30.dp) { onMinesFilter() }
-        }
-        Spacer(Modifier.width(10.dp))
-        FilterGroup(5.dp) {
-            Rarity.entries.forEach { r ->
-                RarityChip(r, filterRarity == r, size = 30.dp) { onRarityFilter(r) }
-            }
-        }
-        Spacer(Modifier.weight(1f))
+        // Zapnuté filtry nejsou vidět, proto tlačítko žhne a ukazuje jejich počet
+        ObsButton(
+            text     = if (filterCount > 0) "${s.dbFilters} · $filterCount" else s.dbFilters,
+            modifier = Modifier.width(100.dp).height(28.dp),
+            primary  = filtersOpen || filterCount > 0,
+            fontSize = 10.sp,
+            onClick  = onFilters
+        )
+        SearchField(searchQuery, onSearchChange, Modifier.weight(1f))
+        Text(
+            "$page / $pageCount",
+            color      = ObsTextMuted,
+            fontFamily = ObsNum, fontSize = 11.sp,
+            textAlign  = TextAlign.Center,
+            maxLines   = 1,
+            modifier   = Modifier.width(56.dp)
+        )
     }
 }
+
+/** Rozbalené filtry přes horní část alba: surovina + doly, vzácnost, cena, jen odemčené. */
+@Composable
+private fun FilterPanel(
+    filterRes: ResourceType?, onResFilter: (ResourceType) -> Unit,
+    filterMines: Boolean, onMinesFilter: () -> Unit,
+    filterRarity: Rarity?, onRarityFilter: (Rarity) -> Unit,
+    filterCost: Int?, onCostFilter: (Int) -> Unit,
+    filterUnlocked: Boolean, onUnlocked: () -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val s = LocalStrings.current
+    val anyOn = filterRes != null || filterMines || filterRarity != null || filterCost != null || filterUnlocked
+    Column(
+        modifier
+            .width(IntrinsicSize.Max)
+            .clickable(remember { MutableInteractionSource() }, null) {}
+            .forgedPanel(0.97f)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        FilterRow(s.dbFilterResource) {
+            ResourceType.entries.forEach { type ->
+                IconChip(resourceIconRes(type), filterRes == type, size = 32.dp) { onResFilter(type) }
+            }
+            // Doly – kombinuje se se surovinou (Magie + Doly = doly magie)
+            IconChip(R.drawable.mine_icon, filterMines, size = 32.dp) { onMinesFilter() }
+        }
+        FilterRow(s.dbFilterRarity) {
+            Rarity.entries.forEach { r -> RarityChip(r, filterRarity == r, size = 32.dp) { onRarityFilter(r) } }
+        }
+        FilterRow(s.dbFilterCost, gap = 2.dp) {
+            (0..7).forEach { cost ->
+                CostChip(label = if (cost == 7) "7+" else "$cost", active = filterCost == cost, width = 32.dp) { onCostFilter(cost) }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ObsButton(
+                text     = s.dbFilterOwned,
+                modifier = Modifier.weight(1f).height(30.dp),
+                primary  = filterUnlocked,
+                fontSize = 10.sp,
+                paddingH = 6.dp,
+                onClick  = onUnlocked
+            )
+            ObsButton(
+                text     = s.dbFilterClear,
+                modifier = Modifier.weight(1f).height(30.dp),
+                enabled  = anyOn,
+                fontSize = 10.sp,
+                paddingH = 6.dp,
+                onClick  = onClear
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilterRow(label: String, gap: Dp = 6.dp, chips: @Composable RowScope.() -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = obsLabelStyle(12.sp, BronzeText).copy(textAlign = TextAlign.Start), maxLines = 1, modifier = Modifier.width(84.dp))
+        FilterGroup(gap, chips)
+    }
 
 /** Karta s dolem: typ DŮL (jak ho ukazuje karta) nebo efekt, který důl přidá, vybere či přemění. */
 private fun Card.isMineCard(): Boolean =
@@ -1005,54 +1053,12 @@ internal fun CostChip(
     }
 }
 
-// ─── Spodní lišta katalogu ────────────────────────────────────────────────────
-/** Filtr podle ceny, hledání slova v názvu i textu karty, zámek (jen odemčené) a číslo strany. */
-@Composable
-private fun CatalogBottomBar(
-    filterCost: Int?,
-    onCostFilter: (Int) -> Unit,
-    searchQuery: String,
-    onSearchChange: (String) -> Unit,
-    filterUnlocked: Boolean,
-    onUnlocked: () -> Unit,
-    page: Int,
-    pageCount: Int
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(TOP_BAR_HEIGHT)
-            .background(DbBarColor)
-            .padding(start = BAR_INSET, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp)
-    ) {
-        FilterGroup(3.dp) {
-            (0..7).forEach { cost ->
-                CostChip(label = if (cost == 7) "7+" else "$cost", active = filterCost == cost, width = 27.dp) { onCostFilter(cost) }
-            }
-        }
-        // Vlevo skupina cen, vpravo hledání + zámek + strana; volné místo je mezi nimi
-        Spacer(Modifier.weight(1f))
-        SearchField(searchQuery, onSearchChange)
-        Spacer(Modifier.width(4.dp))
-        Box(Modifier.bronzeStrip()) { IconChip(R.drawable.lock_icon, filterUnlocked, size = 27.dp, onClick = onUnlocked) }
-        Text(
-            "$page / $pageCount",
-            color      = ObsTextMuted,
-            fontFamily = ObsNum, fontSize   = 9.sp,
-            textAlign  = TextAlign.End,
-            modifier   = Modifier.width(38.dp)
-        )
-    }
-}
-
 /**
  * Hledání na bronzové desce jako filtry ([bronzeStrip]): lupa vlevo,
  * text uprostřed, křížek (cross_icon) vpravo uvnitř pole – pole tak při psaní nemění šířku.
  */
 @Composable
-private fun SearchField(query: String, onChange: (String) -> Unit) {
+private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val active = query.isNotBlank()
     BasicTextField(
         value           = query,
@@ -1061,7 +1067,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         textStyle       = TextStyle(color = TextPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold),
         cursorBrush     = SolidColor(Gold),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        modifier        = Modifier.width(150.dp).height(27.dp),
+        modifier        = modifier.height(28.dp),
         decorationBox   = { inner ->
             Row(
                 Modifier
@@ -1121,9 +1127,14 @@ internal fun DeckPickerOverlay(
     onPick: (Int) -> Unit,
     onDismiss: () -> Unit,
     /** Kód upravovaného balíčku (kopírovat / vložit); null = tlačítko se neukáže (online lobby). */
-    onCode: (() -> Unit)? = null
+    onCode: (() -> Unit)? = null,
+    /** Přejmenování balíčku tužkou u jména; null = tužka se neukáže (online lobby). */
+    onRename: ((Int, String) -> Unit)? = null
 ) {
     val s = LocalStrings.current
+    var renaming by remember { mutableStateOf<Int?>(null) }
+    // Systémové Zpět zavře jen výběr, ne celou tvorbu balíčku
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
     Box(
         Modifier
             .fillMaxSize()
@@ -1153,6 +1164,7 @@ internal fun DeckPickerOverlay(
                             editing   = i == editingIdx,
                             active    = i == activeIdx,
                             enabled   = !onlyValid || deck.isValid,
+                            onRename  = if (onRename != null) ({ renaming = i }) else null,
                             onClick   = { SoundManager.playMenuTap(); onPick(i) }
                         )
                     }
@@ -1176,6 +1188,71 @@ internal fun DeckPickerOverlay(
             }
         }
     }
+    renaming?.let { i ->
+        DeckRenameOverlay(
+            name      = deckTitle(decks[i].name),
+            // Beze změny se neukládá – vestavěný název by se přestal překládat
+            onSave    = { if (it.trim() != deckTitle(decks[i].name)) onRename?.invoke(i, it); renaming = null },
+            onDismiss = { renaming = null }
+        )
+    }
+}
+
+/** Nový název balíčku. Okno sedí nahoře, aby ho v poloze na šířku nezakryla klávesnice. */
+@Composable
+private fun DeckRenameOverlay(name: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val s = LocalStrings.current
+    var input by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(name, androidx.compose.ui.text.TextRange(0, name.length))) }
+    val focus = remember { FocusRequester() }
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.82f))
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)
+            .padding(top = 8.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        DialogPanel(
+            modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) {},
+            horizontalPadding = 30.dp, bottomPadding = 20.dp, verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            DialogTitle(s.dbRename)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                BasicTextField(
+                    value           = input,
+                    onValueChange   = { if (it.text.length <= 20) input = it },
+                    singleLine      = true,
+                    textStyle       = TextStyle(color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onSave(input.text) }),
+                    cursorBrush     = SolidColor(Gold),
+                    modifier        = Modifier.width(230.dp).height(36.dp).focusRequester(focus),
+                    decorationBox   = { inner ->
+                        Box(Modifier.fillMaxSize().forgedField().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) { inner() }
+                    }
+                )
+                ObsButton(
+                    text     = s.dbRenameSave,
+                    modifier = Modifier.width(110.dp).height(36.dp),
+                    primary  = true,
+                    fontSize = 12.sp,
+                    paddingH = 6.dp,
+                    onClick  = { onSave(input.text) }
+                )
+            }
+        }
+    }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+/** Tužka u jména balíčku; dotyková plocha je větší než ikona. */
+@Composable
+private fun RenamePencil(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(30.dp).clickable(remember { MutableInteractionSource() }, null) { SoundManager.playMenuTap(); onClick() },
+        contentAlignment = Alignment.Center
+    ) { ForgedText("✎", obsLabelStyle(15.sp, Color.Unspecified, 0.sp), ForgedGold) }
 }
 
 /** Kód balíčku: zkopírovat do schránky, nebo ze schránky vložit (před přepsáním se zeptá a řekne, co chybí). */
@@ -1253,6 +1330,7 @@ private fun DeckSlotTile(
     editing: Boolean,
     active: Boolean,
     enabled: Boolean = true,
+    onRename: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val s       = LocalStrings.current
@@ -1292,13 +1370,8 @@ private fun DeckSlotTile(
             )
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        if (active) {
-            Text(
-                s.dbActiveShort,
-                color = TealLight, fontFamily = ObsNum, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopEnd)
-            )
-        }
+        // Tužka v rohu dlaždice hned za jménem
+        if (onRename != null) RenamePencil(onRename, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp))
         if (empty) {
             // Prázdný slot: tlumený název a velké „+“ uprostřed – pozvánka k sestavení
             Text(
@@ -1328,13 +1401,20 @@ private fun DeckSlotTile(
                         deckTitle(deck.name),
                         color = TextPrimary, fontFamily = ObsNum, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 118.dp)
+                        modifier = Modifier.widthIn(max = if (onRename != null) 104.dp else 126.dp).shrinkToWidth()
                     )
-                    Text(
-                        "${deck.totalCards} / $deckSize",
-                        color = if (full) HpGreen else Gold.copy(alpha = 0.85f),
-                        fontFamily = ObsNum, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold
-                    )
+                    // Štítek „aktivní" patří k počtu karet – u jména se s delším názvem překrýval
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${deck.totalCards} / $deckSize",
+                            color = if (full) HpGreen else Gold.copy(alpha = 0.85f),
+                            fontFamily = ObsNum, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold
+                        )
+                        if (active) Text(
+                            s.dbActiveShort,
+                            color = TealLight, fontFamily = ObsNum, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                        )
+                    }
                 }
             }
             // Počty karet podle surovin (ikona + číslo) – zaplní střed dlaždice užitečnou informací
@@ -2374,7 +2454,7 @@ internal fun DeckCardRow(card: Card, count: Int, onClick: (() -> Unit)?) {
             verticalAlignment    = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            BronzeMedallion(if (card.isXCost) "X" else "${card.effectiveCost}", size = 20.dp, color = costColor)
+            CostGem(if (card.isXCost) "X" else "${card.effectiveCost}", costFrameRes(card.costType))
             if (GameSettings.costIcons) Image(painterResource(resourceIconRes(card.costType)), contentDescription = null, modifier = Modifier.size(13.dp))
             Text(
                 card.displayName,
@@ -2417,15 +2497,24 @@ internal fun DeckCardRow(card: Card, count: Int, onClick: (() -> Unit)?) {
 
 /** Nadpis sekce statistik balíčku – stejný styl pro složení i mana křivku. */
 @Composable
-private fun StatsHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        style    = obsLabelStyle(9.sp, BronzeText, 0.6.sp).copy(textAlign = TextAlign.Start),
-        maxLines = 1,
-        softWrap = false,
-        modifier = modifier.shrinkToWidth()
-    )
+private fun StatsHeader(text: String, modifier: Modifier = Modifier) =
+    OutlinedStat(text.uppercase(), obsLabelStyle(12.5.sp, BronzeText, 0.6.sp), modifier)
+
+/** Text s tenkým tmavým obrysem, aby na bronzové kresbě pod statistikami nesplýval. */
+@Composable
+private fun OutlinedStat(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    val w = with(LocalDensity.current) { 2.4.dp.toPx() }
+    Box(modifier.shrinkToWidth()) {
+        Text(text, maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics {},
+            style = style.copy(color = Color(0xE6000000), drawStyle = Stroke(w, join = androidx.compose.ui.graphics.StrokeJoin.Round)))
+        Text(text, maxLines = 1, softWrap = false, style = style)
+    }
 }
+
+/** Hlavní údaj pod nadpisem složení (počet karet, rozpočet). */
+@Composable
+private fun StatsCount(text: String, color: Color, fontSize: androidx.compose.ui.unit.TextUnit = 15.sp) =
+    OutlinedStat(text, TextStyle(color = color, fontFamily = ObsNum, fontSize = fontSize, lineHeight = fontSize * 1.15f, fontWeight = FontWeight.Bold))
 
 @Composable
 private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier = Modifier) {
@@ -2446,12 +2535,12 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
         }
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         StatsHeader(LocalStrings.current.dbManaCurve)
         // Sloupce s počtem karet těsně nad každým. Číslo má pevnou výšku, sloupce se dělí
         // o zbytek váhami – výška sloupce se tak počítá bez popisku a nepřekrývá ho.
         Row(
-            Modifier.fillMaxWidth().height(60.dp),
+            Modifier.fillMaxWidth().height(72.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.Bottom
         ) {
@@ -2469,9 +2558,9 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 2.dp),
                         style    = TextStyle(
-                            fontFamily = ObsNum, fontSize        = 9.sp,
+                            fontFamily = ObsNum, fontSize        = 11.sp,
                             fontWeight      = FontWeight.Bold,
-                            lineHeight      = 10.sp,
+                            lineHeight      = 12.sp,
                             platformStyle   = PlatformTextStyle(includeFontPadding = false),
                             lineHeightStyle = LineHeightStyle(
                                 alignment = LineHeightStyle.Alignment.Center,
@@ -2515,9 +2604,10 @@ private fun ManaCurveChart(deck: Deck, deckCards: List<Card>, modifier: Modifier
                     if (i < 7) "$i" else "7+",
                     modifier   = Modifier.weight(1f),
                     color      = if (buckets[i] > 0) ObsText.copy(alpha = 0.85f) else ObsTextMuted.copy(alpha = 0.7f),
-                    fontFamily = ObsNum, fontSize   = 8.sp,
+                    fontFamily = ObsNum, fontSize   = 10.sp, lineHeight = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    textAlign  = TextAlign.Center
+                    textAlign  = TextAlign.Center,
+                    maxLines   = 1, softWrap = false
                 )
             }
         }
@@ -2534,40 +2624,14 @@ private fun DeckStats(
     }
     val total = deck.totalCards.coerceAtLeast(1).toFloat()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        // Nadpis + počet karet: zelený = hotový balíček (30), červený = chybí nebo přebývá
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment     = Alignment.CenterVertically
-        ) {
-            StatsHeader(LocalStrings.current.dbComposition, Modifier.weight(1f, fill = false).padding(end = 6.dp))
-            Text(
-                "${deck.totalCards}/$deckSize",
-                color      = if (complete) HpGreen else AttackRed,
-                fontFamily = ObsNum, fontSize   = 11.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines   = 1
-            )
-        }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // Nadpis a pod ním počet karet: zelený = hotový balíček (30), červený = chybí nebo přebývá
+        StatsHeader(LocalStrings.current.dbComposition)
+        StatsCount("${deck.totalCards} / $deckSize", if (complete) HpGreen else AttackRed)
         if (budget != null) {
-            // Stejný řádek jako nadpis výše: popisek verzálkami, hodnota zeleně (vejde se)
-            // nebo červeně (přes rozpočet). Text „Rozpočet: 12 / 20 bodů" se dělí u dvojtečky.
-            val label = LocalStrings.current.rogueBudget.format(budget.first, budget.second).uppercase()
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment     = Alignment.CenterVertically
-            ) {
-                StatsHeader(label.substringBefore(':'), Modifier.weight(1f, fill = false).padding(end = 6.dp))
-                Text(
-                    label.substringAfter(':', label).trim(),
-                    color      = if (budget.first > budget.second) AttackRed else HpGreen,
-                    fontFamily = ObsNum, fontSize   = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines   = 1
-                )
-            }
+            // Roguelike: text „Rozpočet: 12 / 20 bodů" jako druhý údaj pod počtem karet
+            StatsCount(LocalStrings.current.rogueBudget.format(budget.first, budget.second),
+                if (budget.first > budget.second) AttackRed else HpGreen, 11.sp)
         }
         // 2×2: ikona + velké číslo, pod tím proužek = podíl na balíčku
         ResourceType.entries.chunked(2).forEach { row ->
@@ -2580,7 +2644,8 @@ private fun DeckStats(
                     val color = resColor(type)
                     Column(
                         Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -2589,12 +2654,12 @@ private fun DeckStats(
                             Image(
                                 painterResource(resourceIconRes(type)),
                                 contentDescription = null,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(17.dp)
                             )
                             Text(
                                 "$count",
                                 color      = if (count > 0) ObsText else ObsTextMuted,
-                                fontFamily = ObsNum, fontSize   = 13.sp,
+                                fontFamily = ObsNum, fontSize   = 15.sp, lineHeight = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }

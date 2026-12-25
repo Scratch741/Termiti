@@ -419,6 +419,7 @@ fun GameScreen(
                 lastPlayedType  = handOwner.lastPlayedType,
                 onLongPressCard = { cardPreview = it },
                 animateDraws    = gameOver == null && !skipHandDeal,
+                maxHand         = if (viewingOppHand) state.aiMaxHand else state.playerMaxHand,
                 deck            = handOwner.deck,
                 canDiscard      = canDiscardNow,
                 zoomed          = handZoom,

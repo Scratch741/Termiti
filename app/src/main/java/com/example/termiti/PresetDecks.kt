@@ -9,7 +9,7 @@ package com.example.termiti
  */
 val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
 
-    "⚔️ Útočník" to mapOf(
+    "Útočník" to mapOf(
         "166" to 1,   // Kostlivec
         "020" to 1,   // Beranidlo
         "022" to 2,   // Přímý zásah
@@ -33,7 +33,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "099" to 1,   // Temný přenos
     ),
 
-    "⚔️ Útočník2" to mapOf(
+    "Útočník2" to mapOf(
         "100" to 2,
         "104" to 2,
         "143" to 1,
@@ -53,7 +53,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "087" to 2,
     ),
 
-    "🔮 Mágik" to mapOf(
+    "Mágik" to mapOf(
         "037" to 2,
         "003" to 2,
         "076" to 2,
@@ -73,7 +73,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "139" to 1,
     ),
 
-    "🏰 Obránce" to mapOf(
+    "Obránce" to mapOf(
         "037" to 1,   // Rychlá magie
         "039" to 1,   // Stavební boom
         "042" to 2,   // Velký kamenolom
@@ -95,7 +95,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "097" to 1,   // Obnova království
     ),
 
-    "🕵️ Sabotér" to mapOf(
+    "Sabotér" to mapOf(
         "116" to 1,
         "139" to 1,
         "037" to 2,
@@ -116,7 +116,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "046" to 2,
     ),
 
-    "🌀 Chaos" to mapOf(
+    "Chaos" to mapOf(
         "046" to 1,   // Goblin
         "100" to 2,   // Krvavý úder
         "C22" to 2,   // Chaos manufaktura
@@ -141,7 +141,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
 
     // Testovací: nalezen hledáním v simulátoru (deckbuilder.html) z šablony Chaos,
     // ~95 % proti ostatním šablonám – viz wiki/log.md 2026-09-28.
-    "🌀 AI Chaos" to mapOf(
+    "AI Chaos" to mapOf(
         "C25" to 2,
         "011" to 1,
         "117" to 2,
@@ -169,7 +169,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     // Testovací: nalezen hledáním v simulátoru (deckbuilder.html) jen z karet útoku
     // a magie (min. 18 útočných), ~70 % proti ostatním šablonám, 99 % výher zničením
     // hradu – viz wiki/log.md 2026-09-28.
-    "⚔️ AI Útočník" to mapOf(
+    "AI Útočník" to mapOf(
         "004" to 2,
         "037" to 2,
         "C42" to 1,
@@ -191,7 +191,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "078" to 1,
         "051" to 1,
     ),
-    "🪞 Iluzionista" to mapOf(
+    "Iluzionista" to mapOf(
         "037" to 2,
         "111" to 1,
         "C42" to 1,
@@ -213,7 +213,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
 
     // Nalezen hledáním nad herním enginem (EngineSimulation.deckSearch, start = Obránce):
     // bez útočných karet, výhra stavbou. Viz wiki/log.md 2026-10-06.
-    "🏰 AI Obránce" to mapOf(
+    "AI Obránce" to mapOf(
         "004" to 1,
         "011" to 1,
         "037" to 2,
@@ -239,7 +239,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Balíček kolem rituálu Prastarého kolosu (140 → Probuzení → Úder)
-    "🗿 Kolos" to mapOf(
+    "Kolos" to mapOf(
         "100" to 2,
         "127" to 2,
         "139" to 1,
@@ -263,7 +263,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     // a dorážka Nekromantem, Kostěným drakem a Kostlivci (Vyvolání nemrtvých, Kostlivý vojevůdce, Lich).
     // Simulace (round robin, 400 her/dvojici, 2026-12-06): 56,5 % (předchozí verze 48,9 %, vzájemně 53,9 %);
     // výhry z 49 % Nekromant, 28 % Kostěný drak, 12 % Kostlivec.
-    "💀 Nekromant" to mapOf(
+    "Nekromant" to mapOf(
         "004" to 2,   // Magie
         "037" to 2,   // Rychlá magie
         "162" to 2,   // Hvězdná observatoř
@@ -287,7 +287,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     // Věčný plamen je prodlužuje, Hvězdná observatoř dobírá; jádro stavby z AI Obránce
     // (Obchod s kamenem, Velký kamenolom, Pevnost, Královská obnova, Pohlcení hradeb).
     // Simulace (round robin, 200 her/dvojici, 2026-12-04): 70,6 % (dřívější verze 17,3 %), 96 % výher stavbou.
-    "✨ Aury" to mapOf(
+    "Aury" to mapOf(
         "160" to 3,   // Strážní oheň
         "157" to 2,   // Cech stavitelů
         "174" to 2,   // Oltář světla
@@ -311,7 +311,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     // na Mor, Temný kodex a Prokletou korunu. Kletby soupeře oslabí, vyhrává se stavbou.
     // Simulace (round robin 14 balíčků, 500 her/dvojici, 2026-12-06): 60,9 % (3. po AI Obránci 79,7 % a Aurách 66,7 %),
     // 81 % výher stavbou. Zkoušené varianty: na kostře AI Chaos 40 %, s Ochromením 58–59 %, se Sinisterem 55 %.
-    "🕯️ Kletby" to mapOf(
+    "Kletby" to mapOf(
         "037" to 2,   // Rychlá magie
         "C24" to 2,   // Temný rituál
         "095" to 3,   // Obchod s kamenem
@@ -334,7 +334,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
 
     // ── Archetypy z 23. 12. 2026 (wiki/navrhy-2026-12-23.md) ──
     // Krádež hradu. Bez 2× Temný přenos −26 bodů, bez Oltářů −18; silný schválně, slouží k hledání příliš silných karet.
-    "🧛 Upíři" to mapOf(
+    "Upíři" to mapOf(
         "048" to 2,   // Upír
         "104" to 1,   // Válečný trénink
         "179" to 1,   // Krvácení
@@ -359,7 +359,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Obrana, která trestá útoky (Prokletá brána, Neprůrazná magie), aury drží Věčný plamen.
-    "🛡️ Prokletá pevnost" to mapOf(
+    "Prokletá pevnost" to mapOf(
         "037" to 2,   // Rychlá magie
         "137" to 1,   // Zapomenutá poznámka
         "173" to 2,   // Věčný plamen
@@ -385,7 +385,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Útok + chaos: Krvavý pakt, Krvavý měsíc, Bouře chaosu.
-    "🔥 Pekelný nájezd" to mapOf(
+    "Pekelný nájezd" to mapOf(
         "046" to 1,   // Goblin
         "047" to 3,   // Ogr
         "049" to 2,   // Jed
@@ -411,7 +411,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Zahazování: Hydra, Poslední výpad a Žoldnéři se vyplatí zahodit, dorazí Kostěný drak.
-    "🐍 Hydra" to mapOf(
+    "Hydra" to mapOf(
         "001" to 1,   // Rychlý útok
         "132" to 2,   // Zoufalý žold
         "136" to 2,   // Poslední výpad
@@ -434,7 +434,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Útok + kletby.
-    "☠️ Lovci duší" to mapOf(
+    "Lovci duší" to mapOf(
         "196" to 3,   // Otrávený šíp
         "104" to 2,   // Válečný trénink
         "179" to 2,   // Krvácení
@@ -458,7 +458,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Krysy, bomby a mor v soupeřově balíčku.
-    "🐀 Krysy a mor" to mapOf(
+    "Krysy a mor" to mapOf(
         "180" to 2,   // Krysí doupě
         "133" to 2,   // Zamořené krysy
         "C36" to 2,   // Skrytá bomba
@@ -479,7 +479,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     ),
 
     // Útok + aury.
-    "🥁 Válečné prapory" to mapOf(
+    "Válečné prapory" to mapOf(
         "166" to 1,   // Kostlivec
         "027" to 2,   // Válečné bubny
         "132" to 1,   // Zoufalý žold
@@ -502,3 +502,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "099" to 1,   // Temný přenos
     ),
 )
+
+/** Dřív uložené názvy ze šablon měly na začátku emoji („⚔️ Útočník"); vlastní názvy nechá být. */
+internal fun withoutPresetEmoji(name: String): String =
+    name.dropWhile { !it.isLetterOrDigit() }.takeIf { t -> PRESET_DECKS.any { it.first == t } } ?: name

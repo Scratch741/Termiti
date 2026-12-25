@@ -235,6 +235,14 @@ class AppStrings(
     val rulesCampaign: String by values
     val dbCode: String by values
     val dbCodeMsg: String by values
+    val dbFilters: String by values
+    val dbFilterResource: String by values
+    val dbFilterRarity: String by values
+    val dbFilterCost: String by values
+    val dbFilterOwned: String by values
+    val dbFilterClear: String by values
+    val dbRename: String by values
+    val dbRenameSave: String by values
     val dbCodeCopy: String by values
     val dbCodePaste: String by values
     val dbCodeCopied: String by values

@@ -137,7 +137,7 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val strep = one(res, R.drawable.fx_strep); val prsten = one(res, R.drawable.fx_prsten); val runa = arrayOf(one(res, R.drawable.fx_runa1), one(res, R.drawable.fx_runa2), one(res, R.drawable.fx_runa3))
     /** Předměty a svítivé textury z obrázků karet. */
     val idol = one(res, R.drawable.fx_idol); val trun = one(res, R.drawable.fx_trun); val mozek = one(res, R.drawable.fx_mozek); val bomba = one(res, R.drawable.fx_bomba); val dyka = one(res, R.drawable.fx_dyka); val sud = one(res, R.drawable.fx_sud)
-    val havran1 = one(res, R.drawable.fx_havran1); val havran2 = one(res, R.drawable.fx_havran2); val rozeta = one(res, R.drawable.fx_rozeta);
+    val rozeta = one(res, R.drawable.fx_rozeta);
     val banka = one(res, R.drawable.fx_banka); val netopyr = one(res, R.drawable.fx_netopyr)
     val armada = one(res, R.drawable.fx_armada)
     /** Táž armáda přemalovaná na kostlivce (Qwen Edit) – Nemrtvá legie a Lich. */
@@ -146,7 +146,7 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val kostlivec = one(res, R.drawable.fx_kostlivec)
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)
     val karta = one(res, R.drawable.fx_karta)
-    val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
+    val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val dira = one(res, R.drawable.fx_dira); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
     val dalekohled = one(res, R.drawable.fx_dalekohled); val kristal = one(res, R.drawable.fx_kristal); val kniha = one(res, R.drawable.fx_kniha); val oko = one(res, R.drawable.fx_oko); val pero = one(res, R.drawable.fx_pero); val studna = one(res, R.drawable.fx_studna); val roh = one(res, R.drawable.fx_roh); val hodiny = one(res, R.drawable.fx_hodiny); val svitek = one(res, R.drawable.fx_svitek); val saman = one(res, R.drawable.fx_saman); val lucerna = one(res, R.drawable.fx_lucerna); val zolik = one(res, R.drawable.fx_zolik); val hul = one(res, R.drawable.fx_hul); val maska = one(res, R.drawable.fx_maska)
     val kvadr = one(res, R.drawable.fx_kvadr); val kul = one(res, R.drawable.fx_kul); val palicka = one(res, R.drawable.fx_palicka); val jerab = one(res, R.drawable.fx_jerab); val vezicka = one(res, R.drawable.fx_vezicka); val stit = one(res, R.drawable.fx_stit); val stitVez = one(res, R.drawable.fx_stit_vez); val stitLev = one(res, R.drawable.fx_stit_lev); val koruna = one(res, R.drawable.fx_koruna); val zaklad = one(res, R.drawable.fx_zaklad); val bedna = one(res, R.drawable.fx_bedna); val zvon = one(res, R.drawable.fx_zvon)
     /** Povrchy: zemní val, krtčí hromada, vodní příkop (pruh shora), slizká louže, stránka knihy (tools/fx_textury.py). */

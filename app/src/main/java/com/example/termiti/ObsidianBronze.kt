@@ -1,5 +1,7 @@
 package com.example.termiti
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -209,24 +211,29 @@ internal fun obsLabelStyle(fontSize: TextUnit, color: Color, letterSpacing: Text
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
 )
 
-/** Cena karty v bronzovém medailonu (seznam balíčku); [color] = surovina, kterou karta stojí. */
+/** Cena karty na stejném kameni v prstenci, jaký má rám karty [frameResId] (seznam balíčku). */
 @Composable
-internal fun BronzeMedallion(label: String, size: Dp = 20.dp, color: Color? = null) {
-    Box(
-        Modifier.size(size).forgedDisc(color),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            label,
-            style = TextStyle(
-                color = if (color == null) ObsText else Color.White, fontFamily = ObsNum, fontSize = (size.value * 0.55f).sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-                platformStyle = PlatformTextStyle(includeFontPadding = false),
-                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
-            )
+internal fun CostGem(label: String, @androidx.annotation.DrawableRes frameResId: Int, size: Dp = 22.dp) {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val gem = remember(frameResId) { costBadgeBitmap(context, frameResId) }
+    val style = TextStyle(
+        fontFamily = ObsNum, fontSize = (size.value * 0.55f).sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        if (gem != null) Image(
+            gem, contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium,
+            modifier = Modifier.matchParentSize().clip(androidx.compose.foundation.shape.CircleShape)
         )
+        // Černý obrys čísla jako na kartě
+        for ((x, y) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1))
+            Text(label, color = Color.Black, style = style, modifier = Modifier.offset(x.dp, y.dp).clearAndSetSemantics {})
+        Text(label, color = Color.White, style = style)
     }
 }
-
 
 /**
  * Křížek přes kartu vybranou k výměně (mulligan): malovaný ohnivý řez rudé magie

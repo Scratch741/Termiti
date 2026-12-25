@@ -118,9 +118,9 @@ fun rememberNativePainter(resId: Int): Painter {
     return if (bmp != null) remember(bmp) { BitmapPainter(bmp) } else painterResource(resId)
 }
 
-/** Odznak ceny z rámu karty: na kartě 100×140 dp leží na (1,5; 2) dp a má 18×18 dp. */
+/** Kámen ceny i s kovovým prstencem z rámu karty (100×140 dp); kreslí se oříznutý do kruhu, viz [CostGem]. */
 internal fun costBadgeBitmap(context: Context, frameResId: Int): ImageBitmap? =
-    CardBitmapCache.region(context, frameResId, 1.5f / 100f, 2f / 140f, 18f / 100f, 18f / 140f)
+    CardBitmapCache.region(context, frameResId, 0.7f / 100f, 1.6f / 140f, 19.6f / 100f, 18.3f / 140f)
 
 /** Drahokam z překryvu vzácnosti (800×1195): x 355–445, y 4–94. */
 internal fun rarityGemBitmap(context: Context, overlayResId: Int): ImageBitmap? =

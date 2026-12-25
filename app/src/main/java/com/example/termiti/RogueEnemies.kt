@@ -102,14 +102,14 @@ object RogueRewards {
  *   Iluzionista na epickém Zrcadle a legendárním Klonu
  */
 enum class RogueArchetype(val presets: List<String>, val minQuality: Int) {
-    ATTACKER(listOf("⚔️ Útočník", "⚔️ Útočník2", "⚔️ AI Útočník"), 0),
-    MAGE    (listOf("🔮 Mágik"), 0),
-    DEFENDER(listOf("🏰 Obránce", "🏰 AI Obránce"), 0),
-    COLOSSUS(listOf("🗿 Kolos"), 2),
-    SABOTEUR(listOf("🕵️ Sabotér"), 4),
+    ATTACKER(listOf("Útočník", "Útočník2", "AI Útočník"), 0),
+    MAGE    (listOf("Mágik"), 0),
+    DEFENDER(listOf("Obránce", "AI Obránce"), 0),
+    COLOSSUS(listOf("Kolos"), 2),
+    SABOTEUR(listOf("Sabotér"), 4),
     // Zrcadlo (epická) a Klon (legendární) přežijí zlevnění až při vyšší kvalitě
-    ILLUSIONIST(listOf("🪞 Iluzionista"), 4),
-    CHAOS   (listOf("🌀 Chaos", "🌀 AI Chaos"), 5);
+    ILLUSIONIST(listOf("Iluzionista"), 4),
+    CHAOS   (listOf("Chaos", "AI Chaos"), 5);
 
     /** Jméno soupeře v aktu [act] (lokalizované, jedno jméno na akt, oddělovač "|"). */
     fun enemyName(act: Int): String {

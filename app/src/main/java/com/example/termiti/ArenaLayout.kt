@@ -419,6 +419,18 @@ private val ARENA_RES_CELL_W = 51.dp
 /** Výška sloupce suroviny (vnitřek desky). */
 private val ARENA_RES_CELL_H = 70.dp
 
+/** Počet karet v ruce / maximum na destičce dole uprostřed pod vějířem; plná ruka zežloutne jako v liště u surovin. */
+@Composable
+internal fun ArenaHandCount(handSize: Int, maxHand: Int, modifier: Modifier = Modifier) =
+    Row(
+        modifier.height(18.dp).forgedPlate().padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        HandFanIcon(Modifier.size(15.dp))
+        Text("$handSize/$maxHand", style = arenaText(12.sp, if (handSize >= maxHand) Color(0xFFE0A050) else ObsText))
+    }
+
 /**
  * Malá lišta pod surovinami: ruka (počet / maximum) a pasivní schopnosti. Balíček stojí vedle ní
  * ([ArenaDeck]). Zrcadlově u obou hráčů – ruka je blíž k portrétu.
