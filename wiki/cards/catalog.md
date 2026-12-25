@@ -50,7 +50,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 020 | Beranidlo ⚡ | 3 | R | Poškodí hradby −12. [Combo] | 7.5 |
 | 022 | Přímý zásah | 3 | R | Poškodí hrad −8. | 10.4 |
 | 025 | Protiútok | 3 | R | Pokud máš <10 hradeb, poškodí hrad −10. |  |
-| 026 | Odstřelovač | 3 | E | Poškodí hrad −5. Pokud máš >5 útoku, další −5. |  |
+| 026 | Odstřelovač | 3 | E | Poškodí hrad −5. Pokud máš >5 útoku, znovu poškodí hrad −5. |  |
 | 047 | Ogr | 3 | C | Zaútočí za 9, útok +1. | 9.5 |
 | 049 | Jed | 3 | R | Zaútočí za 3, soupeř ztratí 3 magie, chaos +2. | 5.2 |
 | 053 | Plamenomet | 3 | C | Poškodí hradby −10, útok +2. | 6.0 |

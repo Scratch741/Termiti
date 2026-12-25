@@ -462,7 +462,9 @@ internal class BattleFx {
     var voidK = 0.0; var voidX = 0.0
     /** Měsíc vychází stranou od zahrané karty uprostřed, na straně hrajícího (-1 vlevo, 1 vpravo). */
     var moonSide = -1
-    val moonX get() = W * (.5 + .155 * moonSide); val moonY get() = lerp(GY - 60, GY - 285, sky)
+    /** Výška krvavého měsíce 0–1: při vyvolání stoupá se [sky], dolů už nejde – nahoře se jen rozplyne. */
+    var moonUp = 0.0
+    val moonX get() = W * (.5 + .155 * moonSide); val moonY get() = lerp(GY - 60, GY - 285, moonUp)
     val parts = ArrayList<FxPart>(); val backs = ArrayList<FxPart>(); val fronts = ArrayList<FxPart>()
     val sparks = ArrayList<FxSpark>(); val stones = ArrayList<FxStone>(); val lights = ArrayList<FxLight>(); val beams = ArrayList<FxBeam>()
     var custom = ArrayList<FxCust>(); val queue = ArrayList<FxQ>(); val ground = ArrayList<FxGround>()
@@ -587,7 +589,7 @@ internal class BattleFx {
         var d = 0.0; var m = 0.0; var vo = 0.0
         for (c in custom) { c.run.mark = frame; d = max(d, c.run.dimTo); m = max(m, c.run.skyTo); if (c.run.voidTo > vo) { vo = c.run.voidTo; voidX = c.run.voidX } }
         for (q in queue) { q.run.mark = frame; d = max(d, q.run.dimTo); m = max(m, q.run.skyTo) }
-        sky += (m - sky) * min(1.0, dt * 3.2); voidK += (vo - voidK) * min(1.0, dt * 3.6)
+        sky += (m - sky) * min(1.0, dt * 3.2); moonUp = max(moonUp, sky); voidK += (vo - voidK) * min(1.0, dt * 3.6)
         dim += (d - dim) * min(1.0, dt * 5)
         lights.removeAll { it.keep && it.run.mark != frame }
     }

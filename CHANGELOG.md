@@ -19,6 +19,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.1] – 2026-12-26
+
 ### Přidáno
 - Kampaň a roguelike: klepnutím na portrét soupeře se otevře okno s jeho jménem, praporem a popisem, v kampani i s příběhem.
 
@@ -27,6 +29,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Bojiště: log otevírá tlačítko s knihou a čárky na tlačítku menu jsou větší.
 - Bojiště: soupeři kampaně a roguelike mají pod portrétem krátké jméno, které se vejde celé; dlouhé přezdívky hráčů se zmenší.
 - Kampaň: u poraženého soupeře se na kartě už neukazuje odměna, dává se jen za první výhru.
+- Bojiště: kartu jde zahodit odtažením ke kraji obrazovky v kterékoli výšce, ne jen vedle ruky.
+- Krvavý měsíc: měsíc po úderu nezapadá, rozplyne se nahoře, a při spuštění aury se tam rovnou rozsvítí.
+- Odstřelovač: text říká, že hrad poškodí podruhé, a při splněné podmínce opravdu vystřelí dvakrát (animace i zvuk). Efekt je stejný.
 
 ### Opraveno
 - Lichovi kostlivci už neběží na hrad pozadu.

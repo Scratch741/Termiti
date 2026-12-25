@@ -891,13 +891,17 @@ private fun RarityChip(rarity: Rarity, active: Boolean, size: Dp, onClick: () ->
     }
 }
 
-/** Číslo strany v pravém dolním rohu alba, ve sloupci pod šipkou: strana, linka, počet stran. */
+/** Číslo strany v pravém dolním rohu alba, ve sloupci pod šipkou („12/32“ se do něj vejde na jeden řádek). */
 @Composable
 private fun PageNumber(page: Int, count: Int, modifier: Modifier = Modifier) {
-    Column(modifier.width(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {   // šířka jako PageArrow s okraji
-        Text("$page", style = obsLabelStyle(12.sp, BronzeLight, 0.sp), maxLines = 1)
-        Box(Modifier.padding(vertical = 2.dp).size(16.dp, 1.dp).background(BronzeText.copy(alpha = 0.6f)))
-        Text("$count", style = obsLabelStyle(11.sp, ObsTextMuted, 0.sp), maxLines = 1)
+    Box(modifier.width(30.dp), contentAlignment = Alignment.Center) {
+        Text(
+            androidx.compose.ui.text.buildAnnotatedString {
+                append("$page")
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = ObsTextMuted)); append("/$count")
+            },
+            Modifier.shrinkToWidth(), style = obsLabelStyle(11.sp, BronzeLight, 0.sp), maxLines = 1, softWrap = false
+        )
     }
 }
 

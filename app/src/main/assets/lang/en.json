@@ -412,7 +412,7 @@
     "tutResourcesArena": "You pay for cards with resources: magic, attack, stone and chaos. The big number under each resource in the top left shows how much you have. A card's colour tells you what it costs.",
     "tutMinesArena": "The green +X under each resource are your mines. That much of the resource is added at the start of every round.",
     "tutPlayMobilizeDrag": "Play %s: grab it in your hand and drag it up onto the battlefield. It costs 1 Magic and gives you 3 Attack. It is a Combo, so your turn goes on.",
-    "tutDiscardMercDrag": "%s has a skull: discard it and you get 3 Attack. Grab the card and drag it to the side of your hand. You can discard one card per round and it does not end your turn.",
+    "tutDiscardMercDrag": "%s has a skull: discard it and you get 3 Attack. Grab the card and drag it to the edge of the screen. You can discard one card per round and it does not end your turn.",
     "tutPlayAura": "Play %s: it adds castle +4 right away. It also has **Aura (2)** – a lasting effect that triggers at the start of your next two turns (castle +3 each time). Active auras show as round badges by your panel; the number tells how many turns are left.",
     "tutAuraTick": "At the start of your turn the Watchfire aura triggered: castle +3. Its badge now shows 1. Tap the badge to read what the aura does. Careful – the opponent can also remove auras.",
     "tutOpponentCombo": "The opponent played two cards in one turn – the first was a Combo. Your wall held. You draw one card at the start of each round.",
@@ -539,7 +539,7 @@
     "hallWho": "Who will come?",
     "hallChangeDeck": "Change deck",
     "hallCards": "%d cards",
-    "hallTips": "Play a Combo card first, it does not end your turn.|Discard a card you do not need: drag it to the side of your hand.|Tap your opponent’s portrait to see their statistics.|Hold a card to enlarge it and read its keywords.|You can also win by building: just finish your castle.|Walls take the hit before the castle does.",
+    "hallTips": "Play a Combo card first, it does not end your turn.|Discard a card you do not need: drag it to the edge of the screen.|Tap your opponent’s portrait to see their statistics.|Hold a card to enlarge it and read its keywords.|You can also win by building: just finish your castle.|Walls take the hit before the castle does.",
     "mpSearching": "Searching for an opponent…",
     "mpInQueue": "In queue: %d players",
     "mpOpponentFound": "OPPONENT FOUND!",
@@ -879,7 +879,7 @@
     },
     "026": {
       "name": "Sniper",
-      "desc": "Castle damage −5. If you have >5 Attack, another −5."
+      "desc": "Castle damage −5. If you have >5 Attack, castle damage −5 again."
     },
     "027": {
       "name": "War Drums",

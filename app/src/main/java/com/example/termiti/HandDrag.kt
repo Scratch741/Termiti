@@ -26,7 +26,7 @@ import kotlin.math.abs
 
 /**
  * Hraní tažením: kartu z ruky hráč přetáhne nad bojiště
- * a pustí (= zahraje), nebo ji odtáhne do strany vedle ruky (= zahodí). Puštění jinde,
+ * a pustí (= zahraje), nebo ji odtáhne ke kraji obrazovky, v kterékoli výšce (= zahodí). Puštění jinde,
  * i dole pod rukou, kartu vrátí do ruky (dolů vede prst při vracení karty a u okraje překáží kryt telefonu).
  *
  * Tažená karta se kreslí ve vrstvě letu ([FlightOverlayState.dragGhost]); karta v ruce se
@@ -46,6 +46,8 @@ internal fun Modifier.cardDragToPlay(
     handBounds: () -> Rect?,
     onPlay: () -> Unit,
     onDiscard: () -> Unit,
+    /** Vzdálenost od středu ruky (px), za kterou se karta zahodí i nad rukou – pruh u kraje po celé výšce. */
+    sideColumn: () -> Float = { Float.MAX_VALUE },
     /** true = gesto začne pohybem libovolným směrem (ruka, která nejde posouvat – Aréna). */
     anyDirection: Boolean = false,
     /** Posun prstu na obrazovce, po kterém se karta utrhne (jen [anyDirection]); null = systémový. */
@@ -84,6 +86,8 @@ internal fun Modifier.cardDragToPlay(
     fun zoneOf(r: Rect): DragZone {
         val hb = handBounds() ?: return DragZone.NONE
         return when {
+            // Kraj bojiště po celé výšce; když zahodit nejde, dá se tam karta dál zahrát
+            anyDirection && r.center.y < hb.top && discOk && abs(r.center.x - hb.center.x) > sideColumn() -> DragZone.DISCARD
             r.center.y < hb.top    -> DragZone.PLAY
             // Vedle vějíře (jen Aréna – posuvná ruka má vodorovný tah pro posun)
             anyDirection && (r.center.x < hb.left || r.center.x > hb.right) -> DragZone.DISCARD

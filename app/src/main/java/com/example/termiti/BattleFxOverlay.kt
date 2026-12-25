@@ -143,6 +143,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         var victim = -1
         /** Karet v ruce hrajícího hned po zahrání, před dolíznutím (Archmág). */
         var handAtPlay = -1
+        /** Podmíněná druhá rána do hradu (Odstřelovač); podmínka se měří se surovinami před zaplacením. */
+        var twice = false
         /** Podíl zásahu pro životy [i]; dělené střely ubírají nejdřív hradbě, pak hradu. */
         fun fracOf(i: Int): Double {
             val w = run?.share ?: 0.0
@@ -399,6 +401,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 h.victimHand = if (isPlayer == (h.card.fxId !in OWN_HAND_FX)) { { oppHand() } } else { { myHand() } }
                 h.victimCards = handPrev[if (isPlayer) 1 else 0]
                 h.handAtPlay = res[if (isPlayer) 18 else 19]
+                h.twice = action == CardAction.PLAYED && activeEffects(card, isPlayer, false).count { it is CardEffect.AttackCastle } > 1
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
@@ -535,7 +538,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             h.victim = if (dir > 0) 2 else 0
             if (h.cf.aim == FxAim.HP) { run.lossCastle = loss(h, h.victim); run.lossWall = loss(h, h.victim + 1); run.castleB = bld(dir < 0, false); run.wallB = bld(dir < 0, true) }
             h.run = run
-            run.bonus = activeEffects(h.card, h.byPlayer, false).count { it is CardEffect.AttackPlayer } > 1
+            run.bonus = activeEffects(h.card, h.byPlayer, false).count { it is CardEffect.AttackPlayer } > 1 || h.twice
             run.avail = h.avail
             if (h.steal != null) run.onSteal = { i, landed -> landRes(if (landed) h.byPlayer else !h.byPlayer, i) }
             run.selfGain = change(h, if (dir > 0) 0 else 2)
@@ -585,7 +588,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (h.card.fxId == "128") hi.start(run) { magicDiscount(1.25, h.handAtPlay + h.card.fxSource().effects.sumOf { (it as? CardEffect.DrawCard)?.count ?: 0 }) }
             if (clip != null && cue != null) {
                 at(cue.start) { clip.fire() }
-                if (resId != null) cue.more.forEach { d -> val c = SoundManager.prepare(resId); h.clips.add(c); at(cue.start + d) { c.fire() } }
+                val more = if (h.card.fxId == "026" && run.bonus) listOf(SNIPE_GAP) else cue.more
+                if (resId != null) more.forEach { d -> val c = SoundManager.prepare(resId); h.clips.add(c); at(cue.start + d) { c.fire() } }
             }
         }
         BattleFxClock.acting = true

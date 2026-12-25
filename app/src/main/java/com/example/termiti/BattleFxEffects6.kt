@@ -120,10 +120,11 @@ internal fun BattleFx.campTick() { volley(7, true) }
 /** Tik Krvavého měsíce: rudá záře a pulz nad vlastním hradem (útoky v tomto tahu silnější). */
 /**
  * Krvavý měsíc: celé pozadí zrudne, za hrady vyjde krvavý měsíc ([BattleFx.sky]) a jeho rudý paprsek udeří
- * do soupeře. Pak měsíc zase zapadne.
+ * do soupeře. Měsíc pak zůstane nahoře a rozplyne se tam.
  */
 internal fun BattleFx.bloodMoon() {
     val b = target; val hitY = GY - b.s * .5; var t = 0.0; val H1 = 1.45; val E = 3.0; dimTo = .25; skyTo = 1.0; moonSide = -dir
+    if (sky < .05) moonUp = 0.0
     val l = light(b.cx, hitY, 480, 0, 0xFF3A1E)
     cust({ g ->
         val k = clamp((t - H1 + .22) / .2) * clamp((H1 + .55 - t) / .4)
@@ -151,7 +152,7 @@ internal fun BattleFx.bloodMoon() {
 }
 
 internal fun BattleFx.moonTick() {
-    val s = src(); val x = s.cx; val y = GY - s.s * .9; var t = 0.0; val E = 1.6; dimTo = .2; skyTo = .85; moonSide = -dir   // měsíc na chvíli znovu vyjde
+    val s = src(); val x = s.cx; val y = GY - s.s * .9; var t = 0.0; val E = 1.6; dimTo = .2; skyTo = .85; moonSide = -dir; moonUp = 1.0   // měsíc se rozsvítí rovnou nahoře
     val l = light(x, y, 360, 0, 0xFF2A2A)
     snd(FxSnd.TEMNY, .55)
     cust({ g ->

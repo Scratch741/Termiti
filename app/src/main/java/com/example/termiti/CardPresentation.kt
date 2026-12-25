@@ -135,7 +135,7 @@ object CardPresentation {
         "025" to CardPres("Pokud máš <10 hradeb, poškodí hrad −10.",
             R.drawable.art_protiutok, "Útok",
             artScale = 0.80f, soundResId = R.raw.protiutok),   // čtvercový art 512×512 (2026-11-19)
-        "026" to CardPres("Poškodí hrad −5. Pokud máš >5 útoku, další −5.",
+        "026" to CardPres("Poškodí hrad −5. Pokud máš >5 útoku, znovu poškodí hrad −5.",
             R.drawable.art_ostrelovac, "Útok",
             artScale = 0.80f, listBiasY = -0.49f, listBiasX = -1.0f, listScale = 1.045f, soundResId = R.raw.ostrelovac),   // čtvercový art 512×512 (2026-11-19)
         "027" to CardPres("Zaútočí za 3. **Aura (2):** za každou zahranou kartu **ÚTOK** útok +2.",

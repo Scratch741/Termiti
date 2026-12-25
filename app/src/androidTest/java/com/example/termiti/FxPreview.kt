@@ -38,9 +38,9 @@ class FxPreview {
             e.slot = V(e.W / 2, 305.0); e.deckSrc = { mine -> V(e.W * (if (mine) .33 else .67), e.H * .28) }
             e.hexRects = List(5) { i -> RectF((e.W / 2 - 230 + i * 92).toFloat(), 540f, (e.W / 2 - 150 + i * 92).toFloat(), 660f) }
             val cf = fxOf(id.removeSuffix("t")) ?: continue
-            val run = FxRun(if (cf.aim == FxAim.WALL || wall) (if (dir > 0) e.ew else e.pw) else if (dir > 0) e.ec else e.pc, dir); run.bonus = true
+            val run = FxRun(if (cf.aim == FxAim.WALL || wall) (if (dir > 0) e.ew else e.pw) else if (dir > 0) e.ec else e.pc, dir); run.bonus = args.getString("bonus") != "0"
             val hits = StringBuilder(); var t = 0.0; run.onHit = { hits.append(" %.2f:%.2f".format(t, it)) }; run.onHeal = { hits.append(" heal%.2f".format(t)) }
-            e.start(run) { if (id == "161t") forgeTick() else if (id == "172t") quarryTick() else cf.run(this) }   // 161t / 172t = tik Kovárny a Kamenické huti
+            e.start(run) { if (id == "161t") forgeTick() else if (id == "172t") quarryTick() else if (id == "C49t") moonTick() else cf.run(this) }   // 161t / 172t / C49t = tik Kovárny, Kamenické huti a Krvavého měsíce
             val shots = ArrayList<Bitmap>(); val times = ArrayList<Double>(); var next = .0; var end = -1.0; val cost = ArrayList<Long>()
             Thread.sleep(700)                                                          // snímky postavy se načítají na pozadí
             val dst = Paint(Paint.FILTER_BITMAP_FLAG)

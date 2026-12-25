@@ -298,28 +298,35 @@ internal fun BattleFx.volley(n: Int, fire: Boolean) {
     }
 }
 
-/** Odstřelovač: mušketa, jedna rána. */
+/** Rozestup dvou výstřelů Odstřelovače (s); podle něj se znovu pustí i zvuk výstřelu. */
+internal const val SNIPE_GAP = .95
+
+/** Odstřelovač: mušketa, jedna rána; se splněnou podmínkou ([FxRun.bonus]) znovu zamíří a vystřelí podruhé. */
 internal fun BattleFx.snipe() {
-    val b = target; val s = src(); val d = dir; val gx = s.cx + d * 10; val gy = GY - s.s * .6; val (u, v) = b.surf(.4, .6, .3, .6); val (x1, y1) = b.P(u, v); val an = atan2(y1 - gy, (x1 - gx) * d); val w = 250.0; val h = w * I.puska.h / I.puska.w
-    var age = 0.0; var fired = false; var tr = 0.0; val A = .75; dimTo = .38
+    val b = target; val s = src(); val d = dir; val gx = s.cx + d * 10; val gy = GY - s.s * .6; val shots = if (cur.bonus) 2 else 1; val w = 250.0; val h = w * I.puska.h / I.puska.w
+    val aims = List(shots) { val (u, v) = b.surf(.4, .6, .3, .6); u to v }; val pts = aims.map { b.P(it.first, it.second) }
+    var age = 0.0; var n = 0; var tr = 9.0; val A = .75; val last = A + (shots - 1) * SNIPE_GAP; dimTo = .38
+    var x1 = pts[0].x; var y1 = pts[0].y; var an = atan2(y1 - gy, (x1 - gx) * d)
     fun mz(r: Double) = V(gx + d * cos(an) * r, gy + sin(an) * r)
     cust({ g ->
-        val al = clamp(age / .22) * clamp((A + .95 - age) / .35); val rc = if (fired) exp(-(age - A) * 7) else 0.0; val wob = if (fired) 0.0 else sin(age * 7) * .012 * (1 - age / A)
+        val al = clamp(age / .22) * clamp((last + .95 - age) / .35); val next = A + n * SNIPE_GAP; val rc = if (n > 0) exp(-tr * 7) else 0.0; val wob = if (n >= shots) 0.0 else sin(age * 7) * .012 * clamp((next - age) / A)
         g.alpha = al; g.at(gx - d * (18 * rc + 26 * (1 - eo(clamp(age / .3)))), gy, 0.0, d < 0) { g.rot(an + wob - .1 * rc); g.img(I.puska, -w * .34, -h * .42, w, h) }
-        if (!fired && age > .4) { val k = clamp((age - .4) / (A - .4)); val (x, y) = mz(w * .1); g.add { g.alpha = sin(k * PI) * .9; g.img(glow(0xFFF0D7), x - 60, y - h * .34 - 2.5, 120, 5); g.img(glow(0xFFFFFF), x - 2.5, y - h * .34 - 40, 5, 80) } }
-        if (fired && tr < .2) { val (x, y) = mz(w * .66); val k = 1 - tr / .2; val len = hypot(x1 - x, y1 - y); g.add { g.at(x1, y1, atan2(y - y1, x - x1)) { g.alpha = k * .9; g.img(I.beam, 0, -5, len, 10); g.alpha = k * .35; g.img(I.beam, 0, -16, len, 32) } } }
+        if (n < shots && age > next - .35) { val k = clamp((age - next + .35) / .35); val (x, y) = mz(w * .1); g.add { g.alpha = sin(k * PI) * .9; g.img(glow(0xFFF0D7), x - 60, y - h * .34 - 2.5, 120, 5); g.img(glow(0xFFFFFF), x - 2.5, y - h * .34 - 40, 5, 80) } }
+        if (n > 0 && tr < .2) { val (x, y) = mz(w * .66); val k = 1 - tr / .2; val len = hypot(x1 - x, y1 - y); g.add { g.at(x1, y1, atan2(y - y1, x - x1)) { g.alpha = k * .9; g.img(I.beam, 0, -5, len, 10); g.alpha = k * .35; g.img(I.beam, 0, -16, len, 32) } } }
     }) { dt ->
-        age += dt; if (fired) tr += dt
-        if (!fired && age > A) {
-            fired = true; at(.04) { snd(FxSnd.SIP, .6) }; val (x, y) = mz(w * .68); flash = .05; flashC = 0xFFDCAA; stop = .06; shake = 13.0; b.shake = 11.0; dimTo = 0.0; light(x, y, 360, 1.2, 0xFFBE6E, 7)
+        age += dt; tr += dt
+        // Mezi ranami přejede hlaveň na další místo
+        if (n in 1 until shots && tr > .3) { val k = clamp((tr - .3) / .3); val p = pts[n - 1]; val q = pts[n]; x1 = lerp(p.x, q.x, k); y1 = lerp(p.y, q.y, k); an = atan2(y1 - gy, (x1 - gx) * d) }
+        if (n < shots && age > A + n * SNIPE_GAP) {
+            val (u, v) = aims[n]; n++; tr = 0.0; at(.04) { snd(FxSnd.SIP, .6) }; val (x, y) = mz(w * .68); flash = .05; flashC = 0xFFDCAA; stop = .06; shake = 13.0; b.shake = 11.0; if (n >= shots) dimTo = 0.0; light(x, y, 360, 1.2, 0xFFBE6E, 7)
             spr(I.boom[1], x + d * 16, y, 30, 120, .16, ease = 2, fo = .5, layer = 2, key = true); spr(glow(0xFFEBBE), x, y, 60, 190, .12, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
             repeat(9) { smoke(x + d * rnd(0, 30), y + rnd(-8, 8), d * rnd(30, 190), rnd(-40, 8), 24, rnd(90, 150), rnd(.9, 1.7), .8, I.smoke) }; repeat(16) { spark(x, y, d * rnd(120, 560), rnd(-130, 110), life = rnd(.2, .5)) }
             light(x1, y1, 260, 1, 0xFFD7A0, 6); spr(glow(0xFFF5DC), x1, y1, 40, 170, .13, add = true, rot = 0.0, layer = 2, ease = 1, key = true)
             repeat(34) { val a = rnd(0, FX_TAU); val q = rnd(80, 620); spark(x1, y1, cos(a) * q * .8 - d * q * .5, sin(a) * q * .7 - 80, pickC(0xFFE6B4, 0xFFBE6E), rnd(.25, .7)) }
             repeat(18) { stone(x1 + rnd(-8, 8), y1 + rnd(-8, 8), -d * rnd(-60, 320), rnd(-360, 10), rnd(3, 10)) }; repeat(6) { smoke(x1 + rnd(-8, 8), y1 + rnd(-8, 8), -d * rnd(0, 110), rnd(-60, 20), 26, rnd(90, 130), rnd(.8, 1.3), .7, I.dustS) }
-            repeat(3) { crack(b, u, v, if (b.wall) .6 else .24) }; scorch(b, x1, y1, if (b.wall) .22 else .09, cool = .9); onHit(1.0)
+            repeat(3) { crack(b, u, v, if (b.wall) .6 else .24) }; scorch(b, x1, y1, if (b.wall) .22 else .09, cool = .9); onHit(n / shots.toDouble())
         }
-        age < A + 1
+        age < last + 1
     }
 }
 

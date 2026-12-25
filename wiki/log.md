@@ -3381,3 +3381,9 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **Krátká jména na bojišti**: pole `short` u `campaignOpponents` a `rogueShortNames` (cs, en), `CampaignOpponent.shortName` v cedulce portrétu; `shrinkToWidth(0.7f)` zmenší i dlouhé přezdívky online. Limit 13 znaků hlídá `OpponentShortNameTest`.
 - Ikony na tlačítkách menu a logu o 15 % menší (kniha 27 dp, čárky 20,4×15,3 dp).
 - Kampaň: karta soupeře po vyplacení odměny (`CampaignManager.isRewarded`) odměnu neukazuje, popis má místo ní třetí řádek.
+- **Zahození po celé výšce kraje**: `DISCARD_SIDE` (1/6 šířky z každé strany), `sideColumn` v `HandDrag.zoneOf`; vedle ruky platí dál širší zóna. Když už zahodit nejde, karta puštěná u kraje nad rukou se zahraje. Záře `ArenaDragHints` přes celou výšku.
+- `PageNumber`: strana na jednom řádku („12/32“).
+- **Krvavý měsíc (C49)**: výška měsíce `BattleFx.moonUp` oddělená od `sky` – při vyvolání stoupá, dolů nejde; `moonTick` začíná nahoře. `FxPreview` umí `C49t`.
+- Odstřelovač (026): text „…znovu poškodí hrad −5“: jsou to dva zásahy, bonus Krvavého měsíce platí pro každý (5+3 a 5+3); efekt beze změny.
+- **Odstřelovač – druhý výstřel**: `snipe()` podle `FxRun.bonus` vystřelí 2× po `SNIPE_GAP`, každá rána ukáže svou polovinu poškození, zvuk výstřelu se pustí znovu; `Hold.twice` měří podmínku se surovinami před zaplacením. `FxPreview` má argument `bonus`.
+- Vydání 0.12.1 (versionCode 51).

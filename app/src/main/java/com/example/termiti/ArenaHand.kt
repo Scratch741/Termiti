@@ -58,6 +58,8 @@ internal val ARENA_HAND_BOX = 250.dp
 
 /** Pás ruky v klidu (od spodní hrany): tažená karta nad ním se zahraje. */
 internal val ARENA_HAND_BAND = 150.dp
+/** Pruh u levého i pravého kraje (podíl šířky), kde se tažená karta zahodí v kterékoli výšce. */
+internal const val DISCARD_SIDE = 1f / 6f
 
 /** Pozice karty ve vějíři: střed (v rámci plochy ruky) a natočení ve stupních. */
 internal data class FanSlot(val x: Float, val y: Float, val rot: Float)
@@ -208,6 +210,8 @@ fun ArenaHand(
         val restStep = if (n <= 1) 0f else px(((330f / (n - 1)).coerceIn(44f, 80f)) * HAND_SCALE)
         // Vedle vějíře v klidu (střed karty dál než tohle od středu ruky) se karta zahazuje
         val sideX    = maxOf(restStep * (n - 1) / 2f + cardW * HAND_SCALE / 2f + px(30f), px(150f))
+        // Nad rukou se zahazuje v pruhu u kraje; okrajová karta tažená rovně nahoru do něj nesmí spadnout
+        val sideColumn = maxOf(W * (0.5f - DISCARD_SIDE), sideX)
         // ── Přiblížení: skoro rovná řada přes celou šířku, mezi kartami jen malá mezera
         val zW       = cardW * HAND_ZOOM_SCALE
         val zoomStep = if (n <= 1) 0f else minOf(zW + px(4f), (W - px(24f) - zW) / (n - 1))
@@ -370,6 +374,7 @@ fun ArenaHand(
                             // Dole stačí střed karty 42 dp nad okrajem: prst u okraje displeje dál nemůže.
                             // Zóny tažení podle pásu ruky v klidu (plocha ruky je vyšší kvůli zaměřené kartě)
                             handBounds   = { handRect?.let { Rect(it.center.x - sideX, it.bottom - bandPx, it.center.x + sideX, it.bottom - px(42f)) } },
+                            sideColumn   = { sideColumn },
                             onPlay       = { onPlayCard(card) },
                             onDiscard    = { onDiscardCard(card) },
                             anyDirection = true,

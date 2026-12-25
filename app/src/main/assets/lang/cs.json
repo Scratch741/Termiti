@@ -412,7 +412,7 @@
     "tutResourcesArena": "Karty platíš surovinami: magií, útokem, kamenem a chaosem. Velké číslo u každé suroviny vlevo nahoře říká, kolik jí právě máš. Barva karty říká, čím se platí.",
     "tutMinesArena": "Zelené +X pod každou surovinou jsou tvoje doly. Tolik suroviny ti přibude na začátku každého kola.",
     "tutPlayMobilizeDrag": "Zahraj kartu %s: chyť ji v ruce a vytáhni nahoru na bojiště. Stojí 1 magii a dá ti 3 útoku. Je to Combo, takže tah nekončí.",
-    "tutDiscardMercDrag": "%s má lebku: když ho zahodíš, dostaneš 3 útoku. Chyť kartu a odtáhni ji do strany vedle ruky. Zahodit můžeš jednu kartu za kolo a tah tím nekončí.",
+    "tutDiscardMercDrag": "%s má lebku: když ho zahodíš, dostaneš 3 útoku. Chyť kartu a odtáhni ji ke kraji obrazovky. Zahodit můžeš jednu kartu za kolo a tah tím nekončí.",
     "tutPlayAura": "Zahraj kartu %s: hned přidá hrad +4. Navíc má **Auru (2)** – trvalý efekt, který se spustí na začátku tvých dvou dalších tahů (pokaždé hrad +3). Aktivní aury vidíš jako kulaté odznaky u svého panelu, číslo říká, kolik tahů zbývá.",
     "tutAuraTick": "Na začátku tvého tahu se spustila aura Strážního ohně: hrad +3. Na odznaku teď zbývá 1. Klepni na odznak a přečteš si, co aura dělá. Pozor, aury umí soupeř i zrušit.",
     "tutOpponentCombo": "Soupeř zahrál dvě karty v jednom tahu, první byla Combo. Hradby útok vydržely. Na začátku každého kola si dobíráš jednu kartu.",
@@ -539,7 +539,7 @@
     "hallWho": "Kdo přijde?",
     "hallChangeDeck": "Změnit balíček",
     "hallCards": "%d karet",
-    "hallTips": "Kartu označenou Combo zahraj jako první, tah po ní nekončí.|Kartu, která se ti nehodí, zahoď: odtáhni ji do strany vedle ruky.|Portrét soupeře ti po klepnutí ukáže jeho statistiky.|Podržením karty si ji zvětšíš a přečteš vysvětlivky.|Vyhrát můžeš i stavbou: stačí dostavět hrad.|Hradby zachytí útok dřív než hrad.",
+    "hallTips": "Kartu označenou Combo zahraj jako první, tah po ní nekončí.|Kartu, která se ti nehodí, zahoď: odtáhni ji ke kraji obrazovky.|Portrét soupeře ti po klepnutí ukáže jeho statistiky.|Podržením karty si ji zvětšíš a přečteš vysvětlivky.|Vyhrát můžeš i stavbou: stačí dostavět hrad.|Hradby zachytí útok dřív než hrad.",
     "mpSearching": "Hledám soupeře…",
     "mpInQueue": "Ve frontě: %d hráčů",
     "mpOpponentFound": "SOUPEŘ NALEZEN!",
@@ -879,7 +879,7 @@
     },
     "026": {
       "name": "Odstřelovač",
-      "desc": "Poškodí hrad −5. Pokud máš >5 útoku, další −5."
+      "desc": "Poškodí hrad −5. Pokud máš >5 útoku, znovu poškodí hrad −5."
     },
     "027": {
       "name": "Válečné bubny",

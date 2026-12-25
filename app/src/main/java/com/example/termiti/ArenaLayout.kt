@@ -7,6 +7,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
@@ -953,7 +954,7 @@ internal fun DeltaFloat(delta: Int, shift: Dp, onDone: () -> Unit) {
 
 /**
  * Nápověda při tažení karty: kam ji pustit. Nad slotem uprostřed rámeček (zlatý = zahraje se,
- * rudý = nemáš suroviny), po stranách ruky rudá záře pro zahození (šedá, když už jsi v tomto kole zahodil).
+ * rudý = nemáš suroviny), u obou krajů po celé výšce rudá záře pro zahození (šedá, když už jsi v tomto kole zahodil).
  * Nemá gesta – dotyky jdou skrz.
  */
 @Composable
@@ -999,16 +1000,22 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
                     .cardGlow(if (inPlay && !g.playable) CardLight.Discard else CardLight.Playable) { glow * (0.78f + 0.22f * pulse) }
             )
         }
-        // ── Zahození: rudá záře u levého a pravého okraje vedle ruky (dolů se nezahazuje) ──
+        // ── Zahození: rudá záře po celé výšce obou krajů, silnější na straně, kde karta právě je.
+        //    Když už zahodit nejde, jen šedá vedle ruky (výš se tam karta dá zahrát). ──
         val discCol = if (canDiscard) Color(0xFFD23C2E) else Color(0xFF6E6A66)
-        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ARENA_HAND_BAND)) {
-            val a = if (inDisc) 0.6f + 0.15f * pulse else 0.24f
-            val ry = size.height / 2f
-            for (x in listOf(0f, size.width)) {
-                val c = Offset(x, ry)
-                scale(scaleX = 46.dp.toPx() / ry, scaleY = 1f, pivot = c) {
-                    drawCircle(Brush.radialGradient(listOf(discCol.copy(alpha = a), Color.Transparent), c, ry), ry, c)
-                }
+        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().run { if (canDiscard) fillMaxHeight() else height(ARENA_HAND_BAND) }) {
+            val w = size.width * DISCARD_SIDE
+            val cardLeft = g.rect.center.x - origin.x < size.width / 2f
+            for (left in listOf(true, false)) {
+                val a = if (inDisc && left == cardLeft) 0.55f + 0.12f * pulse else 0.22f
+                val x = if (left) 0f else size.width
+                drawRect(
+                    Brush.horizontalGradient(
+                        0f to discCol.copy(alpha = a), 0.45f to discCol.copy(alpha = a * 0.45f), 1f to Color.Transparent,
+                        startX = x, endX = if (left) w else size.width - w
+                    ),
+                    Offset(if (left) 0f else size.width - w, 0f), Size(w, size.height)
+                )
             }
         }
         if (!inPlay && !inDisc) Text(
