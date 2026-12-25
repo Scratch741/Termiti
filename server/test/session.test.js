@@ -566,13 +566,23 @@ test('návrat ve zkráceném tahu doplní čas a první akce smaže promeškané
   assert.equal(g.missedTurns.B, 0);
 });
 
-test('odpojený nečerpá rezervu', async () => {
-  const { g } = startGame();
+test('odpojenému po čase tahu běží rezerva a tah propadne až po ní', async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const { g, a, b } = startGame();
   g.playerAway('A');
   g._resumeTurnTimer(5);
-  await new Promise(r => setTimeout(r, 40));
+  await wait(40);
+  assert.equal(g.activeSide, 'A');                                 // tah došel, čerpá se rezerva
+  assert.ok(g.timebankStartedAt !== null && g.missedTurns.A === 0);
+  assert.ok(lastMsg(b, 'OPPONENT_AWAY').missed === 0);
+  g.resendStateTo('A', a);                                         // návrat v rezervě: zbytek zůstává
+  assert.ok(lastMsg(a, 'GAME_STATE').timebankMeMs > 59000);
+  g.playerAway('A');
+  g.timebank.A = 0.02; g._resumeTurnTimer(5);
+  await wait(80);
   assert.equal(g.activeSide, 'B');
-  assert.equal(g.timebank.A, 60);
+  assert.equal(g.timebank.A, 0);
+  assert.equal(g.missedTurns.A, 1);
 });
 
 test('když vypadnou oba, hra se sama dohraje', () => {

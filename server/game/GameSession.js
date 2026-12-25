@@ -531,8 +531,7 @@ class GameSession {
     this._turnTimer = setTimeout(() => {
       if (this.activeSide !== side || this.phase !== 'playing') return;
 
-      // Odpojený z rezervy nebere: soupeř by na něj čekal další minutu
-      const bank = this._away.has(side) ? 0 : this.timebank[side];
+      const bank = this.timebank[side];
       if (bank <= 0) {
         // Timebank prázdný → přeskoč okamžitě
         this._log(`${this.name[side]} vypršel čas – tah přeskočen.`);
@@ -581,8 +580,8 @@ class GameSession {
   }
 
   // ── Výpadek spojení (jako v Hearthstone) ───────────────────────────────────
-  // Hra se nezastavuje: soupeř hraje dál a odpojenému běží jeho tah. Když ho nestihne, tah propadne a každý
-  // další má jen AWAY_TURN_SECONDS. Po AWAY_MAX_MISSED propadlých tazích se mu rozpadne hrad a prohrává.
+  // Hra se nezastavuje: soupeř hraje dál a odpojenému běží jeho tah a po něm rezerva. Když nestihne ani tu,
+  // tah propadne a každý další má jen AWAY_TURN_SECONDS. Po AWAY_MAX_MISSED propadlých tazích se mu rozpadne hrad a prohrává.
 
   playerAway(side) {
     this._away.add(side);

@@ -118,6 +118,17 @@ The field is additive: an old server simply omits it, the queue stays empty, and
 
 **Hardware (2026-10-21):** Oracle Cloud VM `vnic-main`, IP `138.2.136.49`, port `8765` (`ws://…/lobby`, HTTP API on the same port). 2 vCPU, 954 MiB RAM (~510 MiB free with the game server running), **no swap**. Installed by `server/setup.sh` into `/opt/termiti-server`, systemd unit `termiti-lobby`. Single dependency: `ws` (`uuid` was replaced by `crypto.randomUUID()` on 2026-10-21).
 
+**Deploy / update (2026-12-25):** the same command installs and updates. It downloads only the `server` folder (about 3 MB instead of the whole project with its history):
+
+```bash
+rm -rf /tmp/termiti && git clone --depth 1 --filter=blob:none --sparse https://github.com/Scratch741/Termiti.git /tmp/termiti && git -C /tmp/termiti sparse-checkout set server && sudo bash /tmp/termiti/server/setup.sh && rm -rf /tmp/termiti
+```
+
+- Push to `main` first; the command always takes the latest `main`.
+- `setup.sh` copies the code to `/opt/termiti-server` and restarts `termiti-lobby`. `data/` (ratings, admin key) and `logs/` (replays) are kept.
+- The restart ends all running matches.
+- A new file in `server/game/` must also be added to the copy list in `setup.sh`.
+
 **One lobby:** there is a single lobby with two queues (constructed and `super_random`). Players are paired into independent `GameSession` objects in memory; the number of simultaneous games is limited only by CPU and RAM.
 
 ### Server tests (`server/test/`)
@@ -133,7 +144,8 @@ The field is additive: an old server simply omits it, the queue stays empty, and
 Starts its **own** server instance from its folder on port `8766` (refuses `8765`) and connects N bots that play in pairs: mulligan without swap, end their turn after 2–4 s. Reports join time, server CPU, message-handling delay (event-loop lag) and memory. The instance writes `data/` and `logs/` next to itself, so run it from a clone, never from `/opt/termiti-server`:
 
 ```bash
-git clone https://github.com/Scratch741/Termiti.git /tmp/termiti-load
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Scratch741/Termiti.git /tmp/termiti-load
+git -C /tmp/termiti-load sparse-checkout set server
 cd /tmp/termiti-load/server && npm install --omit=dev
 node loadtest.js 1000 30 0     # bots, measured seconds, ramp-up seconds (0 = all at once)
 ```
@@ -191,7 +203,7 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 
 - **Resuming a running game.** `JOIN` looks for a running game by nickname and by `deviceId` (the nickname may have changed). If there is one, the server answers `WELCOME {inGame:true, ratings…}`, then `GAME_RESUME` (same fields as `MATCH_FOUND`), then `GAME_MULLIGAN` or `GAME_STATE` (`resumeGame`). With `inGame` the client always resets its game state first (keeping `matchInfo` and the log), so this also works after a manual retry and after an app restart. `inGame:false` after a lost game connection → lobby with "your last match has already ended". An old server sends no `inGame` → the old behaviour.
 - **First state after a reconnect is shown in full** (`receivedAt == 0L` → no `_hold`, no waiting for animations). A held state (`handover`) is released even if `TURN_TIMER` replaced it with a copy; the old identity check left the player with an empty hand and no clock for the whole turn.
-- **The game goes on while a player is away (2026-12-25, modelled on Hearthstone).** `playerAway(side)` marks the side as away and sends `OPPONENT_AWAY {missed, maxMissed}`; nothing is paused. The absent player's turns start at once (no `TURN_READY`) and never use the timebank unless it was already draining. The first turn has the full 45 s; once one has been missed (`missedTurns`), each following turn has `AWAY_TURN_SECONDS` = 15 s. The `AWAY_MAX_MISSED` = 4th missed turn sets their castle to 0 and ends the game with `GAME_OVER.reason = "AWAY"`, so the castle visibly collapses.
+- **The game goes on while a player is away (2026-12-25, modelled on Hearthstone).** `playerAway(side)` marks the side as away and sends `OPPONENT_AWAY {missed, maxMissed}`; nothing is paused. The absent player's turns start at once (no `TURN_READY`). The clock is the same as for a connected player: 45 s, then the personal timebank (decided 2026-12-25: a short network problem deserves the reserve), so the first miss comes after up to 105 s. Once a turn has been missed (`missedTurns`), the timebank is empty and each following turn has `AWAY_TURN_SECONDS` = 15 s. The `AWAY_MAX_MISSED` = 4th missed turn sets their castle to 0 and ends the game with `GAME_OVER.reason = "AWAY"`, so the castle visibly collapses.
 - **Coming back:** possible as long as the game runs (no fixed deadline; `disconnectedPlayers` is cleared in `onGameEnd`). Returning during a shortened turn extends it to the full length, once per turn (`_extendShortTurn`). Any real action resets `missedTurns`; merely reconnecting does not. The opponent gets `OPPONENT_RECONNECTED`.
 - **What the opponent sees:** no blocking dialog, only an extinguished orb over the portrait and a plate with the number of missed turns (`AwayMark`, `AwayPlate`). Older clients ignore `OPPONENT_AWAY` and simply play on.
 - **Client:** retries for 180 s (first after 0.5 s, then at most every 3 s), ping every 10 s. Lost connection in the lobby or queue → silent reconnect for 20 s and back into the queue. Leaving a running game without forfeiting (app closed, ViewModel cleared) closes with code **4001**, not 1000, so it is an outage and not a loss.
