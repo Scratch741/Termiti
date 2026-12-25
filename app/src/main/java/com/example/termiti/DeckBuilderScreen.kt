@@ -420,9 +420,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     deckSize        = deckSize,
                     complete        = deckComplete,
                     budget          = if (rogue) budgetSpent to RogueConfig.BUDGET else null,
-                    // Balíček v rámu dialogu; tenčí rohy, ať zbude místo na seznam
-                    modifier        = Modifier.weight(1f).fillMaxWidth().padding(end = 4.dp, bottom = 4.dp).dialogFrame(34.dp)
-                        .padding(start = 13.dp, end = 13.dp, top = 9.dp, bottom = 10.dp)
+                    modifier        = Modifier.weight(1f).fillMaxWidth().dbDeckFrame()
                 )
             }
         }
@@ -746,6 +744,11 @@ internal fun DbSeparator(modifier: Modifier = Modifier) = SectionSeparator(modif
 
 @Composable
 internal fun DbVerticalSeparator() = VerticalSeparatorImage()
+
+/** Balíček v rámu dialogu s runovou deskou; tenčí rohy, ať zbude místo na seznam. */
+@Composable
+internal fun Modifier.dbDeckFrame(): Modifier = padding(end = 4.dp, bottom = 4.dp).dialogFrame(34.dp)
+    .padding(start = 13.dp, end = 13.dp, top = 9.dp, bottom = 10.dp)
 
 /** Panel balíčku jen k nahlédnutí (složení, mana křivka, karty podle suroviny) – bez odebírání. */
 @Composable

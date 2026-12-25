@@ -3374,3 +3374,5 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **Stránka módu**: Zpět, Pravidla a HRÁT se skládají až po sloupci s balíčkem, vějíř jinak bral klepnutí na Pravidla. **Síň soubojů**: Zpět přes `MenuBack` vlevo nahoře, prapor hráče v lobby visí níž (`Pillar(top)`), Žebříček pod změnou balíčku.
 - **Živé dlaždice módů**: `ModeTile` kreslí obraz přes `LivingArt` (parametr `decode` = na jakou velikost načíst); jiskry se u širokých obrazů berou jen z prostředního čtverce, okraje dlaždice ořízne.
 - **Kampaň – široké lokace**: `CampaignMapScreen` má místo šesti úzkých dlaždic `LazyRow` (dlaždice 0,66 výšky × 1,12, obraz přes celou plochu, šipky `moreArrows`). Řada začíná u naposledy otevřené nedohrané lokace, jinak u té na řadě.
+- **Roguelike odměna**: `RogueRewardScreen` používá rám `Modifier.dbDeckFrame()` sdílený s Tvorbou balíčku, `DialogTitle` místo volného nadpisu a karty bez obsidiánového panelu; dlaždice bonusů 100×78 dp.
+- Vydání 0.12.0 (versionCode 50).

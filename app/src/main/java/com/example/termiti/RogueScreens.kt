@@ -136,12 +136,12 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                     Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    CampaignTitle(if (picking) s.rogueVictory else "BONUS ZA BOSSE", fontSize = 25.sp)
+                    DialogTitle(if (picking) s.rogueVictory else "BONUS ZA BOSSE", fontSize = 24.sp)
                     if (picking) {
                         // ── Fáze 1: POVINNÝ výběr karet – nelze přeskočit, balíček musí růst ──
                         // Výzva a počet zbývajících výběrů velkým písmem hned pod nadpisem
                         Row(
-                            Modifier.padding(top = 2.dp),
+                            Modifier.padding(top = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment     = Alignment.CenterVertically
                         ) {
@@ -165,7 +165,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                         )
                         Spacer(Modifier.height(20.dp))
                     } else {
-                        Text(s.roguePickExtra.uppercase(), style = obsLabelStyle(12.sp, ObsText, 1.sp))
+                        Text(s.roguePickExtra.uppercase(), Modifier.padding(top = 8.dp), style = obsLabelStyle(12.sp, ObsText, 1.sp))
                         // ── Fáze 2: bonus navíc, jen po zabití bosse (volitelné) ──
                         Column(
                             Modifier.weight(1f).fillMaxWidth().run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
@@ -183,7 +183,6 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                                 RogueBonusCard(resourceIconRes(ResourceType.STONES), s.resStone, s.rogueNewMine, StoneColor) { viewModel.pickRewardBonus(RogueReward.Mine(ResourceType.STONES)) }
                                 RogueBonusCard(resourceIconRes(ResourceType.CHAOS), s.resChaos, s.rogueNewMine, ChaosOrange) { viewModel.pickRewardBonus(RogueReward.Mine(ResourceType.CHAOS)) }
                             }
-                            Spacer(Modifier.height(4.dp))
                             ObsButton(
                                 s.rogueSkip,
                                 modifier = Modifier.width(210.dp).height(34.dp),
@@ -201,7 +200,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
             // ── Vpravo: hlavička + panel balíčku (totožný s Tvorbou balíčku) ──
             Column(Modifier.weight(DB_DECK_WEIGHT).fillMaxHeight()) {
                 Row(
-                    Modifier.fillMaxWidth().height(DbBarHeight).background(DbBarColor).padding(horizontal = 10.dp),
+                    Modifier.fillMaxWidth().height(DbBarHeight).background(DbBarColor).padding(start = 10.dp, end = 18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.widthIn(min = 150.dp).height(28.dp), contentAlignment = Alignment.Center) {
@@ -226,7 +225,7 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
                     deck     = runDeck,
                     allCards = deckPool,
                     deckSize = run.deck.size,
-                    modifier = Modifier.weight(1f).fillMaxWidth()
+                    modifier = Modifier.weight(1f).fillMaxWidth().dbDeckFrame()
                 )
             }
         }
@@ -270,17 +269,14 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
  */
 @Composable
 private fun RewardCardRow(cards: List<Card>, modifier: Modifier = Modifier, onPick: (Card) -> Unit) {
-    // Podklad pod kartami = stejný obsidiánový panel jako Složení balíčku a Mana křivka vpravo
+    // Karty leží přímo na kůži jako v albu Tvorby balíčku
     BoxWithConstraints(
-        modifier
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .forgedPanel(alpha = 0.82f)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         val n     = cards.size.coerceAtLeast(1)
         val glow  = REWARD_GLOW
-        val gap   = 12.dp + glow
+        val gap   = 5.dp + glow
         // Místo pro záři kolem krajních karet, aby ji neořízl rámeček nabídky
         val scale = minOf(
             (maxWidth - gap * (n - 1) - glow * 2) / n / 100.dp,
@@ -360,16 +356,16 @@ private fun RogueMinesRow(mines: Map<ResourceType, Int>) {
 private fun RogueBonusCard(@DrawableRes icon: Int, value: String, label: String, accent: Color, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .width(96.dp)
-            .height(108.dp)
+            .width(100.dp)
+            .height(78.dp)   // dvě řady a Přeskočit se vejdou bez posouvání
             .forgedPanel(alpha = 0.95f)
             .clickable { SoundManager.playMenuTap(); onClick() }
-            .padding(vertical = 12.dp, horizontal = 6.dp),
+            .padding(vertical = 6.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         Text(value, color = accent, fontFamily = ObsNum, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(label.uppercase(), style = obsLabelStyle(7.5.sp, ObsTextMuted, 0.5.sp))
     }

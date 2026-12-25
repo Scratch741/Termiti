@@ -19,12 +19,15 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.0] – 2026-12-25
+
 ### Přidáno
 - Velký náhled karty ve hře ukazuje vlevo i kartu, kterou vytváří (Hydra, Prastarý kolos, Lich…).
 - **Nové hlavní menu**: Temný mág v gotické síni, za ním se pomalu otáčí runové kolo, nad dlaněmi se vznášejí ohnivé koule a po stranách hoří koše. U podlahy se válí tmavá fialovošedá mlha. Obchod a Nastavení jsou v dolních rozích, Konec zmizel.
 - **Výběr módu** jako čtyři velké dlaždice: Kampaň, Constructed, Super náhodný a Roguelike. Obrazy na nich jemně žijí.
 - **Stránka módu** pro Constructed a Super náhodný: startovní hrad, hradby a cíl na první pohled, podrobná pravidla pod tlačítkem. V Constructed rovnou vybereš balíček: listuj šipkami nebo tažením, klepnutím na karty otevřeš přehled všech balíčků.
 - **Kampaň** má nový vzhled: lokace jsou široké obrazy, mezi kterými listuješ tažením do stran (ta na řadě žhne, zamčená je vyhaslá), za soupeři a výsledkem boje je krajina dané lokace a karty soupeřů jsou větší. Otevírá se bez seknutí.
+- **Roguelike, odměna po výhře**: balíček vpravo má stejný bronzový rám jako v Tvorbě balíčku, nabízené karty jsou větší a leží přímo na kůži, nadpis je na kované desce. Bonus za bosse se vejde bez posouvání.
 - Zpět je v obchodu, profilu, nastavení, žebříčku, Síni soubojů, kampani i ve výběru módu vlevo nahoře; zlato, drahokamy a prach vidíš v profilu a v obchodu vpravo nahoře.
 - Praporečník, Lovec duší, Sinister, Válečný kněz a Bořitel svatyní už při zahrání nemají navíc obecný zvuk seku.
 - Počet karet v ruce je vidět i dole uprostřed pod kartami.
@@ -64,7 +67,6 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Kovárna: kladívko teď opravdu buší do kovadliny se žhavou čepelí, při zahrání i každé kolo.
 - Krvácení: dýka a krev jsou o polovinu menší.
 - Kampaň: Gehenna má temně fialovou kartu, Temná citadela černou. Sinister na trůnu v závěru příběhu je namalovaný znovu, realističtěji.
-- Kartu jde zahodit i tažením do strany vedle ruky, nejen dolů. Dolů ji stačí stáhnout o kousek méně a rychlý švih už se počítá celý (dřív se karta občas vrátila do ruky).
 - Karta, kterou soupeř právě zahrál, se už neukazuje v jeho ruce. V online hře se místo toho vysune rub karty, které se soupeř zrovna dotýká nebo ji táhne (až po nasazení nového serveru).
 - Shadowsoul má nový portrét v kampani i jako profilovka.
 - Lich hledí na soupeře a mává na něj správnou rukou.
@@ -78,8 +80,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
   - *Nedobytná pevnost*: hrad i hradba zesílí kamenem a před ně dopadne štít s erbem. *Katedrála*: barevné paprsky z gotické rozety.
   - *Chaotická krize*: fialové blesky vypálí do dolů runy. *Velká sabotáž*: na dolech vybuchnou sudy s prachem.
   - *Válečný kněz*, *Ogr* (palici vede zpoza hlavy vrchem až na zem), *Berserk*, *Válečný sekyrník* a *Nájezd*: na hrad zaútočí přímo postavy z obrázků.
-  - *Prokletý idol* chrlí kletbu z tlamy, *Mor* přinesou havrani, *Skrytá bomba* se rozdělí na tři a *Krvácení* zabodne do zdi dýku.
-- Úvodní obrazovka: dvě louče v kovaných držácích na zdi se skutečným ohněm, jiskrami a světlem na stěně.
+  - *Prokletý idol* chrlí kletbu z tlamy, *Skrytá bomba* se rozdělí na tři a *Krvácení* zabodne do zdi dýku.
 - Temný Lučištník a goblin lučištník střílejí Otrávenými šípy.
 
 ### Opraveno
@@ -91,7 +92,6 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Online: appka se vrací do hry až tři minuty (dřív to po půl minutě vzdala), první pokus udělá hned a výpadek pozná do 20 sekund. Po výpadku v lobby nebo ve frontě se připojí sama a hledá dál.
 - Online: zavření hry ze seznamu aplikací už není okamžitá prohra, dokud zápas běží, můžeš se vrátit.
 - Online: hrad v Constructed má už při výměně karet 50, dřív na začátku hry „dorostl“ ze 30.
-- Ohně v hlavním menu na telefonu sedí na držácích pochodní a nejsou nahoře uříznuté.
 - Zahazování tažením jde jen do stran. Karta stažená dolů se vrátí do ruky, takže ji při vracení nezahodíš omylem.
 - Hlášky o připojení mají stejné písmo jako zbytek hry.
 - Informace o hráči a soupeři (úvod zápasu i klepnutí na portrét) mají nové souměrné rozvržení: nahoře portrét, jméno a úroveň, uprostřed prapor a výsledky po jeho stranách.
