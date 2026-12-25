@@ -32,7 +32,7 @@ def quiet(sq):
 def save(im, n, h): im = im.resize((round(im.width*h/im.height), h), Image.LANCZOS); im.save(O+n+'.webp', quality=92, method=6); print(n, im.size)
 kov = Image.open(S+'btn_kov_cut.png').convert('RGBA').crop((57, 37, 1479, 476))
 sq = Image.open(S+'btn_ctverec_cut.png').convert('RGBA'); sq = sq.crop(sq.getchannel('A').point(lambda v: 255*(v > 60)).getbbox()); sq = sq.resize((sq.width,)*2)
-save(kov, 'btn_kov', 144); save(ember(kov), 'btn_kov_zar', 144); save(sq, 'btn_ctverec', 144); save(active(sq), 'btn_ctverec_zar', 144); save(quiet(sq), 'btn_pole', 128)
+save(kov, 'btn_kov', 144); save(ember(kov), 'btn_kov_zar', 144); save(sq, 'btn_ctverec', 144); save(active(sq), 'btn_ctverec_zar', 144)
 def hollow(im, inner):
     """Jen rám: vnitřek průhledný (výplň panelu nebo obrázek karty je pod ním)."""
     a = arr(im).copy(); h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; d = np.minimum.reduce([x, y, w-1-x, h-1-y]).astype('f')-h*inner
@@ -78,7 +78,7 @@ p = Image.open(S+'pruh_v1.png').convert('L').crop((40, 66, 1496, 176)).resize((8
 g = arr(p); g -= np.median(g); im = detail(g, 1.5, 1.25, (1, .95, .84)); im.save(O+'kov_pruh.webp', quality=90, method=6, exact=True)
 def lift(im, k): a = arr(im).copy(); a[..., :3] = np.clip(a[..., :3]*k, 0, 1); return img(a)
 def cut(n): im = Image.open(S+n).convert('RGBA'); return im.crop(im.getchannel('A').point(lambda v: 255*(v > 60)).getbbox())
-r = lift(cut('krouzek_cut.png').resize((768, 768)), 1.25); save(r, 'kov_krouzek', 192)
+r = lift(cut('krouzek_cut.png').resize((768, 768)), 1.25)
 a = arr(r).copy(); y, x = np.mgrid[0:768, 0:768]; d = np.hypot(x-383.5, y-383.5); claw = arr(r)[..., 3]*0
 for cx, cy in ((384, 60), (384, 708), (60, 384), (708, 384)): claw = np.maximum(claw, np.clip((74-np.hypot(x-cx, y-cy))/4, 0, 1))
 a[..., 3] *= np.maximum(np.clip((d-258)/5, 0, 1), claw); save(img(a), 'kov_prsten', 192)

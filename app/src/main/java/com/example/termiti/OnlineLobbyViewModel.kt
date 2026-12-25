@@ -49,6 +49,10 @@ private const val CARD_LOST_HOLD_MS = 700L
 /** Pauza mezi animacemi soupeřových karet a před předáním tahu. */
 private const val ANIM_GAP_MS = 500L
 /** Zprávy, které musí počkat na animace a zachovat pořadí. */
+/** Jak dlouho se appka sama vrací do hry (stejně jako lhůta na serveru) a do lobby. */
+private const val RECONNECT_WINDOW_MS = 60_000L
+private const val LOBBY_RETRY_MS = 20_000L
+
 private val GAME_MESSAGES = setOf("GAME_STATE", "CARD_LOST", "DECISION_REQUEST", "GAME_OVER")
 
 /**
@@ -126,6 +130,24 @@ data class OnlinePlayerState(
     val attackCardsThisTurn: Int                     = 0,             // jen myState: útočné karty v tomto tahu (Momentum)
     val damageBonus      : Int                       = 0              // jen myState: bonus − malus poškození (Krvavý měsíc, Ochromení)
 )
+
+/** Kde soupeř drží kartu: povytažená v ruce, u odhazovací hromádky (chce ji zahrát), vedle ruky (chce ji zahodit). */
+enum class OppHold { LOOK, PLAY, DISCARD }
+/** [idx] = pořadí v jeho ruce, [seq] odliší dva stejné dotyky po sobě. */
+data class OppFocus(val idx: Int, val hold: OppHold, val seq: Int = 0)
+
+/** Stav bojiště před prvním GAME_STATE; [start] = null u staršího serveru (hodnoty podle módu). */
+internal fun startState(start: JSONObject?, mode: String?): OnlineGameState {
+    val constructed = mode != "super_random"
+    val hp = if (constructed) CONSTRUCTED_START_CASTLE else 30
+    val target = if (constructed) CONSTRUCTED_WIN_TARGET else 70
+    return OnlineGameState(
+        myState      = OnlinePlayerState(castleHP = start?.optInt("myCastle", hp) ?: hp, wallHP = start?.optInt("myWall", 15) ?: 15),
+        oppState     = OnlinePlayerState(castleHP = start?.optInt("oppCastle", hp) ?: hp, wallHP = start?.optInt("oppWall", 15) ?: 15),
+        myWinTarget  = start?.optInt("myTarget", target) ?: target,
+        oppWinTarget = start?.optInt("oppTarget", target) ?: target
+    )
+}
 
 // ─── Herní stav (pro GAME_STATE zprávy) ──────────────────────────────────────
 data class OnlineGameState(
@@ -362,7 +384,13 @@ class OnlineLobbyViewModel(
     /** True = probíhá pokus o znovupřipojení po výpadku */
     var isReconnecting            = mutableStateOf(false);  private set
     private var reconnectAttempts = 0
-    private val maxReconnectAttempts = 5
+    /** Do kdy se zkouší návrat: server drží hru nejvýš 60 s (RECONNECT_TIMEOUT_SEC). */
+    private var reconnectUntil = 0L
+    /** Výpadek v lobby nebo ve frontě: tichý pokus o nové připojení; true/false = znovu do fronty (Super náhodný / Constructed). */
+    private var lobbyRetry = false
+    /** Spojení spadlo uprostřed hry a od té doby se nepodařilo přihlásit. */
+    private var lostInGame = false
+    private var requeue: Boolean? = null
 
     // ── WebSocket ─────────────────────────────────────────────────────────────
     private var ws: WebSocket? = null
@@ -372,8 +400,8 @@ class OnlineLobbyViewModel(
      */
     private var connectionGeneration = 0
     private val httpClient = OkHttpClient.Builder()
-        .pingInterval(25, TimeUnit.SECONDS)
-        .connectTimeout(10, TimeUnit.SECONDS)
+        .pingInterval(10, TimeUnit.SECONDS)   // mrtvé spojení se pozná do 10–20 s
+        .connectTimeout(6, TimeUnit.SECONDS)
         .build()
 
     // ── Lobby akce ────────────────────────────────────────────────────────────
@@ -383,7 +411,9 @@ class OnlineLobbyViewModel(
         playerName.value = name.filter { it >= ' ' && it != '\u007F' }.take(20)
     }
 
-    fun connect() {
+    fun connect() { lobbyRetry = false; requeue = null; open() }
+
+    private fun open() {
         val name = playerName.value.trim()
         if (name.isBlank()) { errorMsg.value = LanguageManager.currentStrings.lobbyEnterNick; return }
 
@@ -472,8 +502,18 @@ class OnlineLobbyViewModel(
         statusMsg.value = ""
     }
 
+    /**
+     * Kód 1000 server bere jako vzdání. Rozehranou hru proto opouštíme jako výpadek – hráč má minutu na návrat
+     * (appka zavřená ze seznamu, systém ji zabil…). Vzdání z nabídky posílá FORFEIT zvlášť.
+     */
+    private fun closeSocket() {
+        val inGame = phase.value == OnlinePhase.GAME_PLAYING || phase.value == OnlinePhase.GAME_MULLIGAN
+        if (inGame && forfeitedGame == null && !gameEndPending.value) ws?.close(4001, "away") else ws?.close(1000, "bye")
+    }
+
     fun disconnect() {
-        ws?.close(1000, "bye")
+        closeSocket()
+        lobbyRetry = false; requeue = null; lostInGame = false
         ws = null
         // Zruš i naplánovaný reconnect – jinak by se appka z menu sama připojila zpátky
         connectionGeneration++
@@ -692,18 +732,33 @@ class OnlineLobbyViewModel(
     }
 
     /** Karta v ruce soupeře, které se právě dotýká (pořadí v ruce), null = žádná. */
-    var oppFocusIdx = mutableStateOf<Int?>(null); private set
-    private var focusSent: String? = null
+    var oppFocus = mutableStateOf<OppFocus?>(null); private set
+    private var oppFocusSeq = 0
+    private var oppFocusJob: Job? = null
+    private var focusSent: Pair<String?, String> = null to "look"
     private var focusJob: Job? = null
 
-    /** Prst na kartě v ruce ([cardId], null = pustil) → soupeř uvidí vysunutý rub. Bez identity karty, posílá se nanejvýš 10× za sekundu. */
-    fun holdCard(cardId: String?) {
+    private fun onOpponentFocus(idx: Int, mode: String) {
+        oppFocusJob?.cancel()
+        if (idx >= 0) {
+            oppFocus.value = OppFocus(idx, OppHold.entries.firstOrNull { it.name.equals(mode, true) } ?: OppHold.LOOK, ++oppFocusSeq)
+        } else if (mode == "play" || mode == "discard") {
+            // Kartu opravdu zahrál/zahodil: rub počká tam, kde ho drží, než přijde stav a odletí na hromádku
+            oppFocusJob = viewModelScope.launch { delay(2500L); oppFocus.value = null }
+        } else oppFocus.value = null
+    }
+
+    /**
+     * Karta, kterou hráč drží nebo má zvětšenou ([cardId], null = žádnou) → soupeř uvidí vysunutý rub. Bez identity
+     * karty, nanejvýš 10× za sekundu. [mode]: look = povytažená, play / discard = puštění by ji zahrálo / zahodilo.
+     */
+    fun holdCard(cardId: String?, mode: String = "look") {
         focusJob?.cancel()
         focusJob = viewModelScope.launch {
             delay(100L)
-            if (cardId == focusSent || !gameState.value.focusSupported || phase.value != OnlinePhase.GAME_PLAYING) return@launch
-            focusSent = cardId
-            sendAction("HAND_FOCUS", JSONObject().put("cardId", cardId ?: ""))
+            if (cardId to mode == focusSent || !gameState.value.focusSupported || phase.value != OnlinePhase.GAME_PLAYING) return@launch
+            focusSent = cardId to mode
+            sendAction("HAND_FOCUS", JSONObject().put("cardId", cardId ?: "").put("mode", mode))
         }
     }
 
@@ -759,11 +814,7 @@ class OnlineLobbyViewModel(
             if (isStale()) return
             viewModelScope.launch {
                 if (isStale()) return@launch
-                val inGame = phase.value == OnlinePhase.GAME_PLAYING ||
-                             phase.value == OnlinePhase.GAME_MULLIGAN
-                if (inGame && reconnectAttempts < maxReconnectAttempts) {
-                    scheduleReconnect()
-                } else {
+                if (!retryAfterLoss()) {
                     phase.value    = OnlinePhase.ERROR
                     errorMsg.value = LanguageManager.currentStrings.lobbyConnectFailed.format(t.czMessage())
                     isReconnecting.value = false
@@ -776,11 +827,7 @@ class OnlineLobbyViewModel(
             if (code != 1000) {
                 viewModelScope.launch {
                     if (isStale()) return@launch
-                    val inGame = phase.value == OnlinePhase.GAME_PLAYING ||
-                                 phase.value == OnlinePhase.GAME_MULLIGAN
-                    if (inGame && reconnectAttempts < maxReconnectAttempts) {
-                        scheduleReconnect()
-                    } else {
+                    if (!retryAfterLoss()) {
                         phase.value    = OnlinePhase.ERROR
                         errorMsg.value = LanguageManager.currentStrings.lobbyConnectionLost.format(code.toString())
                         isReconnecting.value = false
@@ -790,11 +837,45 @@ class OnlineLobbyViewModel(
         }
     }
 
-    /** Naplánuje pokus o znovupřipojení s exponenciálním zpožděním. */
+    /** Spojení spadlo: ve hře i v lobby se zkus vrátit sám. false = nemá smysl, ukaž chybu. */
+    private fun retryAfterLoss(): Boolean {
+        val now = System.currentTimeMillis()
+        when (phase.value) {
+            OnlinePhase.GAME_PLAYING, OnlinePhase.GAME_MULLIGAN -> {
+                lostInGame = true
+                if (!isReconnecting.value) reconnectUntil = now + RECONNECT_WINDOW_MS
+                if (now >= reconnectUntil) return false
+                scheduleReconnect()
+            }
+            OnlinePhase.LOBBY, OnlinePhase.QUEUING -> {
+                requeue = if (phase.value == OnlinePhase.QUEUING) isSuperRandom.value else null
+                reconnectUntil = now + LOBBY_RETRY_MS
+                reopenLobby(300L)
+            }
+            OnlinePhase.CONNECTING -> {
+                if (!lobbyRetry || now >= reconnectUntil) { lobbyRetry = false; requeue = null; return false }
+                reopenLobby(2000L)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun reopenLobby(wait: Long) {
+        lobbyRetry = true
+        phase.value = OnlinePhase.CONNECTING
+        val gen = connectionGeneration
+        viewModelScope.launch {
+            delay(wait)
+            if (lobbyRetry && gen == connectionGeneration && phase.value == OnlinePhase.CONNECTING) open()
+        }
+    }
+
+    /** Naplánuje pokus o znovupřipojení: první skoro hned, další nejvýš po 3 s (lhůta na serveru běží). */
     private fun scheduleReconnect() {
         isReconnecting.value = true
         reconnectAttempts++
-        val delayMs  = (reconnectAttempts * 2000L).coerceAtMost(10_000L)
+        val delayMs  = (reconnectAttempts * 1000L - 500L).coerceAtMost(3_000L)
         val snapGen  = connectionGeneration          // zapamatuj si generaci v době naplánování
         viewModelScope.launch {
             delay(delayMs)
@@ -816,6 +897,7 @@ class OnlineLobbyViewModel(
     private val queued = java.util.concurrent.atomic.AtomicInteger(0)
     /** Poslední zpracovaná karta byla soupeřova – další zpráva počká na její animaci. */
     private var holdForOpp = false
+    @Volatile private var queueGen = 0
     private var lastGateCardId: String? = null
     /** Plný stav s předáním tahu mně; do konce animací se ukazuje stav bez něj. */
     private var handover: OnlineGameState? = null
@@ -841,6 +923,7 @@ class OnlineLobbyViewModel(
     }
 
     private suspend fun processGameMessage(json: JSONObject) {
+        val gen = queueGen
         val isState = json.optString("type") == "GAME_STATE"
         val lpc  = if (isState) json.optJSONObject("lastPlayedCard")?.optString("id") else null
         val new  = lpc != null && lpc != lastGateCardId
@@ -851,18 +934,24 @@ class OnlineLobbyViewModel(
         // i mé vlastní karty. Když nic neběží, nečeká se.
         val turnChange = isState && !new && json.optBoolean("isMyTurn", false) != gameState.value.isMyTurn
         // Moje vlastní další karta nikdy nečeká
-        if (holdForOpp && !(new && mine) || oppCard) waitAnimations()
+        // První stav po návratu do hry (nebo restartu appky): na obrazovce nic není, není na co čekat ani co podržet
+        val fresh = isState && gameState.value.receivedAt == 0L
+        if (fresh) Unit
+        else if (holdForOpp && !(new && mine) || oppCard) waitAnimations()
         else if (turnChange) waitRunningAnimations()
+        if (gen != queueGen) return
         holdForOpp = false
         if (new) lastGateCardId = lpc
         val wasMine = gameState.value.isMyTurn
-        json.put("_hold", isState && oppCard && !wasMine && json.optBoolean("isMyTurn", false))
+        json.put("_hold", isState && !fresh && oppCard && !wasMine && json.optBoolean("isMyTurn", false))
         dispatch(json).join()
         if (json.optString("type") != "CARD_LOST") openLossGate()
         if (oppCard) holdForOpp = true
-        handover?.let { full ->
+        if (handover != null) {
             waitAnimations()
-            if (handover === full) { handover = null; gameState.value = applyLateTimer(full); maybeSendReady() }
+            // Mezitím mohl přijít TURN_TIMER a stav nahradit kopií s rozběhnutým časem – vezmi ten aktuální.
+            // (Porovnání s původním objektem tu nechalo hráče bez karet a odpočtu do konce tahu.)
+            handover?.let { full -> handover = null; gameState.value = applyLateTimer(full); maybeSendReady() }
             holdForOpp = false
         }
     }
@@ -899,10 +988,11 @@ class OnlineLobbyViewModel(
         if (json.optString("type") == "GAME_STATE" || json.optString("type") == "GAME_OVER") { oppDeciding.value = false; nextDecisionStep = false }
         if (json.optString("type") == "WELCOME") {
             if (forfeitedGame != null) forfeitResent = true
-            if (isReconnecting.value) while (gameQueue.tryReceive().isSuccess) queued.decrementAndGet()
+            queueGen++   // rozdělaná zpráva z doby před výpadkem se už nesmí ukázat
+            if (isReconnecting.value || json.optBoolean("inGame")) while (gameQueue.tryReceive().isSuccess) queued.decrementAndGet()
         }
         // Vzdaná hra je pro mě u konce (výsledek i odměna už proběhly) – její zprávy po návratu nečti
-        if (forfeitResent && json.optString("type").let { it in GAME_MESSAGES || it == "GAME_MULLIGAN" }) {
+        if (forfeitResent && json.optString("type").let { it in GAME_MESSAGES || it == "GAME_MULLIGAN" || it == "GAME_RESUME" }) {
             if (json.optString("type") == "GAME_OVER") { forfeitedGame = null; forfeitResent = false }
             return
         }
@@ -941,6 +1031,20 @@ class OnlineLobbyViewModel(
                         // Vzdání se při výpadku nemuselo doručit: pošli ho znovu a do hry se nevracej
                         send("type" to "GAME_ACTION", "gameId" to forfeited, "action" to "FORFEIT")
                         if (phase.value != OnlinePhase.GAME_OVER) { phase.value = OnlinePhase.LOBBY; statusMsg.value = LanguageManager.currentStrings.lobbyConnected }
+                    } else if (json.optBoolean("inGame")) {
+                        // Hra běží (výpadek, ruční nový pokus i appka spuštěná znovu): začni na čistém stole,
+                        // server hned pošle GAME_RESUME a stav. Bez resetu by se nový stav porovnával se starým.
+                        resetGameState(preserveMatchInfo = true, keepQueue = true)
+                        phase.value     = OnlinePhase.CONNECTING
+                        statusMsg.value = LanguageManager.currentStrings.onlineResuming
+                        errorMsg.value  = ""
+                    } else if (json.has("inGame") && (isReconnecting.value || lostInGame)) {
+                        // Server hru už nemá (skončila, nebo se restartoval) → lobby s vysvětlením;
+                        // výsledek hry, pokud ho server schoval, přijde hned za tím a přepne na konec hry
+                        resetGameState(preserveMatchInfo = true, keepQueue = true)
+                        phase.value     = OnlinePhase.LOBBY
+                        statusMsg.value = ""
+                        errorMsg.value  = LanguageManager.currentStrings.onlineGameGone
                     } else if (isReconnecting.value) {
                         // Auto-reconnect proběhl – přejdi do lobby a čekej, zda server
                         // pošle GAME_MULLIGAN / GAME_STATE pro obnovení hry.
@@ -964,6 +1068,11 @@ class OnlineLobbyViewModel(
                     android.util.Log.d("WELCOME", "WELCOME: isReconnecting=${isReconnecting.value} phase→${phase.value}")
                     isReconnecting.value = false
                     reconnectAttempts    = 0
+                    // Výpadek ve frontě: po návratu do lobby pokračuj v hledání
+                    lostInGame = false
+                    val again = requeue
+                    lobbyRetry = false; requeue = null
+                    if (again != null && phase.value == OnlinePhase.LOBBY) joinQueue(again)
                 }
 
                 "COUNT" -> {
@@ -985,9 +1094,10 @@ class OnlineLobbyViewModel(
                     statusMsg.value = LanguageManager.currentStrings.lobbyInQueue
                 }
 
-                "MATCH_FOUND" -> {
-                    forfeitedGame = null
-                    clearGameQueue()
+                "MATCH_FOUND", "GAME_RESUME" -> {
+                    val resume = json.optString("type") == "GAME_RESUME"
+                    if (!resume) { forfeitedGame = null; clearGameQueue() }
+                    val sameGame = resume && matchInfo.value?.gameId == json.optString("gameId", "")
                     val oppAbilitiesArr = json.optJSONArray("opponentActiveAbilities")
                     val oppAbilities = buildList {
                         if (oppAbilitiesArr != null) {
@@ -1018,7 +1128,7 @@ class OnlineLobbyViewModel(
                     )
                     // Log nového zápasu začíná pasivními schopnostmi obou stran – stejně jako
                     // offline (GameViewModel.logStartAbilities): ikona, název a popis každé z nich.
-                    matchInfo.value?.let { info ->
+                    if (!sameGame || gameLog.value.isEmpty()) matchInfo.value?.let { info ->
                         val mine = PlayerProfileManager.profile?.activeAbilities
                             ?.mapNotNull { PassiveAbility.fromId(it) } ?: emptyList()
                         val myAvatar = PlayerProfileManager.profile?.avatar ?: "player_icon_1"
@@ -1034,7 +1144,7 @@ class OnlineLobbyViewModel(
                     if (!json.isNull("opponentRating")) opponentRating.value = json.optInt("opponentRating", 1000)
                     ratingChange.value = null  // vyresetuj změnu z předchozího zápasu
                     // Nepřecházíme do GAME_MULLIGAN hned – čekáme na GAME_MULLIGAN ze serveru
-                    statusMsg.value = LanguageManager.currentStrings.lobbyOpponentFoundPreparing
+                    if (!resume) statusMsg.value = LanguageManager.currentStrings.lobbyOpponentFoundPreparing
                 }
 
                 "GAME_MULLIGAN" -> {
@@ -1052,6 +1162,9 @@ class OnlineLobbyViewModel(
                     lastLoggedPlayedCardId     = null
                     shownPlay                  = null; clearEndTurnSent()
                     cancelMulliganWatchdog()            // reset při reconnectu / novém mulliganu
+                    // Bojiště je vidět už pod výměnou karet: hrady musí mít startovní výšku hned, jinak by
+                    // s prvním stavem ze serveru „dorostly“ (Constructed začíná na 50, výchozí stav má 30).
+                    if (gameState.value.receivedAt == 0L) gameState.value = startState(json.optJSONObject("start"), matchInfo.value?.mode)
                     phase.value = OnlinePhase.GAME_MULLIGAN
                     // Klient dostane timer o 2s kratší než serverový deadline → stihne
                     // poslat MULLIGAN_DONE dřív, než server auto-confirmuje s prázdným polem
@@ -1353,6 +1466,16 @@ class OnlineLobbyViewModel(
                     }
                 }
 
+                "TURN_PAUSED" -> {
+                    // Soupeř vypadl: čas stojí, dokud se nevrátí (pak přijde TURN_TIMER)
+                    val t = TurnTimer(json.optInt("turnNumber", -1), json.optString("activeSide").ifEmpty { null },
+                        json.optLong("turnRemainingMs", 45_000L), json.optLong("timebankMeMs", 60_000L), json.optLong("timebankOppMs", 60_000L),
+                        json.optLong("_at", System.currentTimeMillis()))
+                    lateTimer = null
+                    handover = handover?.withPause(t)
+                    gameState.value = gameState.value.withPause(t)
+                }
+
                 "TURN_TIMER" -> {
                     // Server rozběhl odpočet nového tahu (hráč na tahu doběhl animace)
                     lateTimer = TurnTimer(
@@ -1432,7 +1555,7 @@ class OnlineLobbyViewModel(
                 }
 
                 "OPPONENT_DISCONNECTED" -> {
-                    oppFocusIdx.value = null
+                    oppFocus.value = null
                     val sec = json.optInt("timeoutSec", 60)
                     opponentDisconnected.value  = true
                     opponentDisconnectSec.value = sec
@@ -1455,7 +1578,7 @@ class OnlineLobbyViewModel(
 
                 "OPPONENT_DECIDING" -> oppDeciding.value = true
 
-                "OPPONENT_FOCUS" -> oppFocusIdx.value = json.optInt("idx", -1).takeIf { it >= 0 }
+                "OPPONENT_FOCUS" -> onOpponentFocus(json.optInt("idx", -1), json.optString("mode"))
 
                 "DECISION_REQUEST" -> {
                     nextDecisionStep = false
@@ -1565,6 +1688,15 @@ class OnlineLobbyViewModel(
                     // Dočasná chyba hry (špatná akce) – zobraz jako zprávu, nepřeruš hru
                     unlockHand(); clearEndTurnSent()
                     val msg = json.optString("msg", "Chyba")
+                    if (json.optString("code") == "GAME_GONE") {
+                        // Hra na serveru už není → zpět do lobby, jinak by hráč zůstal v mrtvé hře
+                        if (gameResult.value == null && !gameEndPending.value && (phase.value == OnlinePhase.GAME_PLAYING || phase.value == OnlinePhase.GAME_MULLIGAN)) {
+                            resetGameState()
+                            phase.value    = OnlinePhase.LOBBY
+                            errorMsg.value = LanguageManager.currentStrings.onlineGameGone
+                        }
+                        return@launch
+                    }
                     gameLog.appendLog(msg)
                 }
 
@@ -1580,7 +1712,12 @@ class OnlineLobbyViewModel(
                 "ERROR" -> {
                     val msg = json.optString("msg", "Chyba serveru")
                     errorMsg.value = msg
-                    when (phase.value) {
+                    lobbyRetry = false; requeue = null
+                    if (isReconnecting.value) {
+                        // Server odmítl návrat (plno, limit…): v lobby bychom nebyli přihlášeni → chyba s novým pokusem
+                        isReconnecting.value = false
+                        phase.value = OnlinePhase.ERROR
+                    } else when (phase.value) {
                         OnlinePhase.CONNECTING,
                         OnlinePhase.LOBBY -> {
                             phase.value = OnlinePhase.ERROR
@@ -1880,10 +2017,10 @@ class OnlineLobbyViewModel(
         opponentMulliganDone.value = false
         gameState.value            = OnlineGameState()
         gameResult.value           = null
-        gameLog.value              = emptyList()
+        if (!preserveMatchInfo) gameLog.value = emptyList()   // po návratu do hry log pokračuje
         lostToOpponent.value       = emptyList()
         opponentHandLoss.value     = emptyList()
-        oppFocusIdx.value          = null; focusSent = null
+        oppFocus.value             = null; focusSent = null to "look"
         deckBurns.value            = emptyList()
         bombShown.value            = 0 to 0
         bombQueued                 = 0 to 0
@@ -1891,8 +2028,8 @@ class OnlineLobbyViewModel(
         lastPlayedByMe.value       = false
         myLastPlayTurn.value       = 0
         lastPlayedAction.value     = null
-        lastLoggedPlayedCardId     = null
-        shownPlay                  = null; clearEndTurnSent()
+        if (!preserveMatchInfo) lastLoggedPlayedCardId = null
+        shownPlay                  = null; clearEndTurnSent(); unlockHand()
         if (!preserveMatchInfo) matchInfo.value = null
     }
 
@@ -1911,7 +2048,7 @@ class OnlineLobbyViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        ws?.close(1000, "bye")
+        closeSocket()
         httpClient.dispatcher.executorService.shutdown()
     }
 

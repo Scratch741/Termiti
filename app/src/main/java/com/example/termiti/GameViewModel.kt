@@ -2271,11 +2271,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     is AiAction.Discard -> {
                         val toDiscard = aiChoice.card
+                        val discardIdx = ai.hand.indexOf(toDiscard)
                         ai.hand.remove(toDiscard)
                         ai.discardPile.add(toDiscard)
                         addReplayFrame(old.copy(playerState = player, aiState = ai), toDiscard, isPlayer = false, action = CardAction.DISCARDED)
                         recordCard(toDiscard, CardAction.DISCARDED, isPlayer = false)
                         addCardLog("AI", toDiscard, CardAction.DISCARDED, isMe = false)
+                        revealedAiCard.value    = toDiscard
+                        revealedAiCardIdx.value = discardIdx.takeIf { it >= 0 }
 
                         // ── Mechanika "Zahození": efekty spuštěné zahozením AI kartou ──
                         if (toDiscard.discardEffects.isNotEmpty()) {

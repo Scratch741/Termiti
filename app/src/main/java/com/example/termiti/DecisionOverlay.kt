@@ -171,7 +171,8 @@ fun DecisionOverlay(
                                     canPlay     = true,
                                     discardMode = false,
                                     onClick     = { onChoice(card) },
-                                    showGlow    = true
+                                    showGlow    = true,
+                                    xPreview    = cardPreviewInput(card, CardPreview.resources)   // Nekromant, Živá hradba, Momentum, cena X
                                 )
                             }
                         }

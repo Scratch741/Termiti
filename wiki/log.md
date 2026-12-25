@@ -3335,3 +3335,15 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **AI líže před hrou**: stav po líznutí se zveřejní hned a AI čeká `AI_DRAW_MS` = 750 ms (let karty 400 ms).
 - **Skrytá bomba (C36)**: bomby letí do balíčku (`deck3()`, polohu dává `BattleFx.deckSrc` z `ArenaDecks`).
 - **Louče na výchozím bojišti**: `TorchFlame(holder = false)` – jen oheň, sloupky jsou namalované v pozadí.
+- **Tučnost čísel**: `ObsNum` má řezy 600 / 700 / 900 (dřív jen 600, takže Bold i ExtraBold vyšly tence). Ceny na kartách: 11 sp malá karta, 24 sp náhled ve hře, 31 sp náhled v tvorbě balíčku, medailon v seznamu 0,55 průměru, vše ExtraBold (zkoušeno o 20 % menší, vráceno).
+- **Smazané nepoužívané obrázky** (39 souborů, asi 15 MB, v gitu do `85da5e6`): staré `bg_*`, `button_*`, `mini_frame_*`, `deckbuild_bg*`, `dialog_frame`, `mulligan_background`, `hand_background`, `menu_bg_mage`, `art_chaos/kamen/utok` a drobnosti. `menu_bg.png` je podklad pro skripty, přesunut do `tools/menu_src/`. Skripty `make_menu_buttons.py`, `grade_ui_textures.py` a `mini_ramy.py` pracovaly s těmito starými soubory.
+- **Text**: Neprůrazná magie (`156`) „**Aura (1):** …“ a štítek AURA v popupu odznaku; Věčný plamen (`173`) „Tvé aury (kromě Neprůrazné magie)…“. Mechanika beze změny.
+- **Rozhodnutí – náhled hodnoty**: `DecisionOverlay` předává kartám `xPreview` (`cardPreviewInput` + nové `CardPreview.resources`, plní GameScreen i OnlineGameScreen).
+- **Klíčové slovo**: `CardEffect.Ward` → AURA (vysvětlivka u velkého náhledu; zachytil `CardKeywordsTest`).
+- **Prastarý kolos**: oči v bodě (492, 498) plátna, tmavé důlky, pohyb podle zapření těla.
+- **Online, návrat po výpadku**: stav podržený po soupeřově kartě (`handover`) se po `TURN_TIMER` nahradil kopií a kontrola `===` ho už neuvolnila → prázdná ruka a stojící čas do konce tahu (log z tabletu 12:23:38). `processGameMessage` teď bere aktuální `handover` a první stav po návratu (`receivedAt == 0`) nedrží vůbec. Chyba jen v klientu, server se nemění.
+- `withValue()` vkládá živou hodnotu před „Zahození:“ (`CardValueTest`).
+- **Soupeřova ruka**: `HAND_FOCUS {cardId, mode}` → `OPPONENT_FOCUS {idx, mode}` (look/play/discard; idx −1 s play/discard = karta opravdu odešla, rub počká na let). `GameBattlefield`: `OppFocus`, let `OPP_FLIGHT_MS` z polohy rubu (`OppFrom`), offline i pro zahození AI.
+- **Revize připojení**: `WELCOME.inGame`, `GAME_RESUME` (stejná pole jako MATCH_FOUND), `GAME_ERROR.code = GAME_GONE`; server `resumeGame`, `playerAway`/`_freeze`/`_thaw` (`TURN_PAUSED`), rozehraná hra se hledá i podle zařízení, lhůta 60 s na výpadek a 120 s celkem (`awayMs`), heartbeat 10 s. Klient: `retryAfterLoss`, `queueGen`, `startState` (`GAME_MULLIGAN.start`), kód 4001 při zavření appky. PROTOCOL_VERSION beze změny, starý klient i server fungují dál.
+- **Okno hráče**: společný `PlayerInfoPanel` (GameOverlay.kt) pro statistiky v zápase i úvod versus, souměrný podle osy; `PlayerStatsBlock` zrušen, `ArenaPortrait(name = null)` = portrét bez jmenovky.
+- **Zahození jen do stran**: `HandDrag.zoneOf` už nemá spodní zónu, záře dole pryč, upravené nápovědy (cs, en, tutoriál, tipy).

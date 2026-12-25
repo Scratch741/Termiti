@@ -217,6 +217,8 @@ internal fun BoxScope.CostTypeIcon(type: ResourceType, k: Float = 1f, x: Float =
  */
 object CardPreview {
     var discard = 0; var wall = 0
+    /** Moje suroviny – hodnota karet s cenou X v Rozhodnutí. */
+    var resources: Map<ResourceType, Int> = emptyMap()
     /** Momentum: útočné karty zahrané v tomto tahu a bonus − malus poškození (Krvavý měsíc, Ochromení). */
     var attacks = 0; var dmgBonus = 0
     /** Posílení útoku mých karet (baseId → +N, Lich) a id mých karet (ruka, balíček, odhazovací balíček), kterých se týká. */
@@ -252,6 +254,13 @@ fun cardPreviewInput(card: Card, resources: Map<ResourceType, Int>): Int? {
         fx.any { it is CardEffect.MomentumAttack } -> CardPreview.attacks
         else -> null
     }
+}
+
+/** Hodnota patří k účinku při zahrání, tedy před „Zahození:“ (Živá hradba), jinak na konec popisu. */
+internal fun withValue(desc: String, value: String): String {
+    if (value.isEmpty()) return desc
+    val i = Regex("[\\s|]*\\*\\*(Zahození|Discard)").find(desc)?.range?.first ?: return desc + value
+    return desc.substring(0, i) + value + desc.substring(i)
 }
 
 /** [bonus] = bonus − malus poškození hrajícího (Krvavý měsíc, Ochromení); počítá se do všech útoků. */
@@ -561,7 +570,7 @@ private fun CardViewTextured(
             }
             // TextStyle s LineHeightStyle.Trim.Both = glyf přesně uprostřed boxu
             val costStyle = TextStyle(
-                fontFamily = ObsNum, fontSize = 9.sp,
+                fontFamily = ObsNum, fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -610,7 +619,7 @@ private fun CardViewTextured(
         ) {
             // Dlouhý popis se nevejde → písmo se plynule zmenší, dokud se nevejde celý (autoSize); bez useknutí „…“
             BasicText(
-                parseCardDesc(boostedDescription(card) + (card.playedValue ?: xPreviewSuffix(card, xPreview))),
+                parseCardDesc(withValue(boostedDescription(card), card.playedValue ?: xPreviewSuffix(card, xPreview))),
                 modifier = Modifier.fillMaxWidth().heightIn(max = 34.dp),
                 autoSize = TextAutoSize.StepBased(minFontSize = 4.5.sp, maxFontSize = 7.sp, stepSize = 0.25.sp),
                 overflow = TextOverflow.Ellipsis,
@@ -863,7 +872,7 @@ fun CardFullPreviewOverlay(
                     else                   -> Color.White
                 }
                 val costStyle = TextStyle(
-                    fontFamily = ObsNum, fontSize        = 20.sp,
+                    fontFamily = ObsNum, fontSize        = 24.sp,
                     fontWeight      = FontWeight.ExtraBold,
                     textAlign       = TextAlign.Center,
                     platformStyle   = PlatformTextStyle(includeFontPadding = false),
@@ -908,7 +917,7 @@ fun CardFullPreviewOverlay(
             ) {
                 // Dlouhý popis se nevejde → písmo se plynule zmenší, dokud se nevejde celý (autoSize); bez useknutí „…“
                 BasicText(
-                    parseCardDesc(boostedDescription(card) + (card.playedValue ?: xPreviewSuffix(card, xPreview))),
+                    parseCardDesc(withValue(boostedDescription(card), card.playedValue ?: xPreviewSuffix(card, xPreview))),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 76.dp),
                     autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 0.5.sp),
                     overflow = TextOverflow.Ellipsis,

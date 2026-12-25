@@ -244,7 +244,7 @@ private const val RUNE = 0x6EFFEB
 internal fun BattleFx.stoneTitan() {
     val c = if (dir > 0) pc else ec; val w = ownW(); val d = dir; val k = .60; val x = w.cx + d * 265; val R0 = .1; val EYES1 = .8; val SLAM = 1.3; val OUT = 2.2; val E = 2.75
     val p = Posed(this, I.kolos, k, x, d, GY + 8); p.open(); var t = 0.0; var st = 0; dimTo = .5; val l = light(x, GY - 200, 420, 0, RUNE); val H = 520 * k
-    val eye = p.at(503.0, 455.0)
+    val eye = p.at(492.0, 498.0)   // sklopená hlava: oči leží v dolní půlce obličeje
     snd(FxSnd.KAMEN, .9); snd(FxSnd.TEZKY, .6); at(EYES1) { snd(FxSnd.ZARE, .7) }
     fun rise() = eo(clamp((t - R0) / .7))
     cust({ g -> val a = clamp(t / .4) * clamp((E - t) / .4); g.add { g.alpha = .3 * a; g.blit(glow(0x2A8C82), x, GY - 170, 640, 560); g.alpha = .4 * a * clamp((t - EYES1) * 3); g.blit(glow(RUNE), x, GY, 560, 90) }; g.alpha = .9 * a; g.img(I.crackD, x - 230, GY - 26, 460, 74); g.alpha = 1.0 }, back = true) { t < E }
@@ -258,7 +258,16 @@ internal fun BattleFx.stoneTitan() {
             p.draw(g, 0.0, 1 - o, t, .0, 1 - sq * .6, 1 + sq, 0.0, tr, (1 - r) * H + 30 * o)
             g.c.restore()
             // oči: rozsvítí se, při úderu vzplanou
-            val q = clamp((t - EYES1) / .2) * (1 - o); if (q > 0) { val z = 1 + if (t > SLAM) .9 * kotlin.math.exp(-(t - SLAM) * 4) else 0.0; g.add { for (s in intArrayOf(-1, 1)) { g.alpha = .8 * q; g.blit(glow(RUNE), eye.x + s * 12, eye.y, 26 * z, 14 * z); g.alpha = q; g.blit(glow(0xF0FFFC), eye.x + s * 12, eye.y, 11, 5) } } }
+            val q = clamp((t - EYES1) / .2) * (1 - o)
+            if (q > 0) {
+                val z = 1 + if (t > SLAM) .9 * kotlin.math.exp(-(t - SLAM) * 4) else 0.0
+                // drží se hlavy: stejné zapření a propad jako tělo
+                val ex = x + (eye.x - x) * (1 - sq * .6) + d * tr; val by = GY + 8; val ey = by + (eye.y - by) * (1 + sq) + (1 - r) * H + 30 * o
+                for (s in intArrayOf(-1, 1)) g.at(ex + s * 12, ey, s * -.22, false) {
+                    g.alpha = .8 * q; g.oval(0, 0, 9, 4.5, 0xFF0A1210.toInt())      // tmavý důlek
+                    g.add { g.alpha = .8 * q; g.blit(glow(RUNE), 0, 0, 24 * z, 13 * z); g.alpha = q; g.blit(glow(0xF0FFFC), 0, 0, 13, 5) }
+                }
+            }
         }
         g.alpha = 1.0
     }) { dt ->

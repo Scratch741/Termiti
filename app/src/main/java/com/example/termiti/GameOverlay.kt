@@ -594,8 +594,7 @@ fun LostCardsOverlay(lostCards: List<CardHistoryEntry>, onDismiss: () -> Unit) {
 
 // ─── Statistiky hráče (online, klepnutí na avatar v horní liště) ──────────────
 /**
- * Okno se statistikami hráče nebo soupeře v online zápase: vlevo portrét s praporem jako na bojišti,
- * vpravo hodnocení a výsledky v módu zápasu a pasivní schopnosti s popisem.
+ * Okno se statistikami hráče nebo soupeře v online zápase, obsah viz [PlayerInfoPanel].
  * Data přišla se zahájením zápasu (MATCH_FOUND), nic se nenačítá.
  *
  * @param stats  výsledky v módu tohoto zápasu (null = první zápas v módu / neznámé)
@@ -625,29 +624,11 @@ fun OnlinePlayerStatsOverlay(
         DialogPanel(
             modifier = Modifier
                 .clickable(enabled = false, onClick = {})
-                .width(560.dp),
+                .width(500.dp),
             bottomPadding = 20.dp,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            DialogTitle(s.playerStatsTitle, fontSize = 20.sp)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                // Portrét s praporem – stejná sestava jako v rohu bojiště (prapor visí mimo rozměry portrétu)
-                Box(Modifier.size(width = 92.dp, height = 178.dp), contentAlignment = Alignment.TopCenter) {
-                    ArenaBanner(bannerSkinDrawable(bannerSkin), mirrored = !isMe)
-                    ArenaPortrait(avatar, name, isPlayer = isMe, active = true)
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Jméno, úroveň a mód zápasu
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                        CampaignTitle(name, fontSize = nameSize(name))
-                        Text(
-                            listOfNotNull(if (level >= 0) s.profileLevel.format(level) else null, modeLabel).joinToString("  ·  ").uppercase(),
-                            style = obsLabelStyle(9.sp, BronzeText, 1.sp).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)), maxLines = 1
-                        )
-                    }
-                    PlayerStatsBlock(rating, stats, abilities)
-                }
-            }
+            PlayerInfoPanel(name, avatar, level, modeLabel, isMe, rating, stats, abilities, bannerSkin)
             ObsButton(
                 text     = s.close,
                 modifier = Modifier.height(34.dp),
@@ -660,40 +641,65 @@ fun OnlinePlayerStatsOverlay(
 }
 
 /**
- * Výsledky v módu zápasu a pasivní schopnosti s popisem – okno statistik a úvod „versus“.
- * [compact] = úzký sloupec: bez dlaždice s počtem her a bez nadpisu schopností.
+ * Okno hráče – statistiky v zápase i úvod „versus“. Všechno je souměrné podle svislé osy: nahoře řádek
+ * s portrétem, jménem a úrovní, pod ním prapor uprostřed a výsledky po jeho stranách
+ * (vlevo hodnocení a výhry, vpravo úspěšnost a prohry), dole poměr výher a schopnosti vedle sebe.
+ * [mirrored] = portrét vpravo od jména (soupeř ve „versus“, ať se obě okna zrcadlí).
  */
 @Composable
-internal fun ColumnScope.PlayerStatsBlock(rating: Int?, stats: OnlineModeStats?, abilities: List<PassiveAbility>, compact: Boolean = false) {
+internal fun ColumnScope.PlayerInfoPanel(
+    name: String, avatar: String, level: Int, modeLabel: String?, isMe: Boolean, rating: Int?, stats: OnlineModeStats?,
+    abilities: List<PassiveAbility>, bannerSkin: String, mirrored: Boolean = false
+) {
     val s = LocalStrings.current
     val played = stats?.takeIf { it.games > 0 }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        StatTile(R.drawable.star_icon, rating?.toString() ?: "–", s.statRating, Modifier.weight(1f))
-        if (played != null) {
-            if (!compact) StatTile(R.drawable.card_icon, "${played.games}", s.profileGames, Modifier.weight(1f))
-            StatTile(R.drawable.trophy_icon, "${played.winRate} %", s.profileWinRate, Modifier.weight(1f))
-        } else Box(Modifier.weight(if (compact) 1f else 2f).height(50.dp), contentAlignment = Alignment.Center) {
-            Text(s.vsFirstGame, color = StatsMuted, fontSize = 11.sp, textAlign = TextAlign.Center)
+    // Hlavička: skupina portrét + jméno se středí jako celek
+    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (!mirrored) ArenaPortrait(avatar, null, isPlayer = isMe, active = true)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            CampaignTitle(name, fontSize = nameSize(name) * 1.15f, gradient = if (isMe) TitleTeal else TitleBlood)
+            Text(
+                listOfNotNull(if (level >= 0) s.profileLevel.format(level) else null, modeLabel).joinToString("  ·  "),
+                style = obsLabelStyle(11.sp, BronzeText, 0.8.sp).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)), maxLines = 1
+            )
         }
+        if (mirrored) ArenaPortrait(avatar, null, isPlayer = isMe, active = true)
     }
-    if (played != null) WinLossBar(played)
+    BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
 
-    if (compact) BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
-    else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(s.statAbilities.uppercase(), style = obsLabelStyle(10.sp, BronzeText, 1.5.sp).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)))
-        BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatTile(R.drawable.star_icon, rating?.toString() ?: "–", s.statRating, Modifier.fillMaxWidth())
+            CountTile("${played?.wins ?: 0}", s.profileWins, Color(0xFF8FDB97))
+        }
+        WavingBanner(bannerSkinDrawable(bannerSkin), phase = if (isMe) 0f else 2.1f, Modifier.size(58.dp, 106.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatTile(R.drawable.trophy_icon, if (played != null) "${played.winRate} %" else "–", s.profileWinRate, Modifier.fillMaxWidth())
+            CountTile("${played?.losses ?: 0}", s.profileLosses, Color(0xFFF0857D))
+        }
     }
-    if (abilities.isEmpty()) Text(s.vsNoAbilities, color = StatsMuted, fontSize = 10.sp)
-    else abilities.forEach { a ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(28.dp).forgedDisc(), contentAlignment = Alignment.Center) {
-                Image(painterResource(a.iconRes), contentDescription = null, modifier = Modifier.size(17.dp))
-            }
-            Column {
-                Text(a.localizedTitle(), style = obsLabelStyle(11.sp, ObsText, 0.3.sp), maxLines = 1)
-                Text(a.localizedDescription(), color = StatsMuted, fontSize = 9.sp, lineHeight = 11.sp)
+    if (played != null) WinLossBar(played, showGames = modeLabel != null) else Text(s.vsFirstGame, color = StatsMuted, fontSize = 10.sp, textAlign = TextAlign.Center)
+
+    if (abilities.isEmpty()) Text(s.vsNoAbilities, color = StatsMuted, fontSize = 10.sp, textAlign = TextAlign.Center)
+    else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+        abilities.take(2).forEach { a ->
+            Column(Modifier.weight(1f, fill = abilities.size > 1), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Image(painterResource(a.iconRes), contentDescription = null, modifier = Modifier.size(15.dp))
+                    Text(a.localizedTitle(), style = obsLabelStyle(11.sp, ObsText, 0.3.sp), maxLines = 1)
+                }
+                Text(a.localizedDescription(), color = StatsMuted, fontSize = 9.sp, lineHeight = 11.sp, textAlign = TextAlign.Center)
             }
         }
+    }
+}
+
+/** Počet výher nebo proher: stejné pole jako [StatTile], místo ikony nese význam barva čísla. */
+@Composable
+private fun CountTile(value: String, label: String, color: Color) = TexturedPanel(R.drawable.plain_button, Modifier.fillMaxWidth().height(50.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(value, style = obsLabelStyle(16.sp, color), maxLines = 1)
+        Text(label.uppercase(), style = obsLabelStyle(7.5.sp, ObsTextMuted, letterSpacing = 0.6.sp), maxLines = 1)
     }
 }
 
@@ -705,21 +711,21 @@ private val StatsMuted = Color(0xFFCDBFA8)
 
 /** Poměr výher (zeleně zleva) a proher (červeně zprava) v jedné drážce; mezera uprostřed = remízy. */
 @Composable
-private fun WinLossBar(stats: OnlineModeStats) {
+private fun WinLossBar(stats: OnlineModeStats, showGames: Boolean) {
     val s = LocalStrings.current
     val win = Color(0xFF5FB56A); val loss = Color(0xFFC2463F)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("${s.profileWins}  ${stats.wins}", color = Color(0xFF8FDB97), fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            if (stats.draws > 0) Text("${s.statDraws}  ${stats.draws}", color = StatsMuted, fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("${s.profileLosses}  ${stats.losses}", color = Color(0xFFF0857D), fontFamily = ObsNum, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Box(Modifier.fillMaxWidth().height(8.dp).drawBehind {
             val g = stats.games.toFloat()
             drawGauge(win, 0f, stats.wins / g)
             // Druhá výplň bez vlastní drážky – ta už je nakreslená
             if (stats.losses > 0) clipRect(left = size.width * (1f - stats.losses / g)) { drawGauge(loss, 1f - stats.losses / g, 1f) }
         })
+        // V nižším okně „versus“ dostane místo popis schopností
+        if (showGames) Text(
+            listOfNotNull("${s.profileGames}  ${stats.games}", if (stats.draws > 0) "${s.statDraws}  ${stats.draws}" else null).joinToString("   ·   "),
+            color = StatsMuted, fontFamily = ObsNum, fontSize = 10.sp, fontWeight = FontWeight.Bold
+        )
     }
 }
 

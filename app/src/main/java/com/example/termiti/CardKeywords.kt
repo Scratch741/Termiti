@@ -41,7 +41,7 @@ private fun CardKeyword.text(s: AppStrings): String = when (this) {
 private fun CardEffect.keywords(): List<CardKeyword> = when (this) {
     // CURSED_GATE je aura, která soupeři rozdává kletby – vysvětlí se obojí
     is CardEffect.AddAura -> if (onOpponent) listOf(CardKeyword.CURSE) else listOfNotNull(CardKeyword.AURA, CardKeyword.CURSE.takeIf { kind == "CURSED_GATE" })
-    is CardEffect.RandomAura, is CardEffect.RandomAuraCard, is CardEffect.DrawAuraCard, is CardEffect.ExtendAuras,
+    is CardEffect.RandomAura, is CardEffect.RandomAuraCard, is CardEffect.DrawAuraCard, is CardEffect.ExtendAuras, is CardEffect.Ward,
     is CardEffect.DispelRandomAura -> listOf(CardKeyword.AURA)
     is CardEffect.DecisionStealAura -> listOf(CardKeyword.DECISION, CardKeyword.AURA)
     is CardEffect.DecisionCastAura -> listOf(CardKeyword.DECISION, if (curse) CardKeyword.CURSE else CardKeyword.AURA)

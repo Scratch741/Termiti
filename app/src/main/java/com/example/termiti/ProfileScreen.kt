@@ -380,7 +380,7 @@ private fun LookZoom(tab: LookTab, id: String, onDismiss: () -> Unit) {
 
 /** Panel s herní texturou jako podkladem – velikost určuje obsah / modifier, ne textura. */
 @Composable
-private fun TexturedPanel(
+internal fun TexturedPanel(
     @DrawableRes textureRes: Int,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.Center,

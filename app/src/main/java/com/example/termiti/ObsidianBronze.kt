@@ -65,10 +65,13 @@ internal val ObsCinzel = FontFamily(
     Font(R.font.cinzel, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600)))
 )
 
-/** Cinzel pro čísla a krátké popisky v kroužcích a tabulkách: číslice stojí přesně uprostřed řádku (tools/pismo_cisla.py). */
+/** Cinzel pro čísla a krátké popisky v kroužcích a tabulkách: číslice stojí přesně uprostřed řádku (tools/pismo_cisla.py).
+ * Každá tloušťka tu musí být vypsaná, jinak se Bold i ExtraBold vykreslí jako SemiBold. */
 @OptIn(ExperimentalTextApi::class)
 internal val ObsNum = FontFamily(
-    Font(R.font.cinzel_num, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600)))
+    Font(R.font.cinzel_num, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.cinzel_num, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.cinzel_num, weight = FontWeight.ExtraBold, variationSettings = FontVariation.Settings(FontVariation.weight(900)))
 )
 
 private fun Color.lit(k: Float) = Color(
@@ -216,7 +219,7 @@ internal fun BronzeMedallion(label: String, size: Dp = 20.dp, color: Color? = nu
         Text(
             label,
             style = TextStyle(
-                color = if (color == null) ObsText else Color.White, fontFamily = ObsNum, fontSize = (size.value * 0.5f).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                color = if (color == null) ObsText else Color.White, fontFamily = ObsNum, fontSize = (size.value * 0.55f).sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
             )

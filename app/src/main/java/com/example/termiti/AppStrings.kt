@@ -390,10 +390,8 @@ class AppStrings(
     val bannerDragon: String by values
     val profileWinsOnline: String by values
     val profileWinRate: String by values
-    val playerStatsTitle: String by values
     val statRating: String by values
     val statDraws: String by values
-    val statAbilities: String by values
     val cardEffectsLabel: String by values
     val cardEffectsOn: String by values
     val cardEffectsOff: String by values
@@ -690,6 +688,8 @@ class AppStrings(
     val onlineWaitReconnect: String by values
     val onlineConnLost: String by values
     val onlineReconnecting: String by values
+    val onlineResuming: String by values
+    val onlineGameGone: String by values
     val onlineYouFirst: String by values
     val onlineOppFirst: String by values
     val onlineGameOver: String by values

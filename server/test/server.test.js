@@ -54,7 +54,7 @@ async function join(name, extra = {}) {
   sockets.push(c);
   await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; });
   c.send({ type: 'JOIN', protocolVersion: 1, name, deviceId: 'dev-' + name, ...extra });
-  await c.next('WELCOME');
+  c.welcome = await c.next('WELCOME');
   return c;
 }
 
@@ -81,9 +81,9 @@ test('lhůta na návrat se počítá pro každou hru znovu', async () => {
   a = await join('Ada');
   await b.next('OPPONENT_RECONNECTED');
 
-  // druhý výpadek ve STEJNÉ hře lhůtu neobnoví
+  // druhý výpadek ve STEJNÉ hře: počítá se jen čas, kdy hráč opravdu chyběl
   drop(a);
-  assert.ok((await b.next('OPPONENT_DISCONNECTED')).timeoutSec <= 58);
+  assert.equal((await b.next('OPPONENT_DISCONNECTED')).timeoutSec, 60);
   a = await join('Ada');
   await b.next('OPPONENT_RECONNECTED');
 
@@ -96,6 +96,26 @@ test('lhůta na návrat se počítá pro každou hru znovu', async () => {
   drop(a);
   assert.equal((await b.next('OPPONENT_DISCONNECTED')).timeoutSec, 60);
   b.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
+  await b.next('GAME_OVER');
+});
+
+test('vstup do lobby s rozehranou hrou vrátí hráče do ní i se soupeřem, i po změně přezdívky', async () => {
+  let a = await join('Eva');
+  const b = await join('Filip');
+  assert.equal(a.welcome.inGame, false);
+  const { found } = await match(a, b);
+  drop(a);
+  await b.next('TURN_PAUSED');
+  a = await join('Eva Nova', { deviceId: 'dev-Eva' });
+  assert.equal(a.welcome.inGame, true);
+  const r = await a.next('GAME_RESUME');
+  assert.equal(r.gameId, found[0].gameId);
+  assert.equal(r.opponentName, 'Filip');
+  assert.ok((await a.next('GAME_STATE')).myState.hand.length > 0);
+  await b.next('OPPONENT_RECONNECTED');
+  a.send({ type: 'GAME_ACTION', gameId: 'neni', action: 'END_TURN' });
+  assert.equal((await a.next('GAME_ERROR')).code, 'GAME_GONE');
+  a.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
   await b.next('GAME_OVER');
 });
 

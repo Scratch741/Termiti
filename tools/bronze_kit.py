@@ -324,7 +324,7 @@ sheet.convert('RGB').save(os.path.join(OUTDIR, 'bronze_kit.png'))
 
 # ── List 2: ukázka obrazovky Profil (návrhové rozlišení 1560×720) ─────────────
 W2, H2 = 1560, 720
-scr = Image.open(ROOT + 'app/src/main/res/drawable/menu_bg.png').convert('RGBA').resize((W2, H2), Image.LANCZOS)
+scr = Image.open(ROOT + 'tools/menu_src/menu_bg.png').convert('RGBA').resize((W2, H2), Image.LANCZOS)
 scr = Image.fromarray((np.asarray(scr).astype(np.float32) * [0.55, 0.55, 0.55, 1]).astype(np.uint8), 'RGBA')
 d2 = ImageDraw.Draw(scr)
 main = panel(980, 640)

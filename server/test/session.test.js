@@ -485,10 +485,16 @@ test('dotyk karty v ruce vidí soupeř jako pořadí, ne kartu, a odpočet se ne
   const card = g.state.A.hand[2];
   g.handleAction('A', 'HAND_FOCUS', { cardId: card.id });
   g.handleAction('A', 'HAND_FOCUS', { cardId: card.id });
+  g.handleAction('A', 'HAND_FOCUS', { cardId: card.id, mode: 'play' });
+  g.handleAction('A', 'HAND_FOCUS', { cardId: card.id, mode: 'discard' });
+  g.handleAction('A', 'HAND_FOCUS', { cardId: card.id, mode: 'cokoli' });
   g.handleAction('A', 'HAND_FOCUS', { cardId: '' });
   g.handleAction('B', 'HAND_FOCUS', { cardId: g.state.B.hand[0].id });   // i mimo tah
-  assert.deepEqual(b.sent, [{ type: 'OPPONENT_FOCUS', idx: 2 }, { type: 'OPPONENT_FOCUS', idx: -1 }]);
-  assert.deepEqual(a.sent, [{ type: 'OPPONENT_FOCUS', idx: 0 }]);
+  assert.deepEqual(b.sent, [
+    { type: 'OPPONENT_FOCUS', idx: 2, mode: 'look' }, { type: 'OPPONENT_FOCUS', idx: 2, mode: 'play' },
+    { type: 'OPPONENT_FOCUS', idx: 2, mode: 'discard' }, { type: 'OPPONENT_FOCUS', idx: 2, mode: 'look' },
+    { type: 'OPPONENT_FOCUS', idx: -1, mode: 'look' }]);
+  assert.deepEqual(a.sent, [{ type: 'OPPONENT_FOCUS', idx: 0, mode: 'look' }]);
   assert.equal(g._turnTimer, timer);
 });
 
@@ -511,4 +517,51 @@ test('vybraná karta při plné ruce skončí v odkládacím balíčku, neztrat�
     assert.equal(s.hand.length, 8, type);
     assert.equal(s.discardPile.length, 1, type);
   }
+});
+
+test('výpadek soupeře zastaví čas hráče na tahu a po návratu běží odtud, kde stál', () => {
+  const { g, a, b } = startGame();
+  g.handleAction('A', 'TURN_READY', {});
+  g.turnStartedAt -= 10000;                      // 10 s tahu už uběhlo
+  const before = g._buildTimerFor('A').turnRemainingMs;
+  a.sent.length = 0;
+  g.playerAway('B');
+  assert.equal(g._turnTimer, null);
+  const p = lastMsg(a, 'TURN_PAUSED');
+  assert.equal(p.turnPaused, true);
+  assert.ok(Math.abs(p.turnRemainingMs - before) < 50);
+  g._frozen.at -= 30000;                         // soupeř byl pryč půl minuty
+  g.resendStateTo('B', b);
+  assert.ok(g._turnTimer);
+  const t = lastMsg(a, 'TURN_TIMER');
+  assert.equal(t.turnPaused, false);
+  assert.ok(Math.abs(t.turnRemainingMs - before) < 50);
+  assert.equal(lastMsg(b, 'GAME_STATE').turnPaused, false);
+});
+
+test('výpadek v rezervě: rezerva se neztratí a akce vyslaná během výpadku čas zase zastaví', () => {
+  const { g, a, b } = startGame();
+  g.handleAction('A', 'TURN_READY', {});
+  g._resumeTurnTimer(0); clearTimeout(g._turnTimer);
+  g.timebankStartedAt = Date.now() - 20000;
+  g.playerAway('B');
+  assert.ok(Math.abs(g._buildTimerFor('A').timebankMeMs - 40000) < 50);
+  g.handleAction('A', 'SKIP_TURN', {});
+  assert.equal(g.activeSide, 'B');
+  assert.ok(g._frozen && !g._turnTimer && !g._readyTimer);
+  g.resendStateTo('B', b);
+  assert.ok(!g._frozen && g._turnTimer);
+  assert.ok(g.timebank.A >= 39 && g.timebank.A <= 40, String(g.timebank.A));
+});
+
+test('výpadek během Rozhodnutí: lhůta na výběr stojí', () => {
+  const { g, a, b } = startGame();
+  playCard(g, '192');
+  const left = g.pendingDecision.deadline - Date.now();
+  g.playerAway('B');
+  assert.equal(g._decisionTimer, null);
+  g._frozen.at -= 30000; g._decisionStartedAt -= 30000; g.pendingDecision.deadline -= 30000;
+  g.resendStateTo('B', b);
+  assert.ok(g._decisionTimer);
+  assert.ok(Math.abs(g.pendingDecision.deadline - Date.now() - left) < 50);
 });

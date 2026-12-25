@@ -112,8 +112,8 @@ fun NewBattlefield(
     modifier: Modifier = Modifier,
     revealedAiCard: Card? = null,     // karta zahrána soupeřem
     revealedAiCardIdx: Int? = null,   // původní index v ruce (před zahráním)
-    /** Online: karta v ruce soupeře, které se právě dotýká (vysune se), null = žádná. */
-    oppFocusIdx: Int? = null,
+    /** Online: karta v ruce soupeře, kterou právě drží nebo má zvětšenou, null = žádná. */
+    oppFocus: OppFocus? = null,
     // Ordered fronta karet ztracených ze soupeřovy ruky (spálené/ukradené hráčem) –
     // offline GameViewModel.aiHandLossLog, online OnlineLobbyViewModel.opponentHandLoss.
     oppLossQueue: List<CardHistoryEntry> = emptyList(),
@@ -183,6 +183,9 @@ fun NewBattlefield(
 
         // ── AI ruka (nahoře) – animovaná: nové ruby přilétají, po zahrání se sesune ──
         val aiStripH = 46.dp
+        // Poslední zahraná karta – aréna: střed volného prostoru mezi vějířem soupeře (spodek ~78 dp) a horní hranou mé ruky
+        val cardTopY = if (arena) (78.dp + maxHeight - 154.dp) / 2 - scaledH / 2
+                       else aiStripH + (maxHeight - aiStripH - scaledH) / 2
         val showReveal = revealedAiCard != null && revealedAiCardIdx != null
         val aiHandSize = aiState.hand.size
 
@@ -202,6 +205,16 @@ fun NewBattlefield(
         // Poslední známé pozice rubů + overlay pro ghost efekt spálené/ukradené karty
         val aiSlotRects = remember { mutableMapOf<Int, Rect>() }
         val lossFx      = LocalFlightOverlay.current
+        // Zvětšení a natočení rubů (aiSlotRects je nezná) a odkud odešla poslední zahraná/zahozená karta
+        val aiSlotPose  = remember { mutableMapOf<Int, Pair<Float, Float>>() }
+        fun poseOf(key: Int): OppFrom? = aiSlotRects[key]?.let { r -> val p = aiSlotPose[key]; OppFrom(r.center, r.width * (p?.first ?: 1f), p?.second ?: 0f) }
+        val playedFrom  = remember { arrayOfNulls<Pair<String, OppFrom>>(1) }
+        // Rub, který už letí na hromádku, ale stav hry ho v ruce ještě má (offline)
+        var aiGoneKey by remember { mutableStateOf<Int?>(null) }
+        LaunchedEffect(aiGoneKey) { if (aiGoneKey != null) { delay(4000L); aiGoneKey = null } }
+        // Držená karta se pamatuje podle rubu, ne podle pořadí: po zahrání se ruka posune
+        var aiFocusKey by remember { mutableStateOf<Int?>(null) }
+        LaunchedEffect(oppFocus) { aiFocusKey = oppFocus?.let { aiSlotIds.getOrNull(it.idx) } }
         LocalBattleFx.current?.let { h -> androidx.compose.runtime.SideEffect { h.oppHand = { aiSlotRects.values.toList() } } }
         // Kurzor do oppLossQueue – konzumováno FIFO, jedna položka na jeden odebraný slot.
         var oppLossCursor by remember { mutableIntStateOf(0) }
@@ -281,8 +294,10 @@ fun NewBattlefield(
                     val removeAt = revealedAiCardIdx?.takeIf { played && it < aiSlotIds.size }
                         ?: lossSlotKeys.firstNotNullOfOrNull { k -> aiSlotIds.indexOf(k).takeIf { it >= 0 } }
                         ?: aiSlotIds.indices.random()
+                    val byPlay = played && revealedAiCardIdx != null
                     played = false
                     val removedKey = aiSlotIds[removeAt]
+                    if (byPlay && aiPlayKey != null) poseOf(removedKey)?.let { playedFrom[0] = aiPlayKey to it }
                     aiSlotIds.removeAt(removeAt)
                     lossSlotKeys.remove(removedKey)
                     // Rub zmizel bez odhalení + poslední akce = spálení/krádež →
@@ -316,9 +331,10 @@ fun NewBattlefield(
                             }
                         }
                     }
-                    aiSlotRects.remove(removedKey)
+                    aiSlotRects.remove(removedKey); aiSlotPose.remove(removedKey)
                 }
             }
+            aiGoneKey = null
             if (aiSlotIds.size < aiHandSize) {
                 // Líznutí: přidej nové klíče na konec a označ je pro fly-in animaci
                 val new = mutableSetOf<Int>()
@@ -376,11 +392,25 @@ fun NewBattlefield(
                 val item = stripItems[stripIdx]
                 key(item) {
                     val slot = fanSlot(stripIdx, nItems, oStep, oRadius, oCx, oCy, down = false)
-                    val ax by animateFloatAsState(slot.x, fanSpec, label = "oppFanX")
-                    val ay by animateFloatAsState(slot.y, fanSpec, label = "oppFanY")
-                    val ar by animateFloatAsState(slot.rot, fanSpec, label = "oppFanRot")
-                    // Karta, které se soupeř právě dotýká (jen online): vysune se z vějíře ke středu
-                    val pull by animateFloatAsState(if (stripIdx == oppFocusIdx) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium), label = "oppPull")
+                    // Co s kartou soupeř právě dělá (jen online): povytažená z vějíře / u hromádky, chce ji
+                    // zahrát / vedle ruky, chce ji zahodit
+                    val hold = if (item == aiFocusKey) oppFocus?.hold else null
+                    val tx = with(dens) { when (hold) {
+                        OppHold.PLAY    -> oCx + (scaledW / 2 + backW * 0.62f + 16.dp).toPx()
+                        OppHold.DISCARD -> oCx + (oStepDp * (nItems - 1) / 2 + backW * 1.5f + 14.dp).toPx()
+                        else            -> slot.x
+                    } }
+                    val ty = with(dens) { when (hold) {
+                        OppHold.PLAY    -> (cardTopY + scaledH * 0.42f).toPx()
+                        OppHold.DISCARD -> 52.dp.toPx()
+                        OppHold.LOOK    -> slot.y + 24.dp.toPx()
+                        null            -> slot.y
+                    } }
+                    val ax by animateFloatAsState(tx, fanSpec, label = "oppFanX")
+                    val ay by animateFloatAsState(ty, fanSpec, label = "oppFanY")
+                    val ar by animateFloatAsState(when (hold) { OppHold.PLAY -> 6f; OppHold.DISCARD -> 14f; else -> slot.rot }, fanSpec, label = "oppFanRot")
+                    val asc by animateFloatAsState(when (hold) { OppHold.PLAY -> 1.24f; OppHold.DISCARD, OppHold.LOOK -> 1.1f; null -> 1f }, fanSpec, label = "oppFanScale")
+                    val cross by animateFloatAsState(if (hold == OppHold.DISCARD) 1f else 0f, tween(180), label = "oppFanCross")
                     run {
                         val slotKey   = item
                         val appearIdx = remember(slotKey) {
@@ -402,7 +432,7 @@ fun NewBattlefield(
                         ArenaCardBack(
                             resId    = opponentCardBackResId,
                             modifier = Modifier
-                                .offset { IntOffset((ax - oHalfW).roundToInt(), (ay - oHalfH + 20.dp.toPx() * pull).roundToInt()) }
+                                .offset { IntOffset((ax - oHalfW).roundToInt(), (ay - oHalfH).roundToInt()) }
                                 .size(backW, backH)
                                 .onGloballyPositioned { c ->
                                     flyStartPx = c.findRootCoordinates().size.width - c.positionInRoot().x
@@ -417,15 +447,26 @@ fun NewBattlefield(
                                         translationX = p * (deck.center.x - (backPos.x + size.width / 2f))
                                         translationY = p * (deck.center.y - (backPos.y + size.height / 2f))
                                         rotationZ    = ar * (1f - p)
-                                        val sc = 1f + (deck.width / size.width - 1f) * p
+                                        val sc = asc + (deck.width / size.width - asc) * p
                                         scaleX = sc; scaleY = sc
                                     } else {
+                                        scaleX = asc; scaleY = asc
                                         val startX = if (flyStartPx > 0f) flyStartPx else 600.dp.toPx()
                                         translationX = p * startX
                                         rotationZ    = ar + p * 10f
                                     }
+                                    aiSlotPose[slotKey] = asc to ar
+                                    if (aiGoneKey == slotKey) alpha = 0f
                                 }
                                 .then(if (conjMask != null) Modifier.conjured(conj, conjMask) else Modifier)
+                        )
+                        // Chce ji zahodit: křížek jako na zahozené kartě
+                        if (cross > 0f && aiGoneKey != slotKey) Image(
+                            painterResource(R.drawable.cross_icon), contentDescription = null,
+                            modifier = Modifier
+                                .offset { IntOffset((ax - 13.dp.toPx()).roundToInt(), (ay - 13.dp.toPx()).roundToInt()) }
+                                .size(26.dp)
+                                .graphicsLayer { alpha = cross; rotationZ = ar }
                         )
                     }
                 }
@@ -612,9 +653,6 @@ fun NewBattlefield(
         )
 
         // ── Poslední zahraná karta – vycentrovaná ve volné ploše pod AI stripem ──
-        // Aréna: střed volného prostoru mezi vějířem soupeře (spodek ~78 dp) a horní hranou mé ruky
-        val cardTopY = if (arena) (78.dp + maxHeight - 154.dp) / 2 - scaledH / 2
-                       else aiStripH + (maxHeight - aiStripH - scaledH) / 2
         // Statický slot drží STABILNÍ zobrazení – aktualizuje se jen když karta
         // skutečně "dopadne" (u hráče po letu, u soupeře hned). Bez toho by
         // vznikala díra v discardu po dobu letu nové karty.
@@ -622,6 +660,8 @@ fun NewBattlefield(
         var displayCard         by remember { mutableStateOf(lastCard) }
         var displayAction       by remember { mutableStateOf(lastCardAction) }
         var displayIsPlayer     by remember { mutableStateOf(lastCardIsPlayer) }
+        // Odkud ze soupeřovy ruky vrchní karta přiletěla (null = neví se, jen se objeví shora)
+        var displayFrom         by remember { mutableStateOf<OppFrom?>(null) }
 
         // ── Nahlédnutí pod vrchní kartu ───────────────────────────────────────
         // Karty, které ležely nahoře před tou současnou (nejnovější první, max PILE_PEEK_MAX).
@@ -659,6 +699,9 @@ fun NewBattlefield(
                     pileUnder.add(0, PileEntry(prev, displayAction, displayIsPlayer))
                     while (pileUnder.size > PILE_PEEK_MAX) pileUnder.removeAt(pileUnder.lastIndex)
                 }
+                if (prev?.id != c.id) displayFrom = if (lastCardIsPlayer || !arena) null
+                    else playedFrom[0]?.takeIf { it.first == c.id }?.second
+                        ?: revealedAiCardIdx?.takeIf { revealedAiCard?.id == c.id }?.let { aiSlotIds.getOrNull(it) }?.let { k -> poseOf(k)?.also { aiGoneKey = k } }
                 displayCard     = c
                 displayAction   = lastCardAction
                 displayIsPlayer = lastCardIsPlayer
@@ -696,7 +739,7 @@ fun NewBattlefield(
         val flyKey = "${displayCard?.id}|${displayIsPlayer}"
         val flyProgress = remember(flyKey) { Animatable(if (displayIsPlayer) 1f else 0f) }
         LaunchedEffect(flyKey) {
-            if (!displayIsPlayer) flyProgress.animateTo(1f, tween(220))
+            if (!displayIsPlayer) flyProgress.animateTo(1f, if (displayFrom != null) tween(OPP_FLIGHT_MS, easing = FastOutSlowInEasing) else tween(220))
         }
         val inspectPile by rememberUpdatedState(onInspectPile)
         val pileContent: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
@@ -730,6 +773,12 @@ fun NewBattlefield(
                 }
             }
             val shown = displayCard
+            val from  = displayFrom?.takeIf { !displayIsPlayer }
+            // Než soupeřova karta doletí, leží na hromádce ještě ta předchozí
+            val oppFlying by remember(flyKey) { androidx.compose.runtime.derivedStateOf { flyProgress.value < 1f } }
+            if (from != null && oppFlying && !fanOpen) pileUnder.firstOrNull()?.let {
+                PileCard(entry = it, scaledW = scaledW, scaledH = scaledH, natW = cardNatW, natH = cardNatH, cardScale = cardScale)
+            }
             if (shown != null) {
                 val ringColor = when (displayAction) {
                     CardAction.PLAYED    -> if (displayIsPlayer) TealLight else Crimson
@@ -752,6 +801,17 @@ fun NewBattlefield(
                                 alpha = slotAlpha
                                 scaleX = 1f
                                 scaleY = 1f
+                            } else if (from != null && flight?.target != null) {
+                                // Rub vyletí přesně odtud, kde ho soupeř měl, a cestou se otočí lícem
+                                val to = flight.target!!.center
+                                translationX += (from.center.x - to.x) * (1f - p)
+                                translationY  = (from.center.y - to.y) * (1f - p)
+                                val s = from.width / size.width + (1f - from.width / size.width) * p
+                                scaleX = s; scaleY = s
+                                rotationZ = from.rot * (1f - p)
+                                rotationY = oppFlip(p).let { if (it > 90f) it - 180f else it }
+                                cameraDistance = 14f
+                                alpha = slotAlpha
                             } else {
                                 val s = 0.55f + 0.45f * e
                                 scaleX = s
@@ -798,6 +858,9 @@ fun NewBattlefield(
                                 else -> Unit
                             }
                         }
+                    }
+                    if (from != null && oppFlying) Box(Modifier.matchParentSize().graphicsLayer { alpha = if (oppFlip(flyProgress.value) > 90f) 1f else 0f }) {
+                        CardBackArt(opponentCardBackResId, Modifier.matchParentSize())
                     }
                 }
             } else if (arena) {
@@ -869,6 +932,13 @@ private fun pileRingColor(action: CardAction?, isPlayer: Boolean): Color = when 
 }
 
 /** Starší karta z odhazovacího balíčku – stejný vzhled jako vrchní (rámeček, ikona zahození/spálení). */
+/** Odkud ze soupeřovy ruky karta odlétá: střed a šířka rubu (kořen okna, px) a natočení. */
+private class OppFrom(val center: androidx.compose.ui.geometry.Offset, val width: Float, val rot: Float)
+/** Let karty ze soupeřovy ruky na hromádku; efekt karty začíná hned po něm (FX_LEAD_MS). */
+private const val OPP_FLIGHT_MS = 340
+/** Natočení letící karty kolem svislé osy: 180° = rub, 0° = líc. */
+private fun oppFlip(p: Float) = 180f * (1f - ((p - 0.2f) / 0.55f).coerceIn(0f, 1f))
+
 @Composable
 private fun PileCard(
     entry: PileEntry,

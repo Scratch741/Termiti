@@ -11,7 +11,7 @@ scale = float(sys.argv[2]) if len(sys.argv) > 2 else 1.25
 head_frac = float(sys.argv[3]) if len(sys.argv) > 3 else 0.22   # kde v okně má být hlava mága
 head = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (520, 190)
 
-bg = Image.open(D + 'menu_bg.png').convert('RGB')
+bg = Image.open('tools/menu_src/menu_bg.png').convert('RGB')
 X0, Y0, X1, Y1, CH = 368, 87, 1371, 831, 40
 WW, WH = X1 - X0, Y1 - Y0
 

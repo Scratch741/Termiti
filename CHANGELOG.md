@@ -37,9 +37,10 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - S kódem balíčku se přenese i jeho název.
 
 ### Změněno
+- Neprůrazná magie má na kartě napsané „Aura (1)“, pravidla se nemění. Věčný plamen říká, že ji neprodlužuje.
 - Výsledek souboje v kampani má stejnou desku jako úvod před bojem, jen zrcadlově: vlevo příběh a odměna, vpravo velký portrét. Poražený soupeř zešedne a přes portrét se mu vypálí ohnivý šrám.
 - Tvorba balíčku: kroužek s cenou v seznamu karet má barvu suroviny, kterou karta stojí.
-- Čísla a počty (30/30 v balíčku, stránky, ceny, počty ve výpravě, žebříček, historie) mají stejné písmo jako zbytek hry.
+- Čísla a počty (30/30 v balíčku, stránky, ceny, počty ve výpravě, žebříček, historie) mají stejné písmo jako zbytek hry. Ceny na kartách jsou větší a tučnější.
 - Demoralizace má nový zvuk: klesající válečný roh.
 - Kamenická huť: krumpáč seká do kamenného kvádru, při zahrání i každé kolo.
 - Profil, záložka Vzhled: ikona, hrad, rub karet a prapor jsou ve sloupci vlevo i s náhledem toho, co máš nasazené.
@@ -67,6 +68,21 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Temný Lučištník a goblin lučištník střílejí Otrávenými šípy.
 
 ### Opraveno
+- Online: soupeřova karta je vidět, i když ji má zvětšenou v ruce; když ji chce zahrát, drží ji vedle odhazovací hromádky, a když ji chce zahodit, drží ji bokem s křížkem. (Vyžaduje nový server.)
+- Zahraná i zahozená karta soupeře letí z jeho ruky na hromádku a cestou se otočí lícem (online i offline).
+- Online: vstup do lobby sám pozná rozehranou hru a vrátí tě do ní se správným soupeřem, i po zavření a novém spuštění hry. (Vyžaduje nový server.)
+- Online: když soupeř vypadne, čas na tah i na Rozhodnutí stojí, dokud se nevrátí. (Vyžaduje nový server.)
+- Online: appka se vrací do hry celou minutu (dřív to po půl minutě vzdala), první pokus udělá hned a výpadek pozná do 20 sekund. Po výpadku v lobby nebo ve frontě se připojí sama a hledá dál.
+- Online: druhý výpadek ve hře už nedostane na návrat jen 5 sekund; počítá se jen čas, kdy hráč opravdu chyběl. (Vyžaduje nový server.)
+- Online: zavření hry ze seznamu aplikací už není okamžitá prohra, na návrat je minuta.
+- Online: hrad v Constructed má už při výměně karet 50, dřív na začátku hry „dorostl“ ze 30.
+- Zahazování tažením jde jen do stran. Karta stažená dolů se vrátí do ruky, takže ji při vracení nezahodíš omylem.
+- Hlášky o připojení mají stejné písmo jako zbytek hry.
+- Informace o hráči a soupeři (úvod zápasu i klepnutí na portrét) mají nové souměrné rozvržení: nahoře portrét, jméno a úroveň, uprostřed prapor a výsledky po jeho stranách.
+- Online: po návratu z výpadku se vždy ukážou karty i odpočet. Dřív mohl hráč na tahu zůstat s prázdnou rukou a bez času, i když soupeř viděl, jak mu čas ubíhá.
+- Aktuální číslo u Živé hradby stojí hned za útokem, ne až za Zahozením.
+- Rozhodnutí: karty s proměnlivou hodnotou (Nekromant, Živá hradba, Momentum, cena X) ukazují v závorce aktuální číslo stejně jako v ruce.
+- Prastarý kolos: svítící oči sedí v obličeji a hýbou se s hlavou.
 - Soupeř řízený počítačem počká, až mu líznutá karta doletí do ruky, a teprve pak zahraje.
 - Skrytá bomba: bomby v animaci padají do soupeřova balíčku, ne do ruky.
 - Plná ruka: vybraná karta z Rozhodnutí, která se do ruky nevejde, jde vždy do odkládacího balíčku, online i offline stejně. Dřív se v některých případech ztratila (online až po nasazení nového serveru).

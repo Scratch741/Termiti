@@ -1524,7 +1524,7 @@ fun CardPreview(card: Card) {
         ) {
             val costLabel = if (card.isXCost) "X" else "${card.cost}"
             val costStyle = TextStyle(
-                fontFamily = ObsNum, fontSize = 9.sp,
+                fontFamily = ObsNum, fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -1978,16 +1978,16 @@ private fun FullCardPreview(card: Card) {
                 val costStyle = TextStyle(fontFamily = ObsNum, platformStyle = PlatformTextStyle(includeFontPadding = false))
                 val costLabel = if (card.isXCost) "X" else "${card.cost}"
                 // Černý obrys – 4 posunuté kopie
-                Text(costLabel, color = Color.Black, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold,
+                Text(costLabel, color = Color.Black, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, modifier = Modifier.offset(x = (-2).dp), style = costStyle)
-                Text(costLabel, color = Color.Black, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold,
+                Text(costLabel, color = Color.Black, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, modifier = Modifier.offset(x = 2.dp), style = costStyle)
-                Text(costLabel, color = Color.Black, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold,
+                Text(costLabel, color = Color.Black, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, modifier = Modifier.offset(y = (-2).dp), style = costStyle)
-                Text(costLabel, color = Color.Black, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold,
+                Text(costLabel, color = Color.Black, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, modifier = Modifier.offset(y = 2.dp), style = costStyle)
                 // Bílá výplň
-                Text(costLabel, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold,
+                Text(costLabel, color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, style = costStyle)
             }
 

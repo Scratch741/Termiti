@@ -254,7 +254,7 @@ fun OnlineGameScreen(
                     )
                     Text(LocalStrings.current.onlineOppLeft.uppercase(), style = obsLabelStyle(17.sp, BronzeText, 1.sp))
                     BronzeDivider(Modifier.width(200.dp))
-                    Text(LocalStrings.current.onlineWaitReconnect, color = ObsText, fontSize = 13.sp)
+                    Text(LocalStrings.current.onlineWaitReconnect, style = obsLabelStyle(13.sp, ObsText))
                     Box(Modifier.padding(top = 2.dp), contentAlignment = Alignment.Center) {
                         BronzeMedallion("", size = 54.dp)
                         Text(
@@ -296,7 +296,7 @@ fun OnlineGameScreen(
                     )
                     Text(LocalStrings.current.onlineConnLost.uppercase(), style = obsLabelStyle(17.sp, BronzeText, 1.sp))
                     BronzeDivider(Modifier.width(200.dp))
-                    Text(LocalStrings.current.onlineReconnecting, color = ObsText, fontSize = 13.sp)
+                    Text(LocalStrings.current.onlineReconnecting, style = obsLabelStyle(13.sp, ObsText))
                 }
             }
         }
@@ -330,7 +330,7 @@ private fun OnlineGameplay(
     // Bomby, které ještě nevybuchly na obrazovce, zatím hrad neubírají
     val bombs by vm.bombShown
     val myPs  = gs.myState.toPlayerState().also { it.castleHP += bombs.first * vm.bombDamage }
-    CardPreview.discard = gs.myState.discardSize; CardPreview.wall = myPs.wallHP
+    CardPreview.resources = myPs.resources; CardPreview.discard = gs.myState.discardSize; CardPreview.wall = myPs.wallHP
     CardPreview.attacks = myPs.attackCardsThisTurn; CardPreview.dmgBonus = myPs.attackBonus - myPs.damageMalus
     CardPreview.boost = myPs.attackBoosts()
     // Moje karty: vše, co mi prošlo rukou (zahrané a zahozené Kostlivce ukazuje i odhazovací balíček posílené)
@@ -507,7 +507,7 @@ private fun OnlineGameplay(
             onMenu = { if (reviewMode) onShowResult() else showMenu = true },
             onLog  = { showLog = !showLog },
             onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
-            onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) }, onHold = { if (!isGameOver) vm.holdCard(it) },
+            onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) }, onHold = { id, mode -> if (!isGameOver) vm.holdCard(id, mode) },
             onEndTurn = { SoundManager.playMenuTap(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
             onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
         ) {
@@ -522,7 +522,7 @@ private fun OnlineGameplay(
                 modifier              = Modifier.fillMaxSize(),
                 revealedAiCard        = if (oppPlayedFromHand) lastCard else null,
                 revealedAiCardIdx     = if (oppPlayedFromHand) gs.oppState.lastPlayedIdx else null,
-                oppFocusIdx           = if (isGameOver) null else vm.oppFocusIdx.value,
+                oppFocus              = if (isGameOver) null else vm.oppFocus.value,
                 oppLossQueue          = oppHandLoss,
                 playerWinTarget       = gs.myWinTarget,
                 aiWinTarget           = gs.oppWinTarget,
@@ -837,7 +837,7 @@ private fun OnlineArena(
     showOppHand: Boolean,
     onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit,
     onMyStats: () -> Unit, onOppStats: () -> Unit,
-    onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onHold: (String?) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
+    onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onHold: (String?, String) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
     field: @Composable () -> Unit
 ) {
     val s = LocalStrings.current

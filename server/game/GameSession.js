@@ -284,10 +284,12 @@ class GameSession {
     this.timebank          = { A: TIMEBANK_SECONDS, B: TIMEBANK_SECONDS };
     this.turnStartedAt     = 0;   // kdy začal aktuální tah (fáze 1)
     this.timebankStartedAt = null; // null = ve fázi tahu; timestamp = ve fázi timebanku
-    this.handFocus         = { A: -1, B: -1 }; // karta v ruce, které se hráč dotýká (pořadí)
+    this.handFocus         = { A: { idx: -1 }, B: { idx: -1 } }; // karta v ruce, které se hráč dotýká (pořadí)
     this.turnPaused        = false; // nový tah čeká na TURN_READY (odpočet stojí)
     this._readyTimer       = null;
     this._turnTimer        = null;
+    this._away             = new Set(); // odpojení hráči (čeká se na návrat)
+    this._frozen           = null;      // čas zastavený kvůli výpadku, viz _freeze
 
     // Log of last actions (sent to both clients each state push)
     this.lastLog = [];
@@ -362,8 +364,7 @@ class GameSession {
 
     // Notify both clients
     this._mulliganStartedAt = Date.now();
-    this._send('A', { type: 'GAME_MULLIGAN', hand: this._serializeHand('A'), timeoutMs: MULLIGAN_TIMEOUT_MS });
-    this._send('B', { type: 'GAME_MULLIGAN', hand: this._serializeHand('B'), timeoutMs: MULLIGAN_TIMEOUT_MS });
+    for (const s of ['A', 'B']) this._send(s, { type: 'GAME_MULLIGAN', hand: this._serializeHand(s), timeoutMs: MULLIGAN_TIMEOUT_MS, start: this._startInfo(s) });
 
     // Auto-confirm after timeout if player hasn't responded
     for (const side of ['A', 'B']) {
@@ -373,6 +374,15 @@ class GameSession {
         this.handleMulligan(side, []);
       }, MULLIGAN_TIMEOUT_MS);
     }
+  }
+
+  /** Hrady a hradby na začátku hry – bojiště je vidět už pod výměnou karet, dřív než přijde první GAME_STATE. */
+  _startInfo(side) {
+    const opp = side === 'A' ? 'B' : 'A';
+    return {
+      myCastle: this.state[side].castleHP, myWall: this.state[side].wallHP, myTarget: this.winTarget[side],
+      oppCastle: this.state[opp].castleHP, oppWall: this.state[opp].wallHP, oppTarget: this.winTarget[opp]
+    };
   }
 
   // ── Mulligan ───────────────────────────────────────────────────────────────
@@ -483,6 +493,7 @@ class GameSession {
 
     this._startTurnTimerWhenReady();  // nejdřív nastav stav časovače, pak pošli stav
     this._sendStateBoth();
+    if (this._away.size) this._freeze();   // soupeř vypadl už při výměně karet
   }
 
   // ── Turn timer ─────────────────────────────────────────────────────────────
@@ -556,11 +567,59 @@ class GameSession {
 
   /** Hráč na tahu je připraven (nebo už hraje) → rozběhni odpočet a dej vědět oběma. */
   _turnReady(side) {
-    if (!this.turnPaused || side !== this.activeSide || this.phase !== 'playing') return;
+    if (this._frozen || !this.turnPaused || side !== this.activeSide || this.phase !== 'playing') return;
     this.turnPaused = false;
     this._clearReadyTimer();
     this._startTurnTimer();
     for (const s of ['A', 'B']) this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
+  }
+
+  // ── Výpadek spojení: čas stojí ─────────────────────────────────────────────
+  // Dokud se odpojený hráč nevrátí, soupeř nemůže hrát (kryje ho hláška), takže nesmí ubíhat ani jeho čas.
+  // Zneužít se to nedá: celkovou dobu odpojení hlídá lhůta na návrat v server.js.
+
+  playerAway(side) {
+    this._away.add(side);
+    this._freeze();
+  }
+
+  _freeze() {
+    if (this.phase !== 'playing' || this._frozen) return;
+    const t = this._buildTimerFor(this.activeSide);
+    this._frozen = { at: Date.now(), turnMs: t.turnRemainingMs, bankMs: t.timebankMeMs, running: !!this._turnTimer };
+    this._clearTurnTimer();
+    this._clearReadyTimer();
+    if (this._decisionTimer) { clearTimeout(this._decisionTimer); this._decisionTimer = null; }
+    for (const s of ['A', 'B']) if (!this._away.has(s))
+      this._send(s, { type: 'TURN_PAUSED', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
+  }
+
+  /** Čas běží dál přesně odtud, kde se zastavil. [back] = vracející se hráč (stav dostane zvlášť). */
+  _thaw(back = null) {
+    const f = this._frozen;
+    if (!f) return;
+    this._frozen = null;
+    if (this.phase !== 'playing') return;
+    if (this.turnPaused) { this._turnReady(this.activeSide); return; }
+    const stood = Date.now() - f.at;
+    const pd = this.pendingDecision;
+    if (pd) {
+      this.turnStartedAt += stood;
+      if (this._decisionStartedAt !== null) this._decisionStartedAt += stood;
+      pd.deadline = (pd.deadline || f.at) + stood;
+      const left = Math.max(5000, pd.deadline - Date.now());
+      this._decisionTimer = setTimeout(() => {
+        if (this.pendingDecision !== pd) return;
+        this.timebank[pd.side] = 0; this._decisionStartedAt = null; this._decisionTurnPhaseMs = null;
+        this._resolveDecision(pd.side, pd.convertFrom ? null : pd.options[0]?.id ?? null);
+      }, left);
+      if (pd.side !== back) this._send(pd.side, this._decisionRequest(pd, left));
+    } else if (f.running) {
+      this.timebank[this.activeSide] = f.bankMs / 1000;
+      this._resumeTurnTimer(f.turnMs);
+    }
+    for (const s of ['A', 'B']) if (s !== back)
+      this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
   }
 
   _clearTurnTimer() {
@@ -588,6 +647,8 @@ class GameSession {
 
   resendStateTo(side, newWs) {
     this.ws[side] = newWs;
+    this._away.delete(side);
+    if (!this._away.size) this._thaw(side);
     console.log(`[Reconnect ${this.gameId}] resendStateTo(${side}) phase=${this.phase} doneA=${this.mulliganDone.A} doneB=${this.mulliganDone.B}`);
 
     // Hra už skončila – hráč se reconnectoval poté, co mu GAME_OVER nedorazilo.
@@ -617,7 +678,7 @@ class GameSession {
       const mulliganElapsed   = this._mulliganStartedAt ? (Date.now() - this._mulliganStartedAt) : MULLIGAN_TIMEOUT_MS;
       const mulliganRemaining = Math.max(3000, MULLIGAN_TIMEOUT_MS - mulliganElapsed);
       this._send(side, { type: 'GAME_MULLIGAN', hand: this._serializeHand(side), timeoutMs: mulliganRemaining,
-                         done: this.mulliganDone[side] });
+                         done: this.mulliganDone[side], start: this._startInfo(side) });
       // Pokud soupeř už svůj mulligan dokončil, informuj reconnectujícího hráče,
       // aby věděl, že stačí jen potvrdit svůj vlastní výběr.
       const other = side === 'A' ? 'B' : 'A';
@@ -695,6 +756,13 @@ class GameSession {
       return;
     }
 
+    // Akce, která se minula s výpadkem soupeře: proveď ji s běžícím časem a pak ho zase zastav
+    if (this._frozen && action !== 'TURN_READY' && action !== 'HAND_FOCUS') {
+      this._thaw();
+      try { return this.handleAction(side, action, data); }
+      finally { if (this._away.size) this._freeze(); }
+    }
+
     // Klient doběhl animace začátku tahu → odpočet může běžet
     if (action === 'TURN_READY') {
       if (data.turn == null || data.turn === this.turnNumber) this._turnReady(side);
@@ -703,7 +771,7 @@ class GameSession {
     // Hráč se dotkl karty v ruce: soupeř uvidí vysunutý rub (jen pořadí, ne která karta to je).
     // Není to tah – nesmí hýbat odpočtem ani čekat na Rozhodnutí.
     if (action === 'HAND_FOCUS') {
-      this._setHandFocus(side, this.state[side].hand.findIndex(c => c.id === data.cardId));
+      this._setHandFocus(side, this.state[side].hand.findIndex(c => c.id === data.cardId), data.mode);
       return;
     }
     // Hráč hraje dřív, než nahlásil připravenost → odpočet začíná teď
@@ -741,8 +809,8 @@ class GameSession {
 
     try {
       switch (action) {
-        case 'PLAY_CARD':    this._setHandFocus(side, -1); this._handlePlayCard(side, data); break;
-        case 'DISCARD_CARD': this._setHandFocus(side, -1); this._handleDiscardCard(side, data); break;
+        case 'PLAY_CARD':    this._setHandFocus(side, -1, 'play'); this._handlePlayCard(side, data); break;
+        case 'DISCARD_CARD': this._setHandFocus(side, -1, 'discard'); this._handleDiscardCard(side, data); break;
         case 'END_TURN':     this._handleEndTurn(side); break;
         case 'SKIP_TURN':    this._handleSkipTurn(side); break;
         default:
@@ -753,11 +821,17 @@ class GameSession {
     }
   }
 
-  /** Pořadí karty v ruce, které se hráč dotýká (-1 = žádné) → soupeři, jen při změně. */
-  _setHandFocus(side, idx) {
-    if (this.handFocus[side] === idx) return;
-    this.handFocus[side] = idx;
-    this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_FOCUS', idx });
+  /**
+   * Pořadí karty v ruce, které se hráč dotýká (-1 = žádné) → soupeři, jen při změně.
+   * mode: 'look' = jen povytažená, 'play' / 'discard' = drží ji tam, kde by ji puštění zahrálo / zahodilo.
+   * S idx -1 mode říká, že karta z ruky opravdu odešla (rub se nemá vracet).
+   */
+  _setHandFocus(side, idx, mode) {
+    const m = mode === 'play' || mode === 'discard' ? mode : 'look';
+    const cur = this.handFocus[side];
+    if (cur.idx === idx && (idx < 0 || cur.mode === m)) return;
+    this.handFocus[side] = { idx, mode: m };
+    this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_FOCUS', idx, mode: m });
   }
 
   /**
@@ -2089,7 +2163,10 @@ class GameSession {
     let turnRemainingMs;
     let activeBankMs;
 
-    if (this.turnPaused) {
+    if (this._frozen) {
+      turnRemainingMs = this._frozen.turnMs;
+      activeBankMs    = this._frozen.bankMs;
+    } else if (this.turnPaused) {
       // Nový tah čeká na TURN_READY – odpočet stojí na plném čase
       turnRemainingMs = TURN_SECONDS * 1000;
       activeBankMs    = this.timebank[actSide] * 1000;
@@ -2109,7 +2186,7 @@ class GameSession {
     const isActivePlayer = side === actSide;
     return {
       turnRemainingMs,
-      turnPaused:    this.turnPaused,
+      turnPaused:    this.turnPaused || !!this._frozen,
       timebankMeMs:  isActivePlayer ? activeBankMs : oppBankMs,
       timebankOppMs: isActivePlayer ? oppBankMs    : activeBankMs
     };

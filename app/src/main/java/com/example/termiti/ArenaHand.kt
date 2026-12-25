@@ -126,8 +126,8 @@ fun ArenaHand(
     focusKey: String?,
     onPressCard: (String) -> Unit,
     onTapCard: (String) -> Unit,
-    /** Karta, na které leží prst (id), null = žádná – online se ukáže soupeři. */
-    onHoldCard: (String?) -> Unit = {},
+    /** Karta pod prstem nebo zvětšená v ruce (id, null = žádná) a kam by ji puštění poslalo (look/play/discard) – online se ukáže soupeři. */
+    onHoldCard: (String?, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     /** Balíček majitele ruky – podle něj se pozná líznutá karta od vytvořené. */
     deck: List<Card>? = null,
@@ -147,8 +147,16 @@ fun ArenaHand(
     val dragging by remember(flight) { androidx.compose.runtime.derivedStateOf { flight?.dragGhost != null } }
     var pressedKey by remember { mutableStateOf<String?>(null) }
     val holdCard by rememberUpdatedState(onHoldCard)
+    val enlarged by rememberUpdatedState(focusKey.takeIf { zoomed })
     LaunchedEffect(Unit) {
-        androidx.compose.runtime.snapshotFlow { flight?.dragGhost?.takeIf { it.land == 0f }?.card?.id ?: pressedKey?.substringBefore("#dup") }.collect { holdCard(it) }
+        androidx.compose.runtime.snapshotFlow {
+            val g = flight?.dragGhost?.takeIf { it.land == 0f }
+            if (g != null) g.card.id to when {
+                g.zone == DragZone.PLAY && g.playable -> "play"
+                g.zone == DragZone.DISCARD            -> "discard"
+                else                                  -> "look"
+            } else (pressedKey ?: enlarged)?.substringBefore("#dup") to "look"
+        }.collect { (id, mode) -> holdCard(id, mode) }
     }
     val zoom     = zoomed && !dragging
     val bandPx   = with(density) { ARENA_HAND_BAND.toPx() }

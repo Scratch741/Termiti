@@ -433,7 +433,7 @@ private fun AuraDetail(aura: Aura, info: AuraInfo, pres: CardPres?, last: Boolea
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(name, style = obsLabelStyle(13.sp, info.color, 0.4.sp).copy(textAlign = TextAlign.Start), maxLines = 2)
-                if (aura.kind != AURA_WARD) Text(
+                Text(
                     (if (curse) s.auraTagCurse else s.auraTagAura).uppercase(),
                     style = obsLabelStyle(8.sp, if (curse) Color(0xFFE07A6A) else BronzeText, 1.sp),
                     modifier = Modifier

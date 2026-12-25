@@ -27,7 +27,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,8 +43,7 @@ import kotlin.math.sin
 // Úvod online zápasu před mulliganem: hráč proti soupeři.
 //
 // Scéna: bojiště, na kterém se bude hrát (pozadí vybrané serverem), ztmavené.
-// Dvě kovaná okna ve stylu statistik hráče přilétnou z boků – jméno na desce v barvě strany,
-// portrét s praporem, hodnocení, výsledky v módu a pasivní schopnosti s popisem. Uprostřed dopadne bronzový medailon „VS" s otřesem a zábleskem. Dole kdo začíná
+// Dvě kovaná okna statistik (PlayerInfoPanel) přilétnou z boků a navzájem se zrcadlí. Uprostřed dopadne bronzový medailon „VS" s otřesem a zábleskem. Dole kdo začíná
 // a ukazatel času; klepnutím se úvod přeskočí.
 // ============================================================
 
@@ -50,7 +51,7 @@ private val VsGold    = Color(0xFFE2AA5A)
 private val VsTeal    = Color(0xFF3DBFAD)
 
 /** Přechod jména mé strany – tyrkysový protějšek TitleGold / TitleBlood. */
-private val TitleTeal = listOf(Color(0xFFDFFFF9), Color(0xFF8FE6D7), Color(0xFF34A897), Color(0xFF1C5F56))
+internal val TitleTeal = listOf(Color(0xFFDFFFF9), Color(0xFF8FE6D7), Color(0xFF34A897), Color(0xFF1C5F56))
 
 /** Celková délka úvodu bez odchodu (příchod + držení). */
 private const val VS_HOLD_MS = 4300L
@@ -316,24 +317,15 @@ private fun VsEmblem(slam: Float, pulse: Float) {
     }
 }
 
-/** Okno jedné strany ve stylu statistik: jméno na desce, portrét s praporem, výsledky a schopnosti. */
+/** Okno jedné strany: stejný obsah jako statistiky v zápase, obě strany se zrcadlí podle medailonu. */
 @Composable
 private fun VsPanel(side: VsSide, width: Dp, height: Dp, modifier: Modifier = Modifier) {
-    val s = LocalStrings.current
-    DialogPanel(
-        modifier.size(width, height), horizontalPadding = 24.dp, bottomPadding = 16.dp,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+    // Na nízkém displeji se obsah zmenší celý, ať se dole neořízne
+    val d = LocalDensity.current; val k = minOf(1f, height / 288.dp)
+    CompositionLocalProvider(LocalDensity provides Density(d.density * k, d.fontScale)) { DialogPanel(
+        modifier.size(width / k, height / k), horizontalPadding = 26.dp, bottomPadding = 14.dp,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
     ) {
-        DialogTitle(side.name, fontSize = nameSize(side.name), gradient = if (side.isMe) TitleTeal else TitleBlood)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            // Prapor visí mimo rozměry portrétu; jméno je na desce, na jmenovce je proto úroveň
-            Box(Modifier.size(width = 84.dp, height = 178.dp), contentAlignment = Alignment.TopCenter) {
-                ArenaBanner(bannerSkinDrawable(side.bannerSkin), mirrored = !side.isMe)
-                ArenaPortrait(side.avatar, if (side.level >= 0) s.profileLevel.format(side.level) else side.name, isPlayer = side.isMe, active = true)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlayerStatsBlock(side.rating, side.stats, side.abilities.take(2), compact = true)
-            }
-        }
-    }
+        PlayerInfoPanel(side.name, side.avatar, side.level, null, side.isMe, side.rating, side.stats, side.abilities, side.bannerSkin, mirrored = !side.isMe)
+    } }
 }

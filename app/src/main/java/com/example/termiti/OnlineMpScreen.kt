@@ -113,9 +113,9 @@ fun OnlineMpScreen(
     val leave = { vm.disconnect(); onBack() }
     when (phase) {
         OnlinePhase.NAME_INPUT  ->
-            if (!PlayerProfileManager.profile?.name.isNullOrBlank()) ConnectingPanel(onCancel = leave)
+            if (!PlayerProfileManager.profile?.name.isNullOrBlank()) ConnectingPanel(vm, onCancel = leave)
             else NameInputPanel(vm, onBack)
-        OnlinePhase.CONNECTING  -> ConnectingPanel(onCancel = leave)
+        OnlinePhase.CONNECTING  -> ConnectingPanel(vm, onCancel = leave)
         OnlinePhase.ERROR       -> ErrorPanel(vm, onBack)
         else                    -> {}
     }
@@ -477,14 +477,14 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
 
 // ─── Připojování ─────────────────────────────────────────────────────────────
 @Composable
-private fun ConnectingPanel(onCancel: () -> Unit) {
+private fun ConnectingPanel(vm: OnlineLobbyViewModel, onCancel: () -> Unit) {
     MenuFrame(
         centerFill = true,
         left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
         right = { _, iconSize -> BackOnly(iconSize, cancelLabel, onCancel) }
     ) { centerW, H ->
         MpTable("Multiplayer", H, sub = {
-            HeaderNote(LocalStrings.current.mpConnecting, H)
+            HeaderNote(vm.statusMsg.value.ifEmpty { LocalStrings.current.mpConnecting }, H)
         }) {
             Spacer(Modifier.weight(1f))
             BusyMedallion(R.drawable.button_8, H * 0.26f)
@@ -514,10 +514,12 @@ private fun ErrorPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
             ) {
                 Text(
                     error,
-                    color = ObsText, fontSize = (H.value * 0.036f).sp, lineHeight = (H.value * 0.048f).sp,
-                    textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
+                    maxLines = 4, overflow = TextOverflow.Ellipsis,
                     // bez panelu: tmavý obrys, ať hláška vynikne na mágovi
-                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 10f))
+                    style = obsLabelStyle((H.value * 0.036f).sp, ObsText).copy(
+                        lineHeight = (H.value * 0.048f).sp,
+                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 10f)
+                    )
                 )
                 ForgedButton(
                     text     = s.mpRetry.uppercase(),

@@ -200,7 +200,7 @@ fun GameScreen(
 
     val battleFx = rememberBattleFx()
     battleFx.deciding = { mine -> mine && viewModel.decisionOpen }
-    CardPreview.discard = state.playerState.discardPile.size; CardPreview.wall = state.playerState.wallHP
+    CardPreview.resources = state.playerState.resources; CardPreview.discard = state.playerState.discardPile.size; CardPreview.wall = state.playerState.wallHP
     CardPreview.attacks = state.playerState.attackCardsThisTurn; CardPreview.dmgBonus = state.playerState.attackBonus - state.playerState.damageMalus
     CardPreview.boost = state.playerState.attackBoosts(); CardPreview.boostIds = state.playerState.let { p -> (p.hand.asSequence() + p.deck + p.discardPile).mapTo(HashSet()) { it.id } }
     CardPreview.oppBoost = state.aiState.attackBoosts(); CardPreview.oppBoostIds = state.aiState.let { p -> (p.hand.asSequence() + p.deck + p.discardPile).mapTo(HashSet()) { it.id } }

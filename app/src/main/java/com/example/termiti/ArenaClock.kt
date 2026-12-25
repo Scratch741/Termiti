@@ -81,6 +81,11 @@ internal fun OnlineGameState.withTurnTimer(t: TurnTimer?): OnlineGameState =
     if (t == null || !turnPaused || turnNumber != t.turn || (t.side != null && t.side != activeSide)) this
     else copy(turnRemainingMs = t.turnMs, timebankMeMs = t.bankMeMs, timebankOppMs = t.bankOppMs, receivedAt = t.at, turnPaused = false)
 
+/** Zastaví čas na hodnotách ze serveru (soupeř vypadl); znovu ho rozběhne [withTurnTimer]. */
+internal fun OnlineGameState.withPause(t: TurnTimer): OnlineGameState =
+    if (turnNumber != t.turn || (t.side != null && t.side != activeSide)) this
+    else copy(turnRemainingMs = t.turnMs, timebankMeMs = t.bankMeMs, timebankOppMs = t.bankOppMs, receivedAt = t.at, turnPaused = true)
+
 /**
  * Čas na portrétu: hráči na tahu ubývá prsten a na jeho vnější straně je medailonek s časem tahu. Na vnitřní straně
  * (k surovinám) je menší medailonek s hodinami = rezerva; když se čerpá, zvětší se a čas tahu zmizí.

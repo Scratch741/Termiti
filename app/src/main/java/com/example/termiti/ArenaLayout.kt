@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -254,7 +255,7 @@ private fun Modifier.arenaStatPlate(): Modifier {
  * Strana, která je na tahu, má kolem prstence pulzující záři své barvy.
  */
 @Composable
-internal fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, active: Boolean) {
+internal fun ArenaPortrait(avatar: String, name: String?, isPlayer: Boolean, active: Boolean) {
     val side = arenaSideColor(isPlayer)
     // Pulz běží jen u strany na tahu (dřív obě strany pořád → nekonečné snímky navíc)
     val pulse = if (active) rememberInfiniteTransition(label = "portraitGlow").animateFloat(
@@ -262,9 +263,9 @@ internal fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, acti
         animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "pulse"
     ).let { st -> { st.value } } else { { 1f } }
     val ring = 64.dp
-    Box(Modifier.size(width = 84.dp, height = ring + 12.dp), contentAlignment = Alignment.TopCenter) {
+    Box(if (name == null) Modifier.size(ring) else Modifier.size(width = 84.dp, height = ring + 12.dp), contentAlignment = Alignment.TopCenter) {
         // Záře a prstenec – vlastní vrstva, ať pulz nepřekresluje okolí
-        Canvas(Modifier.size(ring + 20.dp).offset(y = (-10).dp).graphicsLayer()) {
+        Canvas(Modifier.requiredSize(ring + 20.dp).offset(y = if (name == null) 0.dp else (-10).dp).graphicsLayer()) {
             val pulse = pulse()
             val c = center
             val r = (ring / 2).toPx()
@@ -285,8 +286,8 @@ internal fun ArenaPortrait(avatar: String, name: String, isPlayer: Boolean, acti
         ) {
             AvatarDisplay(avatar, sizeDp = if (avatarResId(avatar) != null) inner.value else inner.value * 0.7f)
         }
-        // Jmenovka přes spodek prstence
-        Box(
+        // Jmenovka přes spodek prstence (okno hráče má jméno vedle portrétu)
+        if (name != null) Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .widthIn(min = 64.dp, max = 84.dp)
@@ -939,7 +940,7 @@ internal fun DeltaFloat(delta: Int, shift: Dp, onDone: () -> Unit) {
 
 /**
  * Nápověda při tažení karty: kam ji pustit. Nad slotem uprostřed rámeček (zlatý = zahraje se,
- * rudý = nemáš suroviny), dole rudý pruh pro zahození (šedý, když už jsi v tomto kole zahodil).
+ * rudý = nemáš suroviny), po stranách ruky rudá záře pro zahození (šedá, když už jsi v tomto kole zahodil).
  * Nemá gesta – dotyky jdou skrz.
  */
 @Composable
@@ -985,24 +986,8 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
                     .cardGlow(if (inPlay && !g.playable) CardLight.Discard else CardLight.Playable) { glow * (0.78f + 0.22f * pulse) }
             )
         }
-        // ── Zahození: nízká rudá záře jen pod kartami (eliptická, do stran a nahoru se ztrácí) ──
-        // Dřív pruh 84 dp přes celou šířku obrazovky – přehlušoval ruku.
+        // ── Zahození: rudá záře u levého a pravého okraje vedle ruky (dolů se nezahazuje) ──
         val discCol = if (canDiscard) Color(0xFFD23C2E) else Color(0xFF6E6A66)
-        Canvas(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth(0.66f)
-                .height(34.dp)
-        ) {
-            val a = if (inDisc) 0.6f + 0.15f * pulse else 0.24f
-            val c = Offset(size.width / 2f, size.height)
-            val rx = size.width / 2f
-            // Kruhová záře zploštělá na elipsu: šířka pod kartami, výška jen 34 dp
-            scale(scaleX = 1f, scaleY = size.height / rx, pivot = c) {
-                drawCircle(Brush.radialGradient(listOf(discCol.copy(alpha = a), Color.Transparent), c, rx), rx, c)
-            }
-        }
-        // Stejná záře u levého a pravého okraje vedle ruky
         Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ARENA_HAND_BAND)) {
             val a = if (inDisc) 0.6f + 0.15f * pulse else 0.24f
             val ry = size.height / 2f
