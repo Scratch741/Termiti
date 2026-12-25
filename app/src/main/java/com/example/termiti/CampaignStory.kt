@@ -99,9 +99,5 @@ internal fun CampaignStoryScreen(title: String, pages: List<StoryPage>, onDone: 
 @Composable
 private fun MenuScene() = BoxWithConstraints(Modifier.fillMaxSize()) {
     MenuBackground()
-    // obrázek menu má 1791×975, ořezává se na plochu displeje
-    val ar = 1791f / 975f; val wide = maxWidth.value / maxHeight.value.coerceAtLeast(1f) >= ar
-    val w = if (wide) maxWidth else maxHeight * ar; val h = if (wide) maxWidth / ar else maxHeight; val fire = maxHeight * .15f
-    for ((x, seed) in listOf(.112f to 0f, .898f to 1.7f)) TorchFlame(
-        Modifier.align(Alignment.TopStart).offset(x = w * x - (w - maxWidth) / 2f - fire / 2, y = h * .17f - (h - maxHeight) / 2f - fire * .80f), size = fire, seed = seed)
+    MenuTorches(maxWidth, maxHeight)
 }

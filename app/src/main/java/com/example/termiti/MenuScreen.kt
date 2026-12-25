@@ -115,45 +115,9 @@ fun MenuScreen(
         }
 
         // ── Pozadí ────────────────────────────────────────────────────────────
-        // menu_bg s Temným mágem v prostředním okně (rám, pochodně i panely pixelově
-        // stejné jako menu_bg – souřadnice pochodní níže platí beze změny)
         MenuBackground()
 
-        // ── Pochodně (menu_bg 1791×975, AR≈1.837) ────────────────────────────
-        // x, y = procenta RAW obrázku; kód přepočítá ContentScale.Crop sám
-        val imgAR  = 1791f / 975f
-        val dispAR = W.value / H.value.coerceAtLeast(1f)
-        val imgDispW: Dp
-        val imgDispH: Dp
-        val cropX: Dp
-        val cropY: Dp
-        if (dispAR >= imgAR) {
-            imgDispW = W
-            imgDispH = W / imgAR
-            cropX    = 0.dp
-            cropY    = (imgDispH - H) / 2f
-        } else {
-            imgDispW = H * imgAR
-            imgDispH = H
-            cropX    = (imgDispW - W) / 2f
-            cropY    = 0.dp
-        }
-        val torchSize = H * 0.15f
-        // y=0.18f = malinko níž než 0.16f
-        TorchFlame(
-            modifier = Modifier.align(Alignment.TopStart).offset(
-                x = imgDispW * 0.112f - cropX - torchSize / 2,
-                y = imgDispH * 0.17f - cropY - torchSize * 0.80f
-            ),
-            size = torchSize, seed = 0f
-        )
-        TorchFlame(
-            modifier = Modifier.align(Alignment.TopStart).offset(
-                x = imgDispW * 0.898f - cropX - torchSize / 2,
-                y = imgDispH * 0.17f - cropY - torchSize * 0.80f
-            ),
-            size = torchSize, seed = 1.7f
-        )
+        MenuTorches(W, H)
 
         // ── Hlavní layout: side=weight(1f) | střed=pevná šířka | side=weight(1f) ──
         // Střed má pevnou šířku (W*0.46 nebo H – co je menší), zbytek si strany
@@ -248,7 +212,7 @@ fun MenuScreen(
 
         // ── Nápis DARKMAGE nad kápí mága (pevně podle pozadí) ─────────────────
         // Úvod: sjede svisle od horního okraje obrazovky na své místo
-        MenuTitle(centerW, W, H, imgDispH, cropY, enter = { titleIn() })
+        MenuTitle(centerW, W, H, enter = { titleIn() })
 
         // ── Verze v pravém dolním rohu ────────────────────────────────────────
         // Během úvodu: klepnutí kamkoli zobrazí menu hned (nespustí žádné tlačítko)
@@ -527,18 +491,17 @@ internal fun menuTitleSpace(centerW: Dp): Dp = centerW * 1.1f * 377f / 1400f
  * vystředěného sloupce voleb: spodek písmen je těsně nad špičkou kápě Temného mága
  * (y = 225 z 925 px obrázku). Hlavní menu i nabídka Hrát volají totéž, takže nápis při
  * přechodu mezi nimi neposkočí. Kreslí se do BoxWithConstraints celé obrazovky (zarovnání vlevo nahoře).
- *
- * @param imgDispH výška pozadí po ContentScale.Crop, [cropY] jeho ořez nahoře (jako u pochodní)
  */
 @Composable
 internal fun MenuTitle(
-    centerW: Dp, W: Dp, H: Dp, imgDispH: Dp, cropY: Dp,
+    centerW: Dp, W: Dp, H: Dp,
     /** Průběh nájezdu 0→1 (čte se až při kreslení); 1 = nápis stojí na svém místě. */
     enter: () -> Float = { 1f }
 ) {
     val tw    = centerW * 1.1f * 863f / 1400f
     val th    = tw * 170f / 863f
-    val tipY  = imgDispH * (225f / 925f) - cropY
+    val bgH   = menuBgHeight(W, H)
+    val tipY  = bgH * (225f / 925f) - (bgH - H) / 2f
     val top   = tipY - H * 0.012f - th * (145f / 170f)
     Image(
         painter            = painterResource(R.drawable.logo_darkmage_text),

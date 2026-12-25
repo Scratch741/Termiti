@@ -222,31 +222,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
 
         MenuBackground()
 
-        // Pochodně – stejný výpočet jako v hlavním menu a obchodu
-        val imgAR  = 1791f / 975f
-        val dispAR = W.value / H.value.coerceAtLeast(1f)
-        val imgDispW: Dp
-        val imgDispH: Dp
-        val cropX: Dp
-        val cropY: Dp
-        if (dispAR >= imgAR) {
-            imgDispW = W; imgDispH = W / imgAR; cropX = 0.dp; cropY = (imgDispH - H) / 2f
-        } else {
-            imgDispW = H * imgAR; imgDispH = H; cropX = (imgDispW - W) / 2f; cropY = 0.dp
-        }
-        val torchSize = H * 0.15f
-        TorchFlame(
-            modifier = Modifier.align(Alignment.TopStart).offset(
-                x = imgDispW * 0.112f - cropX - torchSize / 2,
-                y = imgDispH * 0.17f  - cropY - torchSize * 0.80f
-            ), size = torchSize, seed = 0f
-        )
-        TorchFlame(
-            modifier = Modifier.align(Alignment.TopStart).offset(
-                x = imgDispW * 0.898f - cropX - torchSize / 2,
-                y = imgDispH * 0.17f  - cropY - torchSize * 0.80f
-            ), size = torchSize, seed = 1.7f
-        )
+        MenuTorches(W, H)
 
         val p = profile
         if (p != null) {

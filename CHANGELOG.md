@@ -76,6 +76,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Online: druhý výpadek ve hře už nedostane na návrat jen 5 sekund; počítá se jen čas, kdy hráč opravdu chyběl. (Vyžaduje nový server.)
 - Online: zavření hry ze seznamu aplikací už není okamžitá prohra, na návrat je minuta.
 - Online: hrad v Constructed má už při výměně karet 50, dřív na začátku hry „dorostl“ ze 30.
+- Ohně v hlavním menu na telefonu sedí na držácích pochodní a nejsou nahoře uříznuté.
 - Zahazování tažením jde jen do stran. Karta stažená dolů se vrátí do ruky, takže ji při vracení nezahodíš omylem.
 - Hlášky o připojení mají stejné písmo jako zbytek hry.
 - Informace o hráči a soupeři (úvod zápasu i klepnutí na portrét) mají nové souměrné rozvržení: nahoře portrét, jméno a úroveň, uprostřed prapor a výsledky po jeho stranách.

@@ -4,7 +4,9 @@ import android.content.res.Resources
 import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -13,6 +15,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -30,8 +33,10 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.floor
@@ -59,6 +64,24 @@ import kotlin.math.sin
 
 private const val BG_W = 1701f
 private const val BG_H = 925f
+
+/** Výška celého obrázku pozadí na ploše [W] × [H]: vyplní plochu, co přesahuje, se ořízne napůl z obou stran. */
+internal fun menuBgHeight(W: Dp, H: Dp): Dp = maxOf(H, W * (BG_H / BG_W))
+
+/**
+ * Ohně na držácích pochodní v pozadí menu; [W] × [H] je celá obrazovka. Velikost jde s obrázkem, ne s displejem
+ * (na telefonu je pozadí o pětinu zvětšené a oříznuté); plamen nikdy nevyčnívá nad horní okraj.
+ */
+@Composable
+internal fun BoxScope.MenuTorches(W: Dp, H: Dp) {
+    val bgH = menuBgHeight(W, H); val bgW = bgH * (BG_W / BG_H); val size = bgH * 0.15f
+    val top = maxOf(bgH * 0.17f - (bgH - H) / 2f - size * 0.80f, 0.dp)
+    for ((x, seed) in TORCHES) TorchFlame(
+        modifier = Modifier.align(Alignment.TopStart).offset(x = bgW * x - (bgW - W) / 2f - size / 2, y = top),
+        size = size, seed = seed
+    )
+}
+private val TORCHES = listOf(0.112f to 0f, 0.898f to 1.7f)
 private const val ATLAS_X = 557
 private const val ATLAS_Y = 86
 
