@@ -301,9 +301,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     filtersOpen    = filtersOpen,
                     onFilters      = { filtersOpen = !filtersOpen },
                     searchQuery    = searchQuery,
-                    onSearchChange = { searchQuery = it },
-                    page           = pagerState.currentPage + 1,
-                    pageCount      = pageCount
+                    onSearchChange = { searchQuery = it }
                 )
                 SectionSeparator()
 
@@ -363,6 +361,8 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     }
                 }
+
+                PageNumber(pagerState.currentPage + 1, pageCount, Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp))
 
                 if (filtersOpen) {
                     androidx.activity.compose.BackHandler { filtersOpen = false }
@@ -756,7 +756,7 @@ internal fun DbDeckPanel(deck: Deck, allCards: List<Card>, deckSize: Int, modifi
     DeckPanel(deck = deck, allCards = allCards, onRemove = {}, deckSize = deckSize, complete = true, modifier = modifier)
 
 // ─── Záložky surovin ──────────────────────────────────────────────────────────
-/** Jediná lišta katalogu: Zpět, rozbalení filtrů ([FilterPanel]), hledání a číslo strany. */
+/** Jediná lišta katalogu: Zpět, rozbalení filtrů ([FilterPanel]), hledání. */
 @Composable
 private fun CatalogTopBar(
     onBack: () -> Unit,
@@ -764,9 +764,7 @@ private fun CatalogTopBar(
     filtersOpen: Boolean,
     onFilters: () -> Unit,
     searchQuery: String,
-    onSearchChange: (String) -> Unit,
-    page: Int,
-    pageCount: Int
+    onSearchChange: (String) -> Unit
 ) {
     val s = LocalStrings.current
     Row(
@@ -793,14 +791,6 @@ private fun CatalogTopBar(
             onClick  = onFilters
         )
         SearchField(searchQuery, onSearchChange, Modifier.weight(1f))
-        Text(
-            "$page / $pageCount",
-            color      = ObsTextMuted,
-            fontFamily = ObsNum, fontSize = 11.sp,
-            textAlign  = TextAlign.Center,
-            maxLines   = 1,
-            modifier   = Modifier.width(56.dp)
-        )
     }
 }
 
@@ -898,6 +888,16 @@ private fun RarityChip(rarity: Rarity, active: Boolean, size: Dp, onClick: () ->
     ) {
         Box(Modifier.fillMaxSize().filterChip(active))
         RarityGem(rarity, size * 0.5f)
+    }
+}
+
+/** Číslo strany v pravém dolním rohu alba, ve sloupci pod šipkou: strana, linka, počet stran. */
+@Composable
+private fun PageNumber(page: Int, count: Int, modifier: Modifier = Modifier) {
+    Column(modifier.width(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {   // šířka jako PageArrow s okraji
+        Text("$page", style = obsLabelStyle(12.sp, BronzeLight, 0.sp), maxLines = 1)
+        Box(Modifier.padding(vertical = 2.dp).size(16.dp, 1.dp).background(BronzeText.copy(alpha = 0.6f)))
+        Text("$count", style = obsLabelStyle(11.sp, ObsTextMuted, 0.sp), maxLines = 1)
     }
 }
 

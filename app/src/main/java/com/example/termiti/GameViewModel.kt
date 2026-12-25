@@ -3323,7 +3323,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         // Uloženo i zpět do rogueRun.enemy, aby další snapshotRogueBattle() v tomto
         // běhu (další hráčova akce) mělo odkud vzít jméno/avatar – jinak by po
         // obnově druhý snapshot spadl na fallback "Soupeř".
-        val enemyShell = generateRogueEnemy(run).first.copy(name = b.enemyName, avatar = b.enemyAvatar)
+        val enemyShell = generateRogueEnemy(run).first.copy(
+            name = b.enemyName, avatar = b.enemyAvatar, description = run.lastArchetype?.enemyDescription().orEmpty()
+        )
         activeCampaignOpponent.value = enemyShell
         rogueRun.value   = run.copy(enemy = enemyShell)
         aiPassiveAbilities.value = emptyList()
@@ -3592,7 +3594,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             name           = if (isBoss) "$baseName ★" else baseName,
             title          = RogueConfig.ACT_TITLES.getOrElse(act) { "" },
             avatar         = randomEnemyAvatar(),
-            description    = "",
+            description    = archetype.enemyDescription(),
             isBoss         = isBoss,
             aiCastle       = st.castle,
             aiWall         = st.wall,

@@ -273,18 +273,20 @@ private fun OpponentCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                // Odměna je jen za první poražení – po vyplacení zmizí a popis dostane její řádek
+                val rewarded = CampaignManager.isRewarded(opponent.id)
                 Text(
                     opponent.displayDescription,
                     color      = Color(0xFFDDD0B0),
                     fontSize   = 8.5.sp,
                     textAlign  = TextAlign.Center,
                     lineHeight = 10.5.sp,
-                    maxLines   = 2,
+                    maxLines   = if (rewarded) 3 else 2,
                     overflow   = TextOverflow.Ellipsis
                 )
                 // Odměny za první poražení – stejné pořadí i barvy jako na
                 // obrazovce výsledku ([CampaignResultScreen] RewardBadge): XP, zlato, gemy.
-                Row(
+                if (!rewarded) Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment     = Alignment.CenterVertically
                 ) {

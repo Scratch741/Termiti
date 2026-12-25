@@ -817,6 +817,15 @@ class AppStrings(
     val rogueArchSaboteur: String by values
     val rogueArchIllusionist: String by values
     val rogueArchChaos: String by values
+    /** Krátká jména do cedulky na bojišti: celé=krátké, oddělovač "|". */
+    val rogueShortNames: String by values
+    val rogueDescAttacker: String by values
+    val rogueDescMage: String by values
+    val rogueDescDefender: String by values
+    val rogueDescColossus: String by values
+    val rogueDescSaboteur: String by values
+    val rogueDescIllusionist: String by values
+    val rogueDescChaos: String by values
     val rogueActTitles: String by values
     val replayWon: String by values
     val replayLost: String by values

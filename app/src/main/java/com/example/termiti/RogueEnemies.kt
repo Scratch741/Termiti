@@ -126,6 +126,20 @@ enum class RogueArchetype(val presets: List<String>, val minQuality: Int) {
         val names = raw.split("|")
         return names.getOrElse(act) { names.last() }
     }
+
+    /** Jak soupeř hraje – popis v okně soupeře (klepnutí na portrét). */
+    fun enemyDescription(): String {
+        val s = LanguageManager.currentStrings
+        return when (this) {
+            ATTACKER -> s.rogueDescAttacker
+            MAGE     -> s.rogueDescMage
+            DEFENDER -> s.rogueDescDefender
+            COLOSSUS -> s.rogueDescColossus
+            SABOTEUR -> s.rogueDescSaboteur
+            ILLUSIONIST -> s.rogueDescIllusionist
+            CHAOS    -> s.rogueDescChaos
+        }
+    }
 }
 
 /** Staty soupeře na začátku bitvy. */

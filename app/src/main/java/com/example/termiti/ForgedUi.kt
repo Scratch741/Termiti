@@ -328,8 +328,9 @@ internal fun DrawScope.drawGauge(color: Color, from: Float, to: Float, vertical:
 }
 
 /** Obsah, který se do šířky nevejde, se celý zmenší (místo tří teček). */
-internal fun Modifier.shrinkToWidth(): Modifier = layout { measurable, constraints ->
-    val p = measurable.measure(Constraints(maxHeight = constraints.maxHeight))
+internal fun Modifier.shrinkToWidth(min: Float = 0f): Modifier = layout { measurable, constraints ->
+    val limit = if (min > 0f && constraints.hasBoundedWidth) (constraints.maxWidth / min).toInt() else Constraints.Infinity
+    val p = measurable.measure(Constraints(maxWidth = limit, maxHeight = constraints.maxHeight))
     val k = if (constraints.hasBoundedWidth && p.width > constraints.maxWidth) constraints.maxWidth / p.width.toFloat() else 1f
     val w = (p.width * k).roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth)
     val h = p.height.coerceIn(constraints.minHeight, constraints.maxHeight)

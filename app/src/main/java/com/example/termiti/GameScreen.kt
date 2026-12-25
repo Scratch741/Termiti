@@ -108,6 +108,7 @@ fun GameScreen(
     var showMenuConfirm  by remember { mutableStateOf(false) }
     var showLostCards    by remember { mutableStateOf(false) }
     var showLog          by remember { mutableStateOf(false) }
+    var showOppInfo      by remember { mutableStateOf(false) }
     var showSettings     by remember { mutableStateOf(false) }
     var reviewMode       by remember { mutableStateOf(startInReview) }
     var showOppHand      by remember { mutableStateOf(false) }
@@ -124,6 +125,7 @@ fun GameScreen(
             pilePreview != null                -> pilePreview = null
             showLostCards                      -> showLostCards = false
             showLog                            -> showLog = false
+            showOppInfo                        -> showOppInfo = false
             reviewMode && onExitReview != null -> onExitReview()
             reviewMode                         -> reviewMode = false
             gameOver != null                   -> {}
@@ -348,7 +350,7 @@ fun GameScreen(
             ArenaOpponentCorner(
                 state    = state.aiState,
                 avatar   = campaignOpponent?.portrait ?: viewModel.randomOpponentAvatar.value,
-                name     = campaignOpponent?.displayName ?: s.enemy,
+                name     = campaignOpponent?.shortName ?: s.enemy,
                 active   = gameOver == null && state.activePlayer != ActivePlayer.PLAYER,
                 deckSize = state.aiState.deck.size,
                 maxHand  = state.aiMaxHand,
@@ -356,6 +358,12 @@ fun GameScreen(
                 passives = if (campaignOpponent == null) aiPassives else emptyList(),
                 bannerSkin = oppBanner,
                 modifier = Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 10.dp)
+            )
+            // Klepnutí na portrét soupeře (kampaň, roguelike) = kdo to je; stejné místo jako v online hře
+            if (campaignOpponent != null) Box(
+                Modifier.align(Alignment.TopEnd).padding(end = 5.dp, top = 10.dp).size(76.dp).clickable(
+                    remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null
+                ) { SoundManager.playMenuTap(); showOppInfo = true }
             )
             ArenaMenuButtons(
                 onMenu = {
@@ -548,6 +556,13 @@ fun GameScreen(
                 onDismiss      = { showLog = false },
                 lostCards      = lostToOpponent,
                 onShowLostCards = { showLostCards = true }
+            )
+        }
+
+        campaignOpponent?.takeIf { showOppInfo }?.let { o ->
+            OpponentInfoOverlay(
+                o, place = CampaignData.locations.firstOrNull { l -> l.opponents.any { it.id == o.id } }?.displayName,
+                bannerSkin = oppBanner, onDismiss = { showOppInfo = false }
             )
         }
 

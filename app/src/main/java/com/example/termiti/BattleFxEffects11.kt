@@ -205,10 +205,12 @@ internal fun BattleFx.lichKing() {
             val r = eo(clamp((a - t0) / .5)); val e = clamp((a - go) / run); if (r > 0) {
                 val q = e * e * (1.6 - .6 * e); val px = lerp(x0, x1, q); val hop = if (e > 0) abs(sin(e * PI * 3.5 + i)) * 20 else 0.0
                 g.add { g.alpha = .6 * r; g.blit(glow(SOUL), px, GY - hh * .45, ww * 2.0, hh * 1.5) }
+                // Kostlivec na obrázku hledí doleva (ostatní postavy doprava): zrcadlí se, když běží doprava, a dopředu se naklání záporným úhlem
+                val lean = -(tilt * (1 - e) + .24 * clamp(e * 4) + .08 * sin(e * 22))
                 g.c.save(); g.c.clipRect(-200f, -900f, (W + 200).toFloat(), (GY + 6).toFloat())
-                for (h in 2 downTo 0) { if (h > 0 && e <= 0) continue; g.alpha = if (h == 0) 1.0 else .28 / h; g.at(px - d * h * 34.0 * e, GY + 6 + (1 - r) * hh - hop, d * (tilt * (1 - e) + .24 * clamp(e * 4) + .08 * sin(e * 22)), d < 0) { g.img(sk, -ww / 2, -hh, ww, hh) } }
+                for (h in 2 downTo 0) { if (h > 0 && e <= 0) continue; g.alpha = if (h == 0) 1.0 else .28 / h; g.at(px - d * h * 34.0 * e, GY + 6 + (1 - r) * hh - hop, lean, d > 0) { g.img(sk, -ww / 2, -hh, ww, hh) } }
                 g.c.restore()
-                g.add { g.alpha = .3 * r; g.at(px, GY + 6 + (1 - r) * hh - hop, d * (.24 * clamp(e * 4)), d < 0) { g.img(sk, -ww / 2, -hh, ww, hh) }; g.alpha = r; g.blit(glow(0x8CDCFF), px + d * ww * .1, GY + 6 + (1 - r) * hh - hh * .61 - hop, 30, 18) }
+                g.add { g.alpha = .3 * r; g.at(px, GY + 6 + (1 - r) * hh - hop, lean, d > 0) { g.img(sk, -ww / 2, -hh, ww, hh); g.alpha = .8 * r; g.blit(glow(0x8CDCFF), ww * .08, -hh * .61, 30, 18) } }
                 g.alpha = 1.0
             }
         }) { dt ->

@@ -19,6 +19,18 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Kampaň a roguelike: klepnutím na portrét soupeře se otevře okno s jeho jménem, praporem a popisem, v kampani i s příběhem.
+
+### Změněno
+- Tvorba balíčku: číslo strany je v pravém dolním rohu alba pod šipkou, hledání je díky tomu širší.
+- Bojiště: log otevírá tlačítko s knihou a čárky na tlačítku menu jsou větší.
+- Bojiště: soupeři kampaně a roguelike mají pod portrétem krátké jméno, které se vejde celé; dlouhé přezdívky hráčů se zmenší.
+- Kampaň: u poraženého soupeře se na kartě už neukazuje odměna, dává se jen za první výhru.
+
+### Opraveno
+- Lichovi kostlivci už neběží na hrad pozadu.
+
 ## [0.12.0] – 2026-12-25
 
 ### Přidáno

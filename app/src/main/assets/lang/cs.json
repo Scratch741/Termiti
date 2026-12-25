@@ -416,7 +416,7 @@
     "tutPlayAura": "Zahraj kartu %s: hned přidá hrad +4. Navíc má **Auru (2)** – trvalý efekt, který se spustí na začátku tvých dvou dalších tahů (pokaždé hrad +3). Aktivní aury vidíš jako kulaté odznaky u svého panelu, číslo říká, kolik tahů zbývá.",
     "tutAuraTick": "Na začátku tvého tahu se spustila aura Strážního ohně: hrad +3. Na odznaku teď zbývá 1. Klepni na odznak a přečteš si, co aura dělá. Pozor, aury umí soupeř i zrušit.",
     "tutOpponentCombo": "Soupeř zahrál dvě karty v jednom tahu, první byla Combo. Hradby útok vydržely. Na začátku každého kola si dobíráš jednu kartu.",
-    "tutPileLog": "Zahrané a zahozené karty se skládají uprostřed bojiště. Chyť vrchní kartu a táhni ji do strany – zpod ní se vysunou starší. Celou historii hry najdeš v logu (tlačítko LOG vlevo dole).",
+    "tutPileLog": "Zahrané a zahozené karty se skládají uprostřed bojiště. Chyť vrchní kartu a táhni ji do strany – zpod ní se vysunou starší. Celou historii hry najdeš v logu (tlačítko s knihou vlevo dole).",
     "tutPlayQuick": "Máš 5 útoku. Zahraj kartu %s, je to Combo.",
     "tutPlayOgre": "A hned po ní kartu %s: zaútočí za 9.",
     "tutFinisher": "Soupeřovu hradu zbývá %1$d. %2$s míří přímo na hrad, hradby ji nezastaví. Zahraj ji a vyhraj!",
@@ -731,6 +731,14 @@
     "rogueArchSaboteur": "Zloděj|Sabotér|Mistr intrik",
     "rogueArchIllusionist": "Kouzelník|Iluzionista|Mistr iluzí",
     "rogueArchChaos": "Kejklíř|Šílený alchymista|Pán chaosu",
+    "rogueShortNames": "Hradní strážce=Strážce|Šílený alchymista=Alchymista|Válečný vládce=Vládce",
+    "rogueDescAttacker": "Na bránu neklepe, vyráží ji. Sází na rychlé útoky a hradu nedá vydechnout.",
+    "rogueDescMage": "Sbírá magii a čeká. Až jí bude mít dost, pošle ti ji celou najednou.",
+    "rogueDescDefender": "Staví hradby rychleji, než je stíháš bourat. Trpělivost je jeho zbraň.",
+    "rogueDescColossus": "Pomalý a těžký. Dlouho šetří kámen, pak zahraje něco obrovského.",
+    "rogueDescSaboteur": "Krade suroviny, ničí doly a tváří se, že tam vůbec nebyl.",
+    "rogueDescIllusionist": "Kopíruje karty. Pozor na to, co zahraješ, může se ti to vrátit.",
+    "rogueDescChaos": "Neví, co udělá příště. Ty taky ne. Počítej s výbuchem.",
     "rogueActTitles": "Hranice|Válečná pole|Citadela",
     "replayWon": "vyhrál",
     "replayLost": "prohrál",
@@ -1893,6 +1901,7 @@
   "campaignOpponents": {
     "gob_scout": {
       "name": "Goblin Průzkumník",
+      "short": "Průzkumník",
       "title": "Drzý rváč",
       "desc": "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
       "before": "Moře tě vyplivlo na břeh bez jména i bez vzpomínek. Nad tebou stojí goblin a zouvá ti levou botu. „Nic osobního,“ ujistí tě. „Pravou už mám.“",
@@ -1900,6 +1909,7 @@
     },
     "gob_archer": {
       "name": "Goblin Lučištník",
+      "short": "Lučištník",
       "title": "Ostrostřelec z kopce",
       "desc": "Střílí šípy na hradby. Aspoň míří správným směrem.",
       "before": "Vrak tvé lodi trčí na útesu a gobliní lučištník si z něj udělal posed. Hroty si nově namáčí do něčeho zeleného. „Tetička říkala, že to pomůže. Neřekla komu.“",
@@ -1914,6 +1924,7 @@
     },
     "gob_warrior": {
       "name": "Goblin Válečník",
+      "short": "Válečník",
       "title": "Rváč s klackem",
       "desc": "Přišel o zbraň. Teď bojuje klackem.",
       "before": "Válečník našel mezi troskami lodní deník. Číst neumí, tak si z něj vytrhává listy na podpal. Na jednom je tvůj rukopis.",
@@ -1921,6 +1932,7 @@
     },
     "gob_looter": {
       "name": "Goblin Drancovač",
+      "short": "Drancovač",
       "title": "Mistr nepořádku",
       "desc": "Drancuje vesnice a pak se diví, proč ho nikdo nemá rád.",
       "before": "Drancovač obral celou posádku. Ví o ní víc než ty. „Všichni měli stejné znamení,“ poklepe si na dlaň. „Jen tvoje svítí.“",
@@ -1928,6 +1940,7 @@
     },
     "gob_berserker": {
       "name": "Goblin Berserk",
+      "short": "Berserk",
       "title": "Zuřivý houf jednoho",
       "desc": "Překvapí tě dřív, než si vůbec lízneš. Startovní ruka: 3 karty.",
       "before": "Berserk se celý týden vzteká kvůli zlým snům. V každém z nich jsi ty, starší a s kápí přes oči. Hodlá to vyřešit předem.",
@@ -1942,6 +1955,7 @@
     },
     "gob_commander": {
       "name": "Goblin Velitel",
+      "short": "Velitel",
       "title": "Vůdce tlupy",
       "desc": "Velí ostatním. Alespoň trochu ví, co dělá.",
       "before": "Velitel má rozkaz dovést tě živým. Král prý platí zlatem každému, kdo přinese „toho z trhliny“. Velitel ovšem slovo živým nikdy nepochopil.",
@@ -1949,6 +1963,7 @@
     },
     "gob_warchief": {
       "name": "Goblin Válečný náčelník",
+      "short": "Náčelník",
       "title": "Téměř nebezpečný",
       "desc": "Jeden krok od trůnu. Sekyrníci a přímé zásahy.",
       "before": "Náčelník chce být králem a ty jsi jeho příležitost. Nejdřív porazí tebe, pak přinese tvou hlavu a na trůn už to bude jen pár kroků.",
@@ -1970,6 +1985,7 @@
     },
     "swp_leech": {
       "name": "Bahenní Pijavice",
+      "short": "Pijavice",
       "title": "Saje, co najde",
       "desc": "Pije nejen krev.",
       "before": "Pijavice ochutnala tvou krev a ztuhla. Takovou chuť pamatuje jen její rod, a to z doby, kdy tu ještě stálo království.",
@@ -1977,6 +1993,7 @@
     },
     "swp_witch": {
       "name": "Močálová Čarodějka",
+      "short": "Čarodějka",
       "title": "Vaří v kotli",
       "desc": "Míchá lektvary a proklíná narušitele.",
       "before": "Čarodějka míchá lektvar zapomnění. Tobě ho nabízet nebude, ty už jsi zjevně jeden vypil. „Škoda. Zrovna ty máš na co vzpomínat,“ poví kotli.",
@@ -1984,6 +2001,7 @@
     },
     "swp_ratcatcher": {
       "name": "Krysí Zaklínač",
+      "short": "Zaklínač",
       "title": "Pán zamořených tůní",
       "desc": "Sype ti krysy a bomby do balíčku.",
       "before": "Zaklínač si ochočil krysy posedlé temnou energií. Dnes ale všechny sedí v řadě a dívají se na tebe. Žárlí.",
@@ -1991,6 +2009,7 @@
     },
     "swp_alchemist": {
       "name": "Bažinný Alchymista",
+      "short": "Alchymista",
       "title": "Míchá, co nemá",
       "desc": "Rozpustil ti část zásob. Startuješ s −2 magie.",
       "before": "Alchymista prodává temnou energii v lahvičkách. Prý ji sbírá všude, kde kdysi umřel někdo mocný. Z tebe by jí nacedil celý sud.",
@@ -1998,6 +2017,7 @@
     },
     "swp_hag": {
       "name": "Bahenní Ježibaba",
+      "short": "Ježibaba",
       "title": "Prokletí na míru",
       "desc": "Prokletí a demoralizace. Zdroje ti mizí pod rukama.",
       "before": "Ježibaba vidí lidem do hlavy a nahlas z ní předčítá. U tebe otevře pusu, zavře ji a sáhne po koštěti.",
@@ -2012,6 +2032,7 @@
     },
     "swp_shade": {
       "name": "Prokletá bludička",
+      "short": "Bludička",
       "title": "Čaruje magii, která tě spálí",
       "desc": "Pálí ti karty z ruky a krade je. Libuje si v chaosu. Hrad −5.",
       "before": "Bludička tu bloudí od války, na kterou už všichni zapomněli. Svítí jen těm, kdo jdou ke zlému konci. Tobě svítí hodně jasně.",
@@ -2019,6 +2040,7 @@
     },
     "swp_druid": {
       "name": "Mokřadní Druid",
+      "short": "Druid",
       "title": "Mluví s rákosím",
       "desc": "Nechá bažinu růst – doly, karty, kouzla. Hrad −3, hradby −3.",
       "before": "Druid zapečetil střed bažiny, aby se Pán Mlhy nedostal ven. Tebe dovnitř nepustí. „Co neseš v dlani, by ho probudilo.“",
@@ -2040,6 +2062,7 @@
     },
     "dwf_carpenter": {
       "name": "Trpasličí Tesař",
+      "short": "Tesař",
       "title": "Palisádový mistr",
       "desc": "Staví palisády tak rychle, že mu nestíháš číst jméno.",
       "before": "Tesař vyztužuje chodby dubem, protože kámen kolem vězení nedrží tvar. Od rána mu praskly tři trámy. Vždycky, když uděláš krok.",
@@ -2047,6 +2070,7 @@
     },
     "dwf_guardian": {
       "name": "Kamenný Strážce",
+      "short": "Strážce",
       "title": "Neprůstřelný",
       "desc": "Chodící zeď. Výstavba nestačí – musíš ho prorazit silou.",
       "before": "Strážce je vytesaný ze stejné skály jako cela. Má jediný úkol: poznat moc, která se tu kdysi držela, a nepustit ji zpátky.",
@@ -2054,6 +2078,7 @@
     },
     "dwf_smith": {
       "name": "Trpasličí Kovář",
+      "short": "Kovář",
       "title": "Mistr kovadliny",
       "desc": "Vyrábí zbraně i hradby. Útok a obrana najednou.",
       "before": "Kovář koval okovy pro čtyři mágy. Nemluví o tom rád. „Byly na dětský zápěstí,“ řekne nakonec a rozpálí výheň, aby nemusel pokračovat.",
@@ -2068,6 +2093,7 @@
     },
     "dwf_warrior": {
       "name": "Horský Bojovník",
+      "short": "Bojovník",
       "title": "Sekyrový veterán",
       "desc": "Na rozdíl od ostatních trpaslíků opravdu bojuje.",
       "before": "Bojovníkův rod přišel v poslední válce o polovinu jmen. Zpívá je při boji, aby je nezapomněl. Je to dlouhá píseň.",
@@ -2082,6 +2108,7 @@
     },
     "dwf_general": {
       "name": "Trpasličí Generál",
+      "short": "Generál",
       "title": "Velitel horské armády",
       "desc": "Zkušený velitel. Startuje s 5 kartami a s dolem útoku navíc.",
       "before": "Generál uzavřel horu. Kdyby se duše prince vrátila do těla, bylo by po světě. A ty jsi první tělo po čtyřech stech letech, které by ji uneslo.",
@@ -2096,6 +2123,7 @@
     },
     "dwf_thane": {
       "name": "Trpasličí Thane",
+      "short": "Thane",
       "title": "Pán hor",
       "desc": "Vládce hor. 38 karet, 5 startovních karet. Útok nebo útok. Jednorázová odměna: 200 XP.",
       "before": "Thane zná jméno, které se tu neříká nahlas. „Sinister. Syn krále Erwina. Dítě, do kterého se při narození vlila moc, jakou nemá nést nikdo.“ Zvedne sekeru. „Ani ty ne.“",
@@ -2110,6 +2138,7 @@
     },
     "cit_archer": {
       "name": "Temný Lučištník",
+      "short": "Lučištník",
       "title": "Oko na cimbuří",
       "desc": "Zapálí ti hradby a pak míří rovnou na okna hradu.",
       "before": "Z nejvyšší věže je vidět na tři dny cesty. Lučištník už dávno nehlídá, kdo přichází. Dívá se k jihu, kde je noc co noc obloha o něco červenější.",
@@ -2131,6 +2160,7 @@
     },
     "cit_warrior": {
       "name": "Temný Válečník",
+      "short": "Válečník",
       "title": "Muž, který necouvá",
       "desc": "Bubnuje, seká a nechá tě krvácet. Couvat neumí.",
       "before": "Válečník kdysi došel až k branám Dračího impéria. Vrátil se jako jediný. Od té doby bubnuje, aby neslyšel ticho, které si odtamtud přinesl.",
@@ -2194,6 +2224,7 @@
     },
     "drg_saboteur": {
       "name": "Entropický Sabotér",
+      "short": "Sabotér",
       "title": "Účetní zkázy",
       "desc": "Karty ti ukradne nebo zdraží. Účtenku nedává.",
       "before": "V pokladnici říše leží knihy dluhů všech králů, co jich kdy bylo. Sabotér v nich potají přepisuje čísla. „Ne abych škodil. Je to jediná zábava.“",

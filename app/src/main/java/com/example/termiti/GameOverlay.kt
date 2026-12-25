@@ -642,6 +642,54 @@ fun OnlinePlayerStatsOverlay(
 }
 
 /**
+ * Okno soupeře v kampani a roguelike (klepnutí na jeho portrét): stejná hlavička jako [PlayerInfoPanel],
+ * místo výsledků prapor a popis. V kampani i příběh z úvodu před bojem, roguelike soupeř má popis podle archetypu.
+ */
+@Composable
+internal fun OpponentInfoOverlay(opponent: CampaignOpponent, place: String?, bannerSkin: String, onDismiss: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Color(0xD8000000)).clickable(onClick = onDismiss),
+        contentAlignment = Alignment.Center
+    ) {
+        DialogPanel(
+            modifier = Modifier.clickable(enabled = false, onClick = {}).width(500.dp),
+            bottomPadding = 20.dp,
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            InfoHeader(opponent.displayName.removeSuffix(" ★"), opponent.portrait, isMe = false, listOfNotNull(opponent.displayTitle.ifBlank { null }, place))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                WavingBanner(bannerSkinDrawable(bannerSkin), phase = 2.1f, Modifier.size(70.dp, 128.dp))
+                Column(
+                    Modifier.weight(1f).heightIn(max = 150.dp).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text(opponent.displayDescription.trim(), color = Color(0xFFE8C467), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+                    opponent.storyBefore?.let { Text(it, color = Color(0xFFEDE0C4), fontSize = 12.sp, lineHeight = 16.sp) }
+                }
+            }
+            ObsButton(LocalStrings.current.close, Modifier.height(34.dp), fontSize = 11.sp, paddingH = 28.dp, onClick = onDismiss)
+        }
+    }
+}
+
+/** Hlavička okna hráče i soupeře: portrét a jméno se středí jako celek, pod jménem řádek [sub]; pod ní linka. */
+@Composable
+private fun InfoHeader(name: String, avatar: String, isMe: Boolean, sub: List<String>, mirrored: Boolean = false) {
+    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (!mirrored) ArenaPortrait(avatar, null, isPlayer = isMe, active = true)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            CampaignTitle(name, fontSize = nameSize(name) * 1.15f, gradient = if (isMe) TitleTeal else TitleBlood)
+            Text(
+                sub.joinToString("  ·  "),
+                style = obsLabelStyle(11.sp, BronzeText, 0.8.sp).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)), maxLines = 1
+            )
+        }
+        if (mirrored) ArenaPortrait(avatar, null, isPlayer = isMe, active = true)
+    }
+    BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
+}
+
+/**
  * Okno hráče – statistiky v zápase i úvod „versus“. Všechno je souměrné podle svislé osy: nahoře řádek
  * s portrétem, jménem a úrovní, pod ním prapor uprostřed a výsledky po jeho stranách
  * (vlevo hodnocení a výhry, vpravo úspěšnost a prohry), dole poměr výher a schopnosti vedle sebe.
@@ -654,19 +702,7 @@ internal fun ColumnScope.PlayerInfoPanel(
 ) {
     val s = LocalStrings.current
     val played = stats?.takeIf { it.games > 0 }
-    // Hlavička: skupina portrét + jméno se středí jako celek
-    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (!mirrored) ArenaPortrait(avatar, null, isPlayer = isMe, active = true)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            CampaignTitle(name, fontSize = nameSize(name) * 1.15f, gradient = if (isMe) TitleTeal else TitleBlood)
-            Text(
-                listOfNotNull(if (level >= 0) s.profileLevel.format(level) else null, modeLabel).joinToString("  ·  "),
-                style = obsLabelStyle(11.sp, BronzeText, 0.8.sp).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)), maxLines = 1
-            )
-        }
-        if (mirrored) ArenaPortrait(avatar, null, isPlayer = isMe, active = true)
-    }
-    BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
+    InfoHeader(name, avatar, isMe, listOfNotNull(if (level >= 0) s.profileLevel.format(level) else null, modeLabel), mirrored)
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {

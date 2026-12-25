@@ -12,7 +12,9 @@ import org.json.JSONObject
  */
 data class CardText(val name: String, val desc: String, val title: String = "",
                     /** Příběh kampaně před bojem / po výhře. */
-                    val before: String = "", val after: String = "")
+                    val before: String = "", val after: String = "",
+                    /** Krátké jméno soupeře do cedulky na bojišti; prázdné = vejde se celé. */
+                    val short: String = "")
 
 /**
  * A loaded language pack: metadata + all UI strings + all card texts.
@@ -80,7 +82,8 @@ data class LanguagePack(
                     desc  = e.optString("desc", ""),
                     title = e.optString("title", ""),
                     before = e.optString("before", ""),
-                    after = e.optString("after", "")
+                    after = e.optString("after", ""),
+                    short = e.optString("short", "")
                 )
             }
             return out
@@ -512,7 +515,7 @@ data class LanguagePack(
                 "tutPlayAura" to str("tutPlayAura", "Zahraj kartu %s: hned přidá hrad +4. Navíc má **Auru (2)** – trvalý efekt, který se spustí na začátku tvých dvou dalších tahů (pokaždé hrad +3). Aktivní aury vidíš jako kulaté odznaky u svého panelu, číslo říká, kolik tahů zbývá."),
                 "tutAuraTick" to str("tutAuraTick", "Na začátku tvého tahu se spustila aura Strážního ohně: hrad +3. Na odznaku teď zbývá 1. Klepni na odznak a přečteš si, co aura dělá. Pozor, aury umí soupeř i zrušit."),
                 "tutOpponentCombo" to str("tutOpponentCombo", "Soupeř zahrál dvě karty v jednom tahu, první byla Combo. Hradby útok vydržely. Na začátku každého kola si dobíráš jednu kartu."),
-                "tutPileLog" to str("tutPileLog", "Zahrané a zahozené karty se skládají uprostřed bojiště. Chyť vrchní kartu a táhni ji do strany – zpod ní se vysunou starší. Celou historii hry najdeš v logu (tlačítko LOG vlevo dole)."),
+                "tutPileLog" to str("tutPileLog", "Zahrané a zahozené karty se skládají uprostřed bojiště. Chyť vrchní kartu a táhni ji do strany – zpod ní se vysunou starší. Celou historii hry najdeš v logu (tlačítko s knihou vlevo dole)."),
                 "tutPlayQuick" to str("tutPlayQuick", "Máš 5 útoku. Zahraj kartu %s, je to Combo."),
                 "tutPlayOgre" to str("tutPlayOgre", "A hned po ní kartu %s: zaútočí za 9."),
                 "tutFinisher" to str("tutFinisher", "Soupeřovu hradu zbývá %1\$d. %2\$s míří přímo na hrad, hradby ji nezastaví. Zahraj ji a vyhraj!"),
@@ -858,6 +861,14 @@ data class LanguagePack(
                 "rogueArchSaboteur" to str("rogueArchSaboteur", "Zloděj|Sabotér|Mistr intrik"),
                 "rogueArchIllusionist" to str("rogueArchIllusionist", "Kouzelník|Iluzionista|Mistr iluzí"),
                 "rogueArchChaos" to str("rogueArchChaos", "Kejklíř|Šílený alchymista|Pán chaosu"),
+                "rogueShortNames" to str("rogueShortNames", "Hradní strážce=Strážce|Šílený alchymista=Alchymista|Válečný vládce=Vládce"),
+                "rogueDescAttacker" to str("rogueDescAttacker", "Na bránu neklepe, vyráží ji. Sází na rychlé útoky a hradu nedá vydechnout."),
+                "rogueDescMage" to str("rogueDescMage", "Sbírá magii a čeká. Až jí bude mít dost, pošle ti ji celou najednou."),
+                "rogueDescDefender" to str("rogueDescDefender", "Staví hradby rychleji, než je stíháš bourat. Trpělivost je jeho zbraň."),
+                "rogueDescColossus" to str("rogueDescColossus", "Pomalý a těžký. Dlouho šetří kámen, pak zahraje něco obrovského."),
+                "rogueDescSaboteur" to str("rogueDescSaboteur", "Krade suroviny, ničí doly a tváří se, že tam vůbec nebyl."),
+                "rogueDescIllusionist" to str("rogueDescIllusionist", "Kopíruje karty. Pozor na to, co zahraješ, může se ti to vrátit."),
+                "rogueDescChaos" to str("rogueDescChaos", "Neví, co udělá příště. Ty taky ne. Počítej s výbuchem."),
                 "rogueActTitles" to str("rogueActTitles", "Hranice|Válečná pole|Citadela"),
                 "replayWon" to str("replayWon", "vyhrál"),
                 "replayLost" to str("replayLost", "prohrál"),

@@ -296,8 +296,9 @@ internal fun ArenaPortrait(avatar: String, name: String?, isPlayer: Boolean, act
                 .padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center
         ) {
+            // Delší jméno se zmenší nejvýš na 70 %, teprve pak tři tečky (přezdívky mají až 20 znaků)
             Text(
-                name, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                name, Modifier.shrinkToWidth(0.7f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                 style = obsLabelStyle(9.sp, if (isPlayer) ObsText else Color(0xFFF0C8BC), 0.3.sp)
             )
         }
@@ -756,8 +757,8 @@ private fun ArenaTexturedButton(
 /** Ikona menu: tři bronzové čárky (kreslené, ne znak písma). */
 @Composable
 private fun MenuBarsIcon(color: Color) {
-    Canvas(Modifier.size(width = 18.dp, height = 14.dp)) {
-        val t = 2.2.dp.toPx()
+    Canvas(Modifier.size(width = 20.4.dp, height = 15.3.dp)) {
+        val t = 2.4.dp.toPx()
         for (i in 0..2) {
             val y = t / 2 + i * (size.height - t) / 2
             drawLine(Color.Black.copy(alpha = 0.6f), Offset(0f, y + 1.dp.toPx()), Offset(size.width, y + 1.dp.toPx()), t, cap = StrokeCap.Round)
@@ -783,7 +784,7 @@ fun ArenaStoneEdge() {
     }
 }
 
-/** Menu a log (vlevo dole): kulatá kamenná tlačítka v bronzovém prstenci. */
+/** Menu a log (vlevo dole; log = otevřená kniha): kulatá kamenná tlačítka v bronzovém prstenci. */
 @Composable
 fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -791,7 +792,7 @@ fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier =
             MenuBarsIcon(BronzeLight)
         }
         ArenaTexturedButton(R.drawable.arena_btn_round, onLog, Modifier.size(50.dp)) {
-            Text("LOG", style = obsLabelStyle(11.sp, BronzeLight, 0.6.sp))
+            Image(painterResource(R.drawable.fx_kniha), contentDescription = LocalStrings.current.gameLog, modifier = Modifier.width(27.dp), contentScale = ContentScale.FillWidth)
         }
     }
 }

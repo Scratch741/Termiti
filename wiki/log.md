@@ -3376,3 +3376,8 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - **Kampaň – široké lokace**: `CampaignMapScreen` má místo šesti úzkých dlaždic `LazyRow` (dlaždice 0,66 výšky × 1,12, obraz přes celou plochu, šipky `moreArrows`). Řada začíná u naposledy otevřené nedohrané lokace, jinak u té na řadě.
 - **Roguelike odměna**: `RogueRewardScreen` používá rám `Modifier.dbDeckFrame()` sdílený s Tvorbou balíčku, `DialogTitle` místo volného nadpisu a karty bez obsidiánového panelu; dlaždice bonusů 100×78 dp.
 - Vydání 0.12.0 (versionCode 50).
+- **Lich (175)**: `fx_kostlivec` hledí doleva (ostatní postavy doprava), `lichKing` proto zrcadlí při `d > 0` a naklání záporným úhlem; dřív kostlivci běželi pozadu z obou stran.
+- **Připomínky testera**: `PageNumber` v rohu alba místo čísla v liště; `ArenaMenuButtons` má `fx_kniha` místo nápisu LOG a větší `MenuBarsIcon`; `OpponentInfoOverlay` (GameOverlay.kt) po klepnutí na portrét soupeře v kampani a roguelike, hlavička `InfoHeader` sdílená s oknem hráče; popisy archetypů `rogueDesc*` (cs, en).
+- **Krátká jména na bojišti**: pole `short` u `campaignOpponents` a `rogueShortNames` (cs, en), `CampaignOpponent.shortName` v cedulce portrétu; `shrinkToWidth(0.7f)` zmenší i dlouhé přezdívky online. Limit 13 znaků hlídá `OpponentShortNameTest`.
+- Ikony na tlačítkách menu a logu o 15 % menší (kniha 27 dp, čárky 20,4×15,3 dp).
+- Kampaň: karta soupeře po vyplacení odměny (`CampaignManager.isRewarded`) odměnu neukazuje, popis má místo ní třetí řádek.

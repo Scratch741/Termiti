@@ -416,7 +416,7 @@
     "tutPlayAura": "Play %s: it adds castle +4 right away. It also has **Aura (2)** – a lasting effect that triggers at the start of your next two turns (castle +3 each time). Active auras show as round badges by your panel; the number tells how many turns are left.",
     "tutAuraTick": "At the start of your turn the Watchfire aura triggered: castle +3. Its badge now shows 1. Tap the badge to read what the aura does. Careful – the opponent can also remove auras.",
     "tutOpponentCombo": "The opponent played two cards in one turn – the first was a Combo. Your wall held. You draw one card at the start of each round.",
-    "tutPileLog": "Played and discarded cards pile up in the middle of the battlefield. Grab the top card and drag it sideways to slide out the older ones. The whole game history is in the log (the LOG button bottom left).",
+    "tutPileLog": "Played and discarded cards pile up in the middle of the battlefield. Grab the top card and drag it sideways to slide out the older ones. The whole game history is in the log (the book button at the bottom left).",
     "tutPlayQuick": "You have 5 Attack. Play %s – it is a Combo.",
     "tutPlayOgre": "And right after it play %s: it attacks for 9.",
     "tutFinisher": "The enemy castle has %1$d left. %2$s hits the castle directly, walls do not stop it. Play it and win!",
@@ -731,6 +731,14 @@
     "rogueArchSaboteur": "Thief|Saboteur|Master of Intrigue",
     "rogueArchIllusionist": "Conjurer|Illusionist|Master of Illusions",
     "rogueArchChaos": "Juggler|Mad Alchemist|Lord of Chaos",
+    "rogueShortNames": "Dark Apprentice=Apprentice|Lord of the Citadel=Citadel Lord|Master of Intrigue=Schemer|Master of Illusions=Illusionist|Lord of Chaos=Chaos Lord",
+    "rogueDescAttacker": "Does not knock on the gate, breaks it down. Fast attacks, and your castle gets no rest.",
+    "rogueDescMage": "Gathers magic and waits. Once there is enough of it, you will get it all at once.",
+    "rogueDescDefender": "Raises walls faster than you can tear them down. Patience is the weapon here.",
+    "rogueDescColossus": "Slow and heavy. Saves up stone for a long time, then plays something enormous.",
+    "rogueDescSaboteur": "Steals resources, wrecks mines and pretends to have been elsewhere.",
+    "rogueDescIllusionist": "Copies cards. Mind what you play, it may come back to you.",
+    "rogueDescChaos": "Has no idea what comes next. Neither do you. Expect an explosion.",
     "rogueActTitles": "Frontier|Battlefields|Citadel",
     "replayWon": "won",
     "replayLost": "lost",
@@ -1893,6 +1901,7 @@
   "campaignOpponents": {
     "gob_scout": {
       "name": "Goblin Scout",
+      "short": "Scout",
       "title": "Cocky Brawler",
       "desc": "The weakest of the pack. Build your castle to 45, or just kick him down.",
       "before": "The sea spat you ashore with no name and no memories. A goblin stands over you, pulling off your left boot. “Nothing personal,” he assures you. “I already have the right one.”",
@@ -1900,6 +1909,7 @@
     },
     "gob_archer": {
       "name": "Goblin Archer",
+      "short": "Archer",
       "title": "Sharpshooter on the Hill",
       "desc": "Fires arrows at walls. At least he's aiming the right way.",
       "before": "The wreck of your ship hangs on the reef and a goblin archer has turned it into a hunting stand. Lately he dips his arrowheads in something green. “Auntie said it would help. She didn't say whom.”",
@@ -1914,6 +1924,7 @@
     },
     "gob_warrior": {
       "name": "Goblin Warrior",
+      "short": "Warrior",
       "title": "Brawler with a Club",
       "desc": "Lost his weapon. Now he fights with a stick.",
       "before": "The Warrior found a ship's log in the wreckage. He cannot read, so he tears out pages for kindling. One of them is in your handwriting.",
@@ -1921,6 +1932,7 @@
     },
     "gob_looter": {
       "name": "Goblin Looter",
+      "short": "Looter",
       "title": "Master of Mess",
       "desc": "Pillages villages, then wonders why nobody likes him.",
       "before": "The Looter stripped the whole crew. He knows more about them than you do. “They all had the same mark,” he says, tapping his palm. “Only yours glows.”",
@@ -1928,6 +1940,7 @@
     },
     "gob_berserker": {
       "name": "Goblin Berserker",
+      "short": "Berserker",
       "title": "A Furious Mob of One",
       "desc": "Catches you off guard before you even draw. Starting hand: 3 cards.",
       "before": "The Berserker has raged all week over bad dreams. You are in every one of them, older, with a hood over your eyes. He intends to solve this in advance.",
@@ -1942,6 +1955,7 @@
     },
     "gob_commander": {
       "name": "Goblin Commander",
+      "short": "Commander",
       "title": "Leader of the Pack",
       "desc": "Commands the others. At least he sort of knows what he's doing.",
       "before": "The Commander has orders to bring you in alive. The King pays gold for “the one from the rift”. The Commander never quite understood the word alive.",
@@ -1949,6 +1963,7 @@
     },
     "gob_warchief": {
       "name": "Goblin Warchief",
+      "short": "Warchief",
       "title": "Almost Dangerous",
       "desc": "One step from the throne. Axe-wielders and direct strikes.",
       "before": "The Warchief wants to be king and you are his chance. First he beats you, then he brings your head, and from there it is only a few steps to the throne.",
@@ -1991,6 +2006,7 @@
     },
     "swp_alchemist": {
       "name": "Swamp Alchemist",
+      "short": "Alchemist",
       "title": "Mixes what he shouldn't",
       "desc": "Dissolved part of your stock. You start with −2 magic.",
       "before": "The Alchemist sells dark energy by the bottle. He gathers it wherever someone powerful once died. He could tap a whole barrel from you.",
@@ -2005,6 +2021,7 @@
     },
     "swp_serpent": {
       "name": "Marsh Serpent",
+      "short": "Serpent",
       "title": "Venom in every fang",
       "desc": "Poisoned your stone supply. Stone mine −1.",
       "before": "The Serpent sleeps in a ruined chapel. On the altar stand statues of four mages and a fifth pedestal whose statue was torn off. The empty one is what he guards.",
@@ -2012,6 +2029,7 @@
     },
     "swp_shade": {
       "name": "Cursed Will-o-Wisp",
+      "short": "Will-o-Wisp",
       "title": "Magic that burns you",
       "desc": "Burns cards from your hand and steals them. Revels in chaos. Castle −5.",
       "before": "The Wisp has wandered here since a war everyone forgot. She shines only for those headed to a bad end. For you she shines very brightly.",
@@ -2019,6 +2037,7 @@
     },
     "swp_druid": {
       "name": "Wetland Druid",
+      "short": "Druid",
       "title": "Speaks with the reeds",
       "desc": "He lets the swamp grow – mines, cards, spells. Castle −3, wall −3.",
       "before": "The Druid sealed the heart of the swamp so that the Mist Lord could not get out. He will not let you in. “What you carry in your palm would wake him.”",
@@ -2026,6 +2045,7 @@
     },
     "swp_lord": {
       "name": "Lord of the Mist",
+      "short": "Mist Lord",
       "title": "Ruler of the magic swamps",
       "desc": "The mist takes your shape and your castle. One-time reward: 200 XP.",
       "before": "The mist parts like a curtain. The Mist Lord shows everyone their future so that they give up without a fight. Yours embarrasses him: it has already happened once.",
@@ -2040,6 +2060,7 @@
     },
     "dwf_carpenter": {
       "name": "Dwarven Carpenter",
+      "short": "Carpenter",
       "title": "Palisade Master",
       "desc": "Builds palisades so fast you can't even read his name in time.",
       "before": "The Carpenter props the tunnels with oak, because the stone around the prison will not hold its shape. Three beams cracked this morning. One each time you took a step.",
@@ -2047,6 +2068,7 @@
     },
     "dwf_guardian": {
       "name": "Stone Guardian",
+      "short": "Guardian",
       "title": "Bulletproof",
       "desc": "A walking wall. Building won't be enough — you have to break through with force.",
       "before": "The Guardian was carved from the same rock as the cell. He has one task: to recognise the power once held here and never let it back in.",
@@ -2054,6 +2076,7 @@
     },
     "dwf_smith": {
       "name": "Dwarven Smith",
+      "short": "Smith",
       "title": "Master of the Anvil",
       "desc": "Forges weapons and walls alike. Offense and defense at once.",
       "before": "The Smith forged the shackles for the four mages. He does not like to talk about it. “They were made for a child's wrists,” he says at last, and stokes the forge so he need not go on.",
@@ -2061,6 +2084,7 @@
     },
     "dwf_ranger": {
       "name": "Mountain Ranger",
+      "short": "Ranger",
       "title": "Pass Watcher",
       "desc": "Guards the passes and tears down walls. Loves a good battering ram.",
       "before": "The Ranger tracks the demons that have started coming back to the mountains. Today the trail leads to you. The Ranger always trusts a trail.",
@@ -2068,6 +2092,7 @@
     },
     "dwf_warrior": {
       "name": "Mountain Warrior",
+      "short": "Warrior",
       "title": "Axe Veteran",
       "desc": "Unlike the other dwarves, he actually fights.",
       "before": "The Warrior's clan lost half its names in the last war. He sings them as he fights so they are not forgotten. It is a long song.",
@@ -2082,6 +2107,7 @@
     },
     "dwf_general": {
       "name": "Dwarven General",
+      "short": "General",
       "title": "Commander of the Mountain Army",
       "desc": "A seasoned commander. Starts with 5 cards and an extra attack mine.",
       "before": "The General has sealed the mountain. If the prince's soul found a body again, the world would be over. And you are the first body in four hundred years that could carry it.",
@@ -2089,6 +2115,7 @@
     },
     "dwf_colossus": {
       "name": "Stone Colossus",
+      "short": "Colossus",
       "title": "Unbreakable Fortress",
       "desc": "35 cards and a win target of 80. Break through, or die trying.",
       "before": "The Colossus has stood before the cell for centuries without moving. Only your step wakes him. He raises his hand slowly, as if remembering how it is done.",
@@ -2117,6 +2144,7 @@
     },
     "cit_mage": {
       "name": "Dark Sorcerer",
+      "short": "Sorcerer",
       "title": "Stoker Beneath the Throne",
       "desc": "Feeds the flame under the throne. Today you are the fuel.",
       "before": "The sorcerer has singed eyebrows and hasn't slept in ten years. Under the throne burns a flame that gives no warmth and no smoke, only hunger. So far, books have been enough.",
@@ -2138,6 +2166,7 @@
     },
     "cit_guardian": {
       "name": "Dark Guardian",
+      "short": "Guardian",
       "title": "Warden of the Lower Door",
       "desc": "Sits behind walls and builds. He has time. You don't.",
       "before": "The door he guards is barred from the outside. It isn't meant for thieves. \"Don't worry about getting in,\" he says. \"Worry about something getting out.\"",
@@ -2194,6 +2223,7 @@
     },
     "drg_saboteur": {
       "name": "Entropic Saboteur",
+      "short": "Saboteur",
       "title": "Accountant of Ruin",
       "desc": "Steals your cards or raises their price. No receipts.",
       "before": "The empire's treasury holds the debt ledgers of every king there ever was. The saboteur secretly rewrites the numbers. \"Not to do harm. It's the only fun around here.\"",
@@ -2208,6 +2238,7 @@
     },
     "drg_general": {
       "name": "Dragon General",
+      "short": "General",
       "title": "Architect of Ashes",
       "desc": "Burns walls and mines, and only then sends the troops.",
       "before": "The general dislikes surprises, so he has burned everything between you and the palace. He stands in that wasteland, content as a gardener over a fresh bed.",
@@ -2215,6 +2246,7 @@
     },
     "drg_venom": {
       "name": "Venomous Dragon",
+      "short": "Venom Dragon",
       "title": "The Palace Gardener",
       "desc": "Poison, rats and curses. Pack a cleansing card.",
       "before": "Nothing blooms in the palace gardens, it only drips. The venomous dragon grows curses in flower beds and speaks to them kindly. For you he picks a whole bouquet.",
@@ -2236,6 +2268,7 @@
     },
     "drg_emperor": {
       "name": "Dragon Emperor",
+      "short": "Emperor",
       "title": "Jailer of the Eternal Flame",
       "desc": "Four kinds of dragons and auras that never fade.",
       "before": "\"Every light in the world is mine,\" says the Emperor. \"Candles, forges, stars in puddles.\" Dragons circle the throne, their shadows leashed to the captive flame like dogs. \"Give me back that last little piece.\"",

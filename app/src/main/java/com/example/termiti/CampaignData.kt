@@ -56,6 +56,13 @@ data class CampaignOpponent(
 ) {
     /** Localized display name — active language pack (by [id]) → built-in Czech [name] fallback. */
     val displayName: String get() = LanguageManager.campaignOpponentName(id, name)
+    /** Jméno do cedulky na bojišti (vejde se asi 13 znaků); celé je v okně soupeře po klepnutí na portrét. */
+    val shortName: String get() {
+        LanguageManager.campaignStory(id)?.short?.ifBlank { null }?.let { return it }
+        val base = displayName.removeSuffix(" ★")
+        val short = LanguageManager.currentStrings.rogueShortNames.split("|").firstOrNull { it.substringBefore("=") == base }?.substringAfter("=") ?: return displayName
+        return short + displayName.removePrefix(base)
+    }
     /** Localized display title — active language pack (by [id]) → built-in Czech [title] fallback. */
     val displayTitle: String get() = LanguageManager.campaignOpponentTitle(id, title)
     /** Localized display description — active language pack (by [id]) → built-in Czech [description] fallback. */
