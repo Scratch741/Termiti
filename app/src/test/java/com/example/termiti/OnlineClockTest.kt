@@ -61,15 +61,6 @@ class OnlineClockTest {
         assertEquals(30L, s.clocks(8_000).first.turnSec)
     }
 
-    @Test fun `vypadek soupere zastavi cas a po navratu bezi dal`() {
-        val run = newTurn(1, "A", mine = true, at = 0).withTurnTimer(timer(1, "A", at = 0))
-        val stop = run.withPause(TurnTimer(1, "A", 30_000, 60_000, 60_000, 15_000))
-        assertEquals(30L, stop.clocks(60_000).first.turnSec)
-        val again = stop.withTurnTimer(TurnTimer(1, "A", 30_000, 60_000, 60_000, 60_000))
-        assertEquals(20L, again.clocks(70_000).first.turnSec)
-        assertEquals(run, run.withPause(TurnTimer(2, "A", 1, 1, 1, 1)))
-    }
-
     @Test fun `hrad ma pod vymenou karet startovni vysku`() {
         assertEquals(50, startState(null, "normal").myState.castleHP)
         assertEquals(30, startState(null, "super_random").oppState.castleHP)

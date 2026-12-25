@@ -68,35 +68,23 @@ async function match(...clients) {
   return { found, states };
 }
 
-/** Výpadek: kód jiný než 1000 = hráč má lhůtu na návrat. */
+/** Výpadek: kód jiný než 1000 = hráč se může vrátit. */
 const drop = c => c.ws.close(4000);
 
-test('lhůta na návrat se počítá pro každou hru znovu', async () => {
+test('výpadek hru nezastaví, hráč se může vrátit a po konci hry je přezdívka zase volná', async () => {
   let a = await join('Ada');
   const b = await join('Bob');
   await match(a, b);
   drop(a);
-  assert.equal((await b.next('OPPONENT_DISCONNECTED')).timeoutSec, 60);
-  await sleep(2100);
+  assert.equal((await b.next('OPPONENT_AWAY')).missed, 0);
   a = await join('Ada');
   await b.next('OPPONENT_RECONNECTED');
-
-  // druhý výpadek ve STEJNÉ hře: počítá se jen čas, kdy hráč opravdu chyběl
   drop(a);
-  assert.equal((await b.next('OPPONENT_DISCONNECTED')).timeoutSec, 60);
-  a = await join('Ada');
-  await b.next('OPPONENT_RECONNECTED');
-
-  a.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
-  await a.next('GAME_OVER');
-  await b.next('GAME_OVER');
-
-  // nová hra ve stejném spojení = znovu plná lhůta
-  await match(a, b);
-  drop(a);
-  assert.equal((await b.next('OPPONENT_DISCONNECTED')).timeoutSec, 60);
+  await b.next('OPPONENT_AWAY');
   b.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
   await b.next('GAME_OVER');
+  a = await join('Ada', { deviceId: 'jine-zarizeni' });
+  assert.equal(a.welcome.inGame, false);
 });
 
 test('vstup do lobby s rozehranou hrou vrátí hráče do ní i se soupeřem, i po změně přezdívky', async () => {
@@ -105,7 +93,7 @@ test('vstup do lobby s rozehranou hrou vrátí hráče do ní i se soupeřem, i 
   assert.equal(a.welcome.inGame, false);
   const { found } = await match(a, b);
   drop(a);
-  await b.next('TURN_PAUSED');
+  await b.next('OPPONENT_AWAY');
   a = await join('Eva Nova', { deviceId: 'dev-Eva' });
   assert.equal(a.welcome.inGame, true);
   const r = await a.next('GAME_RESUME');

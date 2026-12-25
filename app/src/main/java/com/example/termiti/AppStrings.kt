@@ -685,7 +685,8 @@ class AppStrings(
     val leaveGameMsg: String by values
     val onlineSurrenderMsg: String by values
     val onlineOppLeft: String by values
-    val onlineWaitReconnect: String by values
+    val onlineAwayTurns: String by values
+    val onlineAwayLoss: String by values
     val onlineConnLost: String by values
     val onlineReconnecting: String by values
     val onlineResuming: String by values

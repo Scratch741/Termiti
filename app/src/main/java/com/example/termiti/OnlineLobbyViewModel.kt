@@ -50,7 +50,7 @@ private const val CARD_LOST_HOLD_MS = 700L
 private const val ANIM_GAP_MS = 500L
 /** Zprávy, které musí počkat na animace a zachovat pořadí. */
 /** Jak dlouho se appka sama vrací do hry (stejně jako lhůta na serveru) a do lobby. */
-private const val RECONNECT_WINDOW_MS = 60_000L
+private const val RECONNECT_WINDOW_MS = 180_000L
 private const val LOBBY_RETRY_MS = 20_000L
 
 private val GAME_MESSAGES = setOf("GAME_STATE", "CARD_LOST", "DECISION_REQUEST", "GAME_OVER")
@@ -134,6 +134,9 @@ data class OnlinePlayerState(
 /** Kde soupeř drží kartu: povytažená v ruce, u odhazovací hromádky (chce ji zahrát), vedle ruky (chce ji zahodit). */
 enum class OppHold { LOOK, PLAY, DISCARD }
 /** [idx] = pořadí v jeho ruce, [seq] odliší dva stejné dotyky po sobě. */
+/** Odpojený soupeř: [missed] z [max] tahů mu už propadlo, pak prohrává. */
+data class OppAway(val missed: Int, val max: Int)
+
 data class OppFocus(val idx: Int, val hold: OppHold, val seq: Int = 0)
 
 /** Stav bojiště před prvním GAME_STATE; [start] = null u staršího serveru (hodnoty podle módu). */
@@ -205,7 +208,9 @@ private fun JSONObject.parseModeStats(key: String): OnlineModeStats? =
 data class OnlineGameResult(
     val winner    : String,   // "A" | "B" | "DRAW"
     val winnerName: String?,
-    val youWin    : Boolean
+    val youWin    : Boolean,
+    /** Poražený se po výpadku spojení nevrátil. */
+    val away      : Boolean = false
 )
 
 // ─── ViewModel ────────────────────────────────────────────────────────────────
@@ -346,11 +351,8 @@ class OnlineLobbyViewModel(
     var oppDeciding = mutableStateOf(false); private set
 
     // ── Stav odpojení soupeře ─────────────────────────────────────────────────
-    /** Soupeř se odpojil a čeká se na jeho reconnect */
-    var opponentDisconnected      = mutableStateOf(false);  private set
-    /** Zbývající sekundy do ukončení hry při odpojení soupeře */
-    var opponentDisconnectSec     = mutableStateOf(0);      private set
-    private var oppDisconnectJob: Job? = null
+    /** Soupeři vypadlo spojení (null = je tu) a kolik tahů mu už propadlo. */
+    var oppAway = mutableStateOf<OppAway?>(null); private set
 
     // ── Sekvenční odhalování ztracených karet ─────────────────────────────────
     /**
@@ -1466,16 +1468,6 @@ class OnlineLobbyViewModel(
                     }
                 }
 
-                "TURN_PAUSED" -> {
-                    // Soupeř vypadl: čas stojí, dokud se nevrátí (pak přijde TURN_TIMER)
-                    val t = TurnTimer(json.optInt("turnNumber", -1), json.optString("activeSide").ifEmpty { null },
-                        json.optLong("turnRemainingMs", 45_000L), json.optLong("timebankMeMs", 60_000L), json.optLong("timebankOppMs", 60_000L),
-                        json.optLong("_at", System.currentTimeMillis()))
-                    lateTimer = null
-                    handover = handover?.withPause(t)
-                    gameState.value = gameState.value.withPause(t)
-                }
-
                 "TURN_TIMER" -> {
                     // Server rozběhl odpočet nového tahu (hráč na tahu doběhl animace)
                     lateTimer = TurnTimer(
@@ -1490,12 +1482,13 @@ class OnlineLobbyViewModel(
                 }
 
                 "GAME_OVER" -> {
-                    clearOpponentDisconnect()
+                    oppAway.value = null
                     forfeitedGame = null
                     val result = OnlineGameResult(
                         winner     = json.optString("winner", "DRAW"),
                         winnerName = json.optString("winnerName").takeIf { it.isNotEmpty() },
-                        youWin     = json.optBoolean("youWin", false)
+                        youWin     = json.optBoolean("youWin", false),
+                        away       = json.optString("reason") == "AWAY"
                     )
                     // Rating změna: server posílá ratingChange (+25/-15/0) a newRating
                     if (!json.isNull("ratingChange")) ratingChange.value = json.optInt("ratingChange", 0)
@@ -1541,10 +1534,7 @@ class OnlineLobbyViewModel(
                 }
 
                 "OPPONENT_LEFT" -> {
-                    // Soupeř se nepřipojil včas — zruš countdown overlay a ukonči hru
-                    oppDisconnectJob?.cancel()
-                    opponentDisconnected.value  = false
-                    opponentDisconnectSec.value = 0
+                    oppAway.value = null
                     gameResult.value = OnlineGameResult(
                         winner     = matchInfo.value?.side ?: "A",
                         winnerName = playerName.value,
@@ -1554,27 +1544,13 @@ class OnlineLobbyViewModel(
                     phase.value    = OnlinePhase.GAME_OVER
                 }
 
-                "OPPONENT_DISCONNECTED" -> {
+                "OPPONENT_AWAY" -> {
+                    // Soupeři vypadlo spojení: hra běží dál, jeho tahy propadají (GameSession._turnTimedOut)
                     oppFocus.value = null
-                    val sec = json.optInt("timeoutSec", 60)
-                    opponentDisconnected.value  = true
-                    opponentDisconnectSec.value = sec
-                    oppDisconnectJob?.cancel()
-                    oppDisconnectJob = viewModelScope.launch {
-                        var remaining = sec
-                        while (remaining > 0) {
-                            delay(1_000)
-                            remaining--
-                            opponentDisconnectSec.value = remaining
-                        }
-                    }
+                    oppAway.value = OppAway(json.optInt("missed", 0), json.optInt("maxMissed", 4))
                 }
 
-                "OPPONENT_RECONNECTED" -> {
-                    oppDisconnectJob?.cancel()
-                    opponentDisconnected.value  = false
-                    opponentDisconnectSec.value = 0
-                }
+                "OPPONENT_RECONNECTED" -> oppAway.value = null
 
                 "OPPONENT_DECIDING" -> oppDeciding.value = true
 
@@ -2003,7 +1979,7 @@ class OnlineLobbyViewModel(
      */
     private fun resetGameState(preserveMatchInfo: Boolean = false, keepQueue: Boolean = false) {
         if (keepQueue) { holdForOpp = false; lastGateCardId = null; handover = null } else clearGameQueue()
-        clearOpponentDisconnect()
+        oppAway.value = null
         lateTimer = null; readySentTurn = -1; readyJob?.cancel()
         cancelMulliganTimer()
         cancelMulliganWatchdog()
@@ -2031,13 +2007,6 @@ class OnlineLobbyViewModel(
         if (!preserveMatchInfo) lastLoggedPlayedCardId = null
         shownPlay                  = null; clearEndTurnSent(); unlockHand()
         if (!preserveMatchInfo) matchInfo.value = null
-    }
-
-    /** Odpočet „Soupeř se odpojil“ končí i s hrou – jinak by překryl výsledek a přešel do dalšího zápasu. */
-    private fun clearOpponentDisconnect() {
-        oppDisconnectJob?.cancel()
-        opponentDisconnected.value  = false
-        opponentDisconnectSec.value = 0
     }
 
     private fun send(vararg pairs: Pair<String, Any>) {

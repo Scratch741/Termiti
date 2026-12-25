@@ -519,49 +519,65 @@ test('vybraná karta při plné ruce skončí v odkládacím balíčku, neztrat�
   }
 });
 
-test('výpadek soupeře zastaví čas hráče na tahu a po návratu běží odtud, kde stál', () => {
-  const { g, a, b } = startGame();
-  g.handleAction('A', 'TURN_READY', {});
-  g.turnStartedAt -= 10000;                      // 10 s tahu už uběhlo
-  const before = g._buildTimerFor('A').turnRemainingMs;
-  a.sent.length = 0;
-  g.playerAway('B');
-  assert.equal(g._turnTimer, null);
-  const p = lastMsg(a, 'TURN_PAUSED');
-  assert.equal(p.turnPaused, true);
-  assert.ok(Math.abs(p.turnRemainingMs - before) < 50);
-  g._frozen.at -= 30000;                         // soupeř byl pryč půl minuty
-  g.resendStateTo('B', b);
-  assert.ok(g._turnTimer);
-  const t = lastMsg(a, 'TURN_TIMER');
-  assert.equal(t.turnPaused, false);
-  assert.ok(Math.abs(t.turnRemainingMs - before) < 50);
-  assert.equal(lastMsg(b, 'GAME_STATE').turnPaused, false);
-});
+/** Nechá aktivnímu hráči dojít čas tahu (bez čekání). */
+const expire = g => { const side = g.activeSide; clearTimeout(g._turnTimer); g._turnTimer = null; g._turnTimedOut(side); };
 
-test('výpadek v rezervě: rezerva se neztratí a akce vyslaná během výpadku čas zase zastaví', () => {
-  const { g, a, b } = startGame();
+test('výpadek soupeře nezastaví mou hru ani čas', () => {
+  const { g, a } = startGame();
   g.handleAction('A', 'TURN_READY', {});
-  g._resumeTurnTimer(0); clearTimeout(g._turnTimer);
-  g.timebankStartedAt = Date.now() - 20000;
+  const timer = g._turnTimer;
   g.playerAway('B');
-  assert.ok(Math.abs(g._buildTimerFor('A').timebankMeMs - 40000) < 50);
+  assert.equal(g._turnTimer, timer);
+  assert.deepEqual(lastMsg(a, 'OPPONENT_AWAY'), { type: 'OPPONENT_AWAY', missed: 0, maxMissed: 4 });
   g.handleAction('A', 'SKIP_TURN', {});
   assert.equal(g.activeSide, 'B');
-  assert.ok(g._frozen && !g._turnTimer && !g._readyTimer);
-  g.resendStateTo('B', b);
-  assert.ok(!g._frozen && g._turnTimer);
-  assert.ok(g.timebank.A >= 39 && g.timebank.A <= 40, String(g.timebank.A));
+  assert.ok(g._turnTimer && !g.turnPaused);                        // na animace se nečeká
+  assert.ok(g._buildTimerFor('A').turnRemainingMs > 44000);        // první tah má plný čas
 });
 
-test('výpadek během Rozhodnutí: lhůta na výběr stojí', () => {
-  const { g, a, b } = startGame();
-  playCard(g, '192');
-  const left = g.pendingDecision.deadline - Date.now();
+test('propadlý tah odpojeného zkrátí další na 15 s, po čtvrtém se mu rozpadne hrad', () => {
+  const { g, a } = startGame();
   g.playerAway('B');
-  assert.equal(g._decisionTimer, null);
-  g._frozen.at -= 30000; g._decisionStartedAt -= 30000; g.pendingDecision.deadline -= 30000;
+  for (let missed = 1; missed <= 4; missed++) {
+    g.handleAction('A', 'SKIP_TURN', {});
+    const left = g._buildTimerFor('A').turnRemainingMs;
+    assert.ok(missed === 1 ? left > 44000 : left > 14000 && left <= 15000, `tah ${missed}: ${left}`);
+    assert.equal(g.phase, 'playing');
+    expire(g);
+    if (missed < 4) { assert.equal(g.activeSide, 'A'); assert.equal(lastMsg(a, 'OPPONENT_AWAY').missed, missed); }
+  }
+  assert.equal(g.phase, 'ended');
+  const over = lastMsg(a, 'GAME_OVER');
+  assert.ok(over.youWin); assert.equal(over.reason, 'AWAY');
+  assert.equal(lastMsg(a, 'GAME_STATE').oppState.castleHP, 0);
+});
+
+test('návrat ve zkráceném tahu doplní čas a první akce smaže promeškané tahy', () => {
+  const { g, a, b } = startGame();
+  g.playerAway('B');
+  g.handleAction('A', 'SKIP_TURN', {}); expire(g); g.handleAction('A', 'SKIP_TURN', {});
   g.resendStateTo('B', b);
-  assert.ok(g._decisionTimer);
-  assert.ok(Math.abs(g.pendingDecision.deadline - Date.now() - left) < 50);
+  assert.ok(g._buildTimerFor('B').turnRemainingMs > 44000);
+  assert.ok(lastMsg(a, 'GAME_STATE').turnRemainingMs > 44000);
+  g.playerAway('B'); g.resendStateTo('B', b);                      // dalším výpadkem čas nenaroste
+  assert.ok(g._buildTimerFor('B').turnRemainingMs <= 45000);
+  assert.equal(g.missedTurns.B, 1);
+  g.handleAction('B', 'SKIP_TURN', {});
+  assert.equal(g.missedTurns.B, 0);
+});
+
+test('odpojený nečerpá rezervu', async () => {
+  const { g } = startGame();
+  g.playerAway('A');
+  g._resumeTurnTimer(5);
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(g.activeSide, 'B');
+  assert.equal(g.timebank.A, 60);
+});
+
+test('když vypadnou oba, hra se sama dohraje', () => {
+  const { g } = startGame();
+  g.playerAway('A'); g.playerAway('B');
+  for (let i = 0; i < 10 && g.phase === 'playing'; i++) expire(g);
+  assert.equal(g.phase, 'ended');
 });

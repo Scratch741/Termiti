@@ -754,18 +754,9 @@ if (maintenance) maintenanceTimer = setTimeout(closeQueueForMaintenance, Math.ma
 
 // ── Reconnect ─────────────────────────────────────────────────────────────────
 // Hráči, kteří se odpojili uprostřed hry a čekají na reconnect
-// Map<name, { id, name, avatar, level, deviceId, gameId, side, awayMs, awayAt }>
-// awayMs = kolik ms už v téhle hře chyběl, awayAt = kdy vypadl teď
+// Map<name, { id, name, avatar, level, deviceId, gameId, side }>
+// Návrat nemá pevnou lhůtu: hráč se může vrátit, dokud hra běží (propadlé tahy hlídá GameSession).
 const disconnectedPlayers = new Map();
-// Aktivní reconnect timery: Map<name, timeoutHandle>
-const reconnectTimers = new Map();
-// Grace period před ukončením hry po odpojení
-const RECONNECT_TIMEOUT_SEC = 60;
-// Za jednu hru smí být hráč pryč celkem nejvýš tolik; každý výpadek má ale vždy aspoň MIN.
-// Počítá se jen čas, kdy opravdu chyběl. Dřív běžela jedna lhůta od prvního výpadku, takže
-// druhý výpadek o pár minut později dostal na návrat jen 5 s a hra byla prohraná.
-const RECONNECT_TOTAL_SEC   = 120;
-const RECONNECT_MIN_SEC     = 10;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -881,8 +872,6 @@ function tryMatchFromQueue(q, mode) {
     log('MATCH', `${pA.name} vs ${pB.name} | game ${gameId} [${mode}]`);
 
     pA.gameId = gameId; pB.gameId = gameId;
-    // Vyčerpaný čas výpadků platí jen v rámci jedné hry
-    delete pA.awayMs; delete pB.awayMs;
     pA.side   = 'A';    pB.side   = 'B';
 
     const ratingA = pA.deviceId ? ratingSystem.getRating(pA.deviceId, mode) : null;
@@ -919,6 +908,7 @@ function tryMatchFromQueue(q, mode) {
         if (p.gameId === gid) { p.gameId = null; p.side = null; }
       }
       games.delete(gid);
+      for (const [n, d] of disconnectedPlayers) if (d.gameId === gid) disconnectedPlayers.delete(n);
       log('GAME', `Session ${gid} ukončena a uvolněna`);
       broadcastCount();
     };
@@ -1096,7 +1086,7 @@ wss.on('connection', (ws, req) => {
           return;
         }
 
-        // ── Reconnect po odpojení uprostřed hry (grace period) ──────────────────
+        // ── Reconnect po odpojení uprostřed hry ──────────────────
         // Rozehraná hra se hledá i podle zařízení: hráč si mezitím mohl změnit přezdívku
         let dpName = name;
         if (deviceId && disconnectedPlayers.get(name)?.deviceId !== deviceId)
@@ -1104,9 +1094,6 @@ wss.on('connection', (ws, req) => {
         const dp = disconnectedPlayers.get(dpName);
         log('JOIN', `"${name}" – disconnectedPlayers=${!!dp} deviceMatch=${dp ? deviceId===dp.deviceId : 'N/A'}`);
         if (dp && deviceId && deviceId === dp.deviceId) {
-          // Zrušit reconnect timer
-          const timer = reconnectTimers.get(dpName);
-          if (timer) { clearTimeout(timer); reconnectTimers.delete(dpName); }
           disconnectedPlayers.delete(dpName);
 
           const session = games.get(dp.gameId);
@@ -1115,23 +1102,22 @@ wss.on('connection', (ws, req) => {
             // Přepojit hráče
             // Celý záznam hráče včetně vzhledu a schopností – dřív se tu skládal ručně
             // a vzhled se ztratil, takže další zápas v témže spojení měl výchozí skiny.
-            // Doba, po kterou chyběl, se přičte k předchozím výpadkům této hry.
-            players.set(ws, { ...dp, deviceId, inQueue: false, awayMs: (dp.awayMs || 0) + Date.now() - dp.awayAt });
+            players.set(ws, { ...dp, deviceId, inQueue: false });
             resumeGame(ws, session, dp.side);
             // Informovat soupeře
             const opp = dp.side === 'A' ? 'B' : 'A';
             session._send(opp, { type: 'OPPONENT_RECONNECTED' });
-            log('RECONNECT', `"${name}" se vrátil do hry ${dp.gameId} (grace period)`);
+            log('RECONNECT', `"${name}" se vrátil do hry ${dp.gameId}`);
             broadcastCount();
             return;
           }
           games.delete(dp.gameId);
           log('RECONNECT', `"${name}" se vrátil, ale hra ${dp.gameId} již skončila`);
         } else if (dp) {
-          // Jiné zařízení se stejnou přezdívkou během ochranné lhůty. Dřív to čekání
+          // Jiné zařízení se stejnou přezdívkou během výpadku. Dřív to čekání
           // zrušilo i s časovačem kontumace – kdokoli tak mohl odpojenému hráči zabránit
-          // v návratu a hra navíc neskončila. Přezdívka je teď po dobu lhůty rezervovaná
-          // pro původní zařízení; lhůta doběhne sama (návrat, nebo kontumace).
+          // v návratu a hra navíc neskončila. Přezdívka je teď do konce hry rezervovaná
+          // pro původní zařízení.
           log('JOIN', `Odmítnut: "${name}" je rezervována pro odpojeného hráče (jiné zařízení)`);
           send(ws, { type: 'ERROR', msg: `Přezdívka "${name}" je obsazena` });
           return;
@@ -1156,7 +1142,7 @@ wss.on('connection', (ws, req) => {
               log('RECONNECT', `Path2 "${name}" – session=${!!session} phase=${session?.phase}`);
               if (session && session.phase !== 'ended') {
                 // Přepoj hráče do existující hry
-                // Převezmi celý záznam (vzhled, schopnosti, lhůtu) – dřív se tu ztrácely
+                // Převezmi celý záznam (vzhled, schopnosti) – dřív se tu ztrácely
                 // skiny i pasivní schopnosti pro další zápas v témže spojení.
                 players.set(ws, { ...p, deviceId, inQueue: false });
                 resumeGame(ws, session, p.side);
@@ -1372,34 +1358,15 @@ wss.on('connection', (ws, req) => {
             games.delete(player.gameId);
             log('RECONNECT', `"${player.name}" se úmyslně odpojil (1000) – hra ${player.gameId} ukončena`);
           } else {
-            // Výpadek sítě / crash → ulož hráče a dej mu čas na reconnect.
-            const timeoutSec  = Math.ceil(Math.max(RECONNECT_MIN_SEC,
-              Math.min(RECONNECT_TIMEOUT_SEC, RECONNECT_TOTAL_SEC - (player.awayMs || 0) / 1000)));
-            const remainingMs = timeoutSec * 1000;
-
+            // Výpadek sítě / crash → hra běží dál, hráč se může vrátit
             disconnectedPlayers.set(player.name, {
               ...player,            // i vzhled (rub, hrad, hradba) a schopnosti
               activeAbilities: player.activeAbilities ?? [],
               inQueue: false,
-              awayAt: Date.now(),
             });
 
-            session._send(opponent, { type: 'OPPONENT_DISCONNECTED', timeoutSec });
-            session.playerAway(player.side);   // dokud se nevrátí, čas stojí
-            log('RECONNECT', `"${player.name}" odpojen – zbývá ${timeoutSec}s do konce grace period`);
-
-            const timer = setTimeout(() => {
-              disconnectedPlayers.delete(player.name);
-              reconnectTimers.delete(player.name);
-              const s = games.get(player.gameId);
-              if (s && s.phase !== 'ended') {
-                s._endGame(opponent);
-                s._send(opponent, { type: 'OPPONENT_LEFT' });
-                games.delete(player.gameId);
-              }
-              log('RECONNECT', `"${player.name}" se nepřipojil včas – hra ${player.gameId} ukončena`);
-            }, remainingMs);
-            reconnectTimers.set(player.name, timer);
+            session.playerAway(player.side);
+            log('RECONNECT', `"${player.name}" odpojen – hra ${player.gameId} běží dál`);
           }
         } else {
           games.delete(player.gameId);

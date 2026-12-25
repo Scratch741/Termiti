@@ -195,6 +195,8 @@ const TURN_HAND_DRAW        = 1;
 const ROUND_LIMIT           = 60;       // po konci tohoto kola rozhodne vyšší hrad; stejně v aplikaci (GameState.kt)
 const TURN_SECONDS          = 45;
 const TIMEBANK_SECONDS      = 60;
+const AWAY_TURN_SECONDS     = 15;       // tah odpojeného hráče, který už nějaký tah promeškal
+const AWAY_MAX_MISSED       = 4;        // tolik propadlých tahů odpojeného = prohra
 // Nový tah se začne odpočítávat, až klient hráče na tahu nahlásí TURN_READY (doběhly
 // animace soupeřových karet, banner „Tvůj tah“ a tiky aur) – animace se do času tahu
 // nepočítají. Pojistka pro starý / zaseklý klient: nejpozději po TURN_READY_MAX_MS.
@@ -289,7 +291,9 @@ class GameSession {
     this._readyTimer       = null;
     this._turnTimer        = null;
     this._away             = new Set(); // odpojení hráči (čeká se na návrat)
-    this._frozen           = null;      // čas zastavený kvůli výpadku, viz _freeze
+    this.missedTurns       = { A: 0, B: 0 }; // tahy, které odpojenému propadly (vynuluje je jakákoli akce)
+    this._shortTurn        = false;     // běží zkrácený tah odpojeného
+    this.endReason         = null;      // 'AWAY' = prohra kvůli odpojení
 
     // Log of last actions (sent to both clients each state push)
     this.lastLog = [];
@@ -493,7 +497,6 @@ class GameSession {
 
     this._startTurnTimerWhenReady();  // nejdřív nastav stav časovače, pak pošli stav
     this._sendStateBoth();
-    if (this._away.size) this._freeze();   // soupeř vypadl už při výměně karet
   }
 
   // ── Turn timer ─────────────────────────────────────────────────────────────
@@ -507,7 +510,8 @@ class GameSession {
   // v timebank fázi (elapsed - TURN_SECONDS).
 
   _startTurnTimer() {
-    this._resumeTurnTimer(TURN_SECONDS * 1000);
+    this._shortTurn = this._away.has(this.activeSide) && this.missedTurns[this.activeSide] > 0;
+    this._resumeTurnTimer((this._shortTurn ? AWAY_TURN_SECONDS : TURN_SECONDS) * 1000);
   }
 
   /**
@@ -527,11 +531,12 @@ class GameSession {
     this._turnTimer = setTimeout(() => {
       if (this.activeSide !== side || this.phase !== 'playing') return;
 
-      const bank = this.timebank[side];
+      // Odpojený z rezervy nebere: soupeř by na něj čekal další minutu
+      const bank = this._away.has(side) ? 0 : this.timebank[side];
       if (bank <= 0) {
         // Timebank prázdný → přeskoč okamžitě
         this._log(`${this.name[side]} vypršel čas – tah přeskočen.`);
-        this._advanceTurn();
+        this._turnTimedOut(side);
         return;
       }
 
@@ -543,7 +548,7 @@ class GameSession {
         this.timebank[side]    = 0;
         this.timebankStartedAt = null;
         this._log(`${this.name[side]} vypršel čas i timebank – tah přeskočen.`);
-        this._advanceTurn();
+        this._turnTimedOut(side);
       }, bank * 1000);
 
     }, remainingTurnMs);
@@ -553,6 +558,7 @@ class GameSession {
   _startTurnTimerWhenReady() {
     this._clearTurnTimer();
     this._clearReadyTimer();
+    if (this._away.has(this.activeSide)) { this.turnPaused = false; this._startTurnTimer(); return; }
     this.turnPaused = true;
     const side = this.activeSide, turn = this.turnNumber;
     this._readyTimer = setTimeout(() => {
@@ -567,59 +573,52 @@ class GameSession {
 
   /** Hráč na tahu je připraven (nebo už hraje) → rozběhni odpočet a dej vědět oběma. */
   _turnReady(side) {
-    if (this._frozen || !this.turnPaused || side !== this.activeSide || this.phase !== 'playing') return;
+    if (!this.turnPaused || side !== this.activeSide || this.phase !== 'playing') return;
     this.turnPaused = false;
     this._clearReadyTimer();
     this._startTurnTimer();
     for (const s of ['A', 'B']) this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
   }
 
-  // ── Výpadek spojení: čas stojí ─────────────────────────────────────────────
-  // Dokud se odpojený hráč nevrátí, soupeř nemůže hrát (kryje ho hláška), takže nesmí ubíhat ani jeho čas.
-  // Zneužít se to nedá: celkovou dobu odpojení hlídá lhůta na návrat v server.js.
+  // ── Výpadek spojení (jako v Hearthstone) ───────────────────────────────────
+  // Hra se nezastavuje: soupeř hraje dál a odpojenému běží jeho tah. Když ho nestihne, tah propadne a každý
+  // další má jen AWAY_TURN_SECONDS. Po AWAY_MAX_MISSED propadlých tazích se mu rozpadne hrad a prohrává.
 
   playerAway(side) {
     this._away.add(side);
-    this._freeze();
+    if (this.phase === 'ended') return;
+    this._sendAway(side);
+    if (side === this.activeSide) this._turnReady(side);   // animace už nehlásí nikdo, tah běží hned
   }
 
-  _freeze() {
-    if (this.phase !== 'playing' || this._frozen) return;
-    const t = this._buildTimerFor(this.activeSide);
-    this._frozen = { at: Date.now(), turnMs: t.turnRemainingMs, bankMs: t.timebankMeMs, running: !!this._turnTimer };
-    this._clearTurnTimer();
-    this._clearReadyTimer();
-    if (this._decisionTimer) { clearTimeout(this._decisionTimer); this._decisionTimer = null; }
-    for (const s of ['A', 'B']) if (!this._away.has(s))
-      this._send(s, { type: 'TURN_PAUSED', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
+  /** Řekne soupeři, že [side] je pryč a kolik tahů už promeškal. */
+  _sendAway(side) {
+    this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_AWAY', missed: this.missedTurns[side], maxMissed: AWAY_MAX_MISSED });
   }
 
-  /** Čas běží dál přesně odtud, kde se zastavil. [back] = vracející se hráč (stav dostane zvlášť). */
-  _thaw(back = null) {
-    const f = this._frozen;
-    if (!f) return;
-    this._frozen = null;
-    if (this.phase !== 'playing') return;
-    if (this.turnPaused) { this._turnReady(this.activeSide); return; }
-    const stood = Date.now() - f.at;
-    const pd = this.pendingDecision;
-    if (pd) {
-      this.turnStartedAt += stood;
-      if (this._decisionStartedAt !== null) this._decisionStartedAt += stood;
-      pd.deadline = (pd.deadline || f.at) + stood;
-      const left = Math.max(5000, pd.deadline - Date.now());
-      this._decisionTimer = setTimeout(() => {
-        if (this.pendingDecision !== pd) return;
-        this.timebank[pd.side] = 0; this._decisionStartedAt = null; this._decisionTurnPhaseMs = null;
-        this._resolveDecision(pd.side, pd.convertFrom ? null : pd.options[0]?.id ?? null);
-      }, left);
-      if (pd.side !== back) this._send(pd.side, this._decisionRequest(pd, left));
-    } else if (f.running) {
-      this.timebank[this.activeSide] = f.bankMs / 1000;
-      this._resumeTurnTimer(f.turnMs);
+  /** Hráči na tahu došel čas → další tah; odpojenému se propadlý tah počítá. */
+  _turnTimedOut(side) {
+    if (this._away.has(side)) {
+      if (++this.missedTurns[side] >= AWAY_MAX_MISSED) {
+        this._log(`${this.name[side]} se nevrátil – jeho hrad se rozpadl.`);
+        this.state[side].castleHP = 0;
+        this.endReason = 'AWAY';
+        this._endGame(side === 'A' ? 'B' : 'A');
+        return;
+      }
+      this._sendAway(side);
     }
-    for (const s of ['A', 'B']) if (s !== back)
-      this._send(s, { type: 'TURN_TIMER', turnNumber: this.turnNumber, activeSide: this.activeSide, ...this._buildTimerFor(s) });
+    this._advanceTurn();
+  }
+
+  /** Návrat uprostřed zkráceného tahu: zbytek se doplní do plné délky (jednou za tah). */
+  _extendShortTurn(side) {
+    if (!this._shortTurn || this.phase !== 'playing' || side !== this.activeSide || !this._turnTimer || this.timebankStartedAt !== null) return;
+    this._shortTurn = false;
+    this._resumeTurnTimer(this._buildTimerFor(side).turnRemainingMs + (TURN_SECONDS - AWAY_TURN_SECONDS) * 1000);
+    const opp = side === 'A' ? 'B' : 'A';
+    this._flushRevealQueue(opp);
+    this._send(opp, this._buildStateFor(opp));
   }
 
   _clearTurnTimer() {
@@ -648,7 +647,9 @@ class GameSession {
   resendStateTo(side, newWs) {
     this.ws[side] = newWs;
     this._away.delete(side);
-    if (!this._away.size) this._thaw(side);
+    this._extendShortTurn(side);
+    const away = side === 'A' ? 'B' : 'A';
+    if (this._away.has(away) && this.phase !== 'ended') this._sendAway(away);   // mezitím vypadl i soupeř
     console.log(`[Reconnect ${this.gameId}] resendStateTo(${side}) phase=${this.phase} doneA=${this.mulliganDone.A} doneB=${this.mulliganDone.B}`);
 
     // Hra už skončila – hráč se reconnectoval poté, co mu GAME_OVER nedorazilo.
@@ -756,13 +757,6 @@ class GameSession {
       return;
     }
 
-    // Akce, která se minula s výpadkem soupeře: proveď ji s běžícím časem a pak ho zase zastav
-    if (this._frozen && action !== 'TURN_READY' && action !== 'HAND_FOCUS') {
-      this._thaw();
-      try { return this.handleAction(side, action, data); }
-      finally { if (this._away.size) this._freeze(); }
-    }
-
     // Klient doběhl animace začátku tahu → odpočet může běžet
     if (action === 'TURN_READY') {
       if (data.turn == null || data.turn === this.turnNumber) this._turnReady(side);
@@ -774,6 +768,7 @@ class GameSession {
       this._setHandFocus(side, this.state[side].hand.findIndex(c => c.id === data.cardId), data.mode);
       return;
     }
+    this.missedTurns[side] = 0;   // zase hraje
     // Hráč hraje dřív, než nahlásil připravenost → odpočet začíná teď
     if (this.turnPaused && side === this.activeSide) this._turnReady(side);
 
@@ -1959,6 +1954,7 @@ class GameSession {
       winner,                // 'A' | 'B' | 'DRAW'
       winnerName,
       mode:      this.mode,
+      reason:    this.endReason,
     };
 
     // Přidej rating info pokud existuje (deviceId byl k dispozici)
@@ -2163,10 +2159,7 @@ class GameSession {
     let turnRemainingMs;
     let activeBankMs;
 
-    if (this._frozen) {
-      turnRemainingMs = this._frozen.turnMs;
-      activeBankMs    = this._frozen.bankMs;
-    } else if (this.turnPaused) {
+    if (this.turnPaused) {
       // Nový tah čeká na TURN_READY – odpočet stojí na plném čase
       turnRemainingMs = TURN_SECONDS * 1000;
       activeBankMs    = this.timebank[actSide] * 1000;
@@ -2186,7 +2179,7 @@ class GameSession {
     const isActivePlayer = side === actSide;
     return {
       turnRemainingMs,
-      turnPaused:    this.turnPaused || !!this._frozen,
+      turnPaused:    this.turnPaused,
       timebankMeMs:  isActivePlayer ? activeBankMs : oppBankMs,
       timebankOppMs: isActivePlayer ? oppBankMs    : activeBankMs
     };

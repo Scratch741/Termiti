@@ -147,8 +147,6 @@ fun OnlineGameScreen(
         PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw)
     }
 
-    val opponentDisconnected    by vm.opponentDisconnected
-    val opponentDisconnectSec   by vm.opponentDisconnectSec
     val isReconnecting          by vm.isReconnecting
     val onlinePendingDecision   by vm.onlinePendingDecision
     val onlineDecisionSecondsLeft by vm.onlineDecisionSecondsLeft
@@ -222,48 +220,6 @@ fun OnlineGameScreen(
                 onChoice         = { vm.resolveOnlineDecision(it) },
                 onResourceChoice = { type, amount -> vm.resolveOnlineResourceDecision(type, amount) }
             )
-        }
-
-        // ── Overlay: soupeř se odpojil, čekáme na reconnect ──────────────────
-        if (opponentDisconnected) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.65f)),
-                contentAlignment = Alignment.Center
-            ) {
-                // Obsidiánová deska s bronzovou hranou (styl obsidián a bronz): zhaslá věštecká
-                // koule (malovaná ikona, ComfyUI), nadpis Cinzelem a odpočet v bronzovém medailonu.
-                Column(
-                    Modifier
-                        .widthIn(min = 300.dp)
-                        .forgedPanel()
-                        .padding(horizontal = 28.dp, vertical = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val pulse by rememberInfiniteTransition(label = "dc").animateFloat(
-                        0.55f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "dcPulse"
-                    )
-                    Image(
-                        painterResource(R.drawable.icon_disconnect), contentDescription = null,
-                        modifier = Modifier.size(84.dp).drawBehind {
-                            drawCircle(Brush.radialGradient(listOf(Color(0xFF3DBFAD).copy(alpha = 0.28f * pulse), Color.Transparent)),
-                                radius = size.minDimension * 0.62f, center = center.copy(y = size.height * 0.42f))
-                        }
-                    )
-                    Text(LocalStrings.current.onlineOppLeft.uppercase(), style = obsLabelStyle(17.sp, BronzeText, 1.sp))
-                    BronzeDivider(Modifier.width(200.dp))
-                    Text(LocalStrings.current.onlineWaitReconnect, style = obsLabelStyle(13.sp, ObsText))
-                    Box(Modifier.padding(top = 2.dp), contentAlignment = Alignment.Center) {
-                        BronzeMedallion("", size = 54.dp)
-                        Text(
-                            "$opponentDisconnectSec",
-                            style = obsLabelStyle(20.sp, if (opponentDisconnectSec <= 10) Color(0xFFE0604A) else ObsText)
-                        )
-                    }
-                }
-            }
         }
 
         // ── Overlay: vlastní auto-reconnect ──────────────────────────────────
@@ -501,7 +457,7 @@ private fun OnlineGameplay(
             opponentBanner = remember(opponentName, matchInfo?.opponentBannerSkin) { matchInfo?.opponentBannerSkin ?: opponentBannerSkin(opponentName) },
             oppCardBack = cardBackSkinDrawable(matchInfo?.opponentCardBackSkin ?: "card_back_frame"),
             playerPassives = playerPassives, opponentPassives = opponentPassives,
-            myClock = myClock, oppClock = oppClock,
+            myClock = myClock, oppClock = oppClock, oppAway = vm.oppAway.value,
             showOppHand = showOppHand,
             onToggleHand = { showOppHand = !showOppHand },
             onMenu = { if (reviewMode) onShowResult() else showMenu = true },
@@ -745,6 +701,8 @@ private fun OnlineGameOverOverlay(
                 result == null            -> Triple(TitleSilver, LocalStrings.current.onlineGameOver, "")
                 result!!.winner == "DRAW_BOTH_DEAD" -> Triple(TitleSilver, LocalStrings.current.onlineDraw, LocalStrings.current.resultBothDead)
                 result!!.winner == "DRAW" -> Triple(TitleSilver, LocalStrings.current.onlineDraw, LocalStrings.current.onlineDrawEqual)
+                result!!.away && result!!.youWin -> Triple(TitleGold, LocalStrings.current.onlineVictory, LocalStrings.current.lobbyOpponentLeftWin)
+                result!!.away             -> Triple(TitleBlood, LocalStrings.current.onlineDefeat, LocalStrings.current.onlineAwayLoss)
                 result!!.youWin           -> Triple(TitleGold, LocalStrings.current.onlineVictory, LocalStrings.current.onlineYouBeat.format(vm.matchInfo.value?.opponentName ?: LocalStrings.current.opponentAcc))
                 else                      -> Triple(TitleBlood, LocalStrings.current.onlineDefeat, LocalStrings.current.onlineWinnerWon.format(result!!.winnerName ?: LocalStrings.current.opponentDefault))
             }
@@ -833,7 +791,7 @@ private fun OnlineArena(
     viewingOppHand: Boolean, myTurn: Boolean, canEnd: Boolean, isGameOver: Boolean, isComboTurn: Boolean,
     opponentName: String, opponentAvatar: String, opponentBanner: String, oppCardBack: Int,
     playerPassives: List<PassiveAbility>, opponentPassives: List<PassiveAbility>,
-    myClock: PlayerClock, oppClock: PlayerClock,
+    myClock: PlayerClock, oppClock: PlayerClock, oppAway: OppAway?,
     showOppHand: Boolean,
     onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit,
     onMyStats: () -> Unit, onOppStats: () -> Unit,
@@ -890,6 +848,7 @@ private fun OnlineArena(
         ArenaStoneEdge()
         // Při mulliganu ještě nepřišel stav hry (receivedAt = 0)
         val showClock = !isGameOver && gs.receivedAt > 0L
+        val away = if (isGameOver) null else oppAway
         ArenaPlayerCorner(
             state = myPs,
             avatar = PlayerProfileManager.profile?.avatar ?: "player_icon_1",
@@ -911,6 +870,7 @@ private fun OnlineArena(
         for (me in listOf(true, false)) {
             val at = if (me) Alignment.TopStart else Alignment.TopEnd
             Box(Modifier.align(at).padding(start = 5.dp, end = 5.dp, top = 10.dp), contentAlignment = Alignment.TopCenter) {
+                if (!me && away != null) AwayMark()
                 if (showClock) PortraitClock(if (me) myClock else oppClock, me)
                 Box(
                     Modifier.size(76.dp).clickable(
@@ -919,6 +879,7 @@ private fun OnlineArena(
                 )
             }
         }
+        if (away != null) AwayPlate(away, Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 94.dp))
         ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp))
         if (isGameOver) ArenaEndTurnButton(
             label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, round = null, active = true, glow = OgGold,
@@ -957,5 +918,27 @@ private fun OnlineArena(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ARENA_HAND_BOX)
         )
         ArenaDragHints(canDiscard = !gs.myState.discardUsed)
+    }
+}
+
+/** Zhaslá koule přes portrét soupeře, kterému vypadlo spojení. */
+@Composable
+private fun AwayMark() {
+    val pulse = rememberInfiniteTransition(label = "away").animateFloat(
+        0.5f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "awayPulse"
+    )
+    Box(Modifier.padding(top = 4.5.dp).size(55.dp).background(Color(0xD00B090B), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.icon_disconnect), contentDescription = null,
+            modifier = Modifier.size(46.dp).graphicsLayer { alpha = pulse.value })
+    }
+}
+
+/** Úzký štítek na praporu pod portrétem soupeře (vlevo vedle jsou jeho karty a aury): kolik tahů mu propadlo. */
+@Composable
+private fun AwayPlate(away: OppAway, modifier: Modifier = Modifier) {
+    Column(modifier.width(98.dp).forgedPanel().padding(horizontal = 4.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(LocalStrings.current.onlineOppLeft, maxLines = 1, style = obsLabelStyle(10.sp, BronzeText, 0.2.sp))
+        Text(LocalStrings.current.onlineAwayTurns.format(away.missed, away.max),
+            textAlign = TextAlign.Center, style = obsLabelStyle(9.sp, if (away.missed >= away.max - 1) Color(0xFFE0604A) else ObsText))
     }
 }

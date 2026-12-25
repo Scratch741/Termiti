@@ -68,13 +68,12 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Temný Lučištník a goblin lučištník střílejí Otrávenými šípy.
 
 ### Opraveno
-- Online: soupeřova karta je vidět, i když ji má zvětšenou v ruce; když ji chce zahrát, drží ji vedle odhazovací hromádky, a když ji chce zahodit, drží ji bokem s křížkem. (Vyžaduje nový server.)
+- Online: soupeřova karta je vidět, i když ji má zvětšenou v ruce; když ji chce zahrát, drží ji vedle odhazovací hromádky, a když ji chce zahodit, drží ji z druhé strany hromádky s křížkem. (Vyžaduje nový server.)
 - Zahraná i zahozená karta soupeře letí z jeho ruky na hromádku a cestou se otočí lícem (online i offline).
 - Online: vstup do lobby sám pozná rozehranou hru a vrátí tě do ní se správným soupeřem, i po zavření a novém spuštění hry. (Vyžaduje nový server.)
-- Online: když soupeř vypadne, čas na tah i na Rozhodnutí stojí, dokud se nevrátí. (Vyžaduje nový server.)
-- Online: appka se vrací do hry celou minutu (dřív to po půl minutě vzdala), první pokus udělá hned a výpadek pozná do 20 sekund. Po výpadku v lobby nebo ve frontě se připojí sama a hledá dál.
-- Online: druhý výpadek ve hře už nedostane na návrat jen 5 sekund; počítá se jen čas, kdy hráč opravdu chyběl. (Vyžaduje nový server.)
-- Online: zavření hry ze seznamu aplikací už není okamžitá prohra, na návrat je minuta.
+- Online: když soupeř vypadne, hraješ dál a žádné okno ti nezakrývá bojiště. Jeho tahy propadají: první trvá 45 sekund, další už jen 15, a po čtvrtém promeškaném se mu rozpadne hrad a vyhráváš. Jakmile se vrátí a zahraje, má zase plný čas. (Vyžaduje nový server.)
+- Online: appka se vrací do hry až tři minuty (dřív to po půl minutě vzdala), první pokus udělá hned a výpadek pozná do 20 sekund. Po výpadku v lobby nebo ve frontě se připojí sama a hledá dál.
+- Online: zavření hry ze seznamu aplikací už není okamžitá prohra, dokud zápas běží, můžeš se vrátit.
 - Online: hrad v Constructed má už při výměně karet 50, dřív na začátku hry „dorostl“ ze 30.
 - Ohně v hlavním menu na telefonu sedí na držácích pochodní a nejsou nahoře uříznuté.
 - Zahazování tažením jde jen do stran. Karta stažená dolů se vrátí do ruky, takže ji při vracení nezahodíš omylem.

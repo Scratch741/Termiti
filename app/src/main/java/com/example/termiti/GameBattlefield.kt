@@ -393,22 +393,23 @@ fun NewBattlefield(
                 key(item) {
                     val slot = fanSlot(stripIdx, nItems, oStep, oRadius, oCx, oCy, down = false)
                     // Co s kartou soupeř právě dělá (jen online): povytažená z vějíře / u hromádky, chce ji
-                    // zahrát / vedle ruky, chce ji zahodit
+                    // zahrát / zrcadlově vlevo od hromádky, chce ji
+                    // zahodit (vpravo od ruky by zmizela pod panelem soupeře)
                     val hold = if (item == aiFocusKey) oppFocus?.hold else null
                     val tx = with(dens) { when (hold) {
                         OppHold.PLAY    -> oCx + (scaledW / 2 + backW * 0.62f + 16.dp).toPx()
-                        OppHold.DISCARD -> oCx + (oStepDp * (nItems - 1) / 2 + backW * 1.5f + 14.dp).toPx()
+                        OppHold.DISCARD -> oCx - (scaledW / 2 + backW * 0.62f + 16.dp).toPx()
                         else            -> slot.x
                     } }
                     val ty = with(dens) { when (hold) {
                         OppHold.PLAY    -> (cardTopY + scaledH * 0.42f).toPx()
-                        OppHold.DISCARD -> 52.dp.toPx()
+                        OppHold.DISCARD -> (cardTopY + scaledH * 0.42f).toPx()
                         OppHold.LOOK    -> slot.y + 24.dp.toPx()
                         null            -> slot.y
                     } }
                     val ax by animateFloatAsState(tx, fanSpec, label = "oppFanX")
                     val ay by animateFloatAsState(ty, fanSpec, label = "oppFanY")
-                    val ar by animateFloatAsState(when (hold) { OppHold.PLAY -> 6f; OppHold.DISCARD -> 14f; else -> slot.rot }, fanSpec, label = "oppFanRot")
+                    val ar by animateFloatAsState(when (hold) { OppHold.PLAY -> 6f; OppHold.DISCARD -> -10f; else -> slot.rot }, fanSpec, label = "oppFanRot")
                     val asc by animateFloatAsState(when (hold) { OppHold.PLAY -> 1.24f; OppHold.DISCARD, OppHold.LOOK -> 1.1f; null -> 1f }, fanSpec, label = "oppFanScale")
                     val cross by animateFloatAsState(if (hold == OppHold.DISCARD) 1f else 0f, tween(180), label = "oppFanCross")
                     run {
