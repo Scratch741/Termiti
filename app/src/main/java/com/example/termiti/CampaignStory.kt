@@ -95,9 +95,6 @@ internal fun CampaignStoryScreen(title: String, pages: List<StoryPage>, onDone: 
     }
 }
 
-/** Živý obraz hlavního menu i s ohněm v koších (souřadnice stejné jako v PlayMenuScreen). */
+/** Živý obraz hlavního menu i s ohněm v koších. */
 @Composable
-private fun MenuScene() = BoxWithConstraints(Modifier.fillMaxSize()) {
-    MenuBackground()
-    MenuTorches(maxWidth, maxHeight)
-}
+private fun MenuScene() = MenuBackground()

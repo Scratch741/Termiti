@@ -134,11 +134,10 @@ internal fun menuGap(H: Dp): Dp = H * 0.010f
 
 @Composable
 internal fun MenuFrame(
-    left   : @Composable ColumnScope.(H: Dp) -> Unit,
-    right  : @Composable ColumnScope.(H: Dp, iconSize: Dp) -> Unit,
-    /** true = střed vyplní celou výšku i šířku tmavého pole (žebříček), jinak záhlaví + tělo. */
-    centerFill: Boolean = false,
-    overlay: @Composable BoxScope.() -> Unit = {},
+    onBack : () -> Unit,
+    backLabel: String = LocalStrings.current.back,
+    /** Obsah desky vlevo pod tlačítkem Zpět (hráč v žebříčku). */
+    left   : (@Composable ColumnScope.(H: Dp) -> Unit)? = null,
     center : @Composable ColumnScope.(centerW: Dp, H: Dp) -> Unit
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -147,56 +146,27 @@ internal fun MenuFrame(
 
         MenuBackground()
 
-        MenuTorches(W, H)
-
         val centerW  = minOf(W * 0.46f, H * 1.0f)
-        val iconSize = H * 0.12f
 
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(vertical = H * 0.02f),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(vertical = H * 0.02f),
+            contentAlignment = Alignment.Center
         ) {
-            // Posuny sloupců odpovídají MenuScreen (desky v pozadí nejsou přesně v ose sloupců).
-            Box(Modifier.fillMaxHeight().weight(1f), contentAlignment = Alignment.Center) {
-                Column(
-                    modifier            = Modifier.offset(x = (-5).dp, y = 30.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(H * 0.025f)
-                ) { left(H) }
-            }
-            Box(
-                Modifier.fillMaxHeight().width(centerW).offset(x = 9.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (centerFill) {
-                    Column(
-                        modifier            = Modifier
-                            .requiredWidth(centerW * 1.16f)
-                            .fillMaxHeight()
-                            .padding(top = H * 0.045f, bottom = H * 0.026f),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) { center(centerW, H) }
-                } else {
-                    Column(
-                        modifier            = Modifier.width(centerW),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(menuGap(H))
-                    ) { center(centerW, H) }
-                }
-            }
-            Box(Modifier.fillMaxHeight().weight(1f), contentAlignment = Alignment.Center) {
-                Column(
-                    modifier            = Modifier.offset(x = 25.dp, y = 35.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(H * 0.005f)
-                ) { right(H, iconSize) }
-            }
+            Column(
+                modifier            = Modifier
+                    .width(centerW * 1.16f)
+                    .fillMaxHeight()
+                    .padding(top = H * 0.045f, bottom = H * 0.026f),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) { center(centerW, H) }
         }
-        overlay()
+        if (left != null) Column(
+            Modifier.align(Alignment.CenterStart).padding(start = 40.dp, top = H * 0.08f).width(((W - centerW * 1.16f) / 2 - 56.dp).coerceAtMost(150.dp))
+                .forgedPanel().padding(horizontal = 8.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(H * 0.020f)
+        ) { left(H) }
+        MenuBack(H, backLabel, onBack)
     }
 }
 
@@ -327,23 +297,6 @@ internal fun RatingBlock(label: String, stats: OnlineModeStats?, H: Dp, showWinR
     }
 }
 
-/**
- * Obsah kamenné desky s hodnocením. Sloupec je ukotvený shora, ne na střed: avatar tak stojí
- * na všech obrazovkách multiplayeru přesně tam, kde v hlavním menu (horní hrana 32,6 % výšky),
- * ať je pod ním obsahu jakkoli mnoho – při překlikávání nic neposkakuje.
- *
- * @param columnShift svislý posun rodičovského sloupce v [MenuFrame] (levý 30 dp, pravý 35 dp).
- */
-@Composable
-internal fun PlateColumn(H: Dp, columnShift: Dp = 30.dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier            = Modifier.fillMaxHeight().padding(top = H * 0.303f - columnShift),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(H * 0.020f),
-        content             = content
-    )
-}
-
 @Composable
 internal fun PlateSeparator(H: Dp) {
     Image(
@@ -354,40 +307,11 @@ internal fun PlateSeparator(H: Dp) {
     )
 }
 
-/** Číslo s popiskem ve stejném půdorysu jako [IconMenuButton] – drží pozice ikon pod ním. */
-@Composable
-private fun PlateCounter(value: Int, label: String, color: Color, size: Dp) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(size * 0.03f)
-    ) {
-        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            Text("$value", color = color, fontFamily = ObsNum, fontSize = (size.value * 0.50f).sp, fontWeight = FontWeight.Bold)
-        }
-        Text(
-            label.uppercase(),
-            color = TextMuted, fontFamily = ObsNum, fontSize = (size.value * 0.20f).sp,
-            fontWeight = FontWeight.Bold, letterSpacing = 1.sp
-        )
-    }
-}
-
-/** Pravá deska bez počítadel – jen tlačítko zpět na obvyklém místě. */
-@Composable
-internal fun ColumnScope.BackOnly(iconSize: Dp, label: String, onBack: () -> Unit) {
-    repeat(2) {
-        Box(Modifier.alpha(0f)) { PlateCounter(0, " ", Color.Transparent, iconSize) }
-    }
-    IconMenuButton(imageRes = R.drawable.button_6, label = label, size = iconSize, onClick = onBack)
-}
-
-private val backLabel: String
-    @Composable get() = LocalStrings.current.mpBackPlain
 private val cancelLabel: String
-    @Composable get() = LocalStrings.current.mpCancel.removePrefix("← ")
+    @Composable get() = LocalStrings.current.mpCancel
 
 /**
- * Obsah multiplayeru v desce ve stylu dialogu jako Profil a Žebříček (v [MenuFrame] s centerFill):
+ * Obsah multiplayeru v desce ve stylu dialogu jako Profil a Žebříček (v [MenuFrame]):
  * titulek v kovaném štítu, řádek pod ním ([sub]) a volby na střed zbytku desky.
  */
 @Composable
@@ -416,9 +340,7 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
     val error by vm.errorMsg
 
     MenuFrame(
-        centerFill = true,
-        left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
-        right = { _, iconSize -> BackOnly(iconSize, backLabel, onBack) }
+        onBack = onBack
     ) { centerW, H ->
         MpTable("Multiplayer", H, sub = {
             HeaderNote(if (error.isNotBlank()) error else s.mpConnectHint, H, if (error.isNotBlank()) OnRed else TextMuted)
@@ -455,9 +377,7 @@ private fun NameInputPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
 @Composable
 private fun ConnectingPanel(vm: OnlineLobbyViewModel, onCancel: () -> Unit) {
     MenuFrame(
-        centerFill = true,
-        left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
-        right = { _, iconSize -> BackOnly(iconSize, cancelLabel, onCancel) }
+        onBack = onCancel, backLabel = cancelLabel
     ) { centerW, H ->
         MpTable("Multiplayer", H, sub = {
             HeaderNote(vm.statusMsg.value.ifEmpty { LocalStrings.current.mpConnecting }, H)
@@ -477,9 +397,7 @@ private fun ErrorPanel(vm: OnlineLobbyViewModel, onBack: () -> Unit) {
     val leave = { vm.disconnect(); onBack() }
 
     MenuFrame(
-        centerFill = true,
-        left  = { H -> PlayerProfileManager.profile?.let { ProfileInfo(it, H) } },
-        right = { _, iconSize -> BackOnly(iconSize, backLabel, leave) }
+        onBack = leave
     ) { centerW, H ->
         MpTable(s.mpConnectionError, H, gradient = TitleBlood) {
             Spacer(Modifier.weight(1f))

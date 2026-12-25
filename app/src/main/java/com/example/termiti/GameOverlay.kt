@@ -273,7 +273,7 @@ fun MulliganOverlay(
                 // Nahoře jen malé odsazení: deska s nadpisem schválně přesahuje přes horní lem rámu
                 .padding(start = 36.dp, end = 36.dp, top = 6.dp, bottom = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             // Nadpis + timer
             Row(
@@ -307,7 +307,7 @@ fun MulliganOverlay(
 
             // Jeden JEDNOŘÁDKOVÝ slot pro badge „kdo jde první" i pro podtitulek.
             // Schválně jsou pohromadě: jako dva samostatné potomky Column by je
-            // spacedBy(14.dp) odsadilo dvakrát (díra pod nadpisem) a naskočení
+            // spacedBy odsadilo dvakrát (díra pod nadpisem) a naskočení
             // badge po potvrzení obou hráčů by navíc posunulo karty pod ním.
             // Badge podtitulek nahrazuje – jakmile soupeř potvrdí, „čekám na
             // soupeře" už stejně neplatí.
@@ -342,7 +342,8 @@ fun MulliganOverlay(
             }
 
             // ── Karty ────────────────────────────────────────────────────────
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Stejná mezera nad kartami (7 + slot 14 + 7) i pod nimi (21 + 7)
+            Row(Modifier.padding(bottom = 21.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 hand.forEach { card ->
                     val isSelected = card.id in selectedIds
                     val isLeaving  = card.id in outgoingIds

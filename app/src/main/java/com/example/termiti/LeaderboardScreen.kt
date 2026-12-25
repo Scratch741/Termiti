@@ -111,19 +111,16 @@ fun LeaderboardScreen(onBack: () -> Unit) {
     val modeLabel = if (selectedMode == "normal") "Constructed" else s.lbModeSuperRandom
 
     MenuFrame(
-        centerFill = true,
+        onBack = onBack,
         left = { H ->
-            PlateColumn(H) {
-                PlateIdentity(profile?.avatar ?: "player_icon_1", myName, H)
-                PlateSeparator(H)
-                // Umístění hráče ve zvoleném módu (jen pokud je mezi načtenými)
-                if (me != null && !isLoading && errorMsg == null) {
-                    CampaignTitle("#${me.rank}", fontSize = (H.value * 0.075f).sp)
-                    RatingBlock(modeLabel, OnlineModeStats(me.rating, me.wins, me.losses, me.draws, me.games), H, showWinRate = true)
-                }
+            PlateIdentity(profile?.avatar ?: "player_icon_1", myName, H)
+            PlateSeparator(H)
+            // Umístění hráče ve zvoleném módu (jen pokud je mezi načtenými)
+            if (me != null && !isLoading && errorMsg == null) {
+                CampaignTitle("#${me.rank}", fontSize = (H.value * 0.075f).sp)
+                RatingBlock(modeLabel, OnlineModeStats(me.rating, me.wins, me.losses, me.draws, me.games), H, showWinRate = true)
             }
-        },
-        right = { _, iconSize -> BackOnly(iconSize, s.mpBackPlain, onBack) }
+        }
     ) { centerW, H ->
         // Okno ve stylu dialogu jako Profil a Nastavení
         Column(Modifier.weight(1f).fillMaxWidth().dialogFrame().padding(start = 26.dp, end = 26.dp, top = DialogTitleTop, bottom = 20.dp)) {

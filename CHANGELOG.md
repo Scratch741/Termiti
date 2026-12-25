@@ -20,6 +20,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- Velký náhled karty ve hře ukazuje vlevo i kartu, kterou vytváří (Hydra, Prastarý kolos, Lich…).
+- **Nové hlavní menu**: Temný mág v gotické síni, za ním se pomalu otáčí runové kolo, nad dlaněmi se vznášejí ohnivé koule a po stranách hoří koše. U podlahy se válí tmavá fialovošedá mlha. Obchod a Nastavení jsou v dolních rozích, Konec zmizel.
+- **Výběr módu** jako čtyři velké dlaždice: Kampaň, Constructed, Super náhodný a Roguelike. Obrazy na nich jemně žijí.
+- **Stránka módu** pro Constructed a Super náhodný: startovní hrad, hradby a cíl na první pohled, podrobná pravidla pod tlačítkem. V Constructed rovnou vybereš balíček: listuj šipkami nebo tažením, klepnutím na karty otevřeš přehled všech balíčků.
+- **Kampaň** má nový vzhled: lokace jsou široké obrazy, mezi kterými listuješ tažením do stran (ta na řadě žhne, zamčená je vyhaslá), za soupeři a výsledkem boje je krajina dané lokace a karty soupeřů jsou větší. Otevírá se bez seknutí.
+- Zpět je v obchodu, profilu, nastavení, žebříčku, Síni soubojů, kampani i ve výběru módu vlevo nahoře; zlato, drahokamy a prach vidíš v profilu a v obchodu vpravo nahoře.
+- Praporečník, Lovec duší, Sinister, Válečný kněz a Bořitel svatyní už při zahrání nemají navíc obecný zvuk seku.
 - Počet karet v ruce je vidět i dole uprostřed pod kartami.
 - Cena karet v seznamu balíčku je na stejném kameni jako na kartách; nadpisy statistik mají tmavý obrys.
 - **Síň soubojů** nahradila online lobby: dvě brány vedle sebe (vlastní balíček a super náhodný), mezi nimi tvoje hodnocení a posledních pět výsledků. Hledání i nalezení soupeře se odehraje ve stejné síni. Poslední výsledky se počítají od této verze.
@@ -39,6 +46,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - S kódem balíčku se přenese i jeho název.
 
 ### Změněno
+- Šablona Hydra: Lich místo Opevnění (posiluje kostlivce, kterých balíček vytváří hodně).
+- Výměna karet na začátku hry: karty jsou svisle uprostřed mezi nadpisem a tlačítky.
 - Názvy šablon balíčků už nemají na začátku emoji; zmizí i z balíčků, které se podle šablony pojmenovaly dřív.
 - Tvorba balíčku: filtry (surovina, doly, vzácnost, cena, jen moje karty) se rozbalí tlačítkem Filtry, které ukazuje, kolik jich je zapnutých. Spodní lišta zmizela, karty jsou větší a mají mezi řadami víc místa.
 - Tvorba balíčku: balíček se přejmenuje tužkou u jména ve výběru balíčků. Složení balíčku a mana křivka mají větší, vystředěné písmo a počet karet je pod nadpisem.

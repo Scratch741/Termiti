@@ -36,7 +36,7 @@ import com.example.termiti.ui.theme.TermitiTheme
 
 private enum class Screen {
     PROFILE_SETUP,
-    MENU, PLAY_MENU, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
+    MENU, PLAY_MENU, MODE_CONSTRUCTED, MODE_SUPER, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
     CAMPAIGN_MAP, CAMPAIGN_LOCATION, CAMPAIGN_GAME, CAMPAIGN_RESULT, CAMPAIGN_REVIEW,
     SHOP, LEADERBOARD;
 
@@ -143,6 +143,20 @@ class MainActivity : ComponentActivity() {
                         if (deck.isValid) start() else incompleteDeck = deck
                     }
 
+                    // Stránka Constructed: ukázaný balíček (může být i rozdělaný, aktivní je vždy jen hotový)
+                    var modeDeck by rememberSaveable { mutableStateOf(0) }
+                    // Kam se vrátí Tvorba balíčku a co otevře (null = aktivní balíček)
+                    var builderBack by rememberSaveable { mutableStateOf(Screen.MENU) }
+                    var builderDeck by rememberSaveable { mutableStateOf<Int?>(null) }
+                    var builderActive by rememberSaveable { mutableStateOf(0) }   // aktivní balíček při otevření
+                    fun openBuilder(from: Screen = Screen.MENU, deck: Int? = null) {
+                        builderBack = from; builderDeck = deck; builderActive = viewModel.activeDeckIndex.value; screen = Screen.DECK_BUILDER
+                    }
+                    fun showModeDeck(i: Int) {
+                        modeDeck = i
+                        if (viewModel.decks[i].isValid) viewModel.setActiveDeck(i)
+                    }
+
                     // ── Obnova po zabití procesu ─────────────────────────────
                     /** Otevře hru obnovenou z disku; false = není co obnovit. */
                     fun resumeMatch(): Boolean {
@@ -175,7 +189,7 @@ class MainActivity : ComponentActivity() {
                     // profil, nastavení) mají přednost. V menu platí systémové chování (odchod z aplikace).
                     androidx.activity.compose.BackHandler(enabled = screen != Screen.MENU && screen != Screen.PROFILE_SETUP) {
                         screen = when (screen) {
-                            Screen.CAMPAIGN_MAP      -> Screen.PLAY_MENU
+                            Screen.CAMPAIGN_MAP, Screen.MODE_CONSTRUCTED, Screen.MODE_SUPER -> Screen.PLAY_MENU
                             Screen.CAMPAIGN_LOCATION -> Screen.CAMPAIGN_MAP
                             Screen.CAMPAIGN_RESULT   -> Screen.CAMPAIGN_LOCATION
                             // běžící run se tlačítkem Zpět nezahodí
@@ -207,12 +221,11 @@ class MainActivity : ComponentActivity() {
                         // ── Hlavní menu ───────────────────────────────────────
                         Screen.MENU -> MenuScreen(
                             onPlay        = { screen = Screen.PLAY_MENU },
-                            onBuildDeck   = { screen = Screen.DECK_BUILDER },
+                            onBuildDeck   = { openBuilder() },
                             onMultiplayer = { screen = Screen.ONLINE_MP },
                             onProfile     = { screen = Screen.PROFILE },
                             onShop        = { screen = Screen.SHOP },
-                            onSettings    = { screen = Screen.SETTINGS },
-                            onExit        = { finish() }
+                            onSettings    = { screen = Screen.SETTINGS }
                         )
 
                         Screen.PROFILE -> ProfileScreen(
@@ -227,8 +240,8 @@ class MainActivity : ComponentActivity() {
 
                         // ── Výběr herního módu ────────────────────────────────
                         Screen.PLAY_MENU -> PlayMenuScreen(
-                            onOwnDeck     = { withFullDeck { gameRandom = false; gameSuperRandom = false; viewModel.restartGame(randomDeck = false); screen = Screen.GAME } },
-                            onSuperRandom = { gameRandom = false; gameSuperRandom = true;  viewModel.restartGame(randomDeck = false, superRandom = true); screen = Screen.GAME },
+                            onOwnDeck     = { viewModel.trimAllDecksToOwned(); modeDeck = viewModel.activeDeckIndex.value; screen = Screen.MODE_CONSTRUCTED },
+                            onSuperRandom = { screen = Screen.MODE_SUPER },
                             onRoguelike   = {
                                 when {
                                     viewModel.roguePhase.value != null -> { /* run běží v paměti → jen zobraz */ }
@@ -238,9 +251,30 @@ class MainActivity : ComponentActivity() {
                                 screen = Screen.ROGUELIKE
                             },
                             onCampaign    = { screen = Screen.CAMPAIGN_MAP },
-                            onBack        = { screen = Screen.MENU },
-                            onShop        = { screen = Screen.SHOP },
-                            onSettings    = { screen = Screen.SETTINGS }
+                            onBack        = { screen = Screen.MENU }
+                        )
+
+                        // ── Stránky módů ──────────────────────────────────────
+                        Screen.MODE_CONSTRUCTED -> ConstructedModeScreen(
+                            decks     = viewModel.decks,
+                            allCards  = viewModel.allCards,
+                            deckIdx   = modeDeck,
+                            activeIdx = viewModel.activeDeckIndex.value,
+                            onDeck    = { showModeDeck(it) },
+                            onEdit    = { openBuilder(Screen.MODE_CONSTRUCTED, modeDeck) },
+                            onPlay    = {
+                                val deck = viewModel.decks[modeDeck]
+                                if (deck.isValid) {
+                                    viewModel.setActiveDeck(modeDeck)
+                                    gameRandom = false; gameSuperRandom = false; viewModel.restartGame(randomDeck = false); screen = Screen.GAME
+                                } else incompleteDeck = deck
+                            },
+                            onBack    = { screen = Screen.PLAY_MENU }
+                        )
+
+                        Screen.MODE_SUPER -> SuperRandomModeScreen(
+                            onPlay = { gameRandom = false; gameSuperRandom = true;  viewModel.restartGame(randomDeck = false, superRandom = true); screen = Screen.GAME },
+                            onBack = { screen = Screen.PLAY_MENU }
                         )
 
                         Screen.SHOP -> ShopScreen(
@@ -266,7 +300,12 @@ class MainActivity : ComponentActivity() {
                         // ── Deck builder ──────────────────────────────────────
                         Screen.DECK_BUILDER -> DeckBuilderScreen(
                             viewModel = viewModel,
-                            onBack    = { screen = Screen.MENU }
+                            startDeck = builderDeck,
+                            onBack    = {
+                                // dostavěný nebo přepnutý balíček se stal aktivním → ukaž ho i na stránce módu
+                                if (viewModel.activeDeckIndex.value != builderActive) modeDeck = viewModel.activeDeckIndex.value
+                                screen = builderBack
+                            }
                         )
 
                         // ── Multiplayer ───────────────────────────────────────
@@ -407,7 +446,7 @@ class MainActivity : ComponentActivity() {
                             onDismiss = { incompleteDeck = null },
                             choices   = listOf(
                                 Choice(s.close) { incompleteDeck = null },
-                                Choice(s.deckIncompleteEdit, primary = true) { incompleteDeck = null; screen = Screen.DECK_BUILDER }
+                                Choice(s.deckIncompleteEdit, primary = true) { incompleteDeck = null; if (screen == Screen.MODE_CONSTRUCTED) openBuilder(screen, modeDeck) else openBuilder() }
                             )
                         )
                     }

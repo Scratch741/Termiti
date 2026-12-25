@@ -95,3 +95,31 @@ internal fun KeywordColumn(card: Card, modifier: Modifier = Modifier) {
         }
     }
 }
+
+// ── Karty, které karta vytváří ───────────────────────────────────────────────
+
+/** Id karet, které efekt vloží do balíčku nebo do ruky. */
+private fun CardEffect.spawnIds(): List<String> = when (this) {
+    is CardEffect.AddCardsToDeck    -> listOf(cardId)
+    is CardEffect.AddCardsToHand    -> listOf(cardId)
+    is CardEffect.AddToOpponentDeck -> listOf(cardId)
+    is CardEffect.ConditionalEffect -> effect.spawnIds()
+    is CardEffect.TrapOnDraw        -> effect.spawnIds()
+    else                            -> emptyList()
+}
+
+/**
+ * Karty, které [card] vytváří (Hlava hydry, Bomba, krysy…), i další kroky řetězu (Prastarý kolos → Probuzení →
+ * Úder kolosu); nejvýš [max], nejdřív přímé. Ve hře má karta id s příponou, porovnává se proto baseId.
+ */
+internal fun spawnedCards(card: Card, all: List<Card> = CardRepository.allCards, max: Int = 2): List<Card> {
+    val found = mutableListOf<Card>()
+    var level = listOf(card)
+    while (level.isNotEmpty() && found.size < max) {
+        level = level.flatMap { c -> (c.effects + c.discardEffects).flatMap { it.spawnIds() } }.distinct()
+            .mapNotNull { id -> all.find { it.id == id } }
+            .filter { c -> c.id != card.baseId && found.none { it.id == c.id } }
+        found += level
+    }
+    return found.take(max)
+}

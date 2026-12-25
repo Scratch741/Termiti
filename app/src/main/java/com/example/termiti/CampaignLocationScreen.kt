@@ -47,40 +47,12 @@ fun CampaignLocationScreen(
 ) {
     var intro by remember(location.id) { mutableStateOf<CampaignOpponent?>(null) }   // otevřený úvod s příběhem
     Box(modifier = Modifier.fillMaxSize()) {
-        // bg_campaign.png má vykreslený kamenný rám po obvodu, takže se nesmí
-        // ořezávat (Crop) – rám by z části vypadl mimo obrazovku. FillBounds ho
-        // udrží přilepený k okrajům; mírné roztažení malby není poznat.
-        Image(
-            painter            = rememberNativePainter(R.drawable.bg_campaign),
-            contentDescription = null,
-            modifier           = Modifier.fillMaxSize(),
-            contentScale       = ContentScale.FillBounds
-        )
-        // Tmavý overlay pro čitelnost – bg_campaign.png je samo o sobě už tmavé,
-        // silný overlay (dřív 0xBF) by ho prakticky celé překryl. Jen jemné dolazení.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0x4009070D))
-        )
+        LocationBackdrop(location.id)
 
-        // Stejné rozložení jako výběr lokace (CampaignMapScreen): obsah uvnitř rámu,
-        // nahoře název lokace, pod ním řada karet soupeřů.
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val insetX      = campaignInsetX(maxWidth)
-            val insetTop    = campaignInsetTop(maxHeight)
-            val insetBottom = campaignInsetBottom(maxHeight)
-
-            // Karty soupeřů stejně velké jako karty lokací na předchozí obrazovce:
-            // měřítko pro stejný počet karet vedle sebe jako na mapě, převedené na návrhovou výšku karty soupeře.
+            val H        = maxHeight
             val gap      = 10.dp
-            val innerW   = maxWidth - insetX * 2
-            val innerH   = maxHeight - insetTop - insetBottom
-            val fitW     = (innerW - gap * (CampaignData.locations.size - 1) - LOCATION_GLOW * 2) / (LOCATION_CARD_W * CampaignData.locations.size)
-            val fitH     = (innerH - 60.dp) / LOCATION_CARD_H
-            val mapScale = minOf(fitW, fitH, 1.1f).coerceAtLeast(0.66f)
-            val scale    = mapScale * (LOCATION_CARD_H / OPP_CARD_H)
-
+            val scale    = H * 0.62f / OPP_CARD_H
             val defeated = location.opponents.count { CampaignManager.isDefeated(it.id) }
             val total    = location.opponents.size
 
@@ -96,30 +68,18 @@ fun CampaignLocationScreen(
                 }
             }
 
+            DialogTitle(location.displayName, Modifier.align(Alignment.TopCenter).padding(top = H * 0.03f))
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = insetX, end = insetX, top = insetTop, bottom = insetBottom),
+                Modifier.fillMaxSize().padding(top = 52.dp + H * 0.03f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                CampaignHeader(location.displayName) {
-                    Row(
-                        verticalAlignment     = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            location.displayDescription,
-                            style    = obsLabelStyle(11.sp, ObsText, letterSpacing = 0.5.sp).copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        Text(
-                            "$defeated / $total",
-                            style = obsLabelStyle(12.sp, if (defeated == total) BronzeLight else BronzeText).copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f))
-                        )
-                    }
+                Row(Modifier.padding(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        location.displayDescription, style = campaignNote(12.sp, ObsText),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Text("$defeated / $total", style = campaignNote(12.sp, if (defeated == total) BronzeLight else BronzeText))
                 }
 
                 Row(
@@ -128,7 +88,7 @@ fun CampaignLocationScreen(
                     modifier              = Modifier
                         .moreArrows(scrollState)
                         .horizontalScroll(scrollState)
-                        .padding(horizontal = LOCATION_GLOW),
+                        .padding(horizontal = 40.dp, vertical = CARD_GLOW),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment     = Alignment.CenterVertically
                 ) {
@@ -150,7 +110,7 @@ fun CampaignLocationScreen(
                 }
             }
 
-            CampaignBackButton(insetX, insetTop, onBack)
+            MenuBack(H, onBack = onBack)
         }
         intro?.let { o -> CampaignIntro(o, onFight = { intro = null; onOpponentSelected(o) }, onDismiss = { intro = null }) }
     }
@@ -158,10 +118,15 @@ fun CampaignLocationScreen(
 
 // Návrhová velikost karty soupeře – pozice uvnitř karty jsou spočítané pro ni;
 // na obrazovce se karta celá zmenší/zvětší přes scale (stejně jako karta lokace).
-// Šířka z poměru karty lokace (160 : 240) – dřív pevných 148 dp (poměr 0,673 místo 0,667),
-// takže při stejné výšce na obrazovce byl soupeř o ~1 dp širší než lokace.
 private val OPP_CARD_H = 220.dp
-private val OPP_CARD_W = OPP_CARD_H * (LOCATION_CARD_W / LOCATION_CARD_H)
+private val OPP_CARD_W = OPP_CARD_H * 2 / 3
+private val OPP_CORNER = 13.dp
+/** Jak daleko za okraj karty sahá záře stavu soupeře. */
+private val CARD_GLOW = 12.dp
+
+private val GlowCleared    = Color(0xFF6FA85C)   // poražen
+private val GlowInProgress = Color(0xFFE8A040)   // na řadě
+private val GlowLocked     = Color(0xFFB23A2C)   // zatím nedosažitelný
 
 @Composable
 private fun OpponentCard(
@@ -184,8 +149,7 @@ private fun OpponentCard(
         unlocked -> GlowInProgress
         else     -> GlowLocked
     }
-    // Poměr zaoblení stejný jako u karty lokace (14 dp na 240 dp výšky)
-    val corner = LOCATION_CORNER * (OPP_CARD_H / LOCATION_CARD_H)
+    val corner = OPP_CORNER
 
     Box(
         modifier = Modifier
@@ -224,20 +188,10 @@ private fun OpponentCard(
         )
 
         // ── Vrstva 2: card frame ──────────────────────────────────────────────
-        Image(
-            painter            = painterResource(locationFrameRes(locationId)),
-            contentDescription = null,
-            modifier           = Modifier.fillMaxSize(),
-            contentScale       = ContentScale.FillBounds
-        )
+        CardLayer(locationFrameRes(locationId))
 
         // ── Vrstva 2.5: rarity overlay – odstupňovaná podle pořadí, boss = legendary ──
-        Image(
-            painter            = painterResource(opponentRarityRes(order, total, opponent.isBoss)),
-            contentDescription = null,
-            modifier           = Modifier.fillMaxSize(),
-            contentScale       = ContentScale.FillBounds
-        )
+        CardLayer(opponentRarityRes(order, total, opponent.isBoss))
 
         // ── Vrstva 2.6: pořadí soupeře vlevo nahoře – stejné místo/styl jako cena karty.
         //    Boss (poslední v lokaci) má číslo červené, stejně jako zdražení karty. ──
@@ -377,6 +331,14 @@ private fun OpponentCard(
             )
         }
     }
+    }
+}
+
+/** Rám nebo překryv přes celou kartu; dekóduje se zmenšený na pozadí (painterResource by z něj udělal přes 30 MB). */
+@Composable
+private fun CardLayer(res: Int) {
+    rememberCardBitmap(res, OPP_CARD_W, OPP_CARD_H)?.let {
+        Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
     }
 }
 

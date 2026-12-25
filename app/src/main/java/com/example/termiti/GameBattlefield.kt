@@ -576,8 +576,7 @@ fun NewBattlefield(
                         .align(Alignment.TopStart)
                         .offset(x = xDisplay, y = yDisplay),
                     size = fSz,
-                    seed = f.seed,
-                    holder = false
+                    seed = f.seed
                 )
             }
         }

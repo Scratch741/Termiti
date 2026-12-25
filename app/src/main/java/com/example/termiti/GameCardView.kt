@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -803,6 +804,21 @@ fun CardFullPreviewOverlay(
     ) {
         // Vysvětlivky klíčových slov vedle karty; karta zůstává uprostřed
         KeywordColumn(card, Modifier.offset(x = 110.dp + 18.dp + KEYWORD_COLUMN / 2, y = (-14).dp))
+        // Karty, které tahle vytváří: vlevo, zrcadlově k vysvětlivkám (jedna větší, dvě pod sebou menší)
+        val spawned = remember(card.id) { spawnedCards(card) }
+        if (spawned.isNotEmpty()) {
+            val k = if (spawned.size == 1) 1.3f else 1.1f
+            Column(
+                Modifier.offset(x = -(110.dp + 18.dp + 50.dp * k), y = (-14).dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                spawned.forEach { c ->
+                    Box(Modifier.size(100.dp * k, 140.dp * k), contentAlignment = Alignment.Center) {
+                        Box(Modifier.requiredSize(100.dp, 140.dp).graphicsLayer { scaleX = k; scaleY = k }) { CardPreview(c) }
+                    }
+                }
+            }
+        }
         onOlder?.let { PreviewArrow(left = true, Modifier.align(Alignment.CenterStart), it) }
         onNewer?.let { PreviewArrow(left = false, Modifier.align(Alignment.CenterEnd), it) }
         Column(

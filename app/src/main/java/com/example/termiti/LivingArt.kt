@@ -21,7 +21,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +90,9 @@ private fun glowMap(art: Bitmap): GlowMap {
         (a.roundToInt() shl 24) or ((r / a * 255f).toInt() shl 16) or ((g / a * 255f).toInt() shl 8) or (b / a * 255f).toInt()
     }
     val top = max(c[0].sum(), max(c[1].sum(), c[2].sum())).coerceAtLeast(1f)
-    val lit = w.indices.filter { w[it] > .55f }
+    // Jiskry jen z prostředního čtverce: širokou krajinu dlaždice po stranách ořízne
+    val half = if (art.width > art.height) N * art.height / (2f * art.width) else N / 2f
+    val lit = w.indices.filter { w[it] > .55f && abs(it % N - N / 2f) <= half }
     return GlowMap(
         Bitmap.createBitmap(out, N, N, Bitmap.Config.ARGB_8888).asImageBitmap(),
         if (sum < 6f) Color(0xFFFFA050) else Color(c[0].sum() / top, c[1].sum() / top, c[2].sum() / top),
@@ -101,14 +104,16 @@ private fun hash(n: Float): Float { val v = sin(n * 127.1f + 3.7f) * 43758.547f;
 
 /**
  * Obrázek přes celou plochu (ořez na střed), který žije. [shift] = posun dolů v podílu výšky s přiblížením,
- * aby na druhé straně nevznikl prázdný pruh; [top] = zarovnat k hornímu okraji; [live] = false → nehybný obrázek.
+ * aby na druhé straně nevznikl prázdný pruh; [top] = zarovnat k hornímu okraji; [live] = false → nehybný obrázek;
+ * [decode] = na jakou stranu stačí obrázek načíst.
  */
 @Composable
-internal fun LivingArt(@DrawableRes res: Int, modifier: Modifier = Modifier, shift: Float = 0f, top: Boolean = false, live: Boolean = true) {
-    val art = ImageBitmap.imageResource(res)
+internal fun LivingArt(@DrawableRes res: Int, modifier: Modifier = Modifier, shift: Float = 0f, top: Boolean = false, live: Boolean = true, decode: Dp = 160.dp) {
+    // Zmenšené a na pozadí: imageResource obrázek zvětšil podle hustoty displeje a otevření kampaně se seklo
+    val art = rememberCardBitmap(res, decode, decode)
     val move = live && !GameSettings.reduceMotion
-    val map by produceState(glowCache.get(res), res, move) {
-        if (move && value == null) value = withContext(Dispatchers.Default) { glowMap(art.asAndroidBitmap()).also { glowCache.put(res, it) } }
+    val map by produceState(glowCache.get(res), res, move, art) {
+        if (move && value == null && art != null) value = withContext(Dispatchers.Default) { glowMap(art.asAndroidBitmap()).also { glowCache.put(res, it) } }
     }
     val time = remember { mutableFloatStateOf(0f) }
     if (move) LaunchedEffect(Unit) {
@@ -117,6 +122,7 @@ internal fun LivingArt(@DrawableRes res: Int, modifier: Modifier = Modifier, shi
     }
     val phase = remember(res) { res.mod(97) * .37f }
     Spacer(modifier.clipToBounds().drawBehind {
+        if (art == null) return@drawBehind
         val t = if (move) time.floatValue + phase else 0f
         val h = size.height * (1f + 2f * abs(shift))
         val k = max(size.width / art.width, h / art.height)

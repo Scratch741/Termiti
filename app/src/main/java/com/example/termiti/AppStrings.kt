@@ -58,6 +58,17 @@ class AppStrings(
     // ── Play menu ────────────────────────────────────────────────────────────
     val ownDeck: String by values
     val superRandom: String by values
+    val chooseMode: String by values
+    val modeSuperRandom: String by values
+    val modeCampaignHint: String by values
+    val modeConstructedHint: String by values
+    val modeSuperRandomHint: String by values
+    val modeRoguelikeHint: String by values
+    val modeConstructedInfo: String by values
+    val modeSuperRandomInfo: String by values
+    val modeRandomCards: String by values
+    val modeGoal: String by values
+    val modeRules: String by values
     val campaign: String by values
 
     // ── Game HUD ─────────────────────────────────────────────────────────────
@@ -603,7 +614,6 @@ class AppStrings(
     val hallTips: String by values
     val mpSearching: String by values
     val mpInQueue: String by values
-    val mpBackPlain: String by values
     val mpOpponentFound: String by values
     val mpPreparing: String by values
     val mpConnectionError: String by values

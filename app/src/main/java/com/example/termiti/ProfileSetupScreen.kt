@@ -44,8 +44,6 @@ fun ProfileSetupScreen(onDone: () -> Unit) {
         // ── Pozadí (stejné jako hlavní menu) ─────────────────────────────────
         MenuBackground()
 
-        MenuTorches(W, H)
-
         // ── Obsah: vycentrovaný sloupec přímo na pozadí ───────────────────────
         Column(
             modifier = Modifier

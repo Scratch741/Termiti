@@ -6,6 +6,7 @@
 
 - `playSoundForCardGlobal(card)` v `GameViewModel.kt` (sdílené offline i online) má pořadí: `card.soundResId` → `card.sound` (`CardSound`) → automatická detekce z efektů (`ATTACK`, `BUILD`, `RESOURCE`, `MINE_DESTROY`, `CARD_PLAY`).
 - `soundResId` přichází z `CardPres` (`CardPresentation.kt`) přes `CardRepository`. Pokud ho karta má, přehraje se `SoundManager.playCustom(resId)`: nový `MediaPlayer` na jedno přehrání, hlasitost `sfx(0.75f)`, víc zvuků se může překrývat.
+- **Karta s vlastním efektem na bojišti, ale bez `soundResId`** (184, 187, 188, 189, 194) musí mít `sound = CardSound.CARD_PLAY`. Jinak automatická detekce přidá k útoku obecný sek navíc ke zvukům efektu.
 - Od 2026-11-22 má `soundResId` **všech 197 karet**, takže obecné zvuky (`card_attack*.mp3`, `build.mp3`, `card_resource.wav`, `card_play.mp3`) už pro karty slouží jen jako záloha.
 - Pozor na tempo AI: soupeř hraje další kartu zhruba po 1 s (`delay(1000L)`). Zvuky delší než 1 s se proto při rychlém sledu karet krátce překryjí. Uživatel chtěl 1–1,5 s vědomě.
 

@@ -208,7 +208,10 @@ internal fun Modifier.forgedEdge(light: Color? = null): Modifier {
     return drawWithContent { drawContent(); forgedFrame(frame, 0.2f, 5.dp.toPx(), 0f, metalLight(light)) }
 }
 
-/** Rám s drápy přes vlastní výplň (dlaždice s texturou); nepřesahuje ven, takže snese ořez. */
+/** Odsazení výplně pod [forgedClaws]: lišta rámu leží 3–8 dp od kraje (na kraj sahají jen drápy), výplň musí končit pod ní. */
+internal val CLAWS_INSET = 4.dp
+
+/** Rám s drápy přes vlastní výplň (dlaždice s texturou); nepřesahuje ven, takže snese ořez. Výplň odsadit o [CLAWS_INSET]. */
 @Composable
 internal fun Modifier.forgedClaws(light: Color? = null): Modifier {
     val frame = forgedBitmap(R.drawable.ram_drapy)

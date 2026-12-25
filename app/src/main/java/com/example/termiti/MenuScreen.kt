@@ -65,7 +65,7 @@ import androidx.compose.ui.platform.LocalDensity
  * obrazovky je úvod dávno hotový a menu se ukáže hned.
  */
 private var menuIntroStartNs = -1L
-private const val MENU_INTRO_LEN = 4.2f
+private const val MENU_INTRO_LEN = 3.4f
 
 /** Měkké dobrzdění nájezdu nápisu (ease-out quint): rychle se rozjede, dlouho a jemně dosedá. */
 private val MenuIntroEasing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -81,15 +81,13 @@ fun MenuScreen(
     onMultiplayer: () -> Unit,
     onProfile: () -> Unit,
     onShop: () -> Unit,
-    onSettings: () -> Unit,
-    onExit: () -> Unit
+    onSettings: () -> Unit
 ) {
-    val s       = LocalStrings.current
-    val profile = PlayerProfileManager.profile
+    val s = LocalStrings.current
 
     // Úvod (sekundy od začátku): nápis DARKMAGE se snese nad kápi (0,7 s + 2,2 s), volby se vynoří
-    // (1,8 s + 1,4 s); ikony vpravo postupně shora dolů: truhla se otevře a zůstane otevřená
-    // (1,2 s + 0,45 s), pak se otočí kolo (1,85 s + 1,3 s), nakonec se pootevřou dveře (3,3 s + 0,7 s). Klepnutí kamkoli úvod přeskočí.
+    // (1,8 s + 1,4 s); truhla vlevo dole se otevře a zůstane otevřená (1,2 s + 0,45 s), pak se vpravo dole
+    // otočí kolo (1,85 s + 1,3 s). Klepnutí kamkoli úvod přeskočí.
     val introT = remember {
         mutableFloatStateOf(if (menuIntroStartNs < 0) 0f else (System.nanoTime() - menuIntroStartNs) / 1e9f)
     }
@@ -98,7 +96,6 @@ fun MenuScreen(
     fun reveal()    = introPhase(introT.floatValue, 1.8f, 1.4f)
     fun chestOpen() = introPhase(introT.floatValue, 1.2f, 0.45f)   // po úvodu zůstává otevřená
     fun gearTurn()  = introPhase(introT.floatValue, 1.85f, 1.3f)
-    fun doorOpen()  = introPhase(introT.floatValue, 3.3f, 0.7f)
     // Jen ano/ne – čtení času přímo by přepočítávalo celé menu v každém snímku úvodu
     val introRunning by remember { derivedStateOf { introT.floatValue < MENU_INTRO_LEN } }
 
@@ -117,104 +114,48 @@ fun MenuScreen(
         // ── Pozadí ────────────────────────────────────────────────────────────
         MenuBackground()
 
-        MenuTorches(W, H)
-
-        // ── Hlavní layout: side=weight(1f) | střed=pevná šířka | side=weight(1f) ──
-        // Střed má pevnou šířku (W*0.46 nebo H – co je menší), zbytek si strany
-        // rozdělí rovnoměrně → levý/pravý sloupec je vždy symetricky vycentrovaný.
+        // Hráč, zlato a suroviny jsou v Profilu a v Obchodu; úvodní obrazovka má jen volby a dvě ikony dole
         val centerW  = minOf(W * 0.46f, H * 1.0f)
-        val iconSize = H * 0.12f
+        val iconSize = H * 0.135f
 
-        // ── RUČNÍ POSUN SLOUPCŮ ─────────────────────────────────────────────
-        // Funguje i se zápornými hodnotami (na rozdíl od padding).
-        val leftColShift       = -5.dp   // levý sloupec:  kladné = doprava (ke středu), záporné = doleva
-        val leftColVertShift   = 30.dp    // levý sloupec:  kladné = dolů, záporné = nahoru
-        val rightColShift      = -25.dp  // pravý sloupec: kladné = doleva  (ke středu), záporné = doprava
-        val rightColVertShift  = 35.dp   // pravý sloupec: kladné = dolů, záporné = nahoru
-        val centerShift        = 9.dp    // střední sloupec: kladné = doprava, záporné = doleva
-        // ────────────────────────────────────────────────────────────────────
-
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                // Bez statusBars/navigationBars paddingu: hra je přes celou obrazovku, ale
-                // při startu systémové lišty chvíli svítí a padding by po jejich skrytí
-                // posunul boční sloupce (viditelné „doskočení“).
-                .padding(vertical = H * 0.02f),
-            verticalAlignment = Alignment.CenterVertically
+        // Bez statusBars/navigationBars paddingu: hra je přes celou obrazovku, ale při startu systémové
+        // lišty chvíli svítí a padding by po jejich skrytí obsah posunul (viditelné „doskočení“).
+        Column(
+            modifier            = Modifier
+                .align(Alignment.Center).width(centerW)
+                // Úvod: volby se pomalu vynoří
+                .graphicsLayer { alpha = reveal(); translationY = (1f - reveal()) * 10.dp.toPx() },
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ── Levý sloupec – profil ─────────────────────────────────────────
-            Box(
-                modifier         = Modifier.fillMaxHeight().weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                if (profile != null) {
-                    Column(
-                        modifier            = Modifier.offset(x = leftColShift, y = leftColVertShift),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(H * 0.025f)
-                    ) {
-                        ProfileInfo(profile, H, onAvatarClick = onProfile)
-                    }
-                }
+            Spacer(Modifier.height(menuTitleSpace(centerW) + H * 0.10f))
+            // Volby jako nápisy (bez desek), aby byl mág v pozadí vidět; začínají až pod očima v kápi
+            val optW = centerW * 0.95f
+            Column(Modifier.menuVeil(), horizontalAlignment = Alignment.CenterHorizontally) {
+                MenuTextOption(s.play, H, optW, primary = true, onClick = onPlay)
+                MenuOptionDivider(centerW * 0.55f)
+                MenuTextOption(s.multiplayer, H, optW, onClick = onMultiplayer)
+                MenuOptionDivider(centerW * 0.55f)
+                MenuTextOption(s.buildDeck, H, optW, onClick = onBuildDeck)
+                MenuOptionDivider(centerW * 0.55f)
+                MenuTextOption(s.profile, H, optW, onClick = onProfile)
             }
+        }
 
-            // ── Střed – titulek + 4 tlačítka (pevná šířka) ───────────────────
-            Box(
-                modifier         = Modifier
-                    .fillMaxHeight().width(centerW).offset(x = centerShift)
-                    // Úvod: jen prostředek (logo + tlačítka) se pomalu vynoří, boční sloupce svítí hned
-                    .graphicsLayer { alpha = reveal(); translationY = (1f - reveal()) * 10.dp.toPx() },
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier            = Modifier.width(centerW),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(H * 0.010f)
-                ) {
-                    Spacer(Modifier.height(menuTitleSpace(centerW)))
-                    Spacer(modifier = Modifier.height(H * 0.01f))
-                    // Volby jako nápisy (bez desek), aby byl mág v pozadí vidět
-                    val optW = centerW * 0.95f
-                    Column(Modifier.menuVeil(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        MenuTextOption(s.play, H, optW, primary = true, onClick = onPlay)
-                        MenuOptionDivider(centerW * 0.55f)
-                        MenuTextOption(s.multiplayer, H, optW, onClick = onMultiplayer)
-                        MenuOptionDivider(centerW * 0.55f)
-                        MenuTextOption(s.buildDeck, H, optW, onClick = onBuildDeck)
-                        MenuOptionDivider(centerW * 0.55f)
-                        MenuTextOption(s.profile, H, optW, onClick = onProfile)
-                    }
-                }
-            }
-
-            // ── Pravý sloupec – ikony ─────────────────────────────────────────
-            Box(
-                modifier         = Modifier.fillMaxHeight().weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier            = Modifier.offset(x = -rightColShift, y = rightColVertShift),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(H * 0.005f)
-                ) {
-                    // Úvod: truhla se otevře a zavře, kolo se otočí, dveře se pootevřou
-                    IconMenuButton(imageRes = R.drawable.button_3, label = s.shop, size = iconSize,
-                        overlay = { MedallionLayer(R.drawable.menu_icon_chest_open, alpha = { chestOpen() }) }, onClick = onShop)
-                    IconMenuButton(imageRes = R.drawable.button_5, label = s.settings, size = iconSize,
-                        overlay = { MedallionLayer(R.drawable.menu_icon_gear_disk, alpha = { if (gearTurn() in 0.001f..0.999f) 1f else 0f }, rotation = { gearTurn() * 360f }, pivotTexX = 74f, pivotTexY = 52.5f) },
-                        onClick = onSettings)
-                    IconMenuButton(imageRes = R.drawable.button_6, label = s.exit, size = iconSize,
-                        overlay = { MedallionLayer(R.drawable.menu_icon_door_closed, alpha = { 1f - doorOpen() }) }, onClick = onExit)
-                }
-            }
+        // Úvod: truhla se otevře, kolo se otočí
+        Box(Modifier.align(Alignment.BottomStart).padding(start = H * 0.04f, bottom = H * 0.03f)) {
+            IconMenuButton(imageRes = R.drawable.button_3, label = s.shop, size = iconSize,
+                overlay = { MedallionLayer(R.drawable.menu_icon_chest_open, alpha = { chestOpen() }) }, onClick = onShop)
+        }
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = H * 0.04f, bottom = H * 0.03f)) {
+            IconMenuButton(imageRes = R.drawable.button_5, label = s.settings, size = iconSize,
+                overlay = { MedallionLayer(R.drawable.menu_icon_gear_disk, alpha = { if (gearTurn() in 0.001f..0.999f) 1f else 0f }, rotation = { gearTurn() * 360f }, pivotTexX = 74f, pivotTexY = 52.5f) },
+                onClick = onSettings)
         }
 
         // ── Nápis DARKMAGE nad kápí mága (pevně podle pozadí) ─────────────────
         // Úvod: sjede svisle od horního okraje obrazovky na své místo
         MenuTitle(centerW, W, H, enter = { titleIn() })
 
-        // ── Verze v pravém dolním rohu ────────────────────────────────────────
         // Během úvodu: klepnutí kamkoli zobrazí menu hned (nespustí žádné tlačítko)
         if (introRunning) {
             Box(
@@ -227,56 +168,51 @@ fun MenuScreen(
             )
         }
 
+        // Verze dole uprostřed (v rozích jsou ikony)
         Text(
             text     = "v${BuildConfig.VERSION_NAME}",
             color    = TextPrimary.copy(alpha = 0.75f),
             fontFamily = ObsNum, fontSize = 10.sp,
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 10.dp, bottom = 6.dp)
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 6.dp)
         )
     }
 }
 
-// ── Profilový sloupec ─────────────────────────────────────────────────────────
+// ── Rohy obrazovek menu ───────────────────────────────────────────────────────
 
+/** Zpět vlevo nahoře – na všech obrazovkách menu stejně velké a na stejném místě. */
 @Composable
-fun ProfileInfo(profile: PlayerProfile, H: Dp, onAvatarClick: (() -> Unit)? = null) {
-    val fs = (H.value * 0.035f).sp
-    // Avatar – klik otevře profil (je-li onAvatarClick zadán)
-    Box(
-        modifier = Modifier
-            .size(H * 0.162f)
-            .portraitFrame()
-            .then(
-                if (onAvatarClick != null) Modifier.clickable { SoundManager.playMenuTap(); onAvatarClick() }
-                else Modifier
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        AvatarDisplay(profile.avatar, sizeDp = H.value * 0.144f)
-    }
-    // Level pod avatarem
-    Text("Lv. ${profile.level}", color = Gold, fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
-    // Gold
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.015f)) {
-        Image(painterResource(R.drawable.goldcoin_icon), contentDescription = null, modifier = Modifier.size(fs.value.dp))
-        Text("${profile.gold}", color = Gold, fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
-    }
-    // Gems
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.015f)) {
-        Image(painterResource(R.drawable.diamond_icon), contentDescription = null, modifier = Modifier.size(fs.value.dp))
-        Text("${profile.gems}", color = Color(0xFF7EC8E3), fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
-    }
-    // Dust
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(H * 0.015f)) {
-        Image(painterResource(R.drawable.dust_icon), contentDescription = null, modifier = Modifier.size(fs.value.dp))
-        Text("${profile.dust}", color = Color(0xFFB39DDB), fontFamily = ObsNum, fontSize = fs, fontWeight = FontWeight.Bold)
-    }
+internal fun BoxScope.MenuBack(H: Dp, label: String = LocalStrings.current.back, onBack: () -> Unit) {
+    ObsButton(
+        text     = label,
+        modifier = Modifier.align(Alignment.TopStart).padding(start = 40.dp, top = H * 0.045f).width(96.dp).height(34.dp),
+        fontSize = 12.sp,
+        onClick  = onBack
+    )
 }
 
-// ── Emoji ikonkové tlačítko (bez image assetu) ────────────────────────────────
-
+/** Zlato, drahokamy a prach hráče na desce vpravo nahoře (Profil a Obchod). */
+@Composable
+internal fun BoxScope.MenuWallet(profile: PlayerProfile, H: Dp) {
+    @Composable
+    fun line(@DrawableRes icon: Int, value: Int, color: Color) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(15.dp))
+            Text("$value", color = color, fontFamily = ObsNum, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+    Column(
+        Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = H * 0.045f)
+            .forgedPanel().padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        line(R.drawable.goldcoin_icon, profile.gold, Gold)
+        line(R.drawable.diamond_icon, profile.gems, Color(0xFF7EC8E3))
+        line(R.drawable.dust_icon, profile.dust, Color(0xFFB39DDB))
+    }
+}
 
 // ── Ikonkové tlačítko ─────────────────────────────────────────────────────────
 
@@ -315,7 +251,8 @@ fun IconMenuButton(
         }
         Text(
             label,
-            color         = TextMuted,
+            color         = TextPrimary.copy(alpha = 0.9f),
+            style         = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 8f)),
             fontFamily = ObsNum, fontSize      = (size.value * 0.20f).sp,
             fontWeight    = FontWeight.Bold,
             letterSpacing = 1.sp
@@ -389,33 +326,25 @@ internal fun MenuOptionDivider(width: Dp) {
 
 /** Text vedlejších voleb menu: světlejší pergamen než u desek, aby nápis bez desky vynikl. */
 private val MenuTextBright = listOf(Color(0xFFFFF6E2), Color(0xFFF3E0B6), Color(0xFFCFAE74))
-/** Bronzový přechod zvýrazněné části volby (název balíčku v lobby). */
-private val MenuTextBronze = listOf(Color(0xFFF6C985), Color(0xFFD99A52), Color(0xFF9C6630))
 
 /**
- * Volba menu jako nápis na ose sloupce, za ním případně otazník s pravidly
- * (vlevo je stejně široké prázdné místo, aby text zůstal na ose).
+ * Volba menu jako nápis na ose sloupce.
  *
  * - Pod písmeny je rozmazaný tmavý obrys, takže nápis vynikne i přes plameny v pozadí.
  * - [primary] (HRÁT): větší písmo v plném zlatě a místo tmavého obrysu pulzující žhavá záře.
  * - Stisk zmáčkne volbu na 96 %.
  */
 @Composable
-internal fun MenuTextOption(
+private fun MenuTextOption(
     label: String,
     H: Dp,
     width: Dp,
     primary: Boolean = false,
-    /** Vypnutá volba je ztlumená a nereaguje (např. výběr balíčku bez platného balíčku). */
-    enabled: Boolean = true,
-    /** Část textu za [label] zvýrazněná bronzem (název balíčku v online lobby). */
-    highlight: String? = null,
-    onHelp: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(if (pressed && enabled) 0.96f else 1f, tween(90), label = "optPress")
+    val pressScale by animateFloatAsState(if (pressed) 0.96f else 1f, tween(90), label = "optPress")
     val glow = if (primary) {
         rememberInfiniteTransition(label = "optGlow").animateFloat(
             initialValue  = 0.55f,
@@ -424,61 +353,27 @@ internal fun MenuTextOption(
             label         = "optGlowA"
         ).value
     } else 0f
-    val density  = LocalDensity.current
-    val glowBlur = with(density) { 14.dp.toPx() }
-    val haloBlur = with(density) { 8.dp.toPx() }
-    val slot = H * 0.075f
+    val blur = with(LocalDensity.current) { (if (primary) 14.dp else 8.dp).toPx() }
     val base = TextStyle(
         fontFamily    = CinzelBold,
         fontWeight    = FontWeight.Bold,
         fontSize      = (H.value * (if (primary) 0.074f else 0.052f)).sp,
-        letterSpacing = (H.value * 0.004f).sp,
-        brush         = Brush.verticalGradient(if (primary) TitleGold else MenuTextBright)
+        letterSpacing = (H.value * 0.004f).sp
     )
-    val text = label.uppercase() + (highlight?.uppercase() ?: "")
-    val styled = androidx.compose.ui.text.buildAnnotatedString {
-        append(label.uppercase())
-        if (highlight != null) {
-            pushStyle(androidx.compose.ui.text.SpanStyle(brush = Brush.verticalGradient(MenuTextBronze)))
-            append(highlight.uppercase())
-            pop()
-        }
-    }
-
     Box(
         modifier = Modifier
             .width(width)
-            .height(H * 0.12f)
-            .then(if (enabled) Modifier.clickable(interaction, indication = null) { SoundManager.playMenuTap(); onClick() } else Modifier),
+            .height(H * (if (primary) 0.12f else 0.105f))
+            .clickable(interaction, indication = null) { SoundManager.playMenuTap(); onClick() }
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale },
         contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier              = Modifier.graphicsLayer { scaleX = pressScale; scaleY = pressScale; alpha = if (enabled) 1f else 0.4f },
-            verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(H * 0.02f)
-        ) {
-            if (onHelp != null) Spacer(Modifier.width(slot))
-            Box(contentAlignment = Alignment.Center) {
-                // Spodní vrstva: stejný text plnou barvou s rozmazaným stínem té barvy
-                // (žhavá záře u HRÁT, jinak tmavý obrys pro čitelnost). Stín musí mít
-                // vrstva bez brush – Android kreslí stín textu s přechodem barvami přechodu.
-                val halo = if (primary) MenuEmber.copy(alpha = 0.9f * glow) else Color.Black.copy(alpha = 0.95f)
-                // Dlouhý text (název balíčku v lobby) se zkrátí třemi tečkami, obě vrstvy stejně
-                Text(
-                    text, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    style = TextStyle(
-                        fontFamily    = base.fontFamily,
-                        fontWeight    = base.fontWeight,
-                        fontSize      = base.fontSize,
-                        letterSpacing = base.letterSpacing,
-                        color         = halo,
-                        shadow        = Shadow(halo, Offset.Zero, if (primary) glowBlur else haloBlur)
-                    )
-                )
-                Text(styled, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = base)
-            }
-            if (onHelp != null) Box(Modifier.size(slot), contentAlignment = Alignment.Center) { MenuHelpBadge(H * 0.052f, onHelp) }
-        }
+        // Spodní vrstva: stejný text plnou barvou s rozmazaným stínem té barvy (žhavá záře u HRÁT, jinak
+        // tmavý obrys pro čitelnost). Stín musí mít vrstva bez brush – Android kreslí stín textu
+        // s přechodem barvami přechodu.
+        val halo = if (primary) MenuEmber.copy(alpha = 0.9f * glow) else Color.Black.copy(alpha = 0.95f)
+        Text(label.uppercase(), maxLines = 1, softWrap = false, style = base.copy(color = halo, shadow = Shadow(halo, Offset.Zero, blur)))
+        Text(label.uppercase(), maxLines = 1, softWrap = false, style = base.copy(brush = Brush.verticalGradient(if (primary) TitleGold else MenuTextBright)))
     }
 }
 
@@ -487,9 +382,9 @@ internal fun menuTitleSpace(centerW: Dp): Dp = centerW * 1.1f * 377f / 1400f
 
 /**
  * Nápis DARKMAGE: jen zlatá písmena vyříznutá z loga (logo_darkmage_text 863×170, písmena
- * v řádcích 24–145, s tmavým stínem). Umístění se počítá z pozadí menu_bg_mage, ne z
+ * v řádcích 24–145, s tmavým stínem). Umístění se počítá z pozadí menu_scena, ne z
  * vystředěného sloupce voleb: spodek písmen je těsně nad špičkou kápě Temného mága
- * (y = 225 z 925 px obrázku). Hlavní menu i nabídka Hrát volají totéž, takže nápis při
+ * (y = 211 z 928 px obrázku). Hlavní menu i nabídka Hrát volají totéž, takže nápis při
  * přechodu mezi nimi neposkočí. Kreslí se do BoxWithConstraints celé obrazovky (zarovnání vlevo nahoře).
  */
 @Composable
@@ -501,13 +396,13 @@ internal fun MenuTitle(
     val tw    = centerW * 1.1f * 863f / 1400f
     val th    = tw * 170f / 863f
     val bgH   = menuBgHeight(W, H)
-    val tipY  = bgH * (225f / 925f) - (bgH - H) / 2f
+    val tipY  = bgH * (211f / 928f) - (bgH - H) / 2f
     val top   = tipY - H * 0.012f - th * (145f / 170f)
     Image(
         painter            = painterResource(R.drawable.logo_darkmage_text),
         contentDescription = "DarkMage",
         modifier           = Modifier
-            .offset(x = (W - tw) / 2 + 9.dp, y = top)
+            .offset(x = (W - tw) / 2, y = top)
             .width(tw)
             // Vrstva až za offsetem: přiblížení a posun se počítají od středu nápisu.
             // (Dřív byla před offsetem → střed zmenšení byl u levého okraje obrazovky

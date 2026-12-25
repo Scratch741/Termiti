@@ -72,41 +72,15 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
         // ── Pozadí – stejné jako main menu ───────────────────────────────────
         MenuBackground()
 
-        MenuTorches(W, H)
+        val centerW = minOf(W * 0.46f, H * 1.0f)
 
-        // ── Stejný 3-sloupcový layout jako hlavní menu ────────────────────────
-        val centerW          = minOf(W * 0.46f, H * 1.0f)
-        val iconSize         = H * 0.12f
-        val leftColShift     = -5.dp
-        val leftColVertShift = 30.dp
-        val rightColShift    = -25.dp
-        val rightColVertShift= 35.dp
-        val centerShift      = 9.dp
-
-        Row(
-            modifier          = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                                    .padding(vertical = H * 0.02f),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(vertical = H * 0.02f),
+            contentAlignment = Alignment.Center
         ) {
-            // ── Levý sloupec – profil ─────────────────────────────────────────
-            Box(
-                modifier         = Modifier.fillMaxHeight().weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                if (profile != null) {
-                    Column(
-                        modifier            = Modifier.offset(x = leftColShift, y = leftColVertShift),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(H * 0.025f)
-                    ) {
-                        ProfileInfo(profile!!, H)
-                    }
-                }
-            }
-
             // ── Střed – obsah obchodu ─────────────────────────────────────────
             Box(
-                modifier         = Modifier.fillMaxHeight().width(centerW).offset(x = centerShift),
+                modifier         = Modifier.fillMaxHeight().width(centerW),
                 contentAlignment = Alignment.Center
             ) {
                 // Rozložení „Oltář“: balíček se vznáší mezi rukama mága pod kápí, pod ním
@@ -181,27 +155,9 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
                 }
             }
 
-            // ── Pravý sloupec – ikony ─────────────────────────────────────────
-            Box(
-                modifier         = Modifier.fillMaxHeight().weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier            = Modifier.offset(x = -rightColShift, y = rightColVertShift),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(H * 0.005f)
-                ) {
-                    Box(Modifier.graphicsLayer { alpha = 0f }) {
-                        IconMenuButton(imageRes = R.drawable.button_3, label = LocalStrings.current.shop, size = iconSize,
-                        overlay = { MedallionLayer(R.drawable.menu_icon_chest_open, alpha = { 1f }) }, onClick = {})
-                    }
-                    Box(Modifier.graphicsLayer { alpha = 0f }) {
-                        IconMenuButton(imageRes = R.drawable.button_5, label = LocalStrings.current.settings, size = iconSize, onClick = {})
-                    }
-                    IconMenuButton(imageRes = R.drawable.button_6, label = LocalStrings.current.back.removePrefix("← "), size = iconSize, onClick = { onBack() })
-                }
-            }
         }
+        profile?.let { MenuWallet(it, H) }
+        MenuBack(H, onBack = onBack)
 
         // ── Potvrzení nákupu ──────────────────────────────────────────────────
         pendingBuy?.let { (n, openAfter) ->

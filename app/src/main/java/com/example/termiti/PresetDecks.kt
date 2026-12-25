@@ -427,7 +427,7 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "167" to 2,   // Vyvolání nemrtvých
         "168" to 1,   // Nemrtvá legie
         "152" to 1,   // Nekromant
-        "029" to 1,   // Opevnění
+        "175" to 1,   // Lich
         "150" to 2,   // Tajná zásoba
         "122" to 1,   // Stavební posila
         "190" to 1,   // Runový kameník

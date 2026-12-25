@@ -222,39 +222,20 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
 
         MenuBackground()
 
-        MenuTorches(W, H)
-
         val p = profile
         if (p != null) {
             // Střední rám menu_bg je širší než sloupec tlačítek v menu – profil ho využije celý.
             val centerW  = minOf(W * 0.53f, H * 1.25f)
-            val iconSize = H * 0.12f
-            // Širší střed zužuje boční sloupce → jejich obsah by ujel ke kraji. Posun ho
-            // vrací na stejné místo (do výklenků pozadí) jako v menu a obchodu.
-            val sideFix  = (centerW - minOf(W * 0.46f, H)) / 4
 
-            Row(
-                modifier          = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                                        .padding(vertical = H * 0.02f),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(vertical = H * 0.02f),
+                contentAlignment = Alignment.Center
             ) {
-                // ── Levý sloupec – karta hráče (stejná jako v menu) ───────────
-                Box(Modifier.fillMaxHeight().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(
-                        modifier            = Modifier.offset(x = (-5).dp + sideFix, y = 30.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(H * 0.025f)
-                    ) {
-                        ProfileInfo(p, H)
-                    }
-                }
-
                 // ── Střed – záložky a obsah ───────────────────────────────────
                 Column(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(centerW)
-                        .offset(x = 12.dp)
                 ) {
                     // Okno ve stylu dialogu jako Nastavení
                     Column(
@@ -292,25 +273,10 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                     }
                 }
 
-                // ── Pravý sloupec – Zpět na stejném místě jako v obchodu ──────
-                Box(Modifier.fillMaxHeight().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(
-                        modifier            = Modifier.offset(x = 25.dp - sideFix, y = 35.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(H * 0.005f)
-                    ) {
-                        Box(Modifier.graphicsLayer { alpha = 0f }) {
-                            IconMenuButton(imageRes = R.drawable.button_3, label = s.shop, size = iconSize,
-                        overlay = { MedallionLayer(R.drawable.menu_icon_chest_open, alpha = { 1f }) }, onClick = {})
-                        }
-                        Box(Modifier.graphicsLayer { alpha = 0f }) {
-                            IconMenuButton(imageRes = R.drawable.button_5, label = s.settings, size = iconSize, onClick = {})
-                        }
-                        IconMenuButton(imageRes = R.drawable.button_6, label = s.back.removePrefix("← "), size = iconSize, onClick = { onBack() })
-                    }
-                }
             }
+            MenuWallet(p, H)
         }
+        MenuBack(H, onBack = onBack)
         zoomedLook?.let { (t, id) -> LookZoom(t, id) { zoomedLook = null } }
     }
 }

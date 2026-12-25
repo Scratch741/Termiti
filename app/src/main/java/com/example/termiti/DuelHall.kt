@@ -149,7 +149,7 @@ internal fun DuelHall(
 
             // ── Hráč: prapor s portrétem přejede z kraje lobby na své místo v aréně ──
             Box(Modifier.place(u, 0f, 0f, 278f, STAGE_H).graphicsLayer { translationX = 76f * arena * u.toPx() }) {
-                Pillar(u, bannerSkinDrawable(playerBannerSkin()), profile?.avatar ?: "player_icon_1", name, 0f)
+                Pillar(u, bannerSkinDrawable(playerBannerSkin()), profile?.avatar ?: "player_icon_1", name, 0f, top = 84f - 72f * arena)   // v lobby je nad praporem Zpět
                 HallText("${s.profileLevel.format(profile?.level ?: 1)} · ${s.hallRating} ${my.rating}", u, 15f, Modifier.place(u, 0f, 405f, 278f, 22f))
                 Column(
                     Modifier.place(u, 0f, 430f, 278f, 80f).graphicsLayer { alpha = 1f - arena },
@@ -209,8 +209,7 @@ internal fun DuelHall(
                     if (deck != null) HallText(s.hallCards.format(deck.totalCards), u, 14f, Modifier.place(u, 890f, 365f, 290f, 20f))
                     ObsButton(s.hallChangeDeck, Modifier.place(u, 930f, 390f, 210f, 50f), enabled = canPick, fontSize = (u.value * 14f).sp) { pickingDeck = true }
                 }
-                ObsButton(s.mpLeaderboard, Modifier.place(u, 868f, 464f, 170f, 50f), fontSize = (u.value * 13f).sp, enabled = !searching, onClick = onLeaderboard)
-                ObsButton(s.mpBackPlain, Modifier.place(u, 1048f, 464f, 130f, 50f), fontSize = (u.value * 13f).sp, enabled = !searching, onClick = onBack)
+                ObsButton(s.mpLeaderboard, Modifier.place(u, 930f, 452f, 210f, 50f), fontSize = (u.value * 13f).sp, enabled = !searching, onClick = onLeaderboard)
             }
 
             // ── Aréna: runový kruh a místo soupeře ──
@@ -261,6 +260,10 @@ internal fun DuelHall(
             }
         }
 
+        if (arena < 1f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - arena }) {
+            MenuBack(this@BoxWithConstraints.maxHeight) { if (!searching) onBack() }
+        }
+
         if (flash.value > 0.01f) Canvas(Modifier.fillMaxSize()) {
             drawCircle(Brush.radialGradient(0f to Color.White.copy(alpha = flash.value), 0.35f to Color(0xFFE2AA5A).copy(alpha = flash.value * 0.6f), 1f to Color.Transparent,
                 center = center, radius = size.height * 0.6f), size.height * 0.6f)
@@ -286,11 +289,12 @@ private fun maintenanceText(vm: OnlineLobbyViewModel, now: Long, closed: Boolean
     return (if (closed) s.onlineMaintenanceClosed else s.onlineMaintenanceSoon).format(clock, left) + if (extra.isNotBlank()) " $extra" else ""
 }
 
-/** Vlající prapor, přes něj portrét v kovaném kruhu a jméno. Bez [avatar] je místo portrétu otazník. */
+/** Vlající prapor, přes něj portrét v kovaném kruhu a jméno. Bez [avatar] je místo portrétu otazník; [top] = odkud prapor visí. */
 @Composable
-private fun BoxScope.Pillar(u: Dp, @DrawableRes banner: Int, avatar: String?, name: String, phase: Float) {
+private fun BoxScope.Pillar(u: Dp, @DrawableRes banner: Int, avatar: String?, name: String, phase: Float, top: Float = 12f) {
     val dark = avatar == null
-    WavingBanner(banner, phase, Modifier.place(u, 44f, 12f, 190f, 380f).graphicsLayer { alpha = if (dark) 0.45f else 1f })
+    val bannerH = 392f - top; val bannerW = bannerH / 2f
+    WavingBanner(banner, phase, Modifier.place(u, 139f - bannerW / 2f, top, bannerW, bannerH).graphicsLayer { alpha = if (dark) 0.45f else 1f })
     Box(
         Modifier.place(u, 88f, 250f, 102f, 102f).forgedHoop().clip(CircleShape)
             .drawBehind { drawCircle(Brush.radialGradient(listOf(Color(0xFF1C1822), Color(0xFF070509)))) },
@@ -316,14 +320,14 @@ private fun HallGate(u: Dp, x: Float, @DrawableRes art: Int, title: String, text
             .forgedClaws(if (selected) ForgedWarm else null)
     ) {
         Image(
-            painterResource(art), null, Modifier.fillMaxSize().padding(3.dp), contentScale = ContentScale.Crop,
+            painterResource(art), null, Modifier.fillMaxSize().padding(CLAWS_INSET), contentScale = ContentScale.Crop,
             colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply {
                 setToSaturation(0.45f + 0.55f * on)
                 val k = 0.5f + 0.5f * on
                 timesAssign(ColorMatrix().apply { setToScale(k, k, k, 1f) })
             })
         )
-        Box(Modifier.fillMaxSize().padding(3.dp).drawBehind {
+        Box(Modifier.fillMaxSize().padding(CLAWS_INSET).drawBehind {
             drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.42f to Color.Transparent, 0.76f to Color(0xEE07050A), 1f to Color(0xF507050A)))
         })
         Column(

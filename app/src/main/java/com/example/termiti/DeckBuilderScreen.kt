@@ -186,7 +186,7 @@ fun localizedDeckName(name: String): String {
  *   je v hlavičce tlačítko, které s hotovým balíčkem zahájí běh.
  */
 @Composable
-fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boolean = false) {
+fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boolean = false, /** Balíček otevřený na začátku; null = aktivní. */ startDeck: Int? = null) {
     // Při otevření srovnej balíčky s kolekcí – rozebrané karty v nich nesmí zůstat
     LaunchedEffect(Unit) { viewModel.trimAllDecksToOwned() }
     val decks: List<Deck> =
@@ -195,7 +195,7 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
     val activeDeckIdx  = if (rogue) viewModel.rogueSlot.value else viewModel.activeDeckIndex.value
     val deckSize       = if (rogue) RogueConfig.DECK_SIZE else 30
 
-    var editingIdx     by remember { mutableIntStateOf(activeDeckIdx) }
+    var editingIdx     by remember { mutableIntStateOf(startDeck ?: activeDeckIdx) }
     val editingDeck    = decks[editingIdx]
 
     val setCount: (String, Int) -> Unit = { id, n ->
@@ -454,19 +454,8 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Karty, které tahle karta vytváří (Hlava hydry, Bomba, krysy…) i další kroky řetězu
-                    // (Prastarý kolos → Probuzení → Úder kolosu) – menší náhled vlevo, max 2, nejdřív přímé
-                    val spawned = remember(card.id) {
-                        val found = mutableListOf<Card>()
-                        var level = listOf(card)
-                        while (level.isNotEmpty() && found.size < 2) {
-                            level = level.flatMap { c -> (c.effects + c.discardEffects).flatMap { it.spawnIds() } }.distinct()
-                                .mapNotNull { id -> viewModel.allCards.find { it.id == id } }
-                                .filter { c -> c.id != card.id && found.none { it.id == c.id } }
-                            found += level
-                        }
-                        found.take(2)
-                    }
+                    // Karty, které tahle karta vytváří – menší náhled vlevo
+                    val spawned = remember(card.id) { spawnedCards(card) }
                     if (spawned.isNotEmpty()) Column(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -1975,16 +1964,6 @@ private fun ActionCounter(
         )
         CountBtn("+", enabled = count < maxCount, onClick = onIncrement)
     }
-}
-
-/** Id karet, které efekt vloží do balíčku (náhled v deckbuilderu). */
-private fun CardEffect.spawnIds(): List<String> = when (this) {
-    is CardEffect.AddCardsToDeck    -> listOf(cardId)
-    is CardEffect.AddCardsToHand    -> listOf(cardId)
-    is CardEffect.AddToOpponentDeck -> listOf(cardId)
-    is CardEffect.ConditionalEffect -> effect.spawnIds()
-    is CardEffect.TrapOnDraw        -> effect.spawnIds()
-    else                            -> emptyList()
 }
 
 // ─── Full Card Preview (zvětšený náhled) ──────────────────────────────────
