@@ -204,7 +204,7 @@ fun AvatarDisplay(avatar: String, sizeDp: Float, modifier: Modifier = Modifier) 
 //   SCHOPNOSTI  – pasivní schopnosti (koupě, zapnutí)
 //   DEBUG       – testovací tlačítka
 
-private enum class ProfileTab { OVERVIEW, LOOK, ABILITIES, DEBUG }
+private enum class ProfileTab { OVERVIEW, QUESTS, LOOK, ABILITIES, DEBUG }
 private enum class LookTab { AVATAR, CASTLE, CARD_BACK, BANNER }
 
 @Composable
@@ -212,7 +212,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
     // Systémové Zpět: zpět do menu
     androidx.activity.compose.BackHandler { onBack() }
     var profile by remember { mutableStateOf(PlayerProfileManager.profile) }
-    var tab     by remember { mutableStateOf(ProfileTab.OVERVIEW) }
+    var tab     by remember { mutableStateOf(if (QuestManager.quests.any { it.canClaim }) ProfileTab.QUESTS else ProfileTab.OVERVIEW) }
     var zoomedLook by remember { mutableStateOf<Pair<LookTab, String>?>(null) }   // vzhled zvětšený podržením
     val s = LocalStrings.current
 
@@ -249,6 +249,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                                 // Záložky jako desky v Nastavení: vybraná bronzová, ostatní obsidiánové
                                 ObsButton(
                                     text = when (t) {
+                                        ProfileTab.QUESTS    -> s.profileTabQuests
                                         ProfileTab.OVERVIEW  -> s.profileTabOverview
                                         ProfileTab.LOOK      -> s.profileTabLook
                                         ProfileTab.ABILITIES -> s.profileTabAbilities
@@ -264,7 +265,8 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                         }
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             when (tab) {
-                                ProfileTab.OVERVIEW  -> OverviewTab(p) { profile = PlayerProfileManager.profile }
+                                ProfileTab.QUESTS    -> QuestTab { profile = PlayerProfileManager.profile }
+                                ProfileTab.OVERVIEW  -> OverviewTab(p)
                                 ProfileTab.LOOK      -> LookTabContent(p, onZoom = { t, id -> zoomedLook = t to id }) { profile = it }
                                 ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
                                 ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial) { profile = PlayerProfileManager.profile }
@@ -361,37 +363,42 @@ private fun ProgressBar(fraction: Float, color: Color, modifier: Modifier = Modi
 // ── Záložka PŘEHLED ───────────────────────────────────────────────────────────
 
 @Composable
-private fun OverviewTab(profile: PlayerProfile, onProfileChanged: () -> Unit) {
+private fun OverviewTab(profile: PlayerProfile) {
     val s = LocalStrings.current
-    Column(
-        modifier            = Modifier.fillMaxSize().run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        // Jméno, úroveň a XP
-        Row(
-            modifier              = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment     = Alignment.Bottom
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            CampaignTitle(profile.name, fontSize = 17.sp)
-            Text(
-                "${s.profileLevel.format(profile.level)}  ·  ${profile.xp} / ${profile.xpNeeded()} XP".uppercase(),
-                style = obsLabelStyle(11.sp, BronzeText, letterSpacing = 1.sp).copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f))
-            )
-        }
-        ProgressBar(profile.xp.toFloat() / profile.xpNeeded(), Bronze, Modifier.fillMaxWidth(), height = 8.dp)
+            // Portrét, jméno, úroveň a XP
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                AvatarDisplay(profile.avatar, sizeDp = 96f, modifier = Modifier.portraitFrame())
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
+                    CampaignTitle(profile.name, fontSize = 22.sp)
+                    Text(s.profileLevel.format(profile.level).uppercase(), style = obsLabelStyle(12.sp, BronzeText, letterSpacing = 1.sp).copy(shadow = shadow), maxLines = 1)
+                    Text("${profile.xp} / ${profile.xpNeeded()} XP", style = obsLabelStyle(11.sp, BronzeText, letterSpacing = 0.6.sp).copy(shadow = shadow), maxLines = 1)
+                    ProgressBar(profile.xp.toFloat() / profile.xpNeeded(), Bronze, Modifier.fillMaxWidth(), height = 10.dp)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
 
-        // Statistiky
-        val wins    = profile.winsOffline + profile.winsOnline
-        val winRate = if (profile.totalGames > 0) wins * 100 / profile.totalGames else 0
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatTile(R.drawable.trophy_icon, "$wins",                  s.profileWins,       Modifier.weight(1f))
-            StatTile(R.drawable.utok_icon,   "${profile.winsOnline}",  s.profileWinsOnline, Modifier.weight(1f))
-            StatTile(R.drawable.card_icon,   "${profile.totalGames}",  s.profilePlayed,     Modifier.weight(1f))
-            StatTile(R.drawable.star_icon,   "$winRate %",             s.profileWinRate,    Modifier.weight(1f))
+            // Statistiky
+            val wins    = profile.winsOffline + profile.winsOnline
+            val winRate = if (profile.totalGames > 0) wins * 100 / profile.totalGames else 0
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatTile(R.drawable.trophy_icon, "$wins",                 s.profileWins,       Modifier.weight(1f))
+                StatTile(R.drawable.utok_icon,   "${profile.winsOnline}", s.profileWinsOnline, Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatTile(R.drawable.card_icon,   "${profile.totalGames}", s.profilePlayed,     Modifier.weight(1f))
+                StatTile(R.drawable.star_icon,   "$winRate %",            s.profileWinRate,    Modifier.weight(1f))
+            }
         }
 
-        QuestSection(onProfileChanged)
+        // Vybraný prapor přes celou výšku okna (obrázky praporů jsou 1:2)
+        val banner = profile.bannerSkin.takeIf { it in BANNER_SKINS } ?: BANNER_SKINS.first()
+        WavingBanner(bannerSkinDrawable(banner), phase = 0f, Modifier.fillMaxHeight().aspectRatio(0.5f, matchHeightConstraintsFirst = true), shadow = true)
     }
 }
 
@@ -406,89 +413,6 @@ internal fun StatTile(@DrawableRes iconRes: Int, value: String, label: String, m
             }
             Text(label.uppercase(), style = obsLabelStyle(7.5.sp, ObsTextMuted, letterSpacing = 0.6.sp), maxLines = 1)
         }
-    }
-}
-
-// ── Denní úkoly ───────────────────────────────────────────────────────────────
-
-@Composable
-private fun QuestSection(onProfileChanged: () -> Unit) {
-    var quests    by remember { mutableStateOf(QuestManager.quests) }
-    val canReroll = QuestManager.canReroll()
-    val s = LocalStrings.current
-
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionHeader(s.questsTitle, trailing = s.questsReset)
-
-        val open = quests.filter { !it.claimed }
-        if (open.isEmpty()) {
-            Text(
-                s.questsAllDone,
-                color = PrMuted, fontSize = 10.sp,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = TextAlign.Center
-            )
-        }
-        open.forEach { quest ->
-            QuestRow(
-                quest     = quest,
-                canReroll = canReroll && !quest.completed,
-                onClaim   = {
-                    QuestManager.claimQuest(quest.id)
-                    quests = QuestManager.quests
-                    onProfileChanged()
-                },
-                onReroll  = {
-                    QuestManager.reroll(quest.id)
-                    quests = QuestManager.quests
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuestRow(quest: DailyQuest, canReroll: Boolean, onClaim: () -> Unit, onReroll: () -> Unit) {
-    val accent = if (quest.completed) PrGreen else PrGold
-    TexturedPanel(R.drawable.plain_button_longer, Modifier.fillMaxWidth()) {
-        Row(
-            modifier              = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Image(painterResource(quest.iconRes()), contentDescription = null, modifier = Modifier.size(22.dp), contentScale = ContentScale.Fit)
-
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(quest.label(), color = ObsText, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ProgressBar(quest.progress.toFloat() / quest.target, accent, Modifier.weight(1f), height = 5.dp)
-                    Text("${quest.progress.coerceAtMost(quest.target)} / ${quest.target}", style = obsLabelStyle(9.sp, ObsTextMuted))
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                if (quest.rewardXp   > 0) Reward(R.drawable.star_icon,     "${quest.rewardXp} XP", Color(0xFF7EE8A2))
-                if (quest.rewardGold > 0) Reward(R.drawable.goldcoin_icon, "${quest.rewardGold}",  PrGold)
-                if (quest.rewardGems > 0) Reward(R.drawable.diamond_icon,  "${quest.rewardGems}",  PrGems)
-            }
-
-            when {
-                quest.canClaim -> ObsButton(
-                    text = LocalStrings.current.questClaim.uppercase(), modifier = Modifier.width(80.dp).height(28.dp),
-                    primary = true, fontSize = 10.sp, onClick = onClaim
-                )
-                canReroll -> ObsButton(
-                    text = "↺", modifier = Modifier.size(28.dp), fontSize = 17.sp, paddingH = 0.dp, onClick = onReroll
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun Reward(@DrawableRes iconRes: Int, text: String, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(11.dp))
-        Text(text, style = obsLabelStyle(10.sp, color))
     }
 }
 
@@ -884,6 +808,11 @@ private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onProf
             ObsButton("+100 XP", btn, iconRes = R.drawable.star_icon, textColor = PrGreen, fontSize = 10.sp, paddingH = 4.dp) {
                 PlayerProfileManager.addRewards(xp = 100, gold = 0, gems = 0); onProfileChanged()
             }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ObsButton(s.questDebugFinish, Modifier.weight(1f).height(30.dp), fontSize = 10.sp) { QuestManager.debugFinishAll() }
+            ObsButton(s.questDebugNew,    Modifier.weight(1f).height(30.dp), fontSize = 10.sp) { QuestManager.debugNewDay() }
         }
 
         // Interaktivní tutoriál – zatím jen odsud (bitva proti prvnímu soupeři kampaně)

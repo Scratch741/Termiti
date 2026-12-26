@@ -742,6 +742,25 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         running = true
     }
 
+    /**
+     * Únava: [card] (kořen okna) se rozpadne na černý kouř a z něj meč probodne hrad toho, kdo ji lízl.
+     * false = efekty nejsou k dispozici.
+     */
+    fun fatigue(mine: Boolean, amount: Int, fast: Boolean, card: androidx.compose.ui.geometry.Rect, burnS: Double): Boolean {
+        if (!enabled || fx.art == null || !sync()) return false
+        fx.onSnd = { s, v -> SoundManager.playFx(s, v) }
+        val k = fx.scale.toDouble()
+        val x = (card.center.x - origin.x) / k; val y = (card.center.y - origin.y) / k; val w = card.width / k; val h = card.height / k
+        hi.start(FxRun(hi.ec, 1)) { cardSoot(x, y, w, h, burnS) }
+        val run = FxRun(bld(mine, false), if (mine) -1 else 1)
+        run.onHit = { BattleFxClock.fatigueFlying = false }
+        BattleFxClock.fatigueFlying = true
+        fx.start(run) { fatigueSword(x, y, amount, fast) }
+        BattleFxClock.acting = true
+        running = true
+        return true
+    }
+
     /** Vytvořená karta: světlo od zahrané karty ([from]) a zjevení na místě [to]. false = efekty nejsou k dispozici. */
     fun conjure(from: Offset?, to: () -> Offset?, size: Size, fly: Double, dur: Double, opp: Boolean): Boolean {
         if (!enabled || fx.art == null || !sync()) return false
@@ -824,7 +843,7 @@ internal fun rememberBattleFx(): BattleFxHost {
     DisposableEffect(host, host.enabled) {
         if (host.enabled) SoundManager.loadFx()
         CardSoundSync.active = host.enabled
-        onDispose { BattleFxClock.clear(); BattleFxClock.acting = false; BattleFxClock.pending = 0; CardSoundSync.active = false; CardSoundSync.drop() }
+        onDispose { BattleFxClock.clear(); BattleFxClock.acting = false; BattleFxClock.fatigueFlying = false; BattleFxClock.pending = 0; CardSoundSync.active = false; CardSoundSync.drop() }
     }
     return host
 }

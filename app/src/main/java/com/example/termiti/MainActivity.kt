@@ -420,6 +420,7 @@ class MainActivity : ComponentActivity() {
                                 onBackToMenu = { viewModel.endMatch(); viewModel.exitRoguelike(); screen = Screen.PLAY_MENU },
                                 onGameEnd    = { win ->
                                     PlayerProfileManager.recordGameResult(win = win, online = false, draw = viewModel.gameOver.value.isDraw)
+                                    if (win) QuestManager.onRogueWin()
                                     viewModel.onRogueBattleEnd(win)
                                 }
                             )

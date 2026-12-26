@@ -19,5 +19,5 @@ X = lambda s: R + 'fxs_%s.wav' % s
 make('cech_stavitelu', 1.7, [(D + 'cech_stavitelu_v1.wav', 0, 1, 1, 0), (X('zednik'), .1, .7, 1, -.2), (X('jerab'), .35, .5, 1, .25), (X('tezky'), .75, .6, .9, 0)], fade=.4)
 make('polni_tabor', 1.7, [(D + 'polni_tabor_v3.wav', 0, 1, 1, 0), (X('roh'), 0, .45, 1, -.2), (X('ohen'), .3, .35, 1, .3), (X('sip'), .6, .4, .9, .2)], fade=.4)
 make('krvavy_mesic', 1.8, [(D + 'krvavy_mesic_v1.wav', 0, 1, 1, 0), (X('temny'), 0, .45, .9, 0), (X('kov'), .5, .35, 1.1, .25), (X('krev'), .7, .3, 1, -.2)], fade=.5)
-make('mor', 1.8, [(D + 'mor_v1.wav', 0, 1, 1, 0), (X('krysy'), .1, .6, 1, -.25), (X('temny'), .2, .35, 1, .2)], fade=.5)
+make('mor', 1.8, [(D + 'mor_v1.wav', 0, 1, 1, 0), (X('temny'), .2, .35, 1, .2)], fade=.5)  # bez pískání: letí mrtvá krysa, svist a rozprsknutí pouští efekt
 make('ocista', 1.6, [(D + 'ocista_v3.wav', 0, 1, 1, 0), (X('krystal'), .05, .4, 1, -.2), (X('zvon'), .25, .3, 1.1, .2)], fade=.45)

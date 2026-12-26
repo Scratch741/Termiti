@@ -109,7 +109,7 @@ object PlayerProfileManager {
             ))
         }
         // Quest tracking
-        if (win) QuestManager.onWin(online)
+        QuestManager.onGameEnd(win, online)
         return ProfileReward(
             xpGained    = xp,
             goldGained  = gold,

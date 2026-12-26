@@ -3,13 +3,28 @@ package com.example.termiti
 import androidx.annotation.DrawableRes
 import kotlinx.serialization.Serializable
 
+/** Skupina úkolu: hráč má každý den z každé skupiny jeden, takže se tři úkoly nikdy nepodobají. */
+enum class QuestGroup { WIN, CARDS, DEED }
+
+/** Druh úkolu. Jména se ukládají do telefonu – nepřejmenovávat. [artRes] = malba na kartě úkolu. */
 @Serializable
-enum class QuestType {
-    WIN_GAMES,     // Vyhraj X her (jakýkoliv mód)
-    WIN_ONLINE,    // Vyhraj X online her
-    PLAY_CARDS,    // Zahraj X karet
-    DEAL_DAMAGE,   // Způsob X poškození nepřátelského hradu
-    WIN_CAMPAIGN   // Poraž X soupeřů v kampani
+enum class QuestType(val group: QuestGroup, @DrawableRes val artRes: Int) {
+    WIN_GAMES   (QuestGroup.WIN,   R.drawable.art_prapornik),       // výhry v jakémkoliv módu
+    WIN_ONLINE  (QuestGroup.WIN,   R.drawable.art_vzajemna_zkaza),
+    WIN_CAMPAIGN(QuestGroup.WIN,   R.drawable.art_oblehani),
+    WIN_ROGUE   (QuestGroup.WIN,   R.drawable.art_osudova_mince),   // vyhrané souboje v roguelike
+
+    PLAY_CARDS  (QuestGroup.CARDS, R.drawable.art_tajna_knihovna),
+    PLAY_ATTACK (QuestGroup.CARDS, R.drawable.art_dvojity_utok),
+    PLAY_BUILD  (QuestGroup.CARDS, R.drawable.art_cihla_na_cihlu),
+    PLAY_MAGIC  (QuestGroup.CARDS, R.drawable.art_vestba),
+    PLAY_CHAOS  (QuestGroup.CARDS, R.drawable.art_chaoticky_vybuch),
+    PLAY_MINE   (QuestGroup.CARDS, R.drawable.art_tunely),
+    PLAY_COMBO  (QuestGroup.CARDS, R.drawable.art_momentum),
+
+    DEAL_DAMAGE (QuestGroup.DEED,  R.drawable.art_lamac_bran),      // poškození soupeřova hradu kartami
+    BUILD_UP    (QuestGroup.DEED,  R.drawable.art_citadela),        // hrad + hradba přidané kartami
+    PLAY_GAMES  (QuestGroup.DEED,  R.drawable.art_valecny_trenink)  // odehrané zápasy, i prohrané
 }
 
 @Serializable
@@ -28,47 +43,85 @@ data class DailyQuest(
 
     fun label(): String {
         val s = LanguageManager.currentStrings
-        return when (type) {
-            QuestType.WIN_GAMES    -> s.questWinGames.format(target)
-            QuestType.WIN_ONLINE   -> s.questWinOnline.format(target)
-            QuestType.PLAY_CARDS   -> s.questPlayCards.format(target)
-            QuestType.DEAL_DAMAGE  -> s.questDealDamage.format(target)
-            QuestType.WIN_CAMPAIGN -> s.questWinCampaign.format(target)
-        }
-    }
-
-    fun icon(): String = when (type) {
-        QuestType.WIN_GAMES    -> "⚔️"
-        QuestType.WIN_ONLINE   -> "🌐"
-        QuestType.PLAY_CARDS   -> "🃏"
-        QuestType.DEAL_DAMAGE  -> "💥"
-        QuestType.WIN_CAMPAIGN -> "🏆"
-    }
-
-    @DrawableRes
-    fun iconRes(): Int = when (type) {
-        QuestType.WIN_GAMES    -> R.drawable.utok_icon
-        QuestType.WIN_ONLINE   -> R.drawable.trophy_icon
-        QuestType.PLAY_CARDS   -> R.drawable.card_icon
-        QuestType.DEAL_DAMAGE  -> R.drawable.explode_icon
-        QuestType.WIN_CAMPAIGN -> R.drawable.trophy_icon
+        return pluralText(when (type) {
+            QuestType.WIN_GAMES    -> s.questWinGames
+            QuestType.WIN_ONLINE   -> s.questWinOnline
+            QuestType.WIN_CAMPAIGN -> s.questWinCampaign
+            QuestType.WIN_ROGUE    -> s.questWinRogue
+            QuestType.PLAY_CARDS   -> s.questPlayCards
+            QuestType.PLAY_ATTACK  -> s.questPlayAttack
+            QuestType.PLAY_BUILD   -> s.questPlayBuild
+            QuestType.PLAY_MAGIC   -> s.questPlayMagic
+            QuestType.PLAY_CHAOS   -> s.questPlayChaos
+            QuestType.PLAY_MINE    -> s.questPlayMine
+            QuestType.PLAY_COMBO   -> s.questPlayCombo
+            QuestType.DEAL_DAMAGE  -> s.questDealDamage
+            QuestType.BUILD_UP     -> s.questBuildUp
+            QuestType.PLAY_GAMES   -> s.questPlayGames
+        }, target)
     }
 }
 
-// ── Pool šablon questů ────────────────────────────────────────────────────────
+/**
+ * Text s číslem ve správném tvaru. Tvary v překladu odděluje „|“: tři = 1 / 2–4 / ostatní (čeština),
+ * dva = 1 / ostatní (angličtina), jeden = pro všechna čísla (starší jazykové balíčky).
+ */
+internal fun pluralText(forms: String, n: Int): String {
+    val f = forms.split('|')
+    val i = when {
+        n == 1               -> 0
+        f.size > 2 && n <= 4 -> 1
+        else                 -> f.lastIndex
+    }
+    return f[i.coerceAtMost(f.lastIndex)].format(n)
+}
+
+// ── Pool šablon úkolů ─────────────────────────────────────────────────────────
+private fun quest(type: QuestType, target: Int, gold: Int, xp: Int, gems: Int = 0) =
+    DailyQuest(id = "", type = type, target = target, rewardGold = gold, rewardXp = xp, rewardGems = gems)
+
 // id je prázdné — QuestManager přiřadí UUID při generování
 internal val QUEST_POOL: List<DailyQuest> = listOf(
-    DailyQuest(id = "", type = QuestType.WIN_GAMES,    target = 1,   rewardGold = 50,  rewardXp = 30),
-    DailyQuest(id = "", type = QuestType.WIN_GAMES,    target = 3,   rewardGold = 120, rewardXp = 75),
-    DailyQuest(id = "", type = QuestType.WIN_GAMES,    target = 5,   rewardGold = 200, rewardXp = 100),
-    DailyQuest(id = "", type = QuestType.WIN_ONLINE,   target = 1,   rewardGold = 80,  rewardXp = 50,  rewardGems = 1),
-    DailyQuest(id = "", type = QuestType.WIN_ONLINE,   target = 3,   rewardGold = 200, rewardXp = 100, rewardGems = 2),
-    DailyQuest(id = "", type = QuestType.PLAY_CARDS,   target = 15,  rewardGold = 40,  rewardXp = 20),
-    DailyQuest(id = "", type = QuestType.PLAY_CARDS,   target = 30,  rewardGold = 80,  rewardXp = 40),
-    DailyQuest(id = "", type = QuestType.PLAY_CARDS,   target = 50,  rewardGold = 130, rewardXp = 60),
-    DailyQuest(id = "", type = QuestType.DEAL_DAMAGE,  target = 50,  rewardGold = 60,  rewardXp = 35),
-    DailyQuest(id = "", type = QuestType.DEAL_DAMAGE,  target = 100, rewardGold = 110, rewardXp = 60),
-    DailyQuest(id = "", type = QuestType.DEAL_DAMAGE,  target = 200, rewardGold = 180, rewardXp = 90),
-    DailyQuest(id = "", type = QuestType.WIN_CAMPAIGN, target = 1,   rewardGold = 70,  rewardXp = 40),
-    DailyQuest(id = "", type = QuestType.WIN_CAMPAIGN, target = 3,   rewardGold = 150, rewardXp = 80),
+    quest(QuestType.WIN_GAMES,    1,   50,  30),
+    quest(QuestType.WIN_GAMES,    3,   120, 75),
+    quest(QuestType.WIN_GAMES,    5,   200, 100),
+    quest(QuestType.WIN_ONLINE,   1,   80,  50,  gems = 1),
+    quest(QuestType.WIN_ONLINE,   3,   200, 100, gems = 2),
+    quest(QuestType.WIN_CAMPAIGN, 1,   70,  40),
+    quest(QuestType.WIN_CAMPAIGN, 3,   150, 80),
+    quest(QuestType.WIN_ROGUE,    2,   90,  50),
+    quest(QuestType.WIN_ROGUE,    4,   170, 90),
+
+    quest(QuestType.PLAY_CARDS,   30,  80,  40),
+    quest(QuestType.PLAY_CARDS,   50,  130, 60),
+    quest(QuestType.PLAY_ATTACK,  10,  60,  35),
+    quest(QuestType.PLAY_ATTACK,  20,  110, 60),
+    quest(QuestType.PLAY_BUILD,   10,  60,  35),
+    quest(QuestType.PLAY_BUILD,   20,  110, 60),
+    quest(QuestType.PLAY_MAGIC,   10,  60,  35),
+    quest(QuestType.PLAY_MAGIC,   20,  110, 60),
+    quest(QuestType.PLAY_CHAOS,   8,   70,  40),
+    quest(QuestType.PLAY_CHAOS,   16,  120, 65),
+    quest(QuestType.PLAY_MINE,    4,   60,  35),
+    quest(QuestType.PLAY_MINE,    8,   110, 60),
+    quest(QuestType.PLAY_COMBO,   5,   60,  35),
+    quest(QuestType.PLAY_COMBO,   12,  120, 65),
+
+    quest(QuestType.DEAL_DAMAGE,  50,  60,  35),
+    quest(QuestType.DEAL_DAMAGE,  100, 110, 60),
+    quest(QuestType.DEAL_DAMAGE,  200, 180, 90),
+    quest(QuestType.BUILD_UP,     60,  60,  35),
+    quest(QuestType.BUILD_UP,     120, 110, 60),
+    quest(QuestType.PLAY_GAMES,   2,   60,  35),
+    quest(QuestType.PLAY_GAMES,   4,   110, 60),
 )
+
+/** Trojice na nový den: z každé skupiny jeden úkol. */
+internal fun rollDailyQuests(random: kotlin.random.Random = kotlin.random.Random): List<DailyQuest> =
+    QuestGroup.entries.map { g -> rollQuest(g, not = null, random) }
+
+/** Náhodný úkol skupiny [group] jiného druhu než [not]; nejdřív se losuje druh, ať druhy s víc obtížnostmi nepadají častěji. */
+internal fun rollQuest(group: QuestGroup, not: QuestType?, random: kotlin.random.Random = kotlin.random.Random): DailyQuest {
+    val type = QuestType.entries.filter { it.group == group && it != not }.random(random)
+    return QUEST_POOL.filter { it.type == type }.random(random)
+}

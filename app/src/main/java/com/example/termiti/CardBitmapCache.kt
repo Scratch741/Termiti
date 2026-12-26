@@ -156,7 +156,7 @@ private val CARD_FRAMES = listOf(
 private val RARITY_OVERLAYS = listOf(
     R.drawable.rarity_common, R.drawable.rarity_rare, R.drawable.rarity_epic, R.drawable.rarity_legendary
 )
-internal val CARD_LAYER_DRAWABLES = CARD_FRAMES + RARITY_OVERLAYS
+internal val CARD_LAYER_DRAWABLES = CARD_FRAMES + RARITY_OVERLAYS + R.drawable.card_frame_fatigue
 
 /** Šířka, na kterou se vrstvy karet zmenšují: 1,5× karta (100 dp). Ve hře se karta kreslí nejvýš 1,35×. */
 internal val CARD_LAYER_WIDTH = 150.dp

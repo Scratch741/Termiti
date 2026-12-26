@@ -598,6 +598,7 @@ fun GameScreen(
 
         // Letící karta – kreslí se jako poslední, aby byla nad vším
         FlightOverlayBox(flight)
+        FatigueOverlay(viewModel.fatigueDraw.value, flight, oppCardBack)
     }
     } // CompositionLocalProvider
 }

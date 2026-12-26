@@ -3,6 +3,9 @@ package com.example.termiti
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.util.Calendar
 import java.util.UUID
 import kotlinx.serialization.builtins.ListSerializer
@@ -44,13 +47,13 @@ object QuestManager {
         .build()
 
     private var prefs: SharedPreferences? = null
-    private val _quests = mutableListOf<DailyQuest>()
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
-    val quests: List<DailyQuest> get() = _quests.toList()
-    var rerolledToday: Boolean = false
+    /** Compose stav – obrazovka se překreslí sama, i když úkoly přibydou po ověření data na serveru. */
+    var quests: List<DailyQuest> by mutableStateOf(emptyList())
         private set
-    fun canReroll(): Boolean = !rerolledToday
+    var rerolledToday: Boolean by mutableStateOf(false)
+        private set
 
     // ── Init ─────────────────────────────────────────────────────────────────
 
@@ -58,10 +61,19 @@ object QuestManager {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         // Okamžitě načti uložená data, aby UI mělo co zobrazit.
         load()
+        refresh()
+    }
+
+    @Volatile private var checking = false
+
+    /** Zkontroluje, jestli nezačal nový den (při startu a při otevření profilu). */
+    fun refresh() {
+        if (checking) return
+        checking = true
         // Anti-cheat kontrola na background threadu (může jít na server).
         // Výsledné změny questů se aplikují zpět na main thread přes Handler.
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
-        Thread { checkAndResetOnBackground(mainHandler) }.start()
+        Thread { try { checkAndResetOnBackground(mainHandler) } finally { checking = false } }.start()
     }
 
     // ── Denní reset ───────────────────────────────────────────────────────────
@@ -104,8 +116,7 @@ object QuestManager {
             if (storedDate != serverDate) {
                 // Server říká jiný den → legitimní reset
                 mainHandler.post {
-                    rerolledToday = false
-                    generateQuests()
+                    startNewDay()
                     saveWithTime(serverMs, nowElapsed)
                 }
             }
@@ -131,42 +142,34 @@ object QuestManager {
 
         // d) Všechny kontroly prošly → legitimní nový den, resetuj na main threadu
         mainHandler.post {
-            rerolledToday = false
-            generateQuests()
+            startNewDay()
             saveWithTime(nowWall, nowElapsed)
         }
     }
 
     // ── Generování questů ─────────────────────────────────────────────────────
 
-    /**
-     * Vygeneruje 3 questy z QUEST_POOL — bez opakování stejného typu.
-     */
+    /** Nový den: splněné a nevyzvednuté úkoly se vyplatí samy, pak přijde nová trojice. */
+    private fun startNewDay() {
+        quests.filter { it.canClaim }.forEach { claimQuest(it.id) }
+        rerolledToday = false
+        generateQuests()
+    }
+
     private fun generateQuests() {
-        _quests.clear()
-        val usedTypes = mutableSetOf<QuestType>()
-        for (template in QUEST_POOL.shuffled()) {
-            if (template.type in usedTypes) continue
-            _quests.add(template.copy(id = UUID.randomUUID().toString()))
-            usedTypes.add(template.type)
-            if (_quests.size == 3) break
-        }
+        quests = rollDailyQuests().map { it.copy(id = UUID.randomUUID().toString()) }
     }
 
     // ── Reroll ────────────────────────────────────────────────────────────────
 
-    /** Přeroluje jeden nedokončený quest. Max 1× za den. Vrátí true při úspěchu. */
+    /** Vymění jeden nedokončený úkol za jiný druh ze stejné skupiny. Max 1× za den. Vrátí true při úspěchu. */
     fun reroll(questId: String): Boolean {
         if (rerolledToday) return false
-        val idx = _quests.indexOfFirst { it.id == questId && !it.completed }
-        if (idx < 0) return false
-
-        val usedTypes = _quests.mapIndexed { i, q -> if (i != idx) q.type else null }
-            .filterNotNull().toSet()
-        val replacement = QUEST_POOL.filter { it.type !in usedTypes }.shuffled().firstOrNull()
-            ?: return false
-
-        _quests[idx] = replacement.copy(id = UUID.randomUUID().toString())
+        val old = quests.find { it.id == questId && !it.completed } ?: return false
+        // Uložené úkoly ze starší verze mohly mít dva ze stejné skupiny – nový se nesmí shodovat ani s nimi
+        val others = quests.filter { it !== old }.map { it.type }
+        val new = generateSequence { rollQuest(old.type.group, not = old.type) }.take(50).firstOrNull { it.type !in others } ?: return false
+        quests = quests.map { if (it === old) new.copy(id = UUID.randomUUID().toString()) else it }
         rerolledToday = true
         save()
         return true
@@ -174,40 +177,39 @@ object QuestManager {
 
     // ── Progress ──────────────────────────────────────────────────────────────
 
-    /** Volej po každé výhře. [online] = true pro online hry. */
-    fun onWin(online: Boolean) {
-        updateProgress(QuestType.WIN_GAMES, 1)
-        if (online) updateProgress(QuestType.WIN_ONLINE, 1)
-        save()
-    }
-
-    /** Volej pokaždé, když hráč zahraje kartu. */
-    fun onCardPlayed() {
-        updateProgress(QuestType.PLAY_CARDS, 1)
-        save()
-    }
-
-    /** Volej s množstvím poškození, které hráč způsobil nepřátelskému hradu. */
-    fun onDamageDealt(amount: Int) {
-        if (amount <= 0) return
-        updateProgress(QuestType.DEAL_DAMAGE, amount)
-        save()
+    /** Volej po každém dohraném zápase, i prohraném. */
+    fun onGameEnd(win: Boolean, online: Boolean) {
+        progress(QuestType.PLAY_GAMES to 1, QuestType.WIN_GAMES to if (win) 1 else 0, QuestType.WIN_ONLINE to if (win && online) 1 else 0)
     }
 
     /** Volej po každé výhře v kampani. */
-    fun onCampaignWin() {
-        updateProgress(QuestType.WIN_CAMPAIGN, 1)
-        save()
+    fun onCampaignWin() = progress(QuestType.WIN_CAMPAIGN to 1)
+
+    /** Volej po každém vyhraném souboji v roguelike. */
+    fun onRogueWin() = progress(QuestType.WIN_ROGUE to 1)
+
+    /** Volej, když hráč zahraje kartu (offline i online). [cardType] = typ karty z dat („Útok“, „Magie“…). */
+    fun onCardPlayed(cardType: String, combo: Boolean) {
+        val byType = when (cardType) {
+            "Útok"   -> QuestType.PLAY_ATTACK
+            "Stavba" -> QuestType.PLAY_BUILD
+            "Magie"  -> QuestType.PLAY_MAGIC
+            "Chaos"  -> QuestType.PLAY_CHAOS
+            "Důl"    -> QuestType.PLAY_MINE
+            else     -> null
+        }
+        progress(QuestType.PLAY_CARDS to 1, byType to 1, QuestType.PLAY_COMBO to if (combo) 1 else 0)
     }
+
+    /** Co hráčova karta udělala: [damage] = ubrala soupeřovu hradu, [built] = přidala vlastnímu hradu a hradbě. */
+    fun onCardResult(damage: Int, built: Int) = progress(QuestType.DEAL_DAMAGE to damage, QuestType.BUILD_UP to built)
 
     // ── Claim odměny ─────────────────────────────────────────────────────────
 
     /** Vyplatí odměnu za dokončený quest. Vrátí quest při úspěchu, null jinak. */
     fun claimQuest(questId: String): DailyQuest? {
-        val idx = _quests.indexOfFirst { it.id == questId && it.canClaim }
-        if (idx < 0) return null
-        val quest = _quests[idx]
-        _quests[idx] = quest.copy(claimed = true)
+        val quest = quests.find { it.id == questId && it.canClaim } ?: return null
+        quests = quests.map { if (it === quest) quest.copy(claimed = true) else it }
         PlayerProfileManager.addRewards(
             xp   = quest.rewardXp,
             gold = quest.rewardGold,
@@ -226,23 +228,28 @@ object QuestManager {
 
     // ── Interní ───────────────────────────────────────────────────────────────
 
-    private fun updateProgress(type: QuestType, amount: Int) {
-        for (i in _quests.indices) {
-            val q = _quests[i]
-            if (q.type == type && !q.claimed) {
-                val wasCompleted = q.completed
-                val updated = q.copy(progress = (q.progress + amount).coerceAtMost(q.target))
-                _quests[i] = updated
-                if (!wasCompleted && updated.completed) {
-                    RewardNotifier.emit(RewardNotifier.RewardEvent(
-                        source  = LanguageManager.currentStrings.questCompletedNotif,
-                        iconRes = R.drawable.scroll_icon,
-                        note    = LanguageManager.currentStrings.questCompletedHint
-                    ))
-                }
+    private fun progress(vararg gains: Pair<QuestType?, Int>) {
+        var changed = false
+        val updated = quests.map { q ->
+            val gain = gains.sumOf { (type, n) -> if (type == q.type) n.coerceAtLeast(0) else 0 }
+            if (gain == 0 || q.completed) return@map q
+            changed = true
+            q.copy(progress = (q.progress + gain).coerceAtMost(q.target)).also {
+                if (it.completed) RewardNotifier.emit(RewardNotifier.RewardEvent(
+                    source  = LanguageManager.currentStrings.questCompletedNotif,
+                    iconRes = R.drawable.scroll_icon,
+                    note    = LanguageManager.currentStrings.questCompletedHint
+                ))
             }
         }
+        if (changed) { quests = updated; save() }
     }
+
+    // ── Debug (záložka Debug v profilu) ──────────────────────────────────────
+
+    fun debugFinishAll() = progress(*quests.map { it.type to it.target }.toTypedArray())
+
+    fun debugNewDay() { startNewDay(); save() }
 
     // ── Persistence (kotlinx.serialization) ─────────────────────────────────
 
@@ -254,7 +261,7 @@ object QuestManager {
             ?.putString(KEY_DATE,             dateStringOf(wallMs))
             ?.putLong(KEY_RESET_WALL_MS,      wallMs)
             ?.putLong(KEY_RESET_ELAPSED_MS,   elapsedMs)
-            ?.putString(KEY_QUESTS,           json.encodeToString(listSerializer, _quests))
+            ?.putString(KEY_QUESTS,           json.encodeToString(listSerializer, quests))
             ?.putBoolean(KEY_REROLLED,        rerolledToday)
             ?.apply()
     }
@@ -262,7 +269,7 @@ object QuestManager {
     /** Uloží při průběžném update (progress, claim, reroll) bez změny reset timestampu. */
     private fun save() {
         prefs?.edit()
-            ?.putString(KEY_QUESTS,    json.encodeToString(listSerializer, _quests))
+            ?.putString(KEY_QUESTS,    json.encodeToString(listSerializer, quests))
             ?.putBoolean(KEY_REROLLED, rerolledToday)
             ?.apply()
     }
@@ -270,9 +277,6 @@ object QuestManager {
     private fun load() {
         rerolledToday = prefs?.getBoolean(KEY_REROLLED, false) ?: false
         val raw = prefs?.getString(KEY_QUESTS, null) ?: run { generateQuests(); return }
-        _quests.clear()
-        runCatching {
-            _quests.addAll(json.decodeFromString(listSerializer, raw))
-        }.onFailure { generateQuests() }
+        runCatching { quests = json.decodeFromString(listSerializer, raw) }.onFailure { generateQuests() }
     }
 }

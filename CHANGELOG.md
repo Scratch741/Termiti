@@ -19,10 +19,24 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.2] – 2026-12-26
+
+### Přidáno
+- Únava (zkouška, jen offline Constructed): z prázdného balíčku si dál lížeš, ale místo karty přiletí Únava a ubere hradu 2, pak 4, 6… Rozpadne se na černý kouř a z něj hrad probodne černý meč. Hradby ani Neprůrazná magie ji nezastaví. Prázdný balíček ukazuje, kolik ubere příští líznutí.
+- Devět nových druhů denních questů: útočné, stavební, magické, chaos a combo karty, doly, stavění hradu a hradeb, dohrané zápasy a výhry v roguelike.
+
 ### Změněno
+- Denní questy mají v profilu vlastní záložku a jsou to tři karty s malbou vedle sebe: úkol, odměna a postup. Každý den přijde jeden quest na výhry, jeden na karty a jeden na zápas, takže se nepodobají.
+- Přehled v profilu ukazuje i tvůj prapor: vlaje vpravo přes celou výšku okna.
+- Mor má novou animaci: z hradu vyletí mrtvá morová krysa se zelenou stopou a o soupeřův hrad se rozprskne na sliz.
+- Výměna questu se nejdřív zeptá a upozorní na ztracený postup. Vždy přijde jiný druh.
+- Splněný quest, který si nevyzvedneš, se další den vyplatí sám.
+- Offline Constructed už nekončí porovnáním hradů, když oběma dojdou karty; vyšší hrad rozhoduje jen po 60. kole.
 - Rozhodnutí: čas na výběr je jen u tlačítka konce tahu, v okně s výběrem se už neopakuje.
 
 ### Opraveno
+- Questy „zahraj karty“ a „uber hrad“ se počítají i v online zápasech, dřív jen offline.
+- Questy mají správné tvary („Vyhraj 1 hru“) a nové přijdou i tehdy, když aplikace zůstane otevřená přes půlnoc.
 - Online: když tvoje karta shoří kvůli Studni vědomostí soupeře, uvidíš nejdřív Studnu a až potom spálenou kartu.
 - Online: karta, kterou soupeř spálil sám sobě (třeba přetažením ruky), se ukáže a zapíše do logu jako jeho, ne jako tvoje.
 

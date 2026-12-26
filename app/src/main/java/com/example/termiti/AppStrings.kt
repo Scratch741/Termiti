@@ -326,6 +326,8 @@ class AppStrings(
     // ── Profile ──────────────────────────────────────────────────────────────
     val profileTitle: String by values
     val profileWins: String by values
+    val profileTabQuests: String by values
+    val questsHintSwap: String by values
     val profileTabOverview: String by values
     val profileTabLook: String by values
     val profileTabAbilities: String by values
@@ -427,7 +429,6 @@ class AppStrings(
     val fxQualityFull: String by values
     val fxQualityLow: String by values
     val fxQualityHint: String by values
-    val questsAllDone: String by values
     val profileLosses: String by values
     val profileGames: String by values
     val profileLevel: String by values             // %d
@@ -500,7 +501,6 @@ class AppStrings(
     val cardBackPhoenix: String by values
     val cardBackShield: String by values
     val cardBackSerpent: String by values
-    val questsTitle: String by values
     val questsReset: String by values
     val questClaim: String by values
     val questWinGames: String by values      // %d
@@ -508,6 +508,24 @@ class AppStrings(
     val questPlayCards: String by values     // %d
     val questDealDamage: String by values    // %d
     val questWinCampaign: String by values   // %d
+    // Texty úkolů mají tvary podle počtu oddělené „|“ (viz pluralText)
+    val questWinRogue: String by values
+    val questPlayAttack: String by values
+    val questPlayBuild: String by values
+    val questPlayMagic: String by values
+    val questPlayChaos: String by values
+    val questPlayMine: String by values
+    val questPlayCombo: String by values
+    val questBuildUp: String by values
+    val questPlayGames: String by values
+    val questDone: String by values
+    val questSwap: String by values
+    val questKeep: String by values
+    val questSwapQ: String by values
+    val questSwapLoss: String by values
+    val questSwapOnce: String by values
+    val questDebugFinish: String by values
+    val questDebugNew: String by values
     val questCompletedNotif: String by values   // toast vpravo dole při dokončení questu
     val questCompletedHint: String by values
 
@@ -581,6 +599,11 @@ class AppStrings(
     val logBothNoCards: String by values
     // Trap-on-draw message: "💥 <who> <card>! <effect>"
     val logTrapDrewYou: String by values
+    // Únava: karta z prázdného balíčku
+    val fatigueName: String by values
+    val fatigueAcc: String by values
+    val fatigueDesc: String by values
+    val fatigueNextLabel: String by values
     val logTrapDrewAi: String by values
     val logTrapCastle: String by values
     val logTrapWall: String by values

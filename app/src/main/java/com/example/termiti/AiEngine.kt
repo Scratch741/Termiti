@@ -149,7 +149,11 @@ fun aiChooseAction(
     val oppCloseToWin  = opponent.castleHP >= (playerWinTarget - 20) // soupeř je blízko výhry hradem
     val aiCloseToWin   = ai.castleHP       >= (aiWinTarget - 20)    // AI je blízko výhry hradem
     val chaos          = ai.resources[ResourceType.CHAOS] ?: 0
-    val bothDecksEmpty = ai.deck.isEmpty() && opponent.deck.isEmpty()
+    // S Únavou se nedá vyčkat na porovnání hradů – hraje se normálně dál
+    val bothDecksEmpty = ai.deck.isEmpty() && opponent.deck.isEmpty() && !ai.fatigueOn
+    // Lízání z prázdného balíčku ubírá hrad: vlastní ztráta váží víc, smrt je vyloučená
+    fun fatiguePenalty(draws: Int): Int = ai.fatigueCost(draws).let { if (it >= ai.castleHP) 2000 else it * 2 }
+    fun fatigueGain(draws: Int): Int = opponent.fatigueCost(draws).let { if (it >= opponent.castleHP) 1000 else it }
     val handFull       = ai.hand.size >= 7
 
     // TOTO KOLO buffery – aktivní pokud AI již zahrála TOTO KOLO kartu tento tah
@@ -247,7 +251,7 @@ fun aiChooseAction(
             // Líz navíc na začátku tahu: s (téměř) plnou rukou karty shoří – ruka po zahrání + běžný líz 1 + líz aury
             AURA_OBSERVATORY -> {
                 val burn = (ai.hand.size - 1 + 1 + fx.amount - 7).coerceAtLeast(0)
-                if (ai.deck.isEmpty()) -4 else if (burn > 0) -4 - burn * 6 else fx.amount * fx.turns * 4 - (if (ai.hand.size >= 5) 4 else 0)
+                if (ai.deck.isEmpty()) -4 - fatiguePenalty(fx.amount * fx.turns) else if (burn > 0) -4 - burn * 6 else fx.amount * fx.turns * 4 - (if (ai.hand.size >= 5) 4 else 0)
             }
             AURA_SINKHOLE   -> if (opponent.wallHP <= 0) 2 else 4 + minOf(opponent.wallHP, fx.amount * fx.turns) / 3
             AURA_HEX        -> 2 + fx.amount * fx.turns
@@ -370,9 +374,10 @@ fun aiChooseAction(
             // Líznout kartu má smysl jen pokud je v ruce místo;
             // karty navíc se spálí → penalizuj každou spálenou kartu
             val slotsLeft   = (7 - ai.hand.size).coerceAtLeast(0)
-            val useful      = minOf(fx.count, slotsLeft)
-            val burned      = fx.count - useful
-            useful * 5 - burned * 4
+            val drawn       = if (ai.fatigueOn) minOf(fx.count, ai.deck.size) else fx.count
+            val useful      = minOf(drawn, slotsLeft)
+            val burned      = drawn - useful
+            useful * 5 - burned * 4 - fatiguePenalty(fx.count)
         }
         // Krádež hradu: poškodí soupeře A léčí vlastní hrad
         is CardEffect.StealCastle    -> fx.amount + (if (oppLowHp) 8 else 0) + (if (aiLowHp) 8 else 0)
@@ -406,7 +411,9 @@ fun aiChooseAction(
         is CardEffect.SwapHands ->
             if (opponent.hand.size > ai.hand.size) 10 + (opponent.hand.size - ai.hand.size) * 2 else 3
         is CardEffect.RandomizeHands ->
-            if (ai.hand.size < 3 && ai.deck.isNotEmpty()) 12 else if (opponent.hand.size > ai.hand.size) 8 else 2
+            (if (ai.hand.size < 3 && ai.deck.isNotEmpty()) 12 else if (opponent.hand.size > ai.hand.size) 8 else 2) -
+                // Karta sama je v tu chvíli už z ruky pryč
+                fatiguePenalty(ai.hand.size - 1) + fatigueGain(opponent.hand.size)
         is CardEffect.GiveRandomCard -> 6
         is CardEffect.ModifyHandCost ->
             if (fx.targetOpponent) opponent.hand.size * fx.delta * 2
@@ -448,9 +455,11 @@ fun aiChooseAction(
         // Líz pro oba hráče: hodnotný jen pokud AI má místo v ruce; soupeřův líz penalizujeme
         is CardEffect.DrawBoth -> {
             val slotsLeft = (7 - ai.hand.size).coerceAtLeast(0)
-            val useful    = minOf(fx.count, slotsLeft)
-            val burned    = fx.count - useful
-            useful * 5 - burned * 4 - fx.count * 2
+            val drawn     = if (ai.fatigueOn) minOf(fx.count, ai.deck.size) else fx.count
+            val oppDrawn  = if (ai.fatigueOn) minOf(fx.count, opponent.deck.size) else fx.count
+            val useful    = minOf(drawn, slotsLeft)
+            val burned    = drawn - useful
+            useful * 5 - burned * 4 - oppDrawn * 2 - fatiguePenalty(fx.count) + fatigueGain(fx.count)
         }
         // Chaotická replikace: základ; cenu kopií dopočítá score() podle nejlepšího cíle (cloneValue)
         is CardEffect.CloneNextPlayed -> 6
@@ -647,6 +656,9 @@ fun aiChooseAction(
                 else                                          -> 0
             }
         }
+        // Líznutí za zahranou kartu (Toto kolo) z prázdného balíčku: smrtící zahrání vyloučit, jinak srazit skóre
+        val playDraws = ai.drawCardOnPlay.count { it.isEmpty() || it == card.type }
+        if (playDraws > 0 && ai.fatigueCost(playDraws) >= ai.castleHP) return -1000
         val selfDmg = selfCastleDamage(card.effects)
         if (selfDmg > 0 && selfDmg >= ai.castleHP) {
             // Karta by zničila vlastní hrad – povolíme pouze pokud jde o remízu
@@ -807,12 +819,12 @@ fun aiChooseAction(
     fun discardValueNow(card: Card): Int = card.discardEffects.sumOf { fx ->
         when (fx) {
             is CardEffect.DrawCard -> {
-                if (ai.deck.isEmpty()) 0 else {
+                if (ai.deck.isEmpty()) -fatiguePenalty(fx.count) else {
                     val handAfter = ai.hand.size - 1                     // zahazovaná karta odejde
                     val slots     = (7 - handAfter).coerceAtLeast(0)
                     val useful    = minOf(fx.count, slots, ai.deck.size)
                     // Málo karet v ruce = málo možností → líz je cennější
-                    useful * (if (handAfter <= 2) 7 else 5)
+                    useful * (if (handAfter <= 2) 7 else 5) - fatiguePenalty(fx.count)
                 }
             }
             is CardEffect.AddResource ->

@@ -103,6 +103,8 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     private fun Array<Spr>.tint(mul: Int, add: Int = 0) = Array(size) { this[it].tint(mul, add) }
     val dark   = smoke.tint(0x4A423E)
     val dustS  = smoke.tint(0x9C8C74)
+    /** Černý kouř Únavy. */
+    val soot   = smoke.tint(0x17121C)
     val warm   = smoke.tint(0x6A4636)
     val green  = smoke.tint(0x58A824)
     val violetSmoke = smoke.tint(0x5A3A86)
@@ -113,6 +115,9 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val violet = Array(4) { blood[it].matrix(.42f, .3f, 0f, 0f, 0f, .16f, 0f, 0f, 0f, 0f, 1.05f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f) }
     val sip = one(res, R.drawable.fx_sip).tint(0xFFFFFF, 0x1C130E)
     val mec = one(res, R.drawable.fx_mec); val mecK = one(res, R.drawable.fx_mec_krev)
+    /** Černý meč Únavy a jeho rudý lem. */
+    val mecT = mec.matrix(.07f, .07f, .07f, 0f, 0f, .065f, .065f, .065f, 0f, 0f, .08f, .08f, .08f, 0f, 2f, 0f, 0f, 0f, 1f, 0f)
+    val mecTL = mec.matrix(0f, 0f, 0f, 0f, 190f, 0f, 0f, 0f, 0f, 16f, 0f, 0f, 0f, 0f, 26f, 0f, 0f, 0f, 1f, 0f)
     val sekera = one(res, R.drawable.fx_sekera); val kyj = one(res, R.drawable.fx_kyj); val kladivo = one(res, R.drawable.fx_kladivo)
     val kovadlina = one(res, R.drawable.fx_kovadlina); val kladivko = one(res, R.drawable.fx_kladivko)
     val svih = one(res, R.drawable.fx_svih3)
@@ -146,12 +151,14 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val kostlivec = one(res, R.drawable.fx_kostlivec)
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)
     val karta = one(res, R.drawable.fx_karta)
-    val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val dira = one(res, R.drawable.fx_dira); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
+    val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
     val dalekohled = one(res, R.drawable.fx_dalekohled); val kristal = one(res, R.drawable.fx_kristal); val kniha = one(res, R.drawable.fx_kniha); val oko = one(res, R.drawable.fx_oko); val pero = one(res, R.drawable.fx_pero); val studna = one(res, R.drawable.fx_studna); val roh = one(res, R.drawable.fx_roh); val hodiny = one(res, R.drawable.fx_hodiny); val svitek = one(res, R.drawable.fx_svitek); val saman = one(res, R.drawable.fx_saman); val lucerna = one(res, R.drawable.fx_lucerna); val zolik = one(res, R.drawable.fx_zolik); val hul = one(res, R.drawable.fx_hul); val maska = one(res, R.drawable.fx_maska)
     val kvadr = one(res, R.drawable.fx_kvadr); val kul = one(res, R.drawable.fx_kul); val palicka = one(res, R.drawable.fx_palicka); val jerab = one(res, R.drawable.fx_jerab); val vezicka = one(res, R.drawable.fx_vezicka); val stit = one(res, R.drawable.fx_stit); val stitVez = one(res, R.drawable.fx_stit_vez); val stitLev = one(res, R.drawable.fx_stit_lev); val koruna = one(res, R.drawable.fx_koruna); val zaklad = one(res, R.drawable.fx_zaklad); val bedna = one(res, R.drawable.fx_bedna); val zvon = one(res, R.drawable.fx_zvon)
     /** Povrchy: zemní val, krtčí hromada, vodní příkop (pruh shora), slizká louže, stránka knihy (tools/fx_textury.py). */
     val val1 = one(res, R.drawable.fx_val); val hromada = one(res, R.drawable.fx_hromada); val prikop = one(res, R.drawable.fx_prikop); val louze = one(res, R.drawable.fx_louze); val stranka = one(res, R.drawable.fx_stranka)
     val pijavice = one(res, R.drawable.fx_pijavice)
+    /** Mrtvá morová krysa, kterou hrady metají při Moru. */
+    val krysaMrtva = one(res, R.drawable.fx_krysa_mrtva)
     /** Temný kodex: otevřená kniha a přední desky (tools/fx_kodex.py). */
     val kodex = one(res, R.drawable.fx_kodex); val kodexDesky = one(res, R.drawable.fx_kodex_desky)
     /** Rozbahněná cesta: vůz bez kol a kolo (tools/fx_vuz.py). */
@@ -374,6 +381,14 @@ internal object BattleFxClock {
     /** Poslední doběhla animace získaného dolu – po ní stačí krátká pauza [SHORT_GAP_MS]. */
     @Volatile var shortGap = false
     const val SHORT_GAP_MS = 250L
+    /** Meč Únavy ještě nedopadl; na pomalém telefonu běží animace déle než [fatigueHitMs]. */
+    @Volatile var fatigueFlying = false
+    /** Životy ubydou až s dopadem meče (pojistka 3 s, kdyby bojiště zmizelo). */
+    suspend fun awaitFatigue() {
+        var left = 3000L
+        while (fatigueFlying && left > 0) { kotlinx.coroutines.delay(16L); left -= 16L }
+        fatigueFlying = false
+    }
     /** Počká, až doběhnou VŠECHNY animace. true = nějaká opravdu běžela. */
     suspend fun awaitIdle(max: Long = 14_000L): Boolean {
         kotlinx.coroutines.delay(120L)      // bojiště musí kartu nejdřív uvidět
@@ -711,6 +726,8 @@ internal class BattleFx {
     private val sootB by lazy { I.smoke[2].tint(0x0B0706) }
     private val ember by lazy { I.swirl[3].tint(0xFF6A20) }
     val slime by lazy { I.smoke[0].tint(0x3F8A1C) }
+    /** Rozstřik slizu: tvar krve přebarvený na zelenou. */
+    val goo by lazy { Array(4) { I.blood[it].matrix(.75f, 0f, 0f, 0f, 0f, 1.45f, 0f, 0f, 0f, 0f, .25f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f) } }
 
     /** Vrstva nad stavbami. */
     fun drawFront(c: Canvas) {

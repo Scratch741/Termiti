@@ -273,14 +273,19 @@ private fun DrawScope.sparks(e: Sparks, t: Float) {
 
 // ── Prapor v profilu ──────────────────────────────────────────────────────────
 
-/** Prapor vlající stejně jako v Aréně, vepsaný do plochy; [phase] = ať nevlají všechny stejně. */
+/** Prapor vlající stejně jako v Aréně, vepsaný do plochy; [phase] = ať nevlají všechny stejně, [shadow] = stín na desce za ním. */
 @Composable
-internal fun WavingBanner(@DrawableRes res: Int, phase: Float, modifier: Modifier = Modifier) {
+internal fun WavingBanner(@DrawableRes res: Int, phase: Float, modifier: Modifier = Modifier, shadow: Boolean = false) {
     val im = rawImage(res, half = false, wait = false)
     val moves = artMoves(); var seen by remember { mutableStateOf(true) }
     val time = rememberArtClock(moves && seen)
     val verts = remember { FloatArray((BANNER_COLS + 1) * (BANNER_ROWS + 1) * 2) }; val colors = remember { IntArray((BANNER_COLS + 1) * (BANNER_ROWS + 1)) }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG) }
+    val dark = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            alpha = 120; colorFilter = android.graphics.PorterDuffColorFilter(android.graphics.Color.BLACK, android.graphics.PorterDuff.Mode.SRC_IN)
+        }
+    }
     val pole = isPoleBanner(res)
     Spacer(modifier
         .onGloballyPositioned { c -> val b = c.boundsInRoot(); seen = b.width > 0f && b.height > 0f }
@@ -289,6 +294,9 @@ internal fun WavingBanner(@DrawableRes res: Int, phase: Float, modifier: Modifie
             val k = min(size.width / im.width, size.height / im.height); val w = im.width * k; val h = im.height * k; val t = time.floatValue + phase
             val gust = if (moves) (if (pole) .7f else 1f) * (.75f + .25f * sin(t * .55f + phase)) else 0f
             bannerMesh(verts, colors, w, h, t, w * .09f * gust, w * .03f * gust, gust, false, .16f, .28f, pole)
+            if (shadow) translate((size.width - w) / 2 + w * .03f, (size.height - h) / 2 + w * .05f) {
+                drawIntoCanvas { it.nativeCanvas.drawBitmapMesh(im.asAndroidBitmap(), BANNER_COLS, BANNER_ROWS, verts, 0, null, 0, dark) }
+            }
             translate((size.width - w) / 2, (size.height - h) / 2) { drawIntoCanvas { it.nativeCanvas.drawBitmapMesh(im.asAndroidBitmap(), BANNER_COLS, BANNER_ROWS, verts, 0, colors, 0, paint) } }
         })
 }

@@ -552,6 +552,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
      */
     /** Karty spálené přímo v balíčku (Likvidace) – bojiště je nechá shořet u balíčku; isMine = z mého. */
     var deckBurnLog        = androidx.compose.runtime.mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
+    /** Právě líznutá Únava – GameScreen ji nechá přiletět z prázdného balíčku. */
+    val fatigueDraw        = androidx.compose.runtime.mutableStateOf<FatigueDraw?>(null)
     var aiHandLossLog      = androidx.compose.runtime.mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
     /** Snímky pro replay aktuální hry. */
     private val replayFrames = mutableListOf<ReplayFrame>()
@@ -561,7 +563,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** AI v posledním tahu nic neudělala a oba balíčky byly prázdné: přeskočí-li teď i hráč, hra končí (stejně jako online). */
     private val aiPassedEmpty = androidx.compose.runtime.mutableStateOf(false)
     /** Ukončí hru, když hráč teď přeskočí tah? AI bez karet v ruce i balíčku přeskočí vždy. */
-    fun waitEndsGame(st: GameState): Boolean =
+    fun waitEndsGame(st: GameState): Boolean = !st.playerState.fatigueOn &&
         st.playerState.deck.isEmpty() && st.aiState.deck.isEmpty() &&
             (st.aiState.hand.isEmpty() || (aiPassedEmpty.value && !playerDiscardUsed.value))
     // Zahození karty NEukončuje tah, ale je povolené jen 1× za kolo
@@ -1024,7 +1026,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         addCardLog("Hráč", b, CardAction.BURNED, isMe = true, overdraw = true)
                         recordCard(b, CardAction.BURNED, isPlayer = true)
                     }
-                    gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.AI)
+                    if (drawResR.traps.isNotEmpty()) revealTraps(drawResR.traps.map { it to true }, player, ai, old)
+                    else gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.AI)
                 }
                 delay(350L)
                 drawingInTurn.value = false
@@ -1205,6 +1208,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (extraAttack > 0) it.resources[ResourceType.ATTACK] = extraAttack
             if (extraStones > 0) it.resources[ResourceType.STONES] = extraStones
             if (extraChaos  > 0) it.resources[ResourceType.CHAOS]  = extraChaos
+            it.fatigueOn = constructed
             it.deck.addAll(playerCards + playerBoostCards)
             it.deck.shuffle()   // 1. míchání – provede se na MutableList přímo
             it.drawCards(4)
@@ -1219,6 +1223,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (aiExtraAttack > 0) it.resources[ResourceType.ATTACK] = aiExtraAttack
             if (aiExtraStones > 0) it.resources[ResourceType.STONES] = aiExtraStones
             if (aiExtraChaos  > 0) it.resources[ResourceType.CHAOS]  = aiExtraChaos
+            it.fatigueOn = constructed
             val aiBaseCards = when {
                 superRandom  -> sharedSuperDeck!!.withUniqueIds()
                 // Constructed: soupeř má vždy šablonu, i když hráčův balíček není hotový
@@ -1368,8 +1373,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 log.appendLog(ls.logConditionNotMet.format(card.displayName))
             }
         }
-        // Quest: zahraná karta
-        QuestManager.onCardPlayed()
+        // Denní úkoly: zahraná karta (výsledek karty se počítá až po efektech)
+        QuestManager.onCardPlayed(card.type, combo = (card.isCombo || player.nextCardIsCombo) && !player.webbedTurn)
+        val castleBefore = player.castleHP
+        val wallBefore   = player.wallHP
 
         // DrawCard efekty se zpracují samostatně (postupný líz s animací a zvukem)
         var pendingDrawCount = 0
@@ -1454,9 +1461,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (lostCard.id !in overdrawIds) recordAiHandLoss(lostCard, action)
         }
         revealOpponentLosses(oppLosses)
-        // Quest: poškození hradu
-        val castleDmg = (aiCastleHpBefore - ai.castleHP).coerceAtLeast(0)
-        if (castleDmg > 0) QuestManager.onDamageDealt(castleDmg)
+        // Denní úkoly: poškození hradu a stavění
+        QuestManager.onCardResult(
+            damage = aiCastleHpBefore - ai.castleHP,
+            built  = (player.castleHP - castleBefore).coerceAtLeast(0) + (player.wallHP - wallBefore).coerceAtLeast(0)
+        )
         // Snapshot už není potřeba – vyčistit, aby neovlivnil další vyhodnocení
         player.preCostResources = null
 
@@ -1725,7 +1734,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         log.appendLog(ls.logPlayerSkip)
         isPlayerComboTurn.value = false
         // AI přeskočila už ve svém tahu → oba přeskočili, rozhodne hrad
-        if (aiPassedEmpty.value && !playerDiscardUsed.value && player.deck.isEmpty() && ai.deck.isEmpty()) {
+        if (!player.fatigueOn && aiPassedEmpty.value && !playerDiscardUsed.value && player.deck.isEmpty() && ai.deck.isEmpty()) {
             val finalState = old.copy(playerState = player, aiState = ai, activePlayer = ActivePlayer.AI)
             log.appendLog(ls.logBothPassedEmpty)
             scheduleGameEnd(finalState.resolveByHp(), finalState)
@@ -1860,7 +1869,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             }
             val aiDrawN = (if (aiDrawsAtStart) 1 else 0) + auraExtraDraw(aiTicks)   // + Hvězdná observatoř
             val aiHandBefore = ai.hand.size
-            if (aiDrawN > 0 && ai.deck.isNotEmpty()) {
+            if (aiDrawN > 0 && (ai.deck.isNotEmpty() || ai.fatigueOn)) {
                 SoundManager.playCardDraw()
                 val drawResult = ai.drawCards(aiDrawN, old.aiMaxHand)
                 drawResult.burned.forEach { b ->
@@ -2248,7 +2257,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         // AI ale kolo NEpřeskočila, pokud už v něm zahrála kartu (např. combo
                         // Chaotická šipka a pak „čekat") – dřív to hru ukončilo porovnáním hradů,
                         // které si AI tou kartou právě otočila ve svůj prospěch.
-                        if (playerWaited && !aiPlayedThisTurn && player.deck.isEmpty() && ai.deck.isEmpty())
+                        if (!ai.fatigueOn && playerWaited && !aiPlayedThisTurn && player.deck.isEmpty() && ai.deck.isEmpty())
                         {
                             val finalState = old.copy(playerState = player, aiState = ai)
                             val result = finalState.resolveByHp()
@@ -2256,7 +2265,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             scheduleGameEnd(result, finalState)
                             return@launch
                         }
-                        aiPassedEmpty.value = !aiPlayedThisTurn && !aiDiscardUsed && player.deck.isEmpty() && ai.deck.isEmpty()
+                        aiPassedEmpty.value = !ai.fatigueOn && !aiPlayedThisTurn && !aiDiscardUsed && player.deck.isEmpty() && ai.deck.isEmpty()
                     }
                     is AiAction.Discard -> {
                         val toDiscard = aiChoice.card
@@ -2344,7 +2353,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 }?.let { (result, st) -> scheduleGameEnd(result, st); return@launch }
             }
             val playerDrawN = (if (playerDrawsAtEnd) 1 else 0) + auraExtraDraw(playerTicks)   // + Hvězdná observatoř
-            if (playerDrawN > 0 && player.deck.isNotEmpty()) {
+            if (playerDrawN > 0 && (player.deck.isNotEmpty() || player.fatigueOn)) {
                 // zvuk líznutí hraje animace příletu karty (HandPanel)
                 val drawResult = player.drawCards(playerDrawN, old.playerMaxHand)
                 drawResult.burned.forEach { b ->
@@ -2381,7 +2390,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // Speciální případ: obě strany nemají vůbec nic (ruka + balíček prázdné).
             // Stává se, když hráč zahodí poslední kartu a AI nemá nic.
             // Bez tohoto hlídání dostane hráč tah s prázdnou rukou a hrou nejde hnout.
-            if (player.hand.isEmpty() && player.deck.isEmpty()
+            if (!player.fatigueOn && player.hand.isEmpty() && player.deck.isEmpty()
                 && ai.hand.isEmpty()  && ai.deck.isEmpty())
             {
                 val finalState = old.copy(
@@ -2532,7 +2541,24 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
         emit()
         if (lead > 0L) delay(lead)
+        val fast = traps.count { it.first.isFatigue } > 1
         for ((trap, isPlayer) in traps) {
+            if (trap.isFatigue) {
+                // Hrad už padl dřívější Únavou z téhož lízání – další karta by jen zdržovala
+                val shown = if (isPlayer) player.castleHP + mine else ai.castleHP + his
+                if (shown > 0) {
+                    fatigueDraw.value = FatigueDraw(dmg(trap), isPlayer, (fatigueDraw.value?.id ?: 0L) + 1L, fast)
+                    SoundManager.playCardDraw()
+                    delay(fatigueHitMs(fast))
+                    BattleFxClock.awaitFatigue()
+                }
+                if (isPlayer) mine -= dmg(trap) else his -= dmg(trap)
+                if (shown <= 0) continue
+                log.appendLog(trapLogMsg(trap, isPlayer = isPlayer))
+                emit()
+                delay(fatigueAfterMs(fast))
+                continue
+            }
             if (isPlayer) mine -= dmg(trap) else his -= dmg(trap)
             reportTrap(trap, if (isPlayer) player else ai, isPlayer)
             emit()
@@ -2563,7 +2589,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun trapLogMsg(card: Card, isPlayer: Boolean): String {
         val who = if (isPlayer) ls.logTrapDrewYou else ls.logTrapDrewAi
         // 4. pád (akuzativ) jen pro češtinu; jinak lokalizovaný název karty
-        val cardName = if (ls.languageCode == "cs") (card.nameAccusative ?: card.displayName) else card.displayName
+        val cardName = if (card.isFatigue) ls.fatigueAcc else if (ls.languageCode == "cs") (card.nameAccusative ?: card.displayName) else card.displayName
         val trap = card.effects.filterIsInstance<CardEffect.TrapOnDraw>().firstOrNull()
         val dmgDesc = when (val e = trap?.effect) {
             is CardEffect.AttackCastle -> "${ls.logTrapCastle} −${e.amount}"

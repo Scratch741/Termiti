@@ -172,6 +172,44 @@ Considered and rejected: Momentum legendary (Archmág finds a single copy anyway
 
 **Recommended:** cap Archmág – „Toto kolo: za každou z dalších 5 karet, které zahraješ, lízni 1 a získej 1 magii." (tune 4–6). Needs a max-count parameter on DrawPerCardPlayed / GainResourcePerCardPlayed (client engine, server engine, AI, texts). Measure other decks in the engine; the user tests the combo by hand.
 
+## Fatigue instead of "higher castle wins" (Únava, 2026-12-26)
+
+**Status:** built 2026-12-26 as a trial **in offline Constructed only** (first 1, 2, 3…, the same day changed to 2, 4, 6…), see [[mechanics/win-conditions]]. Online, random modes, campaign and roguelike still use the old rule.
+
+**Rule:** every draw from an empty deck costs the player castle height: 1, then 2, 3, 4… (Hearthstone). The counter never resets. It counts the turn draw and draws from cards. The damage ignores walls. The end by two passive skips with empty decks (`skippedEmptyDeck`) and the castle-height decision would go away.
+
+**Measured** (server engine copy, 6 constructed decks against each other, search bot, 926–996 games per row):
+
+| | today | fatigue 1, 2, 3… | fatigue 2, 4, 6… |
+|---|---|---|---|
+| Decided by castle height | 13.3 % | 0 % | 0 % |
+| Killed by fatigue (would have survived without it) | – | 15.6 % | 16.7 % |
+| Castle destroyed otherwise | 70.1 % | 66.6 % | 66.4 % |
+| Castle built | 16.7 % | 17.8 % | 16.9 % |
+| Average / p90 / longest round | 16.8 / 24 / 33 | 17.7 / 28 / 39 | 17.5 / 27 / 34 |
+
+Win rate per deck moved by at most 9 points; about 8 is noise. The draw-heavy castle deck was the only one lower in both variants (52 % → 44 / 43 %). The bot does not plan for fatigue, so stalling and milling are not measured. Random modes, campaign and roguelike were not measured either.
+
+**Step:** 2, 4, 6… since the first real game: with 1, 2, 3… it dragged on for 11–12 more rounds after both decks were empty. Rounds from both decks empty to the end (defensive decks against attackers, 80–88 such games per row):
+
+| step | average | p90 | longest |
+|---|---|---|---|
+| 1 | 5.2 | 9 | 13 |
+| 2 (used) | 3.5 | 7 | 9 |
+| 3 | 2.7 | 5 | 7 |
+
+Step 3 was not taken: five empty draws at once (Velký zmatek) would cost 45, with step 2 it is 30.
+
+**Open decisions:**
+- Neprůrazná magie does not block fatigue in the trial, otherwise it becomes a way around the rule.
+- Cards that make the opponent draw (Studna vědomostí) become finishers against an empty deck.
+- Cards that add to a deck change value: own additions (Chaos manufaktura, Bezedný toulec, Hydra) delay fatigue; bombs and rats shuffled into the opponent's deck delay it for them too.
+- Copy loops (Chaotická replikace) could avoid fatigue for long; keep the 60-round limit as a safety net at least at first.
+- Archmág with an empty deck would cost 2+4+6.
+- Super-random starts at castle 30, needs its own measurement.
+
+**Scope:** `drawCards` in `engine.js` and its Kotlin twin, end-of-game rules on both sides, AI (value of drawing, not drawing when empty), UI (counter on the empty deck, animation, log), tutorial text. Online the server must be deployed together with the app update, otherwise old apps lose castle without an explanation.
+
 ## Related pages
 - [[cards/types]] — card types and `costType`, `deriveCardType`
 - [[mechanics/resources]] — resources and payment
@@ -183,3 +221,4 @@ Considered and rejected: Momentum legendary (Archmág finds a single copy anyway
 - 2026-09-28: Page created; first proposal: dual-colour cards.
 - 2026-10-05: Seven new-mechanic card ideas (Proroctví, Prokletý amulet, Semínko zloby, Hradní zahrada, Váhy osudu; backup Obětní oltář, Fénix).
 - 2026-12-05: Cards for thin cost slots, mine blocks → curses, shared aura/curse slot rule (full = fizzle, same kind refreshes).
+- 2026-12-26: Fatigue for empty decks (simulation), then built as a trial in offline Constructed.

@@ -3396,3 +3396,36 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 
 - Klient: `lossFromOppCard` – i přelíznutí ze soupeřovy karty čeká na `lossGate` (dřív jen ztráty z ruky). `ownCard` + `causedByMe` = soupeřova vlastní ztráta, dřív se ukazovala jako moje. Test `CardLossOrderTest`.
 - Server: `_send` řadí `CARD_LOST` do fronty odhalení, když v ní čekají dřívější zahrání; `_pumpRevealQueue` ji pošle hned před jejím stavem. Vyžaduje nasazení serveru, protokol beze změny.
+
+## [2026-12-26] proposal | Únava při prázdném balíčku
+
+- Návrh a simulace v [[proposals]]: líznutí z prázdného balíčku ubere hrad 1, 2, 3…; hry rozhodnuté výškou hradu 13,3 % → 0 %. Hra se nezměnila.
+
+## [2026-12-26] feature | Fatigue (Únava) in offline Constructed
+
+- Trial of the rule from [[proposals]]: draws from an empty deck cost 1, 2, 3… castle. Details in [[mechanics/win-conditions]].
+- New card face: `card_frame_fatigue.png` (bone frame, Qwen edit of the stone frame) and `art_unava.png` (skeletal hand holding a blank card; the damage number is drawn on it).
+- Fixed on the way: a bomb drawn after choosing a resource in Rozhodnutí now shows its explosion (castle used to drop silently).
+- Tests: `FatigueTest`.
+
+## [2026-12-26] update | Fatigue: steeper, black sword, bone outline
+
+- Step 1 → 2 (`FATIGUE_STEP`): −2, −4, −6… First real game took 11–12 rounds after the decks ran out; measurement in [[proposals]].
+- Hit effect: the card dissolves into black smoke and a black sword stabs the castle (`BattleFxFatigue.kt`), stronger with the damage.
+- Miniature on the empty deck has a bone outline (`FatigueMiniFrame`).
+
+## [2026-12-26] feature | Daily quests: three cards, new types, swap confirmation
+
+- New page [[systems/daily-quests]]. Three painted cards side by side (`QuestCards.kt`), one quest per group, 9 new types, swap only after a warning.
+- Fixed: card and damage quests did not count online; quests did not renew while the app stayed open; wrong Czech forms ("Vyhraj 1 her"). Unclaimed finished quests are paid out on the next day.
+- Test: `QuestTest`.
+
+## [2026-12-26] update | Profile overview shows the banner
+
+- `OverviewTab` (`ProfileScreen.kt`): the chosen banner hangs on the right over the full height (`WavingBanner(shadow = true)`); portrait, name and 2×2 stat tiles on the left. A first version with the banner behind the portrait was rejected.
+
+## [2026-12-26] update | Mor: thrown dead plague rat
+
+- `plague()` (`BattleFxEffects13.kt`): a dead green rat (`fx_krysa_mrtva.webp`, Krea without the darkmage style) flies from the caster's castle with a slime trail and splats on the target; `goo` = blood splashes recoloured to green. The rats from a hole and `fx_dira.webp` are gone.
+- `mor.wav` rebuilt without the squeaking layer. The Mor aura tick is unchanged.
+- Vydání 0.12.2 (versionCode 52).

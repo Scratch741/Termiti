@@ -490,10 +490,11 @@ private val ARENA_DECK_H = 45.dp
 
 /**
  * Balíček pod surovinami: hromádka rubů (tloušťka podle počtu karet) s počtem v bronzovém kroužku.
- * Při líznutí poskočí. Prázdný balíček = přerušovaný obrys.
+ * Při líznutí poskočí. Prázdný balíček = přerušovaný obrys; s pravidlem Únavy v něm leží její obrázek
+ * a kroužek ukazuje, kolik hradu ubere příští líznutí ([fatigueNext]).
  */
 @Composable
-private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean, modifier: Modifier = Modifier) {
+private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean, modifier: Modifier = Modifier, fatigueNext: Int = 0) {
     val bump = remember { Animatable(1f) }
     var prev by remember { mutableIntStateOf(count) }
     LaunchedEffect(count) {
@@ -511,7 +512,13 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
             }
             .graphicsLayer { scaleX = bump.value; scaleY = bump.value }
     ) {
+        val tired = count <= 0 && fatigueNext > 0
         if (count <= 0) EmptyCardSlot(Modifier.matchParentSize())
+        if (tired) Image(
+            painterResource(R.drawable.art_unava), contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.8f,
+            modifier = Modifier.matchParentSize().padding(1.5.dp).clip(RoundedCornerShape(2.dp))
+        )
+        if (tired) FatigueMiniFrame(Modifier.matchParentSize().graphicsLayer { scaleX = 1.1f; scaleY = 1.07f })
         Canvas(Modifier.matchParentSize()) {
             val r = CornerRadius(2.5.dp.toPx())
             if (count <= 0) {
@@ -547,7 +554,8 @@ private fun ArenaDeck(count: Int, @DrawableRes backResId: Int, isPlayer: Boolean
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text("$count", maxLines = 1, softWrap = false, style = arenaText(10.sp, ObsText, FontWeight.ExtraBold))
+            Text(if (tired) "−$fatigueNext" else "$count", maxLines = 1, softWrap = false,
+                style = arenaText(10.sp, if (tired) Color(0xFFFF6A55) else ObsText, FontWeight.ExtraBold))
         }
     }
 }
@@ -559,7 +567,8 @@ private fun ArenaUnderPanel(
     handSize: Int, maxHand: Int, passives: List<PassiveAbility>, isPlayer: Boolean,
     auras: List<Aura> = emptyList(),
     tickSeq: Int = -1, ticks: List<String> = emptyList(),
-    glowAuras: Boolean = false
+    glowAuras: Boolean = false,
+    fatigueNext: Int = 0
 ) {
     Row(
         Modifier.width(ARENA_RES_CELL_W * 4).padding(top = 12.dp),
@@ -574,9 +583,9 @@ private fun ArenaUnderPanel(
                 ArenaStatLine(handSize, maxHand, passives, alignEnd = false)
                 AuraBadges(auras, Modifier.padding(top = 5.dp).tutorialGlow(glowAuras, corner = 22.dp), tickSeq = tickSeq, ticks = ticks, isPlayer = true)
             }
-            ArenaDeck(deckSize, cardBackResId, true, deck)
+            ArenaDeck(deckSize, cardBackResId, true, deck, fatigueNext)
         } else {
-            ArenaDeck(deckSize, cardBackResId, false, deck)
+            ArenaDeck(deckSize, cardBackResId, false, deck, fatigueNext)
             Column(plate, horizontalAlignment = Alignment.End) {
                 ArenaStatLine(handSize, maxHand, passives, alignEnd = true)
                 AuraBadges(auras, Modifier.padding(top = 5.dp), alignEnd = true, tickSeq = tickSeq, ticks = ticks, isPlayer = false)
@@ -614,7 +623,7 @@ fun ArenaPlayerCorner(
                 glowAmounts = TutTarget.RES_AMOUNTS in tutorialTargets,
                 glowMines   = TutTarget.RES_MINES in tutorialTargets,
             )
-            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true, auras = state.auras,
+            ArenaUnderPanel(deckSize, playerCardBackResId(), state.hand.size, maxHand, passives, isPlayer = true, auras = state.auras, fatigueNext = state.fatigueNext,
                             tickSeq = state.auraTickSeq, ticks = state.lastAuraTick,
                             glowAuras = TutTarget.AURAS in tutorialTargets)
         }
@@ -633,7 +642,7 @@ fun ArenaOpponentCorner(
     Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ArenaResources(state, isPlayer = false, modifier = Modifier.arenaTablet())
-            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false, auras = state.auras,
+            ArenaUnderPanel(deckSize, cardBackResId, state.hand.size, maxHand, passives, isPlayer = false, auras = state.auras, fatigueNext = state.fatigueNext,
                             tickSeq = state.auraTickSeq, ticks = state.lastAuraTick)
         }
         Box {

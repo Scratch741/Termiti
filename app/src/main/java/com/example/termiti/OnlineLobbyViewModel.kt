@@ -1197,6 +1197,8 @@ class OnlineLobbyViewModel(
                         bombQueued = 0 to 0
                     }
                     val parsed = parseGameState(json)
+                    // Stav před zahranou kartou – kolik ubrala nebo postavila (denní úkoly). Po restartu appky ho neznáme.
+                    val questBefore = if (matchInfo.value != null) gameState.value else null
                     if (!parsed.isMyTurn) clearEndTurnSent()
                     if (json.optBoolean("_hold")) {
                         // Soupeř kartou ukončil tah: nejdřív ať doběhne její animace – bez mého tahu a nově líznutých karet
@@ -1330,6 +1332,14 @@ class OnlineLobbyViewModel(
                             // u lastLoggedPlayedCardId) – do logu jde jen jednou.
                             if (card.id != lastLoggedPlayedCardId) {
                                 lastLoggedPlayedCardId = card.id
+                                if (isMe && action == CardAction.PLAYED) {
+                                    QuestManager.onCardPlayed(card.type, combo = card.isCombo)
+                                    if (questBefore != null) QuestManager.onCardResult(
+                                        damage = questBefore.oppState.castleHP - parsed.oppState.castleHP,
+                                        built  = (parsed.myState.castleHP - questBefore.myState.castleHP).coerceAtLeast(0) +
+                                                 (parsed.myState.wallHP - questBefore.myState.wallHP).coerceAtLeast(0)
+                                    )
+                                }
                                 val actorName = if (isMe) playerName.value
                                                 else (matchInfo.value?.opponentName ?: LanguageManager.currentStrings.opponentDefault)
                                 val turn = gameState.value.turnNumber

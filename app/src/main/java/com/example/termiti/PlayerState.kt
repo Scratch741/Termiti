@@ -260,8 +260,20 @@ class PlayerState(
     var auraTickSeq: Int = 0,
     var lastAuraTick: List<String> = emptyList(),
     /** Trvalé posílení útoku karet podle baseId (Lich: Kostlivci +4) – viz [CardEffect.BoostCardAttack]. */
-    val cardAttackBoost: MutableMap<String, Int> = mutableMapOf()
+    val cardAttackBoost: MutableMap<String, Int> = mutableMapOf(),
+    /** Platí pravidlo Únavy? Zatím jen offline Constructed (zkouška 2026-12-26). */
+    var fatigueOn: Boolean = false,
+    /** Kolik hradu ubrala poslední Únava (0 = ještě žádná). */
+    var fatigue: Int = 0
 ) {
+    /** Kolik ubere příští líznutí z prázdného balíčku; 0 = balíček ještě není prázdný nebo pravidlo neplatí. */
+    val fatigueNext: Int get() = if (fatigueOn && deck.isEmpty()) fatigue + FATIGUE_STEP else 0
+
+    /** Kolik hradu by teď stálo líznutí [draws] karet (Únava za ty, které už v balíčku nejsou). */
+    fun fatigueCost(draws: Int): Int =
+        if (!fatigueOn) 0 else (1..(draws - deck.size).coerceAtLeast(0)).sumOf { fatigue + it * FATIGUE_STEP }
+
+
     /** Krvavý měsíc: bonus ke každému útoku na hráče. */
     val attackBonus: Int get() = attackBonusTurn
     /** Ochromení: o kolik je menší každé poškození v tomto tahu. */
@@ -331,7 +343,9 @@ class PlayerState(
         gateFired                       = gateFired,
         auraTickSeq                     = auraTickSeq,
         lastAuraTick                    = lastAuraTick,
-        cardAttackBoost                 = cardAttackBoost.toMutableMap()
+        cardAttackBoost                 = cardAttackBoost.toMutableMap(),
+        fatigueOn                       = fatigueOn,
+        fatigue                         = fatigue
     )
 
     /**
@@ -376,13 +390,25 @@ class PlayerState(
      * Líže [count] karet. Pokud narazí na pascu (TrapOnDraw), spustí efekt okamžitě,
      * karta jde do odhodiště a hráč lízne náhradní kartu (nezapočítává se do limitu).
      *
+     * Z prázdného balíčku se líže Únava ([fatigueOn]); bez ní lízání prostě skončí.
+     *
      * @return [DrawResult] se seznamem spálených karet (ruka plná) a výbuchů (pasti).
      */
     fun drawCards(count: Int, maxHandSize: Int = 7): DrawResult {
         val burned = mutableListOf<Card>()
         val traps  = mutableListOf<Card>()
         var remaining = count
-        while (remaining > 0 && deck.isNotEmpty()) {
+        while (remaining > 0) {
+            if (deck.isEmpty()) {
+                if (!fatigueOn) break
+                // Únava: každé další líznutí z prázdného balíčku ubere hradu o [FATIGUE_STEP] víc. Hradby ani
+                // Neprůrazná magie ji nezastaví, jinak by hra nemusela skončit. Do odhozených nejde.
+                remaining--
+                fatigue += FATIGUE_STEP
+                castleHP -= fatigue
+                traps.add(fatigueCard(fatigue))
+                continue
+            }
             val card = deck.removeAt(0)
             val trap = card.effects.filterIsInstance<CardEffect.TrapOnDraw>().firstOrNull()
             if (trap != null) {
