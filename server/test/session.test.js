@@ -591,3 +591,24 @@ test('když vypadnou oba, hra se sama dohraje', () => {
   for (let i = 0; i < 10 && g.phase === 'playing'; i++) expire(g);
   assert.equal(g.phase, 'ended');
 });
+
+test('spálená karta nepředběhne zahrání, která soupeři ještě čekají ve frontě', () => {
+  const { g, b } = startGame();
+  g.handleAction('A', 'TURN_READY', {});
+  g._sendStateBothPaced('A');   // rozběhne odstup
+  g._sendStateBothPaced('A');   // čeká ve frontě
+  b.sent.length = 0;
+  // Studna vědomostí: Bobovi přeteče ruka
+  const studna = { ...ALL_CARDS.find(c => (c.effects || []).some(e => e.type === 'DrawBoth')), id: 'studna_1', isCombo: true, cost: 0 };
+  studna.baseId = ALL_CARDS.find(c => (c.effects || []).some(e => e.type === 'DrawBoth')).id;
+  g.state.A.hand[0] = studna;
+  g.state.B.deck = ALL_CARDS.filter(c => c.id === studna.baseId).concat(ALL_CARDS.filter(c => c.id === studna.baseId)).map((c, i) => ({ ...c, id: 'x' + i, baseId: c.id }));
+  while (g.state.B.hand.length < (g.state.B.maxHandSize || 7)) g.state.B.hand.push({ ...studna, id: 'r' + g.state.B.hand.length });
+  g.handleAction('A', 'PLAY_CARD', { cardId: 'studna_1' });
+  assert.equal(b.sent.filter(m => m.type === 'CARD_LOST').length, 0, 'ztráta předběhla čekající stav');
+  g._flushRevealQueue('B');
+  const seen = b.sent.filter(m => m.type === 'CARD_LOST' || m.type === 'GAME_STATE');
+  assert.deepEqual(seen.map(m => m.type), ['GAME_STATE', 'CARD_LOST', 'CARD_LOST', 'GAME_STATE']);
+  assert.equal(seen[1].fromOverdraw, true);
+  assert.equal(seen[3].lastPlayedCard.id, 'studna_1');
+});

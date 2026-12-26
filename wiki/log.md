@@ -3387,3 +3387,12 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - Odstřelovač (026): text „…znovu poškodí hrad −5“: jsou to dva zásahy, bonus Krvavého měsíce platí pro každý (5+3 a 5+3); efekt beze změny.
 - **Odstřelovač – druhý výstřel**: `snipe()` podle `FxRun.bonus` vystřelí 2× po `SNIPE_GAP`, každá rána ukáže svou polovinu poškození, zvuk výstřelu se pustí znovu; `Hold.twice` měří podmínku se surovinami před zaplacením. `FxPreview` má argument `bonus`.
 - Vydání 0.12.1 (versionCode 51).
+
+## [2026-12-26] fix | Rozhodnutí: jeden odpočet
+
+- `DecisionOverlay` už neukazuje vlastní odpočet (nadpis ani náhled hry); čas běží u tlačítka konce tahu. `startOnlineDecisionTimer` jen zavře okno po vypršení. Offline zbytky (`decisionSecondsLeft`, `decisionTimerJob`) smazány, nikdy se nenastavovaly.
+
+## [2026-12-26] fix | Pořadí spálených karet online
+
+- Klient: `lossFromOppCard` – i přelíznutí ze soupeřovy karty čeká na `lossGate` (dřív jen ztráty z ruky). `ownCard` + `causedByMe` = soupeřova vlastní ztráta, dřív se ukazovala jako moje. Test `CardLossOrderTest`.
+- Server: `_send` řadí `CARD_LOST` do fronty odhalení, když v ní čekají dřívější zahrání; `_pumpRevealQueue` ji pošle hned před jejím stavem. Vyžaduje nasazení serveru, protokol beze změny.

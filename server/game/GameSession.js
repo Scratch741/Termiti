@@ -2220,7 +2220,7 @@ class GameSession {
       clearTimeout(this._revealTimer[side]);
       this._revealTimer[side] = null;
     }
-    for (const payload of pending) this._send(side, payload);
+    for (const payload of pending) this._sendNow(side, payload);
   }
 
   /**
@@ -2253,7 +2253,9 @@ class GameSession {
    */
   _pumpRevealQueue(side) {
     if (this._revealTimer[side]) return;               // odstup po předchozí zprávě ještě běží
-    const payload = this._revealQueue[side].shift();
+    let payload = this._revealQueue[side].shift();
+    // Ztráta patří ke stavu hned za ní – odejde bez odstupu
+    while (payload && payload.type === 'CARD_LOST') { this._sendNow(side, payload); payload = this._revealQueue[side].shift(); }
     if (!payload) return;                               // fronta prázdná
     // Zpráva ve frontě čekala → čas v ní je starý; u téhož tahu ho obnov
     if (payload.activeSide === this.activeSide && !this.pendingDecision) Object.assign(payload, this._buildTimerFor(side));
@@ -2279,6 +2281,12 @@ class GameSession {
   }
 
   _send(side, obj) {
+    // Ztracená karta nesmí předběhnout dřívější zahrání, která ještě čekají ve frontě
+    if (obj.type === 'CARD_LOST' && this._revealQueue[side].length) { this._revealQueue[side].push(obj); return; }
+    this._sendNow(side, obj);
+  }
+
+  _sendNow(side, obj) {
     const ws = this.ws[side];
     if (ws && ws.readyState === 1 /* OPEN */) {
       ws.send(JSON.stringify(obj));

@@ -608,8 +608,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     // ── Rozhodnutí ────────────────────────────────────────────────────────────
     var pendingDecision    = androidx.compose.runtime.mutableStateOf<DecisionState?>(null)
         private set
-    var decisionSecondsLeft = androidx.compose.runtime.mutableStateOf<Int?>(null)
-        private set
     private var decisionPlayer       : PlayerState? = null
     private var decisionAi           : PlayerState? = null
     private var decisionOld          : GameState?   = null
@@ -618,7 +616,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var decisionPendingDraws : Int          = 0
     /** Kámen mudrců: surovina vybraná v 1. kroku (null = teprve se vybírá). */
     private var convertFrom          : ResourceType? = null
-    private var decisionTimerJob     : kotlinx.coroutines.Job? = null
     // Příznak: karta s Rozhodnutím je ve vzduchu (animace letu), overlay se teprve zobrazí.
     // Blokuje playCard, aby hráč nemohl zahrát další kartu v tomto 330ms okně.
     private var awaitingDecisionOverlay : Boolean   = false
@@ -781,12 +778,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
 
-    private fun cancelDecisionTimer() {
-        decisionTimerJob?.cancel()
-        decisionTimerJob = null
-        decisionSecondsLeft.value = null
-    }
-
     /** Hráč si vybral [chosen] v overlay Rozhodnutí — aplikuje efekt a pokračuje v tahu. */
     fun resolveDecision(chosen: Card) {
         val player     = decisionPlayer  ?: return
@@ -796,7 +787,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val isComboCard = decisionIsCombo
         val effect     = decisionEffect  ?: return
 
-        cancelDecisionTimer()
 
         if (effect is CardEffect.DecisionConvertResource && convertFrom == null) {
             // 1. krok: zapamatuj surovinu a nabídni, na co se přemění (kontext rozhodnutí zůstává)
@@ -1001,7 +991,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val old         = decisionOld     ?: return
         val isComboCard = decisionIsCombo
 
-        cancelDecisionTimer()
 
         player.resources[type] = ((player.resources[type] ?: 0) + amount).coerceAtMost(MAX_RESOURCE)
         log.appendLog(ls.logChoseResource.format(amount, resLabel(type)))
@@ -2727,7 +2716,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         quickDrawUsed           = false
         // Zruš případně čekající Decision overlay ze staré hry (např. telefon se uspal
         // uprostřed výběru karty, uživatel spustil novou hru a stará Decision přežila).
-        cancelDecisionTimer()
         pendingDecision.value   = null
         decisionPlayer          = null
         decisionAi              = null
@@ -2859,7 +2847,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = false
-        cancelDecisionTimer()
         pendingDecision.value   = null
         decisionPlayer          = null
         decisionAi              = null
@@ -3136,7 +3123,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = false
-        cancelDecisionTimer()
         pendingDecision.value   = null
         decisionPlayer          = null
         decisionAi              = null
@@ -3344,7 +3330,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         aiPassedEmpty.value     = false
         awaitingDecisionOverlay = false
         quickDrawUsed           = b.quickDrawUsed
-        cancelDecisionTimer()
         pendingDecision.value   = null
         decisionPlayer = null; decisionAi = null; decisionOld = null
         decisionEffect = null; decisionIsCombo = false; decisionPendingDraws = 0

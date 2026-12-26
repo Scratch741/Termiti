@@ -70,6 +70,13 @@ private const val PLAYED_BEFORE_LOSS_MS = 1_000L
  */
 private const val PLAYED_FLIGHT_MS = 300L
 
+/**
+ * Ztráta z karty, kterou právě zahrál soupeř: vzal mi ji z ruky, nebo se jeho kartou někdo přelízl
+ * (Studna vědomostí). Server ji posílá PŘED stavem s tou kartou, ukázat se má až po ní.
+ */
+internal fun lossFromOppCard(ownCard: Boolean, causedByMe: Boolean, causedBySelf: Boolean, fromHand: Boolean, fromOverdraw: Boolean): Boolean =
+    causedBySelf || (if (ownCard) causedByMe else !causedByMe && (fromHand || fromOverdraw))
+
 // ─── Fáze aplikace ────────────────────────────────────────────────────────────
 enum class OnlinePhase {
     NAME_INPUT,       // zadání přezdívky
@@ -341,7 +348,6 @@ class OnlineLobbyViewModel(
     // ── Online Rozhodnutí ─────────────────────────────────────────────────────
     /** Čekající výběr karty (Rozhodnutí); null = žádné */
     var onlinePendingDecision     = mutableStateOf<DecisionState?>(null); private set
-    var onlineDecisionSecondsLeft = mutableStateOf<Int?>(null); private set
     private var onlineDecisionTimerJob: Job? = null
     /** Kámen mudrců: po 1. kroku server pošle ještě druhý výběr. */
     private var nextDecisionStep = false
@@ -622,22 +628,16 @@ class OnlineLobbyViewModel(
 
     private fun startOnlineDecisionTimer(seconds: Int) {
         cancelOnlineDecisionTimer()
-        onlineDecisionSecondsLeft.value = seconds
         onlineDecisionTimerJob = viewModelScope.launch {
-            for (remaining in seconds - 1 downTo 0) {
-                delay(1_000)
-                onlineDecisionSecondsLeft.value = remaining
-            }
+            delay(seconds * 1_000L)
             // Timeout – zavři overlay; server auto-vybere sám
             onlinePendingDecision.value = null
-            onlineDecisionSecondsLeft.value = null
         }
     }
 
     private fun cancelOnlineDecisionTimer() {
         onlineDecisionTimerJob?.cancel()
         onlineDecisionTimerJob = null
-        onlineDecisionSecondsLeft.value = null
     }
 
     private fun sendMulliganDone(returnIds: List<String>) {
@@ -1350,8 +1350,10 @@ class OnlineLobbyViewModel(
                     val baseId      = json.optString("baseId", cardId.substringBefore('_'))
                     val isGenerated = json.optBoolean("isGenerated", false)
                     val causedByMe  = json.optBoolean("causedByMe", false)
-                    val ownCard     = json.optBoolean("ownCard", false)
-                    val causedBySelf = json.optBoolean("causedBySelf", false)
+                    // ownCard + causedByMe = soupeř přišel o VLASTNÍ kartu svým zahráním (Studna, Velký zmatek)
+                    val ownFlag     = json.optBoolean("ownCard", false)
+                    val ownCard     = ownFlag && !causedByMe
+                    val causedBySelf = json.optBoolean("causedBySelf", false) || (ownFlag && causedByMe)
                     val fromHand     = json.optBoolean("fromHand", false)
                     // Přelíznutí: karta shořela tomu, komu přetekla ruka – on je v logu aktérem,
                     // i když líznutí vyvolala karta druhého hráče (Studna vědomostí apod.).
@@ -1365,7 +1367,7 @@ class OnlineLobbyViewModel(
                     val isBomb = baseId == "C37" || baseId == "C38"
                     // Komu bomba vybuchla. Vlastní líz má ownCard; po Studni vědomostí chodí oběti zpráva jen
                     // s fromHand a útočníkovi s causedByMe; vlastní past druhého hráče má obojí.
-                    val bombMine = if (ownCard) !causedByMe else !causedByMe && json.has("fromHand")
+                    val bombMine = if (ownFlag) !causedByMe else !causedByMe && json.has("fromHand")
                     if (isBomb) bombAnnounced(bombMine)
                     // V logu „přelíznul" místo „spálil". Nový server posílá fromOverdraw u všech
                     // ztrát; starší ho u vlastní karty neposílal – tam se přelíznutí pozná podle
@@ -1445,8 +1447,7 @@ class OnlineLobbyViewModel(
                     // teprve pak ztráta samotná. Bomby (C37/C38) mají vlastní náběh —
                     // exploze v balíčku má působit jako událost, ne jako blik.
                     val prev    = cardLostRevealJob
-                    // Vzala mi ji z ruky (nebo si ji sám zahodil) karta, kterou soupeř právě zahrál
-                    val byOppPlay = !isBomb && !fromOverdraw && !causedBySelf && (if (ownCard) causedByMe else !causedByMe && fromHand)
+                    val byOppPlay = !isBomb && lossFromOppCard(ownFlag, causedByMe, causedBySelf, fromHand, fromOverdraw)
                     val firstOfOpp = byOppPlay && lossGate == null
                     if (firstOfOpp) { lossBeforeGate = prev; lossGate = kotlinx.coroutines.CompletableDeferred() }
                     val gate = if (byOppPlay) lossGate else null
@@ -1454,7 +1455,7 @@ class OnlineLobbyViewModel(
                     // Ztrátu způsobila MOJE zahraná karta (spálil/ukradl jsem soupeři
                     // kartu, nebo si moje karta sama vytáhla past) → slot ji ukáže až
                     // po doletu z ruky, náběh proto musí být o let delší.
-                    val byMyPlay = causedByMe || ownCard
+                    val byMyPlay = !causedBySelf && (causedByMe || ownCard)
                     cardLostRevealJob = viewModelScope.launch {
                         prev?.join()
                         if (gate != null) kotlinx.coroutines.withTimeoutOrNull(12_000L) { gate.await() }

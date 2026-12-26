@@ -19,6 +19,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Změněno
+- Rozhodnutí: čas na výběr je jen u tlačítka konce tahu, v okně s výběrem se už neopakuje.
+
+### Opraveno
+- Online: když tvoje karta shoří kvůli Studni vědomostí soupeře, uvidíš nejdřív Studnu a až potom spálenou kartu.
+- Online: karta, kterou soupeř spálil sám sobě (třeba přetažením ruky), se ukáže a zapíše do logu jako jeho, ne jako tvoje.
+
 ## [0.12.1] – 2026-12-26
 
 ### Přidáno

@@ -28,7 +28,6 @@ import androidx.compose.foundation.horizontalScroll
 @Composable
 fun DecisionOverlay(
     decision         : DecisionState,
-    secondsLeft      : Int?,
     onChoice         : (Card) -> Unit,
     onResourceChoice : ((ResourceType, Int) -> Unit)? = null
 ) {
@@ -48,29 +47,14 @@ fun DecisionOverlay(
                 modifier          = Modifier.fillMaxSize(),
                 contentAlignment  = Alignment.BottomCenter
             ) {
-                Row(
-                    modifier              = Modifier.padding(bottom = 162.dp),
-                    verticalAlignment     = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ObsButton(
-                        text     = s.decisionBackToDecision,
-                        modifier = Modifier.height(38.dp),
-                        primary  = true,
-                        fontSize = 12.sp,
-                        paddingH = 22.dp,
-                        onClick  = { peeking = false }
-                    )
-                    if (secondsLeft != null) {
-                        val timerColor = if (secondsLeft <= 10) Color(0xFFFF4444) else TextMuted
-                        Text(
-                            "${secondsLeft}s",
-                            color      = timerColor,
-                            fontFamily = ObsNum, fontSize   = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                ObsButton(
+                    text     = s.decisionBackToDecision,
+                    modifier = Modifier.padding(bottom = 162.dp).height(38.dp),
+                    primary  = true,
+                    fontSize = 12.sp,
+                    paddingH = 22.dp,
+                    onClick  = { peeking = false }
+                )
             }
         }
     } else {
@@ -90,21 +74,8 @@ fun DecisionOverlay(
                     .widthIn(max = maxPanelW),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Nadpis + timer
-                Row(
-                    verticalAlignment     = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    DialogTitle(decision.title, fontSize = 22.sp)
-                    if (secondsLeft != null) {
-                        val timerColor = if (secondsLeft <= 10) Color(0xFFFF4444) else TextMuted
-                        Text(
-                            "${secondsLeft}s",
-                            color = timerColor, fontFamily = ObsNum, fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                // Čas na výběr běží u tlačítka konce tahu, tady se neopakuje
+                DialogTitle(decision.title, fontSize = 22.sp)
 
                 // Podnapis – **tučná** klíčová slova zlatě (spálí, ukradne, získáš…)
                 Text(

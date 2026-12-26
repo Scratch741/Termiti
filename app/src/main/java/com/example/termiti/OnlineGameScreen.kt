@@ -149,7 +149,6 @@ fun OnlineGameScreen(
 
     val isReconnecting          by vm.isReconnecting
     val onlinePendingDecision   by vm.onlinePendingDecision
-    val onlineDecisionSecondsLeft by vm.onlineDecisionSecondsLeft
 
     Box(
         modifier = Modifier
@@ -216,7 +215,6 @@ fun OnlineGameScreen(
         onlinePendingDecision?.let { decision ->
             DecisionOverlay(
                 decision         = decision,
-                secondsLeft      = onlineDecisionSecondsLeft,
                 onChoice         = { vm.resolveOnlineDecision(it) },
                 onResourceChoice = { type, amount -> vm.resolveOnlineResourceDecision(type, amount) }
             )
