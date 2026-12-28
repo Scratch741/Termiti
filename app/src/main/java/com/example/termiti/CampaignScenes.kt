@@ -65,7 +65,7 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
     "sin_sitri" to CampaignScene(false, listOf(R.drawable.sc_sin_sitri_1)),
     "kan_shadowsoul" to CampaignScene(false, listOf(R.drawable.sc_shadowsoul_1, R.drawable.sc_shadowsoul_2)),
     "sin_rahovarth" to CampaignScene(true, listOf(R.drawable.sc_rahovarth_1, R.drawable.sc_rahovarth_2, R.drawable.sc_rahovarth_3)),
-    "vyz_shadowbeast" to CampaignScene(false, listOf(R.drawable.mezihra_portal, R.drawable.sc_shadowbeast_1), end = listOf(R.drawable.sc_shadowbeast_3))
+    "vyz_shadowbeast" to CampaignScene(false, listOf(R.drawable.mezihra_portal, R.drawable.sc_shadowbeast_0, R.drawable.sc_shadowbeast_1), end = listOf(R.drawable.sc_shadowbeast_3))
 )
 
 /** Povstání bosse uprostřed boje ([CampaignOpponent.phase2]): obraz a portrét druhé fáze. Text = řádek scénky soupeře hned za obrazy před bojem. */
@@ -111,6 +111,7 @@ internal val CAMPAIGN_INTERLUDES: List<Interlude> = listOf(
     Interlude("hlas",   "geh_sinister",   listOf(R.drawable.mezihra_pecet, R.drawable.mezihra_hlas, R.drawable.mezihra_pecet, R.drawable.mezihra_hlas)),
     Interlude("kanaly", "geh_sinister",   listOf(R.drawable.mezihra_kanaly)),
     Interlude("darox",  "kan_shadowsoul", listOf(R.drawable.mezihra_darox)),
+    Interlude("windfall", "kan_kasadya",  listOf(R.drawable.mezihra_windfall)),
     Interlude("tarkan", "kan_kasadya",    listOf(R.drawable.mezihra_tarkan_1, R.drawable.mezihra_tarkan_2)),
     Interlude("oko",    "exa_summoner",   listOf(R.drawable.mezihra_oko, R.drawable.mezihra_vrata)),
     Interlude("zrada",  "sin_sitri",      listOf(R.drawable.mezihra_zrada, R.drawable.mezihra_zrada_2))

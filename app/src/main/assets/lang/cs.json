@@ -2159,8 +2159,8 @@
       "short": "Okultistka",
       "title": "Pravá ruka mrazu",
       "desc": "Ochromí tě, okrade a pak dorazí ledem.",
-      "before": "Kolem ní stojí dvanáct ledových soch a každá má na cedulce jméno. „Obětí se nestává každý,“ řekne a ukáže na prázdný podstavec. Cedulka na něm je ještě mokrá. Stojí na ní: PLÁŠŤ, ČERNÝ. Tvoje jméno nikdo nezná.",
-      "after": "„Slíbil mi, že se nikdy nerozpustím,“ zašeptá Okultistka a dívá se, jak jí taje rukáv. Z první sochy odkápne voda. Pod ledem se někdo nadechne.",
+      "before": "V kruhu pod obřím krystalem stojí dvanáct ledových pilířů. V každém někdo je a na každém visí cedulka se jménem. „Obětí se nestává každý,“ řekne a ukáže na prázdný podstavec. Cedulka na něm je ještě mokrá. Stojí na ní: PLÁŠŤ, ČERNÝ. Tvoje jméno nikdo nezná.",
+      "after": "„Slíbil mi, že se nikdy nerozpustím,“ zašeptá Okultistka a dívá se, jak jí taje rukáv. Z prvního pilíře odkápne voda. Pod ledem se někdo nadechne.",
       "scene": [
         "„Místo už máš připravené.“"
       ]
@@ -2735,6 +2735,7 @@
       "after": "Zbroj se rozsype a kouř se vsákne do kamene. „Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, mnohem silnější a zuřivější!“ Denerik ti podá náhrdelník, který po něm zbyl. Pořád hřeje.",
       "scene": [
         "Po smrti Sinistera klepl neznámý čaroděj holí do skály. Pak zmizel.",
+        "Na ceduli stojí: VSTUP ZDARMA. O výstupu ani slovo.",
         "„Utrhnu ti hlavu!“",
         "„Má duše se umí rozštípit a tím se stávám nesmrtelným…“",
         "Ticho. Skoro."
@@ -2866,6 +2867,12 @@
       "title": "Darox",
       "scene": [
         "Domobrana v Kerningu zavřela muže v kápi. Prý chce mluvit jen s tebou.\n„Vše jde podle plánu. I tohle mé zadržení,“ směje se Darox. „Můj pán ti nabízí část své moci. Zadarmo to nebude. Nejdřív přežij Kasadyu.“ Teprve venku ti dojde, že cela nebyla zamčená."
+      ]
+    },
+    "windfall": {
+      "title": "Windfall",
+      "scene": [
+        "V hradě nad přístavem svítí každé okno, ale na hradbách nikdo není.\n„Do Síně smrti? Cestu neznám, jen účty,“ řekne přístavní. „Celou si ji najal jeden pán. Slušný, zaplatil předem. A nechal si tam poslat bednu jablek.“ Mávne ke skalám. „Zkus toho v jeskyni. Ten ví i to, co se ještě nestalo.“"
       ]
     },
     "tarkan": {

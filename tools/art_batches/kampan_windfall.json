@@ -1,0 +1,51 @@
+[
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_shadowbeast2",
+  "title": "Sál Shadowbeasta",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat open plain of dark brown patchwork stone slabs inside a gigantic black cavern, a few small jagged holes far away in the floor open into starry violet void. Far away on the horizon tiny broken stone columns topped with glowing violet crystals, tiny crystal clusters hanging from the dark ceiling. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, empty and level, also on the left and right side. All columns are far away and tiny. No large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 4,
+  "art": "sc_shadowbeast_0",
+  "title": "Vstup zdarma",
+  "prompt": "Wide shot inside a pale sandstone tunnel with rough carved round walls, two small lanterns left and right. The tunnel ends in one tall pitch black jagged opening, faint violet light deep inside it. Next to the opening stands a crooked wooden signpost with one blank empty wooden board and a small neat red rope barrier like at a theatre entrance, the rope is unhooked. Bones and one lost boot lie on the floor. A figure in a long black hooded cloak seen from behind stands in front and tilts the head at the board. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 4,
+  "art": "sc_mra_okultistka_2",
+  "title": "Kruh ledových pilířů",
+  "prompt": "Wide shot of a snowy mountain clearing at night, a ring of tall rough natural ice pillars stands in a circle under one gigantic pale blue ice crystal cluster rising behind them like a crown. Dark silhouettes of frozen people are faintly visible inside the pillars. One gap in the ring holds only an empty low stone pedestal lit by a single iron lantern. A pale ice sorceress in a dark frosted hooded robe stands beside the empty pedestal and politely offers it with an open hand like a hostess showing a seat. A figure in a long black hooded cloak seen from behind stands in the foreground snow. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 4,
+  "art": "mezihra_windfall",
+  "title": "Windfall",
+  "prompt": "Wide shot of a night harbor below a big medieval castle on a cliff, every castle window glows warm yellow but there is nobody on the walls. A long wooden pier with lanterns, one tall sailing ship with dark sails moored, black calm water with reflections. On the pier an old harbor master with a grey beard, a flat leather cap and a thick open ledger book stands next to an open wooden crate full of red apples, and points up to the castle. A figure in a long black hooded cloak seen from behind faces the harbor master. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

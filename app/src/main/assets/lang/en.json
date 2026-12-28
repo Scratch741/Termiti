@@ -2159,8 +2159,8 @@
       "short": "Occultist",
       "title": "Right Hand of the Frost",
       "desc": "Cripples you, robs you and finishes you with ice.",
-      "before": "Twelve ice statues stand around her, each with a name on its plate. \"Not everyone gets to be a sacrifice,\" she says, pointing at an empty pedestal. The plate on it is still wet. It reads: CLOAK, BLACK. Nobody knows your name.",
-      "after": "\"He promised I would never melt,\" whispers the Occultist, watching her sleeve drip. Water falls from the first statue. Under the ice, someone takes a breath.",
+      "before": "Twelve ice pillars stand in a circle under a giant crystal. There is someone in each of them, and each has a name plate. \"Not everyone gets to be a sacrifice,\" she says, pointing at an empty pedestal. The plate on it is still wet. It reads: CLOAK, BLACK. Nobody knows your name.",
+      "after": "\"He promised I would never melt,\" whispers the Occultist, watching her sleeve drip. Water drips from the first pillar. Under the ice, someone takes a breath.",
       "scene": [
         "\"Your place is ready.\""
       ]
@@ -2736,6 +2736,7 @@
       "after": "The armour falls apart and the smoke sinks into the stone. “Shadowbeast cannot die! I will return from the land of the dead, far stronger and more furious!” Denerik hands you the necklace it left behind. It is still warm.",
       "scene": [
         "After Sinister's death an unknown wizard struck the rock with his staff. Then he vanished.",
+        "The sign says: FREE ENTRY. Not a word about the exit.",
         "“I will tear your head off!”",
         "“My soul can split, and that makes me immortal…”",
         "Silence. Almost."
@@ -2867,6 +2868,12 @@
       "title": "Darox",
       "scene": [
         "The Kerning home guard has locked up a hooded man. He will only talk to you, they say.\n\"Everything goes according to plan. Even my arrest,\" laughs Darox. \"My master offers you a part of his power. It will not be free. First, survive Kasadya.\" Only outside do you realise the cell was never locked."
+      ]
+    },
+    "windfall": {
+      "title": "Windfall",
+      "scene": [
+        "Every window of the castle above the harbor is lit, yet there is nobody on the walls.\n\"The Hall of Death? I don't know the way, only the bills,\" says the harbor master. \"One gentleman rented the whole place. Decent sort, paid in advance. And had a crate of apples sent there.\" He waves at the cliffs. \"Try the one in the cave. He even knows things that haven't happened yet.\""
       ]
     },
     "tarkan": {

@@ -3574,3 +3574,15 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 - `ArenaHpMedallion` nemá ikonu hradu a hradby, `ArenaEndTurnButton` nemá parametr `round` a nápis je uprostřed (offline i online).
 - Hradby jsou o 24 % větší (`WALL_W`/`WALL_H` 52 × 72 dp v `GameBattlefield.kt`): autor vybral variantu B z `tools/hradby_velikost.py`. Hranice poškození: celá od 37 % maxima, popraskaná od 25 %, pobořená od 12 % (dřív 30 a 15 %). Hradba roste od 85 % velikosti (dřív 70 %) a začíná růst od 37 % životů. Náhled `tools/hradby_stavy.py`; stejné hodnoty jsou v `tools/castle_damage.py`.
+
+## [2026-12-28] ai | Měření sítě běží na Serveru souběžně s učením
+
+- `koordinator.js` umí vlastní úlohu pro jeden PC, `smycka4.js` podle toho měří na Serveru. Popis v [[systems/ai-training]].
+
+## [2026-12-28] feature | Kampaň: Windfall, vchod k Shadowbeastovi a kruh ledových pilířů
+
+- Mezihra `windfall` (přístav pod hradem, bedna jablek), scéna `sc_shadowbeast_0` s cedulí „Vstup zdarma“, nové bojiště `shadowbeast` s vlastním řádkem v `sceneLook`, scéna Ledové okultistky podle záběru ze serveru. Dávka `kampan_windfall`.
+
+## [2026-12-28] fix | Kraje obrazovky nikdy nezahrají kartu
+
+- `dragZone` v `HandDrag.kt`: kraj je zahození po celé výšce, i když už se v kole zahazovalo; karta se vrátí do ruky a telefon zavibruje. Test `DragZoneTest`.

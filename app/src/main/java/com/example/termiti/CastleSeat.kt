@@ -72,6 +72,7 @@ private fun sceneLook(@DrawableRes bg: Int): SceneLook = when (bg) {
     R.drawable.castle_background_draunn -> SceneLook(R.drawable.seat_citadela, 0x4A3E29, floatArrayOf(1.02f, 0.95f, 0.86f), 0.8f, 0.68f, 0.08f, 0.95f)
     R.drawable.castle_background_draunn_puklina -> SceneLook(R.drawable.seat_bazina, 0x27261C, floatArrayOf(0.94f, 1.0f, 0.88f), 0.8f, 0.68f, 0.08f, 0.95f)
     R.drawable.castle_background_studna -> SceneLook(R.drawable.seat_bazina, 0x4A4B40, floatArrayOf(0.88f, 1.0f, 0.98f), 0.8f, 0.68f, 0.08f, 0.95f)
+    R.drawable.castle_background_shadowbeast -> SceneLook(R.drawable.seat_pustina, 0x372920, floatArrayOf(1.0f, 0.90f, 0.98f), 0.8f, 0.7f, 0.075f, 0.8f)
     R.drawable.castle_background_ruiny -> SceneLook(R.drawable.seat_sopka, 0x423D32, floatArrayOf(0.92f, 0.92f, 1.04f), 0.75f, 0.68f, 0.08f, 0.95f)
     R.drawable.castle_background_orci_tabor -> SceneLook(R.drawable.seat_savana, 0x726556, floatArrayOf(1.08f, 0.94f, 0.78f), 0.8f, 0.68f, 0.08f, 0.95f)
     R.drawable.castle_background_drakhar -> SceneLook(R.drawable.seat_citadela, 0x242214, floatArrayOf(1.02f, 0.95f, 0.86f), 0.8f, 0.68f, 0.08f, 0.95f)

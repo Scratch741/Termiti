@@ -31,6 +31,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Soupeř Mistr v offline hrách: mnohem silnější umělá inteligence, která promýšlí tahy dopředu.
 
 ### Opraveno
+- Druhé zahození v kole: karta přetažená ke kraji obrazovky se vrátí do ruky. Dřív se nad úrovní karet omylem zahrála.
 - Archmág: když ho zahraješ hned po jiné kartě, nejdřív doletí líznuté karty a až potom zlevní celá ruka. Dřív animace zlevnění proběhla před líznutím.
 - Archmág: cena každé karty v ruce se změní až ve chvíli, kdy do ní uhodí modrý blesk, ne už před ním.
 - Online: když ti na konci zápasu vypadne spojení nebo appku zavřeš, po návratu do 4 minut hned uvidíš výsledek. Dřív se na chvíli ukázalo mrtvé bojiště a výsledek se mohl ztratit.

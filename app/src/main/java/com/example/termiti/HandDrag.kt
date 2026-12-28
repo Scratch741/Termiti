@@ -25,6 +25,18 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 /**
+ * Kam karta se středem [c] patří. Kraje obrazovky jsou zahození po celé výšce, i když už hráč v tomhle kole
+ * zahodil (karta se pak vrátí do ruky) – jinak by ji pokus o druhé zahození nechtěně zahrál.
+ */
+internal fun dragZone(c: Offset, hand: Rect, sideColumn: Float, anyDirection: Boolean): DragZone = when {
+    anyDirection && c.y < hand.top && abs(c.x - hand.center.x) > sideColumn -> DragZone.DISCARD
+    c.y < hand.top -> DragZone.PLAY
+    // Vedle vějíře (jen Aréna – posuvná ruka má vodorovný tah pro posun)
+    anyDirection && (c.x < hand.left || c.x > hand.right) -> DragZone.DISCARD
+    else -> DragZone.NONE
+}
+
+/**
  * Hraní tažením: kartu z ruky hráč přetáhne nad bojiště
  * a pustí (= zahraje), nebo ji odtáhne ke kraji obrazovky, v kterékoli výšce (= zahodí). Puštění jinde,
  * i dole pod rukou, kartu vrátí do ruky (dolů vede prst při vracení karty a u okraje překáží kryt telefonu).
@@ -83,17 +95,7 @@ internal fun Modifier.cardDragToPlay(
         onDispose { if (flight.dragGhost?.card?.id == card.id) flight.dragGhost = null }
     }
 
-    fun zoneOf(r: Rect): DragZone {
-        val hb = handBounds() ?: return DragZone.NONE
-        return when {
-            // Kraj bojiště po celé výšce; když zahodit nejde, dá se tam karta dál zahrát
-            anyDirection && r.center.y < hb.top && discOk && abs(r.center.x - hb.center.x) > sideColumn() -> DragZone.DISCARD
-            r.center.y < hb.top    -> DragZone.PLAY
-            // Vedle vějíře (jen Aréna – posuvná ruka má vodorovný tah pro posun)
-            anyDirection && (r.center.x < hb.left || r.center.x > hb.right) -> DragZone.DISCARD
-            else                   -> DragZone.NONE
-        }
-    }
+    fun zoneOf(r: Rect): DragZone = handBounds()?.let { dragZone(r.center, it, sideColumn(), anyDirection) } ?: DragZone.NONE
 
     /** Puštěná karta odchází (zahrání/zahození): let začne z [rect], karta v ruce zůstane skrytá. */
     fun release(rect: Rect, action: () -> Unit) {
@@ -169,8 +171,8 @@ internal fun Modifier.cardDragToPlay(
                     release(base.translate(a.value)) { discard() }
                 }
                 else -> back[0] = scope.launch {
-                    // Návrat do ruky; puštěná nad bojištěm, ale nejde zahrát (suroviny) → vibrace „ne“
-                    if (zone == DragZone.PLAY) Haptics.deny()
+                    // Návrat do ruky; nejde zahrát (suroviny) nebo už zahodit → vibrace „ne“
+                    if (zone != DragZone.NONE) Haptics.deny()
                     // Cíl se čte každý snímek z karty v ruce (vějíř se po puštění ještě rovná). Karta se cestou
                     // zmenší a natočí přesně do své polohy a nakonec se s kartou v ruce prolne – bez skoku.
                     fun mine() = flight.dragGhost.let { it == null || it.card.id == card.id }

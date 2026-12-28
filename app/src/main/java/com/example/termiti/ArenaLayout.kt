@@ -999,9 +999,9 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
             )
         }
         // ── Zahození: rudá záře po celé výšce obou krajů, silnější na straně, kde karta právě je.
-        //    Když už zahodit nejde, jen šedá vedle ruky (výš se tam karta dá zahrát). ──
+        //    Když už zahodit nejde, je šedá a karta se vrátí do ruky. ──
         val discCol = if (canDiscard) Color(0xFFD23C2E) else Color(0xFF6E6A66)
-        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().run { if (canDiscard) fillMaxHeight() else height(ARENA_HAND_BAND) }) {
+        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight()) {
             val w = size.width * DISCARD_SIDE
             val cardLeft = g.rect.center.x - origin.x < size.width / 2f
             for (left in listOf(true, false)) {

@@ -159,7 +159,7 @@ fun ArenaHand(
             val g = flight?.dragGhost?.takeIf { it.land == 0f }
             if (g != null) g.card.id to when {
                 g.zone == DragZone.PLAY && g.playable -> "play"
-                g.zone == DragZone.DISCARD            -> "discard"
+                g.zone == DragZone.DISCARD && canDiscard -> "discard"
                 else                                  -> "look"
             } else (pressedKey ?: enlarged)?.substringBefore("#dup") to "look"
         }.collect { (id, mode) -> holdCard(id, mode) }
