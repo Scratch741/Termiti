@@ -12,6 +12,7 @@
 | `BuildWall` | amount | Adds (or removes) wall height |
 | `BuildCastle` | amount | Adds (or removes) castle height |
 | `ConvertWallToCastle` | — | Converts the caster's ENTIRE current wall HP into castle HP (wall drops to 0). Value is dynamic (depends on wall HP at cast time), unlike the fixed-amount `BuildCastle`. |
+| `ResetCastleWall` | — | SETS the caster's castle and wall to their values at the start of the battle (up or down). Start values include passive abilities and handicaps: `startCastle` / `startWall` in the player state, saved with roguelike battles. Used by `"200"` Poslední svého rodu. |
 | `AttackPlayer` | amount | Attacks player — hits wall first, overflow goes to castle |
 | `AttackWall` | amount | Attacks wall ONLY, no overflow to castle |
 | `AttackCastle` | amount | Direct castle hit — ignores wall |
@@ -40,6 +41,7 @@
 | `ConditionalEffect` | condition, effect | Applies `effect` only if `condition` is true |
 
 ### Conditions
+- `UniqueDeck` — no two cards with the same base id in the caster's current DRAW pile (not the starting deck). An empty pile qualifies; rats and bombs shuffled in by the opponent can break it. Online the server sends `uniqueDeck` in `myState`, because the client does not know its own deck.
 - `ResourceAbove(type, threshold)` — player has ≥ threshold of resource type
 - `ResourceMoreThanOpponent(type)` — player has more of resource type than opponent
 - `WallAbove(threshold)` / `WallBelow(threshold)` — wall height

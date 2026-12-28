@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,7 +53,8 @@ fun CampaignResultScreen(
     /** True = odměna za první poražení byla právě teď vyplacena (řeší volající). */
     rewardClaimed   : Boolean = false,
     /** Náhled právě dohrané bitvy; null = tlačítko se nezobrazí. */
-    onReviewGame    : (() -> Unit)? = null
+    onReviewGame    : (() -> Unit)? = null,
+    onDebugWinNext  : (() -> Unit)? = null
 ) {
     val s = LocalStrings.current
     var showIntro by remember { mutableStateOf(false) }
@@ -61,6 +63,27 @@ fun CampaignResultScreen(
     if (finale) {
         CampaignStoryScreen(s.campaignEpilogueTitle, epiloguePages(s), onDone = onBackToMap)
         return
+    }
+    // První výhra: scénka „po“ hned, mezihra až při odchodu z výsledku
+    val scene = CAMPAIGN_SCENES[opponent.id]?.takeIf { playerWon && (it.after || it.end.isNotEmpty()) }
+    val sceneKey = if (scene?.after == false) "${opponent.id}_konec" else opponent.id
+    var play by remember { mutableStateOf(scene != null && !CampaignManager.isSeen(sceneKey)) }
+    if (play && scene != null) {
+        CampaignSceneScreen(opponent, scene, end = !scene.after) { CampaignManager.markSeen(sceneKey); play = false }
+        return
+    }
+    var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var interlude by remember { mutableStateOf<Interlude?>(null) }
+    interlude?.let { i ->
+        key(i.id) { CampaignStoryScreen(i.title(), i.pages()) {
+            CampaignManager.markSeen("mz_${i.id}"); interlude = CampaignManager.pendingInterlude(opponent.id)   // po Sinisterovi jdou dvě za sebou
+            if (interlude == null) leaving?.invoke()
+        } }
+        return
+    }
+    fun leave(go: () -> Unit) {
+        val i = if (playerWon) CampaignManager.pendingInterlude(opponent.id) else null
+        if (i == null) go() else { leaving = go; interlude = i }
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -140,7 +163,7 @@ fun CampaignResultScreen(
                     modifier = Modifier.height(40.dp),
                     fontSize = 12.sp,
                     paddingH = 20.dp,
-                    onClick  = onBackToLocation
+                    onClick  = { leave(onBackToLocation) }
                 )
                 if (onReviewGame != null) {
                     ObsButton(
@@ -168,7 +191,7 @@ fun CampaignResultScreen(
                         primary  = true,
                         fontSize = 12.sp,
                         paddingH = 20.dp,
-                        onClick  = { if (nextOpponent?.storyBefore != null) showIntro = true else onNextOpponent() }
+                        onClick  = { leave { if (nextOpponent?.storyBefore != null) showIntro = true else onNextOpponent() } }
                     )
                 }
             }
@@ -176,7 +199,7 @@ fun CampaignResultScreen(
         }
 
         if (showIntro && nextOpponent != null && onNextOpponent != null)
-            CampaignIntro(nextOpponent, onFight = onNextOpponent, onDismiss = { showIntro = false })
+            CampaignIntro(nextOpponent, onFight = onNextOpponent, onDismiss = { showIntro = false }, onDebugWin = onDebugWinNext)
     }
 }
 

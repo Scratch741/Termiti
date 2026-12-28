@@ -839,15 +839,25 @@ function log(tag, msg) {
 
 // ── Matchmaking ───────────────────────────────────────────────────────────────
 
-// Výsledky her, které skončily, když byl hráč odpojený: deviceId → { msgs, at }. Pošlou se po WELCOME.
+// Výsledky skončených her, dokud je appka nepotvrdí: deviceId → { gameId, match, msgs, undelivered, at }. Pošlou se po WELCOME.
 const pendingResults = new Map();
-const PENDING_RESULT_MS = 2 * 60_000;
-function sendPendingResult(ws, deviceId) {
+const PENDING_RESULT_MS = 4 * 60_000;   // déle, než appka po výpadku zkouší spojení (180 s)
+/**
+ * Výsledek hry čeká na potvrzení (RESULT_ACK): spojení mohlo být při konci hry mrtvé, aniž to server věděl,
+ * nebo hráč appku zavřel dřív, než výsledek uviděl. Rating je už zapsaný, opakované poslání nic nepočítá;
+ * odměnu v appce hlídá gameId. Starší appka potvrzovat neumí → jen nedoručený výsledek a jen jednou.
+ */
+function sendPendingResult(ws, deviceId, canAck) {
   for (const [id, r] of pendingResults) if (Date.now() - r.at > PENDING_RESULT_MS) pendingResults.delete(id);
   const r = deviceId && pendingResults.get(deviceId);
   if (!r) return;
-  pendingResults.delete(deviceId);
-  for (const m of r.msgs) send(ws, m);
+  if (!canAck) {
+    pendingResults.delete(deviceId);
+    for (const m of r.undelivered) send(ws, m);
+    return;
+  }
+  if (r.match) send(ws, { ...r.match, type: 'GAME_RESUME' });
+  for (const m of [r.msgs.filter(m => m.type === 'GAME_STATE').pop(), r.msgs.find(m => m.type === 'GAME_OVER')]) if (m) send(ws, m);
 }
 
 function tryMatchFromQueue(q, mode) {
@@ -897,8 +907,8 @@ function tryMatchFromQueue(q, mode) {
       // Konec hry, který odpojenému hráči nedošel → schovat do jeho návratu
       const ended = games.get(gid);
       for (const s of ['A', 'B'])
-        if (ended && ended.deviceId[s] && ended.leftSide !== s && ended.undelivered[s].some(m => m.type === 'GAME_OVER'))
-          pendingResults.set(ended.deviceId[s], { msgs: ended.undelivered[s], at: Date.now() });
+        if (ended && ended.deviceId[s] && ended.leftSide !== s && ended.finalMsgs)
+          pendingResults.set(ended.deviceId[s], { gameId: gid, match: ended.matchInfo?.[s], msgs: ended.finalMsgs[s], undelivered: ended.undelivered[s], at: Date.now() });
       // Vyčisti přes přímou WS referenci (standard)
       if (players.get(wsA)) { players.get(wsA).gameId = null; players.get(wsA).side = null; }
       if (players.get(wsB)) { players.get(wsB).gameId = null; players.get(wsB).side = null; }
@@ -1226,7 +1236,7 @@ wss.on('connection', (ws, req) => {
         // Pošli hráči jeho aktuální rating pro všechny módy
         send(ws, { type: 'WELCOME', inGame: false, ...welcomeStats(deviceId) });
         if (maintenance) send(ws, maintenanceMsg());
-        sendPendingResult(ws, deviceId);
+        sendPendingResult(ws, deviceId, msg.resultAck === true);
         broadcastCount();
         break;
       }
@@ -1288,6 +1298,13 @@ wss.on('connection', (ws, req) => {
       // ── Keepalive ─────────────────────────────────────────────────────────────
       case 'PING': {
         send(ws, { type: 'PONG' });
+        break;
+      }
+
+      // ── Appka výsledek hry zpracovala ─────────────────────────────────────────
+      case 'RESULT_ACK': {
+        const r = player?.deviceId && pendingResults.get(player.deviceId);
+        if (r && r.gameId === msg.gameId) pendingResults.delete(player.deviceId);
         break;
       }
 

@@ -114,6 +114,9 @@ object LanguageManager {
     /** Příběh soupeře [id]; chybí-li v aktivním jazyce, příběh se nezobrazí. */
     fun campaignStory(id: String): CardText? = currentPackState.value?.campaignOpponents?.get(id)
 
+    /** Mezihra příběhu [id] (nadpis a strany). */
+    fun campaignInterlude(id: String): CardText? = currentPackState.value?.campaignInterludes?.get(id)
+
     // ── Init ─────────────────────────────────────────────────────────────────
 
     fun init(context: Context) {

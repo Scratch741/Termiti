@@ -3,7 +3,7 @@
 > Generováno `node tools/card_catalog.js` ze `server/game/cards.js` + `assets/lang/cs.json`. **Neupravovat ručně** – po změně karet přegenerovat.
 > Před návrhem nové karty nebo změny balancu VŽDY porovnat s kartami stejné suroviny a ceny tady.
 
-Karet: 258 (útok 63, magie 84, kámen 61, chaos 50). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
+Karet: 279 (útok 70, magie 87, kámen 64, chaos 58). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
 
 ## Kolik efektu dá 1 surovina (jednoduché karty)
 
@@ -45,6 +45,8 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 155 | Hlava hydry ⚡ *(jen vložená)* | 2 | C | Zaútočí za 8. [Combo] | 9.5 |
 | 196 | Otrávený šíp | 2 | C | Zaútočí za 3. Kletba (2): hrad −2. |  |
 | 199 | Pavoučí síť | 2 | E | Zaútočí za 4. Kletba (2): jen 1 karta za tah. |  |
+| B17 | Duch Deathhanda ⚡ *(jen vložená)* | 2 | E | Ukradni 4 hradu. [Combo] | 9.5 |
+| B18 | Duch Blackhanda ⚡ *(jen vložená)* | 2 | E | Poškodí hrad −6. [Combo] | 9.3 |
 | D04 | Bojová taktika | 2 | C | Zaútočí za 4. Lízni 1 kartu. | 7.0 |
 | 006 | Převaha síly | 3 | R | Pokud máš více útoku než soupeř, poškodí hrad −10. |  |
 | 020 | Beranidlo ⚡ | 3 | R | Poškodí hradby −12. [Combo] | 7.5 |
@@ -81,10 +83,15 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 181 | Kostlivý vojevůdce | 5 | E | Zaútočí za 11. Dostaneš 2 Kostlivce do ruky. |  |
 | 187 | Válečný kněz | 5 | E | Zaútočí za 9. Sešle na tebe náhodnou auru. |  |
 | 188 | Lovec duší | 5 | E | Zaútočí za 10. Rozhodnutí: Vyber si 1 kletbu a sešli ji. |  |
+| B02 | Shinta a Zage *(jen vložená)* | 5 | E | Zaútočí za 6. Zaútočí za 6. Kletba (2): hrad −2. |  |
+| B10 | Pomsti mě, bratře *(jen vložená)* | 5 | E | Zaútočí za 9. Pokud máš <25 hradu, poškodí hrad −9. |  |
 | 021 | Dělostřelectvo | 6 | R | Zaútočí za 15. Kletba (1): soupeřův důl kamene nevyrábí. |  |
 | 100 | Krvavý úder | 6 | E | Zaútočí za 7, ukradni 4 hradu. | 15.0 |
 | 146 | Lámač bran | 6 | R | Poškodí hradby −18, pak zaútočí za 6. | 15.0 |
 | 154 | Hydra | 6 | E | Zaútočí za 15. / Zahození: zamíchej do balíčku 3 Hlavy hydry. | 15.0 |
+| B05 | Nikam neutečeš *(jen vložená)* | 6 | E | Zaútočí za 15. Kletba (1): jen 1 karta za tah. |  |
+| B11 | Černá ruka *(jen vložená)* | 6 | E | Poškodí hrad −8. Kletba (3): hrad −3. |  |
+| B19 | Naštvaný Astaroth *(jen vložená)* | 6 | E | Zaútočí za 9. Pokud máš <25 hradu, hrad +12. Kletba (2): poškození −3. |  |
 | 131 | Invaze | 7 | E | Zaútočí za 9. Znič 1 důl kamene. |  |
 | 145 | Žoldnéřská skupina | 7 | R | Zaútočí za 17. / Zahození: útok +3. | 17.0 |
 | 143 | Velké zemětřesení | 8 | L | Zničí všechny hradby – soupeřovy i tvoje. Pak zaútočí za 10. | 2.0 |
@@ -166,6 +173,8 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 156 | Neprůrazná magie | 5 | E | Aura (1): Do tvého dalšího tahu nepřijdeš o hrad ani hradby. Nelze prodloužit. |  |
 | 168 | Nemrtvá legie | 5 | E | Aura (3): zaútočí za 5 a zamíchá do balíčku 1 Kostlivce. |  |
 | 176 | Pijavice | 5 | E | Kletba (3): ukradne 3 hradu. |  |
+| B03 | Dimenze stínů *(jen vložená)* | 5 | E | Dostaneš 2 Kostlivce do ruky. Kletba (2): poškození −4. |  |
+| B12 | Povstaňte, bratři *(jen vložená)* | 5 | L | Dostaneš do ruky Ducha Deathhanda a Ducha Blackhanda. Sešle na soupeře náhodnou kletbu. |  |
 | C29 | Bouřlivá mysl | 5 | E | Chaos +3, důl chaosu +1. | 6.0 |
 | D03 | Kronika | 5 | E | Lízni 3 karty. | 9.0 |
 | D07 | Tajná knihovna | 5 | E | Lízni 2 karty. Důl magie +1. | 10.5 |
@@ -176,6 +185,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 045 | Očarované doly | 7 | L | Doly magie +3. | 13.5 |
 | 147 | Meteor | 7 | E | Poškodí hradby −14, poškodí hrad −8. | 17.4 |
 | 175 | Lich | 7 | L | Zaútočí za 8, zamíchá 3 Kostlivce. Aura (∞): útok Kostlivců +4. |  |
+| B06 | Krevní pečeť *(jen vložená)* | 7 | L | Ukradni 4 hradu. Kletba (3): ukradne 3 hradu. |  |
 | C30 | Chrám chaosu | 7 | L | Doly chaosu +2. | 9.0 |
 | 099 | Temný přenos | 8 | E | Ukradni 10 hradu. | 20.0 |
 | 128 | Archmág ⚡ | 9 | L | Lízni 3 karty. Všechny karty v tvé ruce zlevní o 2. [Combo] |  |
@@ -228,12 +238,14 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 157 | Cech stavitelů | 4 | R | Aura (3): hradby +7. |  |
 | 190 | Runový kameník | 4 | E | Hradby +5. Rozhodnutí: Vyber si 1 auru a spusť ji. |  |
 | 191 | Prokletá brána | 4 | E | Hradby +8. Aura (2): když soupeř zaútočí, dostane náhodnou kletbu (1× za tah). |  |
+| B01 | Ohnivý kruh *(jen vložená)* | 4 | E | Hradby +9. Aura (2): zaútočí za 3. |  |
 | 018 | Mohutná věž | 5 | R | Hradby +15. | 10.5 |
 | 062 | Obranná aliance | 5 | R | Hradby +7, hrad +5, kámen +2. | 11.4 |
 | 063 | Věž strážní | 5 | R | Hradby +11, důl kamene +1. | 12.2 |
 | 086 | Zednická rota | 5 | R | Hradby +8, hrad +6. | 12.2 |
 | 182 | Hradní kaple | 5 | R | Hrad +9. Zruší všechny kletby na tobě. |  |
 | 183 | Strážní věže | 5 | R | Hradby +13. Kletba (2): soupeř ztratí 3 útoku. |  |
+| B07 | Sinisterova pomoc *(jen vložená)* | 5 | L | Hrad +9. Aura (2): hrad +3. |  |
 | 032 | Citadela | 6 | R | Hrad +13. | 14.3 |
 | 082 | Masivní zeď | 6 | R | Hradby +18. | 12.6 |
 | 087 | Pevnost | 6 | R | Hradby +10, hrad +8. | 15.8 |
@@ -243,6 +255,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 151 | Živá hradba | 7 | L | Zboří své hradby a zaútočí za ně. / Zahození: hradby −8. |  |
 | 139 | Pohlcení hradeb | 8 | L | Převede všechny hradby na hrad. / Zahození: hrad −8. |  |
 | 148 | Obléhací věž | 8 | E | Hradby +12, zaútočí za 10. | 18.4 |
+| 200 | Poslední svého rodu | 8 | L | Pokud v balíčku nemáš dvě stejné karty, nastav svůj hrad a hradby na počáteční hodnoty. |  |
 | 149 | Katedrála | 9 | E | Hrad +15. Lízni 2 karty. | 22.5 |
 | 060 | Chrám | 10 | E | Hrad +18, kámen +2. | 20.8 |
 | 096 | Nedobytná pevnost | 10 | L | Hradby +18, hrad +8. | 21.4 |
@@ -272,8 +285,10 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | 114 | Chaotický mudrc ⚡ | 3 | R | Rozhodnutí: Vyber si 1 kartu CHAOS ze hry. Zlevni ji o 2. [Combo] |  |
 | 133 | Zamořené krysy | 3 | E | Zamíchá 3× Zamořená Krysa do soupeřova balíčku. |  |
 | 134 | Zamořená Krysa *(jen vložená)* | 3 | C | Bez efektu. / Zahození: hrad i hradby −4. |  |
+| B04 | Živým vstup zakázán *(jen vložená)* | 3 | E | Znič 1 náhodnou kartu ze soupeřovy ruky. Kletba (1): jen 1 karta za tah. |  |
 | C17 | Telekineze | 3 | E | Ukradni 1 náhodnou kartu ze soupeřovy ruky. |  |
 | C32 | Vzájemná zkáza | 3 | E | Poškodí hrad −10, vlastní hrad −10. | 2.0 |
+| B09 | Budeme si hrát *(jen vložená)* | 4 | E | Zamíchej 2 BOMBY do soupeřova balíčku. Dostaneš 2 Kostlivce do ruky. |  |
 | C07 | Chaotický štít | 4 | R | Hradby +17. | 11.9 |
 | C11 | Chaos a řád | 4 | R | Hrad +8, hradby +8. | 14.4 |
 | C19 | Spálená knihovna | 4 | E | Znič 2 náhodné karty ze soupeřovy ruky. |  |
@@ -284,16 +299,22 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C50 | Mor | 4 | R | Poškodí hrad −5. Kletba (3): hrad −3. |  |
 | C51 | Propadlina | 4 | R | Poškodí hrad −6. Kletba (3): hradby −6. |  |
 | 185 | Temný kodex | 5 | L | Dostaneš do ruky 2 náhodné karty kleteb. Aura (∞): tvé kletby vydrží o 1 kolo déle. |  |
+| B14 | Vysátá duše *(jen vložená)* | 5 | E | Ukradni 1 náhodnou kartu ze soupeřovy ruky. Ukradni 4 hradu. |  |
+| B16 | Absolutní moc *(jen vložená)* | 5 | L | Vlastní hrad −6. Důl magie, útoku i kamene +1. Aura (2): poškození +3. |  |
 | C08 | Zázrak chaosu | 5 | L | Hrad +15. | 16.5 |
 | C13 | Sabotáž | 5 | E | Znič 1 důl magie. Kletba (2): soupeřův důl magie nevyrábí. |  |
 | C14 | Ničení kamenolomu | 5 | E | Znič 1 důl kamene. Kletba (2): soupeřův důl kamene nevyrábí. |  |
 | C15 | Zákeřnost | 5 | E | Znič 1 důl útoku. Kletba (2): soupeřův důl útoku nevyrábí. |  |
 | C18 | Krádež osudu | 5 | L | Ukradni 2 náhodné karty ze soupeřovy ruky. |  |
 | 184 | Sinister | 6 | L | Zaútočí za 8. Sešle na soupeře 3 náhodné kletby. |  |
+| B08 | Morová cela *(jen vložená)* | 6 | E | Poškodí hrad −6. Zamíchej 2 Zamořené krysy do soupeřova balíčku. Kletba (3): hrad −3. |  |
 | C05 | Chaotický výbuch | 6 | E | Poškodí hrad −14. | 18.2 |
 | C06 | Bouře chaosu | 6 | E | Zaútočí za 20. | 20.0 |
 | C46 | Entropická vlna | 6 | R | Poškodí hrad −7, soupeř ztratí 3 od každého zdroje. | 13.9 |
 | 186 | Prokletá koruna | 7 | L | Sešle na soupeře kletbu. Zamíchá 3 kletby do balíčku. Aura (∞): tvé kletby jsou 2× silnější. |  |
+| B13 | Čtyři akolyté *(jen vložená)* | 7 | E | Hrad +5. Poškodí hrad −5. Sešle na soupeře náhodnou kletbu. Kletba (2): poškození −3. |  |
+| B15 | Ash'tor in'ferno *(jen vložená)* | 7 | L | Poškodí hrad −11. Ukradni 2 od každého zdroje. | 21.5 |
+| B20 | Z jiné dimenze *(jen vložená)* | 7 | E | Zaútočí za 11. Ukradne soupeři 1 kartu z ruky. |  |
 | C09 | Chaotická krize | 7 | L | Kletba (2): žádný soupeřův důl nevyrábí. |  |
 | C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (2): soupeřovy doly magie a kamene nevyrábí. |  |
 | C20 | Prázdná mysl | 7 | L | Znič 3 náhodné karty ze soupeřovy ruky. |  |

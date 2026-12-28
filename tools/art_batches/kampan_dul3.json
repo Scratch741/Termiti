@@ -1,0 +1,35 @@
+[
+ {
+  "art": "dominor_obsidian",
+  "title": "Obsidián, strážce ruin",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of an ancient stone guardian golem built from cracked dark obsidian blocks, square heavy head with one small glowing red eye, angular carved patterns on the chest, broad shoulders, moss and hanging vines on it, a forgotten miner's pickaxe stuck in its shoulder, behind it a dark overgrown underground ruin with one torch. Ancient, silent, menacing. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_ruiny",
+  "title": "Bojiště v prastarých ruinách pod dolem",
+  "prompt": "Wide empty battlefield in a huge dark underground cavern with ancient overgrown ruins, broken pale stone stairs and low walls, square stone pillars, long green vines hanging from the ceiling, a few small torches on stone posts, on the left a rough hole broken through the wall with wooden mine beams and scattered pickaxes. Broad flat mossy stone floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_orci_tabor",
+  "title": "Bojiště v orčím táboře",
+  "prompt": "Wide empty battlefield inside an orc war camp at night, sharp dark wooden palisade, two rough watchtowers with ragged red roofs, plain red cloth banners without any emblem, big animal skulls on rocks, in the far middle a crude stone bastion with a pool of glowing lava at its foot, dry yellow grass, on the right a cave entrance of a gold mine. Broad flat trampled ground across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

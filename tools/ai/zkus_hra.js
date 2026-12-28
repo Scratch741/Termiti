@@ -1,0 +1,4 @@
+const S=require('./sim.js'),H=require('./hra.js'),{PRESET,names}=require('./decks.js');let bad={},n=0,h=0,t=0,w={};const st={};
+const p=(g,s)=>{const m=H.tah(g,s);const y=S.clone(g);n++;if(m&&m[0]!=='E'&&!S.act(y,s,m)){const c=g.state[s].hand.find(c=>c.id===m[1]);const k=m[0]+' '+(c?c.name:g.pendingDecision?.effect.type)+' '+JSON.stringify(y.err);bad[k]=(bad[k]||0)+1}if(m[0]==='R'){const k=g.pendingDecision.effect.type+(m[1]===null?' NULL':' ok');st[k]=(st[k]||0)+1}return m};
+const e=Date.now()+5000;while(Date.now()<e){const a=names[Math.random()*names.length|0],b=names[Math.random()*names.length|0];const g=S.newGame(PRESET[a],PRESET[b],'normal',['extra_castle','extra_wall'],['extra_castle','extra_wall'],Math.random()<.5?{unava:true}:null);const r=S.playOut(g,{A:p,B:p});h++;t+=g.turnNumber;w[r]=(w[r]||0)+1}
+S.realLog({her:h,tahu:n,kol:t/h,w,bad,st,nezname:[...H.nezname]});

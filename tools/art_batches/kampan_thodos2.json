@@ -1,0 +1,71 @@
+[
+ {
+  "art": "thodos_domobrana",
+  "title": "Domobrana",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a brutish island militia guard, scarred broken nose, dented iron kettle helmet too low over the eyes, thick padded gambeson, holding a heavy halberd close to the face. Palette: iron grey, dull mustard, cold morning light from the left. Grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a wooden palisade gate in fog."
+ },
+ {
+  "art": "thodos_rybar",
+  "title": "Rybář",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a sinister fisherman in a black oilskin hood, weathered hard face with a grey-streaked short beard, one milky eye, a huge rusted iron fishing hook held over his shoulder, wet nets. Palette: dark teal, rust, pale grey sky light. Grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a stormy sea and a rotten pier."
+ },
+ {
+  "art": "thodos_knez",
+  "title": "Kněz",
+  "count": 4,
+  "styles": [],
+  "prompt": "Low angle portrait of a cult priest smiling with thin lips, white and gold ceremonial hood hiding his eyes completely, green light shining from below on his chin and hands, a black iron pendant shaped like an eye. Palette: dirty white, gold, venom green, black. Grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a night sky with green smoke rising."
+ },
+ {
+  "art": "sc_domobrana",
+  "title": "Scénka Domobrana",
+  "count": 4,
+  "styles": [],
+  "prompt": "At a wooden palisade gate a militia guard in a dented helmet holds a long parchment and stares at it helplessly, scratching his helmet, a second guard peeks over his shoulder at the parchment; a player seen from behind, a figure in a plain black medieval hooded travelling cloak stands in front of them with soot and small embers on the cloak. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ },
+ {
+  "art": "sc_rybar",
+  "title": "Scénka Rybář",
+  "count": 4,
+  "styles": [],
+  "prompt": "On a rotten wooden pier in a storm a stern fisherman in a black oilskin hood holds out his open palm demanding payment, a huge rusty hook in the other hand; a player seen from behind, a figure in a plain black medieval hooded travelling cloak stands in front of him; behind them a damaged wooden ship at sea. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ },
+ {
+  "art": "sc_knez",
+  "title": "Scénka Kněz",
+  "count": 4,
+  "styles": [],
+  "prompt": "At night a cult priest in a white and gold hood conducts a choir of villagers in white robes kneeling around a stone well that shines bright green, like a cheerful conductor with both hands raised; one villager in front holds a song book upside down; a player seen from behind, a figure in a plain black medieval hooded travelling cloak stands on the left and watches. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ },
+ {
+  "art": "mezihra_denik",
+  "title": "Mezihra deník",
+  "count": 4,
+  "styles": [],
+  "prompt": "Inside a dark cave a player seen from behind, a figure in a plain black medieval hooded travelling cloak kneels beside a dying ring of embers and reads an open worn diary, a large scorched round shield and a red helmet lie on the ground next to it; through the cave mouth far away villagers with torches celebrate and a sickly green glow lights the night sky behind them. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ }
+]

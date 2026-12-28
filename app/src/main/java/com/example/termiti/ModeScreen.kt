@@ -178,6 +178,17 @@ private fun ModePage(
                 ModeStat(R.drawable.trophy_icon, goal + castleUp, s.modeGoal, Modifier.weight(1.15f))
             }
         }
+        // Soupeř: běžná AI, nebo Mistr (AiSearch); volba platí pro oba offline módy
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = H * 0.115f + 60.dp).width(236.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(s.modeOpponent.uppercase(), color = Color(0xFFCDB68A), fontFamily = ObsNum, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(false to s.modeOpponentNormal, true to s.modeOpponentMaster).forEach { (master, label) ->
+                    ObsButton(label, Modifier.weight(1f).height(32.dp), primary = GameSettings.masterAi == master, fontSize = 12.sp, paddingH = 4.dp) {
+                        SoundManager.playMenuTap(); GameSettings.updateMasterAi(master)
+                    }
+                }
+            }
+        }
         ObsButton(
             s.play, Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = H * 0.115f).width(236.dp).height(50.dp),
             primary = true, fontSize = 22.sp, onClick = onPlay

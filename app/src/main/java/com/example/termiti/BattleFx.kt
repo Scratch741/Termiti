@@ -1,5 +1,7 @@
 package com.example.termiti
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -369,6 +371,34 @@ internal class Bld(private val e: BattleFx, val wall: Boolean, val flip: Boolean
         ?: List(7) { surf(.3, .7, .3, .85) }
 }
 
+/**
+ * Postupné líznutí karty, která pak zlevní celou ruku (Archmág). Hra a animace na sebe čekají navzájem:
+ * líznutí na [wanted] (animace karty už běží), zlevnění na [done] (všechny karty jsou v ruce).
+ */
+internal class HandDraw {
+    @Volatile var wanted = false
+    @Volatile var done = false
+}
+
+/**
+ * Ceny v mé ruce během Archmágovy animace: pravidla už zlevnila, ale karta ukazuje starou cenu,
+ * dokud do ní neuhodí blesk. Zásahy jdou zleva doprava, takže stačí počet zasažených karet [hit].
+ */
+internal object HandPrices {
+    /** Nejdelší čekání na zásah – kdyby se animace nedohrála, ceny se ukážou samy. */
+    const val MAX_MS = 9_000L
+    /** Změna ceny, která se ještě neukázala (záporná = sleva); 0 = nic se nezdržuje. */
+    var off by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    private var hit by androidx.compose.runtime.mutableIntStateOf(0)
+    fun hold(change: Int) { hit = 0; off = change }
+    fun strike(idx: Int) { if (off != 0 && idx >= hit) hit = idx + 1 }
+    fun release() { off = 0; hit = 0 }
+    /** Karta tak, jak ji má ruka na místě [idx] ukázat. Karta bez slevy (líznutá později) se nemění. */
+    fun shown(card: Card, idx: Int): Card =
+        if (off < 0 && idx >= hit && card.costModifier <= off) card.copy(costModifier = card.costModifier - off) else card
+}
+
 /** Kdy nejpozději dopadne právě běžící efekt – tah AI na něj počká (viz GameViewModel). */
 internal object BattleFxClock {
     @Volatile private var until = 0L
@@ -389,11 +419,16 @@ internal object BattleFxClock {
         while (fatigueFlying && left > 0) { kotlinx.coroutines.delay(16L); left -= 16L }
         fatigueFlying = false
     }
-    /** Počká, až doběhnou VŠECHNY animace. true = nějaká opravdu běžela. */
-    suspend fun awaitIdle(max: Long = 14_000L): Boolean {
+    /** Hráč právě líže kartou, která pak zlevní ruku (viz [HandDraw]). */
+    @Volatile var handDraw: HandDraw? = null
+    /**
+     * Počká, až doběhnou VŠECHNY animace. true = nějaká opravdu běžela.
+     * S [draw] skončí i ve chvíli, kdy na líznuté karty čeká animace zahrané karty – jinak by čekaly na sebe navzájem.
+     */
+    suspend fun awaitIdle(max: Long = 14_000L, draw: HandDraw? = null): Boolean {
         kotlinx.coroutines.delay(120L)      // bojiště musí kartu nejdřív uvidět
         var left = max; var any = false
-        while ((busy || acting || pending > 0) && left > 0) { any = true; kotlinx.coroutines.delay(40L); left -= 40L }
+        while ((busy || acting || pending > 0) && draw?.wanted != true && left > 0) { any = true; kotlinx.coroutines.delay(40L); left -= 40L }
         return any
     }
     /** Konec hry: počká, až poslední efekt CELÝ doběhne a stavba dopadne (výsledek ho nesmí překrýt). */

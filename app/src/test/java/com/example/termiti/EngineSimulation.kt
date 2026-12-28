@@ -207,9 +207,38 @@ class EngineSimulation {
     private val weakSide = ThreadLocal<PlayerState?>()
     @Volatile private var weakP = 0.0
 
+    /** Odběr pozic před každou volbou AI (viz [aiPositions]). */
+    private var positionDump: ((PlayerState, PlayerState, GameState, Boolean) -> Unit)? = null
+
+    /**
+     * Pozice pro kontrolu mostu k Mistrovi: AI_POSITIONS=<soubor> zapíše řádky JSON {p: pozice, h: co jde zahrát, ...},
+     * `node tools/ai/zkus_most.js <soubor>` ověří, že pravidla serveru vidí totéž.
+     */
+    @Test
+    fun aiPositions() {
+        val path = System.getenv("AI_POSITIONS") ?: return
+        val out = java.io.File(path).bufferedWriter()
+        var n = 0
+        positionDump = { me, opp, gs, canDiscard ->
+            n++
+            val g = if (me === gs.aiState) gs else gs.copy(playerWinTarget = gs.aiWinTarget, aiWinTarget = gs.playerWinTarget)
+            val p = AiSearchCodec.position(me, opp, g, allCards, false, canDiscard, false, false, 0)
+            val playable = me.hand.filter { it.isXCost || (me.resources[it.costType] ?: 0) >= it.effectiveCost }
+            out.write(org.json.JSONObject().put("p", p).put("h", org.json.JSONArray(playable.map { it.id }))
+                .put("ceny", org.json.JSONObject(me.hand.associate { it.id to it.effectiveCost }))
+                .put("typy", org.json.JSONObject(me.hand.associate { it.id to it.type })).toString() + "\n")
+        }
+        val decks = PRESET_DECKS.map { it.second }
+        repeat(150) { i -> playGame(decks[i % decks.size], decks.random()) }
+        positionDump = null
+        out.close()
+        println("pozic $n")
+    }
+
     private fun chooseAction(me: PlayerState, opp: PlayerState, gs: GameState, canDiscard: Boolean, oppWaited: Boolean): AiAction {
         // Cíle stavby se v kampani liší: první = můj, druhý = soupeřův
         val (mine, his) = if (me === gs.aiState) gs.aiWinTarget to gs.playerWinTarget else gs.playerWinTarget to gs.aiWinTarget
+        positionDump?.invoke(me, opp, gs, canDiscard)
         val c = aiChooseAction(me, opp, mine, his, canDiscard = canDiscard, playerWaited = oppWaited)
         if (c !is AiAction.Play || weakSide.get() !== me || Random.nextDouble() >= weakP) return c
         val playable = me.hand.filter { !it.isPlaceholder && (it.isXCost || (me.resources[it.costType] ?: 0) >= it.effectiveCost) }
@@ -1476,6 +1505,7 @@ class EngineSimulation {
             it.resources[ResourceType.MAGIC] = o.aiStartMagic
             it.resources[ResourceType.ATTACK] = o.aiStartAttack
             it.resources[ResourceType.STONES] = o.aiStartStones
+            it.nextPhase = o.phase2
             it.deck.addAll(cards(o.deckCardCounts)); it.drawCards(o.aiStartHandSize.coerceIn(1, 10))
         }
         return playStates(player, ai, o.winTarget, o.aiWinTarget, onPlay)
@@ -1507,7 +1537,10 @@ class EngineSimulation {
                 val opps = loc.opponents.filter { o -> keys.any { it == "all" || loc.id.startsWith(it) || o.id.startsWith(it) } }
                 if (opps.isEmpty()) continue
                 out.appendLine("── ${loc.name}")
-                for (o in opps) {
+                // ENGINE_SIM_PHASES="48/0/0;36/30/10" = varianty druhé fáze (hrad / hrad po vstání / hradby po vstání, 0 = bez ní)
+                val variants = System.getenv("ENGINE_SIM_PHASES")?.split(';')?.map { v -> v.split('/').map { it.trim().toInt() } }
+                for (o in if (variants == null) opps else opps.flatMap { o -> variants.map { (c, c2, w2) ->
+                    o.copy(name = "$c/$c2/$w2", aiCastle = c, phase2 = if (c2 == 0) null else BossPhase(c2, w2, o.phase2?.mines ?: emptyMap())) } }) {
                     val plays = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicIntegerArray>()
                     val perDeck = decks.map { (name, d) ->
                         name to pool.submit<DoubleArray> {

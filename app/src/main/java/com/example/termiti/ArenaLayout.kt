@@ -90,7 +90,7 @@ import androidx.compose.ui.unit.sp
 //   ┌ portrét + suroviny (já) ──── ruka soupeře (vějíř) ──── suroviny + portrét (soupeř) ┐
 //   │ hrad + hradba              zahraná karta              hradba + hrad                 │
 //   │ medailony životů                                      medailony životů              │
-//   └ ☰  Log ─────────────── moje ruka (vějíř, klepnutím přiblížit) ──── kolo / Konec tahu ┘
+//   └ ☰  Log ─────────────── moje ruka (vějíř, klepnutím přiblížit) ─────── Konec tahu ┘
 
 /** Barva strany: tyrkysová = já, rudá = soupeř. */
 internal fun arenaSideColor(isPlayer: Boolean) = if (isPlayer) TealLight else Color(0xFFFF6A5E)
@@ -656,12 +656,12 @@ fun ArenaOpponentCorner(
 
 /**
  * Medailon životů pod patou hradu / hradby: bronzový prstenec, obsidiánový střed, číslo v barvě
- * strany, pod ním cíl (výhra / maximum hradby) a dole na prstenci ikona hradu nebo hradby.
+ * strany, pod ním cíl (výhra / maximum hradby).
  * Visí celý pod stavbou – nic z ní nezakrývá.
  */
 @Composable
 internal fun ArenaHpMedallion(
-    value: Int, max: Int?, isPlayer: Boolean, @DrawableRes iconRes: Int,
+    value: Int, max: Int?, isPlayer: Boolean,
     size: Dp, modifier: Modifier = Modifier
 ) {
     val side = arenaSideColor(isPlayer)
@@ -692,10 +692,6 @@ internal fun ArenaHpMedallion(
             )
             if (max != null) Text("/$max", style = arenaText((size.value * 0.18f).sp, ObsTextMuted))
         }
-        Image(
-            painterResource(iconRes), contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomCenter).offset(y = size * 0.28f).size(size * 0.46f)
-        )
     }
 }
 
@@ -778,8 +774,8 @@ private fun MenuBarsIcon(color: Color) {
 }
 
 /**
- * Kamenná zeď dole přes celou šířku. Posunutá o 14 dp níž (horní hrana nesmí zakrývat ikonu
- * na spodku medailonů hradu a hradby) a oříznutá na herní plochu: na tabletu by jinak přečnívala
+ * Kamenná zeď dole přes celou šířku. Posunutá o 14 dp níž (horní hrana nesmí zakrývat medailony
+ * hradu a hradby) a oříznutá na herní plochu: na tabletu by jinak přečnívala
  * do černého pruhu, byla by vyšší než na telefonu a tlačítka by neseděla na jejím středu.
  */
 @Composable
@@ -811,11 +807,10 @@ fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier =
  * Konec tahu (vpravo dole) – zároveň ukazatel, kdo je na tahu (jako v HS): kamenná deska
  * v bronzovém rámu (arena_btn_end). Na mém tahu střed zevnitř žhne jantarem (pulzuje, bez
  * hratelné karty výrazněji) a nápis je zlatý; na tahu soupeře ztmavlá deska a tlumený nápis.
- * Pod nápisem číslo kola.
  */
 @Composable
 fun ArenaEndTurnButton(
-    label: String, round: String?, active: Boolean, glow: Color,
+    label: String, active: Boolean, glow: Color,
     onClick: (() -> Unit)?, modifier: Modifier = Modifier,
     /** Hráč už nemá co zahrát → tlačítko výrazněji pulzuje (napověda jako v HS). */
     hint: Boolean = false
@@ -875,17 +870,11 @@ fun ArenaEndTurnButton(
                 }
             }
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    label.uppercase(), maxLines = 1,
-                    style = obsLabelStyle(13.sp, if (active) Color(0xFFFFE2A8) else ObsTextMuted, 0.8.sp)
-                        .copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 2f), 6f))
-                )
-                if (round != null) Text(
-                    round.uppercase(), maxLines = 1,
-                    style = obsLabelStyle(8.sp, if (active) BronzeLight else ObsTextMuted.copy(alpha = 0.8f), 1.sp)
-                )
-            }
+            Text(
+                label.uppercase(), maxLines = 1,
+                style = obsLabelStyle(13.sp, if (active) Color(0xFFFFE2A8) else ObsTextMuted, 0.8.sp)
+                    .copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 2f), 6f))
+            )
         }
     }
 }

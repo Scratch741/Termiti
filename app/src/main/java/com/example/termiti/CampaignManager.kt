@@ -12,10 +12,11 @@ import org.json.JSONObject
 object CampaignManager {
 
     private const val PREFS_NAME    = "termiti_campaign"
-    private const val KEY_DEFEATED  = "defeated_opponents"   // JSONArray stringů
+    private const val KEY_DEFEATED  = "defeated_v2"          // nová kampaň 2026-12: postup od začátku; JSONArray stringů
     private const val KEY_REWARDED  = "rewarded_opponents"   // JSONArray stringů
     private const val KEY_UNLOCKALL = "debug_unlock_all"     // Boolean
-    private const val KEY_PROLOGUE  = "prologue_seen"        // Boolean
+    private const val KEY_PROLOGUE  = "prologue_seen_v2"     // Boolean
+    private const val KEY_SEEN      = "seen_scenes"          // Set<String>: scénky (id soupeře) a mezihry (mz_<klíč>)
 
     private var prefs: SharedPreferences? = null
 
@@ -40,6 +41,16 @@ object CampaignManager {
 
     /** Prolog kampaně už hráč viděl (sám se ukáže jen jednou). */
     val prologueSeen: Boolean get() = prefs?.getBoolean(KEY_PROLOGUE, false) ?: true
+    /** Scénku nebo mezihru už hráč viděl (sama se ukáže jen jednou). */
+    fun isSeen(key: String): Boolean = prefs?.getStringSet(KEY_SEEN, emptySet())?.contains(key) ?: true
+    fun markSeen(key: String) {
+        val p = prefs ?: return
+        p.edit().putStringSet(KEY_SEEN, p.getStringSet(KEY_SEEN, emptySet()).orEmpty() + key).apply()
+    }
+    /** Mezihra po výhře nad [opponentId], kterou hráč ještě neviděl. */
+    internal fun pendingInterlude(opponentId: String): Interlude? =
+        CAMPAIGN_INTERLUDES.firstOrNull { it.after == opponentId && !isSeen("mz_${it.id}") }
+
     fun markPrologueSeen() { prefs?.edit()?.putBoolean(KEY_PROLOGUE, true)?.apply() }
 
     /**
@@ -87,6 +98,9 @@ object CampaignManager {
     }
 
     // ── Aktualizace ──────────────────────────────────────────────────────────
+
+    /** Okamžitá výhra nad soupeřem kampaně – jen v testovací aplikaci (balíček .debug), ve verzi pro hráče nikdy. */
+    val debugWin: Boolean = BuildConfig.APPLICATION_ID.endsWith(".debug")
 
     /** Označí soupeře jako poraženého. */
     fun markDefeated(opponentId: String) {

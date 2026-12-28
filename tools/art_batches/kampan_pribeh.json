@@ -1,0 +1,227 @@
+[
+ {
+  "art": "pribeh_postava_kapi",
+  "title": "V kápi",
+  "count": 4,
+  "prompt": "Mysterious bust portrait of a lone hooded traveller in a worn dark medieval travelling cloak, the face completely hidden in black shadow under the hood, one raised open palm in front of the chest with a small rune glowing violet in the skin, the glow lighting the edge of the hood, thick grey smoke and falling ash behind. No throne, no staff. Palette: smoke grey, black, violet glow. Game avatar portrait: readable hood silhouette, single figure, no teal, no text, no border.",
+  "alt": [
+   "Three-quarter view of a hooded figure in a torn dark medieval travelling cloak stepping out of a wall of smoke, the face only darkness, one hand resting on a broken wooden ship's wheel, the other palm open with a glowing violet rune, a burning city blurred far behind. Palette: ash grey, ember orange far behind, violet rune. Game avatar portrait: readable hood silhouette, single figure, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_baal",
+  "title": "Baal",
+  "count": 4,
+  "prompt": "Waist-up portrait of a smiling oriental merchant with oiled dark beard and rich crimson and gold robe behind a small stall of jars, holding up a tiny glass vial of blood between two fingers, his friendly eyes glowing faintly red, and on the rock wall behind him his huge shadow has curved demon horns. Warm lamp light. Palette: crimson, gold, brown shadow. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a charming merchant with a wide too-friendly smile and slit-pupil red eyes, a hooded travelling cloak falling off his shoulder and revealing charred demonic skin and horns growing through his turban, a vial of glowing blood in his ringed hand. Lava light from below. Palette: wine red, gold, black. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "thodos_bash",
+  "title": "Bash",
+  "count": 4,
+  "prompt": "Waist-up portrait of a huge undead pig-headed brute, half rotten boar face with tusks and one bare cheekbone, tired sad eyes, wearing worn red leather armour, holding a round wooden shield and a glowing smouldering staff, a ring of fire burning around him in a dark sea cave. He looks weary, not evil. Palette: red leather, fire gold, dark wet stone. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up portrait of a weary undead boar-headed warrior in red leather armour, one eye clouded, scars, sitting in a sea cave behind his shield, a small leather diary on his knee, firelight on his tusks, daylight of the sea through the cave mouth behind. Palette: red, warm fire, pale sea light. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_blackhand",
+  "title": "Blackhand",
+  "count": 4,
+  "prompt": "Low-angle portrait of a massive boar-faced demon guardian in jet-black plate armour, stretching his right hand towards the viewer, the hand black as coal and cracked, wrapped in dark purple flames, tusks and burning white eyes, a bundle of old letters tucked in his belt, a black iron door behind him. Palette: coal black, dark purple flames, iron grey. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Side portrait of a boar-faced demon knight in black spiked armour looking down at his own coal-black burning right hand, dark flames licking his face with cold violet light, crimson hell glow far behind. Palette: black, violet, deep crimson. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_plaguemaster",
+  "title": "Plaguemaster",
+  "count": 4,
+  "prompt": "Waist-up portrait of a skeletal plague lord in ragged violet robes and purple armour, yellowed skull with a stitched leather mouth mask, raising a rusty two-handed axe, sickly yellow-green plague smoke pouring from his sleeves, rats on his shoulders, a huge gate of hell behind him. Palette: violet, sickly yellow-green, rust. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a skull in a deep violet hood, yellow-green fumes streaming from the eye sockets and teeth, a chipped axe blade across the frame, flies and rats in the haze. Palette: violet, mustard yellow, bone. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_laciel",
+  "title": "Laciel",
+  "count": 4,
+  "prompt": "Portrait of an old horned boar-faced demon father in rich dark red armour and an apron of leather, shaping a small half-finished clay-and-ember demon with his ash-covered fingers like a potter, rows of little unfinished demons drying on a shelf behind him, forge light. Palette: dark red, ember orange, ash grey. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Low-angle portrait of a horned boar-faced demon lord in red armour raising both hands over a pit of fire, small imps climbing out of the flames beneath his palms, proud fatherly look. Palette: blood red, bright flame yellow, black. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "drakhar_smrtonos",
+  "title": "Smrtonoš",
+  "count": 4,
+  "prompt": "Dramatic low-angle portrait of a grinning skeleton in a black robe and black armour, the skull lit by one cold white candle, holding a heavy cleaver-like axe on his shoulder, standing in the doorway of a study with tall bookshelves. Palette: black, candle white, old parchment brown. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a skeleton officer in black behind a massive desk, bony fingers folded, an hourglass running out in front of him, a single candle lighting the skull from the side. Palette: black, warm candle yellow, mahogany. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "les_damien",
+  "title": "Damien",
+  "count": 4,
+  "prompt": "Waist-up portrait split in two lights: a horned young demon warlock with a cruel handsome face hurling a bolt of black-red dark magic, on his left a lush sunlit green forest, on his right the same forest burned to red ash and embers. Palette: leaf green against burnt red. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Portrait of a horned demon warlock kneeling and pressing his palm to mossy ground, red burning cracks spreading from the hand and turning green grass to cinders, malicious smile up at the viewer. Palette: moss green, ember red, black. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "drakhar_efrit",
+  "title": "Efrít",
+  "count": 4,
+  "prompt": "Portrait of a creature made of living fire, a blazing yellow face with hollow white-hot eyes and a mischievous grin, golden rods of metal orbiting around its burning body, sitting among burning books in an old library, pages flying. Palette: bright yellow, orange, dark wood brown. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a fire elemental reading a burning book held in flaming hands, sparks and burning letters rising around its glowing face, tall library shelves behind. Palette: golden fire, white-hot core, dark brown. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_azazel",
+  "title": "Azazel",
+  "count": 4,
+  "prompt": "Side view of a tall skeletal archer in crimson armour and a tattered red cape on a volcanic rock ledge, drawing a black bow with three burning arrows at once, vain proud tilt of the skull, yellow smoky sky. Palette: crimson, sulphur yellow, bone. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up over the bow: a skeletal archer's skull in a crimson helmet with plume, one eye socket burning red behind the drawn arrow pointing past the viewer. Palette: crimson, bone, sulphur yellow haze. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_hollow",
+  "title": "Hollow",
+  "count": 4,
+  "prompt": "Frontal portrait of an ornate golden suit of armour with nobody inside: through the open visor and the neck gap only empty blackness, one gauntlet pounding the dented golden breastplate, dust and light rays in a red stone hall. Palette: polished gold, empty black, deep red. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Bust of an empty golden royal armour, the helmet floating slightly above the collar with nothing but black void between, faint smoke leaking out, torchlight reflections. Palette: gold, black, dull crimson. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_corpsemaker",
+  "title": "Corpsemaker",
+  "count": 4,
+  "prompt": "Waist-up portrait of a fat grinning undead butcher in a purple apron and purple leather armour, stitches across his grey face, a big needle with thread behind his ear, holding a cleaver axe and a stitched rag puppet, hooks and patchwork puppets hanging behind him, dim pink light, no gore. Palette: plum purple, grey skin, dirty pink. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a stitched grey undead tailor-butcher with button for one eye, threading a huge needle and smiling childishly, wearing purple, patchwork dolls around him. Palette: purple, sallow grey, warm lamp. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "gehenna_eternal",
+  "title": "Eternal",
+  "count": 4,
+  "prompt": "Monumental frontal portrait of an ancient undead guardian in white marble-like armour covered in cracks and cobwebs, withered calm face, pale glowing eyes, both hands on the hilt of a huge hammer resting on the ground, dust falling, cold white light from above. Palette: bone white, pale grey, faint gold. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a withered immortal knight in cracked white armour, cobwebs between helmet and shoulder, one eye glowing pale gold, half of the face turned to stone. Palette: white, chalk grey, pale gold. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_soulreaper",
+  "title": "Soulreaper",
+  "count": 4,
+  "prompt": "Portrait of a skeletal reaper in violet armour with a white napkin tied around his neck, holding an icy scythe, sniffing a small glowing pale blue soul flame like a gourmet tasting wine, frost on his jaw. Palette: icy blue, violet, black. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a hooded violet skeleton breathing in streams of pale blue souls, frost crystals growing on the scythe blade in front of the face. Palette: frost blue, violet, white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "drakhar_spektral",
+  "title": "Spektrál",
+  "count": 4,
+  "prompt": "Portrait of an undead boar-headed teacher in black armour standing at a blackboard with a pointer crackling with lightning, stern grin with tusks, small skeletons raising their hands from below the frame, electric white-green flashes. Palette: black, chalk white, acid green lightning. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of an undead boar-headed necromancer in black armour, both hands wreathed in branching white-green lightning that lights the rotten snout and tusks from below. Palette: black, electric pale green, white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_doomguard",
+  "title": "Doomguard",
+  "count": 4,
+  "prompt": "Low-angle portrait of a gigantic boar-faced demon in heavy red armour roaring with laughter, swinging a massive chain with a hook towards the viewer, lightning and falling rocks behind. Palette: brick red, lightning white, storm grey. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a laughing tusked demon in a spiked red helmet, chain wrapped around his fist, wide open mouth, dust of an avalanche behind. Palette: red, dusty beige, iron. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_infernal",
+  "title": "Infernal",
+  "count": 4,
+  "prompt": "Portrait of a stocky boar-faced demon soldier striking the stone ground with a flaming sword, sparks and flames flying up in front of his simple honest face, narrow stone bridge over lava behind him. Palette: lava orange, dark stone, rusty iron. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Frontal portrait of a boar-faced demon guard with a flaming sword resting on his shoulder and a dented iron helmet, dull stubborn look, stone bridge gate behind. Palette: orange flame, slate grey, rust. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "drakhar_stin_zla",
+  "title": "Stín zla",
+  "count": 4,
+  "prompt": "A living shadow standing in a moonlit school corridor among coats hanging on hooks, black silhouette with two narrow white eyes and a thin white grin, long clawed hand reaching across the whole frame to the viewer. Palette: moon silver, ink black. Game avatar portrait: eyes and grin clearly readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of an ink-black shadow face peeling off a pale plaster wall, two white slit eyes, wide thin smile, two dark blades crossed in front. Palette: pale plaster, ink black. Game avatar portrait: eyes clearly readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_okultistka",
+  "title": "Okultistka",
+  "count": 4,
+  "prompt": "Portrait of a middle-aged witch with round glasses, ink-stained fingers and wild red hair, licking her finger over an enormous spellbook, three small skulls floating around her head with green flames, purple smoke. Palette: poison green, plum, copper hair. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a red-haired occultist witch shouting a curse, green light from the open book lighting her face from below, runes and three skulls circling. Palette: vivid green, black, copper. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "les_imp",
+  "title": "Imp",
+  "count": 4,
+  "prompt": "Playful portrait of a tiny boar-snouted imp with big ears and a wicked grin squatting on a burning branch, holding a glowing ember in each hand, a small golden axe on his back, autumn forest catching fire. Palette: autumn orange, bark brown, golden sparks. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a small mischievous imp with a pig snout blowing on a glowing ember in his palm, eyes glittering, dark tree trunks and floating ash behind. Palette: ember orange, soot black, moss. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_abaddon",
+  "title": "Abaddon",
+  "count": 4,
+  "prompt": "Portrait of a skeletal field marshal in red armour with a general's cape and a burning sword planted in ash, stern skull with a red-hot crown, siege catapults burning on a grey plain behind him. Palette: ash grey, red, burning gold. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Side profile bust of a skeletal warlord in an ornate red helmet looking over a scorched plain at dawn, burning sword on his shoulder, a single green blade of grass in the ash in front. Palette: ash grey, dull red, pale dawn. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "dominor_ocelak",
+  "title": "Ocelák",
+  "count": 4,
+  "prompt": "Close-up of a giant iron golem with a round furnace burning in its chest behind iron bars, small calm glowing eyes in a riveted iron head, moss and dwarven runes on the shoulders, stone temple cave. Palette: iron grey, furnace orange, moss. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Low-angle portrait of an iron golem sitting cross-legged in front of an open prison door, its body on fire at the joints, heavy riveted hands on the knees. Palette: rusted iron, flame, sandstone. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "drakhar_prizrak",
+  "title": "Přízrak",
+  "count": 4,
+  "prompt": "Portrait of a skeletal commander ghost in orange battle armour, semi-transparent lower body, holding a bone sword raised as a signal, blue-white lightning in the night sky, rows of dead soldiers as faint shapes in the schoolyard behind. Palette: burnt orange, night indigo, white lightning. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a wailing skeletal phantom in an orange plumed helmet, translucent jaw wide open, storm behind. Palette: burnt orange, indigo, white. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "sopka_lucifer",
+  "title": "Lucifer",
+  "count": 4,
+  "prompt": "Portrait of an elegant skeletal king-warrior in immaculate shining golden armour, polishing a pauldron with a silk cloth, vain look, dark black flames around his shoulders, sunset over the sea. Palette: bright gold, black flame, rose sunset. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a golden-crowned skull with perfect golden armour, black fire burning in the eye sockets, mirror-like reflections of lava on the gold. Palette: gold, black, rose. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ },
+ {
+  "art": "dominor_vudce_orku",
+  "title": "Vůdce orků",
+  "count": 4,
+  "prompt": "Portrait of a big green orc chief with a broken tusk and a puzzled look, sitting in a gold mine entrance, one boot on a pile of gold nuggets he uses as a footstool, two axes behind his back, lantern light. Palette: olive green skin, gold, dark earth. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border.",
+  "alt": [
+   "Close-up of a scarred green orc chief biting a gold nugget and frowning in disappointment, an axe in the other hand, lantern light in a mine. Palette: olive green, gold, brown. Game avatar portrait: face clearly lit and readable even when small, single character, no teal, no text, no border."
+  ]
+ }
+]

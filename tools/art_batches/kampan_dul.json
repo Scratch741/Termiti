@@ -1,0 +1,35 @@
+[
+ {
+  "art": "dul_strelec",
+  "title": "Jeskynní střelec",
+  "count": 4,
+  "styles": [],
+  "prompt": "Close-up portrait of a skeletal archer aiming a drawn bow straight at the viewer, a glowing cyan arrow tip in the foreground, cracked miner helmet with a broken lantern, dusty ragged hood, one eye socket glowing cyan. Palette: dusty brown, bone, cyan. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is an abandoned mine tunnel with rotten wooden supports."
+ },
+ {
+  "art": "dul_netvor",
+  "title": "Jeskynní netvor",
+  "count": 4,
+  "styles": [],
+  "prompt": "Low angle portrait of a colossal cave monster made of grey rotten flesh grown together with boulders and gold ore, tiny sunken white eyes, huge underbite jaw, broken pickaxes stuck in its shoulders. Palette: stone grey, dull gold, dark brown, one warm lantern light from below. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a collapsed mine shaft with falling rubble."
+ },
+ {
+  "art": "dul_sluzebnik",
+  "title": "Služebník",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a gaunt undead cultist with a smooth faceless black stone mask, long torn dark burgundy robe, head tilted as if listening to someone, pale skeletal fingers held to where his ear should be, wisps of green smoke flowing away from him into the dark. Palette: burgundy, black, pale green. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is complete darkness with a faint tall shadow behind him."
+ },
+ {
+  "art": "sc_kan_netvor",
+  "title": "Scénka netvor",
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "In a collapsed old mine a colossal stone monster lies in a bed made of rubble with a huge ragged blanket pulled up to his chin and one small candle beside him, glaring with one open angry eye; in a freshly broken hole in the wall on the left stands a player seen from behind, a figure in a plain black medieval hooded travelling cloak holding a lantern. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

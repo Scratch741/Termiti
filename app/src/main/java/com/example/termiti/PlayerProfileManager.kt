@@ -82,7 +82,9 @@ object PlayerProfileManager {
      *                 ale žádná obecná herní odměna (XP/zlato) se nedává;
      *                 kampaň má vlastní systém odměn přes CampaignManager.claimReward.
      */
-    fun recordGameResult(win: Boolean, online: Boolean, campaign: Boolean = false, draw: Boolean = false): ProfileReward {
+    fun recordGameResult(win: Boolean, online: Boolean, campaign: Boolean = false, draw: Boolean = false, gameId: String? = null): ProfileReward {
+        // Stejný výsledek podruhé (návrat po výpadku, restart appky): nic nepřidávej
+        if (alreadyRewarded(gameId)) return ProfileReward(0, 0, 0, false, _profile?.level ?: 1)
         // Kampaňové hry nemají obecnou herní odměnu – ta je řešena přes claimReward
         val (xp, gold, gems) = if (campaign) Triple(0, 0, 0)
                                else PlayerProfile.rewardForResult(win, online)
@@ -94,7 +96,8 @@ object PlayerProfileManager {
             recentOnline = if (!online) before.recentOnline else (before.recentOnline + if (win) 'W' else if (draw) 'D' else 'L').takeLast(5),
             totalGames  = before.totalGames  + if (!campaign) 1 else 0,
             gold        = before.gold  + gold,
-            gems        = before.gems  + gems
+            gems        = before.gems  + gems,
+            rewardedGames = rememberGame(before.rewardedGames, gameId)
         )
         p = applyXp(p, xp)
         save(p)
@@ -118,6 +121,14 @@ object PlayerProfileManager {
             newLevel    = p.level
         )
     }
+
+    /** Odměna za tuhle online hru už je připsaná (uložená spolu s ní v profilu). */
+    fun alreadyRewarded(gameId: String?): Boolean = !gameId.isNullOrEmpty() && gameId in _profile?.rewardedGames.orEmpty()
+
+    internal fun rememberGame(games: List<String>, gameId: String?): List<String> =
+        if (gameId.isNullOrEmpty()) games else (games + gameId).takeLast(REWARDED_GAMES_KEPT)
+
+    private const val REWARDED_GAMES_KEPT = 20
 
     // ── Interní ──────────────────────────────────────────────────────────────
 

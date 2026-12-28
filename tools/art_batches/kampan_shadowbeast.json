@@ -1,0 +1,22 @@
+[
+ {
+  "art": "vyzva_shadowbeast",
+  "title": "Shadowbeast",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a towering beast made of living shadow in broken black plate armour, blackened horned skull face half dissolving into dark smoke, burning white violet eyes, a huge jagged dark sword in one hand and a cracked tower shield in the other, three pale ghostly copies of its own skull floating behind it. Terrifying, furious, not from this world. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "castle_background_shadowbeast",
+  "title": "Bojiště v jiné dimenzi",
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "prompt": "Wide empty battlefield in a nameless dark dimension, a broad round platform of black cracked stone floating in an endless void, faint blood red glowing cracks in the ground far away, three broken dark totems on the sides, a torn violet portal far in the middle, slow black smoke, no stars. Broad flat stone floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

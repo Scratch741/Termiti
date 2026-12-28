@@ -107,6 +107,50 @@ test('vstup do lobby s rozehranou hrou vrátí hráče do ní i se soupeřem, i 
   await b.next('GAME_OVER');
 });
 
+test('výsledek hry čeká na potvrzení a po něm už nepřijde', async () => {
+  let a = await join('Hana', { resultAck: true });
+  const b = await join('Ivan', { resultAck: true });
+  const { found } = await match(a, b);
+  drop(a);
+  await b.next('OPPONENT_AWAY');
+  b.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
+  await b.next('GAME_OVER');
+  const rating = [];
+  for (let i = 0; i < 2; i++) {           // appka zavřená dřív, než výsledek zpracovala → přijde znovu
+    a = await join('Hana', { resultAck: true });
+    assert.equal(a.welcome.inGame, false);
+    assert.equal((await a.next('GAME_RESUME')).opponentName, 'Ivan');
+    await a.next('GAME_STATE');
+    const over = await a.next('GAME_OVER');
+    assert.equal(over.gameId, found[0].gameId);
+    assert.equal(over.youWin, true);
+    rating.push(a.welcome.ratings.super_random.rating, a.welcome.ratings.super_random.wins);
+    if (i === 0) { a.send({ type: 'RESULT_ACK', gameId: 'jina-hra' }); await sleep(50); }
+    else { a.send({ type: 'RESULT_ACK', gameId: over.gameId }); await sleep(50); }
+    drop(a); await sleep(50);
+  }
+  assert.deepEqual(rating.slice(0, 2), rating.slice(2));   // rating se nepočítá znovu
+  a = await join('Hana', { resultAck: true });
+  await assert.rejects(a.next('GAME_OVER', 300));
+});
+
+test('starší appka dostane jen nedoručený výsledek a jen jednou', async () => {
+  let a = await join('Jana');
+  const b = await join('Karel');
+  await match(a, b);
+  drop(a);
+  await b.next('OPPONENT_AWAY');
+  b.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
+  await b.next('GAME_OVER');
+  a = await join('Jana');
+  assert.equal((await a.next('GAME_OVER')).youWin, true);
+  drop(a); await sleep(50);
+  a = await join('Jana');
+  await assert.rejects(a.next('GAME_OVER', 300));
+  drop(b); await sleep(50);
+  await assert.rejects((await join('Karel')).next('GAME_OVER', 300));   // tomu výsledek přišel hned
+});
+
 test('stejná pasivní schopnost se započítá jen jednou', async () => {
   const c = await join('Cyril', { activeAbilities: ['extra_castle', 'extra_castle'] });
   const d = await join('Dana', { activeAbilities: ['extra_wall', 'extra_wall', 'extra_castle'] });

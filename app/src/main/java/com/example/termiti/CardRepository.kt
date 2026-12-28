@@ -103,6 +103,7 @@ object CardRepository {
         "AddMine"             -> CardEffect.AddMine(resType(obj), obj.getInt("amount"))
         "BuildWall"           -> CardEffect.BuildWall(obj.getInt("amount"))
         "BuildCastle"         -> CardEffect.BuildCastle(obj.getInt("amount"))
+        "ResetCastleWall"     -> CardEffect.ResetCastleWall
         "ConvertWallToCastle" -> CardEffect.ConvertWallToCastle
         "AttackPlayer"        -> CardEffect.AttackPlayer(obj.getInt("amount"))
         "AttackWall"          -> CardEffect.AttackWall(obj.getInt("amount"))
@@ -218,6 +219,7 @@ object CardRepository {
 
     private fun parseCondition(obj: JSONObject): Condition = when (val t = obj.getString("type")) {
         "ResourceAbove"           -> Condition.ResourceAbove(resType(obj), obj.getInt("threshold"))
+        "UniqueDeck"              -> Condition.UniqueDeck
         "OpponentCursed"          -> Condition.OpponentCursed
         "WallAbove"               -> Condition.WallAbove(obj.getInt("threshold"))
         "WallBelow"               -> Condition.WallBelow(obj.getInt("threshold"))

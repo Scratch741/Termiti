@@ -61,7 +61,9 @@ internal fun cardConditionMet(
     /** Hradby soupeře – pro Průlom ([CardEffect.Breakthrough]): útok zasáhne hrad, jen když je přeroste. null = neznámé. */
     oppWallHp: Int? = null,
     /** Je na soupeři kletba (Obří pavouk)? */
-    oppCursed: Boolean = false
+    oppCursed: Boolean = false,
+    /** Nejsou v mém lízacím balíčku dvě stejné karty (Poslední svého rodu)? */
+    uniqueDeck: Boolean = false
 ): Boolean? {
     val src = card.fxSource().effects   // Zrcadlo / Klon / Shapeshifter: efekty kopírované karty
     if (oppWallHp != null && src.any { it is CardEffect.Breakthrough }) {
@@ -77,6 +79,7 @@ internal fun cardConditionMet(
         when (val c = ce.condition) {
             is Condition.ResourceAbove            -> (resources[c.type] ?: 0) > c.threshold
             is Condition.OpponentCursed           -> oppCursed
+            is Condition.UniqueDeck               -> uniqueDeck
             is Condition.WallAbove                -> wallHp   > c.threshold
             is Condition.WallBelow                -> wallHp   < c.threshold
             is Condition.CastleAbove              -> castleHp > c.threshold

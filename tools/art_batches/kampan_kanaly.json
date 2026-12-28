@@ -1,0 +1,119 @@
+[
+ {
+  "art": "kanaly_pirana",
+  "title": "Piraňa",
+  "count": 4,
+  "styles": [],
+  "prompt": "Extreme close-up of one monstrous piranha bursting out of black water straight at the viewer, huge jaws with needle teeth, scarred iron grey scales, one glowing toxic green eye, a swarm of smaller piranhas behind it, a rusty grate above. Palette: iron grey, toxic green, rust red. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no pig, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is dark sewer water and spray."
+ },
+ {
+  "art": "kanaly_topivec",
+  "title": "Topivec",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a drowned man rising from black sewer water up to his chest: bloated grey-blue skin, long wet hair over the face, one burning green eye, a rusted chain around his neck, water pouring from his open mouth. Palette: slate blue, black, sickly green light from below. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no pig, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a dripping brick sewer tunnel."
+ },
+ {
+  "art": "kanaly_leviatan",
+  "title": "Leviatan",
+  "count": 4,
+  "styles": [],
+  "prompt": "A colossal eel-like leviathan squeezed into a round brick sewer pipe, its enormous fanged head filling the whole pipe mouth, slimy dark brown hide, many small amber eyes, slime dripping from its jaws. Palette: brown ochre, amber, black. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no pig, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is wet cracked bricks of the pipe."
+ },
+ {
+  "art": "kanaly_hnilak",
+  "title": "Hnilák",
+  "count": 4,
+  "styles": [],
+  "prompt": "Low angle portrait of a hulking rotting giant zombie breaking through a brick wall, one huge arm made of fused bones and rubble, exposed ribs, torn leather hood, empty eye sockets with faint orange glow. Palette: brick red, rot brown, dusty orange light from behind. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no pig, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is flying bricks and dust."
+ },
+ {
+  "art": "kanaly_sabatha",
+  "title": "Sabatha",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a sinister sewer witch, middle-aged, gaunt pale face half hidden under a wide ragged black hood, dark lips, holding a small glass vial of glowing magenta liquid in front of her face, belt full of vials. Palette: black, magenta glow, cold grey. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no pig, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a dark alcove with rows of glass bottles."
+ },
+ {
+  "art": "kanaly_astaroth",
+  "title": "Astaroth",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of Astaroth, lord of the sewers: a towering black charred skeleton king in corroded dark green bronze armour, crown made of bent sewer grates, tattered wet cape, a jagged black sword, eyes blazing toxic green, green energy leaking from cracks in his ribs. Palette: verdigris green, black, pale gold rim light. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no pig, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a vast flooded sewer hall with waterfalls."
+ },
+ {
+  "art": "lokace_kanaly",
+  "title": "Kanalizace",
+  "count": 4,
+  "styles": [],
+  "prompt": "A vast underground sewer hall under a medieval city, brick arches, waterfalls of dark water falling from round pipes into a glowing green pool, a narrow iron walkway with one small lantern, rats on the ledge. Single clear subject, centered composition. Palette: black brick, toxic green, small warm lantern light. No people, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere."
+ },
+ {
+  "art": "lokace_hlubiny",
+  "title": "Hlubiny Gehenny",
+  "count": 4,
+  "styles": [],
+  "prompt": "The deepest pit of hell: a black crystal throne standing empty at the bottom of a gigantic round abyss, violet lightning running down the walls, a long narrow stone stairway spiralling down to it. Centered composition. Palette: black, deep violet, one cold white light above the throne. No people, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere."
+ },
+ {
+  "art": "castle_background_kanaly",
+  "title": "Bojiště kanály",
+  "count": 4,
+  "styles": [],
+  "prompt": "Wide empty battlefield view of a huge flooded underground sewer cavern under a medieval city: tall brick arches and columns far in the background, round pipes with waterfalls, dim green mist in the middle, flat muddy stone ground across the whole lower third, empty and calm. No castle, no people, no animals. Palette: dark olive green, black brick, faint amber lamps. No text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [1344, 768]
+ },
+ {
+  "art": "mezihra_kanaly",
+  "title": "Mezihra",
+  "count": 4,
+  "styles": [],
+  "prompt": "In a dark alchemist den, a panicked hooded smuggler kneels and pours a glass flask of glowing emerald green liquid down a round iron floor drain, green light on his face, while armoured city guards with torches break the door behind him. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no pig, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [1344, 768]
+ },
+ {
+  "art": "art_boss_nastvany_astaroth",
+  "title": "Naštvaný Astaroth",
+  "count": 4,
+  "styles": [],
+  "prompt": "Close-up of a black charred skull with a crown of bent iron grates cracking open with rage, toxic green flames bursting out of the eye sockets and the jaw. Palette: black, toxic green, white hot core. Grim dark fantasy card illustration, strong readable composition even when small, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere."
+ },
+ {
+  "art": "sc_kan_pirana",
+  "title": "Scénka piraňa",
+  "count": 4,
+  "styles": [],
+  "prompt": "A grubby old sewer cleaner with a lantern stands well behind a player seen from behind, a figure in a plain black medieval hooded travelling cloak and points at a dark open manhole at their feet; faint green light and many tiny glowing eyes shine from the hole. City cellar. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no pig, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [1344, 768]
+ },
+ {
+  "art": "sc_kan_leviatan",
+  "title": "Scénka leviatan",
+  "count": 4,
+  "styles": [],
+  "prompt": "In a sewer tunnel a player seen from behind, a figure in a plain black medieval hooded travelling cloak stands in front of a round pipe completely plugged by the giant embarrassed face of a huge eel monster that is stuck in it, only its eye and fangs fit, water squirting around the edges. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no pig, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [1344, 768]
+ },
+ {
+  "art": "sc_kan_sabatha",
+  "title": "Scénka Sabatha",
+  "count": 4,
+  "styles": [],
+  "prompt": "A gaunt hooded witch behind a makeshift market stall in a sewer niche, with neat rows of glowing magenta vials, offers one vial with a sales smile to a player seen from behind, a figure in a plain black medieval hooded travelling cloak; next to the stall lies a huge mutated rat with muscles like a bull, chained. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no pig, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [1344, 768]
+ },
+ {
+  "art": "sc_kan_astaroth",
+  "title": "Scénka Astaroth",
+  "count": 4,
+  "styles": [],
+  "prompt": "A towering black skeleton king in green corroded armour with a crown of bent grates stands on a stone platform in a flooded sewer hall, both arms raised dramatically to summon an army, green light; far below stands a player seen from behind, a figure in a plain black medieval hooded travelling cloak. The water around the platform is empty. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no pig, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [1344, 768]
+ }
+]

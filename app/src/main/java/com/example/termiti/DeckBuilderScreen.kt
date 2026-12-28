@@ -127,6 +127,7 @@ private fun CardEffect.toCategory(): String? = when (this) {
     is CardEffect.ConditionalEffect -> this.effect.toCategory()
     is CardEffect.BuildCastle       -> if (this.amount > 0) "Obrana" else "Útok"
     is CardEffect.ConvertWallToCastle -> "Obrana"
+    is CardEffect.ResetCastleWall -> "Obrana"
     is CardEffect.BuildWall         -> if (this.amount > 0) "Obrana" else "Útok"
     is CardEffect.AddResource,
     is CardEffect.ResourcePerWall   -> "Zdroje"

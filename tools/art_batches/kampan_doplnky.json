@@ -1,0 +1,40 @@
+[
+ {
+  "art": "mraz_okultistka",
+  "title": "Ledová okultistka",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a pale cold sorceress in a dark blue black hooded robe stiff with white hoarfrost, blue lips, frost creeping over one cheek, calm cruel ice blue eyes, she holds a long dagger of clear ice in front of her chest, behind her a row of frozen people standing inside blocks of ice in blue twilight. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "komnaty_viper",
+  "title": "Viper",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a giant hairy spider as big as a horse, crudely sewn together by hand with thick black thread, faded green cloth patches cut like snake scales sewn over its back, two big fangs, many small shiny black eyes with a sad look, behind it a long stitched green snake tail raised in a coil that clearly does not belong to a spider. Ivy covered stone cage behind it. Handmade, creepy and a little pitiful. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_mra_okultistka_1",
+  "title": "Prázdný podstavec",
+  "count": 4,
+  "prompt": "Wide shot of a frozen hall of blue ice. A row of people frozen inside upright blocks of ice, each on a low stone pedestal. In the middle one pedestal is empty and a pale sorceress in a dark frost covered hooded robe politely gestures at it with an open hand, holding an ice dagger behind her back. On the right a figure in a long black hooded cloak seen from behind looks at the empty pedestal. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_viper_1",
+  "title": "Můj had",
+  "count": 4,
+  "prompt": "Wide shot of an old ivy covered stone dungeon with an open iron cage. Inside the cage sits a giant hairy spider sewn together with thick thread, with green cloth snake scales on its back and a long stitched green snake tail, it raises its front body and hisses like a cobra. On the bars hangs a small wooden sign with a child's simple drawing of a green snake. On the right a figure in a long black hooded cloak seen from behind. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

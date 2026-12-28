@@ -1,0 +1,51 @@
+[
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 4,
+  "art": "sc_nightmare_2",
+  "title": "Měsíční studna",
+  "prompt": "Wide shot of a flooded ancient stone hall hidden under a well, mossy brick pillars with green vines, shallow teal water with pink water lilies, torn dark red banners hanging from the ceiling, small candles on the walls. A single round beam of silver moonlight falls through a hole in the ceiling. One black horned skeleton knight with a huge dark hammer sits on a low stone step in the beam and drinks glowing silver water from a big stone goblet, looking up annoyed like a disturbed guest. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 4,
+  "art": "sc_demor_1",
+  "title": "Demorovo doupě",
+  "prompt": "Wide shot of an ancient overgrown cave lair full of treasure: big piles of gold bars and gold coins, skulls, long hanging vines, wooden posts topped with glowing red crystals, small dark pools, torches. One giant dark stone skinned demon with huge curved tusks and mossy roots like antlers sleeps on the pile of gold hugging a long violet sword like a toy, two lean red eyed wolves lie at his feet. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 4,
+  "art": "sc_draunn_koleje_1",
+  "title": "Koleje pod Draunnem",
+  "prompt": "Wide shot of an abandoned underground passage of old mages, mossy stone bricks, wooden beams, old mine rails leading down into the dark, one thin bright orange lava fall in the back, thick cobwebs. A figure in a long black hooded cloak seen from behind walks along the rails, violet sparks float in the air, many old scratched tally marks and chains on the walls. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 3,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_studna",
+  "title": "Zatopená síň",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat open plain of mossy worn stone slabs with shallow teal puddles inside a gigantic underground hall. Far away tiny overgrown brick pillars and arches, tiny dark red banners, tiny candle lights, one distant round beam of silver moonlight from the high ceiling. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, completely empty and level, also on the left and right side. All buildings are far away on the horizon and tiny. No furniture, no large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

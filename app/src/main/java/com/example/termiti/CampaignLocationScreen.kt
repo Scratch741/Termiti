@@ -43,7 +43,8 @@ private const val ART_RATIO = 0.643f
 fun CampaignLocationScreen(
     location: CampaignLocation,
     onOpponentSelected: (CampaignOpponent) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onDebugWin: (CampaignOpponent) -> Unit
 ) {
     var intro by remember(location.id) { mutableStateOf<CampaignOpponent?>(null) }   // otevřený úvod s příběhem
     Box(modifier = Modifier.fillMaxSize()) {
@@ -53,14 +54,15 @@ fun CampaignLocationScreen(
             val H        = maxHeight
             val gap      = 10.dp
             val scale    = H * 0.62f / OPP_CARD_H
-            val defeated = location.opponents.count { CampaignManager.isDefeated(it.id) }
-            val total    = location.opponents.size
+            val shown    = location.opponents
+            val defeated = shown.count { CampaignManager.isDefeated(it.id) }
+            val total    = shown.size
 
             // Posun řady na prvního neporaženého soupeře (a jednoho před ním),
             // ať po návratu z bitvy není nutné hledat, kde hráč skončil.
             val scrollState = rememberScrollState()
             val density     = LocalDensity.current
-            val firstOpen   = location.opponents.indexOfFirst { !CampaignManager.isDefeated(it.id) }
+            val firstOpen   = shown.indexOfFirst { !CampaignManager.isDefeated(it.id) }
             LaunchedEffect(location.id) {
                 if (firstOpen > 0) {
                     val step = with(density) { (OPP_CARD_W * scale + gap).toPx() }
@@ -92,7 +94,7 @@ fun CampaignLocationScreen(
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment     = Alignment.CenterVertically
                 ) {
-                    location.opponents.forEachIndexed { index, opponent ->
+                    shown.forEachIndexed { index, opponent ->
                         OpponentCard(
                             opponent   = opponent,
                             locationId = location.id,
@@ -112,7 +114,7 @@ fun CampaignLocationScreen(
 
             MenuBack(H, onBack = onBack)
         }
-        intro?.let { o -> CampaignIntro(o, onFight = { intro = null; onOpponentSelected(o) }, onDismiss = { intro = null }) }
+        intro?.let { o -> CampaignIntro(o, onFight = { intro = null; onOpponentSelected(o) }, onDismiss = { intro = null }, onDebugWin = { intro = null; onDebugWin(o) }) }
     }
 }
 
@@ -370,7 +372,7 @@ private val FULL_ART_AVATARS = setOf(
     "draci_general", "draci_jedovaty", "draci_tyran", "draci_archon", "draci_cisar",
     "gehenna_hrdlorez", "gehenna_lycosa", "gehenna_zombie_kral", "gehenna_deathhand", "gehenna_kasadya",
     "gehenna_shadowsoul", "gehenna_flamewaker", "gehenna_rahovarth", "gehenna_sitri", "gehenna_sinister"
-)
+) + CampaignArt.MAP.keys
 
 /** Mapuje avatar ID na drawable resource, nebo null pokud jde o emoji řetězec. */
 internal fun avatarDrawableRes(avatar: String): Int? = when (avatar) {
@@ -440,7 +442,7 @@ internal fun avatarDrawableRes(avatar: String): Int? = when (avatar) {
     "gehenna_rahovarth"          -> R.drawable.gehenna_rahovarth
     "gehenna_sitri"              -> R.drawable.gehenna_sitri
     "gehenna_sinister"           -> R.drawable.gehenna_sinister
-    else           -> null
+    else           -> CampaignArt.MAP[avatar]
 }
 
 // Avatar: pokud je string jméno resources, zobrazí Image; jinak emoji Text

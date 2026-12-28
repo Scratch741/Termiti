@@ -1,0 +1,114 @@
+[
+ {
+  "art": "sin_zatraceny",
+  "title": "Zatracený",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a damned undead champion: a rotting zombie gladiator with grey-green skin, a rusted broken victory laurel crown nailed to his skull, thick chains wrapped around his chest, black poison dripping from a hooked blade, small cave spiders crawling over his shoulder. Palette: ash grey, poison green, rust. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is huge closed iron gates."
+ },
+ {
+  "art": "sin_nybras",
+  "title": "Nybras",
+  "count": 4,
+  "styles": [],
+  "prompt": "Close-up of a hunched feral ghoul screaming at the viewer, stretched jaw full of broken teeth, torn dark leather armour, dozens of black rats climbing on his shoulders and arms. Palette: bone white, black, cold blue light from the left. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a narrow corridor made of stacked bones."
+ },
+ {
+  "art": "sin_agares",
+  "title": "Agares",
+  "count": 4,
+  "styles": [],
+  "prompt": "Low angle portrait of a tall armoured skeleton arena fighter crawling out of a dark pit in the sand, deep black hood, cracked bone mask, two curved bone sabres, amber fire in the eye sockets. Palette: sand ochre, black, amber. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is arena sand and the dark round pit wall."
+ },
+ {
+  "art": "sin_zagan",
+  "title": "Zagan",
+  "count": 4,
+  "styles": [],
+  "prompt": "Side profile of a massive undead minotaur gladiator with a bare bull skull head and broken horns, breathing steam, heavy crude iron shoulder plates, scarred grey flesh, spiked mace. Palette: iron grey, dark crimson light from the right. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a raised iron portcullis."
+ },
+ {
+  "art": "sin_barbas",
+  "title": "Barbas",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a horrifying half skeleton half spider demon: a horned skull with eight glowing red eyes, long black spider legs arching around him like a cage, burning embers drifting. Palette: black, ember orange, deep red. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is thick grey webs stretched between arena columns."
+ },
+ {
+  "art": "sin_dagon",
+  "title": "Dagon",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a silent elite death knight in smooth black full plate armour with a closed helmet with a narrow vertical slit, pale smoke pouring from the slit, long torn dark blue cloak, both hands resting on a huge greatsword. Palette: black steel, midnight blue, pale smoke, moonlight from above. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a wide dark stone staircase leading up to a balcony."
+ },
+ {
+  "art": "sin_sitri",
+  "title": "Sitri",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a colossal demon from another dimension: a snarling black leopard head with a mane of violet flames, enormous torn feathered wings, the body cracked with glowing magenta runes. Palette: black, violet, magenta, cold white rim light. Brutal, menacing dark fantasy creature, grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, no cartoon, no anime, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere. The whole background is a shattered glowing rift in the air above an arena."
+ },
+ {
+  "art": "lokace_sin",
+  "title": "Síň smrti",
+  "count": 4,
+  "styles": [],
+  "prompt": "An underground hall of death: a round sand arena surrounded by walls of stacked skulls, several closed iron gates, one single high dark stone balcony with two empty chairs lit by a cold violet light. Single clear subject, centered composition. Palette: bone, dark sand, cold violet. No people, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere."
+ },
+ {
+  "art": "castle_background_sin",
+  "title": "Bojiště Síň smrti",
+  "count": 4,
+  "styles": [],
+  "prompt": "Wide panoramic battlefield backdrop inside a gigantic underground arena of death: a curved wall of dark stone and stacked skulls far in the background, closed iron gates in it, a single small high balcony with violet light exactly in the centre, thin chains hanging from the darkness. Palette: bone grey, dark sand brown, cold violet. One continuous seamless painting. The balcony is small and exactly in the centre; the foreground is wide flat empty arena sand that runs smoothly across the entire width, with nothing tall near the left and right edges. No castle, no people, no animals, no fire, no text. Dark fantasy oil painting with visible painterly brush strokes, dramatic light.",
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3
+ },
+ {
+  "art": "art_boss_jina_dimenze",
+  "title": "Z jiné dimenze",
+  "count": 4,
+  "styles": [],
+  "prompt": "An enormous black clawed hand with glowing magenta runes tearing open a jagged violet rift in the darkness from the other side, shards of broken reality flying toward the viewer. Extreme close-up. Palette: black, magenta, violet, white core. Grim dark fantasy card illustration, strong readable composition even when small, no text, no border. Dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, moody atmosphere."
+ },
+ {
+  "art": "sc_sin_agares",
+  "title": "Scénka Agares",
+  "count": 4,
+  "styles": [],
+  "prompt": "In a round underground sand arena a player seen from behind, a figure in a plain black medieval hooded travelling cloak stands small on the left; high above on a dark stone balcony sits one faceless black silhouette in shadow raising a golden goblet as a toast; at the bottom right a thin nervous skeleton servant in a shabby tailcoat with a big iron key around his neck pulls a chain that lifts an iron gate. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ },
+ {
+  "art": "sc_sin_zagan",
+  "title": "Scénka Zagan",
+  "count": 4,
+  "styles": [],
+  "prompt": "In an underground arena a huge undead bull-headed skeleton gladiator bows his head so eagerly that his big iron helmet has fallen off and lies in the sand in front of his feet, he stares down at it; a player seen from behind, a figure in a plain black medieval hooded travelling cloak stands on the left and watches; a thin skeleton servant with an iron key around his neck covers his eyes with his bony hand. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ },
+ {
+  "art": "sc_sin_sitri",
+  "title": "Scénka Sitri",
+  "count": 4,
+  "styles": [],
+  "prompt": "In an underground arena a colossal black leopard-headed demon with violet flames steps out through a tall open iron gate toward a player seen from behind, a figure in a plain black medieval hooded travelling cloak on the left; behind the edge of the open gate door a thin terrified skeleton servant with a big iron key around his neck hides and peeks out. One single continuous wide cinematic scene with a plain dark foreground, grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ }
+]

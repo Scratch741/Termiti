@@ -1,0 +1,34 @@
+[
+ {
+  "art": "lokace_sin",
+  "title": "Síň smrti (kostel)",
+  "count": 4,
+  "styles": [],
+  "prompt": "Interior of a small desecrated gothic church turned into a fighting pit: tall pointed vaults and narrow broken stained glass windows, a floor of blood-stained sand where the pews used to be, two heavy iron barred cages set into the left and right walls, where the altar should be high above the pit a stone balcony like a royal theatre box with torn dark curtains, on it three dark silhouettes stand side by side at the railing and look down into the pit like an audience enjoying a show, the middle one tallest, no visible faces, cold violet light behind them, a few candles. Palette: violet, bone, dark sand, black. Dark fantasy oil painting with visible painterly brush strokes, muted palette, dramatic light, no text, no border."
+ },
+ {
+  "art": "castle_background_sin",
+  "title": "Bojiště Síň smrti (kostel)",
+  "count": 4,
+  "styles": [],
+  "prompt": "Wide panoramic battlefield backdrop inside a desecrated gothic church turned into a small arena: pointed vaults and slender columns, narrow violet stained glass windows far in the background, two iron barred cage gates in the back wall, one left of centre and one right of centre, in the exact centre high up an empty stone balcony like a royal theatre box with torn dark curtains, lit by cold violet light, a few candles. The foreground is wide flat pale sand that runs smoothly across the entire width, with nothing tall near the left and right edges. Palette: violet, bone, dark sand, black. One continuous seamless painting. No people, no castle, no animals. Dark fantasy oil painting with visible painterly brush strokes, muted palette, dramatic light, no text, no border.",
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3
+ },
+ {
+  "art": "sc_sin_agares",
+  "title": "Scénka Agares (kostel)",
+  "count": 4,
+  "styles": [],
+  "prompt": "Inside a small desecrated gothic church used as a fighting pit with sand on the floor: in the middle of the picture, with a lot of empty dark vaulted ceiling above it, a stone balcony like a royal theatre box with torn dark curtains, on it three dark silhouettes stand side by side at the railing and look down into the pit like an audience enjoying a show, the middle one tallest, no visible faces, cold violet light behind them, the middle silhouette casually raises a golden goblet; on the right a thin skeleton servant in a ragged tailcoat unlocks a big iron barred cage in the wall with a key; on the left stands a player seen from behind, a figure in a plain black medieval hooded travelling cloak. One single continuous wide cinematic scene with a plain dark foreground, no cartoon, no anime. Dark fantasy oil painting with visible painterly brush strokes, muted palette, dramatic light, no text, no border.",
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ]
+ }
+]

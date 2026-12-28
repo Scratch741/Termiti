@@ -335,6 +335,11 @@ fun aiChooseAction(
             -(minOf(-fx.amount, ai.wallHP) + 1) / 2
         }
         // Převede celé vlastní hradby na hrad – hodnota škáluje s aktuálním HP hradeb.
+        // Poslední svého rodu: jen když hrad opravdu doplní; ztráta hradeb se odečte
+        is CardEffect.ResetCastleWall -> {
+            val gain = ai.startCastle - ai.castleHP
+            if (gain < 5) -10 else (if (aiLowHp) 20 else 2) + gain * 2 / 5 + (ai.startWall - ai.wallHP) / 4
+        }
         is CardEffect.ConvertWallToCastle -> {
             val urgency = if (aiLowHp) 20 else if (aiCloseToWin) 12 else 5
             if (ai.wallHP <= 0) -6 else urgency + ai.wallHP / 4
@@ -957,6 +962,7 @@ fun aiChooseAction(
                         is CardEffect.AttackPlayer, is CardEffect.AttackCastle, is CardEffect.StealCastle,
                         is CardEffect.WallStrike, is CardEffect.AttackPerDiscard -> true
                         is CardEffect.BuildCastle       -> fx.amount > 0
+                        is CardEffect.ResetCastleWall   -> ai.castleHP < ai.startCastle
                         is CardEffect.ConditionalEffect ->
                             checkCondition(fx.condition, ai, opponent) && realizedAttackOrBuild(listOf(fx.effect))
                         else -> false

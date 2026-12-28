@@ -1,0 +1,44 @@
+[
+ {
+  "art": "lokace_gehenna",
+  "title": "Gehenna (podle serveru)",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "A hellish wasteland of dark red earth at night seen from slightly above, small fires burning everywhere, rivers and pools of bright orange lava flowing from a jagged volcano, huge curved black thorns growing out of the ground, dead twisted trees. In the middle a black citadel with four curved claw shaped towers holding one large floating green crystal between them, its gate glowing violet. In the distance a tall black tower with a huge glowing orange orb on top like a watching eye. Dark violet starry sky. Crimson, black, lava orange and one green accent. Single clear subject, centered composition, no people, no cartoon, no text, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_peklo",
+  "title": "Bojiště peklo",
+  "prompt": "Wide empty battlefield in a hellish wasteland at night: dark red earth with small fires, huge curved black thorns and dead trees along the sides, a lava river and a volcano far left, in the distance a black citadel with four curved claw towers holding a floating green crystal, dark violet starry sky. Flat cracked dark red ground across the whole bottom, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_trun",
+  "title": "Bojiště trůnní sál Sinistera",
+  "prompt": "Wide empty battlefield inside a gigantic infernal ritual hall of dark crimson rock, a colossal cracked horned demon skull of pale bone leaning against the back wall, small fires burning in wall niches, tall iron candelabras with many lit candles, a huge iron cage hanging from the ceiling, a lava fall in the back. Flat black brick floor with glowing red cracks forming a ritual circle across the whole bottom, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "sin_rahovarth_kral",
+  "title": "Rahovarth: pravá podoba (podle serveru)",
+  "count": 4,
+  "styles": [],
+  "prompt": "Low angle portrait of a skeletal demon king, a pale bare skull with deep black eye sockets and a cold knowing grin, wearing a heavy golden crown set with dark rubies, black and gunmetal plate armour with golden trim and ruby clasps, holding a violet claw shaped staff, small orange flames floating in the air around him. Palette: bone, gold, black, violet, ember orange. Majestic, cunning, imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, one single character. The whole background is dark crimson. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

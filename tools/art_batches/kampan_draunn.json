@@ -1,0 +1,106 @@
+[
+ {
+  "art": "draunn",
+  "title": "Draunn",
+  "count": 4,
+  "styles": [],
+  "prompt": "A small harbor town at dusk seen from above: old sailing ships with tattered white sails at a stone quay, a wooden lighthouse with warm glowing top, a dark timber windmill on a green hill, a stone church, golden wheat fields, and an orchard of apple trees full of red apples in the front. Purple evening sky, warm lanterns, calm but slightly uneasy mood. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 3,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_draunn",
+  "title": "Přístav Draunn",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat open plain of trampled grass and worn cobblestones on the sea coast at dusk. Far away on the horizon a tiny harbor town with a lighthouse, a windmill, masts of sailing ships and rows of tiny apple trees with red dots, calm dark sea behind it, purple evening sky. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, completely empty and level, also on the left and right side. All buildings are far away on the horizon and tiny. No furniture, no large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 3,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_draunn_puklina",
+  "title": "Puklina u Draunnu",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat open plain of cracked dark earth and mossy stone at the bottom of a gigantic green canyon torn open by an earthquake. Far away tiny lava falls pour down the overgrown cliffs with hanging vines, a tiny broken stone gate glows violet in the distance. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, completely empty and level, also on the left and right side. All buildings are far away on the horizon and tiny. No furniture, no large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "draunn_smrtka",
+  "title": "Smrtka",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a grim reaper demon freed after centuries in a stone prison, ragged grey hood, cracked yellow skull covered with green moss and little roots, big rusty scythe behind the shoulder, broken stone chain around the neck, cold green underground light. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "draunn_hellscream",
+  "title": "Hellscream",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a screaming demon with a huge wide open mouth full of sharp teeth, burnt black skin with glowing orange cracks, short broken horns, shreds of an old stone seal with runes still stuck on its face, sparks and dust blown toward the viewer by the scream, violet and orange light. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "draunn_zkazeny",
+  "title": "Zkažený",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a rotten undead mage from ancient times, once a guard of a seal, half of the face decayed to bone, torn dark blue robe with silver runes, holding a broken stone tablet, violet glow from a crack in the wall behind him. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "draunn_demor",
+  "title": "Demor",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of an ancient massive demon with a boar like tusked face, heavy brow, thick stone grey hide overgrown with moss and vines, gold ring in the nose, iron collar with a torn chain, glowing ember eyes, falling lava behind him in a dark cave. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "handoo_nightmare",
+  "title": "Nightmare",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a demon knight with a black horned skull rising from dark water at the bottom of a deep well, wet black armor, pale silver moonlight falling from above in a round beam, silver glowing water streams into his open mouth and chest, dark blue and silver colors. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_draunn",
+  "title": "Draunn",
+  "count": 4,
+  "prompt": "Wide shot of a small harbor at dusk with old sailing ships, a lighthouse and a windmill on the hill, a path between apple trees full of red apples. In front a figure in a long black hooded cloak seen from behind stands on the path and picks one red apple from a branch, in the meadow behind the trees a long glowing crack runs through the ground toward the town. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_pecet_1",
+  "title": "Pečeť",
+  "count": 4,
+  "prompt": "Wide shot inside an ancient overgrown cave with thin lava falls. A gigantic round stone seal is broken in two halves in a dark gate, a handprint glows violet in its center. a figure in a long black hooded cloak seen from behind on the right raises a hand toward the handprint, the palm glows with exactly the same violet light and the hand fits the print. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_nightmare_1",
+  "title": "Měsíční studna",
+  "count": 4,
+  "prompt": "Wide cross section view of a deep round stone well at night between houses shaped like giant mushrooms with vines. Full moon light falls down the well shaft through silver glowing water. At the dark bottom sits a black horned demon knight drinking the light through a long straw like an exhausted guest, looking up annoyed. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

@@ -15,6 +15,8 @@ sealed class CardEffect {
     data class BuildCastle(val amount: Int) : CardEffect()
     /** Převede CELÉ aktuální HP vlastních hradeb na HP hradu (hradby klesnou na 0). */
     object ConvertWallToCastle : CardEffect()
+    /** Nastaví hrad i hradby na hodnoty ze začátku hry – nahoru i dolů (Poslední svého rodu). */
+    object ResetCastleWall : CardEffect()
     /** Útočí na hráče: nejdřív poškodí hradby, přebytek jde na hrad. */
     data class AttackPlayer(val amount: Int) : CardEffect()
     /** Specializovaný útok POUZE na hradby – žádné přetečení na hrad. */

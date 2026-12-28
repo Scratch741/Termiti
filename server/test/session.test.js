@@ -612,3 +612,19 @@ test('spálená karta nepředběhne zahrání, která soupeři ještě čekají 
   assert.equal(seen[1].fromOverdraw, true);
   assert.equal(seen[3].lastPlayedCard.id, 'studna_1');
 });
+
+test('Poslední svého rodu nastaví hrad i hradby na začátek, jen když v balíčku nejsou dvojice', () => {
+  const { applyEffects, createPlayerState, applyPassiveAbilities, checkCondition } = require(path.join(dir, 'game', 'engine'));
+  const card = ALL_CARDS.find(c => c.id === '200'), a = ALL_CARDS.find(c => c.id === '001'), b = ALL_CARDS.find(c => c.id === '002');
+  const inst = (c, i) => ({ ...c, id: `${c.id}_${i}`, baseId: c.id });
+  const play = (deck, castle, wall, ab = []) => {
+    const me = createPlayerState(deck, 50); applyPassiveAbilities(me, ab); me.castleHP = castle; me.wallHP = wall;
+    applyEffects(card.effects, me, createPlayerState([]), new Map(ALL_CARDS.map(c => [c.id, c])));
+    return [me.castleHP, me.wallHP];
+  };
+  assert.deepEqual(play([inst(a, 1), inst(b, 2)], 12, 0), [50, 15]);
+  assert.deepEqual(play([inst(a, 1), inst(a, 2)], 12, 0), [12, 0], 'dvojice v balíčku');
+  assert.deepEqual(play([], 80, 40), [50, 15], 'nastaví i dolů, prázdný balíček vyhoví');
+  assert.deepEqual(play([inst(a, 1)], 12, 0, ['extra_castle', 'extra_wall']), [55, 20], 'pasivní schopnosti patří k začátku');
+  assert.equal(checkCondition({ type: 'UniqueDeck' }, createPlayerState([inst(a, 1), inst(a, 2)])), false);
+});

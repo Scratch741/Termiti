@@ -222,3 +222,55 @@ Step 3 was not taken: five empty draws at once (Velký zmatek) would cost 45, wi
 - 2026-10-05: Seven new-mechanic card ideas (Proroctví, Prokletý amulet, Semínko zloby, Hradní zahrada, Váhy osudu; backup Obětní oltář, Fénix).
 - 2026-12-05: Cards for thin cost slots, mine blocks → curses, shared aura/curse slot rule (full = fizzle, same kind refreshes).
 - 2026-12-26: Fatigue for empty decks (simulation), then built as a trial in offline Constructed.
+
+## Strop hradu 100 bez výhry stavbou („boj do konce“) – jen simulace 2026-12-27
+
+Pravidlo: hrad nejvýš 100, dostavění nevyhrává, končí se zničením nebo Únavou (krok 2). Kopie serverového enginu, 23 balíčků každý s každým, AI „turn“.
+
+| | teď online | teď + Únava | strop 100 + Únava |
+|---|---|---|---|
+| her | 1792 | 1750 | 1320 |
+| kol průměrně | 18,8 | 19,3 | 23,5 |
+| hry nad 30 kol | 3 % | 11 % | 30 % |
+| zničení / stavba / výška / Únava | 57 / 28 / 15 / 0 % | 53 / 27 / 0 / 20 % | 58 / 0 / 0 / 42 % |
+
+- Hry dřív vyhrané stavbou skoro všechny končí Únavou, ne bojem. Čistě stavební „AI Obránce“ zůstává na 62 % (63 % s výhrou stavbou), jen za 32 kol místo 19 a z 99 výher je 96 Únavou.
+- Šablona Obránce klesne z 38 na 15 %; jedna zkušební verze s útokem měla 31 % (před změnou pravidla 29 %).
+- Strop 80 ani krok Únavy 3 nic podstatného nemění (26–30 % her nad 30 kol, Únava 42–44 %).
+- Přesnost: výsledky balíčků zhruba ±5–10 bodů. Hra se nezměnila.
+
+## Start 40 hradu a víc hradeb – jen simulace 2026-12-27
+
+Cíl stavby 100 beze změny, online pravidla bez Únavy, 23 balíčků každý s každým (oba hráči navíc schopnosti +5 hrad a +5 hradby).
+
+| start | her | kol průměrně | konec do 12. kola | zničení / stavba / výška |
+|---|---|---|---|---|
+| 50/15 (teď) | 3587 | 18,9 | 12,9 % | 57,2 / 27,6 / 15,2 % |
+| 40/20 | 2709 | 18,7 | 16,1 % | 60,2 / 24,2 / 15,5 % |
+| 40/25 | 2607 | 18,9 | 12,8 % | 60,5 / 24,7 / 14,8 % |
+
+Malý posun od stavby k boji (~3 body), délka stejná. Většina balíčků se pohne v mezích přesnosti (±6 bodů). Hra se nezměnila.
+
+Záměr uživatele u 40/25: strop hradeb 40 přibrzdí karty hrad + hradby a balíčky bez stavby hradu budou zranitelné přímými zásahy. Měření (6145 her na 50/15, 5020 na 40/25, skupiny podle počtu karet stavějících hrad):
+
+| skupina | propadlé hradby na hru | výhry proti ostatním skupinám |
+|---|---|---|
+| bez hradu (0–2 karty) | 0,1 → 0,4 | 50,0 → 47,8 % |
+| trochu (3–6) | 2,0 → 4,5 | 53,1 → 53,3 % |
+| stavební (7+) | 7,2 → 11,5 (16 → 25 % získaných) | 46,2 → 48,5 % |
+
+Hradby opravdu víc propadají, stavební balíčky tím ale neoslabí. Posuny výher jsou ~2 body při nejistotě ±3, tedy neprůkazné.
+
+## Proč vyhrávají Upíři a boření hradeb – jen simulace 2026-12-27
+
+Šablona Upíři proti 22 balíčkům: 81–82 % výher. Výhry, když dané karty nemají účinek (~265 her, ±6 bodů): všechny krádeže hradu (Krvavý úder, Chaotická šipka, Temná trhlina, Pijavice, Temný přenos; 8 karet) 8 %, stavba hradu (5 karet) 31 %, Magie + Rychlá magie + Temný rituál (5 karet) 50 %. Po jedné: Pijavice 58, Temný přenos 60, Velký pramen 60, Temný rituál 63, Chaotická šipka 64 %.
+
+Slabší verze jen v tomto balíčku (~610 her, ±4 body): beze změny 81, Temný přenos 10 → 8: 77, Pijavice 3 → 2: 72, obojí 65, navíc Chaotická šipka 3 → 2: 58 %.
+
+Boření hradeb: v AI Útočníkovi 2× Hod cihlou a 2× Přímý zásah → 2× Lámač bran, Beranidlo, Meteor (~2000 her na buňku, ±2 body): start 50/15 61,1 → 63,7 %, start 40/25 60,1 → 62,1 %. Karty obstojí, start 40/25 jim navíc nepomáhá. Hra se nezměnila.
+
+## Oprava dřívějších závěrů učenou AI – 2026-12-27
+
+Start 50/15, 40/20 a 40/25 přeměřen sítí z [[systems/ai-training]] (3188 / 2149 / 3155 her). Délka 18,6 / 18,3 / 18,6 kola, výhry stavbou 31,6 / 28,9 / 28,2 % – to se potvrdilo. **Neplatí** ale závěr o skupinách: výhry proti ostatním skupinám 50/15 → 40/25 jsou bez hradu 40,4 → 35,5 %, trochu 53,7 → 56,0 %, stavební 56,9 → 59,9 % (±2,5). Start 40/25 tedy balíčky bez stavby hradu průkazně trestá, jenže ty jsou už dnes nejslabší.
+
+Stará AI podceňovala Aury (48 → 69 %), Chaos (30 → 51 %) a Obránce (32 → 50 %) a přeceňovala Pekelný nájezd (63 → 48 %) a AI Útočníka (60 → 44 %). Upíři 81 → 76 %. Strop hradu 100 bez výhry stavbou a úpravy karet Upírů novou AI přeměřené nejsou.

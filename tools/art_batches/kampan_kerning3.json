@@ -1,0 +1,35 @@
+[
+ {
+  "art": "lokace_kerning",
+  "title": "Kerning (podle serveru)",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "A walled medieval town at dusk seen from above at an angle, a long thick brown brick rampart with iron spikes around it, a big gate with two hanging iron lanterns in front, two pointed stone watchtowers, timber houses overgrown with ivy, orange autumn trees, warm braziers, and one tethered orange hot air balloon floating above the roofs. In the front corner of the town a collapsed blasted mine shaft surrounded by rubble and dynamite crates, faint sickly green glow leaking from it. Dark forest all around, violet dusk sky with clouds. Violet, rust orange and moss green palette. Single clear subject, centered composition, no people, no cartoon, no text, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "art": "castle_background_kanaly",
+  "title": "Bojiště kanály (podle serveru)",
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1344,
+   448
+  ],
+  "prompt": "Wide empty battlefield inside a huge old sewer tunnel of pale grey stone bricks completely overgrown with hanging green ivy and leaves, a straight teal water channel along the back, iron grates and barred windows, burning torches, a few skulls on ledges, a faint sickly green glow from one side passage. Flat paved stone floor across the whole bottom, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "art": "castle_background_jeskyne",
+  "title": "Bojiště Shadowsoul a Kasadya",
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1344,
+   448
+  ],
+  "prompt": "Wide empty battlefield inside a large dark cave of brown rock and crumbling old bricks with patches of moss and hanging vines, tall wooden pillars with burning fire bowls on top on both sides, a narrow lava fall glowing in a crack of the back wall behind iron bars. Flat ground of stone and moss across the whole bottom, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

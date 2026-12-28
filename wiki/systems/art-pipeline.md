@@ -30,6 +30,8 @@ Feedback from players: the new arts look great, but in the game they are hard to
 - **Fewer figures, more objects.** Prefer a macro / still life of the key object when it tells the card (Jed = poison flask, Hod cihlou = hand with a brick). A figure only when the person *is* the card (Ogr, Berserk, Odstřelovač).
 - **Vary the framing:** extreme close-up / macro, close-up portrait, medium shot, wide shot, top-down, low angle, silhouette against light. Do not repeat the framing of the cards most often seen next to it.
 - **Vary the dominant colour / light** while keeping the painterly `darkmage` brushwork: e.g. green poison glow, red fire, cold blue moonlight, golden dawn, purple magic, misty grey, orange chaos. The dark teal sky is no longer the default – write the palette into the prompt (`darkmage` gives the brushwork; override its teal with the card's own light).
+- **Really getting rid of teal (2026-12-28):** the word sits in the `darkmage` style text and "no teal" in a prompt only repeats it. Use `"styles": []`, append "Dark fantasy oil painting with visible painterly brushwork, dramatic light." and name the background colour ("The whole background is painted in …").
+- **Runes and symbols:** always look at them closely – Krea once drew a rune resembling a swastika. Ask for a plain round glow, cracks or veins instead of runes.
 - **Vary pose and moment:** not always „figure in the centre facing the viewer with a raised weapon“ – side view, from behind, mid-motion, aftermath, hands only, the object in flight.
 - **Before generating, check the neighbours:** list the arts already done in the same resource (Útok / Stavba / Magie / Chaos) and pick a framing + colour that is different from them.
 - Resource hint is OK but not mandatory: Útok tends to red/orange, Stavba to stone/earth/gold, Magie to blue/purple, Chaos to orange; mix within these.
@@ -112,3 +114,8 @@ A castle and its wall form one set (`CastleSets.kt`). Every building has five st
 5. Ground contour (`contour()` in `CastleSeat.kt`, same rule in the tool): a jump in the lower outline of a **castle** is an overhang (eaves, pipe), not its base; walls keep their steps. Growth is placed per damage stage.
 
 New banners on buildings: points in `tools/castle_banners.json` (castles and walls), then `python tools/castle_banners.py build`.
+
+## Battlefields must fit the castles
+Castles stand on the battlefield as real buildings (feet at two thirds of the picture height, near both edges), so a background is a landscape, never a room: open flat ground from the upper third down, also at the sides, seen slightly from above; buildings only tiny and far away; no candles, chairs, tables or walls close to the viewer. Good models: `castle_background_winter`, `castle_background_gehenna`, `castle_background_peklo`.
+
+Before installing, compose every candidate with castles and look at it: `python tools/bojiste_kampan.py <out.jpg> <id or id=file>…`. It also prints the ground colour for `sceneLook` in `CastleSeat.kt`.

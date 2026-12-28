@@ -19,6 +19,26 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Nová kampaň: desítky nepřátel v devíti lokacích (Ostrov Thodos, Temný les, Mrazivá pustina, Dominor, Draunn, Drakhar, Komnaty zla, Gehenna a Za pekelnou bránou) s novým příběhem od ztroskotání až po trůn. A možná to za pekelnou bránou nekončí. Postup v kampani začíná od začátku.
+- Komiksové scénky u desítek nepřátel a mezihry mezi lokacemi. Znovu si je pustíš v úvodu před bojem a tlačítkem Příběh na mapě.
+- Bojiště: hradby jsou o čtvrtinu větší, počítadla hradu a hradby jsou bez ikonek, tlačítko konce tahu už neukazuje číslo kola a nápis má uprostřed.
+- Každé místo v kampani má vlastní bojiště: Temný les, katakomby, zmrzlé jezero, dvůr orků, síně Dominoru a Drakharu, Komnaty zla, peklo i trůnní sál.
+- Výzva po dohrání kampaně: za portálem do jiné dimenze čeká Shadowbeast. Má dvě fáze a nejvyšší odměnu v kampani.
+- Kasadya má druhou fázi: když jí srazíš hrad, její akolyté ji zvednou a boj pokračuje. Vstane s novým hradem, silnější a bez kleteb.
+- Bossové kampaně mají vlastní karty, které jinde nezískáš. V boji jim je ale můžeš ukrást nebo zkopírovat.
+- Nová legendární karta Poslední svého rodu (8 kamene): pokud v balíčku nemáš dvě stejné karty, nastaví tvůj hrad i hradby na počáteční hodnoty. Počítá se balíček, ze kterého právě lížeš.
+- Soupeř Mistr v offline hrách: mnohem silnější umělá inteligence, která promýšlí tahy dopředu.
+
+### Opraveno
+- Archmág: když ho zahraješ hned po jiné kartě, nejdřív doletí líznuté karty a až potom zlevní celá ruka. Dřív animace zlevnění proběhla před líznutím.
+- Archmág: cena každé karty v ruce se změní až ve chvíli, kdy do ní uhodí modrý blesk, ne už před ním.
+- Online: když ti na konci zápasu vypadne spojení nebo appku zavřeš, po návratu do 4 minut hned uvidíš výsledek. Dřív se na chvíli ukázalo mrtvé bojiště a výsledek se mohl ztratit.
+- Online: odměna, statistiky a questy za jeden zápas se připíšou jen jednou, i když výsledek přijde víckrát.
+
+### Změněno
+- Obří pavouk má nový obrázek bez světlého obrysu.
+
 ## [0.12.2] – 2026-12-26
 
 ### Přidáno

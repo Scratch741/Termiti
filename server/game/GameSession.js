@@ -11,7 +11,7 @@ const {
   createPlayerState, generateResources, drawCards, perCardGains, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, addAura, isAuraCard, curseCardPool, castChoices, castChosenAura,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
-  transformShapeShifters, checkCondition, attackBonus
+  transformShapeShifters, checkCondition, isUniqueDeck, attackBonus
 } = require('./engine');
 
 /** Síla aur podle druhu (kola a hodnota) – pro porovnání před kartou a po ní. */
@@ -97,6 +97,7 @@ function _scoreCardForSituation(card, self, opp, winTarget = 70) {
     switch (fx.type) {
       case 'BuildCastle':         return sum + (fx.amount || 0);
       case 'ConvertWallToCastle': return sum + (self.wallHP || 0);
+      case 'ResetCastleWall':     return sum + (self.startCastle - self.castleHP);
       case 'XScaledBuildCastle':  return sum + xValue / (fx.divisor || 2);
       default:                    return sum;
     }
@@ -139,6 +140,7 @@ function _scoreCardForSituation(card, self, opp, winTarget = 70) {
         break;
       }
       case 'BuildCastle':         score += amount * buildPt; break;
+      case 'ResetCastleWall':     score += (self.startCastle - self.castleHP) * buildPt + (self.startWall - (self.wallHP || 0)) * wallPt; break;
       case 'ConvertWallToCastle': score += (self.wallHP || 0) * (buildPt - wallPt); break;
       case 'BuildWall': {
         if (amount < 0) { score -= Math.min(-amount, self.wallHP || 0) * wallPt; break; }
@@ -1917,6 +1919,7 @@ class GameSession {
 
   _endGame(winner) {
     this.undelivered = { A: [], B: [] };
+    this.finalMsgs   = { A: [], B: [] };   // konec hry pro oba, dokud ho appka nepotvrdí (server.js: pendingResults)
     this.phase   = 'ended';
     this._winner = winner;  // uložíme pro případ resendStateTo po reconnectu
     this._clearTurnTimer();
@@ -1950,6 +1953,7 @@ class GameSession {
 
     const base = {
       type:      'GAME_OVER',
+      gameId:    this.gameId,  // odměnu za hru appka připíše jen jednou, i když výsledek přijde znovu
       winner,                // 'A' | 'B' | 'DRAW'
       winnerName,
       mode:      this.mode,
@@ -2114,6 +2118,7 @@ class GameSession {
         pendingResources: (my.pendingResources || []).map(p => ({ ...p })),
         hand:            this._serializeHand(mySide),
         deckSize:        my.deck.length,
+        uniqueDeck:      isUniqueDeck(my),   // záře karty Poslední svého rodu
         discardSize:     my.discardPile.length,
         maxHandSize:     my.maxHandSize || 7,
         discardUsed:     this.discardUsedThisTurn[mySide],
@@ -2288,6 +2293,7 @@ class GameSession {
 
   _sendNow(side, obj) {
     const ws = this.ws[side];
+    if (this.phase === 'ended') this.finalMsgs[side].push(obj);
     if (ws && ws.readyState === 1 /* OPEN */) {
       ws.send(JSON.stringify(obj));
     } else if (this.phase === 'ended') {

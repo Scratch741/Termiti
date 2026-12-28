@@ -1,0 +1,54 @@
+[
+ {
+  "art": "lokace_thodos",
+  "title": "Ostrov Thodos (podle serveru)",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "A small round green island in a dark calm sea at night, seen from above at an angle. A tight medieval village around a cobbled square with an old stone well, a wooden church with a short stone bell tower, timber houses with warm lit windows, a windmill and a small wheat field, dark red autumn trees among green ones. On a rocky hill at the back one very tall lonely stone watchtower with a pointed wooden roof, connected by a wooden bridge. A large sailing ship moored at a wide wooden pier in front. Starry black sky, deep navy and warm lantern gold palette. Cosy at first sight but ominous. Single clear subject, centered composition, no cartoon, no text, no border."
+ },
+ {
+  "art": "thodos_knez",
+  "title": "Kněz (podle serveru)",
+  "count": 4,
+  "styles": [],
+  "prompt": "Low angle portrait of a middle aged priest with short black hair, a short black beard and tanned skin, a friendly smile with cold staring dark eyes, wearing a rich violet robe with white trim, hands folded, torchlight from the sides, a pale stone church wall behind him. Palette: violet, white, torch gold, black. Grim and imposing, sharp silhouette. Game avatar portrait: head clearly lit and readable even when small, one single person, no hood. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_knez",
+  "title": "Scénka Kněz (podle serveru)",
+  "prompt": "At night on a cobbled village square a black bearded priest in a violet robe with white trim conducts a choir of ordinary villagers in simple medieval clothes standing around a stone well that shines bright green, like a cheerful conductor with both hands raised; behind them a wooden church with a short stone bell tower; a figure in a plain black medieval hooded travelling cloak seen from behind stands on the left and watches. One single continuous wide cinematic scene with a plain dark foreground. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_hospoda_2",
+  "title": "Hospoda s obrazy (podle serveru)",
+  "prompt": "Interior of a small cosy low timber village tavern at night, plank walls and a plank ceiling, a wooden bar with one big mug of beer, a candle holder and a few heavy tables. On the walls hang several dark framed paintings, every painting shows the same dark lord: a black hood with a golden trim, no face, two small glowing green eyes, both hands in golden gauntlets holding a tall crimson and violet staff with a claw shaped head and a red burning gem. White sheets lie torn down on the floor. a figure in a plain black medieval hooded travelling cloak seen from behind stands in the middle and looks at the largest painting. One single continuous wide cinematic scene with a plain dark foreground. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_bashova_jeskyne",
+  "title": "Bashova jeskyně (podle serveru)",
+  "prompt": "Inside a large dim cave overgrown with a secret garden: lush grass terraces, red poppies and white flowers, a small dark pond with pink water lilies, old crumbling bricks in the rock walls; in the middle a patch of sand with small fires and dark blood stains; far at the back a crack in the rock covered with dark red corrupted stone where a violet portal glows. a figure in a plain black medieval hooded travelling cloak seen from behind stands on the left and looks at it. One single continuous wide cinematic scene with a plain dark foreground. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

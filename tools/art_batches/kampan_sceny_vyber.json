@@ -1,0 +1,19 @@
+{
+ "mezihra_studna": 3,
+ "mezihra_draga": 2,
+ "mezihra_cela": 2,
+ "mezihra_portal": "uprava_1",
+ "mezihra_erwin": 4,
+ "mezihra_ohen": 3,
+ "mezihra_brana": 2,
+ "mezihra_pecet": 2,
+ "mezihra_hlas": 3,
+ "pribeh_plast": 4,
+ "lokace_sopka": 3,
+ "lokace_drakhar": 1,
+ "lokace_thodos": "lokace_thodos_kampan_thodos_v3",
+ "lokace_dominor": 2,
+ "lokace_les": 1,
+ "mezihra_zrada": "uprava_2",
+ "pribeh_promena": "uprava_1"
+}

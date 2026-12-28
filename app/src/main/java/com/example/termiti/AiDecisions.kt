@@ -70,6 +70,7 @@ internal fun scoreCardForSituation(
         when (fx) {
             is CardEffect.BuildCastle        -> fx.amount.toDouble()
             is CardEffect.ConvertWallToCastle -> self.wallHP.toDouble()
+            is CardEffect.ResetCastleWall    -> (self.startCastle - self.castleHP).toDouble()
             is CardEffect.XScaledBuildCastle  -> xValue / fx.divisor
             else                              -> 0.0
         }
@@ -121,6 +122,7 @@ internal fun scoreCardForSituation(
             is CardEffect.BuildCastle   -> fx.amount * buildPt
             // Hradby se mění na hrad: hrad získám, hradby ztratím
             is CardEffect.ConvertWallToCastle -> self.wallHP * (buildPt - wallPt)
+            is CardEffect.ResetCastleWall -> (self.startCastle - self.castleHP) * buildPt + (self.startWall - self.wallHP) * wallPt
             // Ztráta vlastních hradeb (Velké zemětřesení: hradby −40) – jen těch, které hráč má
             is CardEffect.BuildWall     -> if (fx.amount < 0) -minOf(-fx.amount, self.wallHP) * wallPt else {
                 // Zeď nad strop (self.maxWall) nemá hodnotu – počítej jen to, co se vejde
@@ -177,7 +179,7 @@ internal fun bestDrain(fx: CardEffect.DecisionChooseResource, opponent: PlayerSt
  * si hráč může zahrát karty z ruky s nejvyšší celkovou cenou; null = přeměna nic nepřinese.
  */
 internal fun bestConvert(self: PlayerState, exclude: Card? = null): Pair<ResourceType, ResourceType>? {
-    val hand = self.hand.filter { it !== exclude && !it.isPlaceholder }
+    val hand = self.hand.filter { it !== exclude && !it.isPileJunk }
     fun value(res: Map<ResourceType, Int>) = hand.filter { (res[it.costType] ?: 0) >= it.effectiveCost }.sumOf { it.effectiveCost + 1 }
     val base = value(self.resources)
     var best: Pair<ResourceType, ResourceType>? = null; var bestV = base
@@ -196,7 +198,7 @@ internal fun bestConvert(self: PlayerState, exclude: Card? = null): Pair<Resourc
 
 /** Kolik by přeměna (Kámen mudrců) přinesla – rozdíl ceny zahratelných karet v ruce. */
 internal fun convertGain(self: PlayerState, exclude: Card? = null): Int {
-    val hand = self.hand.filter { it !== exclude && !it.isPlaceholder }
+    val hand = self.hand.filter { it !== exclude && !it.isPileJunk }
     fun value(res: Map<ResourceType, Int>) = hand.filter { (res[it.costType] ?: 0) >= it.effectiveCost }.sumOf { it.effectiveCost + 1 }
     val (from, to) = bestConvert(self, exclude) ?: return 0
     val n = self.resources[from] ?: 0

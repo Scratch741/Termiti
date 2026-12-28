@@ -1,0 +1,28 @@
+[
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_drakhar",
+  "title": "Bojiště školní síň Drakharu",
+  "prompt": "Wide empty battlefield inside a huge vaulted stone hall of an old school of magic, pale sandy brick walls with carved square rune blocks, tall iron candelabras with burning candles on both sides, bookshelves along the walls, a raised lecture platform in the back, a big old painting of a black fortress under an orange sky on one wall. Flat worn stone floor across the whole bottom, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_drakhar_portal",
+  "title": "Bojiště portál Drakharu",
+  "prompt": "Wide empty battlefield in a deep vaulted stone hall under an old school of magic, in the centre of the back wall a gigantic round stone arch filled with deep darkness and a faint dark red infernal glow, tall candelabras with burning candles on both sides, a huge iron chandelier, a wooden gallery high above, pale sandy bricks with carved square runes. Flat stone floor with a black carpet leading to the arch, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

@@ -3429,3 +3429,148 @@ Odznaky na kartě (a combo v logu) mají malované ikonky `combo_icon`, `mirror_
 - `plague()` (`BattleFxEffects13.kt`): a dead green rat (`fx_krysa_mrtva.webp`, Krea without the darkmage style) flies from the caster's castle with a slime trail and splats on the target; `goo` = blood splashes recoloured to green. The rats from a hole and `fx_dira.webp` are gone.
 - `mor.wav` rebuilt without the squeaking layer. The Mor aura tick is unchanged.
 - Vydání 0.12.2 (versionCode 52).
+- 2026-12-27 — Simulace pravidla „strop hradu 100, výhra jen zničením“ zapsána v [[proposals]]: hry delší (19,3 → 23,5 kola), 42 % jich končí Únavou, stavební balíčky vyčkávají. Hra se nezměnila.
+- 2026-12-27 — Simulace startu 40/20 a 40/25 (hrad/hradby) zapsána v [[proposals]]: výher stavbou o ~3 body méně, zničením o ~3 více, délka hry stejná. Hra se nezměnila.
+- 2026-12-27 — Doplněno měření startu 40/25 v [[proposals]]: propadlé hradby stavebních balíčků 16 → 25 %, výhry skupin se posunou jen o ~2 body (neprůkazné). Hra se nezměnila.
+- 2026-12-27 — Simulace Upírů (táhnou je krádeže hradu) a karet na boření hradeb zapsány v [[proposals]]. Hra se nezměnila.
+
+## [2026-12-27] fix | Archmág: discount animation ran before the draw (offline)
+
+- Cause: played while the previous card's animation was still pending (Magie → Archmág), the draw waited in `BattleFxClock.awaitIdle()` for all animations including Archmág's own, and `magicDiscount` waited for the drawn cards. The effect's fallback broke the deadlock after about 2.3 s, so the hand was discounted first.
+- Fix: `HandDraw` (`BattleFx.kt`) – the draw waits only until the effect asks for cards (`wanted`), the effect waits until the draw ends (`done`). Details in [[mechanics/game-flow]]. Rules unchanged; online and AI timing unchanged.
+- Test: `HandDrawOrderTest`.
+- 2026-12-27 — Učená AI pro simulace v `tools/ai` (síť, plánování, mulligan, paměť v Super náhodném), popis v [[systems/ai-training]]; závěry o skupinách balíčků v [[proposals]] opraveny. Hra se nezměnila.
+- 2026-12-27 — AI pro simulace: učení i na druhém PC, nová síť pro Constructed, hledání dlouhých komb (`beam.js`), poznatky z her s Miracle v [[systems/ai-training]].
+- 2026-12-27 — Archmág: cena karty se změní až se zásahem blesku (`HandPrices`, `BattleFx.kt` + `ArenaHand.kt`), offline i online; 2 testy v `HandDrawOrderTest`.
+- 2026-12-27 — AI: 5. kolo nasazeno (celkem 50,4 ± 1,7 % proti předchozí = stejně; Miracle rychle 25 ± 3 %, s plánováním 41 ± 5 %); trénink bez dozoru `tools/ai/smycka.js` na 4 PC, převod sítě na nové karty.
+- 2026-12-27 — AI: měření stropu na 4 PC (učení ani delší přemýšlení u běžných šablon už nepřidává), rozbor chyb `tools/ai/rozbor.js`, výchozí `prior` 2; viz [[systems/ai-training]].
+- 2026-12-27 — AI: kontrola učení (chybné popisky náhodných tahů, kletby a aury ve vstupech, Lich, 38 druhů efektů, konec hry s prázdnými balíčky, propojení `bot.js` s online hrou), 1028 vstupů, učení i s Únavou, nová smyčka `smycka.js`, bez zbytečného zahazování; viz [[systems/ai-training]]. `engine.js` má Únavu za příznakem `fatigueOn` (jen učení), online se nezměnilo.
+- 2026-12-27 — Online: výsledek zápasu server drží 4 minuty, dokud ho appka nepotvrdí (`RESULT_ACK`), po návratu se ukáže rovnou a odměna se připíše jednou na `gameId`; viz [[systems/online]].
+- 2026-12-27 — Obří pavouk: nový obrázek bez světlého obrysu (`fx_pavouk.webp`, `tools/fx_pavouk.py`).
+- 2026-12-27 — AI: smyčka `smycka.js` nasadila síť ve 3. a 4. kole (proti původní 54,2 ± 2,1 %); viz [[systems/ai-training]].
+
+## [2026-12-27] ai | AI ze hry jako měřítko, nové učení včetně Super náhodného
+
+- `tools/ai/hra.js`: přepis AI ze hry (hodnocení karet) pro simulátor; dřívějších 78,6 % bylo jen proti zjednodušenému bodování.
+- Série: stejný balíček 68,2 %, různé šablony s prohozením 65,5 %, Super náhodný 51,0 % (nastejno).
+- `smycka.js` střídá šablony a Super náhodný, soupeři v učení i AI ze hry, přísnější nasazení. Viz `wiki/systems/ai-training.md`.
+
+## [2026-12-28] feature | DEBUG: okamžitá výhra v kampani
+
+- Tlačítko „DEBUG: výhra“ v úvodu před bojem (mapa i „Další soupeř“ na výsledku) a v nabídce během boje. Ukáže normální výsledek s odměnou, scénkami a mezihrami, ale bez statistik, questů a prohlídky hry.
+- `CampaignManager.debugWin` = jen balíček `.debug` (sestavení debug a perf); ve vydané verzi se neukáže. Záložka DEBUG v Profilu se naproti tomu ukazuje i ve vydané verzi.
+
+## [2026-12-28] feature | Ledová okultistka, Viper a sladěné portréty
+
+- Noví soupeři `mra_occultist` (před Mrazivým démonem, na serveru jeho pomocnice) a `kom_viper` (před Orochim, na serveru pavouk; v příběhu mu malý Sinister přišil ocas a považoval ho za hada). Dávka `kampan_doplnky`. Kampaň má 76 soupeřů.
+- Král zombií má portrét podle scénky (autor vybral č. 1). Podle portrétů přemalované scénky: Jeskynní netvor, Sabatha, Damien.
+- Shadowbeast: zástupné obrazy nahrazené dávkou `kampan_shadowbeast2` (2 2 2 3 4).
+
+## [2026-12-28] design | Návrh nového příběhu kampaně podle serveru Sinister (nic ve hře)
+- Návrh `design/pribeh/navrh_kampane.md`: 50 nepřátel v 6 lokacích, zrada Rahovartha až na konci, hráč se stane temným pánem. Čeká na schválení.
+- Obrázky: `tools/art_batches/kampan_*.json` (postavy, velké scény, lokace), `scenky_zdroj.py` + `tools/scenky.py` (komiksové scénky, 41 nepřátel), `karty_bossu.json` (18 karet jen pro bosse). Nic není nasazené.
+- Karty bossů se do `cards.js` přidají až po nočním učení AI, změna počtu karet by rozbila vstupy sítí.
+
+## [2026-12-28] ai | Přehrávání do konce poráží AI ze hry
+- `systems/ai-training.md`: super náhodný asi 70 %, stejný balíček 78,9 ± 4,1 %, bez schopností.
+
+## [2026-12-28] art | Návrh kampaně: hotové obrázky (ve hře nic není)
+
+- 25 nových postav, 18 obrázků ke kartám jen pro bosse, velké scény mezi lokacemi a 41 komiksových scének (72 obrazů). Vybrané varianty: `tools/art_batches/*_vyber.json`, přehledy v `design/art_review/` (`kampan_vyber_postav`, `karty_bossu_vyber`, `kampan_scenky_1–4`).
+- `tools/scenky.py`: druhé a třetí obrazy vznikají úpravou předchozího (Qwen). Plátno musí mít stejný poměr stran jako předloha, jinak se obraz ořízne a scénka při přepnutí poskočí. `vysledek <výstup>` složí přehled s texty.
+- `tools/kampan_upravy.py`: portál bez cizí lodi a scéna zrady ze scény u ohně. Závěrečná proměna má návrh v oranžové, aby navázala na mága v menu.
+
+## [2026-12-28] ai | Noční učení: oprava kritika a zrychlený hráč
+
+- Nalezena chyba v posilovaném učení: pomocná síť hodnotila hry, na kterých se právě učila. Po opravě se okamžitá síť dostala na 70 % (super náhodný) a 64,5 % (stejný balíček) proti AI ze hry.
+- Nový `tools/ai/kritik.js`: `dohra.js` hraje jen pár kol dopředu a zbytek odhadne. Je silnější i mnohem rychlejší, asi 79 % a 74 %. Kontrola skrytých karet: `tools/ai/unik.js`.
+- Ve hře se nic nezměnilo. Podrobnosti: [ai-training](systems/ai-training.md).
+
+## [2026-12-28] feature | Nová kampaň: 66 nepřátel, scénky, mezihry a karty bossů
+
+- `CampaignData.kt` a texty cs/en nově podle příběhu serveru Sinister; postup kampaně začíná od nuly. Nové: `CampaignScenes.kt`, skryté lokace po Sinisterovi (Kerning = zasypaný důl a kanály s Astarothem, Síň smrti = aréna podle `Windfall.yml`), 10 meziher, 49 scének, epilog o 5 stranách, test `CampaignDataTest`.
+- 20 karet jen pro bosse (B01–B20). Opraveno: záložní `randomDeck` na serveru rozdával i skryté karty (už dřív zamořené krysy a bomby); test na 3000 balíčcích.
+- Obtížnost doladěna simulací, čísla v [[systems/campaign]]. Ostrov Thodos má tmavší obraz ve stylu `darkmage`.
+
+## [2026-12-28] feature | Soupeř „Mistr“ v aplikaci, nový název balíčku
+
+- `AiSearch.kt`: silná AI běží v telefonu (skryté WebView, stejná pravidla jako server, dvě sítě). Medián 58 ms na tah, nejvýš 269 ms (100 tahů, SM-S911B). Přepínač Běžný/Mistr u offline her.
+- Síla proti AI ze hry (bez schopností): stejný balíček 75,5 ± 1,3 %, prohozené šablony 72,9 ± 1,4 %.
+- Soubory `assets/ai/` vyrábí `node tools/ai/telefon.js`; spustit znovu po každé změně karet, pravidel nebo sítí.
+- `applicationId` pro vydání je `com.scratch.darkmage` (Google Play nepřijímá `com.example`); testovací build zůstává `com.example.termiti.debug`.
+
+## [2026-12-28] feature | Kampaň: Thodos s brzkým zvratem, Shadowsoul v Kerningu
+
+- Thodos přestavěn: Bash je třetí, po něm mezihra `denik` a boj proti ostrovu (Domobrana, Rybář, Kněz). Goblin Šaman, Berserk a Troll z kampaně odešli, jejich obrázky v projektu zůstaly.
+- Podle autora: Thodosané jsou tajní uctívači Sinistera a mají všude jeho obrazy. Bash to chtěl ohlásit na pevnině, proto ho prokleli a vyhnali. Mezihry `hospoda` (obrazy pod plachtou) a `denik` (plachty dole).
+- Shadowsoul se přesunul k ostatním elitním bossům Kerningu vedle Kasadyi. Zrada se odhalí po Sitrim, závěr Síně smrti patří Rahovarthovi.
+- Nový test hlídá, že soupeř nezačíná na svém cíli hradu (jinak vyhraje v prvním kole). Čísla obtížnosti v [[systems/campaign]].
+- Síň smrti přemalovaná podle autora: kostel s malou arénou, dvě klece a lóže, ze které se dívá Rahovarth s Barbasem a Dagonem. Důl v Kerningu má vlastní bojiště `castle_background_dul`. Vybrané varianty nasazuje `tools/kampan_nasad.py <dávka>`.
+
+## [2026-12-28] art | dávka posledni_rodu (tools/art_batch.py)
+
+- Poslední svého rodu: Low angle view from behind of one lone hooded heir with a long torn crimson cloak and a sword resting point down, standing before a line of broken stone statues… (krea, varianta 3, seed 980215703774) + reflektor.
+- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.
+
+## [2026-12-28] feature | Karta „Poslední svého rodu“ (`"200"`)
+
+- 8 kamene, legendární: pokud v lízacím balíčku nejsou dvě stejné karty, nastaví hrad i hradby na hodnoty ze začátku hry, nahoru i dolů. Nová podmínka `UniqueDeck` a efekt `ResetCastleWall`, popis v [[cards/effects]].
+- Rozhodnutí autora: „nastav“, ne „doplň“ (silná proti útoku, slabá pro stavitele). Kontroluje se aktuální balíček, prázdný vyhoví. Soupeř ji může pokazit krysami a bombami.
+- Měření v Node (AI ze hry na obou stranách, soupeři = šablony, asi 21–23 tisíc her na variantu): balíček bez dvojic 47,8 % s kartou, 43,5 % bez ní; běžné šablony 50,0 % s kartou, 51,1 % bez ní. Cena 7, 8 i 9 vychází stejně.
+- Obrázek z dávky `posledni_rodu`, animace a zvuk zatím sdílí se Základním kamenem (`"035"`).
+- Sítě Mistra kartu neznají (`tools/ai/features.js` ji vynechává, aby seděl počet vstupů). Zařadit při dalším učení od začátku.
+
+## [2026-12-28] feature | Kampaň: mezihra s Daroxem
+
+- Nová mezihra `darox` po Shadowsoulovi, před Kasadyou (rozhodnutí autora). Podle questu „Temný hlas“: posel se nechal zatknout a nabízí část moci svého pána. Jméno Rahovarth nepadne, zrada zůstává až po Sitrim.
+- Předlohy lokací: snímky ze serveru Sinister. Podle nich se malují nové obrazy Thodosu (`kampan_thodos3`) a Kerningu (`kampan_kerning3`), zatím jen návrhy.
+- Obraz `mezihra_darox`: varianta 4 z dávky `kampan_darox`, obličej v Qwen nahrazen tmou a rudýma očima podle snímku ze serveru.
+
+## [2026-12-28] update | Rahovarth has two faces
+
+Horned friend on the road, crowned skeleton after the betrayal (user decision after the Gehenna tour). Second page of interlude `zrada` in cs/en, `CampaignScenes.kt` points to `mezihra_zrada_2` (installed, variant v2 chosen by the user, hands are correct). Boss texts mention bony hand and skull.
+
+## [2026-12-28] update | New campaign location Exatram and Tarkan
+
+Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí oko). `loc_exatram` before `loc_sin` with 4 opponents (Banshee and Summoner new, Doomguard and Azazel moved from the volcano, their old scenelets dropped); 68 opponents, 9 locations, 47 scenelets, 15 interludes. Rahovarth's lines from the moved fights went to Infernal and Soulreaper. All pictures installed (batches kampan_exatram, kampan_tarkan, kampan_tarkan2). Not compiled and difficulty not measured (Gradle paused by the user).
+
+## [2026-12-28] update | Přestavba kampaně podle fotek ze serveru
+
+- Nové lokace Mrazivá pustina (`mra_`) a Komnaty zla (`kom_`), nový soupeř Obsidián, boss Dominoru je Postava v kápi. Pryč jsou Thane a Mokřadní Druid, Horník a Kovář jsou už jen v mezihrách. 73 soupeřů, 11 lokací, 21 meziher.
+- „Prokletá sopka“ v autorově světě není: lokace `loc_dragon` se jmenuje Gehenna (rudá hora) a `loc_gehenna` Za pekelnou bránou.
+- Král zombií má nápis DIE KID, Kasadya dvě scénky (čtyři akolyté, zatím bez druhé fáze boje).
+- Bojiště vybírá `campaignBattlefield(id)` v `CampaignScenes.kt`, každý význačný soupeř má vlastní. Podrobnosti v [[systems/campaign]].
+
+## [2026-12-28] art | Bojiště v měřítku hradů
+
+- Připomínka autora: hrad nesmí vypadat jako pro mravence. Nový nástroj `tools/bojiste_kampan.py` složí bojiště s hrady stejně jako hra. Neprošly síně s nábytkem a zdí zblízka (Drakhar, portál, katakomby, obětní síň, Permafrost, Komnaty, kanály, jeskyně, důl, Síň smrti), znovu se malují v dávce `kampan_bojiste`.
+- Pravidlo je v [[systems/art-pipeline]].
+
+## [2026-12-28] feature | Shadowbeast jako výzva po kampani
+
+- Lokace `loc_portal`, soupeř `vyz_shadowbeast` (2 fáze), `CampaignScene.end`, `visibleLocations` ve třech krocích. Popis v [[systems/campaign]].
+- Obrazy: dávka `kampan_shadowbeast2`; do výběru autora jsou ve hře zástupné výřezy bojiště.
+
+## [2026-12-28] feature | Kasadya má druhou fázi
+
+- `BossPhase`, `PlayerState.nextPhase` / `risen`, `BOSS_RISES`, `GameViewModel.bossRise`, `BossPhaseTest`; popis v [[systems/campaign]]. Obraz s akolyty se přesunul z úvodu doprostřed boje.
+- Nový portrét `kasadya_promenena`: dávka `kampan_kasadya2`, autor vybral č. 3.
+- Obětní síň nasazená (`kampan_ritual2` č. 1).
+
+## [2026-12-28] art | Nová bojiště a scénky nasazené
+
+- Dávka `kampan_bojiste` (krajiny v měřítku hradů) nahradila 11 bojišť: katakomby, Permafrost, Drakhar, portál, Komnaty zla, kanály, jeskyně, Kasadya, důl, prastaré ruiny a Síň smrti. Barvy země v `sceneLook` jsou změřené nástrojem `tools/bojiste_kampan.py`. Obětní síň: dávka `kampan_ritual2`, čeká na výběr autora.
+- Scénky: Král zombií (DIE KID a upadlé čelisti), Lycosa jako skutečný pavouk, Ymir, Stíny pod Dominorem, náhrobek, kocour, Kasadya s akolyty, Morous a Síň smrti podle staré fotky.
+- Obtížnost nových soupeřů naladěná, čísla v [[systems/campaign]]. Autor chce teď přednostně grafiku, lokace a příběh.
+
+## [2026-12-28] feature | Nová lokace Draunn a Nightmare v Temném lese
+
+- Podle autorových záběrů ze serveru: `loc_draunn` (Vlkodlak, Zkažený, Hellscream, Demor) mezi Dominorem a Drakharem, `swp_nightmare` po Damienovi. Mezihry `draunn` a `otisk`, skrytá stopa k Rahovarthovi (větší otisk, jablko), popis v [[systems/campaign]].
+- Bojiště `draunn`, `draunn_puklina`, `studna` s barvami země v `sceneLook`. Dávky obrazů `kampan_draunn` až `kampan_draunn5`; pečeť a Hellscreamův trůn doupravené přes `scenky.uprav`.
+- Celkem 81 soupeřů ve 13 lokacích, `CampaignDataTest` upraven, `deckbuilder.html` přegenerován.
+- Autor obrazy ještě neschválil jednotlivě, celou kampaň si projde najednou.
+
+## [2026-12-28] ui | Bojiště: počítadla bez ikonek, konec tahu bez čísla kola
+
+- `ArenaHpMedallion` nemá ikonu hradu a hradby, `ArenaEndTurnButton` nemá parametr `round` a nápis je uprostřed (offline i online).
+- Hradby jsou o 24 % větší (`WALL_W`/`WALL_H` 52 × 72 dp v `GameBattlefield.kt`): autor vybral variantu B z `tools/hradby_velikost.py`. Hranice poškození se budou ladit příště.

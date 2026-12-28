@@ -40,7 +40,7 @@ class BattleFxTest {
         c.side = 440f; c.vis = 1f; c.stage = 0
         return c
     }
-    private fun engine() = BattleFx().apply {
+    internal fun engine() = BattleFx().apply {
         art = art(); scale = 1.4f
         listOf(pc to 60f, pw to 520f, ew to 1500f, ec to 1700f).forEach { (b, x) -> b.fx = castle(); b.left = x; b.width = if (b.wall) 170f else 446f }
     }

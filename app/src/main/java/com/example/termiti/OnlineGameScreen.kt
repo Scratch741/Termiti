@@ -99,7 +99,8 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
         cardAttackBoost  = cardAttackBoost.toMutableMap(),
         attackCardsThisTurn = attackCardsThisTurn,
         attackBonusTurn  = damageBonus.coerceAtLeast(0),
-        damageMalusTurn  = (-damageBonus).coerceAtLeast(0)
+        damageMalusTurn  = (-damageBonus).coerceAtLeast(0),
+        uniqueDeckHint   = uniqueDeck
     )
 }
 
@@ -139,12 +140,14 @@ fun OnlineGameScreen(
     LaunchedEffect(gameResult) {
         val r = gameResult ?: return@LaunchedEffect
         val draw = r.winner == "DRAW" || r.winner == "DRAW_BOTH_DEAD"
+        if (PlayerProfileManager.alreadyRewarded(r.gameId)) { vm.ackResult(r.gameId); return@LaunchedEffect }
         when {
             draw     -> Unit
             r.youWin -> SoundManager.playWin()
             else     -> SoundManager.playLose()
         }
-        PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw)
+        PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw, gameId = r.gameId)
+        vm.ackResult(r.gameId)   // až po uložení odměny: do té doby server výsledek drží
     }
 
     val isReconnecting          by vm.isReconnecting
@@ -880,7 +883,7 @@ private fun OnlineArena(
         if (away != null) AwayPlate(away, Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 94.dp))
         ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp))
         if (isGameOver) ArenaEndTurnButton(
-            label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, round = null, active = true, glow = OgGold,
+            label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, active = true, glow = OgGold,
             onClick = onToggleHand,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp)
         ) else {
@@ -893,7 +896,7 @@ private fun OnlineArena(
                     LocalBattleFx.current?.deciding?.invoke(false) == true -> s.opponentDeciding
                     else        -> s.opponentTurn
                 },
-                round = "${s.round} ${gs.turnNumber}", active = canEnd,
+                active = canEnd,
                 glow = if (isComboTurn) OgChaosOrange else OgGold, hint = noMoves,
                 onClick = if (canEnd) onEndTurn else null,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp)
@@ -904,7 +907,7 @@ private fun OnlineArena(
         ArenaHand(
             hand = displayHand, isPlayerTurn = myTurn, playerResources = handOwner.resources,
             onPlayCard = onPlay, onDiscardCard = onDiscard,
-            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources, oppWallHp = handOpp.wallHP, oppCursed = handOpp.cursed,
+            playerWallHp = handOwner.wallHP, playerCastleHp = handOwner.castleHP, oppResources = handOpp.resources, oppWallHp = handOpp.wallHP, oppCursed = handOpp.cursed, uniqueDeck = handOwner.uniqueDeck,
             lastPlayedType = handOwner.lastPlayedType,
             onLongPressCard = onPreview,
             animateDraws = !isGameOver, deck = handOwner.deck,

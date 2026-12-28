@@ -1,0 +1,64 @@
+[
+ {
+  "art": "lokace_komnaty",
+  "title": "Komnaty zla",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "A small stone doorway with warm light inside, hidden in a steep mountain rock face overgrown with long green ivy, at night, high in the mountains, a narrow wooden bridge leads to it over a deep dark gap, far below the lights of a town, a small old wooden toy lies forgotten on the threshold. Dark green, grey stone, one warm light. No people, no cartoon, no text, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_komnaty",
+  "title": "Bojiště v Komnatách zla",
+  "prompt": "Wide empty battlefield in an abandoned vaulted stone hall, once a noble study, pale brick walls with ivy growing over them, rows of intact locked iron cages on both sides, tall closed iron gate, tattered dark red cloth hanging from the ceiling, cobwebs, two small fires in the far middle beside an empty stone seat. Broad flat old brick floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "komnaty_silvos",
+  "title": "Silvos",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a man-made undead soldier in a red and gold parade coat much too small for him, bald pale stitched head, one eye bigger than the other, broken iron collar around the neck, one arm stretched stiffly forward, ivy covered stone hall behind him. Fanatic, pitiful. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "komnaty_yavimaya",
+  "title": "Yavimaya",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a slender skeleton in a faded blue royal guard armour with gold details, jaw held together with silver wire, head tilted as if trying hard to speak, a long pale blue sword resting on the shoulder, dark corridor with a distant lava glow behind. Awkward, eerie, dangerous. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "komnaty_orochi",
+  "title": "Orochi",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of an artificial undead made of several different skeletons, three mismatched skulls growing from one broad ribcage, the middle one larger, bound with copper bands and chains, green mist between the ribs, behind the bars of a closed iron cage. Unsettling, asymmetrical. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "komnaty_seth",
+  "title": "Seth",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a tall dark undead knight in a black robe over old bronze armour, gaunt decayed noble face, calm intelligent eyes, very long thin black sword held upright, behind him an ivy covered hall with two small fires and an empty stone seat. Loyal, lonely, waiting for many years, dangerous. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "mezihra_komnaty",
+  "title": "Obraz dvou chlapců",
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "A figure in a plain black medieval hooded travelling cloak seen from behind stands in an abandoned ivy covered chamber and raises a candle to an old cracked oil portrait in a golden frame hanging on the wall, the portrait shows two noble boys standing side by side, dark haired, fully dressed in formal coats, the face of the boy on the right is completely scratched out with deep knife scratches. Empty rusty cages in the shadows, quiet, sad. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

@@ -1,0 +1,4 @@
+// node score.js <soubory arény…> – sečte výsledky a vypíše výhry prvního pilota s přesností
+const fs=require('fs');let w=0,n=0,t=0,p=[],D={},ms=[0,0],e=0;for(const f of process.argv.slice(2)){const r=JSON.parse(fs.readFileSync(f));w+=r.w;n+=r.n;t+=r.t;p.push(...r.pairs);ms[0]+=r.ms[0];ms[1]+=r.ms[1];if(r.err){e+=r.err;console.log(r.msg)}for(const k in r.D){const d=D[k]=D[k]||[0,0];d[0]+=r.D[k][0];d[1]+=r.D[k][1]}}
+const m=w/n,sd=Math.sqrt(p.reduce((a,x)=>a+(x/2-m)**2,0)/p.length/p.length);console.log(`her ${n} chyb ${e} | vyhry ${(100*m).toFixed(1)} % ± ${(196*sd).toFixed(1)} | kol ${(t/n).toFixed(1)} | cas na hru ${(ms[0]/n).toFixed(0)} / ${(ms[1]/n).toFixed(0)} ms`);
+if(Object.keys(D).length)console.log(Object.entries(D).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).map(([k,d])=>k+' '+(100*d[0]/d[1]).toFixed(0)).join(', '));

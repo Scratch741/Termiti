@@ -335,20 +335,27 @@ internal fun BattleFx.split() {
 
 /** Archmág – zlevnění: z krystalu hole vyletí modré koule na každou kartu v ruce, karta se rozzáří modrým výbojem
  *  a do rohu s cenou se vtiskne znak magie (jako Kletba cen, jen modře a ve prospěch hrajícího). */
-internal fun BattleFx.magicDiscount(delay: Double, want: Int) {
+internal fun BattleFx.magicDiscount(delay: Double, want: Int, draw: HandDraw? = null, mine: Boolean = false) {
     val c = card3(); val bl = I.bolt.map { it.tint(0x9CCBFF, 0x001438) }; val run = cur
     // Archmág nejdřív lízne, pak zlevní: čekej, až líznuté karty doletí do ruky (počet karet
     // dosáhne očekávaného a chvíli se nemění), ať se zlevní i ony. Přelíznutí (plná ruka) → pojistka.
+    // Offline hráč ([draw]) líže postupně a konec ohlásí sám; počet karet nestačí (spálení, past, Únava, líz navíc).
+    draw?.wanted = true
+    var sinceDone = 0.0
     var w = 0.0; var last = -1; var still = 0.0; var go = false
     cust { dt ->
         w += dt; val n = freshHex().size; if (n != last) { last = n; still = 0.0 } else still += dt
-        if (!go && w >= delay && ((n >= want && still >= .3) || (still >= .9 && w >= delay + 1.0) || w >= delay + 4.0)) { go = true; start(run) { discountHand(c, bl) } }
+        if (draw?.done == true) sinceDone += dt
+        val ready = if (draw != null) (sinceDone >= .3 && still >= .3) || w >= delay + 12.0
+                    else (n >= want && still >= .3) || (still >= .9 && w >= delay + 1.0) || w >= delay + 4.0
+        if (!go && w >= delay && ready) { go = true; start(run) { discountHand(c, bl, mine) } }
         !go
     }
 }
-private fun BattleFx.discountHand(c: V, bl: List<Spr>) {
+/** [mine] = moje ruka: cena každé karty se ukáže až se zásahem (viz [HandPrices]). */
+private fun BattleFx.discountHand(c: V, bl: List<Spr>, mine: Boolean) {
     run {
-        val rs = freshHex().sortedBy { it.centerX() }; if (rs.isEmpty()) return@run
+        val rs = freshHex().sortedBy { it.centerX() }; if (rs.isEmpty()) { if (mine) HandPrices.release(); return@run }
         snd(FxSnd.KOUZLO, .6)
         rs.forEachIndexed { n, r -> at(n * .08) {
             val x1 = r.centerX().toDouble(); val y1 = r.centerY().toDouble(); val w = r.width().toDouble(); val h = r.height().toDouble()
@@ -366,7 +373,7 @@ private fun BattleFx.discountHand(c: V, bl: List<Spr>) {
                 t += dt
                 if (t < F) { val e = (t / F).pow(1.3); x = lerp(c.x, x1, e) + bow * sin(e * PI); y = lerp(c.y, y1, e); repeat(2) { spark(x, y, rnd(-70, 70), rnd(-70, 70), pickC(0x8CC8FF, 0xDCF0FF), rnd(.2, .45), 0, rnd(1, 2)) } }
                 else {
-                    if (!hit) { hit = true; snd(FxSnd.ZISK, .4); spr(glow(0xC8E6FF), x1, y1, 30, h * 1.2, .16, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(14) { val a = rnd(0, FX_TAU); val v = rnd(60, 280); spark(x1, y1, cos(a) * v, sin(a) * v, pickC(0x8CC8FF, 0xDCF0FF), rnd(.3, .6), 100) } }
+                    if (!hit) { hit = true; if (mine) { if (n == rs.lastIndex) HandPrices.release() else HandPrices.strike(n) }; snd(FxSnd.ZISK, .4); spr(glow(0xC8E6FF), x1, y1, 30, h * 1.2, .16, add = true, rot = 0.0, layer = 2, ease = 1, key = true); repeat(14) { val a = rnd(0, FX_TAU); val v = rnd(60, 280); spark(x1, y1, cos(a) * v, sin(a) * v, pickC(0x8CC8FF, 0xDCF0FF), rnd(.3, .6), 100) } }
                     zap += dt; if (zap > .12 && t < F + D - .4) { zap = 0.0; repeat(3) { spark(x1 + rnd(-.5, .5) * w, y1 + rnd(-.5, .5) * h, rnd(-40, 40), rnd(20, 110), pickC(0x8CC8FF, 0xDCF0FF), rnd(.3, .6), 60, rnd(1, 2)) } }
                 }
                 t < F + D

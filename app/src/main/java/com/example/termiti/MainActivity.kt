@@ -1,6 +1,8 @@
 package com.example.termiti
 
 import android.content.pm.ActivityInfo
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -99,6 +101,10 @@ class MainActivity : ComponentActivity() {
         // Proces zabitý na pozadí: systém vrací uložený stav → hra se obnoví sama. Bez něj
         // (studený start) se v menu nabídne pokračování.
         val restored = savedInstanceState != null
+        // Měření rychlosti AI v telefonu, jen testovací build: adb shell am start -n …/.MainActivity --ei aiBench 60
+        val bench = intent.getIntExtra("aiBench", 0)
+        if (bench > 0 && BuildConfig.APPLICATION_ID.endsWith(".debug"))
+            lifecycleScope.launch { AiSearch.bench(applicationContext, bench) }
 
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         enableEdgeToEdge()
@@ -132,6 +138,16 @@ class MainActivity : ComponentActivity() {
                     // Odměna se vyplácí JEDNOU tady, ne v CampaignResultScreen: z výsledku
                     // se dá odejít do náhledu a zpět, což by tamní remember spustil znovu.
                     var campaignRewardClaimed by remember { mutableStateOf(false) }
+                    var campaignReview by remember { mutableStateOf(true) }   // je co prohlížet (po DEBUG výhře bez boje ne)
+                    // DEBUG výhra: ukončí případný boj a ukáže výsledek jako po výhře – i s odměnou a příběhem, ale bez statistik a questů.
+                    val debugWin: (CampaignOpponent) -> Unit = { opp ->
+                        viewModel.restartGame(); viewModel.endMatch()
+                        viewModel.activeCampaignOpponent.value = opp
+                        CampaignManager.markDefeated(opp.id)
+                        campaignRewardClaimed = CampaignManager.claimReward(opp)
+                        campaignPlayerWon = true; campaignReview = false
+                        screen = Screen.CAMPAIGN_RESULT
+                    }
 
                     // Hra s vlastním balíčkem (rychlá hra, kampaň) potřebuje celý balíček 30/30.
                     // Neúplný se dřív potichu doplnil (rychlá hra) nebo nahradil náhodným (kampaň) –
@@ -341,7 +357,8 @@ class MainActivity : ComponentActivity() {
                                             screen = Screen.CAMPAIGN_GAME
                                         }
                                     },
-                                    onBack = { screen = Screen.CAMPAIGN_MAP }
+                                    onBack = { screen = Screen.CAMPAIGN_MAP },
+                                    onDebugWin = debugWin
                                 )
                             }
                         }
@@ -353,7 +370,7 @@ class MainActivity : ComponentActivity() {
                                 // campaign = true → žádná obecná herní odměna, jen statistiky + questy
                                 PlayerProfileManager.recordGameResult(win = win, online = false, campaign = true)
                                 if (win) QuestManager.onCampaignWin()
-                                campaignPlayerWon = win
+                                campaignPlayerWon = win; campaignReview = true
                                 campaignRewardClaimed = if (win) {
                                     val opp = viewModel.activeCampaignOpponent.value
                                     if (opp != null) {
@@ -362,7 +379,8 @@ class MainActivity : ComponentActivity() {
                                     } else false
                                 } else false
                                 screen = Screen.CAMPAIGN_RESULT
-                            }
+                            },
+                            onDebugWin = { viewModel.activeCampaignOpponent.value?.let(debugWin) }
                         )
 
                         Screen.CAMPAIGN_RESULT -> {
@@ -373,7 +391,7 @@ class MainActivity : ComponentActivity() {
                                     val idx = list.indexOf(opp)
                                     if (idx in 0 until list.size - 1) list[idx + 1] else null
                                 }
-                                CampaignResultScreen(
+                                androidx.compose.runtime.key(opp.id) { CampaignResultScreen(
                                     opponent        = opp,
                                     playerWon       = campaignPlayerWon,
                                     onRetry         = {
@@ -385,7 +403,8 @@ class MainActivity : ComponentActivity() {
                                     onBackToLocation = { screen = Screen.CAMPAIGN_LOCATION },
                                     onBackToMap      = { screen = Screen.CAMPAIGN_MAP },
                                     rewardClaimed    = campaignRewardClaimed,
-                                    onReviewGame     = { screen = Screen.CAMPAIGN_REVIEW },
+                                    onReviewGame     = if (campaignReview) ({ screen = Screen.CAMPAIGN_REVIEW }) else null,
+                                    onDebugWinNext   = nextOpp?.let { n -> { debugWin(n) } },
                                     nextOpponent     = nextOpp,
                                     onNextOpponent   = nextOpp?.let { next ->
                                         {
@@ -395,7 +414,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     }
-                                )
+                                ) }
                             }
                         }
 

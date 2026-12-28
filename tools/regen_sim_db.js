@@ -14,6 +14,7 @@ const COND = {
   CastleAbove:                c => ({ t: 'CA',  v: c.threshold }),
   CastleBelow:                c => ({ t: 'CB',  v: c.threshold }),
   LastPlayedType:             c => ({ t: 'LPT', r: c.cardType }),
+  UniqueDeck:                 () => ({ t: 'UD' }),
   OpponentCursed:             () => ({ t: 'OC' }),
   ResourceMoreThanOpponent:   c => ({ t: 'RMO', r: c.resType }),
 };
@@ -39,6 +40,7 @@ const FX = {
   TrapOnDraw:                e => ({ t: 'Trap', e: mapFx(e.effect) }),
   ConditionalEffect:         e => ({ t: 'CE', c: COND[e.condition.type](e.condition), e: mapFx(e.effect) }),
   ConvertMine:               e => ({ t: 'CM', from: e.from, to: e.to }),
+  ResetCastleWall:           () => ({ t: 'RCW' }),
   ConvertWallToCastle:       () => ({ t: 'CWC' }),
   SwapHands:                 () => ({ t: 'SW' }),
   RandomizeHands:            () => ({ t: 'RH' }),

@@ -1,0 +1,74 @@
+[
+ {
+  "art": "lokace_sin",
+  "title": "Síň smrti podle fotky",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Inside a huge ruined stone hall, half church and half arena, tall fluted columns, walls overgrown with ivy, one arched iron gate in the far middle, directly above the gate a wide stone balcony under a heavy blood red draped canopy, smaller stone side balconies with open fires, on the balcony three small dark silhouettes, the middle one sitting on a throne, all in complete shadow, candles beside them, a torn red carpet with gold edges leads over the old stone floor to the gate, iron grates in the floor. Dark stone, blood red, orange fire. No text, no border."
+ },
+ {
+  "art": "castle_background_sin",
+  "title": "Bojiště v Síni smrti",
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "prompt": "Wide empty battlefield inside a huge ruined stone hall, half church and half arena, tall fluted columns, walls overgrown with ivy, one arched iron gate in the far middle, directly above the gate a wide stone balcony under a heavy blood red draped canopy, smaller stone side balconies with open fires, the balcony empty and dark, a torn red carpet with gold edges in the middle, iron grates in the floor on both sides. Broad flat old stone floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_sin_agares_1",
+  "title": "Příchod do Síně",
+  "prompt": "A figure in a plain black medieval hooded travelling cloak seen from behind stands on the left on a torn red carpet in a huge ruined stone hall, half church and half arena, tall fluted columns, walls overgrown with ivy, one arched iron gate in the far middle, directly above the gate a wide stone balcony under a heavy blood red draped canopy, smaller stone side balconies with open fires, three black silhouettes in complete shadow on the balcony, the middle one sits on a throne. On the right beside the gate stands a thin servant who is a charred black skeleton in a worn dark coat with a big iron key hanging from his neck, he bows apologetically. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_sin_zagan_1",
+  "title": "Morous a přilba",
+  "prompt": "A figure in a plain black medieval hooded travelling cloak seen from behind stands on the left. In the middle a huge pale bull skulled skeleton brute looks down at his dropped iron helmet on the stone floor. On the right a thin servant who is a charred black skeleton in a worn dark coat with a big iron key hanging from his neck covers his eyes with one hand in embarrassment. Ruined stone hall with ivy and orange fires. Darkly comical. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_sin_sitri_1",
+  "title": "Sitri vychází z brány",
+  "prompt": "A figure in a plain black medieval hooded travelling cloak seen from behind stands on the left. In an open arched iron gate a tall muscular black panther headed demon with violet flames on the shoulders steps out. Half hidden behind the open gate wing cowers a thin servant who is a charred black skeleton in a worn dark coat with a big iron key hanging from his neck. Ruined stone hall with ivy, red carpet, orange fires. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "sin_dagon",
+  "title": "Dagon podle fotky",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a very tall unnaturally thin pitch black demon with long arms, smooth narrow black head without a mouth, two glowing pale violet eyes, dark tattered noble cape, violet sparks floating around him, standing silently beside candles under a blood red drape. Calm, silent, frightening. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "sin_barbas",
+  "title": "Barbas podle fotky",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a fire demon with a burnt black horned skull and burning orange eyes, body made of smoke and embers, eight long golden metal rods float around him and bend like the legs of a spider, a few burning cobwebs, blood red drape and candles behind him. Hot orange light, menacing. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

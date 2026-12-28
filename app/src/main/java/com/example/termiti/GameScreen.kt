@@ -63,6 +63,7 @@ fun GameScreen(
     viewModel: GameViewModel = viewModel(),
     onBackToMenu: () -> Unit = {},
     onGameEnd: ((win: Boolean) -> Unit)? = null,
+    onDebugWin: (() -> Unit)? = null,   // jen kampaň v testovací aplikaci
     randomDeck: Boolean = false,
     superRandom: Boolean = false,
     /** Otevřít rovnou v náhledu dohrané hry (kampaň: "Prohlédnout hru" z výsledku). */
@@ -92,7 +93,9 @@ fun GameScreen(
     val mulliganSelected     by viewModel.mulliganSelected
     val isComboTurn          by viewModel.isPlayerComboTurn
     PrewarmCardLayers()   // zmenšené rámy karet se připraví na pozadí už během mulliganu
-    val campaignOpponent     by viewModel.activeCampaignOpponent
+    val baseOpponent         by viewModel.activeCampaignOpponent
+    // Druhá fáze bosse má vlastní portrét
+    val campaignOpponent = baseOpponent?.let { o -> BOSS_RISES[o.id]?.takeIf { viewModel.gameState.value.aiState.risen }?.let { o.copy(cardArt = it.portrait) } ?: o }
     // Tutoriál: aktuální krok skriptu, co má svítit a která karta v ruce je na řadě
     val tutorialActive       by viewModel.tutorialActive
     val tutorialStepIndex    by viewModel.tutorialStep
@@ -376,11 +379,10 @@ fun GameScreen(
                 onLog    = { showLog = true },
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp)
             )
-            // Konec tahu / v review přepínač rukou – vpravo dole, nad ním kolo
+            // Konec tahu / v review přepínač rukou – vpravo dole
             if (gameOver != null) {
                 ArenaEndTurnButton(
                     label    = if (showOppHand) s.viewMyHand else s.viewOpponentHand,
-                    round    = null,
                     active   = true,
                     glow     = Gold,
                     onClick  = { showOppHand = !showOppHand },
@@ -396,7 +398,6 @@ fun GameScreen(
                         isGameEnding -> s.endGame
                         else         -> s.endTurn
                     },
-                    round    = "${s.round} ${state.currentTurn}",
                     active   = canEnd,
                     glow     = if (isComboTurn) ChaosOrange else Gold,
                     hint     = noMoves,
@@ -424,6 +425,7 @@ fun GameScreen(
                 oppResources    = handOpp.resources,
                 oppWallHp       = handOpp.wallHP,
                 oppCursed       = handOpp.cursed,
+                uniqueDeck      = handOwner.uniqueDeck,
                 lastPlayedType  = handOwner.lastPlayedType,
                 onLongPressCard = { cardPreview = it },
                 animateDraws    = gameOver == null && !skipHandDeal,
@@ -473,6 +475,13 @@ fun GameScreen(
                         modifier = Modifier.width(240.dp).height(38.dp),
                         fontSize = 13.sp,
                         onClick  = { showMenuConfirm = false; showSettings = true }
+                    )
+                    if (onDebugWin != null && CampaignManager.debugWin && gameOver == null) ObsButton(
+                        text      = LocalStrings.current.campaignDebugWin,
+                        modifier  = Modifier.width(240.dp).height(38.dp),
+                        textColor = HpRed,
+                        fontSize  = 13.sp,
+                        onClick   = { showMenuConfirm = false; onDebugWin() }
                     )
                     HorizontalDivider(color = TextMuted.copy(alpha = 0.2f))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -530,6 +539,20 @@ fun GameScreen(
         var bossIntro by remember { mutableStateOf(isMulligan && tutorialStep == null && campaignOpponent?.hasIntro == true) }
         campaignOpponent?.let { boss ->
             if (bossIntro) BossIntro(boss, viewModel.battleBackgroundResId.value, onDone = { bossIntro = false })
+        }
+
+        // ── Druhá fáze: boss vstane, obraz přes bojiště, pak nový nástup ──
+        val rise by viewModel.bossRise
+        LaunchedEffect(state.aiState.risen) { if (state.aiState.risen) viewModel.startBossRise() }
+        if (rise != GameViewModel.BossRiseStep.NONE) campaignOpponent?.let { boss ->
+            var entrance by remember { mutableStateOf(false) }
+            when {
+                rise == GameViewModel.BossRiseStep.COMING -> Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                    awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() } }
+                })
+                !entrance -> BossRiseScreen(boss) { entrance = true }
+                else      -> BossIntro(boss, viewModel.battleBackgroundResId.value, onDone = { viewModel.finishBossRise() })
+            }
         }
 
         val pendingDecision  by viewModel.pendingDecision

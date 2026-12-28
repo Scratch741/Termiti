@@ -123,6 +123,7 @@ fun ArenaHand(
     /** Hradby soupeře (✓/✗ u Průlomu). */
     oppWallHp: Int? = null,
     oppCursed: Boolean = false,
+    uniqueDeck: Boolean = false,
     animateDraws: Boolean,
     canDiscard: Boolean,
     zoomed: Boolean,
@@ -233,6 +234,8 @@ fun ArenaHand(
             androidx.compose.animation.core.infiniteRepeatable(tween(HAND_LIGHT_MS, easing = androidx.compose.animation.core.LinearEasing)), label = "flow"
         ) else null
 
+        if (HandPrices.off != 0) LaunchedEffect(HandPrices.off) { kotlinx.coroutines.delay(HandPrices.MAX_MS); HandPrices.release() }
+
         hand.forEachIndexed { idx, card ->
             val handKey = handKeys[idx]
             key(handKey) {
@@ -264,9 +267,12 @@ fun ArenaHand(
                 // Tutoriál: barevná je jen karta, kterou krok chce; jiná se z tažení hned vrátí do ruky
                 val playable   = isPlayerTurn && affordable && (tutorialCardBaseId == null || card.baseId == tutorialCardBaseId)
                 val discardOk  = isPlayerTurn && canDiscard
+                // Archmág: cena i světlo se změní až se zásahem blesku; hrát kartu jde už teď
+                val shown = HandPrices.shown(card, idx)
+                val lit   = playable && (shown === card || shown.isXCost || (playerResources[shown.costType] ?: 0) >= shown.effectiveCost)
 
-                val met = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp, oppCursed)
-                val light = if (dragMode) handLight(card, playable, met) else null
+                val met = cardConditionMet(card, playerResources, playerWallHp, playerCastleHp, oppResources, lastPlayedType, oppWallHp, oppCursed, uniqueDeck)
+                val light = if (dragMode) handLight(card, lit, met) else null
 
                 val conjureIdx = remember(card.id) { newIds.filter { it in conjured }.indexOf(card.id) }
                 val appearIdx = remember(card.id) { newIds.filter { it !in conjured }.indexOf(card.id) }
@@ -407,12 +413,12 @@ fun ArenaHand(
                     // Samostatný Box: ve stejném řetězu by vrstva měla velikost vnitřního requiredSize a kartu by ořízla
                     Box(Modifier.requiredSize(132.dp, 172.dp).graphicsLayer { scaleX = HAND_TEX; scaleY = HAND_TEX }, contentAlignment = Alignment.Center) {
                     CardView(
-                        card         = card,
+                        card         = shown,
                         canPlay      = playable,
                         isComboCard  = card.isCombo,
                         discardMode  = false,
                         ownLight     = !dragMode,
-                        dim          = !playable,   // mimo můj tah ztmavnou všechny
+                        dim          = !lit,   // mimo můj tah ztmavnou všechny
                         onClick      = { if (!dragMode) onPlayCard(card) },
                         onDiscard    = if (discardOk && !dragMode) { { onDiscardCard(card) } } else null,
                         onLongPress  = if (onLongPressCard != null) { { onLongPressCard(card) } } else null,

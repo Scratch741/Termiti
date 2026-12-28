@@ -19,6 +19,8 @@ function createPlayerState(deckCards, startCastle = 30, maxWall = MAX_WALL) {
   return {
     castleHP: startCastle,
     wallHP:   Math.min(15, maxWall),
+    /** Hodnoty na začátku hry i s pasivními schopnostmi (Poslední svého rodu). */
+    startCastle, startWall: Math.min(15, maxWall),
     /** Strop hradeb – 40 ve všech módech (MAX_WALL). */
     maxWall,
     resources: { MAGIC: 0, ATTACK: 0, STONES: 0, CHAOS: 0 },
@@ -277,11 +279,21 @@ function generateResources(state) {
  *   burned – karty zahozené kvůli plné ruce
  *   traps  – karty, které explodovaly jako pasti
  */
+/** Únava (jen offline Constructed, PlayerState.fatigueOn): každé líznutí z prázdného balíčku ubere hradu o tolik víc.
+ *  Online je vypnutá; příznak state.fatigueOn zapíná jen učení AI (tools/ai). */
+const FATIGUE_STEP = 2;
 function drawCards(state, count, maxHand = 7) {
   const burned = [];
   const traps  = [];
   let remaining = count;
-  while (remaining > 0 && state.deck.length > 0) {
+  while (remaining > 0) {
+    if (state.deck.length === 0) {
+      if (!state.fatigueOn) break;
+      remaining--;
+      state.fatigue = (state.fatigue || 0) + FATIGUE_STEP;
+      state.castleHP -= state.fatigue;
+      continue;
+    }
     const card = state.deck.shift();
     const trap = card.effects && card.effects.find(fx => fx.type === 'TrapOnDraw');
     if (trap) {
@@ -319,6 +331,12 @@ function drawCards(state, count, maxHand = 7) {
 
 // ── checkCondition ────────────────────────────────────────────────────────────
 
+/** Žádné dvě stejné karty v lízacím balíčku (prázdný taky vyhoví). */
+function isUniqueDeck(player) {
+  const ids = player.deck.map(c => c.baseId || c.id);
+  return new Set(ids).size === ids.length;
+}
+
 function checkCondition(cond, player, opponent) {
   switch (cond.type) {
     case 'ResourceAbove': {
@@ -333,6 +351,7 @@ function checkCondition(cond, player, opponent) {
     case 'WallBelow':     return player.wallHP   < cond.threshold;
     case 'CastleAbove':    return player.castleHP > cond.threshold;
     case 'CastleBelow':    return player.castleHP < cond.threshold;
+    case 'UniqueDeck':     return isUniqueDeck(player);
     case 'LastPlayedType': return player.lastPlayedType === cond.cardType;
     case 'ResourceMoreThanOpponent': {
       const r = player._preCostResources || player.resources;
@@ -388,6 +407,11 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 
       case 'BuildCastle':
         self.castleHP = Math.min(MAX_CASTLE, self.castleHP + fx.amount);
+        break;
+
+      case 'ResetCastleWall':
+        self.castleHP = self.startCastle ?? 30;
+        self.wallHP   = self.startWall ?? 15;
         break;
 
       case 'ConvertWallToCastle':
@@ -851,8 +875,8 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
 function applyPassiveAbilities(state, abilities) {
   for (const id of (abilities || [])) {
     switch (id) {
-      case 'extra_castle':  state.castleHP          += 5; break; // +5 ke startu (35→40 constructed, 30→35 super_random)
-      case 'extra_wall':    state.wallHP             += 5; break; // 10 → 15
+      case 'extra_castle':  state.castleHP          += 5; state.startCastle += 5; break; // +5 ke startu (35→40 constructed, 30→35 super_random)
+      case 'extra_wall':    state.wallHP             += 5; state.startWall += 5; break; // 10 → 15
       case 'extra_magic':   state.resources.MAGIC   += 1; break;
       case 'extra_attack':  state.resources.ATTACK  += 1; break;
       case 'extra_stones':  state.resources.STONES  += 1; break;
@@ -967,7 +991,7 @@ module.exports = {
   createPlayerState, generateResources, drawCards,
   isWarded, addAura, attackBonus, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, isAuraCard, curseCardPool, castChoices, castChosenAura,
-  checkCondition, deriveCardType, applyEffects,
+  checkCondition, isUniqueDeck, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
   transformShapeShifters
 };

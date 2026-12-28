@@ -6054,6 +6054,30 @@
     "baseId": "199"
   },
   {
+    "id": "200",
+    "name": "Poslední svého rodu",
+    "cost": 8,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "ConditionalEffect",
+        "condition": {
+          "type": "UniqueDeck"
+        },
+        "effect": {
+          "type": "ResetCastleWall"
+        }
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "200"
+  },
+  {
     "id": "175",
     "name": "Lich",
     "cost": 7,
@@ -6082,5 +6106,563 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "175"
+  },
+  {
+    "id": "B01",
+    "name": "Ohnivý kruh",
+    "cost": 4,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildWall",
+        "amount": 9
+      },
+      {
+        "type": "AddAura",
+        "kind": "CAMP",
+        "turns": 2,
+        "amount": 3
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B01"
+  },
+  {
+    "id": "B02",
+    "name": "Shinta a Zage",
+    "cost": 5,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 6
+      },
+      {
+        "type": "AttackPlayer",
+        "amount": 6
+      },
+      {
+        "type": "AddAura",
+        "kind": "POISON",
+        "turns": 2,
+        "amount": 2,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B02"
+  },
+  {
+    "id": "B03",
+    "name": "Dimenze stínů",
+    "cost": 5,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddAura",
+        "kind": "CRIPPLE",
+        "turns": 2,
+        "amount": 4,
+        "onOpponent": true
+      },
+      {
+        "type": "AddCardsToHand",
+        "cardId": "166",
+        "count": 2
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B03"
+  },
+  {
+    "id": "B04",
+    "name": "Živým vstup zakázán",
+    "cost": 3,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BurnCard",
+        "count": 1
+      },
+      {
+        "type": "AddAura",
+        "kind": "WEB",
+        "turns": 1,
+        "amount": 1,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B04"
+  },
+  {
+    "id": "B05",
+    "name": "Nikam neutečeš",
+    "cost": 6,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 15
+      },
+      {
+        "type": "AddAura",
+        "kind": "WEB",
+        "turns": 1,
+        "amount": 1,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B05"
+  },
+  {
+    "id": "B06",
+    "name": "Krevní pečeť",
+    "cost": 7,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "StealCastle",
+        "amount": 4
+      },
+      {
+        "type": "AddAura",
+        "kind": "LEECH",
+        "turns": 3,
+        "amount": 3,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B06"
+  },
+  {
+    "id": "B07",
+    "name": "Sinisterova pomoc",
+    "cost": 5,
+    "costType": "STONES",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 9
+      },
+      {
+        "type": "AddAura",
+        "kind": "BONFIRE",
+        "turns": 2,
+        "amount": 3
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B07"
+  },
+  {
+    "id": "B08",
+    "name": "Morová cela",
+    "cost": 6,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 6
+      },
+      {
+        "type": "AddAura",
+        "kind": "PLAGUE",
+        "turns": 3,
+        "amount": 3,
+        "onOpponent": true
+      },
+      {
+        "type": "AddToOpponentDeck",
+        "cardId": "134",
+        "count": 2
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B08"
+  },
+  {
+    "id": "B09",
+    "name": "Budeme si hrát",
+    "cost": 4,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddToOpponentDeck",
+        "cardId": "C37",
+        "count": 2
+      },
+      {
+        "type": "AddCardsToHand",
+        "cardId": "166",
+        "count": 2
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B09"
+  },
+  {
+    "id": "B10",
+    "name": "Pomsti mě, bratře",
+    "cost": 5,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 9
+      },
+      {
+        "type": "ConditionalEffect",
+        "condition": {
+          "type": "CastleBelow",
+          "threshold": 25
+        },
+        "effect": {
+          "type": "AttackCastle",
+          "amount": 9
+        }
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B10"
+  },
+  {
+    "id": "B11",
+    "name": "Černá ruka",
+    "cost": 6,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 8
+      },
+      {
+        "type": "AddAura",
+        "kind": "PLAGUE",
+        "turns": 3,
+        "amount": 3,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B11"
+  },
+  {
+    "id": "B12",
+    "name": "Povstaňte, bratři",
+    "cost": 5,
+    "costType": "MAGIC",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AddCardsToHand",
+        "cardId": "B17",
+        "count": 1
+      },
+      {
+        "type": "AddCardsToHand",
+        "cardId": "B18",
+        "count": 1
+      },
+      {
+        "type": "RandomCurse"
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B12"
+  },
+  {
+    "id": "B13",
+    "name": "Čtyři akolyté",
+    "cost": 7,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": 5
+      },
+      {
+        "type": "AttackCastle",
+        "amount": 5
+      },
+      {
+        "type": "AddAura",
+        "kind": "CRIPPLE",
+        "turns": 2,
+        "amount": 3,
+        "onOpponent": true
+      },
+      {
+        "type": "RandomCurse"
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B13"
+  },
+  {
+    "id": "B14",
+    "name": "Vysátá duše",
+    "cost": 5,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "StealCard",
+        "count": 1
+      },
+      {
+        "type": "StealCastle",
+        "amount": 4
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B14"
+  },
+  {
+    "id": "B15",
+    "name": "Ash'tor in'ferno",
+    "cost": 7,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 11
+      },
+      {
+        "type": "StealResource",
+        "resType": "MAGIC",
+        "amount": 2
+      },
+      {
+        "type": "StealResource",
+        "resType": "ATTACK",
+        "amount": 2
+      },
+      {
+        "type": "StealResource",
+        "resType": "STONES",
+        "amount": 2
+      },
+      {
+        "type": "StealResource",
+        "resType": "CHAOS",
+        "amount": 2
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B15"
+  },
+  {
+    "id": "B16",
+    "name": "Absolutní moc",
+    "cost": 5,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "BuildCastle",
+        "amount": -6
+      },
+      {
+        "type": "AddMine",
+        "resType": "MAGIC",
+        "amount": 1
+      },
+      {
+        "type": "AddMine",
+        "resType": "ATTACK",
+        "amount": 1
+      },
+      {
+        "type": "AddMine",
+        "resType": "STONES",
+        "amount": 1
+      },
+      {
+        "type": "AddAura",
+        "kind": "BLOOD_MOON",
+        "turns": 2,
+        "amount": 3
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B16"
+  },
+  {
+    "id": "B17",
+    "name": "Duch Deathhanda",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "StealCastle",
+        "amount": 4
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B17"
+  },
+  {
+    "id": "B20",
+    "name": "Z jiné dimenze",
+    "cost": 7,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 11
+      },
+      {
+        "type": "StealCard",
+        "count": 1
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B20"
+  },
+  {
+    "id": "B19",
+    "name": "Naštvaný Astaroth",
+    "cost": 6,
+    "costType": "ATTACK",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "AttackPlayer",
+        "amount": 9
+      },
+      {
+        "type": "ConditionalEffect",
+        "condition": {
+          "type": "CastleBelow",
+          "threshold": 25
+        },
+        "effect": {
+          "type": "BuildCastle",
+          "amount": 12
+        }
+      },
+      {
+        "type": "AddAura",
+        "kind": "CRIPPLE",
+        "turns": 2,
+        "amount": 3,
+        "onOpponent": true
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B19"
+  },
+  {
+    "id": "B18",
+    "name": "Duch Blackhanda",
+    "cost": 2,
+    "costType": "ATTACK",
+    "isCombo": true,
+    "effects": [
+      {
+        "type": "AttackCastle",
+        "amount": 6
+      }
+    ],
+    "rarity": "EPIC",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "B18"
   }
 ]

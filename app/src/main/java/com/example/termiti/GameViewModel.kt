@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -76,6 +77,31 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         clearQueue()
         gameScope.coroutineContext[Job]?.cancel()
         gameScope = newGameScope()
+        bossRise.value = BossRiseStep.NONE; riseShown = false
+    }
+
+    // ── Druhá fáze bosse ─────────────────────────────────────────────────────
+    enum class BossRiseStep { NONE, COMING, SHOWN }
+    /** Boss právě vstává: COMING = dobíhají animace (vstup je zamčený), SHOWN = obraz přes bojiště. Tah soupeře čeká. */
+    val bossRise = androidx.compose.runtime.mutableStateOf(BossRiseStep.NONE)
+    private var riseShown = false
+
+    /** Volá bojiště, jakmile boss vstal; obraz se ukáže jen jednou za bitvu. */
+    fun startBossRise() {
+        if (riseShown) return
+        riseShown = true
+        bossRise.value = BossRiseStep.COMING
+        gameScope.launch(crashHandler) {
+            BattleFxClock.awaitEnd(); delay(500L)
+            bossRise.value = BossRiseStep.SHOWN
+        }
+    }
+    fun finishBossRise() { bossRise.value = BossRiseStep.NONE }
+
+    /** Vstal boss? Počkej, až hráč obraz zavře. */
+    private suspend fun awaitBossRise() {
+        if (gameState.value.aiState.risen) startBossRise()
+        androidx.compose.runtime.snapshotFlow { bossRise.value }.first { it == BossRiseStep.NONE }
     }
 
     private val prefs get() = getApplication<Application>()
@@ -1548,6 +1574,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // Předchozí karta ještě čeká na animaci / hraje → líz až za frontou animací (i této karty)
             val fxQueued = BattleFxClock.pending > 0
             drawingInTurn.value = isComboCard && traps.isEmpty()
+            // Archmág: animace zlevnění čeká na líznuté karty, líznutí proto nesmí čekat na její konec
+            val handDraw = if (lateHandCost != 0) HandDraw() else null
+            BattleFxClock.handDraw = handDraw
             gameScope.launch(crashHandler) {
                 // Zamkni hráče během lízání
                 if (traps.isEmpty()) gameState.value = s1.copy(activePlayer = ActivePlayer.AI)
@@ -1557,7 +1586,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     val s = old.copy(playerState = player, aiState = ai)
                     s.checkWinCondition()?.let { result -> isPlayerComboTurn.value = false; scheduleGameEnd(result, s); return@launch }
                 }
-                if (fxQueued && pendingDrawCount > 0) BattleFxClock.awaitIdle()
+                if (fxQueued && pendingDrawCount > 0) BattleFxClock.awaitIdle(draw = handDraw)
                 repeat(pendingDrawCount) {
                     // Odstup mezi líznutími; zvuk hraje animace příletu karty (HandPanel)
                     delay(500L)
@@ -1579,7 +1608,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 // je vidět) DŘÍVE, než finishTurn přepíše gameState mutable player referencí.
                 // Bez delay Compose batchuje obě změny a líznutá karta se zobrazí až při
                 // prvním deepCopy v finishTurn – tj. při lízání karty na začátku kola.
+                // Animace zlevnění běží → ceny v ruce se změní až se zásahem blesku
+                if (handDraw?.wanted == true) HandPrices.hold(lateHandCost)
                 applyLateHandCost()
+                // Nové ceny hned do stavu, ať sedí s tím, co HandPrices zadržuje
+                if (handDraw != null) gameState.value = old.copy(playerState = player.deepCopy(), aiState = ai, activePlayer = ActivePlayer.AI)
+                handDraw?.done = true
                 delay(350L)
                 drawingInTurn.value = false
                 if (endIfDecided(old, player, ai)) return@launch
@@ -1594,6 +1628,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     isPlayerComboTurn.value = false
                     finishTurn(old, player, ai)
                 }
+            }.invokeOnCompletion {   // i po zrušení nebo konci hry, ať animace nečeká dál
+                handDraw?.done = true
+                if (BattleFxClock.handDraw === handDraw) BattleFxClock.handDraw = null
             }
             return
         }
@@ -1624,6 +1661,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val rest = min - (System.currentTimeMillis() - t0)
         val gap = if (BattleFxClock.shortGap) BattleFxClock.SHORT_GAP_MS else pause   // po získaném dolu jen krátce
         delay((if (any) maxOf(gap, rest) else rest).coerceAtLeast(0L))
+        awaitBossRise()
     }
 
     /** Aury na začátku tahu (Cech stavitelů, Polní tábor, Mor) – provede je a zapíše do logu. */
@@ -1673,6 +1711,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
         publish(emptySet())   // poslední aura dohrála → její kolo ubude
         delay(250L)
+        awaitBossRise()
         return null
     }
 
@@ -1826,6 +1865,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** Hraje proti hráči Mistr? Jen rychlá hra (vlastní balíček, super náhodný); kampaň a roguelike mají svou obtížnost. */
+    private val masterAiPlays: Boolean
+        get() = GameSettings.masterAi && (matchMode == MatchMode.GAME || matchMode == MatchMode.GAME_SUPER)
+
+    /** Tah Mistra, nebo null = zahraje běžná AI. Počítá se z kopií, během výpočtu běží animace. */
+    private suspend fun masterAiChoice(
+        ai: PlayerState, player: PlayerState, g: GameState, canDiscard: Boolean, playedThisTurn: Boolean, playerWaited: Boolean
+    ): AiAction? = if (!masterAiPlays) null else AiSearch.choose(
+        getApplication<Application>(), ai, player, g, allCards, matchMode == MatchMode.GAME_SUPER, canDiscard, playedThisTurn, playerWaited)
+
     private fun finishTurn(
         old: GameState, player: PlayerState, ai: PlayerState,
         aiDrawsAtStart: Boolean = true,
@@ -1920,6 +1969,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 transformShapeShifters(ai.hand, allCards, onlyNew = true)
                 val aiChoice = pendingAiChoice
                     ?: tutorialAiChoice(ai)
+                    ?: masterAiChoice(ai, player, old, !aiDiscardUsed, aiPlayedThisTurn, playerWaited)
                     ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
                                       canDiscard = !aiDiscardUsed, playerWaited = playerWaited && !aiPlayedThisTurn)
                 pendingAiChoice = null
@@ -2238,6 +2288,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             // poslední (AI teď skončí kolo) – použije se místo nového
                             // aiChooseAction() volání na začátku příští iterace (viz pendingAiChoice výš).
                             val nextChoice = tutorialAiChoice(ai)
+                                ?: masterAiChoice(ai, player, old, !aiDiscardUsed, playedThisTurn = true, playerWaited = false)
                                 ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
                                                             canDiscard = !aiDiscardUsed, playerWaited = false)
                             pendingAiChoice = nextChoice
@@ -2714,6 +2765,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         clearTutorial()
         matchMode = when { superRandom -> MatchMode.GAME_SUPER; randomDeck -> MatchMode.GAME_RANDOM; else -> MatchMode.GAME }
         matchInMemory = true
+        if (masterAiPlays) viewModelScope.launch { AiSearch.warmUp(getApplication<Application>()) }
         gameEndJob?.cancel()
         gameEndPending.value    = false
         activeCampaignOpponent.value = null
@@ -2846,17 +2898,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         gameEndJob?.cancel()
         gameEndPending.value    = false
         activeCampaignOpponent.value = opponent
-        // Každá lokace má vlastní bojiště (Dračí impérium sopku)
         opponentCardBackResId.value = R.drawable.card_back_frame
-        battleBackgroundResId.value = when {
-            opponent.id.startsWith("gob_") -> R.drawable.castle_background_goblin
-            opponent.id.startsWith("swp_") -> R.drawable.castle_background_swamp
-            opponent.id.startsWith("dwf_") -> R.drawable.castle_background_winter
-            opponent.id.startsWith("cit_") -> R.drawable.castle_background_citadela
-            opponent.id.startsWith("drg_") -> R.drawable.castle_background_vulcan
-            opponent.id.startsWith("geh_") -> R.drawable.castle_background_gehenna
-            else                            -> R.drawable.castle_background
-        }
+        battleBackgroundResId.value = campaignBattlefield(opponent.id)
         aiPassiveAbilities.value = emptyList()   // kampaňský soupeř má vlastní stats, ne náhodné pasivky
         gameOver.value          = null
         log.value               = emptyList()
@@ -2993,6 +3036,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (opponent.aiStartMagic  > 0) it.resources[ResourceType.MAGIC]  = opponent.aiStartMagic
             if (opponent.aiStartAttack > 0) it.resources[ResourceType.ATTACK] = opponent.aiStartAttack
             if (opponent.aiStartStones > 0) it.resources[ResourceType.STONES] = opponent.aiStartStones
+            it.nextPhase = opponent.phase2
             it.deck.addAll(aiCards)
             it.drawCards(opponent.aiStartHandSize.coerceIn(1, 10))
         }
@@ -3375,6 +3419,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         updateMirrorCards(g.aiState.hand, g.playerState.lastPlayedCard, allCards)
         updateCloneCards(g.aiState.hand, g.aiState.lastPlayedCard, allCards)
 
+        riseShown = g.aiState.risen
         gameState.value = g
 
         if (b.turnPhase == "MULLIGAN") {
@@ -3651,7 +3696,7 @@ fun detectCardSound(card: Card): CardSound {
     val hasBuild = allEffects.any { e ->
         e is CardEffect.BuildCastle || e is CardEffect.BuildWall ||
         e is CardEffect.AddMine     || e is CardEffect.XScaledBuildCastle ||
-        e is CardEffect.ConvertWallToCastle
+        e is CardEffect.ConvertWallToCastle || e is CardEffect.ResetCastleWall
     }
     val hasResource = allEffects.any { e ->
         e is CardEffect.AddResource        || e is CardEffect.AddResourceDelayed ||

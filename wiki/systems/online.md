@@ -212,6 +212,15 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 - `GAME_ERROR` with `code: GAME_GONE` → the client returns to the lobby instead of staying in a dead game.
 - `GAME_MULLIGAN.start` carries both castles, walls and targets, because the battlefield is already visible under the mulligan (`startState`).
 
+## Result after an outage (2026-12-27)
+
+- **Problem:** a socket can be dead while the server still sees it as open, so `GAME_OVER` was lost and nothing was kept. Even a kept result first showed a dead battlefield (`GAME_STATE` → `GAME_PLAYING`, then waiting for animations).
+- **Server:** `_endGame` collects the final messages of both sides (`finalMsgs`) and `pendingResults` keeps them by `deviceId` for `PENDING_RESULT_MS` (4 min, longer than the client's 180 s of retries). They are sent after `WELCOME {inGame:false}` as `GAME_RESUME`, last `GAME_STATE`, `GAME_OVER`, on every return until the client sends `RESULT_ACK {gameId}`. A player who left on purpose (code 1000) gets nothing.
+- **Compatibility:** the client announces itself with `JOIN.resultAck = true`. Older clients get only an undelivered result and only once, as before. An older server sends no `gameId`, so nothing is acknowledged.
+- **No farming:** rating is written once in `_endGame`; sending again only repeats messages. The app stores the last 20 rewarded `gameId`s in the profile together with the reward (`PlayerProfile.rewardedGames`), so XP, gold, stats and quests are granted once per game, also after an app restart. The ack goes out after the reward is saved.
+- **Client:** game messages after `inGame:false` are marked `_late` (`lateMessage`): straight to the result screen, no battlefield, no waiting. `OPPONENT_LEFT` carries the same `gameId` in the result, because the server sends it right after `GAME_OVER`.
+- Tests: `server.test.js` (repeat until ack, wrong ack, old client), `RewardOnceTest.kt`.
+
 ## Scheduled maintenance (2026-12-06)
 
 - Admin plans it: `GET /admin/maintenance?key=<admin key>&in=<minutes>&msg=<text>` (or `&at=<ISO time>`, max 7 days ahead), `?cancel=1` cancels, no parameters = current state (JSON). After opening `/?key=...` once the cookie is enough.
@@ -245,6 +254,7 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 - 2026-10-21: Connection limits and anti-bot protection (maxPayload, MAX_PLAYERS, per-IP limits, JOIN timeout, flood disconnect)
 - 2026-10-23: Replays only for finished games without deviceId, admin key for replay list and crash logs, atomic ratings.json with .bak
 - 2026-10-31: `GET /status` endpoint for the desk display
+- 2026-12-27: Result kept until acknowledged (`RESULT_ACK`), rewards once per `gameId`
 - 2026-12-06: Reconnect keeps skins and abilities, no second mulligan after reconnect (`done` in `GAME_MULLIGAN`), reveal queue flushed before `GAME_OVER`, invalid deck rejected at `QUEUE_JOIN`, placeholder for unknown cards
 - 2026-12-06: Opponent banner sent by the server (`bannerSkin` in JOIN, `opponentBannerSkin`, `oppState.bannerSkin`); a card that ends the turn is sent as its own state before the next turn starts, the client holds the turn change until animations finish
 - 2026-12-22: Server tests; rejected action no longer stops the turn clock, reconnect deadline reset per match, abilities deduplicated

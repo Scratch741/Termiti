@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -46,19 +47,25 @@ fun CampaignMapScreen(
     onLocationSelected: (CampaignLocation) -> Unit,
     onBack: () -> Unit
 ) {
-    // Prolog se ukáže sám jen při prvním vstupu do kampaně, pak na tlačítko „Příběh“
-    var story by remember { mutableStateOf(if (CampaignManager.prologueSeen) null else "prologue") }
+    // Prolog se ukáže sám jen při prvním vstupu do kampaně. Tlačítko „Příběh“ přehraje prolog, mezihry,
+    // které už hráč zažil, a po posledním bossovi i závěr; Zpět přehrávání ukončí. null = zavřeno.
+    var story by remember { mutableStateOf<Int?>(if (CampaignManager.prologueSeen) null else 0) }
     val strings = LocalStrings.current
-    when (story) {
-        "prologue" -> {
-            CampaignStoryScreen(strings.campaignPrologueTitle, prologuePages(strings)) {
+    story?.let { i ->
+        fun known(id: String) = CampaignManager.isDefeated(id) || CampaignManager.allUnlocked
+        val chapters: List<Pair<String, List<StoryPage>>> = buildList {
+            add(strings.campaignPrologueTitle to prologuePages(strings))
+            CAMPAIGN_INTERLUDES.filter { known(it.after) }.forEach { add(it.title() to it.pages()) }
+            if (known(CampaignData.FINAL_BOSS)) add(strings.campaignEpilogueTitle to epiloguePages(strings))
+        }
+        key(i) {
+            CampaignStoryScreen(chapters[i].first, chapters[i].second, onClose = { CampaignManager.markPrologueSeen(); story = null }) {
                 val replay = CampaignManager.prologueSeen
                 CampaignManager.markPrologueSeen()
-                story = if (replay && (CampaignManager.isDefeated(CampaignData.FINAL_BOSS) || CampaignManager.allUnlocked)) "epilogue" else null
+                story = (i + 1).takeIf { replay && it < chapters.size }
             }
-            return
         }
-        "epilogue" -> { CampaignStoryScreen(strings.campaignEpilogueTitle, epiloguePages(strings)) { story = null }; return }
+        return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val W = maxWidth; val H = maxHeight
@@ -70,9 +77,9 @@ fun CampaignMapScreen(
         ObsButton(
             strings.campaignStoryBtn, Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = H * 0.045f).width(96.dp).height(34.dp),
             fontSize = 12.sp
-        ) { story = "prologue" }
+        ) { story = 0 }
 
-        val locations = CampaignData.locations
+        val locations = CampaignData.visibleLocations
         val next  = locations.firstOrNull { CampaignManager.isLocationUnlocked(it) && !CampaignManager.isLocationCleared(it) }
         val tileH = H * 0.66f
         val tileW = tileH * 1.12f
@@ -196,7 +203,8 @@ private fun LocationTile(location: CampaignLocation, order: Int, current: Boolea
     val s        = LocalStrings.current
     val unlocked = CampaignManager.isLocationUnlocked(location)
     val cleared  = CampaignManager.isLocationCleared(location)
-    val defeated = location.opponents.count { CampaignManager.isDefeated(it.id) }
+    val shown    = location.opponents
+    val defeated = shown.count { CampaignManager.isDefeated(it.id) }
 
     SceneTile(
         w, h, if (current) Modifier.forgedGlow(Color(0xFFFF7A28).copy(alpha = 0.7f), 10.dp) else Modifier,
@@ -238,12 +246,12 @@ private fun LocationTile(location: CampaignLocation, order: Int, current: Boolea
                     contentDescription = null, modifier = Modifier.size(13.dp)
                 )
                 Text(
-                    if (cleared) s.campaignCleared.uppercase() else if (unlocked) "$defeated / ${location.opponents.size}" else s.campaignLocked.uppercase(),
+                    if (cleared) s.campaignCleared.uppercase() else if (unlocked) "$defeated / ${shown.size}" else s.campaignLocked.uppercase(),
                     style = campaignNote(11.sp, if (cleared) BronzeLight else if (unlocked) ObsText else ObsTextMuted), maxLines = 1
                 )
             }
             Box(Modifier.padding(top = 2.dp).fillMaxWidth(0.75f).height(5.dp).forgedGauge(if (cleared) Color(0xFFE0A93C) else Color(0xFFB4743A)) {
-                defeated.toFloat() / location.opponents.size
+                defeated.toFloat() / shown.size
             })
         }
     }
@@ -258,31 +266,37 @@ private val DimmedArt = ColorFilter.colorMatrix(ColorMatrix().apply { setToSatur
 internal fun locationFrameRes(id: String): Int = when (id) {
     "loc_goblins" -> R.drawable.card_frame_attack
     "loc_swamp"   -> R.drawable.card_frame_magic
-    "loc_dwarves" -> R.drawable.card_frame_stones
-    "loc_citadel" -> R.drawable.card_frame_citadel
+    "loc_dwarves", "loc_pustina", "loc_draunn" -> R.drawable.card_frame_stones
+    "loc_citadel", "loc_komnaty" -> R.drawable.card_frame_citadel
     "loc_dragon"  -> R.drawable.card_frame_chaos
-    "loc_gehenna" -> R.drawable.card_frame_gehenna
+    "loc_kerning"   -> R.drawable.card_frame_magic
+    "loc_exatram" -> R.drawable.card_frame_citadel
+    "loc_gehenna", "loc_sin", "loc_portal" -> R.drawable.card_frame_gehenna
     else          -> R.drawable.card_frame_magic
 }
 
 @DrawableRes
 private fun locationArtRes(id: String): Int = when (id) {
-    "loc_goblins" -> R.drawable.goblin_tabor
-    "loc_swamp"   -> R.drawable.magicke_baziny
-    "loc_dwarves" -> R.drawable.trpaslici_hory
-    "loc_citadel" -> R.drawable.temna_citadela
-    "loc_dragon"  -> R.drawable.draci_imperium
+    "loc_goblins" -> R.drawable.lokace_thodos
+    "loc_swamp"   -> R.drawable.lokace_les
+    "loc_dwarves" -> R.drawable.lokace_dominor
+    "loc_draunn"  -> R.drawable.lokace_draunn
+    "loc_citadel" -> R.drawable.lokace_drakhar
+    "loc_pustina" -> R.drawable.lokace_pustina
+    "loc_komnaty" -> R.drawable.lokace_komnaty
+    "loc_dragon"  -> R.drawable.lokace_gehenna
     "loc_gehenna" -> R.drawable.gehenna
+    "loc_kerning"   -> R.drawable.lokace_kerning
+    "loc_exatram" -> R.drawable.lokace_exatram
+    "loc_sin"   -> R.drawable.lokace_sin
+    "loc_portal" -> R.drawable.mezihra_portal
     else          -> R.drawable.art_magie
 }
 
-/** Bojiště lokace (stejné přiřazení jako GameViewModel podle soupeře). */
+/** Bojiště lokace: to, kde se bojuje s většinou jejích soupeřů. */
 @DrawableRes
 private fun locationSceneRes(id: String): Int = when (id) {
-    "loc_goblins" -> R.drawable.castle_background_goblin
-    "loc_swamp"   -> R.drawable.castle_background_swamp
-    "loc_dwarves" -> R.drawable.castle_background_winter
-    "loc_citadel" -> R.drawable.castle_background_citadela
-    "loc_dragon"  -> R.drawable.castle_background_vulcan
-    else          -> R.drawable.castle_background_gehenna
+    "loc_kerning" -> R.drawable.castle_background_kanaly
+    "loc_pustina" -> R.drawable.castle_background_permafrost
+    else -> CampaignData.locations.firstOrNull { it.id == id }?.let { campaignBattlefield(it.opponents.first().id) } ?: R.drawable.castle_background
 }

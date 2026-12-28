@@ -68,6 +68,9 @@ class AppStrings(
     val modeSuperRandomInfo: String by values
     val modeRandomCards: String by values
     val modeGoal: String by values
+    val modeOpponent: String by values
+    val modeOpponentNormal: String by values
+    val modeOpponentMaster: String by values
     val modeRules: String by values
     val campaign: String by values
 
@@ -526,6 +529,7 @@ class AppStrings(
     val questSwapOnce: String by values
     val questDebugFinish: String by values
     val questDebugNew: String by values
+    val campaignDebugWin: String by values
     val questCompletedNotif: String by values   // toast vpravo dole při dokončení questu
     val questCompletedHint: String by values
 
@@ -774,6 +778,9 @@ class AppStrings(
     val campaignEpilogue2: String by values
     val campaignEpilogue3: String by values
     val campaignEpilogue4: String by values
+    val campaignEpilogue5: String by values
+    val campaignAccept: String by values
+    val campaignScene: String by values
     val campaignContinue: String by values
     val campaignSkip: String by values
     val campaignStoryBtn: String by values

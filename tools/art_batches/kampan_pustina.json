@@ -1,0 +1,52 @@
+[
+ {
+  "art": "lokace_pustina",
+  "title": "Mrazivá pustina",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "High view at night over a frozen island in the middle of a warm sandy desert, the sand with cactuses and one dark palm tree ends abruptly at blue ice, a small camp of wooden houses with a big campfire among snowy pine trees, a large frozen lake with dark shapes under the ice, tall sharp ice spikes, a ruined dark castle tower on wooden beams on a snowy cliff, big pale moon. Cold blue, one warm orange light. No people, no cartoon, no text, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_podledem",
+  "title": "Bojiště pod zamrzlým jezerem",
+  "prompt": "Wide empty battlefield in a hidden hall under a frozen lake, ceiling and walls of thick dark blue ice with moonlight coming through, stone ledges with old skulls and a few candles, frozen human silhouettes deep inside the ice walls, in the far middle a low icy throne platform. Broad flat icy floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "mraz_demon",
+  "title": "Mrazivý démon",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a frost demon, a gaunt grey green dead face with frost in the cracks, dark horns covered with ice, heavy deep blue robe over old armour, holding a long dark halberd covered with ice, breath of cold mist, deep blue ice wall behind him with one candle. Cold, proud, ancient. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "mraz_strazce",
+  "title": "Strážce Ledového orbu",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of an undead guardian crouching protectively over a large glowing pale ice orb which lights his face from below, bald pale frozen head, sunken eyes, iron chains and rough furs, dark round stone hall with iron railings behind him. Jealous, desperate, cold white light from the orb. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "mraz_lich",
+  "title": "Lich, bratr Mrazivého démona",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a lich, a thin skeleton mage in a frayed pale silver robe with a high bone collar, one half of the skull covered by blue ice that is growing over it, small blue flames in the eyes, a cracked staff, the cellar of a ruined castle with icicles behind him. Tired, bitter, elegant. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "mraz_dvojice",
+  "title": "Drtikloub a Kosťolam",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of two different undead brutes standing shoulder to shoulder: on the left a tall thin black skeleton in rusty armour cracking his bony knuckles, on the right a short very wide rotten zombie with an iron jaw and a huge stone hammer. Snowy ruined castle cellar, cold light. Two clearly different characters, both heads large and readable, darkly comical. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

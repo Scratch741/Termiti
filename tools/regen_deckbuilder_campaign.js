@@ -46,7 +46,8 @@ function value(v) {
     while ((m = re.exec(v))) o[m[1] || m[2]] = +m[3];
     return o;
   }
-  if (v.startsWith('PlayerHandicap(')) { const f = fields(inner(v, 14).body); return Object.fromEntries(Object.entries(f).map(([k, x]) => [k, value(x)])); }
+  const obj = /^(PlayerHandicap|BossPhase)\(/.exec(v);
+  if (obj) { const f = fields(inner(v, obj[1].length).body); return Object.fromEntries(Object.entries(f).map(([k, x]) => [k, value(x)])); }
   if (v === 'MAX_WALL') return 40;
   return JSON.parse(v);
 }

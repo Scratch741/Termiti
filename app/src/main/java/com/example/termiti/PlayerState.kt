@@ -171,7 +171,7 @@ data class PendingResource(
  * Při přidání nového pole: aktualizuj konstruktor + [deepCopy].
  */
 class PlayerState(
-    var castleHP: Int = 30,
+    castleHP: Int = 30,
     var wallHP: Int = 15,
     /**
      * Strop hradeb tohoto hráče (BuildWall efekty se coerceIn(0, maxWall)). Výchozí = globální
@@ -264,8 +264,35 @@ class PlayerState(
     /** Platí pravidlo Únavy? Zatím jen offline Constructed (zkouška 2026-12-26). */
     var fatigueOn: Boolean = false,
     /** Kolik hradu ubrala poslední Únava (0 = ještě žádná). */
-    var fatigue: Int = 0
+    var fatigue: Int = 0,
+    /** Hrad a hradby na začátku hry (Poslední svého rodu). */
+    val startCastle: Int = castleHP,
+    val startWall: Int = wallHP,
+    /** Online posílá server (klient svůj balíček nezná); null = spočítej z [deck]. */
+    val uniqueDeckHint: Boolean? = null,
+    /** Druhá fáze bosse kampaně: místo pádu hradu se jednou zvedne ([castleHP]). null = nemá, nebo už vstal. */
+    var nextPhase: BossPhase? = null,
+    /** Boss už bojuje ve druhé fázi. */
+    var risen: Boolean = false
 ) {
+    /** Hrad. Kdyby měl klesnout na nulu a boss má [nextPhase], vstane – ať ho srazila karta, kletba, nebo bomba. */
+    var castleHP: Int = castleHP
+        set(value) {
+            val phase = nextPhase
+            field = if (value > 0 || phase == null) value else phase.castle
+            if (value <= 0 && phase != null) rise(phase)
+        }
+
+    private fun rise(phase: BossPhase) {
+        nextPhase = null; risen = true
+        wallHP = maxOf(wallHP, phase.wall).coerceAtMost(maxWall)
+        for ((type, n) in phase.mines) mines[type] = (mines[type] ?: 0) + n
+        auras.removeAll { it.kind in CURSE_AURAS }
+    }
+
+    /** V lízacím balíčku nejsou dvě stejné karty. */
+    val uniqueDeck: Boolean get() = uniqueDeckHint ?: (deck.distinctBy { it.baseId }.size == deck.size)
+
     /** Kolik ubere příští líznutí z prázdného balíčku; 0 = balíček ještě není prázdný nebo pravidlo neplatí. */
     val fatigueNext: Int get() = if (fatigueOn && deck.isEmpty()) fatigue + FATIGUE_STEP else 0
 
@@ -345,7 +372,12 @@ class PlayerState(
         lastAuraTick                    = lastAuraTick,
         cardAttackBoost                 = cardAttackBoost.toMutableMap(),
         fatigueOn                       = fatigueOn,
-        fatigue                         = fatigue
+        fatigue                         = fatigue,
+        startCastle                     = startCastle,
+        startWall                       = startWall,
+        uniqueDeckHint                  = uniqueDeckHint,
+        nextPhase                       = nextPhase,
+        risen                           = risen
     )
 
     /**

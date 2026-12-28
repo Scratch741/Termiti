@@ -20,7 +20,7 @@ def cover(im, w=W, h=H):
 
 def places(w=W, h=H, d=D):
     """(stavba, hráč?, levý okraj, šířka, zem y)"""
-    s = 1.45; cw, ww, gap = 110 * s * d, 42 * s * d, 3 * s * d; gy = h - 128 * d; m = 18 * d
+    s = 1.45; cw, ww, gap = 110 * s * d, 52 * s * d, 3 * s * d; gy = h - 128 * d; m = 18 * d
     return [('c', True, m, cw, gy), ('w', True, m + cw + gap, ww, gy), ('w', False, w - m - cw - gap - ww, ww, gy), ('c', False, w - m - cw, cw, gy)]
 
 

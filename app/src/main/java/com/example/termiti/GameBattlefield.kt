@@ -102,6 +102,10 @@ internal val ARENA_GROUND = 128.dp
 /** Aréna: zvětšení hradů a hradeb oproti klasickému bojišti (je na ně celá výška obrazovky). */
 private const val ARENA_CASTLE_SCALE = 1.45f
 
+/** Plocha hradby před zvětšením (hrad má 110 × 165 dp). Náhled velikostí: tools/hradby_velikost.py. */
+private val WALL_W = 52.dp
+private val WALL_H = 72.dp
+
 @Composable
 fun NewBattlefield(
     playerState: PlayerState,
@@ -1556,8 +1560,8 @@ private fun NewCastleStructure(
         modifier              = modifier.then(
             // Stín na zemi podle skutečného obrysu staveb (CastleSeat.kt) – pod oběma, ne přes sousední stavbu
             Modifier.drawBehind {
-                val gap = 3.dp.toPx() * scale; val cw = 110.dp.toPx() * scale; val ww = 42.dp.toPx() * scale
-                val ch = 165.dp.toPx() * scale; val wh = 58.dp.toPx() * scale
+                val gap = 3.dp.toPx() * scale; val cw = 110.dp.toPx() * scale; val ww = WALL_W.toPx() * scale
+                val ch = 165.dp.toPx() * scale; val wh = WALL_H.toPx() * scale
                 drawSeatShadow(castleShadow, Offset(if (isPlayer) 0f else size.width - cw, size.height - ch), cw, ch, isPlayer)
                 drawSeatShadow(wallShadow, Offset(if (isPlayer) cw + gap else 0f, size.height - wh), ww, wh, isPlayer)
             }
@@ -1568,20 +1572,20 @@ private fun NewCastleStructure(
         if (isPlayer) {
             Box(Modifier.tutorialGlow(glowCastle)) {
                 CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = true,  winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes, shadow = castleShadow)
-                if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
+                if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, 48.dp)
             }
             Box(Modifier.tutorialGlow(glowWall)) {
                 WallBlock(wallHp, wallBlocks, accentColor, isPlayer = true, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac, shadow = wallShadow, bannerRes = bannerRes)
-                if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, R.drawable.wall_icon, 38.dp)
+                if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, 38.dp)
             }
         } else {
             Box(Modifier.tutorialGlow(glowWall)) {
                 WallBlock(wallHp, wallBlocks, accentColor, isPlayer = false, wallResId = wallResId, maxWall = maxWall, scale = scale, minFrac = minFrac, shadow = wallShadow, bannerRes = bannerRes)
-                if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, R.drawable.wall_icon, 38.dp)
+                if (medallions) BaseMedallion(wallHp, maxWall, isPlayer, 38.dp)
             }
             Box(Modifier.zIndex(-1f).tutorialGlow(glowCastle)) {
                 CastleTowerBlock(castleHp, accentColor, accentLight, isPlayer = false, winTarget = winTarget, castleResId = castleResId, scale = scale, minFrac = minFrac, bannerRes = bannerRes, shadow = castleShadow)
-                if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, R.drawable.castle_icon, 48.dp)
+                if (medallions) BaseMedallion(castleHp, castleTarget, isPlayer, 48.dp)
             }
         }
     }
@@ -1592,9 +1596,9 @@ private fun NewCastleStructure(
  * nemění rozložení a nic ze stavby nezakrývá.
  */
 @Composable
-private fun BoxScope.BaseMedallion(value: Int, max: Int?, isPlayer: Boolean, @DrawableRes icon: Int, size: Dp) {
+private fun BoxScope.BaseMedallion(value: Int, max: Int?, isPlayer: Boolean, size: Dp) {
     ArenaHpMedallion(
-        value, max, isPlayer, icon, size,
+        value, max, isPlayer, size,
         Modifier.align(Alignment.BottomCenter).offset(y = size + 3.dp)
     )
 }
@@ -1671,8 +1675,8 @@ private fun WallBlock(
     wallResId: Int = R.drawable.wall_player2, maxWall: Int = MAX_WALL,
     scale: Float = 1f, minFrac: Float = 0.15f, shadow: SeatShadow? = null, bannerRes: Int? = null
 ) {
-    val wallFullW = 42.dp * scale
-    val wallFullH = 58.dp * scale
+    val wallFullW = WALL_W * scale
+    val wallFullH = WALL_H * scale
     val wallFrac  = hpToVisualFrac(wallHp, maxHp = maxWall.toFloat(), minFrac = minFrac)
 
     val offsetY by animateDpAsState(

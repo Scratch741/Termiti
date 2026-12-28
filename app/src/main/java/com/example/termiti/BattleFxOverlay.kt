@@ -401,6 +401,9 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 h.victimHand = if (isPlayer == (h.card.fxId !in OWN_HAND_FX)) { { oppHand() } } else { { myHand() } }
                 h.victimCards = handPrev[if (isPlayer) 1 else 0]
                 h.handAtPlay = res[if (isPlayer) 18 else 19]
+                // Online přijdou nové ceny hned se zahranou kartou; offline je zadrží hra až po dolíznutí (handDraw)
+                if (isPlayer && action == CardAction.PLAYED && h.card.fxId == "128" && BattleFxClock.handDraw == null)
+                    h.card.fxSource().effects.firstNotNullOfOrNull { it as? CardEffect.ModifyHandCost }?.let { HandPrices.hold(it.delta) }
                 h.twice = action == CardAction.PLAYED && activeEffects(card, isPlayer, false).count { it is CardEffect.AttackCastle } > 1
                 holds.add(h); fresh.add(h); seq++
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
@@ -585,7 +588,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         eng.start(run) {
             h.cf.run(this)
-            if (h.card.fxId == "128") hi.start(run) { magicDiscount(1.25, h.handAtPlay + h.card.fxSource().effects.sumOf { (it as? CardEffect.DrawCard)?.count ?: 0 }) }
+            if (h.card.fxId == "128") hi.start(run) { magicDiscount(1.25, h.handAtPlay + h.card.fxSource().effects.sumOf { (it as? CardEffect.DrawCard)?.count ?: 0 }, BattleFxClock.handDraw.takeIf { h.byPlayer }, h.byPlayer) }
             if (clip != null && cue != null) {
                 at(cue.start) { clip.fire() }
                 val more = if (h.card.fxId == "026" && run.bonus) listOf(SNIPE_GAP) else cue.more

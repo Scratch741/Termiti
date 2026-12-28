@@ -45,7 +45,7 @@ internal fun BattleFx.giantSpider() {
         g.alpha = 1.0; g.mesh(I.pavouk, nx, ny, m)
         // oči zažhnou před kousnutím
         val eye = if (t < B) clamp((t - A + .2) / .3) else if (twice && t < D) clamp((t - C + .3) / .3) else .4
-        g.add { g.alpha = .55 * eye; g.blit(glow(0xFFA028), x, y - h * .43, 58) }
+        g.add { g.alpha = .55 * eye; g.blit(glow(0xFFA028), x, y - h * .505, 58) }
     }) { dt ->
         t += dt
         y = when {

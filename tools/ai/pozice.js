@@ -1,0 +1,8 @@
+// node pozice.js <záznam zápasu z bot.js> [od kola] [dohrání] – co by v pozicích z online zápasu zahrála AI ze hry (hra.js) a dohrávání (dohra.js) proti tomu, co AI opravdu zahrála
+const fs=require('fs'),S=require('./sim.js'),most=require('./most.js'),H=require('./hra.js').tah,D=require('./dohra.js').tah;const[,,F,OD='1',N='200']=process.argv;
+const L=fs.readFileSync(F,'utf8').trim().split('\n').map(JSON.parse),deck=L.find(x=>x.m.type==='QUEUE_JOIN').m.deckIds,M=most(deck);let st=null,g=null;
+const nm=(g,s,m)=>{if(m[0]==='E')return'konec tahu';const c=g.state[s].hand.find(c=>c.id===m[1]);return({P:'hrát ',D:'zahodit ',R:'volba '})[m[0]]+(c?c.name:m[1])};
+for(const{d,m}of L){if(d==='server'&&m.type==='GAME_STATE'){if(st&&st.turnNumber!==m.turnNumber)M.novyTah();st=m;M.mem.turn=m.turnNumber;M.remember(m);continue}
+ if(d!=='ja'||m.type!=='GAME_ACTION'||!['PLAY_CARD','DISCARD_CARD','SKIP_TURN'].includes(m.action)||!st||!st.isMyTurn)continue;const s=st.mySide;g=M.position(st);const real=m.action==='SKIP_TURN'?['E']:[m.action==='PLAY_CARD'?'P':'D',m.data.cardId];
+ if(st.turnNumber>=+OD){const p=g.state[s],q=g.state[S.O(s)],r=[];const t=D(g,s,{sims:+N,z:1,vypis:r});S.realLog(`kolo ${st.turnNumber} | já ${p.castleHP}/${p.wallHP} soupeř ${q.castleHP}/${q.wallHP} | mag ${p.resources.MAGIC} úto ${p.resources.ATTACK} kam ${p.resources.STONES} cha ${p.resources.CHAOS} | ruka: ${p.hand.map(c=>c.name).join(', ')}\n   tehdy: ${nm(g,s,real)} | AI ze hry: ${nm(g,s,H(g,s))} | dohrávání: ${nm(g,s,t)}   [${r.map(x=>nm(g,s,x.m)+' '+(100*x.p).toFixed(0)+' %/'+x.n).join('; ')}]`)}
+ M.mem.acted=true;if(real[0]==='P')M.zahral(g.state[s].hand.find(c=>c.id===real[1]))}

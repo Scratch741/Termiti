@@ -14,7 +14,9 @@ data class CardText(val name: String, val desc: String, val title: String = "",
                     /** Příběh kampaně před bojem / po výhře. */
                     val before: String = "", val after: String = "",
                     /** Krátké jméno soupeře do cedulky na bojišti; prázdné = vejde se celé. */
-                    val short: String = "")
+                    val short: String = "",
+                    /** Texty obrazů scénky soupeře nebo strany mezihry. */
+                    val scene: List<String> = emptyList())
 
 /**
  * A loaded language pack: metadata + all UI strings + all card texts.
@@ -34,7 +36,9 @@ data class LanguagePack(
     /** CampaignLocation id → localized {name, desc}. */
     val campaignLocations: Map<String, CardText> = emptyMap(),
     /** CampaignOpponent id → localized {name, title, desc}. */
-    val campaignOpponents: Map<String, CardText> = emptyMap()
+    val campaignOpponents: Map<String, CardText> = emptyMap(),
+    /** Mezihry příběhu: klíč → {title, scene = strany}. */
+    val campaignInterludes: Map<String, CardText> = emptyMap()
 ) {
     companion object {
 
@@ -62,7 +66,7 @@ data class LanguagePack(
             val abilities = buildCards(root.optJSONObject("abilities"))
             val campaignLocations = buildCards(root.optJSONObject("campaignLocations"))
             val campaignOpponents = buildCards(root.optJSONObject("campaignOpponents"))
-            return LanguagePack(language, strings, cards, abilities, campaignLocations, campaignOpponents)
+            return LanguagePack(language, strings, cards, abilities, campaignLocations, campaignOpponents, buildCards(root.optJSONObject("campaignInterludes")))
         }
 
         /**
@@ -83,7 +87,8 @@ data class LanguagePack(
                     title = e.optString("title", ""),
                     before = e.optString("before", ""),
                     after = e.optString("after", ""),
-                    short = e.optString("short", "")
+                    short = e.optString("short", ""),
+                    scene = e.optJSONArray("scene")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
                 )
             }
             return out
@@ -130,6 +135,9 @@ data class LanguagePack(
                 "modeSuperRandomInfo" to str("modeSuperRandomInfo", "Oba dostanete stejných 50 náhodných karet,\njen jinak zamíchaných."),
                 "modeRandomCards" to str("modeRandomCards", "50 náhodných karet"),
                 "modeGoal" to str("modeGoal", "Cíl hradu"),
+                "modeOpponent" to str("modeOpponent", "Soupeř"),
+                "modeOpponentNormal" to str("modeOpponentNormal", "Běžný"),
+                "modeOpponentMaster" to str("modeOpponentMaster", "Mistr"),
                 "modeRules" to str("modeRules", "Pravidla"),
 
                 "yourTurn" to str("yourTurn",      "TVŮJ TAH"),
@@ -578,6 +586,7 @@ data class LanguagePack(
                 "questSwapOnce" to str("questSwapOnce", "Místo něj přijde jiný. Vyměnit jde jen jeden quest denně."),
                 "questDebugFinish" to str("questDebugFinish", "Splnit questy"),
                 "questDebugNew" to str("questDebugNew", "Nové questy"),
+                "campaignDebugWin" to str("campaignDebugWin", "DEBUG: výhra"),
                 "questCompletedNotif" to str("questCompletedNotif",      "Quest splněn"),
                 "questCompletedHint" to str("questCompletedHint", "Odměnu si vyzvedni v profilu"),
 
@@ -810,11 +819,14 @@ data class LanguagePack(
                 "campaignPrologueTitle" to str("campaignPrologueTitle", "Ztroskotání"),
                 "campaignPrologue1" to str("campaignPrologue1", "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ celé lodi se na břeh dostane jediný člověk: ty."),
                 "campaignPrologue2" to str("campaignPrologue2", "Paměť je pryč. Zůstal plášť, mokré boty a znamení v dlani, které slabě svítí.\nKaždý, koho porazíš, ho rozsvítí o něco víc."),
-                "campaignEpilogueTitle" to str("campaignEpilogueTitle", "Temný mág"),
-                "campaignEpilogue1" to str("campaignEpilogue1", "Sinister sedí na trůnu a dýchá, jako by to dělal poprvé.\n„Démoni mě nikdy neovládali,“ řekne. „Ovládala mě ona. Ta moc. Potřebuje někoho, kdo ji udrží.“"),
-                "campaignEpilogue2" to str("campaignEpilogue2", "Bez pána se magie utrhne ze řetězu. Protrhne oblohu a udeří do vesnic, hor i moře.\nPřesně tohle hořelo ve tvé vidině. Nezapálil to Sinister. Zapálilo to prázdné místo po něm."),
-                "campaignEpilogue3" to str("campaignEpilogue3", "Někdo ji musí nést. Každý poražený tě na to celou cestu připravoval.\nOtevřeš náruč. A tma, celá tma světa, přijde domů."),
-                "campaignEpilogue4" to str("campaignEpilogue4", "Vesnice stojí. Princ odchází domů, poprvé jako obyčejný člověk.\nTrůn z černých krystalů nezůstal prázdný. Kápě padne přesně.\nDěti si začnou vyprávět o Temném mágovi. A ten je nechá."),
+                "campaignEpilogueTitle" to str("campaignEpilogueTitle", "Temný pán"),
+                "campaignEpilogue1" to str("campaignEpilogue1", "Moc nemá pána. Trhá oblohu, láme hory a zapaluje vesnice.\nTenhle pohled znáš. Takhle hořel i tvůj domov."),
+                "campaignEpilogue2" to str("campaignEpilogue2", "Nad mořem se znovu otevře fialová trhlina. Cesta domů.\nRahovarth ti lhal, ale dvě věci řekl správně. Někdo ji musí převzít. Jinak svět skončí.\nOn byl plný sám sebe. V tobě místo je."),
+                "campaignEpilogue3" to str("campaignEpilogue3", "Dáš jí všechno, co se ti vrátilo: přístav, hlasy z paluby, vlastní jméno.\nOtevřeš náruč. A tma, celá tma světa, přijde domů."),
+                "campaignEpilogue4" to str("campaignEpilogue4", "Erwin najde před zavřenou branou syna v cizím plášti a vzkaz bez podpisu: „Vše ho mrzí. Celou dobu ho ovládal Baal.“\n„Kdybych to jen věděl…“ zašeptá král. „Budiž mu země lehká.“"),
+                "campaignEpilogue5" to str("campaignEpilogue5", "Pekelné brány se zavřou zevnitř. Na trůnu z černých krystalů sedí někdo, kdo svět dokáže zničit. A hlídá, aby to nikdo neudělal.\nSvět se bojí Temného pána. Děti si to pletou na Temného mága. A ty je necháš."),
+                "campaignAccept" to str("campaignAccept", "Přijmout"),
+                "campaignScene" to str("campaignScene", "Scénka"),
                 "campaignContinue" to str("campaignContinue", "Pokračovat"),
                 "campaignSkip" to str("campaignSkip", "Přeskočit"),
                 "campaignStoryBtn" to str("campaignStoryBtn", "Příběh"),

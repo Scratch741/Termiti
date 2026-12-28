@@ -1,0 +1,55 @@
+[
+ {
+  "art": "lokace_dominor",
+  "title": "Dominor (podle serveru)",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "A mountain harbour town at dusk, a big grey rocky mountain with a wide glowing cave entrance leading to a city inside the rock, a round stone battlement with a huge wooden ballista on top of the mountain, a tall slender stone tower with a pointed roof on the left hill, a wooden sailing ship moored at the shore below, a stone path lit by torches, dark pine trees, a little snow on the peaks, violet dusk sky. Slate grey, warm torch gold and deep blue water. No people, no cartoon, no text, no border."
+ },
+ {
+  "art": "castle_background_dominor",
+  "title": "Bojiště uvnitř hory Dominoru",
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "prompt": "Wide empty battlefield inside a huge hollow mountain, a dwarven city in the rock: rough grey stone pillars and hanging rocks, small timber balconies and workshops with ivy along the walls, a thin stream of lava glowing on the left, a still teal pool on the right, torches, far in the middle a lit gate with a red carpet. Broad flat worn stone ground across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_erwin",
+  "title": "Král Erwin na trůnu",
+  "prompt": "An old tired king with a long faded ginger and grey beard and a simple golden crown, wearing a red and gold royal coat, sits on a pale stone throne between two large burning fireplaces, colourful old banners on the stone wall, a red carpet, a long sword leaning unused against the throne, he bends over a small wooden toy horse in his hands. Lonely, sad, warm firelight. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_prorok",
+  "title": "Prorok",
+  "prompt": "A dark stone chamber full of old skulls on shelves, a few candles, a prophet in a long black robe with long black hair completely covering the face reaches out a pale hand toward the viewer, around the hand a violet smoke vision of a burning city appears. In the foreground a figure in a plain black medieval hooded travelling cloak seen from behind. Eerie, quiet. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "hory_thane",
+  "title": "Velitel královské stráže",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a stern dwarf captain of the royal guard, open steel helmet with a nose guard, thick dark braided beard, worn brown leather and steel armour, a heavy battle hammer on his shoulder and a tall shield with a painted mountain, behind him a warm lit stone hall with a red carpet. Proud, loyal, stubborn. Game avatar portrait: head clearly lit and readable even when small, one single character, no crown, no throne. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

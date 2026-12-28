@@ -1,0 +1,8 @@
+// Kontrola mostu aplikace → Mistr: node tools/ai/zkus_most.js <pozice z EngineSimulation.aiPositions>. Pravidla serveru musí v každé pozici vidět tytéž karty, ceny, typy a tahy jako Kotlin.
+const fs=require('fs');global.window={SITE:{verze:'',rada:{},kritik:{}}};const lg=console.log.bind(console);const A=require('./most_app.js'),{S}=A,E=S.E;let n=0;const ch=new Map(),chyba=(k,x)=>{const c=ch.get(k)||[0,x];c[0]++;ch.set(k,c)};
+for(const l of fs.readFileSync(process.argv[2],'utf8').split('\n')){if(!l)continue;n++;const j=JSON.parse(l),g=A.hra(j.p),p=g.state.B;
+ for(const[k,s]of[['ai','B'],['hrac','A']])for(const[a,b]of[['ruka','hand'],['balicek','deck'],['odhoz','discardPile']])if(j.p[k][a].length!==g.state[s][b].length)chyba('ztracené karty '+a,l.slice(0,200));
+ for(const c of p.hand){const clon=c.effects.some(f=>f.type==='Clone'),k=clon&&p.lastPlayedCard;const cena=k?Math.max(0,(k.cost||0)+(k.costModifier||0))+1+(c.costModifier||0):Math.max(0,(c.cost||0)+(c.costModifier||0));if(!c.isXCost&&Math.max(0,cena)!==j.ceny[c.id])chyba('cena '+c.baseId+(c.displayBaseId?'/'+c.displayBaseId:''),`${cena} × ${j.ceny[c.id]}`);
+  if(!clon&&!c.effects.some(f=>f.type==='Mirror')){const t=E.deriveCardType(c.displayBaseId&&S.C.CARD_MAP.get(c.displayBaseId)||c);if(t!==j.typy[c.id])chyba('typ '+c.baseId+(c.displayBaseId?'/'+c.displayBaseId:''),t+' × '+j.typy[c.id])}}
+ const h=new Set(j.h);for(const c of p.hand){const y=S.clone(g);y.probe=true;y.over=false;const ok=S.act(y,'B',['P',c.id]);if(ok!==h.has(c.id))chyba('jde zahrát '+c.baseId+(c.displayBaseId?'/'+c.displayBaseId:''),`server ${ok} × Kotlin ${h.has(c.id)} ${y.err||''}`)}}
+lg('pozic',n,'druhů rozdílů',ch.size);for(const[k,v]of[...ch].sort((a,b)=>b[1][0]-a[1][0]).slice(0,30))lg(v[0],k,'|',v[1]);

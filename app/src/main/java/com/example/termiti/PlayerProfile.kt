@@ -39,6 +39,8 @@ data class PlayerProfile(
     val totalGames: Int = 0,
     /** Posledních 5 online zápasů, nejnovější vpravo: W výhra, L prohra, D remíza (síň soubojů). */
     val recentOnline: String = "",
+    /** Poslední online hry (gameId), za které už hráč odměnu dostal – výsledek může po výpadku přijít znovu. */
+    val rewardedGames: List<String> = emptyList(),
 
     // ── Pasivní schopnosti ────────────────────────────────────────────────────
     val unlockedAbilities: Set<String> = emptySet(),   // koupené ability IDs

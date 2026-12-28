@@ -58,6 +58,9 @@ Some cards carry a second, alternative effect list (`Card.discardEffects`) that 
 DrawCard animations are timed using `delay()` in a coroutine:
 - After each drawn card → `delay(350L)` → then `finishTurn()`
 - Reason: Compose batching — without a suspension point, state updates merge and the animation appears only at the start of the next turn
+- When the previous card's animation is still pending, the draw first waits for all animations (`BattleFxClock.awaitIdle()`), including the one of the card just played
+- Exception: a card that draws and then discounts the hand (`"128"` Archmág). Its animation needs the drawn cards, so the two wait for each other through `HandDraw`: the draw starts once the effect asks for cards (`wanted`), the discount starts 0.3 s after the last card (`done`). It also holds for a burned card, a trap, Fatigue and an empty deck. AI and online draw at once, there the effect only watches the number of cards in hand
+- The price on each hand card changes only when the discount bolt hits it (`HandPrices` in `BattleFx.kt`): the rules already use the new cost, `ArenaHand` just shows the old one until `strike`. Applies offline and online, only to my own hand; a 9 s fallback releases it.
 
 ## Auto-pass (player has no hand and no deck)
 
@@ -97,3 +100,4 @@ Quick game, super random, campaign and arena are saved by `MatchSaveManager` (ba
 - 2026-07-19: Documented auto-pass (empty hand + deck) recursive `finishTurn()` cascade; added extra `delay(600L)` to fix back-to-back AI-only rounds feeling like a glitch
 - 2026-07-19: Found and fixed the real root cause: the auto-pass branch exposed `activePlayer = PLAYER` during its delay window, letting the player click Wait/End Turn and start a second concurrent `finishTurn()` — two AI turns raced over separate state, replaying cards and double-firing `scheduleGameEnd()` (stale "lose" sound overwritten by the correct "win" result). Now locks `activePlayer = AI` immediately in that branch.
 - 2026-09-26: Documented the "mid-AI-turn pushes keep activePlayer = AI" rule after the trap pause let the player act during it, making a played card flash back into the hand.
+- 2026-12-27: Draw and discount order for Archmág (`HandDraw`)

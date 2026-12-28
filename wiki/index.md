@@ -23,7 +23,7 @@
 
 | Page | Description | Updated |
 |------|-------------|---------|
-| [[mechanics/game-flow]] | Turn flow, playCard(), finishTurn(), animation timing | 2026-05-21 |
+| [[mechanics/game-flow]] | Turn flow, playCard(), finishTurn(), animation timing | 2026-12-27 |
 | [[mechanics/resources]] | MAGIC/ATTACK/STONES/CHAOS, steal, drain | 2026-05-21 |
 | [[mechanics/mines]] | Mine system, blocking, destruction, card list | 2026-05-21 |
 | [[mechanics/combo]] | Combo system, CloneNextPlayed, AI penalty | 2026-05-21 |
@@ -37,11 +37,12 @@
 | Page | Description | Updated |
 |------|-------------|---------|
 | [[systems/ai]] | AiEngine scoring, penalties, lethal lookahead, Decision AI | 2026-05-29 |
+| [[systems/ai-training]] | Učená AI pro simulace (`tools/ai`): síť, plánování, mulligan, výsledky a meze | 2026-12-27 |
 | [[systems/online]] | Online multiplayer, GameSession.js, protocol handshake, timebank, server hosting & capacity (load test) | 2026-10-21 |
 | [[systems/localization]] | JSON language packs (cs/en), AppStrings, fallback chain | 2026-05-29 |
 | [[systems/daily-quests]] | Daily quests: groups, what counts, swap, adding a type | 2026-12-26 |
 | [[systems/roguelike]] | Roguelike run: difficulties + unlocks, rewards, archetype opponents (RogueEnemyGen), run simulation | 2026-11-05 |
-| [[systems/campaign]] | Campaign opponents: how decks are built, difficulty curve from simulation, how to run it, where data lives | 2026-12-13 |
+| [[systems/campaign]] | Campaign of 66 opponents: story, scenelets, interludes, hidden end, boss-only cards, difficulty curve, simulation | 2026-12-28 |
 | [[systems/art-pipeline]] | Card art: ComfyUI + Claude extension (MCP) tools, darkmage/card style, readability fix (comfy_art_light), file locations | 2026-11-18 |
 | [[systems/card-sounds]] | Card play sounds: all 197 cards have `soundResId`; 176 built from sound libraries (Sonniss GDC 2024/2026, RPG Sound Pack CC0), K-weighted loudness −12.5 LUFS, layer map + render script, Sonniss licence vs. public repo, card → source table | 2026-11-22 |
 | [[systems/golden-cards]] | Golden animated cards: code effects + layered art (prototype T48 Upír), user decisions, procedure; on hold | 2026-11-18 |

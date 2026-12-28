@@ -24,6 +24,7 @@ object GameSettings {
     private const val KEY_HAPTICS_STR  = "haptics_strength"
     private const val KEY_COST_ICONS   = "cost_icons"
     private const val KEY_REDUCE_MOTION = "reduce_motion"
+    private const val KEY_MASTER_AI    = "master_ai"
     private var prefs: SharedPreferences? = null
 
     /** Ikona suroviny vedle ceny karty (pro hráče, kteří hůř rozlišují barvy rámů). Viz CostTypeIcon. */
@@ -36,6 +37,15 @@ object GameSettings {
      */
     var reduceMotion by mutableStateOf(false)
         private set
+
+    /** Soupeř v offline hře (vlastní balíček, super náhodný): true = Mistr ([AiSearch]), false = běžná AI. */
+    var masterAi by mutableStateOf(false)
+        private set
+
+    fun updateMasterAi(value: Boolean) {
+        masterAi = value
+        prefs?.edit()?.putBoolean(KEY_MASTER_AI, value)?.apply()
+    }
 
     fun updateCostIcons(value: Boolean) {
         costIcons = value
@@ -84,6 +94,7 @@ object GameSettings {
         fxQuality = prefs!!.getInt(KEY_FX_QUALITY, FX_QUALITY_AUTO)
         costIcons = prefs!!.getBoolean(KEY_COST_ICONS, false)
         reduceMotion = prefs!!.getBoolean(KEY_REDUCE_MOTION, false)
+        masterAi = prefs!!.getBoolean(KEY_MASTER_AI, false)
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
         hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, HAPTICS_DEFAULT)
         Haptics.init(context)

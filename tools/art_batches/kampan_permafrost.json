@@ -1,0 +1,29 @@
+[
+ {
+  "art": "mraz_lich",
+  "title": "Lich podle fotky",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a lich, a bare pale skull with small blue flames in the eyes, dark red brown ornate armour with ivory plates, holding a long violet crystal spear blade that glows cold, one half of the skull covered by blue ice growing over it, sitting on pale ice steps between chests full of gold, a withered plant in a clay pot beside him. Tired, bitter, elegant. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "mraz_dvojice",
+  "title": "Drtikloub a Kosťolam podle fotek",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of two different undead brutes standing shoulder to shoulder: on the left a very broad black charred skeleton with bare huge fists in dark red brown plate armour, on the right a lean pale bald zombie with a long face in lighter leather armour, holding a very long jagged greenish sword upright. High pale ice cave with skulls on the ledges and a few drops of blood on the ice floor. Two clearly different characters, both heads large and readable, darkly comical. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "castle_background_permafrost",
+  "title": "Bojiště v Permafrostu",
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "prompt": "Wide empty battlefield in a huge ice cavern, a very high hall of pale beige and blue ice blocks, massive old stone columns at the sides, cold daylight falling through ice windows, skulls on ledges, in the far middle a pale stepped seat between chests of gold with a small warm glow, a frayed blue carpet leading to it. Broad flat floor of cracked ice and stone across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

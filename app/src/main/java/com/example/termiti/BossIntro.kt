@@ -58,8 +58,11 @@ private class IntroTheme(
 private fun introTheme(id: String): IntroTheme = when (id.substringBefore('_')) {
     "gob" -> IntroTheme(Color(0xFFB87A2E), Color(0xFFFFD58A), R.drawable.fx_kyj, -90f, .98f, IntroElement.DUST, FxSnd.TEZKY, FxSnd.ROH)
     "swp" -> IntroTheme(Color(0xFF3FA67A), Color(0xFFC8FFE2), R.drawable.fx_kosa, 0f, 1.02f, IntroElement.MIST, FxSnd.SEK, FxSnd.TEMNY)
+    "kan" -> IntroTheme(Color(0xFF4FA83A), Color(0xFFD8FFB0), R.drawable.fx_sekera, -90f, .98f, IntroElement.MIST, FxSnd.TEZKY, FxSnd.TEMNY)
+    "mra" -> IntroTheme(Color(0xFF4FA8E8), Color(0xFFE2F6FF), R.drawable.fx_mec, -90f, 1.08f, IntroElement.CRYSTAL, FxSnd.KRYSTAL, FxSnd.TEZKY)
     "dwf" -> IntroTheme(Color(0xFFE08A34), Color(0xFFFFE9B8), R.drawable.fx_sekera, -90f, .98f, IntroElement.SPARKS, FxSnd.KOV, FxSnd.ROH)
-    "cit" -> IntroTheme(Color(0xFF7A5CFF), Color(0xFFE6DEFF), R.drawable.fx_mec, -90f, 1.08f, IntroElement.STORM, FxSnd.KOV, FxSnd.HROM)
+    "dra" -> IntroTheme(Color(0xFFE0702A), Color(0xFFFFE0B0), R.drawable.fx_sekera, -90f, .98f, IntroElement.FIRE, FxSnd.TEZKY, FxSnd.OHEN)
+    "cit", "kom" -> IntroTheme(Color(0xFF7A5CFF), Color(0xFFE6DEFF), R.drawable.fx_mec, -90f, 1.08f, IntroElement.STORM, FxSnd.KOV, FxSnd.HROM)
     "drg" -> IntroTheme(Color(0xFFFF6A1E), Color(0xFFFFE3A0), R.drawable.fx_mec_krev, -90f, 1.08f, IntroElement.FIRE, FxSnd.KOV, FxSnd.OHEN)
     else  -> IntroTheme(Color(0xFFA64BFF), Color(0xFFFFD0F4), R.drawable.fx_kosa, 0f, 1.06f, IntroElement.CRYSTAL, FxSnd.KRYSTAL, FxSnd.HROM)
 }

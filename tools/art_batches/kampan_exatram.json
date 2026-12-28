@@ -1,0 +1,38 @@
+[
+ {
+  "art": "lokace_exatram",
+  "title": "Exatram (podle serveru)",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "An abandoned walled town at night seen from slightly above, high pale stone walls overgrown with ivy, fires burning in long niches in the walls, a straight stone road through tall wild grass, two large fresh earth graves on both sides, small deserted timber houses with thatched roofs, iron barred gates, dark empty village behind the walls, deep blue starry sky. Quiet, sad, everyone is gone. Deep blue, moss green and warm fire orange. No people, no cartoon, no text, no border."
+ },
+ {
+  "art": "castle_background_exatram",
+  "title": "Bojiště Exatram",
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "prompt": "Wide empty battlefield in the courtyard of an abandoned walled town at night, high pale stone walls overgrown with ivy, fires burning in wall niches, iron barred gates, deserted timber houses, earth graves and tall wild grass at the sides, a round stone plaza in the back, deep blue starry sky. Flat mossy cobblestone ground across the whole bottom, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "exatram_banshee",
+  "title": "Banshee",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a banshee, a gaunt undead townswoman with a torn grey hood and tattered red and grey robes, hollow glowing pale blue eyes, a skull like face with the mouth wide open in a silent scream, long floating white hair, a cold blue magic glow on her raised hand, ivy covered stone wall far behind. Harsh, haunting, sad, not beautiful. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "exatram_summoner",
+  "title": "Summoner",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a sinister summoner, a tall gaunt undead mage with an ashen grey faceless looking head and deep dark eye sockets inside a heavy dark green hood, dark green and black armoured robes with iron buckles, both hands raised, drawing a spiral of black and violet dust out of the ground, a dark overgrown garden courtyard with old trees behind him. Cruel, confident, imposing. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

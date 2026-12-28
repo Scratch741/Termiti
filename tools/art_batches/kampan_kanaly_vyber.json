@@ -1,0 +1,17 @@
+{
+ "kanaly_pirana": 1,
+ "kanaly_topivec": 3,
+ "kanaly_leviatan": 3,
+ "kanaly_hnilak": 3,
+ "kanaly_sabatha": 1,
+ "kanaly_astaroth": 2,
+ "lokace_kanaly": 2,
+ "lokace_hlubiny": 1,
+ "mezihra_kanaly": 3,
+ "art_boss_nastvany_astaroth": 3,
+ "sc_kan_pirana": 1,
+ "sc_kan_leviatan": 3,
+ "sc_kan_sabatha": 1,
+ "sc_kan_astaroth": "obr1_v1, obr2_v2",
+ "castle_background_kanaly": "kampan_kanaly_bojiste v2"
+}

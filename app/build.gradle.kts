@@ -6,6 +6,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Testovací sestavení (debug, perf, náhled animací) zůstávají pod starým názvem, ať v telefonu nepřijdou o postup.
+androidComponents {
+    onVariants { v ->
+        if (v.buildType != "release") v.applicationId.set(
+            if (v.buildType == "debug" && project.hasProperty("fxPreview")) "com.example.termiti.fx" else "com.example.termiti.debug")
+    }
+}
+
 android {
     namespace = "com.example.termiti"
     compileSdk {
@@ -15,7 +23,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.termiti"
+        // Název balíčku v Obchodě Play: po prvním nahrání už NEJDE změnit. Kód zůstává v com.example.termiti (namespace).
+        applicationId = "com.scratch.darkmage"
         minSdk = 26
         targetSdk = 36
         // Verzování: versionName = SemVer (MAJOR.MINOR.PATCH), hra je v beta fázi (0.x).

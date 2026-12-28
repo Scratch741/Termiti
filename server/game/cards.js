@@ -9,6 +9,8 @@ const ar = (t,n)    => ({ type:'AddResource',       resType:t, amount:n });
 const am = (t,n=1)  => ({ type:'AddMine',           resType:t, amount:n });
 const bw = (n)      => ({ type:'BuildWall',          amount:n });
 const bc = (n)      => ({ type:'BuildCastle',        amount:n });
+const rcw = ()      => ({ type:'ResetCastleWall' });                  // hrad i hradby na hodnoty ze začátku hry (nahoru i dolů)
+const uDk = ()      => ({ type:'UniqueDeck' });                       // podmínka: v lízacím balíčku nejsou dvě stejné karty
 const cwtc= ()      => ({ type:'ConvertWallToCastle' });
 const ap = (n)      => ({ type:'AttackPlayer',       amount:n });
 const aw = (n)      => ({ type:'AttackWall',         amount:n });
@@ -429,7 +431,29 @@ const RAW = [
   // Pavouci (2026-12-23)
   ['198','Obří pavouk',    4,'ATTACK',0,[ap(9), cd(oCu(), ap(7))], 'EPIC', false, undefined, false, [rcc(1,false)]],
   ['199','Pavoučí síť',    2,'ATTACK',0,[ap(4), aura('WEB',2,1,true)], 'EPIC'],
+  ['200','Poslední svého rodu', 8,'STONES',0,[cd(uDk(), rcw())], 'LEGENDARY'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
+  // Karty jen pro bosse kampaně (isPlaceholder: nejsou ve sbírce, náhodných balíčcích ani nabídkách; v souboji je hráč může ukrást či zkopírovat)
+  ['B01','Ohnivý kruh',4,'STONES',0,[bw(9), aura('CAMP',2,3)], 'EPIC', false, 0, true],
+  ['B02','Shinta a Zage',5,'ATTACK',0,[ap(6), ap(6), aura('POISON',2,2,true)], 'EPIC', false, 0, true],
+  ['B03','Dimenze stínů',5,'MAGIC',0,[aura('CRIPPLE',2,4,true), ach('166',2)], 'EPIC', false, 0, true],
+  ['B04','Živým vstup zakázán',3,'CHAOS',0,[bn(1), aura('WEB',1,1,true)], 'EPIC', false, 0, true],
+  ['B05','Nikam neutečeš',6,'ATTACK',0,[ap(15), aura('WEB',1,1,true)], 'EPIC', false, 0, true],
+  ['B06','Krevní pečeť',7,'MAGIC',0,[sca(4), aura('LEECH',3,3,true)], 'LEGENDARY', false, 0, true],
+  ['B07','Sinisterova pomoc',5,'STONES',0,[bc(9), aura('BONFIRE',2,3)], 'LEGENDARY', false, 0, true],
+  ['B08','Morová cela',6,'CHAOS',0,[ac(6), aura('PLAGUE',3,3,true), aod('134',2)], 'EPIC', false, 0, true],
+  ['B09','Budeme si hrát',4,'CHAOS',0,[aod('C37',2), ach('166',2)], 'EPIC', false, 0, true],
+  ['B10','Pomsti mě, bratře',5,'ATTACK',0,[ap(9), cd(cB(25), ac(9))], 'EPIC', false, 0, true],
+  ['B11','Černá ruka',6,'ATTACK',0,[ac(8), aura('PLAGUE',3,3,true)], 'EPIC', false, 0, true],
+  ['B12','Povstaňte, bratři',5,'MAGIC',0,[ach('B17',1), ach('B18',1), rcu()], 'LEGENDARY', false, 0, true],
+  ['B13','Čtyři akolyté',7,'CHAOS',0,[bc(5), ac(5), aura('CRIPPLE',2,3,true), rcu()], 'EPIC', false, 0, true],
+  ['B14','Vysátá duše',5,'CHAOS',0,[sc(1), sca(4)], 'EPIC', false, 0, true],
+  ['B15','Ash\'tor in\'ferno',7,'CHAOS',0,[ac(11), sr('MAGIC',2), sr('ATTACK',2), sr('STONES',2), sr('CHAOS',2)], 'LEGENDARY', false, 0, true],
+  ['B16','Absolutní moc',5,'CHAOS',0,[bc(-6), am('MAGIC'), am('ATTACK'), am('STONES'), aura('BLOOD_MOON',2,3)], 'LEGENDARY', false, 0, true],
+  ['B17','Duch Deathhanda',2,'ATTACK',1,[sca(4)], 'EPIC', false, 0, true],
+  ['B20','Z jiné dimenze',7,'CHAOS',0,[ap(11), sc(1)], 'EPIC', false, 0, true],
+  ['B19','Naštvaný Astaroth',6,'ATTACK',0,[ap(9), cd(cB(25), bc(12)), aura('CRIPPLE',2,3,true)], 'EPIC', false, 0, true],
+  ['B18','Duch Blackhanda',2,'ATTACK',1,[ac(6)], 'EPIC', false, 0, true],
 ];
 
 // ── Sestavení mapy ────────────────────────────────────────────────────────────
@@ -599,7 +623,8 @@ function superBalancedDeck() {
 
 /** Původní čistě náhodný balíček (zachován pro zpětnou kompatibilitu) */
 function randomDeck() {
-  const pool = [...ALL_CARDS, ...ALL_CARDS];
+  const all  = ALL_CARDS.filter(c => !c.isPlaceholder);   // bez vkládaných karet a karet bossů kampaně
+  const pool = [...all, ...all];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];

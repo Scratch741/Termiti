@@ -1,0 +1,47 @@
+[
+ {
+  "art": "draunn_zkazeny",
+  "title": "Zkažený",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a rotten undead guard, young clean shaven face without any beard, skin grey and peeling, jaw half bare bone, one eye glowing violet, hair in wet strands, torn dark blue hood with silver runes, violet light shining from below through cracks in a broken stone seal he is hugging to his chest, tilted camera. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "draunn_demor",
+  "title": "Demor",
+  "count": 4,
+  "styles": [],
+  "prompt": "Side view portrait of an ancient giant demon made of cracked dark stone and moss, huge curved tusks, ember glowing cracks across the face, roots growing out of the skull like antlers, broken iron collar, a bright orange lava fall behind him lights the edge of the profile, he is just waking up with one eye open. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "handoo_nightmare",
+  "title": "Nightmare",
+  "count": 4,
+  "styles": [],
+  "prompt": "Close portrait of a demon knight, a big black charred horned skull with silver glowing eyes filling most of the picture, water running down the bone, streams of silver moonlight sucked into the open jaws, dark round stone well walls, dark blue and silver colors. Game avatar portrait: head clearly lit and readable even when small, one single main character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_pecet_1",
+  "title": "Pečeť",
+  "count": 4,
+  "prompt": "Wide shot inside an ancient overgrown cave, orange lava falls on both sides. A gigantic round stone seal split by one crack stands in a dark gate. Exactly one single violet glowing handprint is pressed in the left half of the seal. A figure in a long black hooded cloak seen from behind stands close to the seal and lays one glowing violet hand directly on that handprint. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_nightmare_1",
+  "title": "Měsíční studna",
+  "count": 4,
+  "prompt": "View from the bottom of a deep round stone well looking up, the full moon stands exactly above the round opening. One single black horned demon knight sits alone in shallow silver glowing water in the foreground and drinks the moonlight through a very long thin straw, looking at the viewer annoyed. Tiny silhouettes of three worried druids look down over the edge at the top. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

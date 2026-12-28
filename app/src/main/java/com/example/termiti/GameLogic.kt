@@ -56,6 +56,8 @@ fun applyEffects(
         is CardEffect.BuildCastle   ->
             self.castleHP = (self.castleHP + effect.amount).coerceAtMost(MAX_CASTLE)
 
+        is CardEffect.ResetCastleWall -> { self.castleHP = self.startCastle; self.wallHP = self.startWall }
+
         is CardEffect.ConvertWallToCastle -> {
             self.castleHP = (self.castleHP + self.wallHP).coerceAtMost(MAX_CASTLE)
             self.wallHP = 0
@@ -787,6 +789,7 @@ fun checkCondition(condition: Condition, player: PlayerState, opponent: PlayerSt
         val r = player.preCostResources ?: player.resources
         (r[condition.type] ?: 0) > condition.threshold
     }
+    is Condition.UniqueDeck    -> player.uniqueDeck
     is Condition.OpponentCursed -> opponent?.cursed == true
     is Condition.WallAbove     -> player.wallHP   > condition.threshold
     is Condition.WallBelow     -> player.wallHP   < condition.threshold

@@ -135,6 +135,7 @@ data class OnlinePlayerState(
     val lastAuraTick     : List<String>              = emptyList(),
     val cardAttackBoost  : Map<String, Int>          = emptyMap(),     // Lich: trvalé posílení útoku karet (baseId → +N)
     val attackCardsThisTurn: Int                     = 0,             // jen myState: útočné karty v tomto tahu (Momentum)
+    val uniqueDeck       : Boolean                   = false,         // jen myState: v lízacím balíčku nejsou dvojice
     val damageBonus      : Int                       = 0              // jen myState: bonus − malus poškození (Krvavý měsíc, Ochromení)
 )
 
@@ -217,7 +218,9 @@ data class OnlineGameResult(
     val winnerName: String?,
     val youWin    : Boolean,
     /** Poražený se po výpadku spojení nevrátil. */
-    val away      : Boolean = false
+    val away      : Boolean = false,
+    /** Číslo hry; starší server ho neposílá (null) – pak se výsledek nepotvrzuje. */
+    val gameId    : String? = null
 )
 
 // ─── ViewModel ────────────────────────────────────────────────────────────────
@@ -717,6 +720,32 @@ class OnlineLobbyViewModel(
     /** Spojení se mezitím obnovilo a vzdání šlo znovu. */
     @Volatile private var forfeitResent = false
 
+    /**
+     * Na serveru žádná moje hra neběží (WELCOME inGame=false): herní zpráva, která pak přijde, je výsledek hry
+     * skončené během výpadku. Ukáže se rovnou – bez návratu na bojiště a bez čekání na animace.
+     */
+    @Volatile private var noLiveGame = false
+    @Volatile private var lateGameId: String? = null
+
+    /** Výsledek je zpracovaný a odměna uložená → server ho může zahodit. */
+    fun ackResult(gameId: String?) {
+        if (!gameId.isNullOrEmpty()) send("type" to "RESULT_ACK", "gameId" to gameId)
+    }
+
+    /** Zpráva o hře skončené během výpadku. true = už zpracovaná hra, zahodit. */
+    private fun lateMessage(json: JSONObject): Boolean {
+        val type = json.optString("type")
+        if (!noLiveGame || type != "GAME_RESUME" && type != "GAME_STATE" && type != "GAME_OVER") return false
+        json.optString("gameId").takeIf { it.isNotEmpty() }?.let { lateGameId = it }
+        if (PlayerProfileManager.alreadyRewarded(lateGameId)) {
+            if (type == "GAME_OVER") ackResult(lateGameId)
+            return true
+        }
+        json.put("_late", true)
+        if (type == "GAME_STATE") json.remove("lastPlayedCard")   // poslední karta se už znovu nepřehrává
+        return false
+    }
+
     /** Vzdání hry – okamžitě registruje prohru a přejde do GAME_OVER bez čekání. */
     fun forfeit() {
         // Pošli serveru – ten ukončí hru a pošle GAME_OVER oběma hráčům
@@ -727,7 +756,8 @@ class OnlineLobbyViewModel(
         gameResult.value = OnlineGameResult(
             winner     = "OPP",
             winnerName = matchInfo.value?.opponentName ?: LanguageManager.currentStrings.opponentDefault,
-            youWin     = false
+            youWin     = false,
+            gameId     = matchInfo.value?.gameId
         )
         phase.value = OnlinePhase.GAME_OVER
         // WebSocket zůstane otevřený → hráč se normálně vrátí do lobby přes overlay
@@ -795,6 +825,7 @@ class OnlineLobbyViewModel(
             webSocket.send(JSONObject().apply {
                 put("type",             "JOIN")
                 put("protocolVersion",  PROTOCOL_VERSION)
+                put("resultAck",        true)   // umím potvrdit výsledek (RESULT_ACK)
                 put("name",             playerName.value.trim())
                 put("avatar",           PlayerProfileManager.profile?.avatar ?: "player_icon_1")
                 put("cardBackSkin",     PlayerProfileManager.profile?.cardBackSkin  ?: "card_back_frame")
@@ -925,6 +956,7 @@ class OnlineLobbyViewModel(
     }
 
     private suspend fun processGameMessage(json: JSONObject) {
+        if (json.optBoolean("_late")) { dispatch(json).join(); return }
         val gen = queueGen
         val isState = json.optString("type") == "GAME_STATE"
         val lpc  = if (isState) json.optJSONObject("lastPlayedCard")?.optString("id") else null
@@ -989,16 +1021,18 @@ class OnlineLobbyViewModel(
         // Hned při příjmu, ne až ve frontě: fronta čeká na animaci a ta na konec výběru
         if (json.optString("type") == "GAME_STATE" || json.optString("type") == "GAME_OVER") { oppDeciding.value = false; nextDecisionStep = false }
         if (json.optString("type") == "WELCOME") {
+            noLiveGame = json.has("inGame") && !json.optBoolean("inGame"); lateGameId = null
             if (forfeitedGame != null) forfeitResent = true
             queueGen++   // rozdělaná zpráva z doby před výpadkem se už nesmí ukázat
             if (isReconnecting.value || json.optBoolean("inGame")) while (gameQueue.tryReceive().isSuccess) queued.decrementAndGet()
         }
         // Vzdaná hra je pro mě u konce (výsledek i odměna už proběhly) – její zprávy po návratu nečti
         if (forfeitResent && json.optString("type").let { it in GAME_MESSAGES || it == "GAME_MULLIGAN" || it == "GAME_RESUME" }) {
-            if (json.optString("type") == "GAME_OVER") { forfeitedGame = null; forfeitResent = false }
+            if (json.optString("type") == "GAME_OVER") { forfeitedGame = null; forfeitResent = false; ackResult(json.optString("gameId")) }
             return
         }
-        if (json.optString("type") == "MATCH_FOUND") forfeitResent = false
+        if (json.optString("type") == "MATCH_FOUND") { forfeitResent = false; noLiveGame = false }
+        if (lateMessage(json)) return
         if (json.optString("type") in GAME_MESSAGES) { queued.incrementAndGet(); gameQueue.trySend(json) }
         else dispatch(json)
     }
@@ -1217,10 +1251,10 @@ class OnlineLobbyViewModel(
                             turnRemainingMs = prevLeft,   // rezervy už má parsed po odečtení ze serveru
                             turnPaused = true, readySupported = false
                         )
-                    } else { handover = null; gameState.value = parsed; maybeSendReady() }
+                    } else { handover = null; gameState.value = parsed; if (!json.optBoolean("_late")) maybeSendReady() }
                     // Nepřepisuj fázi pokud hra právě končí nebo skončila –
                     // zabrání zaseknutí způsobenému GAME_STATE dorazivším po GAME_OVER
-                    if (!gameEndPending.value && gameResult.value == null) {
+                    if (!gameEndPending.value && gameResult.value == null && !json.optBoolean("_late")) {
                         cancelMulliganWatchdog()   // GAME_STATE dorazil → mulligan recovery není potřeba
                         phase.value = OnlinePhase.GAME_PLAYING
                     }
@@ -1499,7 +1533,8 @@ class OnlineLobbyViewModel(
                         winner     = json.optString("winner", "DRAW"),
                         winnerName = json.optString("winnerName").takeIf { it.isNotEmpty() },
                         youWin     = json.optBoolean("youWin", false),
-                        away       = json.optString("reason") == "AWAY"
+                        away       = json.optString("reason") == "AWAY",
+                        gameId     = json.optString("gameId").takeIf { it.isNotEmpty() }
                     )
                     // Rating změna: server posílá ratingChange (+25/-15/0) a newRating
                     if (!json.isNull("ratingChange")) ratingChange.value = json.optInt("ratingChange", 0)
@@ -1511,7 +1546,8 @@ class OnlineLobbyViewModel(
                         val mode = json.optString("mode", "normal")
                         val old  = allModeStats.value[mode] ?: OnlineModeStats()
                         val delta = ratingChange.value ?: 0
-                        val updatedStats = old.copy(
+                        // Po návratu už WELCOME přinesl skóre i s touto hrou
+                        val updatedStats = if (json.optBoolean("_late")) old else old.copy(
                             rating = nr,
                             wins   = if (delta > 0) old.wins + 1   else old.wins,
                             losses = if (delta < 0) old.losses + 1 else old.losses,
@@ -1532,12 +1568,21 @@ class OnlineLobbyViewModel(
                     // jinak by se LaunchedEffect(gameResult) spustil podruhé a hráč
                     // by dostal dvojitou odměnu. Fázi ani gameEndPending nenastavujeme –
                     // forfeit() už přepnul do GAME_OVER okamžitě.
-                    if (gameResult.value != null) return@launch
+                    if (gameResult.value != null) {
+                        // Vzdaná hra: odměna už je uložená, zbývá výsledek potvrdit
+                        if (PlayerProfileManager.alreadyRewarded(result.gameId)) ackResult(result.gameId)
+                        return@launch
+                    }
+                    if (json.optBoolean("_late")) {
+                        errorMsg.value = ""; gameResult.value = result; phase.value = OnlinePhase.GAME_OVER
+                        return@launch
+                    }
 
                     gameEndPending.value = true
                     viewModelScope.launch {
                         kotlinx.coroutines.delay(1750L)
                         BattleFxClock.awaitEnd()   // výsledek až po dopadu poslední karty
+                        if (!gameEndPending.value) return@launch   // mezitím výpadek a návrat: výsledek už ukázala _late zpráva
                         gameResult.value = result
                         phase.value = OnlinePhase.GAME_OVER
                         gameEndPending.value = false
@@ -1549,7 +1594,8 @@ class OnlineLobbyViewModel(
                     gameResult.value = OnlineGameResult(
                         winner     = matchInfo.value?.side ?: "A",
                         winnerName = playerName.value,
-                        youWin     = true
+                        youWin     = true,
+                        gameId     = matchInfo.value?.gameId   // GAME_OVER téže hry přijde taky – odměna jen jednou
                     )
                     errorMsg.value = LanguageManager.currentStrings.lobbyOpponentLeftWin
                     phase.value    = OnlinePhase.GAME_OVER
@@ -1898,6 +1944,7 @@ class OnlineLobbyViewModel(
             cardAttackBoost  = obj.optJSONObject("cardAttackBoost")?.let { b -> b.keys().asSequence().associateWith { b.optInt(it, 0) } } ?: emptyMap(),
             attackCardsThisTurn = obj.optInt("attackCardsThisTurn", 0),
             damageBonus      = obj.optInt("damageBonus", 0),
+            uniqueDeck       = obj.optBoolean("uniqueDeck", false),
             hand             = hand,
             handSize         = if (isMe) hand.size else obj.optInt("handSize", 0),
             deckSize         = obj.optInt("deckSize",    0),

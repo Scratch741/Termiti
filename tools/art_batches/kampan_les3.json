@@ -1,0 +1,57 @@
+[
+ {
+  "art": "lokace_les",
+  "title": "Ydrai a Temný les",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "High view at night over a small harbour town inside a round wooden palisade with a red wooden gate and a tall slender watchtower, a river beside it, a dirt road lit by small lanterns leads from the gate to a huge dark forest of giant trees, some trees rust red, a violet glowing portal between the first trunks, two broken stone pillars of an ancient ruin on the hill, far on the horizon a small glowing red volcano. Deep green, night blue, violet accent. No people, no cartoon, no text, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_temny_les",
+  "title": "Bojiště v Temném lese",
+  "prompt": "Wide empty battlefield inside a dark forest of enormous old tree trunks at night, brown mushrooms, red rose bushes and pink lilac on the sides, one glowing carved pumpkin lantern on the left, a still small pond with a pink water lily on the right, cobwebs high between the branches, faint violet portal light far between the trunks. Broad flat forest floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_katakomby",
+  "title": "Bojiště v katakombách",
+  "prompt": "Wide empty throne hall in old mossy stone catacombs, tall faded blood red paint stripes and smears on the walls, iron barred gallery windows high above, two candles beside an empty worn stone throne in the far middle, moss and ivy on pillars, two square floor lanterns glowing at the sides. Broad flat worn brick floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_ritual",
+  "title": "Nekromancerova obětní síň",
+  "prompt": "Wide empty dark brick ritual hall underground, a high stone altar in the far middle with a big animal skull, two golden candlesticks and a red glowing lamp, red cloths hanging from an iron balcony, a thin lava fall on the left, dirty red and grey stone tiles. Broad flat floor across the whole lower half, empty middle, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "art": "gehenna_zombie_kral",
+  "title": "Král zombií (zbroj a modrý meč)",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a rotting undead king in heavy blackened dented plate armour, grey green decayed face with missing cheek, a simple crooked iron crown, holding upright a long sword with a pale blue glowing blade, behind him a mossy stone catacomb wall smeared with old red paint and two candles. Heavy, grim, proud. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]

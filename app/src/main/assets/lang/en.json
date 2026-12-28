@@ -32,6 +32,9 @@
     "modeSuperRandomInfo": "Both players get the same 50 random cards,\nonly shuffled differently.",
     "modeRandomCards": "50 random cards",
     "modeGoal": "Castle goal",
+    "modeOpponent": "Opponent",
+    "modeOpponentNormal": "Normal",
+    "modeOpponentMaster": "Master",
     "modeRules": "Rules",
     "modeSuperRandomHint": "Both players get the same random cards",
     "modeRoguelikeHint": "12 battles, one castle, no second chance",
@@ -469,6 +472,7 @@
     "questSwapOnce": "A different one takes its place. You can swap only one quest a day.",
     "questDebugFinish": "Finish quests",
     "questDebugNew": "New quests",
+    "campaignDebugWin": "DEBUG: win",
     "questCompletedNotif": "Quest complete",
     "questCompletedHint": "Collect the reward in your profile",
     "shopTitle": "SHOP",
@@ -784,11 +788,14 @@
     "campaignPrologueTitle": "Shipwreck",
     "campaignPrologue1": "A storm. A reef. A violet rift above the sea, closing.\nOf the whole ship, only one person reaches the shore: you.",
     "campaignPrologue2": "Your memory is gone. What remains is a cloak, wet boots and a mark in your palm that faintly glows.\nEveryone you defeat makes it shine a little brighter.",
-    "campaignEpilogueTitle": "The Dark Mage",
-    "campaignEpilogue1": "Sinister sits on the throne and breathes as if for the first time.\n“The demons never ruled me,” he says. “It did. The power. It needs someone to hold it.”",
-    "campaignEpilogue2": "Without a master, the magic breaks its chain. It tears open the sky and strikes villages, mountains and the sea.\nThis is what burned in your vision. Sinister did not light that fire. The empty place he left did.",
-    "campaignEpilogue3": "Someone has to carry it. Everyone you defeated was preparing you for this.\nYou open your arms. And the dark, all the dark in the world, comes home.",
-    "campaignEpilogue4": "The villages still stand. The prince goes home, for the first time an ordinary man.\nThe throne of black crystal is not left empty. The hood fits perfectly.\nChildren begin to tell tales of the Dark Mage. And the mage lets them.",
+    "campaignEpilogueTitle": "The Dark Lord",
+    "campaignEpilogue1": "The power has no master. It rips the sky, breaks mountains, sets villages alight.\nYou know this sight. Your own home burned like this.",
+    "campaignEpilogue2": "Tarkan winds up his clock, and above the sea the violet rift opens once more. The way home.\nRahovarth lied to you, but he got two things right. Someone must take it. Or the world will end.\nHe was full of himself. In you there is room.",
+    "campaignEpilogue3": "You give it all that came back to you: the harbour, the voices on deck, your own name.\nYou open your arms. And the darkness, all the darkness of the world, comes home.",
+    "campaignEpilogue4": "Before the closed gate Erwin finds his son in a stranger's cloak, and an unsigned note: \"He is sorry. Baal controlled him all along.\"\n\"Had I only known…\" he whispers. \"May the earth lie light upon him.\"",
+    "campaignEpilogue5": "The gates of hell close from within. On a throne of black crystal sits someone who can destroy the world. And makes sure that no one ever does.\nThe world fears the Dark Lord. Children get it wrong and say Darkmage. And you let them.",
+    "campaignAccept": "Accept",
+    "campaignScene": "Scene",
     "campaignContinue": "Continue",
     "campaignSkip": "Skip",
     "campaignStoryBtn": "Story",
@@ -1833,7 +1840,31 @@
     "199": {
       "name": "Spider Web",
       "desc": "Attack for 4. **Curse (2):** only 1 card per turn."
-    }
+    },
+    "200": {
+      "name": "Last of Its Kind",
+      "desc": "If your deck has no duplicates, set your castle and wall to their starting values."
+    },
+    "B01": { "name": "Ring of Fire", "desc": "Wall +9.\n**Aura (2):** attack for 3." },
+    "B02": { "name": "Shinta and Zage", "desc": "Attack for 6. Attack for 6.\n**Curse (2):** castle −2." },
+    "B03": { "name": "Shadow Dimension", "desc": "Add 2 Skeletons to your hand.\n**Curse (2):** damage −4." },
+    "B04": { "name": "No Entry for the Living", "desc": "Destroy 1 random card in the opponent's hand.\n**Curse (1):** only 1 card per turn." },
+    "B05": { "name": "Nowhere to Run", "desc": "Attack for 15.\n**Curse (1):** only 1 card per turn." },
+    "B06": { "name": "Blood Seal", "desc": "Steal 4 castle.\n**Curse (3):** steals 3 castle." },
+    "B07": { "name": "Sinister's Aid", "desc": "Castle +9.\n**Aura (2):** castle +3." },
+    "B08": { "name": "Plague Cell", "desc": "Damage castle −6. Shuffle 2 Infested Rats into the opponent's deck.\n**Curse (3):** castle −3." },
+    "B09": { "name": "Let's Play", "desc": "Shuffle 2 BOMBS into the opponent's deck. Add 2 Skeletons to your hand." },
+    "B10": { "name": "Avenge Me, Brother", "desc": "Attack for 9. If you have <25 castle, damage castle −9." },
+    "B11": { "name": "The Black Hand", "desc": "Damage castle −8.\n**Curse (3):** castle −3." },
+    "B12": { "name": "Rise, Brothers", "desc": "Add the Ghost of Deathhand and the Ghost of Blackhand to your hand. Put a random curse on the opponent." },
+    "B13": { "name": "Four Acolytes", "desc": "Castle +5. Damage castle −5. Put a random curse on the opponent.\n**Curse (2):** damage −3." },
+    "B14": { "name": "Drained Soul", "desc": "Steal 1 random card from the opponent's hand. Steal 4 castle." },
+    "B15": { "name": "Ash'tor in'ferno", "desc": "Damage castle −11. Steal 2 of each resource." },
+    "B16": { "name": "Absolute Power", "desc": "Your castle −6. Magic, attack and stone mine +1.\n**Aura (2):** damage +3." },
+    "B17": { "name": "Ghost of Deathhand", "desc": "Steal 4 castle.\n[Combo]" },
+    "B20": {"name": "From Another Dimension", "desc": "Deals 11 damage.\nSteals 1 card from the opponent's hand."},
+    "B19": {"name": "Angry Astaroth", "desc": "Deals 9 damage. If your castle is <25, castle +12.\n**Curse (2):** damage −3."},
+    "B18": { "name": "Ghost of Blackhand", "desc": "Damage castle −6.\n[Combo]" }
   },
   "abilities": {
     "extra_castle": {
@@ -1895,28 +1926,56 @@
   },
   "campaignLocations": {
     "loc_goblins": {
-      "name": "Goblin Camp",
-      "desc": "A camp built from the wreck of your ship. The goblins are only half to blame."
+      "name": "Isle of Thodos",
+      "desc": "The villagers are kind and the ferry ticket is free. Almost."
     },
     "loc_swamp": {
-      "name": "Magic Swamps",
-      "desc": "Misty pools full of wild magic. They won't kill you, they'll drain you."
+      "name": "The Dark Forest",
+      "desc": "Druids planted it to heal. Now it is where people die."
+    },
+    "loc_pustina": {
+      "name": "The Frozen Wastes",
+      "desc": "It used to be a desert. Then someone found the Ice Orb."
     },
     "loc_dwarves": {
-      "name": "Dwarven Mountains",
-      "desc": "Beneath the mountain lies a prison, empty for four hundred years. The dwarves still guard it."
+      "name": "Dominor",
+      "desc": "A city in the rock, an empty cell and a king who won't speak of his son."
+    },
+    "loc_draunn": {
+      "name": "Draunn",
+      "desc": "Ships, apples and a chasm with someone screaming in it."
     },
     "loc_citadel": {
-      "name": "Dark Citadel",
-      "desc": "Beneath the Dark Lord's throne burns a flame that isn't his."
+      "name": "Drakhar",
+      "desc": "A school of magic. One apprentice opened the wrong door."
+    },
+    "loc_komnaty": {
+      "name": "Chambers of Evil",
+      "desc": "Sinister made himself friends here. Then he locked them up."
     },
     "loc_dragon": {
-      "name": "Draconic Empire",
-      "desc": "The Emperor lends fire to the world. Now he wants yours back."
+      "name": "Gehenna",
+      "desc": "A hell born of human malice. And someone in it wants to help you."
     },
     "loc_gehenna": {
-      "name": "Gehenna",
-      "desc": "A hell made by people. Below waits a prince with a power that isn't his."
+      "name": "Beyond the Gate of Hell",
+      "desc": "Only hellspawn can get in. Or you."
+    },
+    "loc_kerning": {
+      "name": "Kerning",
+      "desc": "Someone flushed a piece of Sinister's power under the city. And something drank it."
+    },
+    "loc_exatram": {
+      "name": "Exatram",
+      "desc": "The world behind Tarkan's portal. They used to welcome him here."
+    },
+    "loc_sin": {
+      "name": "Hall of Death",
+      "desc": "Whoever wins gets attention. So far nobody has wanted it twice."
+    },
+    "loc_portal": {
+      "name": "Another Dimension",
+      "desc": "A portal that was not here yesterday. Something is knocking from the other side."
     }
   },
   "campaignOpponents": {
@@ -1928,125 +1987,133 @@
       "before": "The sea spat you ashore with no name and no memories. A goblin stands over you, pulling off your left boot. “Nothing personal,” he assures you. “I already have the right one.”",
       "after": "The goblin drops and a thin trickle of darkness leaks out of his shadow. It sinks into your palm like water into sand. It does not hurt. That is the strange part."
     },
-    "gob_archer": {
-      "name": "Goblin Archer",
-      "short": "Archer",
-      "title": "Sharpshooter on the Hill",
-      "desc": "Fires arrows at walls. At least he's aiming the right way.",
-      "before": "The wreck of your ship hangs on the reef and a goblin archer has turned it into a hunting stand. Lately he dips his arrowheads in something green. “Auntie said it would help. She didn't say whom.”",
-      "after": "Another trickle of darkness. This time you could swear it looked you over first."
-    },
-    "gob_shaman": {
-      "name": "Goblin Shaman",
-      "title": "Self-Taught Sorcerer",
-      "desc": "Can't actually cast spells, but pretends he can.",
-      "before": "The Shaman pretends to read fish bones. Then the bones line up in a circle by themselves and he goes pale. “I can't do that,” he whispers. “You are doing that.”",
-      "after": "The bones in the sand all point one way: inland. The Shaman eats them, just to be safe."
-    },
-    "gob_warrior": {
-      "name": "Goblin Warrior",
-      "short": "Warrior",
-      "title": "Brawler with a Club",
-      "desc": "Lost his weapon. Now he fights with a stick.",
-      "before": "The Warrior found a ship's log in the wreckage. He cannot read, so he tears out pages for kindling. One of them is in your handwriting.",
-      "after": "Half a sentence is left of the log: “…the passage closes behind us. If this works, he is not king yet.” Who? Your memory stays silent."
-    },
     "gob_looter": {
       "name": "Goblin Looter",
       "short": "Looter",
       "title": "Master of Mess",
       "desc": "Pillages villages, then wonders why nobody likes him.",
-      "before": "The Looter stripped the whole crew. He knows more about them than you do. “They all had the same mark,” he says, tapping his palm. “Only yours glows.”",
-      "after": "There are twelve cloaks in his sack. Yours is the thirteenth. Nobody will come for the others."
+      "before": "The Looter stripped the whole crew. He knows more about them than you do. \"They all had the same cloak,\" he says, digging through his sack. \"Yours is just the only one still occupied.\"",
+      "after": "\"Yours is the thirteenth,\" the Looter counts the cloaks on his fingers. Then again. He has no more fingers. \"The village always sends another one.\"",
+      "scene": [
+        "Twelve cloaks. No one is coming back for them."
+      ]
     },
-    "gob_berserker": {
-      "name": "Goblin Berserker",
-      "short": "Berserker",
-      "title": "A Furious Mob of One",
-      "desc": "Catches you off guard before you even draw. Starting hand: 3 cards.",
-      "before": "The Berserker has raged all week over bad dreams. You are in every one of them, older, with a hood over your eyes. He intends to solve this in advance.",
-      "after": "“It ended the same way in the dream,” snorts the Berserker, and sleeps soundly for the first time in a week."
+    "gob_bash": {
+      "name": "Bash",
+      "title": "Monster of the Cave",
+      "desc": "A ring of fire, a shield and a bad reputation.",
+      "before": "A ring of fire burns around Bash and his shadow has the wrong shape. The villagers said he was a monster. They did not say he could talk. \"Did they feed you first, too?\"",
+      "after": "\"All of Thodos is cursed, remember my words.\" The curse falls off Bash and an ordinary man lies on the ground. Beside him, a diary. A trickle of darkness soaks into your palm. A second one drifts elsewhere.",
+      "scene": [
+        "The villagers light your way. As far as the entrance.",
+        "\"Damned Sinister worshippers!\""
+      ]
     },
-    "gob_troll": {
-      "name": "Goblin Troll",
-      "title": "Tears Down Walls, Builds Rumors",
-      "desc": "Big for a goblin. His specialty: tearing down walls.",
-      "before": "The Troll smashes everything that stands. Walls, tents, once even his own hut. Now he is studying your castle and licking his lips.",
-      "after": "The darkness in your palm has grown. Stones you touch stay cold for a while. The Troll noticed, and gave you a very wide berth."
-    },
-    "gob_commander": {
-      "name": "Goblin Commander",
-      "short": "Commander",
-      "title": "Leader of the Pack",
-      "desc": "Commands the others. At least he sort of knows what he's doing.",
-      "before": "The Commander has orders to bring you in alive. The King pays gold for “the one from the rift”. The Commander never quite understood the word alive.",
-      "after": "“The King doesn't want you for himself,” the Commander blurts out. “He promised you to the voice. The one that talks from the well.”"
-    },
-    "gob_warchief": {
-      "name": "Goblin Warchief",
-      "short": "Warchief",
-      "title": "Almost Dangerous",
-      "desc": "One step from the throne. Axe-wielders and direct strikes.",
-      "before": "The Warchief wants to be king and you are his chance. First he beats you, then he brings your head, and from there it is only a few steps to the throne.",
-      "after": "A few steps from the throne is where he stayed. The darkness took his share too. You are beginning to hear it breathe."
+    "gob_guard": {
+      "name": "Island Militia",
+      "title": "Not a Step Without Orders",
+      "desc": "Hides behind a palisade and waits for orders.",
+      "before": "The Militia stares at the torn-down sheets and leafs through the orders. \"Should anyone return from the cave…\" He turns the page. The next one is blank.",
+      "after": "\"Nobody has ever come back,\" the Militia apologises from the ground. \"We did not know what happens next.\"",
+      "scene": [
+        "\"There is nothing about this in here.\""
+      ],
+      "short": "Militia"
     },
     "gob_king": {
       "name": "Goblin King",
       "title": "Lord of the Camp",
-      "desc": "Boss of the goblins. 32 cards, starts with 5 in hand. One-time reward: 200 XP.",
-      "before": "The King sits on a throne made of your ship's wheel. Beside him gapes a well and a whisper rises from it. “The voice said you'd come,” he cackles. “And that I'd get the whole island for you.”",
-      "after": "The well speaks the moment the King falls. The voice is calm, almost kind. “At last. Everyone you defeat feeds you, and you grow. Come to me across the swamps and I will tell you who you are.”"
+      "desc": "Sits on your ship's wheel and will not get up willingly.",
+      "before": "Your ship lies in the shallows and its wheel is missing. The Goblin King uses it as a throne. \"The village always sends someone after us,\" he cackles. \"Then it sends them to the cave. And you are coming from there? That is new.\"",
+      "after": "The King rolls off the throne and gives you back your right boot. \"We only steal boots,\" he wheezes. \"They steal people.\" His gang carries the wheel to the ship and a troll pushes it into the water.",
+      "scene": [
+        "King of the island. On a throne made of your ship's wheel.",
+        ""
+      ]
     },
-    "swp_frog": {
-      "name": "Magic Frog",
-      "title": "Leaper of the pools",
-      "desc": "Croaks and conjures magic.",
-      "before": "The way to the voice leads through the pools. You are greeted by a frog the size of a dog. Nobody eats magic in the swamp. Here they drink it.",
-      "after": "The Frog coughs up everything it swallowed: three rings, the moon off the water and one extra piece of darkness."
+    "gob_fisher": {
+      "name": "Fisherman",
+      "title": "Nothing Here Is Free",
+      "desc": "Pulls whatever he likes from your hand and stock.",
+      "before": "The Fisherman pulled you out of the sea, and now he stands between you and the ship. \"Nothing here is free,\" he says, almost sadly. \"I have pulled thirteen of you out of the water and nobody has paid yet.\"",
+      "after": "The net tears and twelve boarding tickets fall out. Not one of them was ever used. \"The sea gives,\" mutters the Fisherman. \"The Priest takes.\"",
+      "scene": [
+        "\"Ticket.\""
+      ]
     },
-    "swp_leech": {
-      "name": "Mud Leech",
-      "title": "Sucks whatever it finds",
-      "desc": "It drinks more than blood.",
-      "before": "The Leech tasted your blood and froze. Only her kin remember that flavour, from the days when a kingdom still stood here.",
-      "after": "“The prince's,” the Leech gurgles before sinking. “The power in you once belonged to a prince.”"
+    "gob_priest": {
+      "name": "The Priest",
+      "title": "Choirmaster of the Well",
+      "desc": "Curses wrapped in song. The whole village knows the words.",
+      "before": "\"Choose the faith that is closest to you,\" smiles the Priest by the well. There is one to choose from, and it hangs behind him life-size. The water lights up green and the whole village starts to sing.",
+      "after": "\"He knows about you now,\" the Priest whispers blissfully. The green light in the well turns after you, as if it wanted to remember you.",
+      "scene": [
+        "The first six verses are mandatory."
+      ]
     },
-    "swp_witch": {
-      "name": "Marsh Witch",
-      "title": "Stirring the cauldron",
-      "desc": "Brews potions and curses trespassers.",
-      "before": "The Witch is brewing a potion of forgetting. She will not offer you any, you have clearly had one. “Pity. You of all people have something to remember,” she tells the cauldron.",
-      "after": "For a moment the spilled potion mirrors a burning city. The Witch stamps on it quickly. “That hasn't happened,” she says. “That is still to come.”"
+    "swp_imp": {
+      "name": "Imp",
+      "title": "Paid by the Tree",
+      "desc": "Steals, strikes a match and runs.",
+      "before": "The forest is burning bit by bit. The Imp runs from tree to tree, an ember in each hand, whistling.",
+      "after": "All that is left of the Imp is a small heap of ash. The druids sweep it carefully into a pouch. It makes a potion against demons, they say. They do not comment on the taste.",
+      "scene": [
+        "\"We're paid by the tree. People are extra.\""
+      ]
     },
-    "swp_ratcatcher": {
-      "name": "Rat Conjurer",
-      "title": "Lord of the infested pools",
-      "desc": "Stuffs rats and bombs into your deck.",
-      "before": "The Charmer tamed rats possessed by dark energy. Today they all sat in a row and stared at you. He is jealous.",
-      "after": "The rats follow you. At the edge of the pool they stop, as if they were not allowed any further. Wise animals."
+    "swp_necromancer": {
+      "name": "Necromancer",
+      "title": "Wakes the Wrong People",
+      "desc": "Curses, fire and corpses who would rather sleep in.",
+      "before": "\"Hahahahaaaa!\" laughs the Necromancer over an open grave. This is his fifth attempt. The previous four stand behind him, pretending they don't know him.",
+      "after": "The dead lie down again. \"Finally,\" says one, pulling the soil up to his chin.",
+      "scene": [
+        "",
+        "",
+        "\"Five more minutes.\""
+      ]
     },
-    "swp_alchemist": {
-      "name": "Swamp Alchemist",
-      "short": "Alchemist",
-      "title": "Mixes what he shouldn't",
-      "desc": "Dissolved part of your stock. You start with −2 magic.",
-      "before": "The Alchemist sells dark energy by the bottle. He gathers it wherever someone powerful once died. He could tap a whole barrel from you.",
-      "after": "“Who keeps pouring it into you?” he wonders over the broken bottles. From a distant well comes quiet laughter."
+    "swp_damien": {
+      "name": "Damien",
+      "title": "Hell's Gardener",
+      "desc": "Sets fire to the forest and to your supplies.",
+      "before": "Damien has burned half the forest. The other half can wait until he is done with you.",
+      "after": "The grass turns green beneath your feet. \"But my power comes from Sinister himself,\" says Damien, baffled. That name again.",
+      "scene": [
+        "\"I will turn every piece of this land into hell!\"",
+        ""
+      ]
     },
-    "swp_hag": {
-      "name": "Bog Hag",
-      "title": "Curses made to measure",
-      "desc": "Curses and demoralization. Your resources melt away.",
-      "before": "The Hag sees into people's heads and reads aloud from them. With you she opens her mouth, closes it and reaches for her broom.",
-      "after": "“There is a door in you,” she grumbles. “And somebody has the key. Guess, sweetheart, whether it is somebody nice.”"
+    "swp_nightmare": {
+      "name": "Nightmare",
+      "title": "Drinks from Someone Else's Well",
+      "desc": "Drains your supplies and your castle. Slurps while doing it.",
+      "before": "The druids of Handoo have drawn strength from the Moon Well for ages. Now someone else is drawing it, and you can hear it all the way up. \"We are no longer strong enough,\" they admit. \"And mostly, we can't swim.\"",
+      "after": "Nightmare dissolves in the water and the moon is whole in it again. The druids offer you a sip. The water quietly backs away from your palm.",
+      "scene": [
+        "\"Occupied.\""
+      ]
     },
-    "swp_serpent": {
-      "name": "Marsh Serpent",
-      "short": "Serpent",
-      "title": "Venom in every fang",
-      "desc": "Poisoned your stone supply. Stone mine −1.",
-      "before": "The Serpent sleeps in a ruined chapel. On the altar stand statues of four mages and a fifth pedestal whose statue was torn off. The empty one is what he guards.",
-      "after": "A name is carved into the pedestal, almost worn away: SINIS… The water took the rest. For the first time, the voice in your palm falls silent."
+    "swp_kukudrap": {
+      "name": "Kukudrap",
+      "title": "The Cook in the Cave",
+      "desc": "Poison, curses and home cooking.",
+      "before": "Two men have gone missing from the tavern, and a smell of soup drifts from the cave. Kukudrap sizes you up with a cook's trained eye.",
+      "after": "\"You're no good for soup,\" grumbles Kukudrap. \"You taste of tomorrow. And people are full of themselves, that's what makes the broth. You're nothing but room.\"",
+      "scene": [
+        "\"Broth, or cutlets?\""
+      ]
+    },
+    "swp_hrdlorez": {
+      "name": "Cutthroat",
+      "title": "Keeper of the Spare Hook",
+      "desc": "Stabs, poisons and waits for you to bleed out. Stone mine −1.",
+      "before": "\"I'll have your head off before you can say Jack Robinson!\" beams the Cutthroat. One wrong turn was enough.",
+      "after": "\"Jack Robinson,\" says his last prisoner from the corner, just to be safe. The lantern goes out and still you see clearly. The dark has started stepping out of your way.",
+      "scene": [
+        "",
+        ""
+      ]
     },
     "swp_shade": {
       "name": "Cursed Will-o-Wisp",
@@ -2054,316 +2121,774 @@
       "title": "Magic that burns you",
       "desc": "Burns cards from your hand and steals them. Revels in chaos. Castle −5.",
       "before": "The Wisp has wandered here since a war everyone forgot. She shines only for those headed to a bad end. For you she shines very brightly.",
-      "after": "“The prince said he was sorry,” she whispers before going out. “Right on the battlefield, to his dying sister. The demons never speak of it.”"
+      "after": "\"I saw a prince weep,\" she whispers before going out. \"At Ydrai, on the battlefield. Only for a moment.\""
     },
-    "swp_druid": {
-      "name": "Wetland Druid",
-      "short": "Druid",
-      "title": "Speaks with the reeds",
-      "desc": "He lets the swamp grow – mines, cards, spells. Castle −3, wall −3.",
-      "before": "The Druid sealed the heart of the swamp so that the Mist Lord could not get out. He will not let you in. “What you carry in your palm would wake him.”",
-      "after": "The seal cracked by itself at the touch of your fingers. The Druid sits down in the mud. “Go, then. And when you see what is coming, do not believe it has to.”"
+    "swp_zombieking": {
+      "name": "Zombie King",
+      "title": "Lord of the Catacombs",
+      "desc": "Skeletons come in droves. The longer, the worse.",
+      "before": "DIE KID is written in blood across the whole wall. \"That was for the last one,\" the Zombie King apologises. \"But it still stands.\" His lieutenants Shinta and Zage nod. They shouldn't have. Jaws are hard to find on a battlefield.",
+      "after": "Shinta, Zage and their king lie still at last. Darkness pours into your palm, and again one trickle turns aside, as if called. They say a Prophet in Dominor can see the past. Yours is missing. The way to him leads through the Frozen Wastes.",
+      "scene": ["\"I'll tear the heart out of your body!\"", "They nodded again."]
     },
-    "swp_lord": {
-      "name": "Lord of the Mist",
-      "short": "Mist Lord",
-      "title": "Ruler of the magic swamps",
-      "desc": "The mist takes your shape and your castle. One-time reward: 200 XP.",
-      "before": "The mist parts like a curtain. The Mist Lord shows everyone their future so that they give up without a fight. Yours embarrasses him: it has already happened once.",
-      "after": "In the mist, the world is burning. Above it stands a king in a crown of crystals and demons kiss his hands. Down in the harbour someone raises the sails and steers into a violet rift. You know that cloak. It is yours. You came from the future."
+    "mra_guardian": {
+      "name": "Guardian of the Ice Orb",
+      "short": "Orb Guardian",
+      "title": "You Shall Not Pass",
+      "desc": "Paralyses you with frost and never lets go of his treasure.",
+      "before": "\"You will not pass!\" The Guardian clutches the Ice Orb with both hands to keep his fingers warm. The orb is freezing. Nobody has told him yet.",
+      "after": "\"You will not have this orb!\" the Guardian insists, though he is already lying down. The orb rolls out of his hands and the snow behind it starts to melt. There is sand underneath."
     },
-    "dwf_miner": {
-      "name": "Miner",
-      "title": "Wall Builder",
-      "desc": "Digs and builds all day long. Attacking? Never heard of it.",
-      "before": "The voice leads you to the mountains. A Miner sits on a crate of explosives, having lunch. “Nobody goes down there, four hundred years now,” he points with his pick. “And you want to. Everyone with that glow in their hand does.”",
-      "after": "The Miner spits. “There's no gold down there. It's a prison. An empty one. And that's the whole trouble.”"
+    "mra_duo": {
+      "name": "Jointcrusher and Bonebreaker",
+      "short": "Crush & Break",
+      "title": "Two Against One",
+      "desc": "One crushes, the other breaks. They argue about the order.",
+      "before": "Jointcrusher crushes joints with his bare hands; swords, he says, are for the lazy. Bonebreaker has a sword. And he counts broken bones. \"A hundred and twelve. Or thirteen? Now you've made me lose count!\"",
+      "after": "They lie across each other and no one can tell whose bone is whose. \"One,\" Bonebreaker starts all over again. \"That one's mine,\" Jointcrusher objects."
     },
-    "dwf_carpenter": {
-      "name": "Dwarven Carpenter",
-      "short": "Carpenter",
-      "title": "Palisade Master",
-      "desc": "Builds palisades so fast you can't even read his name in time.",
-      "before": "The Carpenter props the tunnels with oak, because the stone around the prison will not hold its shape. Three beams cracked this morning. One each time you took a step.",
-      "after": "“The stone's afraid of you,” growls the Carpenter, straightening a beam. “Oak isn't. Oak's stupid. Stick with oak.”"
+    "mra_lich": {
+      "name": "Lich",
+      "title": "Brother of the Frost Demon",
+      "desc": "Skeletons come one by one, and then all at once.",
+      "before": "\"Kor'tham herz ghar!!\" The Lich sits among chests of gold and one withered little tree. \"My brother left me the gold. The plant too. It froze on the first day.\"",
+      "after": "\"I never wanted the power. That was my brother,\" breathes the Lich, and his blue flame dims. \"When you meet him, don't tell him the plant died.\""
     },
-    "dwf_guardian": {
-      "name": "Stone Guardian",
-      "short": "Guardian",
-      "title": "Bulletproof",
-      "desc": "A walking wall. Building won't be enough — you have to break through with force.",
-      "before": "The Guardian was carved from the same rock as the cell. He has one task: to recognise the power once held here and never let it back in.",
-      "after": "The stone face splits and the voice of a long-dead mage speaks from inside: “This is not him. This is only a vessel. Let it pass.”"
+    "mra_occultist": {
+      "name": "Frost Occultist",
+      "short": "Occultist",
+      "title": "Right Hand of the Frost",
+      "desc": "Cripples you, robs you and finishes you with ice.",
+      "before": "Twelve ice statues stand around her, each with a name on its plate. \"Not everyone gets to be a sacrifice,\" she says, pointing at an empty pedestal. The plate on it is still wet. It reads: CLOAK, BLACK. Nobody knows your name.",
+      "after": "\"He promised I would never melt,\" whispers the Occultist, watching her sleeve drip. Water falls from the first statue. Under the ice, someone takes a breath.",
+      "scene": [
+        "\"Your place is ready.\""
+      ]
     },
-    "dwf_smith": {
-      "name": "Dwarven Smith",
-      "short": "Smith",
-      "title": "Master of the Anvil",
-      "desc": "Forges weapons and walls alike. Offense and defense at once.",
-      "before": "The Smith forged the shackles for the four mages. He does not like to talk about it. “They were made for a child's wrists,” he says at last, and stokes the forge so he need not go on.",
-      "after": "He gives you one link of the chain. It is covered in runes against magic and rusts in your hand at once."
+    "mra_demon": {
+      "name": "Frost Demon",
+      "title": "The One Who Froze the Desert",
+      "desc": "Ice, curses and blows that leave cracks behind.",
+      "before": "\"I alone managed to freeze fire!\" The Frost Demon spreads his arms. The desert, the oasis, the caravan. Everything holds its shape beautifully. \"And you? Do you hold as nicely?\"",
+      "after": "The ice cracks from horizon to horizon and sand pours out of the gaps. The demon melts and his darkness trickles to your palm. \"My brother was right,\" he gurgles. \"I should have watered that plant.\""
     },
-    "dwf_ranger": {
-      "name": "Mountain Ranger",
-      "short": "Ranger",
-      "title": "Pass Watcher",
-      "desc": "Guards the passes and tears down walls. Loves a good battering ram.",
-      "before": "The Ranger tracks the demons that have started coming back to the mountains. Today the trail leads to you. The Ranger always trusts a trail.",
-      "after": "“You're not with them,” the Ranger admits. “You're ahead of them. So hurry, they have longer legs.”"
+    "dwf_obsidian": {
+      "name": "Obsidian",
+      "title": "Keeper of the Ancient Ruins",
+      "desc": "A wall that walks. And when it arrives, it falls on you.",
+      "before": "\"Losh'noh lok'tan!\" booms beneath the mine. Obsidian has guarded the ancient ruins for thousands of years, and in all that time only miners came. One of them left a pickaxe in his shoulder.",
+      "after": "Obsidian falls apart into blocks, and behind him the bare rock comes alive. No magic can pass it. For the first time your palm goes dim. Now you know why four mages chose this very mountain."
     },
-    "dwf_warrior": {
-      "name": "Mountain Warrior",
-      "short": "Warrior",
-      "title": "Axe Veteran",
-      "desc": "Unlike the other dwarves, he actually fights.",
-      "before": "The Warrior's clan lost half its names in the last war. He sings them as he fights so they are not forgotten. It is a long song.",
-      "after": "The Warrior falls silent. “Baal and Laciel,” he says, two names that are always left out of the song. “They stole him. The prince was only a key.”"
+    "dwf_orcs": {
+      "name": "Orc Chief",
+      "title": "Owner of Someone Else's Mine",
+      "desc": "Axes first, questions later.",
+      "before": "The orcs took Dominor's gold mine and have no idea what to do with gold. \"The mine is ours!\" roars the Orc Chief. \"And it's dark in there!\" he adds, reproachfully.",
+      "after": "\"The demons drove us here anyway,\" grumbles the Chief, packing up the camp. He leaves the gold. \"Too heavy. And you can't eat it.\"",
+      "scene": [
+        "",
+        ""
+      ]
     },
-    "dwf_mage": {
-      "name": "Dwarven Mage",
-      "title": "Mountain Sorcerer",
-      "desc": "Sabotaged your quarry. Starting stone mine −1.",
-      "before": "The Dwarven Mage guards the book of the four mages. The last page is missing. He suspects you, because your palm fits the gap exactly.",
-      "after": "Under your hand the text finishes itself: “We took his body. We sent his soul away. It fell from the sky as a flame and burns to this day.”"
+    "dwf_lycosa": {
+      "name": "Lycosa",
+      "title": "Queen of Spiders",
+      "desc": "Wraps you in webs. Bites cursed prey harder.",
+      "before": "\"You can lose your life or a limb,\" Lycosa offers politely. \"In your place I'd choose the limb. I have eight, you hardly miss one.\"",
+      "after": "The threads snap, and down from the ceiling rains the gear of everyone who tried before. Dominor can walk on its heels again.",
+      "scene": [
+        "On tiptoe. Everyone comes here on tiptoe.",
+        ""
+      ]
     },
-    "dwf_general": {
-      "name": "Dwarven General",
-      "short": "General",
-      "title": "Commander of the Mountain Army",
-      "desc": "A seasoned commander. Starts with 5 cards and an extra attack mine.",
-      "before": "The General has sealed the mountain. If the prince's soul found a body again, the world would be over. And you are the first body in four hundred years that could carry it.",
-      "after": "“I can lock you up or let you go,” the General rubs his brow. “We locked up the last one. And look how that turned out.”"
+    "dwf_ironclad": {
+      "name": "Ironclad",
+      "title": "The Iron Tenant",
+      "desc": "Nothing but walls. Break through, or die trying.",
+      "before": "The Dwarven Rock used to be a place for meditation. Now Ironclad sits in it, on fire, and lets nobody meditate. Behind his back is an open door that no one in Dominor will admit to.",
+      "after": "Ironclad goes cold, and the open door behind him creaks. It leads to a cell. The bed inside is short, made for a child."
     },
-    "dwf_colossus": {
-      "name": "Stone Colossus",
-      "short": "Colossus",
-      "title": "Unbreakable Fortress",
-      "desc": "35 cards and a win target of 80. Break through, or die trying.",
-      "before": "The Colossus has stood before the cell for centuries without moving. Only your step wakes him. He raises his hand slowly, as if remembering how it is done.",
-      "after": "Behind the Colossus is the open cell. Hundreds of marks on the wall, one for each day. And beneath them, in a child's hand: I WON'T DO IT AGAIN."
+    "dwf_hooded": {
+      "name": "Hooded Figure",
+      "title": "Someone You Know",
+      "desc": "Plays like you. Sometimes with your cards.",
+      "before": "\"I have just put you into a trance,\" says the Prophet. You see a world in flames, ruled by Sinister. And out of the smoke steps someone in your cloak.",
+      "after": "Under the hood is your own face. \"This is not my vision… it is your memory!\" The Prophet turns pale and covers the last image with his hand. \"This one isn't yours. Not yet.\" Behind him, an old man who has not said a word rises from a bench. He wears a crown.",
+      "scene": [
+        ""
+      ]
     },
-    "dwf_thane": {
-      "name": "Dwarven Thane",
-      "title": "Lord of the Mountains",
-      "desc": "Ruler of the mountains. 38 cards, 5 starting cards. Attack, or attack. One-time reward: 200 XP.",
-      "before": "The Thane knows the name nobody says aloud here. “Sinister. Son of King Erwin. A child filled at birth with a power no one was meant to carry.” He lifts his axe. “Not even you.”",
-      "after": "“The Dark Lord keeps his flame under his throne,” breathes the Thane. “Find it before the demons do.” The voice in your palm purrs. It was clearly waiting for that sentence."
+    "dra_werewolf": {
+      "name": "Werewolf",
+      "title": "Terror of the Apple Trees",
+      "desc": "Tears, bites and won't let the bleeding stop.",
+      "before": "It was the first to run from the lava cave. Draunn has put a price on the sheep killer, except that no sheep are missing. Only apples. Three hundred years on a chain, and this is the first thing that does not taste of sulfur.",
+      "after": "The collar cracks and the werewolf vanishes into the fields. In the morning the orchard keeper finds three gold coins under an apple tree. And a hole in the fence.",
+      "scene": [
+        "The rails lead down. The tracks lead out."
+      ]
     },
-    "cit_knight": {
-      "name": "Shadow Knight",
-      "title": "Tax Collector",
-      "desc": "Collects taxes. Takes your resources, keeps the smile.",
-      "before": "Everyone who enters the citadel pays. The knight collects wood, oil, memories: anything that burns. \"My lord has a furnace downstairs that must never go out,\" he shrugs and holds out his hand.",
-      "after": "The knight gathers his scattered coins. \"I don't collect this for myself. And honestly? Not for him either.\""
+    "dra_tainted": {
+      "name": "The Tainted",
+      "title": "Guard of the Old Seal",
+      "desc": "Guards, curses and rots. In that order.",
+      "before": "The mages posted him at the seal and promised to bring lunch right away. The seal is in half, the mages are dust and he is still at his post. The hunger has passed. So has most of his face.",
+      "after": "\"The demons did not break it,\" he rasps. \"Someone came from outside. No crowbar, no spells. Just a hand.\""
     },
-    "cit_archer": {
-      "name": "Dark Archer",
-      "title": "Eye on the Battlements",
-      "desc": "Sets your walls alight, then aims for the castle windows.",
-      "before": "The highest tower sees three days' journey away. The archer stopped watching for visitors long ago. He looks south, where the sky turns a little redder every night.",
-      "after": "\"I should have aimed the other way,\" he grumbles and hands you his last arrow. The tip is still warm. Nobody lit it."
+    "dra_hellscream": {
+      "name": "Hellscream",
+      "title": "Nobody Has Answered in Ages",
+      "desc": "Screams until the plaster falls. Yours too.",
+      "before": "The mages locked him in the throne hall so that nobody would hear him. It took Hellscream a hundred years to find out. He has been screaming louder ever since.",
+      "after": "For the first time it is quiet. Hellscream takes a breath, thinks better of it and whispers: \"Thank you for coming.\"",
+      "scene": [
+        "\"HELLOOOOO?!\""
+      ]
     },
-    "cit_mage": {
-      "name": "Dark Sorcerer",
-      "short": "Sorcerer",
-      "title": "Stoker Beneath the Throne",
-      "desc": "Feeds the flame under the throne. Today you are the fuel.",
-      "before": "The sorcerer has singed eyebrows and hasn't slept in ten years. Under the throne burns a flame that gives no warmth and no smoke, only hunger. So far, books have been enough.",
-      "after": "Behind the sorcerer the flame rises for a moment and looks at you. \"It never does that,\" he whispers. \"Never.\""
+    "dra_demor": {
+      "name": "Demor",
+      "title": "Sleeper on the Gold",
+      "desc": "Gets up slowly. Then does not stop.",
+      "before": "The oldest of the demons under Draunn never even tried to break the seal. They had locked him in with a mountain of gold, two wolves and perfect peace. Then someone came to wake him. He is not expecting you today.",
+      "after": "Demor lies back down on the gold. \"I told the other one the same thing,\" he grumbles and closes his eye. \"The one with the bigger hand.\"",
+      "scene": [
+        "\"Five more centuries.\""
+      ]
     },
-    "cit_necromancer": {
-      "name": "Warlock",
-      "title": "Apothecary Without Patients",
-      "desc": "Poisons your supplies and buries your magic mine.",
-      "before": "They say the flame is ill, so the warlock brews medicine for it. He tests it on guests. Nobody has complained so far. Nobody has lasted long enough.",
-      "after": "Inside the broken cauldron someone scratched with a fingernail: IT IS NOT ILL. IT IS HOMESICK."
+    "cit_apprentice": {
+      "name": "Drakhar Apprentice",
+      "short": "Apprentice",
+      "title": "Failed Door-Opening",
+      "desc": "Rituals, chaos and unfinished homework.",
+      "before": "\"Heeey, we have a liiittle *hic* problem,\" waves drunken Catcher. \"One of the apprentices opened a portal. A small one. To hell.\" It drank him down to the bone overnight, and he won't close it until he gets at least his skin back.",
+      "after": "The portal crackles and reaches for you too. It takes nothing. \"It drank everything out of me,\" whispers the apprentice. \"Into you… it's as if it were pouring.\"",
+      "scene": [
+        "\"It was only homework.\"",
+        "Wait.",
+        ""
+      ]
     },
-    "cit_warrior": {
-      "name": "Dark Warrior",
-      "title": "The Man Who Won't Back Down",
-      "desc": "Drums, chops and leaves you bleeding. Never retreats.",
-      "before": "The warrior once reached the gates of the Dragon Empire. He was the only one to return. He has been drumming ever since, to drown out the silence he brought back.",
-      "after": "The drums fall quiet. \"Do you hear it?\" he asks. You do. From very far away, other drums are answering."
+    "cit_spectral": {
+      "name": "Spectral",
+      "title": "Tenured for Eternity",
+      "desc": "Poisons your supplies and grades harshly.",
+      "before": "\"Hahaha, now you'll see how well I can call them up!\" Spectral scans the classroom and points a finger at you.",
+      "after": "The bell rings. The skeletons pack their bags and leave for a break they will not return from.",
+      "scene": [
+        "\"Who knows the answer?\"",
+        "",
+        ""
+      ]
+    },
+    "cit_deathbringer": {
+      "name": "Deathbringer",
+      "title": "Office Hours: Always",
+      "desc": "Chops, drums and leaves you bleeding.",
+      "before": "\"Death comes for everyone, sooner or later!\" Deathbringer calls from his office. \"Next!\"",
+      "after": "\"Later, then,\" Deathbringer concedes, and changes your appointment.",
+      "scene": [
+        "Take a number."
+      ]
     },
     "cit_guardian": {
       "name": "Dark Guardian",
       "short": "Guardian",
       "title": "Warden of the Lower Door",
       "desc": "Sits behind walls and builds. He has time. You don't.",
-      "before": "The door he guards is barred from the outside. It isn't meant for thieves. \"Don't worry about getting in,\" he says. \"Worry about something getting out.\"",
-      "after": "The guardian hands you the key, almost relieved. The inside of the door is burnt black. At eye level, a claw has left its print in the metal."
+      "before": "\"I will defend this building to my last breath!\" declares the Guardian. The door behind him, however, is barred from the outside. \"Don't worry about getting in,\" he adds more quietly. \"Worry about something getting out.\"",
+      "after": "The guardian hands you the key, almost relieved. The inside of the door is burnt black. At eye level, a claw has left its print in the metal.",
+      "scene": [
+        "",
+        ""
+      ]
     },
-    "cit_saboteur": {
-      "name": "Saboteur",
-      "title": "Master of Back Doors",
-      "desc": "Robs you, wrecks your mines and burns cards in hand.",
-      "before": "For years someone inside the citadel has been watering the oil, snapping pickaxes and losing keys. Now you know who. \"I'm not sabotaging my lord,\" he protests. \"I'm saving his life.\"",
-      "after": "\"Fine, put it out yourself,\" he hisses and vanishes into the wall. He leaves a bill behind. Debtor: the Dark Lord. Creditor: the name is burnt right through the paper."
+    "cit_shadow": {
+      "name": "Shadow of Evil",
+      "short": "Evil Shadow",
+      "title": "Worst Coat Rack in School",
+      "desc": "Steals cards, burns them and wrecks your mines.",
+      "before": "\"I shall touuuch you and you will feel death!\" promises the Shadow of Evil. Somebody's coat is still hanging from its shoulder.",
+      "after": "\"Yesss, massster,\" the Shadow whispers to the headmaster's door and melts away. Behind the door, someone clears their throat impatiently.",
+      "scene": [
+        "",
+        "",
+        ""
+      ]
     },
-    "cit_dragon": {
-      "name": "Fire Dragon",
-      "title": "Prisoner of the Lower Floors",
-      "desc": "Breathes fire on castle and walls. The chain is for show.",
-      "before": "Behind the door lies a dragon. The chain hangs loose around his neck; he could fly off any time. \"I'm not a prisoner,\" he growls. \"I'm a payment reminder.\"",
-      "after": "The dragon lowers his head and lets you pass. \"If you win up there, the debt becomes yours. I thought someone should mention it.\""
+    "cit_efreet": {
+      "name": "Efreet",
+      "title": "The New Librarian",
+      "desc": "Fire for castle and walls. Lends each book once.",
+      "before": "\"Let me warm the place up for you, hahaaa!\" The Efreet has moved into the library. Textbooks burn well, poetry even better.",
+      "after": "A single page is left of the whole library. \"Power cannot be destroyed. It can only be poured into someone who has room for it.\" The rest of the chapter burned.",
+      "scene": [
+        ""
+      ]
     },
-    "cit_general": {
-      "name": "Dark General",
-      "title": "Voice of the Dark Lord",
-      "desc": "Pitches camp, calls recruits and lets the drums speak.",
-      "before": "The general has lined up his whole army facing south. He turned to you only because you stand in the way. \"The final notice has come. And we have nothing left to pay with.\"",
-      "after": "The soldiers step aside. Nobody stops you. A few salute, and one whispers: \"Be kind to him. He is so very tired.\""
+    "cit_phantom": {
+      "name": "Phantom",
+      "title": "Commander of the Schoolyard",
+      "desc": "Summons the dead and lets the drums speak.",
+      "before": "\"Your soul shall serve hell!\" wails the Phantom, lining up the dead in the schoolyard. The third row is one short. The Phantom looks at you, then at the gap.",
+      "after": "The army of the dead falls out without orders. One skeleton salutes you and points a thumb towards the headmaster's office.",
+      "scene": [
+        ""
+      ]
     },
     "cit_lord": {
-      "name": "Dark Lord",
-      "title": "Debtor of the Eternal Flame",
+      "name": "Shadow Lord",
+      "title": "Acting Headmaster",
       "desc": "Curses, steals and calls a demon to finish the job.",
-      "before": "The Dark Lord does not rise from his throne. He no longer can. \"I wanted a light that never dies. They lent me one. Every village I burned was only the interest.\" The flame beneath the throne begins to laugh.",
-      "after": "The throne is empty and the flame curls into your palm as if it belonged there. It is the prince's soul, or at least a piece of it. The voice laughs: “Half. The Dragon Emperor has the other one.” In the south the whole sky lights up: the Emperor has just learned who owes him now."
+      "before": "\"The living are forbidden to enter, and breaking this rule is punished by death!\" The Shadow Lord stands in the headmaster's office; he has already rewritten the school rules. \"Here I am master, and here we turn the living into the dead!\"",
+      "after": "The portal goes dark. Therrorkar the scout points to Gehenna, the red mountain on his map. There burns Flamewaker, who holds a piece of Sinister's power. \"You may not believe it, but we have an ally among the demons.\""
     },
-    "drg_warden": {
-      "name": "Dragon Warden",
-      "title": "Gatekeeper of the Empire",
-      "desc": "A closed gate, a thick wall and heavy axes behind it.",
-      "before": "The empire's gate is taller than the clouds and has no handle. The warden studies the flame in your palm, then you. \"Debtors use the left entrance. So do thieves. Which are you?\"",
-      "after": "The gate opens by itself. The warden stares at it. \"For three hundred years I have been the one to open it,\" he says quietly. \"It recognised you.\""
+    "kom_silvos": {
+      "name": "Silvos",
+      "title": "The First That Worked",
+      "desc": "Marches, drums and doesn't know when to stop.",
+      "before": "The way to Gehenna leads through the Chambers of Evil. \"Sinister will soon wipe out everyone in this damned world!\" Silvos salutes. His coat is too small and crookedly sewn. Whoever made it was about ten.",
+      "after": "\"You have no idea what you are toying with!\" Silvos crumbles. In his pocket is a note in a child's hand: SILVOS. MY CAPTAIN.",
+      "scene": [
+        "Everyone ran from him. Even the ones with claws."
+      ]
     },
-    "drg_shaman": {
-      "name": "Dragon Shaman",
-      "title": "He Who Listens to Fire",
-      "desc": "Turns magic into chaos and chaos into flames.",
-      "before": "The shaman asks the fire questions and reads the answers in its sparks. Today every spark flew the same way. Towards you. He does not like it.",
-      "after": "\"Fire is no property, it is a guest,\" the shaman mutters over the dead hearth. \"And guests choose where they stay.\""
+    "kom_yavimaya": {
+      "name": "Yavimaya",
+      "title": "Learning to Talk",
+      "desc": "A long sword, thick armour and short sentences.",
+      "before": "\"You… dai!\" Yavimaya spells out. She learned to speak from someone who had nobody to talk to. He never got around to teaching her more.",
+      "after": "\"You… stei?\" Yavimaya tries one more word. Nobody taught her this one. She must have heard it often."
     },
-    "drg_rider": {
-      "name": "Dragon Rider",
-      "title": "Messenger from the Sky",
-      "desc": "One blow is not enough. So he brings a whole row.",
-      "before": "The rider carries a message from the Emperor. It is short, so he delivers it before he dismounts: \"Give it back.\" Then again, faster. And again.",
-      "after": "The dragon refuses to take off. It sits down beside you and warms itself at your palm. The rider walks home."
+    "kom_viper": {
+      "name": "Viper",
+      "title": "It Is a Snake",
+      "desc": "Hisses, spins webs and would rather hide the legs.",
+      "before": "A sign in a child's hand hangs on the cage: VIPER. MY SNAKE. Inside sits a spider the size of a horse. The boy could not find a snake, so he took what there was and sewed a tail on it. Nobody ever told the spider. It hisses as best it can.",
+      "after": "Viper folds its legs and tries one last time to coil up. Eight legs do not fit into a coil. It almost worked.",
+      "scene": [
+        "\"Sss?\""
+      ]
     },
-    "drg_saboteur": {
-      "name": "Entropic Saboteur",
-      "short": "Saboteur",
-      "title": "Accountant of Ruin",
-      "desc": "Steals your cards or raises their price. No receipts.",
-      "before": "The empire's treasury holds the debt ledgers of every king there ever was. The saboteur secretly rewrites the numbers. \"Not to do harm. It's the only fun around here.\"",
-      "after": "A fallen ledger lies open at a page with your name. It is at least a century old, and the column marked Debt is empty."
+    "kom_orochi": {
+      "name": "Orochi",
+      "title": "Three Heads, No Agreement",
+      "desc": "Cut off one head and three will come.",
+      "before": "Orochi is put together from several skeletons, because one friend was not enough. The three heads argue over which of them speaks first. So far silence is winning.",
+      "after": "The heads roll off, each into a different corner. \"That was your fault,\" all three say at once. It is the first thing they ever agreed on."
     },
-    "drg_wyrm": {
-      "name": "Old Wyrm",
-      "title": "Memory of the Empire",
-      "desc": "Bites once. The wound keeps bleeding for a long time.",
-      "before": "The wyrm is older than the Emperor and the mountains beneath him. He remembers the first night, when the flame fell from the sky. But memories hurt, so he bites anyone who asks.",
-      "after": "“The Emperor did not make that flame,” breathes the Wyrm. “It is a prince's soul. They drove it out of his body and it fell here. The Emperor locked it up so it would not leave him. Now you know why he is so afraid.”"
+    "kom_seth": {
+      "name": "Seth",
+      "title": "Guards an Empty Chair",
+      "desc": "A long sword, curses and patience.",
+      "before": "The cages are whole, the bars are locked and in the middle stands an empty chair. Beside it is Seth, a key around his neck. \"He said he'd be right back,\" he informs you. \"He was eleven.\"",
+      "after": "The key clinks on the stone. Seth never let anyone out. Not even himself. \"Tell him,\" he whispers, \"that I never moved.\""
     },
-    "drg_general": {
-      "name": "Dragon General",
-      "short": "General",
+    "drg_infernal": {
+      "name": "Infernal",
+      "title": "Keeper of the Stone Bridge",
+      "desc": "A thick wall with heavy blows behind it.",
+      "before": "\"That's Infernal,\" whispers Rahovarth. \"Hard worker, short memory. You never saw me.\" And he vanishes behind a rock. \"For the Hellspawn and Sinister!\" roars Infernal, and the bridge trembles.",
+      "after": "Applause comes from behind the rock. \"I could never have done that,\" says Rahovarth, impressed. Then he watches the darkness sink into your palm and frowns with concern. \"Doesn't it hurt? If you ever feel full, do tell me.\""
+    },
+    "drg_soulreaper": {
+      "name": "Soulreaper",
+      "title": "The Gourmet",
+      "desc": "Steals your cards or raises their price. Saves the soul for dessert.",
+      "before": "\"Your soul is weak, I shall enjoy it!\" Soulreaper ties on a napkin and polishes his scythe.",
+      "after": "Soulreaper takes one taste and puts down his cutlery, offended. \"It's almost empty. Who ate here before me?\" On his table Rahovarth cuts a hellfruit and gives you the bigger half. \"My eyes have always been bigger than my stomach,\" he admits. He doesn't finish his.",
+      "scene": [
+        "A table for two."
+      ]
+    },
+    "drg_lucifer": {
+      "name": "Lucifer",
+      "title": "Golden, and He Knows It",
+      "desc": "Sends dragons. When they fail, he brings out the axes.",
+      "before": "Lucifer has new golden armour, and he has just stained it. He blames you and sets a dragon on you.",
+      "after": "From Lucifer's throne you can see the gate of hell. \"He used to be a good boy,\" Rahovarth says quietly. \"We stole apples together. He would go and give them back.\" A pause. \"I didn't.\"",
+      "scene": [
+        "\"Let's make this quick and clean.\"",
+        ""
+      ]
+    },
+    "drg_abaddon": {
+      "name": "Abaddon",
       "title": "Architect of Ashes",
       "desc": "Burns walls and mines, and only then sends the troops.",
-      "before": "The general dislikes surprises, so he has burned everything between you and the palace. He stands in that wasteland, content as a gardener over a fresh bed.",
-      "after": "In the ashes behind the general the first blade of grass is sprouting. He looks back at it and, for the first time in the whole war, has no order to give."
+      "before": "Abaddon dislikes surprises, so he has burned everything between you and the crater. \"We'll make short work of this!\" he calls across the wasteland. He stands in it content as a gardener over a fresh bed.",
+      "after": "\"He pulled us here from every corner of the world,\" says Abaddon, and for the first time in the whole war he does not know what to order. \"For one furnace.\"",
+      "scene": [
+        "",
+        ""
+      ]
     },
-    "drg_venom": {
-      "name": "Venomous Dragon",
-      "short": "Venom Dragon",
-      "title": "The Palace Gardener",
-      "desc": "Poison, rats and curses. Pack a cleansing card.",
-      "before": "Nothing blooms in the palace gardens, it only drips. The venomous dragon grows curses in flower beds and speaks to them kindly. For you he picks a whole bouquet.",
-      "after": "The dragon wordlessly steps aside. In the only unscorched bed he hides a white rose. \"The Emperor doesn't know,\" he hisses, almost pleading."
+    "drg_laciel": {
+      "name": "Laciel",
+      "title": "Father of Demons",
+      "desc": "Four kinds of dragons, and a demon on top.",
+      "before": "Laciel once made demons to punish evil people. The evil people ran out. The demons didn't. All four of his hands are still covered in ash, and a new batch is drying behind him.",
+      "after": "Laciel counts his creations on the fingers of all four hands. One is missing. It left a letter of resignation.",
+      "scene": [
+        "",
+        ""
+      ]
     },
-    "drg_tyrant": {
-      "name": "Dragon Tyrant",
-      "title": "Forever Second",
-      "desc": "Sends dragons. When they fail, he brings out the axes.",
-      "before": "The tyrant has waited nine hundred years for the throne. He even has his own crown and wears it at home before the mirror. And now you come along, and the flame picks you in a single evening.",
-      "after": "The crown rolls to your feet. \"Keep it,\" the tyrant says wearily. \"It pinched anyway.\""
-    },
-    "drg_archon": {
-      "name": "Dragon Archon",
-      "title": "The Emperor's Mirror",
+    "drg_baal": {
+      "name": "Baal",
+      "title": "Dealer in Blood",
       "desc": "Copies your cards and hides behind impenetrable magic.",
-      "before": "The Archon has so many faces that he forgot the first one. Now he puts on yours and speaks in your voice: “Do you really believe that at the end of this road a different story begins with you?”",
-      "after": "The mirrors crack, and every shard shows your own face beneath a hood. The archon bows. Not in farewell. In welcome."
+      "before": "By the path to the crater sits a merchant. \"Keep your gold. One drop of blood will do. The prince's did.\" Then he throws off his cloak.",
+      "after": "\"Sinister will bring me back, and then I'll settle this! My seal holds even without me. It is made of his blood.\" You glance at Rahovarth. \"The seal? A lock on the throne room,\" he waves it off. \"Don't trouble yourself.\"",
+      "scene": [
+        "\"Come closer. I have exactly what you need.\"",
+        ""
+      ]
     },
-    "drg_emperor": {
-      "name": "Dragon Emperor",
-      "short": "Emperor",
-      "title": "Jailer of the Eternal Flame",
-      "desc": "Four kinds of dragons and auras that never fade.",
-      "before": "\"Every light in the world is mine,\" says the Emperor. \"Candles, forges, stars in puddles.\" Dragons circle the throne, their shadows leashed to the captive flame like dogs. \"Give me back that last little piece.\"",
-      "after": "The Emperor goes out like a candle. Chains fall, dragons scatter and the flame settles in both your palms, whole at last. Then for the first time it moves on its own: down. There are stairs beneath the throne and somewhere below someone is calling a name the flame knows. Sinister."
+    "drg_flamewaker": {
+      "name": "Flamewaker",
+      "title": "Furnace with a Heart",
+      "desc": "Fire for the castle, fire for the walls, fire for the rest.",
+      "before": "\"I have Sinister's power, you will learn what pain and suffering are!\" Sinister put a piece of himself into Flamewaker to keep him warm. The mark in your palm knows that heat. One of you has to go out.",
+      "after": "\"Sinister, help me!\" – \"I cannot help you much…\" says a weary voice from the crater. The furnace goes cold and its heat fits into your palms. Rahovarth warms his hands at them. \"Since he made me this, I am always cold.\""
     },
-    "geh_hrdlorez": {
-      "name": "Cutthroat",
-      "title": "Doorman of the Sewer",
-      "desc": "Stabs, poisons and waits for you to bleed out.",
-      "before": "The stairs to Gehenna start in an ordinary sewer. The Cutthroat hangs pilgrims from the beams and gives them names. “I have a nice hook for you. Sinister will have your head anyway.”",
-      "after": "The Cutthroat's lantern goes out and still you see clearly. The dark is no longer in your way. It has started stepping aside."
+    "geh_plaguemaster": {
+      "name": "Plaguemaster",
+      "title": "Keeper of the Plague Gate",
+      "desc": "Poison, rats and curses. Pack a cleansing card.",
+      "before": "Plaguemaster looks you up and down and lifts his axe. \"Only hellspawn may be here!\" The gate says you are one. He disagrees.",
+      "after": "Plaguemaster puts down his axe and goes to lie down. He is not feeling well. For the first time in his life.",
+      "scene": [
+        ""
+      ]
     },
-    "geh_lycosa": {
-      "name": "Lycosa",
-      "title": "Queen of Spiders",
-      "desc": "Wraps you in webs. Bites cursed prey harder.",
-      "before": "Lycosa has spun a web across the whole abyss. Every thread is a promise someone broke. “Your voice promised you to me,” she hisses eight times, once for each eye.",
-      "after": "The threads snap and from the end of one hangs a silver tag: RAHOVARTH. The voice in your palm clears its throat. “I can explain that.”"
+    "geh_hollow": {
+      "name": "Hollow",
+      "title": "Golden Armour, No Contents",
+      "desc": "Demons, dragons and nothing inside.",
+      "before": "Hollow pounds his golden chest. It booms like an empty barrel.",
+      "after": "The armour scatters across the floor. \"I will drain all your strength,\" adds the empty helmet, but only out of politeness.",
+      "scene": [
+        "\"Sinister can never fall!\"",
+        ""
+      ]
     },
-    "geh_zombieking": {
-      "name": "Zombie King",
-      "title": "Lord of the Buried Mine",
+    "geh_corpsemaker": {
+      "name": "Corpsemaker",
+      "title": "Tailor of the Dead",
       "desc": "Skeletons come in droves. The longer, the worse.",
-      "before": "The Zombie King once ruled the miners Baal turned into undead. He rules them still. “I'll leave you your heart,” he promises generously. “Until the very end.”",
-      "after": "The undead lay down their picks and lie back in their graves. Their strength flows to you. There is so much of it that shards of black crystal break off around your feet."
+      "before": "\"Hahaha, let's play!\" Corpsemaker's toys litter the hall. \"Let me help you a little!\" Rahovarth calls from the gate. \"Ash'tor in'ferno!\" Half of them catch fire. \"Rahovarth! You rat! You'll pay for this!\"",
+      "after": "One by one the toys lie down and close their eyes. Their strength flows to you. There is so much of it that shards of black crystal sprout beneath your feet.",
+      "scene": [
+        "Some of them still remember being people."
+      ]
+    },
+    "geh_eternal": {
+      "name": "Eternal",
+      "title": "The Eternal Watch",
+      "desc": "Hits hard and leaves you bleeding.",
+      "before": "Eternal has stood at his post since the first day of hell. Twice they tried to relieve him. Both replacements are lying underneath him.",
+      "after": "\"Eternity,\" breathes Eternal. \"I had imagined it would be longer.\""
     },
     "geh_deathhand": {
       "name": "Deathhand",
       "title": "Knight with a Borrowed Hand",
       "desc": "Reaches straight for your castle and takes what he likes.",
       "before": "Deathhand used to be a knight. He traded his right hand for power and has used the left one ever since only to write letters of apology. He never sent any.",
-      "after": "“My brother will avenge me,” gasps Deathhand. “Blackhand is…” He stops. “You killed him too, didn't you. In that future you don't remember.”"
+      "after": "\"Rahovarth is a fool, he joined the losing side,\" gasps Deathhand. \"My brother… will avenge me… Blackhand…\" The unsent letters fall from his pocket. Every one is addressed: To my brother.",
+      "scene": [
+        ""
+      ]
     },
-    "geh_kasadya": {
-      "name": "Kasadya",
-      "title": "Rider from Hell",
-      "desc": "Drums, a march, two swords. Never stops while anything stands.",
-      "before": "Kasadya patrols the gate on a horse that is on fire and proud of it. Hunters offer a fortune for her head. She offers twice that for yours.",
-      "after": "The horse kneels and Kasadya sheathes her swords. “I ride for whoever rules the dark,” she says. “Just let me know when you decide that it is you.”"
-    },
-    "geh_shadowsoul": {
-      "name": "Shadowsoul",
-      "title": "Collector of Faces",
-      "desc": "Steals your cards and plays them against you.",
-      "before": "Shadowsoul has no face of its own, only a collection of others. It picks yours. “Give it to me. You will be changing it soon anyway.”",
-      "after": "The shadows scatter and one stays behind. Yours. It wears a hood now, although you do not."
-    },
-    "geh_flamewaker": {
-      "name": "Flamewaker",
-      "title": "Furnace with a Heart",
-      "desc": "Fire for the castle, fire for the walls, fire for the rest.",
-      "before": "Sinister put a piece of his own strength into the Flamewaker to have something to keep him warm. The two flames know each other: the one in his chest and the one in your palms. One of them has to go out.",
-      "after": "The furnace cools and its flame leaps to join the others. “Tastes good, doesn't it?” whispers the voice. “Just a little more. I am waiting behind the next door. This time I really am.”"
-    },
-    "geh_rahovarth": {
-      "name": "Rahovarth",
-      "title": "Voice from the Well",
-      "desc": "Takes your cards, mines and patience. Always smiling.",
-      "before": "The voice finally has a face, half of it human. “Rahovarth, at your service. Sinister's friend, later his servant, tomorrow his heir. I fed you all the way here because I could not carry that power alone. Now, please, give it back.”",
-      "after": "“You fool,” laughs Rahovarth as he crumbles to ash. “The ritual is already under way. Your victories were its last ingredient.” The floor opens and something very, very old roars from below."
-    },
-    "geh_sitri": {
-      "name": "Sitri",
-      "title": "Prince of Three Hundred Legions",
-      "desc": "Demons and dragons. The weaker ones he sent home.",
-      "before": "The circle of necrolytes burns in its own fire and out of it steps Sitri, the prince with a leopard's head. Three hundred legions wait behind him. “Which of you called me?” They all point at you.",
-      "after": "Sitri goes down on one knee and his legions with him. It is not defeat, it is a greeting. One last hall remains. In it sits someone who was never allowed to stand up."
+    "geh_blackhand": {
+      "name": "Blackhand",
+      "title": "The Last Guardian",
+      "desc": "Reaches for your castle. Regards from his brother.",
+      "before": "Blackhand takes his brother's letters from you and tucks them into his belt. \"Later,\" he says. \"If I don't kill you, Sinister will!\"",
+      "after": "\"Rahovarth, you traitor, I trusted you!\" thunders Sinister behind the door. Rahovarth answers from the gate, for once without a smile: \"You must kill him, or the world will end. And I will never be human again.\"",
+      "scene": [
+        ""
+      ]
     },
     "geh_sinister": {
       "name": "Sinister",
       "title": "The Prince Who Said Sorry",
-      "desc": "Endless curses and the Dark Mage he almost became.",
-      "before": "Green eyes glow under the hood. “Do you know the worst part?” Sinister asks softly. “Nobody ever took it from me. They locked me up, killed me, banished me. But nobody ever took the power. So come. Try.” And then it is the power that speaks, not him.",
-      "after": "The pink crystal cracks and the green eyes go out. Under the hood is a tired prince, barely grown. “Thank you,” he says. Behind him rises everything he has held inside all his life."
+      "desc": "Endless curses and green eyes beneath a hood.",
+      "before": "\"Rahovarth has betrayed me…\" The green eyes blaze. \"Creatures of hell, rise and fight for me!\" The ghosts of Deathhand and Blackhand rise too, side by side again after all these years.",
+      "after": "\"This cannot be… I am all-powerful…\""
+    },
+    "kan_shooter": {
+      "name": "Cave Archer",
+      "short": "Archer",
+      "title": "Buried Alive",
+      "desc": "Arrow after arrow. His aim has improved.",
+      "before": "They once blew up the Kerning mine with the monsters still inside. Now something glows in there again. \"I can do things I only dreamed of!\" shouts the Cave Archer and sends his first arrow into the ceiling.",
+      "after": "The ceiling gives way and a deeper tunnel opens behind the archer. That was probably not the plan."
+    },
+    "kan_monster": {
+      "name": "Cave Horror",
+      "short": "Horror",
+      "title": "The One Who Had Peace",
+      "desc": "A mountain of stone that hates getting up.",
+      "before": "\"You should have left us buried! Now you die!\" For the first time in years the Cave Horror had fallen properly asleep. And that is exactly when you walk in.",
+      "after": "\"Our death solves nothing,\" the horror rasps. \"You are only feeding someone else.\" Green light drains from it into the dark. It does not say whom.",
+      "scene": [
+        ""
+      ]
+    },
+    "kan_occultist": {
+      "name": "Occultist",
+      "title": "Curses by the Book",
+      "desc": "Turns magic into chaos and chaos into flames.",
+      "before": "Candles burn in the gallery and the Occultist preaches to empty benches. \"I hold a part of fallen Sinister's power, and only thanks to you!\" She licks a finger and turns the page. \"I curse you!\"",
+      "after": "\"All you do is make the Dark Lord stronger,\" the Occultist hisses and shuts her book. \"At least one of us will be better off.\"",
+      "scene": [
+        "\"Rot'koh nal'thi!\"",
+        "\"Rot'koh nal'thi.\""
+      ]
+    },
+    "kan_servant": {
+      "name": "Servant of the Dark Voice",
+      "short": "Servant",
+      "title": "He Who Listens to the Dark",
+      "desc": "Attacks, then defends. Someone else gives the orders.",
+      "before": "\"Dark energy flows in my veins and you will suffer beyond belief!\" The Servant tilts his head as if someone were whispering to him. Then he nods. Nobody else is here.",
+      "after": "\"Thanks to you we finally have a way out, hahaha!\" The wall behind the servant collapses. Behind it there is water, and something is splashing in it."
+    },
+    "kan_pirana": {
+      "name": "Ravenous Piranha",
+      "short": "Piranha",
+      "title": "The Shoal Beneath the Grate",
+      "desc": "Lots of small teeth. Bites often and leaves you bleeding.",
+      "before": "By the broken wall the sewer cleaner holds up a lamp and points somewhere below your feet. \"I keep watch. In case something crawls out.\" He goes no further. Under the grate the water starts to boil.",
+      "after": "The water settles. Of the whole shoal a single piranha remains, pretending it was never with the others.",
+      "scene": [
+        "\"I keep watch. From here.\""
+      ]
+    },
+    "kan_drowned": {
+      "name": "The Drowned",
+      "title": "Grateful Customer",
+      "desc": "Undermines your walls and drags you to the bottom.",
+      "before": "\"Thanks to whoever threw that strange stuff into the sewer, I am much stronger and angrier!\" The Drowned would love to thank them in person. But there is nobody here except you.",
+      "after": "The Drowned sinks to the bottom. A thread of green water curls around your fingers and goes out. You know this power. It belonged to Sinister."
+    },
+    "kan_leviathan": {
+      "name": "Leviathan",
+      "title": "Too Big to Go Back",
+      "desc": "Thick hide, thick walls. Attacks slowly, and once.",
+      "before": "\"Ummmffrrgggrrrrrrrrr!\" Leviathan swam in when he was small. Then he had a drink. Now he is plugging the main sewer and finds it embarrassing.",
+      "after": "Leviathan finally moves, and after weeks the water drains from the whole city. Somebody above applauds, not knowing whom.",
+      "scene": [
+        ""
+      ]
+    },
+    "kan_rotter": {
+      "name": "Sewer Rotter",
+      "short": "Rotter",
+      "title": "Bricklayer Against His Will",
+      "desc": "Rats, poison and a fist the size of a gate.",
+      "before": "For three days the Rotter dug his way out. Then he found out there was light outside and plugged the hole with his own back. Warm air blows from behind him.",
+      "after": "The Rotter crumbles and the hole is open again. The warmth smells of brimstone. This far from hell, it should not."
+    },
+    "kan_sabatha": {
+      "name": "Sabatha",
+      "title": "Seller of Dark Water",
+      "desc": "Curses by the bottle. No refunds.",
+      "before": "Sabatha fills her vials straight from the pipe and sorts them by colour. \"Strength. Rage. And this one comes with no warranty,\" she hands you the last. \"First one is free.\"",
+      "after": "The vials burst. The green mist does not fade, it drifts down the tunnel, always the same way. Something is drawing it in.",
+      "scene": [
+        "\"First one is free.\""
+      ]
+    },
+    "kan_astaroth": {
+      "name": "Astaroth",
+      "title": "Lord of the Sewers",
+      "desc": "Nearly beat him, and only then does he get angry.",
+      "before": "\"I am the lord of these sewers! You will die like everyone before you and become my puppet!\" Astaroth drank straight from the source. He liked the taste.",
+      "after": "\"Dark energy is the mightiest force in the whole universe,\" Astaroth breathes. \"And he is taking it back. All of it.\" The green stream vanishes into the hole in the wall, and every shadow in the hall goes with it.",
+      "scene": [
+        "\"Demons of this place, my faithful servants, arise!\"",
+        ""
+      ]
+    },
+    "kan_shadowsoul": {
+      "name": "Shadowsoul",
+      "title": "Collector of Faces",
+      "desc": "Steals your cards and plays them against you.",
+      "before": "The hole leads to a cave outside the city. Here Shadowsoul has drained the souls of several people from Kerning and kept their faces. \"In the shadows I find my strength!\" Right now he is adjusting yours.",
+      "after": "The shadows scatter and one remains. Yours. Its hood is pulled over its eyes and it points into the dark, where hooves are thundering.",
+      "scene": [
+        "",
+        ""
+      ]
+    },
+    "kan_kasadya": {
+      "name": "Kasadya",
+      "title": "Rider from Hell",
+      "desc": "Drums, a march, two swords. Never stops while anything stands.",
+      "before": "You fall through a hole into water and climb out in a cave full of bones. \"I feel dark energy all around me!\" calls Kasadya, looking at your palm. \"I serve only the Dark Lord!\" She does not mean Sinister. He is dead.",
+      "after": "\"He said you could do it,\" says Kasadya, almost with respect. \"That is why he chose you. He is waiting in the Hall of Death.\" The horse lowers its head and the fire in its mane goes out.",
+      "scene": ["\"Where are you going? Come here!\"", "She falls off the horse and four acolytes raise her. \"The fun isn't over yet! Now you will learn my true power!\""]
+    },
+    "exa_banshee": {
+      "name": "Banshee",
+      "title": "The Town's Last Voice",
+      "desc": "Curses, bleeding and skeletons from fresh graves.",
+      "before": "\"Tick, tock. The time has come, death is on its way to you!\" Banshee circles two large graves. The whole town dug them together, while there was still someone to dig.",
+      "after": "\"Death is only the end of your suffering,\" Banshee says softly, almost pleading. There is a wedding ring on her bony finger. She no longer has to scream."
+    },
+    "exa_doomguard": {
+      "name": "Doomguard",
+      "title": "Laughter in an Empty Town",
+      "desc": "Strikes once. The wound keeps bleeding for a long time.",
+      "before": "\"Hell is invincible, hahahaha!\" Doomguard's laughter fills the courtyard. Nobody in Exatram has argued with him for years. There was nobody left to.",
+      "after": "The laughter fades and only the grass can be heard. Someone wrote on the wall in chalk: \"The sick to the right, the healthy go home.\" On the right are the graves. The homes are empty too."
+    },
+    "exa_azazel": {
+      "name": "Azazel",
+      "title": "Archer of the Infernal Army",
+      "desc": "One arrow is not enough. So he sends a whole row.",
+      "before": "\"You cannot stop the army of hell!\" Azazel calls from behind the bars. The army left years ago. He has locked himself in someone else's house, let lava run past the windows and guards an empty street.",
+      "after": "\"Death to all who stand against Sinister!\" whispers Azazel, and he is out of arrows. Nobody ever came to tell him that Sinister fell. There is no point now."
+    },
+    "exa_summoner": {
+      "name": "Summoner",
+      "title": "Gardener of the Dead",
+      "desc": "Whatever falls simply grows back.",
+      "before": "\"How foolish! You don't know who you are playing with!\" In the middle of a dead town, Summoner keeps a lovely garden. He waters it with the darkness that ran in through the portal. Everything here rises nicely.",
+      "after": "The garden withers and the darkness crawls to you as if it had nowhere else to go. One by one the fires on the walls go out. Nothing holds the portal open any more. Exatram finally falls asleep."
+    },
+    "sin_damned": {
+      "name": "The Damned",
+      "title": "The Winner Who Stayed",
+      "desc": "Poison, webs and spiders. Waits until you weaken.",
+      "before": "Behind the enormous doors near Windfall sits The Damned. He once defeated everyone here and still waits for his reward. Nobody told him this is it.",
+      "after": "A second pair of gates opens. Behind them stands a thin servant with a key around his neck. His name is Morous. He looks sorry about it, but he opens."
+    },
+    "sin_nybras": {
+      "name": "Nybras",
+      "title": "Grrrrrrrrrrrrrrr",
+      "desc": "Brings rats. Lots of rats.",
+      "before": "\"Grrrrrrrrrrrrrrr.\" Nybras guards a corridor of bones with rats running over his shoulders. Morous translates: \"He says welcome.\"",
+      "after": "The rats scatter. The corridor opens into a church with sand instead of pews and cages along the walls. Three figures look down from above as if they had paid for a box. The middle one is clapping slowly."
+    },
+    "sin_agares": {
+      "name": "Agares",
+      "title": "First Fighter",
+      "desc": "Two sabres and no plan. Usually that is enough.",
+      "before": "\"Welcome to my favourite place,\" says someone on the balcony. You already know that dark voice. \"It has such a lovely, sweet smell of corpses… Agares, crawl out of your hole, you have a human to play with!\"",
+      "after": "\"Agares was a weakling, he deserved to die,\" says the voice and pours another drink. \"Servant, open the next gate!\" Morous first drags Agares away by the leg. Then he unlocks the second cage.",
+      "scene": [
+        "\"You have a human to play with!\""
+      ]
+    },
+    "sin_zagan": {
+      "name": "Zagan",
+      "title": "Applicant to the Legion of Death",
+      "desc": "Breaks walls with his head. The helmet is for show.",
+      "before": "\"Zagan, you have a chance to join my Legion of Death. Kill that human!\" Zagan nods so eagerly that his helmet falls off.",
+      "after": "\"Pathetic. I thought there was something more in him…\" Morous picks up the helmet and hangs it on the wall with the other applicants. It is a long wall.",
+      "scene": [
+        ""
+      ]
+    },
+    "sin_barbas": {
+      "name": "Barbas",
+      "title": "Eight Legs, One Master",
+      "desc": "Sticks your cards together and burns your castle.",
+      "before": "The cages are empty. \"Let us spice this up a little! Barbas, my faithful warrior!\" The warrior on the left of the voice folds out into eight legs and climbs down the wall.",
+      "after": "\"Do I not have a single capable warrior here?!\" A goblet flies down from above. Morous catches it. Clearly not for the first time."
+    },
+    "sin_dagon": {
+      "name": "Dagon",
+      "title": "The One Who Never Failed",
+      "desc": "Says nothing, builds a wall, then strikes once.",
+      "before": "Two are left on the balcony. \"Dagon, you have never failed me… end this!\" Dagon has been standing at the right hand of the voice all along. Now he walks slowly down the stairs without a word.",
+      "after": "\"So Dagon too,\" the voice sighs. \"I was surrounded by weaklings…\" It does not sound sad, though. It sounds like ticking off a list."
+    },
+    "sin_sitri": {
+      "name": "Sitri",
+      "title": "Guest from Another Dimension",
+      "desc": "Takes cards you do not even know you have.",
+      "before": "\"The fun is not over! I have invited the mighty Sitri. I summoned him from another dimension to help me conquer this world.\" Morous opens the last gate and hides behind it.",
+      "after": "\"The show is over! I must admit it was both amusing and pleasing. There would be a place for you in my Legion of Death.\" The balcony goes dark. Footsteps come down the stairs.",
+      "scene": [
+        ""
+      ]
+    },
+    "sin_rahovarth": {
+      "name": "Rahovarth",
+      "title": "The Dark Lord",
+      "desc": "Takes your cards, mines and patience. Always smiling.",
+      "before": "\"Human again? I wanted that, until I tasted this power. I offer you something no one else can. Absolute power! Join me.\" He holds out a bony hand, just as he did by the fire.",
+      "after": "Cracks race across his skull. \"It won't fit,\" he says, astonished. \"Eyes… bigger than my stomach.\" For a single breath he is human again. Then there is only ash, and above it the sky tears open.",
+      "scene": [
+        "",
+        "",
+        ""
+      ]
+    },
+    "vyz_shadowbeast": {
+      "name": "Shadowbeast",
+      "title": "Dark being from another dimension",
+      "desc": "Killing it once is not enough. Then it gets angry.",
+      "before": "Denerik holds the portal shut, but his strength is failing. “I went inside and saw a monster that commands an immense dark power. I cannot close the portal. Only one thing remains… to kill it.”",
+      "after": "The armour falls apart and the smoke sinks into the stone. “Shadowbeast cannot die! I will return from the land of the dead, far stronger and more furious!” Denerik hands you the necklace it left behind. It is still warm.",
+      "scene": [
+        "After Sinister's death an unknown wizard struck the rock with his staff. Then he vanished.",
+        "“I will tear your head off!”",
+        "“My soul can split, and that makes me immortal…”",
+        "Silence. Almost."
+      ]
+    }
+  },
+  "campaignInterludes": {
+    "hospoda": {
+      "title": "The Tavern",
+      "scene": [
+        "\"Eat, you will need your strength!\" Thodos is a friendly place. Only every painting on the walls is covered with a sheet. \"We are whitewashing,\" says the innkeeper. In the church too, it seems.\nAnd if it is no trouble, one little thing. A monster lives in the cave past the beach."
+      ]
+    },
+    "denik": {
+      "title": "The Diary",
+      "scene": [
+        "\"The whole island secretly prays to Sinister. When I tell them on the mainland, nobody will believe me.\"\nThen the writing starts to shake. \"They cursed me and drove me into the cave. They call me a monster.\"",
+        "In the tavern you tear down the first sheet. Then the second. Sinister. Sinister everywhere, even above a child's cot.\nBash wanted to tell the world. They silenced him with your hands."
+      ]
+    },
+    "studna": {
+      "title": "The Well",
+      "scene": [
+        "The ship pushes off and by the well they go on singing. The diary is in your pocket. What Bash never got to tell the world, you will.\nThe Goblin King watches over the island now. He promised it for one boot."
+      ]
+    },
+    "draga": {
+      "title": "Draga",
+      "scene": [
+        "Beneath the grass near Ydrai lies an old battlefield. Princess Draga lay dying here, her brother Sinister kneeling over her.\n\"I'm sorry,\" he said. For a moment the green eyes dimmed. Then they lit up again."
+      ]
+    },
+    "hrob": {
+      "title": "The Grave on the Cliff",
+      "scene": [
+        "A lonely grave stands above the frozen lake. The name is missing. Someone left a pair of glasses on it, and two candles that not even this wind can blow out.\n\"He dreamed up heroes,\" says the stone. \"He was one himself.\""
+      ]
+    },
+    "ymir": {
+      "title": "The Road to Dominor",
+      "scene": [
+        "\"I lived here when it was still a desert,\" says Ymir, unbuttoning his fur coat for the first time in years. \"I'll take you to Dominor. The way to the Prophet leads through the mine.\"",
+        "In the mine a Miner sits on a crate of explosives, having lunch. \"Nobody's been allowed down there for years,\" he points with his pick.",
+        "\"And you want to go. Everyone with that glow in their hand does.\" He spits. \"There's no gold down there. It's a prison. An empty one. And that's the whole trouble.\""
+      ]
+    },
+    "kovar": {
+      "title": "The Smith",
+      "scene": [
+        "The Smith forged shackles for four mages. \"They were made for a child's wrists,\" he says, and goes on stoking the forge.\nHe gives you one link of the chain. It is covered in runes against magic and rusts in your hand at once."
+      ]
+    },
+    "stiny": {
+      "title": "Shadows Beneath Dominor",
+      "scene": [
+        "A hole behind the stairs leads down to Dominor's fallen soldiers. They found no peace, and nobody told them the war was over.\nYou raise your palm and the ranks dissolve one by one. The last soldier salutes. \"Changing of the guard. At last.\""
+      ]
+    },
+    "cela": {
+      "title": "The Cell",
+      "scene": [
+        "They locked Prince Sinister in here as a child. Four mages watched the power he was born with. Nobody watched over him.\nHundreds of marks on the wall, and beneath them, in a child's hand: I WON'T DO IT AGAIN."
+      ]
+    },
+    "prorok": {
+      "title": "The Prophet",
+      "scene": [
+        "\"Baal and Laciel broke the circle that smothered magic,\" the Prophet recounts. \"They killed three mages. The fourth sacrificed himself. He took Sinister's body and sent his soul out of this world.\"\nHe looks at your palm. \"It came back. And you? Where did you come back from…\" He falls silent. \"Sit down. Let us look.\""
+      ]
+    },
+    "portal": {
+      "title": "The Memory",
+      "scene": [
+        "You stand at the helm. Behind you the world burns, ahead a portal opens. You come from a future that can still be prevented.\nA harbour comes back to you, voices on deck, your own name."
+      ]
+    },
+    "erwin": {
+      "title": "King Erwin",
+      "scene": [
+        "\"I am the king of Dominor and Sinister's father. Do you understand that I am trying to kill my own son?\"\nErwin clutches a wooden horse from the empty cell. He does not say \"kill\" again. \"Just don't let it hurt him.\""
+      ]
+    },
+    "draunn": {
+      "title": "Draunn",
+      "scene": [
+        "The road to Drakhar smells of apples. Draunn is a small harbor where nothing ever happens. Except for the earthquake. And the chasm. And the screaming.\n\"Help yourself,\" the orchard keeper nods at the trees. \"The last traveler left with a pocketful. Decent sort. Just wouldn't take the hat off.\""
+      ]
+    },
+    "otisk": {
+      "title": "The Handprint",
+      "scene": [
+        "A palm is burned into the stone. The mark is the same as yours, down to the last line.\nYou lay your hand on it. The print is bigger."
+      ]
+    },
+    "ohen": {
+      "title": "The Campfire",
+      "scene": [
+        "\"Rahovarth. And I'm supposed to trust you? What if you're with the hellspawn?\" Then the horned man laughs and hands you an apple. A red one, the kind that grows in Draunn.\nHe sits closer to the fire than you. At last someone is sharing supper with you."
+      ]
+    },
+    "chlapci": {
+      "title": "Two Boys",
+      "scene": [
+        "You unlock every cage with the key. Nobody comes out. They are waiting for someone to allow it.\nAbove the chair hangs a painting of two boys. One of the faces has been scratched out with fingernails."
+      ]
+    },
+    "brana": {
+      "title": "The Gate of Hell",
+      "scene": [
+        "\"The gate only lets hellspawn through. Jump into the lava. If you survive, it will take you for its own.\"\nYou survive. Rahovarth leans into the gate. \"I'll hold it open. I'll take care of the rest.\""
+      ]
+    },
+    "hlas": {
+      "title": "The Dark Voice",
+      "scene": [
+        "Something inside him cracks like wax and the green light dies. Under the hood is a prince, looking around as himself for the first time in his life.\n\"Who is… Who else is here with us?\"",
+        "\"I have drained him all along. I am not strong enough to kill him alone. Thank you for your help.\"\n\"Someone must take this power. Someone who won't fail like you, Sinister. Someone who can destroy the world.\"",
+        "\"Please… tell my father Erwin that I am sorry for everything.\"\n\"A demon cursed me when I was small. That power controlled me… all this time…\"",
+        "\"How touching. Time to go. I believe we shall meet again.\"\nThe power does not come to you. It follows the voice. For the second time, someone has used your hands."
+      ]
+    },
+    "kanaly": {
+      "title": "The Vial",
+      "scene": [
+        "Not all the power flew away. Shards fell all over the world, and whoever can, drinks them.\nIn Kerning they were sold in vials. During a raid someone panicked and flushed them down the drain. Now something is moving under the city. And in the buried mine too."
+      ]
+    },
+    "darox": {
+      "title": "Darox",
+      "scene": [
+        "The Kerning home guard has locked up a hooded man. He will only talk to you, they say.\n\"Everything goes according to plan. Even my arrest,\" laughs Darox. \"My master offers you a part of his power. It will not be free. First, survive Kasadya.\" Only outside do you realise the cell was never locked."
+      ]
+    },
+    "tarkan": {
+      "title": "Tarkan",
+      "scene": [
+        "\"Sacrifice one thing, so I know you are not here for loot,\" say the doors in a cave near Windfall. You leave the last apple from the campfire.\n\"I am Tarkan, Sinister's brother. This is usually where people draw their swords.\" Then he sees your palm. \"My clock did that. Only I haven't sent anyone with it yet.\"",
+        "\"In Exatram they welcomed me as a friend.\" Behind the graveyard in Elmor the portal glows quietly. \"A week later the plague came. A month later none of them knew me.\"\n\"I cannot close it, our darkness holds it open. And that darkness follows you, I can see it on your palm. Help them. I will find you the way to the Hall of Death.\""
+      ]
+    },
+    "oko": {
+      "title": "The All-Seeing Eye",
+      "scene": [
+        "\"In the land of hell stands the All-Seeing Eye. Whoever walks into it sees what is coming.\" Tarkan stays outside. He says he has seen enough.\nYou see doors. Enormous ones. And behind them, someone is slowly clapping.",
+        "\"Enormous doors? There is a pair near Windfall.\" Tarkan leads you there and winds up an old clock. \"If this fails, I will send you back.\"\nHe looks at your palm. \"Again.\""
+      ]
+    },
+    "zrada": {
+      "title": "The Betrayal",
+      "scene": [
+        "\"Welcome,\" says the dark voice. It has Rahovarth's face.\n\"I knew about Baal's seal from the start. Had you known, your hand might have spared him. And I needed him dead.\"",
+        "\"And this face?\" He pulls it off like a glove. Underneath is a skull, and on the skull a golden crown.\n\"I only wore it for travelling.\""
+      ]
     }
   }
 }

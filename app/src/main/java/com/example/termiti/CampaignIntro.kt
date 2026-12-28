@@ -14,7 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,8 +58,15 @@ internal fun campaignRules(o: CampaignOpponent, s: AppStrings): List<String> = b
 
 /** Úvod před bojem s příběhem ([CampaignOpponent.storyBefore]); klepnutí vedle nebo Zpět zavře. */
 @Composable
-internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDismiss: () -> Unit) {
+internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDismiss: () -> Unit, onDebugWin: (() -> Unit)? = null) {
     val s = LocalStrings.current
+    // Scénka před bojem se sama ukáže jednou, pak na tlačítko; ta „po“ je tu k přehrání až po výhře
+    val scene = CAMPAIGN_SCENES[opponent.id]?.takeIf { !it.after || CampaignManager.isDefeated(opponent.id) }
+    var play by remember(opponent.id) { mutableStateOf(scene != null && !scene.after && !CampaignManager.isSeen(opponent.id)) }
+    if (play && scene != null) {
+        CampaignSceneScreen(opponent, scene) { CampaignManager.markSeen(opponent.id); play = false }
+        return
+    }
     val inT = remember { Animatable(0f) }
     LaunchedEffect(opponent.id) { inT.snapTo(0f); inT.animateTo(1f, tween(260)) }
     BackHandler(onBack = onDismiss)
@@ -102,6 +112,8 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ObsButton(s.back.trim('←', ' '), Modifier.height(40.dp), fontSize = 13.sp, paddingH = 26.dp, onClick = onDismiss)
+                if (scene != null) ObsButton(s.campaignScene, Modifier.height(40.dp), fontSize = 13.sp, paddingH = 26.dp) { play = true }
+                if (onDebugWin != null && CampaignManager.debugWin) ObsButton(s.campaignDebugWin, Modifier.height(40.dp), textColor = CiRed, fontSize = 13.sp, paddingH = 20.dp, onClick = onDebugWin)
                 ObsButton(s.campaignFight, Modifier.height(40.dp), primary = true, fontSize = 13.sp, paddingH = 32.dp, onClick = onFight)
             }
         }

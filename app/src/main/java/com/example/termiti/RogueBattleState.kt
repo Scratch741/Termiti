@@ -75,6 +75,7 @@ object RogueBattleCodec {
     private fun playerToJson(p: PlayerState) = JSONObject().apply {
         put("castle", p.castleHP)
         put("wall",   p.wallHP)
+        put("startCastle", p.startCastle); put("startWall", p.startWall)
         if (p.maxWall != MAX_WALL) put("maxWall", p.maxWall)
         put("res",    resMapToJson(p.resources))
         put("mines",  resMapToJson(p.mines))
@@ -104,6 +105,8 @@ object RogueBattleCodec {
         if (p.damageMalusTurn != 0) put("dmt", p.damageMalusTurn)
         if (p.webbedTurn) put("web", true)
         if (p.gateFired) put("gate", true)
+        p.nextPhase?.let { put("phase", JSONObject().put("castle", it.castle).put("wall", it.wall).put("mines", resMapToJson(it.mines))) }
+        if (p.risen) put("risen", true)
         if (p.fatigueOn) put("fatigue", p.fatigue)
         if (p.cardAttackBoost.isNotEmpty()) put("cab", JSONObject().apply { p.cardAttackBoost.forEach { (k, v) -> put(k, v) } })
         if (p.auras.isNotEmpty()) put("auras", JSONArray().apply { p.auras.forEach { put(JSONObject().put("k", it.kind).put("t", it.turnsLeft).put("a", it.amount)) } })
@@ -116,6 +119,8 @@ object RogueBattleCodec {
             maxWall  = o.optInt("maxWall", MAX_WALL),
             resources        = resMapFromJson(o.optJSONObject("res")),
             mines            = resMapFromJson(o.optJSONObject("mines")),
+            startCastle      = o.optInt("startCastle", o.getInt("castle")),
+            startWall        = o.optInt("startWall", o.getInt("wall")),
         )
         o.optJSONArray("pending")?.let { arr ->
             for (i in 0 until arr.length()) {
@@ -161,6 +166,8 @@ object RogueBattleCodec {
         ps.damageMalusTurn = o.optInt("dmt", 0)
         ps.webbedTurn = o.optBoolean("web", false)
         ps.gateFired = o.optBoolean("gate", false)
+        ps.nextPhase = o.optJSONObject("phase")?.let { BossPhase(it.getInt("castle"), it.getInt("wall"), resMapFromJson(it.optJSONObject("mines"))) }
+        ps.risen = o.optBoolean("risen", false)
         ps.fatigueOn = o.has("fatigue"); ps.fatigue = o.optInt("fatigue", 0)
         o.optJSONObject("cab")?.let { b -> b.keys().forEach { k -> ps.cardAttackBoost[k] = b.getInt(k) } }
         o.optJSONArray("auras")?.let { arr -> for (i in 0 until arr.length()) arr.getJSONObject(i).let { ps.auras.add(Aura(it.getString("k"), it.getInt("t"), it.optInt("a", 0))) } }

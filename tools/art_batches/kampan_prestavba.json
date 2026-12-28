@@ -1,0 +1,81 @@
+[
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_zombie_kral_1",
+  "title": "Král zombií a DIE KID",
+  "prompt": "Low stone catacombs with skulls in the wall niches. In the middle a green rotting zombie king in heavy dark plate armour with an iron crown, holding a long blue glowing sword, points forward menacingly. On his left and right two armoured zombie lieutenants. High on the stone wall behind them two words are smeared in dripping dark red paint in big rough capital letters: \"DIE KID\". No other text. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no border."
+ },
+ {
+  "art": "gehenna_lycosa",
+  "title": "Lycosa podle serveru",
+  "count": 4,
+  "styles": [],
+  "prompt": "Portrait of a gigantic hairy brown wolf spider seen from the front in the mouth of an earth burrow, many shiny black eyes of different sizes reflecting a torch, big dark fangs, thick hairy legs, silver web threads with an old helmet and a broken sword hanging in them, warm torch light against a dark burrow. A real animal, no human parts. Game avatar portrait: head clearly lit and readable even when small, one single character. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_lycosa_2",
+  "title": "Lycosa za hráčem",
+  "prompt": "In the middle a figure in a plain black medieval hooded travelling cloak seen from behind stands in a dark cave, swords, shields and helmets hang in thick silver spider webs from the ceiling. In front of the figure a gigantic hairy brown wolf spider lowers itself from the darkness, many shiny black eyes. Faint violet light. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_ymir",
+  "title": "Ymir vede do Dominoru",
+  "prompt": "On a snowy path at dawn a broad bearded man in thick furs with a lantern points forward to a distant medieval city built into a huge rock with four towers around one main tower, beside him a figure in a plain black medieval hooded travelling cloak seen from behind. Behind them a frozen land where the ice is starting to melt, drops and first bare sand. Hopeful cold morning light. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_stiny",
+  "title": "Stíny pod Dominorem",
+  "prompt": "Under a city a narrow stone staircase leads down into a huge dark crypt, dozens of pale transparent souls of fallen soldiers in old armour stand quietly in rows and look up, in front on the stairs a figure in a plain black medieval hooded travelling cloak seen from behind with one softly glowing palm. Some of the souls dissolve into pale light. Quiet, sad, not aggressive. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "mezihra_hrob",
+  "title": "Náhrobek na útesu",
+  "prompt": "A small lonely grave with a simple blank stone and two candles on a snowy cliff at night, a pair of old dark glasses lies on top of the stone, a figure in a plain black medieval hooded travelling cloak seen from behind stands in front of it with bowed head, far below a frozen lake and a small camp with a fire. Quiet, respectful. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 4,
+  "styles": [],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "art": "sc_kocour_1",
+  "title": "Kocour v Komnatách",
+  "prompt": "In an abandoned ivy covered dungeon corridor with closed iron cages a fat grey tomcat with a torn ear and a tiny black collar sits in the middle of the floor and looks up with deep contempt at a figure in a plain black medieval hooded travelling cloak seen from behind. Behind the cat in the darkness giant bones and claw marks, everyone else has clearly run away from the cat. Darkly comical. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ }
+]
