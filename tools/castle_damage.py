@@ -257,7 +257,7 @@ def build():
         if isinstance(row, str): k.append(row); continue
         i, wall, side, gv, hv, hs, fl, ls = row
         st = ', '.join(f'R.drawable.{i}_dmg{n}' for n in range(5))
-        lim, mn, gr = ('listOf(0.37f, 0.30f, 0.15f, 0f)', '0.7f', '0.3f') if wall else ('listOf(0.428f, 0.30f, 0.15f, 0f)', '0.8f', '0.42f')
+        lim, mn, gr = ('listOf(0.37f, 0.25f, 0.12f, 0f)', '0.85f', '0.37f') if wall else ('listOf(0.428f, 0.30f, 0.15f, 0f)', '0.8f', '0.42f')
         pts = lambda L: 'NO_POINTS' if not any(L) else 'listOf(' + ', '.join('emptyList()' if not f else 'listOf(' + ', '.join(f'Triple({fmt(a)}, {fmt(b)}, {fmt(c)})' for a, b, c in f) + ')' for f in L) + ')'
         k.append(f'    R.drawable.{i} to DamageSpec(listOf({st}), {fmt(side)}, {fmt(gv)}, {fmt(hv)}, {lim}, {mn}, {gr}, listOf({", ".join(f"{h}f" for h in hs)}), {pts(fl)}, {pts(ls)}),')
     k.append(')')

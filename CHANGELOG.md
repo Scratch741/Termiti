@@ -22,7 +22,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ### Přidáno
 - Nová kampaň: desítky nepřátel v devíti lokacích (Ostrov Thodos, Temný les, Mrazivá pustina, Dominor, Draunn, Drakhar, Komnaty zla, Gehenna a Za pekelnou bránou) s novým příběhem od ztroskotání až po trůn. A možná to za pekelnou bránou nekončí. Postup v kampani začíná od začátku.
 - Komiksové scénky u desítek nepřátel a mezihry mezi lokacemi. Znovu si je pustíš v úvodu před bojem a tlačítkem Příběh na mapě.
-- Bojiště: hradby jsou o čtvrtinu větší, počítadla hradu a hradby jsou bez ikonek, tlačítko konce tahu už neukazuje číslo kola a nápis má uprostřed.
+- Bojiště: hradby jsou o čtvrtinu větší, na začátku hry ještě výraznější a poškozují se rovnoměrněji, počítadla hradu a hradby jsou bez ikonek, tlačítko konce tahu už neukazuje číslo kola a nápis má uprostřed.
 - Každé místo v kampani má vlastní bojiště: Temný les, katakomby, zmrzlé jezero, dvůr orků, síně Dominoru a Drakharu, Komnaty zla, peklo i trůnní sál.
 - Výzva po dohrání kampaně: za portálem do jiné dimenze čeká Shadowbeast. Má dvě fáze a nejvyšší odměnu v kampani.
 - Kasadya má druhou fázi: když jí srazíš hrad, její akolyté ji zvednou a boj pokračuje. Vstane s novým hradem, silnější a bez kleteb.

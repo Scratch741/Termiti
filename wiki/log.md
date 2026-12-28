@@ -3573,4 +3573,4 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-28] ui | Bojiště: počítadla bez ikonek, konec tahu bez čísla kola
 
 - `ArenaHpMedallion` nemá ikonu hradu a hradby, `ArenaEndTurnButton` nemá parametr `round` a nápis je uprostřed (offline i online).
-- Hradby jsou o 24 % větší (`WALL_W`/`WALL_H` 52 × 72 dp v `GameBattlefield.kt`): autor vybral variantu B z `tools/hradby_velikost.py`. Hranice poškození se budou ladit příště.
+- Hradby jsou o 24 % větší (`WALL_W`/`WALL_H` 52 × 72 dp v `GameBattlefield.kt`): autor vybral variantu B z `tools/hradby_velikost.py`. Hranice poškození: celá od 37 % maxima, popraskaná od 25 %, pobořená od 12 % (dřív 30 a 15 %). Hradba roste od 85 % velikosti (dřív 70 %) a začíná růst od 37 % životů. Náhled `tools/hradby_stavy.py`; stejné hodnoty jsou v `tools/castle_damage.py`.

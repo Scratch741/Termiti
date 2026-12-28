@@ -36,9 +36,10 @@ The player is washed ashore without memory, with a violet mark in the palm. **Ea
 The player is played by the ordinary in-game AI without passive abilities, so use the numbers only to compare opponents.
 
 - **Ostrov Thodos:** Goblin Průzkumník 100, Goblin Drancovač 96, Bash 81, Domobrana 97, Goblin Král 98, Rybář 91, Kněz 85
-- **Temný les:** Imp 77, Nekromancer 75, Damien 86, Kukudrap 95, Hrdlořez 79, Prokletá bludička 80, Král zombií 71
+- **Temný les:** Imp 77, Nekromancer 75, Damien 86, Nightmare 93, Kukudrap 95, Hrdlořez 79, Prokletá bludička 80, Král zombií 71
 - **Mrazivá pustina:** Strážce Ledového orbu 95, Drtikloub a Kosťolam 61, Lich 77, Ledová okultistka 66, Mrazivý démon 63
 - **Dominor:** Obsidián 97, Vůdce orků 96, Lycosa 44, Ocelák 73, Postava v kápi 49
+- **Draunn:** Vlkodlak 90, Zkažený 100, Hellscream 82, Demor 57 (100 games; Zkažený is too easy, left for the later deck tuning)
 - **Drakhar:** Učeň Drakharu 48, Spektrál 83, Smrtonoš 59, Temný Strážce 59, Stín zla 55, Efrít 53, Přízrak 46, Stínový Lord 37
 - **Komnaty zla:** Silvos 54, Yavimaya 61, Viper 67, Orochi 63, Seth 46
 - **Gehenna:** Infernal 44, Soulreaper 39, Lucifer 36, Abaddon 34, Laciel 24, Baal 21, Flamewaker 32

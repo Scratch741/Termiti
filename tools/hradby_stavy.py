@@ -1,4 +1,4 @@
-"""Vzhled hradby podle životů: dnešní a navržené hranice poškození a růst.  python tools/hradby_stavy.py <výstup.jpg>"""
+"""Vzhled hradby podle životů: původní a dnešní hranice poškození a růst.  python tools/hradby_stavy.py <výstup.jpg>"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); _a, sys.argv = sys.argv, ['x', '-']
 import hrady_usazeni as h
@@ -6,7 +6,7 @@ sys.argv = _a
 from PIL import Image, ImageDraw, ImageFont
 MAX = 40; HP = [40, 30, 20, 15, 12, 9, 6, 3, 0]; D = h.D
 #        název, hranice stavů 0–3, nejmenší velikost, odkud roste
-V = [('Dnes', (.37, .30, .15, 0), .70, .30), ('Návrh', (.37, .25, .12, 0), .85, .37)]
+V = [('Dřív', (.37, .30, .15, 0), .70, .30), ('Ve hře', (.37, .25, .12, 0), .85, .37)]
 F = lambda s: ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', s)
 cw, rh = 250, 330; W = ['wall_player5', 'wall_player6']; im = Image.new('RGB', (cw * len(HP), rh * len(V) * len(W)), (58, 52, 40)); d = ImageDraw.Draw(im)
 for wi, w in enumerate(W):
