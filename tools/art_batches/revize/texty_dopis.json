@@ -1,0 +1,33 @@
+{
+ "o": {},
+ "m": {
+  "elmor": {
+   "title": [
+    "Elmor",
+    "Elmor"
+   ],
+   "scene": [
+    [
+     "„Za hřbitovem svítí portál a občas jím něco přileze,“ varuje tě stařena v Elmoru, poslední vsi před Drakharem. Dům u plotu je prázdný. V okně visí sušená jablka.\n„Tam bydlel slušný člověk. Jednou v noci si pro něj někdo přišel. Ráno byla tráva u vrátek spálená.“",
+     "\"There is a portal glowing behind the graveyard, and now and then something crawls out,\" warns an old woman in Elmor, the last village before Drakhar. The house by the fence is empty. Dried apples hang in the window.\n\"A decent man lived there. One night somebody came for him. In the morning the grass by the gate was burnt.\""
+    ],
+    [
+     "„Jsem Tarkan. Ten portál je můj,“ řekne mág u hrobů. Ten hlas znáš. Z mola. „V Exatramu mě vítali. Pak přišel mor a udělal z nich příšery.“\nVtom uvidí tvou dlaň. „To je moje očarování. Vtáhne do tebe každou tmu a neublíží ti. Jenže já ho ještě nikomu nedal.“ Zarazí se. „Leda až jednou. Moje hodiny posílají lidi časem a kus paměti si nechají.“ Ustoupí. „Pomoz jim. Já umím dveře jen otvírat.“",
+     "\"I am Tarkan. The portal is mine,\" says the mage among the graves. You know that voice. From the pier. \"In Exatram they welcomed me. Then the plague came and made monsters of them.\"\nThen he sees your palm. \"That is my enchantment. It draws any darkness into you and does you no harm. Only I haven't given it to anyone yet.\" He stops short. \"Unless one day I will. My clock sends people through time and keeps a piece of their memory.\" He steps aside. \"Help them. I only know how to open doors.\""
+    ]
+   ]
+  },
+  "dopis": {
+   "title": [
+    "Nedoručený dopis",
+    "The Undelivered Letter"
+   ],
+   "scene": [
+    [
+     "Z prvního pilíře vypadne voják v Dragině zbroji. „Nesu dopis jejímu bratrovi,“ drkotá zuby. „Jak dlouho tu stojím?“ Pak uvidí, jak se díváš, a už se neptá. Strčí ti obálku do ruky.\n„Bratře, vím, že to nejsi ty. Viděla jsem tvoje oči. Přijdu si pro tebe. Draga.“",
+     "A soldier in Draga's armour falls out of the first pillar. \"I carry a letter for her brother,\" he says through chattering teeth. \"How long have I been standing here?\" Then he sees how you look at him, and he stops asking. He pushes the envelope into your hand.\n\"Brother, I know it is not you. I saw your eyes. I am coming for you. Draga.\""
+    ]
+   ]
+  }
+ }
+}

@@ -3709,3 +3709,7 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-29] story | Mezihra Jak vzniklo peklo
 
 - Nová mezihra `peklo` po Kasadye (konec Kerningu) podle předlohy [6249], obrazy `mezihra_mitgard` a `mezihra_peklo`.
+
+## [2026-12-29] story | Tarkanovo očarování a Dragin dopis
+
+- Znamení v dlani je Tarkanovo očarování (`elmor`, epilog 2; místo „prázdného místa“). Nová mezihra `dopis` v Mrazivé pustině, obraz `mezihra_dopis`, výplata v epilogu 4.

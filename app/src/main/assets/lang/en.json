@@ -792,9 +792,9 @@
     "presetAttacker2": "Attacker 2",
     "campaignEpilogueTitle": "The Dark Lord",
     "campaignEpilogue1": "The power has no master. It rips the sky, breaks mountains, sets villages alight.\nSinister is dead, and it burns all the same. Your own home burned like this.\n\"And Rahovarth?\" asks Tarkan. You point at the ashes.",
-    "campaignEpilogue2": "Tarkan winds up his clock, and above the sea the violet rift opens once more. \"Back to the beginning. This time it will work,\" he pleads. Then he sees how you look at the sky. \"No. I wrote that page in Drakhar for my brother. Not for you.\"\nBut at the beginning the reef is waiting again, and at the end this same sky. Power cannot be destroyed, only poured. Rahovarth could not hold it. In you there is room.",
+    "campaignEpilogue2": "Tarkan winds up his clock, and above the sea the violet rift opens once more. \"Back to the beginning. This time it will work,\" he pleads. Then he sees how you look at the sky. \"No. I wrote that page in Drakhar for my brother. Not for you.\"\nBut at the beginning the reef is waiting again, and at the end this same sky. Power cannot be destroyed, only poured. Rahovarth could not hold it. You were enchanted for it by Tarkan. He just never knew why.",
     "campaignEpilogue3": "You make room for it. You let go of all that came back to you: the harbour, the voice from the pier, your own name. Even the face of the mage who is calling it.\nYou open your arms. The mark in your palm goes out. And the darkness, all the darkness of the world, comes home.",
-    "campaignEpilogue4": "Before the gate of hell Erwin finds both his sons. The one he mourned, alive. The one he meant to kill, dead. Someone carried him out and covered him with a black cloak. \"He is sorry for everything,\" says Tarkan. \"Baal controlled him all along.\"\n\"Had I only known…\" whispers the king. \"May the earth lie light upon him.\" They carry him home together.",
+    "campaignEpilogue4": "Before the gate of hell Erwin finds both his sons. The one he mourned, alive. The one he meant to kill, dead. Someone carried him out and covered him with a black cloak. \"He is sorry for everything,\" says Tarkan. \"Baal controlled him all along.\"\n\"Had I only known…\" whispers the king. \"May the earth lie light upon him.\" He lays Draga's letter in his son's hands, delivered at last. They carry him home together.",
     "campaignEpilogue5": "The gates of hell close from within. On a throne of black crystal sits someone who can destroy the world. And makes sure that no one ever does. This is the picture the Prophet once covered with his hand.\nThe world fears the Dark Lord. Children get it wrong and say Darkmage. And you let them.\nA small lava orb lies on the threshold of the gate. Every winter someone comes to warm it.",
     "campaignAccept": "Accept",
     "campaignScene": "Scene",
@@ -3494,7 +3494,7 @@
       "title": "Elmor",
       "scene": [
         "\"There is a portal glowing behind the graveyard, and now and then something crawls out,\" warns an old woman in Elmor, the last village before Drakhar. The house by the fence is empty. Dried apples hang in the window.\n\"A decent man lived there. One night somebody came for him. In the morning the grass by the gate was burnt.\"",
-        "\"I am Tarkan. The portal is mine,\" says the mage among the graves. You know that voice. From the pier. \"In Exatram they welcomed me. Then the plague came and made monsters of them.\"\nThen he sees your palm. \"My clock did that. It sends people through time and keeps a piece of their memory. An empty space is left behind. Only I haven't sent anyone yet.\" He steps aside. \"Help them. I only know how to open doors.\""
+        "\"I am Tarkan. The portal is mine,\" says the mage among the graves. You know that voice. From the pier. \"In Exatram they welcomed me. Then the plague came and made monsters of them.\"\nThen he sees your palm. \"That is my enchantment. It draws any darkness into you and does you no harm. Only I haven't given it to anyone yet.\" He stops short. \"Unless one day I will. My clock sends people through time and keeps a piece of their memory.\" He steps aside. \"Help them. I only know how to open doors.\""
       ]
     },
     "bratr": {
@@ -3621,6 +3621,12 @@
         "On the road out of Kerning the Prophet is waiting for you. \"I knew you would pass this way,\" he says. \"Before you enter the Hall of Death, you must know where hell came from. It may sound strange, but it was not always bad.\"",
         "\"This world was once called Mitgard. Its people craved money, glory and war.\nThere was so much evil in them that it formed a hell. Gehenna. Laciel was born in it, and he made more demons. Baal too.\"",
         "\"They were to kill or imprison everyone whose soul was wicked and black. And they did it. Not one was left. But all that evil stayed in them, and in the end it ruled them.\"\nThe Prophet looks at your palm. \"Whoever swallows all the evil of the world must carry it. Remember that.\""
+      ]
+    },
+    "dopis": {
+      "title": "The Undelivered Letter",
+      "scene": [
+        "A soldier in Draga's armour falls out of the first pillar. \"I carry a letter for her brother,\" he says through chattering teeth. \"How long have I been standing here?\" Then he sees how you look at him, and he stops asking. He pushes the envelope into your hand.\n\"Brother, I know it is not you. I saw your eyes. I am coming for you. Draga.\""
       ]
     }
   }

@@ -121,6 +121,7 @@ internal val CAMPAIGN_INTERLUDES: List<Interlude> = listOf(
     Interlude("denik",  "gob_bash",       listOf(R.drawable.mezihra_denik, R.drawable.mezihra_hospoda_2)),
     Interlude("studna", "gob_priest",     listOf(R.drawable.mezihra_studna)),
     Interlude("draga",  "swp_zombieking", listOf(R.drawable.mezihra_draga, R.drawable.uvod_les_2)),
+    Interlude("dopis",  "mra_occultist",  listOf(R.drawable.mezihra_dopis)),
     Interlude("ymir",   "mra_demon",      listOf(R.drawable.mezihra_ymir)),
     Interlude("stiny",  "dwf_lycosa",     listOf(R.drawable.mezihra_stiny)),
     Interlude("prorok", "dwf_ironclad",   listOf(R.drawable.mezihra_prorok, R.drawable.mezihra_cela, R.drawable.mezihra_zona)),

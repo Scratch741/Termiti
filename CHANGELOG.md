@@ -27,6 +27,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Kerning je kratší: zmizely Krvelačná piraňa, Topivec a Leviatan.
 - Ostrov Thodos, Temný les, důl Ledového orbu, zamrzlá poušť, zlatý důl orků, Komnaty zla, Sinisterův trůnní sál a Síň smrti mají nová bojiště a kampaň má v menu nový obraz.
 - Prorok na konci Kerningu vypráví, jak vzniklo peklo.
+- V Mrazivé pustině najdeš nedoručený dopis od Dragy.
 - Příběh kampaně je souvislejší: víc důvodů k soubojům a silnější závěr.
 - V každé lokaci kampaně je tlačítko Příběh, které znovu přehraje, co se v ní zatím stalo.
 - Nová kampaň: desítky nepřátel v devíti lokacích (Ostrov Thodos, Temný les, Mrazivá pustina, Dominor, Draunn, Drakhar, Komnaty zla, Gehenna a Za pekelnou bránou) s novým příběhem od ztroskotání až po trůn. A možná to za pekelnou bránou nekončí. Postup v kampani začíná od začátku.

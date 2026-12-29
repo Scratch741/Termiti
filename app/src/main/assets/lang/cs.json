@@ -792,9 +792,9 @@
     "presetAttacker2": "Útočník2",
     "campaignEpilogueTitle": "Temný pán",
     "campaignEpilogue1": "Moc nemá pána. Trhá oblohu, láme hory a zapaluje vesnice.\nSinister je mrtvý, a hoří to stejně. Takhle hořel i tvůj domov.\n„A Rahovarth?“ zeptá se Tarkan. Ukážeš na popel.",
-    "campaignEpilogue2": "Tarkan natáhne hodiny a nad mořem se znovu otevře fialová trhlina. „Zpátky na začátek. Tentokrát to vyjde,“ prosí. Pak uvidí, jak se díváš na oblohu. „Ne. Tu stránku v Drakharu jsem psal pro bratra. Ne pro tebe.“\nJenže na začátku zase čeká útes a na konci tahle obloha. Moc se nedá zničit, jen přelít. Rahovarth ji neunesl. V tobě místo je.",
+    "campaignEpilogue2": "Tarkan natáhne hodiny a nad mořem se znovu otevře fialová trhlina. „Zpátky na začátek. Tentokrát to vyjde,“ prosí. Pak uvidí, jak se díváš na oblohu. „Ne. Tu stránku v Drakharu jsem psal pro bratra. Ne pro tebe.“\nJenže na začátku zase čeká útes a na konci tahle obloha. Moc se nedá zničit, jen přelít. Rahovarth ji neunesl. Tebe k tomu Tarkan očaroval. Jen netušil proč.",
     "campaignEpilogue3": "Uděláš jí místo. Pustíš všechno, co se ti vrátilo: přístav, hlas z mola, vlastní jméno. I tvář mága, který to jméno volá.\nOtevřeš náruč. Znamení v dlani zhasne. A tma, celá tma světa, přijde domů.",
-    "campaignEpilogue4": "Před pekelnou branou najde Erwin oba syny. Toho, kterého oplakal, živého. Toho, kterého chtěl zabít, mrtvého. Někdo ho vynesl ven a přikryl černým pláštěm. „Vše ho mrzí,“ vyřídí Tarkan. „Celou dobu ho ovládal Baal.“\n„Kdybych to jen věděl…“ zašeptá král. „Budiž mu země lehká.“ Domů ho odnesou spolu.",
+    "campaignEpilogue4": "Před pekelnou branou najde Erwin oba syny. Toho, kterého oplakal, živého. Toho, kterého chtěl zabít, mrtvého. Někdo ho vynesl ven a přikryl černým pláštěm. „Vše ho mrzí,“ vyřídí Tarkan. „Celou dobu ho ovládal Baal.“\n„Kdybych to jen věděl…“ zašeptá král. „Budiž mu země lehká.“ Do dlaní mu vloží Dragin dopis, konečně doručený. Domů ho odnesou spolu.",
     "campaignEpilogue5": "Pekelné brány se zavřou zevnitř. Na trůnu z černých krystalů sedí někdo, kdo svět dokáže zničit. A hlídá, aby to nikdo neudělal. Tenhle obraz tehdy Prorok zakryl dlaní.\nSvět se bojí Temného pána. Děti to komolí na Temného mága. A ty je necháš.\nNa prahu brány leží malý lávový orb. Každou zimu ho někdo přijde zahřát.",
     "campaignAccept": "Přijmout",
     "campaignScene": "Scénka",
@@ -3493,7 +3493,7 @@
       "title": "Elmor",
       "scene": [
         "„Za hřbitovem svítí portál a občas jím něco přileze,“ varuje tě stařena v Elmoru, poslední vsi před Drakharem. Dům u plotu je prázdný. V okně visí sušená jablka.\n„Tam bydlel slušný člověk. Jednou v noci si pro něj někdo přišel. Ráno byla tráva u vrátek spálená.“",
-        "„Jsem Tarkan. Ten portál je můj,“ řekne mág u hrobů. Ten hlas znáš. Z mola. „V Exatramu mě vítali. Pak přišel mor a udělal z nich příšery.“\nVtom uvidí tvou dlaň. „Tohle udělaly moje hodiny. Posílají lidi časem a kus paměti si nechají. Zůstane po ní prázdné místo. Jenže já s nimi ještě nikoho neposlal.“ Ustoupí. „Pomoz jim. Já umím dveře jen otvírat.“"
+        "„Jsem Tarkan. Ten portál je můj,“ řekne mág u hrobů. Ten hlas znáš. Z mola. „V Exatramu mě vítali. Pak přišel mor a udělal z nich příšery.“\nVtom uvidí tvou dlaň. „To je moje očarování. Vtáhne do tebe každou tmu a neublíží ti. Jenže já ho ještě nikomu nedal.“ Zarazí se. „Leda až jednou. Moje hodiny posílají lidi časem a kus paměti si nechají.“ Ustoupí. „Pomoz jim. Já umím dveře jen otvírat.“"
       ]
     },
     "bratr": {
@@ -3620,6 +3620,12 @@
         "Cestou z Kerningu na tebe u silnice čeká Prorok. „Věděl jsem, že tudy půjdeš,“ řekne. „Než vejdeš do Síně smrti, musíš vědět, odkud se vzalo peklo. Možná to zní zvláštně, ale nebylo vždycky špatné.“",
         "„Tenhle svět se kdysi jmenoval Mitgard. Lidé v něm dychtili po penězích, slávě a válkách.\nBylo v nich tolik zla, že se z něj utvořilo peklo. Gehenna. Zrodil se v ní Laciel a stvořil další démony. Baala taky.“",
         "„Měli zabít nebo uvěznit každého, kdo měl duši zlou a černou. A povedlo se jim to. Nezbyla ani jedna. Jenže všechno to zlo zůstalo v nich a nakonec je ovládlo.“\nProrok se podívá na tvou dlaň. „Kdo pohltí všechno zlo světa, ten ho pak nese. Pamatuj na to.“"
+      ]
+    },
+    "dopis": {
+      "title": "Nedoručený dopis",
+      "scene": [
+        "Z prvního pilíře vypadne voják v Dragině zbroji. „Nesu dopis jejímu bratrovi,“ drkotá zuby. „Jak dlouho tu stojím?“ Pak uvidí, jak se díváš, a už se neptá. Strčí ti obálku do ruky.\n„Bratře, vím, že to nejsi ty. Viděla jsem tvoje oči. Přijdu si pro tebe. Draga.“"
       ]
     }
   }
