@@ -178,10 +178,10 @@ internal fun Interlude.pages(): List<StoryPage> {
 private val TEXT_TOP = setOf(
     R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.uvod_thodos_prace, R.drawable.mezihra_emerald_dlan, R.drawable.mezihra_odplouva,
     R.drawable.uvod_les_1, R.drawable.mezihra_dopis, R.drawable.uvod_draunn_2, R.drawable.mezihra_elmor, R.drawable.mezihra_bratr, R.drawable.uvod_drakhar_1, R.drawable.uvod_drakhar_2,
-    R.drawable.uvod_komnaty_1, R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_windfall
+    R.drawable.uvod_komnaty_1, R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_windfall, R.drawable.mezihra_navrat
 )
 /** Obrazy s důležitou věcí u spodního okraje: neořezávat jen zdola. */
-private val ART_LOW = setOf(R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.sc_rahovarth_3, R.drawable.sc_abaddon_2, R.drawable.sc_shadowbeast_2)
+private val ART_LOW = setOf(R.drawable.mezihra_navrat, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.sc_rahovarth_3, R.drawable.sc_abaddon_2, R.drawable.sc_shadowbeast_2)
 /** Scénky s důležitou věcí nahoře (nápis DIE KID, deník nad hlavou): text zůstává dole. */
 private val SCENE_TEXT_LOW = setOf(R.drawable.sc_zombie_kral_1, R.drawable.sc_zombie_kral_2, R.drawable.sc_domobrana_1, R.drawable.sc_domobrana_nedam)
 

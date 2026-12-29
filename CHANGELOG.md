@@ -20,6 +20,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- Příběh kampaně: všechny lokace, soupeři, epilog i hlášky v boji přepsané srozumitelně, česky i anglicky.
+- Příběh kampaně: je jasné, o co jde démonům, Sinisterovi, Tarkanovi a Rahovarthovi.
+- Kampaň: opravené obrazy Goblin Krále a Domobrany; obraz po výhře se už neukazuje před opakovaným bojem.
 - Kampaň: srozumitelnější příběh na Thodosu, nové popisky všech soupeřů a text scén už nezakrývá obraz.
 - Soupeř Mistr má nově naučenou síť a zná i nejnovější karty.
 - Kampaň: linka se ztraceným jménem hrdiny, Dragin dopis má v příběhu roli, dvě nové stránky meziher (Tarkanův stůl, Erwin čte dopis) a nové texty po dvanácti soubojích.

@@ -3778,3 +3778,28 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-29] story | Zlatá mísa studí
 
 - Text mezihry `misa`: chlad je jen vlastnost kovu, ale hráči svítí znamení v dlani a má z mísy zvláštní pocit (`texty_misa.json`).
+
+## [2026-12-29] update | Celá kampaň přepsaná srozumitelně
+
+- Podle vzoru Thodosu přepsáno 70 soupeřů, 28 meziher, epilog a hlášky v boji (cs i en): žádné hádanky, důležitá fakta řečená přímo. Úlohy `tools/art_batches/revize/texty_prepis.json`, `texty_prepis2.json`, `texty_prepis3.json`.
+- Podle rozboru od ChatGPT jasně řečeno: cesta časem a ztráta vzpomínek, Tarkanova vina za mor v Exatramu, proč Rahovarth posílal démony, k čemu je očarování v epilogu.
+- Baal říká naplno, že prince ovládá pečetí; Rahovarth to zapře. Zrada zůstává až po Sitrim.
+- Vypuštěno: mlýn a nekrolyti ve Windfallu (čeká na souhlas autora).
+- Pět čtenářů (dva hráči, logika, obrazy, angličtina); opraveno mimo jiné: kdo mluví u Shadowbeasta, spálené dopisy Deathhanda, hledání Síně smrti ve Vševidoucím oku, odkud hráč ví o démonově síle, texty mimo obraz (Viper, Baal, Okultistka, Seth, Barbas, Lichův stromek).
+- Obrazy: `sc_hornik_2` jeden pár očí, `sc_u_kan_shooter_1/2` zelená záře; u Tarkanova stolu je text nahoře, aby byly vidět talíře.
+
+## [2026-12-29] update | Motivace postav v příběhu
+
+- Podle autora doplněno, co kdo chce: démoni chtějí rozšířit Gehennu na celý svět (Prorok, Therrorkar, Baal, Přízrak, Jak vzniklo peklo), Sinister byl jejich loutka, Tarkan chtěl portálem do Exatramu spojit svět s jiným a teď se schovává a svět té tmy zbavuje, Rahovarth jedná sám z chamtivosti. Úlohy `texty_motivace.json`, `texty_motivace2.json`.
+- Temný hlas už neříká, že chce svět zničit, ale podmanit si ho.
+
+## [2026-12-30] fix | Thodos: boty krále, halapartna, scénka po výhře
+
+- `sc_kral_1`: král má jen jednu (levou) botu. `sc_domobrana_nedam`: zmizela halapartna v helmě. Úloha `tools/art_batches/revize/thodos_boty.json`.
+- Obraz po výhře se už neukazuje před bojem s dříve poraženým soupeřem (`CampaignIntro.kt`), jen na obrazovce výsledku.
+- Kapitán: „plujeme do Ydrai“.
+
+## [2026-12-30] update | Příběh: druhá kontrola od ChatGPT (8/10)
+
+- Opraveny nejasné věty (`tools/art_batches/revize/texty_chatgpt2.json`), hlavně kdo co dělá a koho se věta týká.
+- Časová osa: Tarkana vyloučili za portál do Exatramu ještě jako žáka, tedy dřív, než pomohl uvěznit Sinistera.

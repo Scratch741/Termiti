@@ -48,7 +48,7 @@ Nech mě! Dám ti půlku měšce! | Let me go! I'll give you half the purse!
 Hahahahaaaa! Vstávat! | Hahahahaaaa! Get up!
 Vidíte? Takhle se to dělá! | See? That is how it's done!
 Kdo si zase lehl?! | Who lay down again?!
-Nechte mi tam místo… | Leave me some room down there…
+Nechte mi v tom hrobě místo… | Leave me some room in that grave…
 * 107 | Tohle zaklínadlo umím zpaměti! | This spell I know by heart!
 @swp_damien
 Jak se mi chceš rovnat? Mám moc od samotného Sinistera! | How could you match me? My power comes from Sinister himself!
@@ -83,19 +83,19 @@ Shinto! Zage! Nekývejte a bojujte! | Shinta! Zage! Stop nodding and fight!
 @mra_guardian
 Neprojdeš! | You shall not pass!
 Hřeje! Nikdo mi to nevěří! | It's warm! Nobody ever believes me!
-Ruce pryč! Moje tedy nejdou. | Hands off! Mine won't come off.
+Ruce pryč! Ty moje k němu přimrzly. | Hands off! Mine are frozen to it.
 Tento orb… nezískáš! | You will not… get this orb!
 * 163 | Zamrzni jako já! | Freeze like I did!
 @mra_duo
 Já drtím! — Já lámu! — Já začnu! | I crush! — I break! — I go first!
-Sto čtrnáct! — To byla dvojitá! | A hundred and fourteen! — That one was double!
+Sto čtrnáct! — Ta se počítá za dvě! | A hundred and fourteen! — That one counts as two!
 To byla moje noha! — Ne, moje! | That was my leg! — No, mine!
-Sto… kolik jsme měli? — Dva. Zbyli jsme dva. | A hundred… how many? — Two. Two of us left.
+Kolik kostí nám zbylo? — Už moc ne! | How many bones do we have left? — Not many!
 * 181 | Posila! — Teď jsme tři na jednoho! | Backup! — Now it's three on one!
 @mra_lich
 Kor'tham herz ghar!! | Kor'tham herz ghar!!
 Vstávejte! Všichni najednou! | Rise! All of you at once!
-Pozor na tu kytku! | Mind the plant!
+Pozor na ten stromek! | Mind the tree!
 Bratře? Trochu mi zhasíná hlava. | Brother? My head is going out a little.
 * 175 | Můj portrét! Ještě s vlasy. | My portrait! Back when I had hair.
 @mra_occultist
@@ -107,7 +107,7 @@ Kape mi rukáv. Mně nikdy nic nekape! | My sleeve is dripping. Nothing of mine 
 @mra_demon
 Není ti trochu… zima? Haha! | Aren't you a little… cold? Haha!
 Sinister si bere mou sílu. Přijde si i pro tvou! | Sinister takes my strength. He'll come for yours too!
-To byl velbloud! Originál! | That was a camel! An original!
+Pozor na velblouda! To je moje nejlepší socha! | Mind the camel! That's my best statue!
 Prasklina? Kde? KDE? | A crack? Where? WHERE?
 * 163 | Vydrž! Teď se ani nehni! | Hold that! Don't move a muscle!
 @dwf_obsidian
@@ -117,41 +117,41 @@ Krump… áč… | Pick… axe…
 Tisíce let… a pak přijdeš ty. | Thousands of years… and then you.
 * 151 | Zeď… na nohy! | Wall… on your feet!
 @dwf_orcs
-Důl je náš! I ta tma! | The mine is ours! The dark too!
+Důl je náš! Najdi si vlastní! | The mine is ours! Find your own!
 Sekera říká dobrý den! | The axe says good day!
-Ne ten stůl! Zrovna jsme ho srovnali! | Not the table! We just levelled it!
+Ne ten stůl! Zrovna se přestal viklat! | Not the table! It only just stopped wobbling!
 Vem si zlato! Stejně nechutná! | Take the gold! It tastes bad anyway!
 * 017 | Sekery! Všechny sekery! | Axes! All the axes!
 @dwf_lycosa
-Život, nebo končetinu? Mysli na to. | Life or limb? Do think about it.
-Držíš se dobře. Ta síť taky. | You hold up well. So does the web.
+Tak co to bude? Život, nebo končetina? | So what will it be? Life or limb?
+Jen sebou házej. Moje síť vydrží. | Struggle all you like. My web will hold.
 To byla moje oblíbená noha! | That was my favourite leg!
-Sedm… šest… to ještě stačí! | Seven… six… that is still enough!
+Ještě mi zbývá šest nohou… to stačí! | I still have six legs left… that is enough!
 * 198 | Dovol, abych ti představila dceru. | Allow me to introduce my daughter.
 @dwf_ironclad
-Pst. Rozjímám. | Hush. I am meditating.
-Nádech. Výdech. | Breathe in. Breathe out.
-Kdo to klepe? | Who is knocking?
-Chladnu. To je… klid? | I'm cooling. Is this… peace?
-* 139 | Tvou zeď beru do nájmu. | I'll be renting your wall.
+Pst! Medituju! | Hush! I am meditating!
+Nádech. Výdech. A rána! | Breathe in. Breathe out. And punch!
+Kdo mi to buší na brnění?! | Who is banging on my armour?!
+Chladnu… a mám konečně klid. | I'm cooling down… peace at last.
+* 139 | Z téhle zdi si postavím hrad! | I will build my castle out of this wall!
 @dwf_hooded
 Vím, co zahraješ. | I know what you will play.
-Tohle taky znáš. | You know this one too.
-Takhle to tehdy bolelo. | So that is how it hurt back then.
-Příště budeš stát tady ty. | Next time you will stand here.
-* C41 | Poznáváš se? | Recognise yourself?
+Tenhle útok přece znáš! | You know this attack, don't you?
+Au! Přesně takhle to bolelo i tehdy! | Ow! It hurt just like this back then!
+Vzpomeň si… na ten oheň… | Remember… the fire…
+* C41 | Tak co, poznáváš se? | Well, do you recognise yourself?
 @dra_werewolf
 Vrrr! Ta jablka jsou moje! | Grrr! Those apples are mine!
 Rawrrr! | Rawrrr!
 Kňuk! | Yelp!
-Jenom jedno… poslední… | Just one… last one…
+Ještě jedno jablko… poslední… | One more apple… just one…
 * C49 | Úplněk! Konečně! | Full moon! At last!
 @dra_tainted
-Oběd? | Lunch?
-Krrwrrr! Heslo znělo jinak! | Krrwrrr! That was not the password!
+Neseš mi ten oběd? | Did you bring my lunch?
+Krrwrrr! Špatné heslo! | Krrwrrr! Wrong password!
 Něco mi upadlo. Nech to ležet. | Something fell off. Leave it.
-Oběd… už… nenoste… | Lunch… don't… bother now…
-* 191 | Tahle brána je zavřená. Tuhle hlídám líp. | This gate is closed. I guard this one better.
+Ten oběd… už nenoste… | That lunch… don't bother now…
+* 191 | Tuhle bránu už nikdo neotevře! | Nobody will open this gate again!
 @dra_hellscream
 HALÓÓÓ?! JE TAM NĚKDO?! | HELLOOO?! ANYBODY THERE?!
 NEŘVU! TAKHLE MLUVÍM! | I'M NOT SHOUTING! THIS IS HOW I TALK!
@@ -160,10 +160,10 @@ Ještě mluv… prosím… AŤ TĚ SLYŠÍM! | Keep talking… please… SO I CA
 * 147 | TOHLE BUDE NAHLAS! | THIS ONE WILL BE LOUD!
 @dra_demor
 Tiše. Vlci mají hlad. | Quiet. The wolves are hungry.
-Teď jsem vzhůru. | Now I am awake.
-To se dělá, takhle po ránu? | At this hour of the century?
-Ještě chvilku… a lehnu si. | A moment more… and I'll lie down.
-* 079 | Obléhejte potichu. | Besiege quietly.
+To máš za to buzení! | That's for waking me up!
+Takhle brzo ráno?! To se nedělá! | This early in the morning?! How rude!
+Dobře… tak já si zase lehnu. | Fine… I'll just lie down again.
+* 079 | Obléhejte! Ale potichu! | Lay siege! But quietly!
 @exa_banshee
 Tik, tak. Tik, tak. | Tick, tock. Tick, tock.
 Smrt je jen konec tvého utrpení! | Death is only the end of your suffering!
@@ -174,7 +174,7 @@ Už je pozdě. Slyšíš to ticho? | It is late. Can you hear the silence?
 Peklo je nepřemožitelné, hahahaha! | Hell is invincible, hahahaha!
 Usmažíš se v pekle! Hahaha! | You'll fry in hell! Hahaha!
 Haha… ha? | Haha… ha?
-Pointa… ještě nebyla pointa! | The punchline… I haven't told the punchline!
+Počkej… ještě jsem neřekl pointu! | Wait… I haven't told the punchline!
 * B05 | Nikam neutečeš! Zkoušeli to všichni! | There is no escape! They all tried!
 @exa_azazel
 Nemůžeš zastavit pekelnou armádu! | You can't stop the army of hell!
@@ -186,7 +186,7 @@ Přijdou. Slíbili, že přijdou! | They will come. They promised they would!
 Kdo se mě opovažuje rušit?! | Who dares disturb me?!
 Tady nic nezůstane mrtvé! | Nothing stays dead here!
 Nešlapej po nich! Jsou moji! | Do not step on them! They are mine!
-Sucho… letos bude sucho… | Drought… a drought this year…
+Kdo mi teď… bude zalévat zahradu? | Who will… water my garden now?
 * 167 | Koukej, jak nám to vzešlo! | Look how nicely they came up!
 @cit_apprentice
 Ten portál jen tak… vyzkouším! | I'll just… try this portal out!
@@ -210,7 +210,7 @@ Máme… po úředních hodinách. | We are… past office hours.
 Tuto budovu budu bránit do posledního dechu! | I will defend this building to my last breath!
 Ustup od těch dveří. Pro tvoje dobro. | Step away from the door. For your own good.
 Neopírej mě o ně! | Don't push me against it!
-Slyšíš to škrábání? Já ano. | Do you hear the scratching? I do.
+Prosím… neotvírej ty dveře… | Please… don't open that door…
 * 148 | Věž na místo! Dveře nechte být! | Tower in place! Leave the door alone!
 @cit_shadow
 Dotknuuu se tě a pocítíš smrt! | I'll touuuch you and you'll feel death!
@@ -222,7 +222,7 @@ Anooo, paneee… už jdu… | Yesss, massster… coming…
 Trochuuu ti tu zatopííím! Knihám zima škodí! | I'll warrrm this place up! Cold is bad for books!
 Infernóóóó! | Infernooooo!
 Pššš! Tady se čte! | Shhh! People are reading here!
-Dochází mi… poezie! | I'm running out… of poetry!
+Dochází mi… knihy! | I'm running out… of books!
 * 003 | Tahle se vracet nemusí! | No need to return this one!
 @cit_phantom
 Dlooouho už žíííít nebudeš! | You won't live muuuch longer!
@@ -256,28 +256,28 @@ Ss… s. | Ss… s.
 * 199 | Sss! Tohle hadi normálně dělají! | Sss! Snakes do this all the time!
 @kom_orochi
 Já začnu! — Ne, já! — Kdo? | I'll start! — No, me! — Who?
-Trefil jsem! — Trefil JÁ! | I hit it! — I did!
+Trefil jsem! — Trefil JÁ! | I hit it! — No, I did!
 Kdo měl hlídat zleva?! | Who was watching the left?!
-Hlasujme o ústupu! — Proti! — Proti! | Vote on retreat! — Against! — Against!
-* 154 | Další hlava? — A co řekne? — Já nic. | Another head? — What does it say? — Nothing.
+Vzdáme se? — Ne! — Já jsem pro! | Do we give up? — No! — I say yes!
+* 154 | Další hlava? — Ne! — Už teď je nás moc! | Another head? — No! — We're too many already!
 @kom_seth
-Tohle křeslo je obsazené. | This chair is taken.
-Ustup od něj. | Step away from it.
-On mi dával větší rány. Cvičným mečem. | He used to hit harder. With a practice sword.
-Ještě ne. Hned se vrátí. | Not yet. He'll be right back.
-* 188 | Tohle není zlost. To je služba. | This is not anger. This is duty.
+Tohle křeslo je obsazené! | This chair is taken!
+Ustup od toho křesla! | Step away from that chair!
+Princ dával větší rány! A to cvičným mečem! | The prince hit harder! And with a practice sword!
+Pán se hned vrátí… slíbil to… | Master will be right back… he promised…
+* 188 | Nezlobím se na tebe. Jen tu hlídám. | I'm not angry with you. I'm just on guard here.
 @drg_infernal
 Za Pekelníky a Sinistera! | For the Hellspawn and Sinister!
 Usmažím tě! | I'll fry you!
-Kdo to tleská?! | Who is clapping?!
+Kdo to tam tleská?! | Who is that clapping?!
 Most… drží… já ne! | The bridge… holds… I don't!
-* 079 | Most je můj! A ten za tebou taky! | The bridge is mine! And the one behind you!
+* 079 | Tenhle most je můj! | This bridge is mine!
 @drg_soulreaper
 Tvá duše je slabá, pochutnám si na ní! | Your soul is weak, I will savour it!
 Smrt a mráz, to je mé druhé jméno! | Death and frost, that is my middle name!
-Lokty ze stolu! | Elbows off the table!
+Au! U jídla se nepere! | Ow! No fighting at the table!
 Účet… prosím… | The bill… please…
-* 121 | Ceny dnes určuje šéfkuchař. | The chef sets the prices today.
+* 121 | Dnešní menu zdražilo! | Today's menu just got pricier!
 @drg_lucifer
 Vyřídíme to rychle a čistě! | We'll do this quickly and cleanly!
 Podívej, ani kapka! | Look, not a single drop!
@@ -287,15 +287,15 @@ To už nikdo nevyleští! | Nobody will ever polish that out!
 @drg_abaddon
 Uděláme krátký proces! | Let's make short work of this!
 Přesně podle plánu A! | Exactly to plan A!
-Ta hradba v plánu nebyla! | That wall was not in the plan!
+Tohle v plánu nebylo! | That was not in the plan!
 Plán B! Kdo má plán B?! | Plan B! Who has plan B?!
-* 131 | Invaze! Harmonogram platí! | Invasion! We are on schedule!
+* 131 | Invaze! Všichni do útoku! | Invasion! Everyone attack!
 @drg_laciel
-Vlez na hrnčířský kruh, předělám tě! | Onto the potter's wheel, I'll remake you!
+Pojď sem, předělám tě na démona! | Come here, I'll turn you into a demon!
 Povedený kousek! | A fine piece of work!
-Ten ještě nebyl vypálený! | That one wasn't fired yet!
-Dvě ruce stačí! I jedna! | Two hands will do! Even one!
-* C10 | Tenhle se nepovedl. Tím líp. | This one came out wrong. All the better.
+Pozor na moje démony! Ještě neuschli! | Mind my demons! They aren't dry yet!
+Dvě ruce mi stačí! I jedna! | Two hands will do! Even one!
+* C10 | Tenhle drak se mi povedl! | This dragon came out well!
 @drg_baal
 Stačí kapka. No dobře, dvě. | One drop will do. All right, two.
 Výhodná koupě. Pro mě. | A good bargain. For me.
@@ -305,21 +305,21 @@ Krev… se nevrací! | Blood… is never returned!
 @drg_flamewaker
 Mám Sinisterovu sílu, poznáš bolest a utrpení! | I have Sinister's power, you will know pain and suffering!
 Jsi tak pošetilý plamínek… | Such a foolish little flame…
-Přilož! Rychle přilož! | More wood! Quickly!
+Můj oheň! Nesmí zhasnout! | My fire! It must not go out!
 Ta moc není moje! Nesmím ji ztratit! | The power is not mine! I must not lose it!
 * B07 | Sinistře, pomoz mi! | Sinister, help me!
 @geh_plaguemaster
 Proč se tak snažíš, když stejně zemřeš? | Why try so hard when you'll die anyway?
 Kašli na to. Ne, doslova. | Cough it up. No, literally.
-Krysy! Kdo pustil ty krysy domů?! | Rats! Who let the rats go home?!
+Krysy! Kam utíkáte?! | Rats! Where are you running?!
 Není mi… nějak dobře. | I don't… feel so well.
-* B08 | Pokoj pro tebe je připravený. | Your room is ready.
+* B08 | Tahle cela je pro tebe. | This cell is for you.
 @geh_hollow
 Sinister nikdy padnout nemůže! | Sinister can never fall!
 Vysaju ti veškerou sílu! | I will drain all your strength!
-Bum. Slyšíš? Nic. | Bong. Hear that? Nothing.
-Šroubek… někde se kutálí šroubek… | A screw… there's a screw rolling somewhere…
-* 052 | Démone! Ke mně! Samotnému mi to duní! | Demon! To me! It echoes when I'm alone!
+Nic to nebolí! Nikdo tu není! | Doesn't hurt! There's nobody in here!
+Šroubek… vypadl mi šroubek… | A screw… I've lost a screw…
+* 052 | Démone! Ke mně! Samotnému je mi smutno! | Demon! To me! I get lonely in here!
 @geh_corpsemaker
 Hahaha, budeme si hrát! | Hahaha, let's play!
 Teď jsem na řadě já! | My turn now!
@@ -333,26 +333,26 @@ To byl… který rok? | What year… was that?
 Že by střídání? | Could it be the relief?
 * 100 | Jedna rána za sto let. Tady je. | One blow per century. Here it is.
 @geh_deathhand
-Pravá ruka se tě ani nezeptá. | My right hand won't even ask.
+Moje pravá ruka spálí všechno! | My right hand burns everything!
 Promiň. Napíšu ti dopis. | Sorry. I'll write you a letter.
-Vyřiď to bratrovi! | Tell that to my brother!
+Tohle řeknu bratrovi! | I'm telling my brother!
 Dopisy… ty dopisy jsem měl poslat. | The letters… I should have sent the letters.
 * B10 | Pomsti mě, bratře! | Avenge me, brother!
 @geh_blackhand
 Když tě nezabiju já, tak Sinister! | If I don't kill you, Sinister will!
 To je za bratra! | That is for my brother!
-To šlo skrz dopisy! | That went through the letters!
-Ještě jsem je… neotevřel. | I haven't… opened them yet.
-* B11 | Pravá ruka. Nás obou. | The right hand. From both of us.
+Pozor! Mám tu dopisy od bratra! | Careful! I have my brother's letters here!
+Ty dopisy… jsem si ani nepřečetl. | The letters… I never got to read them.
+* B11 | I já mám takovou ruku! | I have a hand like that, too!
 @geh_sinister
 Za všechno, co mi kdo vzal! | For everything they took from me!
-Proč bojuješ za něj? | Why are you fighting for him?
+Proč bojuješ za mého otce? | Why are you fighting for my father?
 Ta tma v tobě… tu znám! | That darkness in you… I know it!
 Proč je mi… najednou zima? | Why am I… suddenly cold?
 * B12 | Povstaňte, bratři! Ještě jednou! | Rise, brothers! Once more!
 @kan_shooter
 Načerpal jsem novou energii a teď ji pocítíš! | I've drawn new energy and now you'll feel it!
-Přesčas! | Overtime!
+Tohle máš za ty přesčasy! | That's for all my overtime!
 Strop! Pozor na strop! | The ceiling! Mind the ceiling!
 Končí mi směna… konečně. | My shift is over… finally.
 * 026 | Tohle se mi zdálo! Přesně tohle! | I dreamed of this! Exactly this!
@@ -365,14 +365,14 @@ Zhasni… až půjdeš… | Put out the light… when you go…
 @kan_occultist
 Rot'koh nal'thi! | Rot'koh nal'thi!
 Proklínám tě! Strana dvanáct! | I curse you! Page twelve!
-Neohýbej rohy! | Don't fold the corners!
+Pozor na tu knihu! | Mind the book!
 Ještě… jsem nedočetla… | I had not… finished reading…
-* C05 | A kapitola třináct… vybuchla. | And chapter thirteen… blew up.
+* C05 | A teď kapitola třináct: výbuchy! | And now chapter thirteen: explosions!
 @kan_servant
 Temná energie mi proudí v žilách! | Dark energy flows in my veins!
-Říká, že doleva. | He says to the left.
-Tohle mi neřekl! | He didn't tell me that!
-Mlč! Ne ty. ON. | Quiet! Not you. HIM.
+Hlas mi poradil, ať mířím vlevo! | The voice told me to aim left!
+Tohle mi hlas neřekl! | The voice didn't tell me that!
+Pane? Proč už nemluvíš? | Master? Why have you gone quiet?
 * C47 | Hlas říká: teď! | The voice says: now!
 @kan_rotter
 Grrrr! Tady se zdí! | Grrrr! Bricklaying here!
@@ -406,17 +406,17 @@ Sloužím jedině Temnému pánu! | I serve the Dark Lord alone!
 * B13 | Akolyté! Do sedel! | Acolytes! To your saddles!
 Energie Sinistera je nyní má! | Sinister's energy is mine now!
 @sin_damned
-Další vyzyvatel. Ještě tu mám místo na poháry. | Another challenger. I still have room for trophies.
-A vítězem je… | And the winner is…
+Další soupeř! Ještě tu mám místo na poháry. | Another opponent! I still have room for trophies.
+A vítězem jsem zase já! | And the winner is me again!
 Tohle se nepočítá! | That doesn't count!
-Druhé místo? To neexistuje. | Second place? There is no such thing.
-* 198 | Loňský finalista. Drží se. | Last year's finalist. Still in shape.
+Druhé místo? Já přece vždycky vyhrávám… | Second place? But I always win…
+* 198 | Můj pavouk taky vždycky vyhrává! | My spider always wins, too!
 @sin_nybras
-Grrrrrrr! (Prý ať si odložíš.) | Grrrrrrr! (He says to take your cloak off.)
+Grrrrrrr! (Prý si máš odložit plášť.) | Grrrrrrr! (He says to take your cloak off.)
 GRRR! (Prý pardon.) | GRRR! (He says pardon.)
-Grr?! (To nepřeložím.) | Grr?! (I won't translate that.)
-Grr… (Prý sbohem krysám.) | Grr… (He says goodbye to the rats.)
-* 133 | GRRR! (Prý dobrou chuť. To nebylo na tebe.) | GRRR! (He says bon appétit. Not to you.)
+Grr?! (Tohle radši nepřeložím.) | Grr?! (I'd rather not translate that.)
+Grr… (Prý se loučí s krysami.) | Grr… (He says goodbye to his rats.)
+* 133 | GRRR! (Prý dobrou chuť. To říká krysám.) | GRRR! (He says enjoy your meal. To the rats.)
 @sin_agares
 Dvě šavle! Plán nemám! | Two sabres! No plan!
 Plán vyšel! | The plan worked!
@@ -430,11 +430,11 @@ To jen ta přilba! | It was only the helmet!
 Dáte mi… ještě jeden pokus? | Do I get… one more try?
 * 146 | Hlavou napřed! | Head first!
 @sin_barbas
-Zůstaň sedět. Lepí to. | Stay seated. It's sticky.
-Osm nohou. Dvěma se vyhneš. | Eight legs. You'll dodge two.
-Pozor na strop, tam bydlím! | Mind the ceiling, I live there!
-Pane… nohy mi… nedrží na stěně… | Master… my legs… won't hold the wall…
-* 199 | Prostřeno na stropě! | Dinner is served on the ceiling!
+Nehýbej se. Moje síť lepí. | Hold still. My web is sticky.
+Mám osm nohou. Všem neuhneš! | I have eight legs. You can't dodge them all!
+Au! Moje noha! Ještě že jich mám osm. | Ow! My leg! Good thing I have eight.
+Pane… nohy mě… už neposlouchají… | Master… my legs… won't obey me…
+* 199 | Teď mi už neutečeš! | You won't get away from me now!
 @sin_dagon
 … | …
 …! | …!
@@ -442,16 +442,16 @@ Pane… nohy mi… nedrží na stěně… | Master… my legs… won't hold the 
 … Au. | … Ow.
 * 143 | … (Zem se zachvěje.) | … (The ground trembles.)
 @sin_sitri
-Ten váš vesmír je nějaký… tuhý. | This universe of yours is rather… solid.
-Tu kartu lízneš příští kolo. Teda, už ne. | You would have drawn that card next turn. Not any more.
-U nás se tohle nedělá! | Where I come from, that is rude!
-Zavři ty dveře… táhne na mě domov. | Close that door… I feel a draught from home.
-* B20 | Tohle u vás ještě nevynalezli. | This has not been invented here yet.
+Fuj, vy tu máte ale divný svět! | Ugh, what a strange world you have here!
+Takhle se bojuje u nás! | This is how we fight where I come from!
+Au! Tohle se u nás nedělá! | Ow! We don't do that where I come from!
+Já sem ani nechtěl… Pošlete mě domů! | I never wanted to come… Send me home!
+* B20 | Tuhle kartu si beru domů! | I'm taking this card home with me!
 @sin_rahovarth
-Tak ukaž, co v tobě mám. | Let's see what I've put into you.
-Nebolí to? Mně by to vadilo. | Doesn't it hurt? It would bother me.
-Výborně! Přesně takhle jsem tě to učil. | Excellent! Just the way I taught you.
-Ještě… ještě jedno sousto! | One more… just one more bite!
+Tak ukaž, kolik síly už v tobě je! | Show me how much strength you have now!
+Copak? Nebolí to? | What's wrong? Doesn't it hurt?
+Výborně! Síly máš víc, než jsem čekal! | Excellent! You are stronger than I expected!
+Ještě… Chci ještě víc té moci! | More… I want more of that power!
 * B15 | Ash'tor in'ferno! | Ash'tor in'ferno!
 @vyz_shadowbeast
 Utrhnu ti hlavu! | I will tear your head off!

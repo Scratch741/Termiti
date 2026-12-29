@@ -61,18 +61,11 @@ internal fun campaignRules(o: CampaignOpponent, s: AppStrings): List<String> = b
 @Composable
 internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDismiss: () -> Unit, onDebugWin: (() -> Unit)? = null) {
     val s = LocalStrings.current
-    // Scénka před bojem se sama ukáže jednou, pak na tlačítko; u poraženého soupeře tlačítko přehraje i obrazy po výhře
+    // Scénka před bojem se sama ukáže jednou, pak na tlačítko. Obrazy po výhře ukazuje jen CampaignResultScreen, před bojem by prozradily konec
     val scene = CAMPAIGN_SCENES[opponent.id]
     var play by remember(opponent.id) { mutableStateOf(scene != null && !CampaignManager.isSeen(opponent.id)) }
-    var playEnd by remember(opponent.id) { mutableStateOf(false) }
-    if (scene != null && (play || playEnd)) {
-        val end = playEnd
-        key(end) {
-            CampaignSceneScreen(opponent, scene, end) {
-                if (!end) CampaignManager.markSeen(opponent.id)
-                playEnd = !end && scene.end.isNotEmpty() && CampaignManager.isDefeated(opponent.id); play = false
-            }
-        }
+    if (scene != null && play) {
+        CampaignSceneScreen(opponent, scene) { CampaignManager.markSeen(opponent.id); play = false }
         return
     }
     val inT = remember { Animatable(0f) }

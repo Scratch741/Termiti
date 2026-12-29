@@ -1,0 +1,127 @@
+{
+ "o": {
+  "gob_priest": {
+   "after": [
+    "„Sinister už o tobě ví,“ zašeptá Kněz. Mísa mu vypadne z rukou a rozbije se o zem. Studna zhasne a vesničané přestanou zpívat. Proti celé vesnici nemáš šanci, a tak radši jdeš do přístavu. Střepy mezitím seberou goblini.",
+    "\"Sinister already knows about you,\" whispers the Priest. The bowl falls from his hands and shatters on the ground. The well goes dark and the villagers stop singing. You cannot fight a whole village, so you head for the harbour. Meanwhile, the goblins pick up the shards."
+   ]
+  },
+  "cit_shadow": {
+   "after": [
+    "„Paneee… sešit nemááám,“ zašeptá Stín a rozplyne se. Kdo ho pro ten sešit poslal? Otevřeš ho. Na první stránce je kouzlo MALÉ DVEŘE. Učeň jím otevřel malý portál do pekla. Na druhé stránce je kouzlo VELKÉ DVEŘE. Tak velkým portálem by prošla celá pekelná armáda.",
+    "\"Massster… I don't have the notebook,\" whispers the Shadow and melts away. Who sent it for the notebook? You open it. The first page has a spell called SMALL DOOR. The apprentice used them to open the small portal to hell. The second page has a spell called BIG DOOR. A portal that big would let through the whole army of hell."
+   ]
+  },
+  "exa_banshee": {
+   "before": [
+    "„Zbav prosím to město příšer,“ řekne Tarkan a ty projdeš portálem do Exatramu. Nad dvěma velkými hroby tam krouží Banshee. Lidé z města do nich pohřbívali oběti moru, dokud sami neumřeli. „Tik, tak. Čas nadešel, smrt už si jde pro tebe!“",
+    "\"Please rid that town of monsters,\" says Tarkan, and you step through the portal to Exatram. Banshee circles two large graves. The townspeople buried the victims of the plague there until they died too. \"Tick, tock. The time has come, death is on its way to you!\""
+   ]
+  },
+  "dwf_obsidian": {
+   "after": [
+    "Obsidián se rozpadne na kamenné kvádry. Čekáš, že ti do dlaně zase steče tma, ale tentokrát nic. Obsidián v sobě žádnou neměl. Nebyl zlý, jen hlídal svoje ruiny. Havíři si vezmou zpátky kabáty a díru radši zasypou. „Za Prorokem musíš přes zlatý důl,“ poradí ti Horník.",
+    "Obsidian falls apart into stone blocks. You wait for the darkness to flow into your palm again, but this time nothing happens. Obsidian had no darkness in him. He was not evil, he was only guarding his ruins. The miners take back their coats and decide to fill in the hole. \"To reach the Prophet, go through the gold mine,\" the Miner tells you."
+   ]
+  },
+  "drg_abaddon": {
+   "after": [
+    "„Sinister nás sem stáhl ze všech koutů světa,“ řekne poražený Abaddon. „Všichni máme hlídat Flamewakera. Má v sobě nejvíc Sinisterovy moci. Když o něj přijdeme, náš pán zeslábne.“ Spálenou pláň máš za sebou a ke kráteru už není daleko.",
+    "\"Sinister pulled us here from every corner of the world,\" says the beaten Abaddon. \"We are all here to guard Flamewaker. He holds the most of Sinister's power. If we lose him, our master grows weak.\" The burned plain is behind you, and the crater is not far now."
+   ]
+  },
+  "drg_soulreaper": {
+   "after": [
+    "Soulreaper ochutná tvou duši a uraženě odloží příbor. „Vždyť v ní chybí skoro všechny vzpomínky! Kdo tady jedl přede mnou?“ Pak se mrtvý svalí pod stůl. Rahovarth na stole rozkrojí pekelné ovoce a dá ti větší půlku. Tu svou ani nedojí. „Mám odjakživa větší oči než žaludek,“ přizná.",
+    "Soulreaper tastes your soul and puts down his cutlery, offended. \"Almost all the memories are missing! Who ate here before me?\" Then he drops dead under the table. Rahovarth cuts a hellfruit on it and gives you the bigger half. He doesn't even finish his own. \"My eyes have always been bigger than my stomach,\" he admits."
+   ]
+  },
+  "kan_sabatha": {
+   "before": [
+    "Sabatha chytá Sinisterovu moc z kanálu a prodává ji v lahvičkách. „Síla. Zuřivost. A tahle je bez záruky,“ ukazuje na ně. Tu poslední podá tobě. Když si ji nevezmeš, urazí se.",
+    "Sabatha catches Sinister's power from the sewer and sells it in little bottles. \"Strength. Rage. And this one comes with no warranty,\" she points. She holds the last one out to you. When you do not take it, she is offended."
+   ]
+  },
+  "dra_werewolf": {
+   "before": [
+    "Vlkodlak utekl z podzemí jako první. Lidé se báli o ovce, a tak na něj vypsali odměnu. Jenže žádná ovce nechybí. Mizí jenom jablka! Tři sta let byl na řetězu a nic tak dobrého ještě nejedl. Dělit se nehodlá.",
+    "The werewolf was the first to escape from underground. People feared for their sheep and put a price on his head. But no sheep are missing. Only apples! The werewolf spent three hundred years on a chain and has never eaten anything better. He has no plans to share."
+   ]
+  },
+  "dwf_ironclad": {
+   "after": [
+    "Ocelák vychladne a ve skále je konečně ticho. Na schodech už čeká posel. „Prorok tě přijme a moc ti děkuje. Hned měl vizi, jak k němu přicházíš.“ Posel se zarazí. „Jenom je divné, že tě v ní viděl dvakrát vedle sebe.“",
+    "Ironclad goes cold, and the rock is quiet at last. A messenger is already waiting on the stairs. \"The Prophet will see you, and he is very grateful. Right away he had a vision of you coming to him.\" The messenger pauses. \"The odd thing is that he saw two of you.\""
+   ]
+  },
+  "mra_duo": {
+   "before": [
+    "Cestu k Lichovi hlídají Drtikloub a Kosťolam. První drtí soupeřům klouby holýma rukama. Druhý láme kosti mečem a všechny je počítá. „Sto dvanáct. Nebo sto třináct? No vidíš, kvůli tobě musím začít znovu!“",
+    "Jointcrusher and Bonebreaker guard the way to Lich. The first crushes his enemies' joints with his bare hands. The second breaks bones with his sword and counts them all. \"A hundred and twelve. Or thirteen? See, now I have to start over because of you!\""
+   ]
+  },
+  "exa_azazel": {
+   "after": [
+    "„Nechť zhyne každý, kdo se postaví Sinisterovi!“ zašeptá Azazel a dojdou mu šípy. Zevnitř do dveří vyryl čárku za každý den, co čekal, až se pro něj armáda vrátí. Zapomněli na něj.",
+    "\"Death to all who stand against Sinister!\" whispers Azazel, and he is out of arrows. The inside of his door is covered in tally marks, one for each day. He was waiting for the army to come back for him. They forgot about him."
+   ]
+  },
+  "swp_zombieking": {
+   "after": [
+    "Shinta, Zage i jejich král jsou poražení a druidi mají svůj les zpátky. Tma poražených se ti vsákne do dlaně. Kousek jí ale odletí pryč, stejně jako u Bashe. Jako by ji k sobě někdo volal.",
+    "Shinta, Zage and their king are defeated, and the druids have their forest back. The darkness of the defeated soaks into your palm. But a piece of it flies away, just like it did with Bash. As if someone were calling it."
+   ]
+  }
+ },
+ "m": {
+  "otisk": {
+   "scene": [
+    [
+     "Zkažený mluvil pravdu. V kamenné pečeti je vypálený otisk ruky a jeho okraje ještě žhnou. Musel tu být někdo teprve nedávno.\nPřiložíš k otisku svou dlaň. Ten, kdo pečeť rozlomil, má ruku mnohem větší než ty.",
+     "The Tainted told the truth. A handprint is burned into the stone seal and its edges still glow. Someone must have been here only recently.\nYou put your palm against the print. Whoever broke the seal has a much bigger hand than you."
+    ]
+   ]
+  },
+  "uvod_gehenna": {
+   "scene": [
+    [
+     "Král Guardshire dodrží slovo a pošle tě do Gehenny. Tak se jmenuje peklo, kde vládne Sinister. Pod rudou horou tu táboří Therrorkar a jeho lidé. Bojují s démony přímo u nich doma.\n„Démoni chtějí, aby takhle vypadal celý svět,“ ukáže Therrorkar na spálenou zemi. „Možná tomu nebudeš věřit, ale máme spojence i mezi nimi. Čeká na tebe u ohně.“",
+     "The king of Guardshire keeps his word and sends you to Gehenna. That is the name of the hell where Sinister rules. Therrorkar and his people camp here below the red mountain. They fight the demons on their own ground.\n\"The demons want the whole world to look like this,\" says Therrorkar, pointing at the scorched land. \"You may not believe it, but we have an ally even among them. He is waiting for you by the fire.\""
+    ],
+    [
+     "„Jsem Rahovarth. A proč bych ti měl věřit? Co když patříš k pekelníkům?“ zeptá se rohatý muž přísně. Pak se rozesměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Jednou v noci si pro mě Sinister poslal a udělal ze mě démona. Až padne, budu zase člověkem. Proto ti pomůžu.“",
+     "\"I am Rahovarth. And why should I trust you? What if you are one of the hellspawn?\" the horned man asks sternly. Then he bursts out laughing and hands you an apple.\n\"I used to be human and I lived in Elmor. One night Sinister sent for me and turned me into a demon. When he falls, I will be human again. That is why I'll help you.\""
+    ],
+    [
+     "Ukážeš mu znamení v dlani, které do tebe vtahuje tmu poražených.\n„To je ono!“ řekne Rahovarth. „Sinister bere sílu ze svých démonů. S každým démonem, kterého porazíš, on zeslábne a ty zesílíš. Nejvíc síly dal Flamewakerovi, ten je nahoře v kráteru. Bez ní se Sinisterovi neubráníš.“\nPak ti ukáže cestu. „Půjdu s tebou. Kousek za tebou.“",
+     "You show him the mark in your palm that draws in the darkness of those you defeat.\n\"That's it!\" says Rahovarth. \"Sinister takes his strength from his demons. With each demon you beat, he gets weaker and you get stronger. He gave the most strength to Flamewaker, up in the crater. Without it you can't stand up to Sinister.\"\nThen he shows you the way. \"I'm coming with you. A little way behind you.\""
+    ]
+   ]
+  },
+  "bratr": {
+   "scene": [
+    [
+     "Řekneš Tarkanovi, že tě král Erwin poslal zabít Sinistera. Mág dlouho mlčí a svírá v dlani malý lávový orb.\n„Erwin je můj otec a Sinister můj bratr,“ řekne pak. „Tenhle orb mám od něj. Když Sinister propadl temné magii, pomohl jsem ho uvěznit. Hlídali jsme ho čtyři mágové.“",
+     "You tell Tarkan that King Erwin sent you to kill Sinister. The mage is silent for a long time, holding a small lava orb in his palm.\n\"Erwin is my father, and Sinister is my brother,\" he says at last. \"My brother gave me this orb. When Sinister fell to dark magic, I helped lock him up. Four of us mages guarded him.\""
+    ],
+    [
+     "„Křičel, že to není on, a já mu nevěřil. Pak si pro něj přišli démoni a ostatní tři mágy zabili.\nO mně se říká, že jsem se obětoval. Není to pravda. Poslal jsem bratrovu duši pryč a utekl. Skončila v pekle. Otec si myslí, že jsem mrtvý. Od té doby se schovávám a snažím se svět té tmy zbavit.“ Tarkan schová orb. „V Drakharu radši neříkej, že mě znáš. Za ten portál mě vyloučili, ještě když jsem byl žák.“",
+     "\"He screamed that it was not him, and I did not believe him. Then demons came for him and killed the other three mages.\nPeople say I sacrificed myself. It is not true. I sent my brother's soul away and ran. It ended up in hell. Father thinks I am dead. I have been hiding ever since, trying to rid the world of that darkness.\" Tarkan puts the orb away. \"In Drakhar, better not say you know me. They expelled me for that portal when I was still a student.\""
+    ]
+   ]
+  },
+  "draunn": {
+   "scene": [
+    [
+     "Cesta do Drakharu vede přes Draunn. Je to malý přístav, kde býval vždycky klid.\n„Vezmi si jablko,“ nabídne ti sadař. „Poslední pocestný si jich odnesl plnou kapsu. Slušný člověk.“",
+     "The road to Drakhar leads through Draunn. It is a small harbour that was always quiet.\n\"Have an apple,\" the orchard keeper offers. \"The last traveller left with a pocketful. A decent man.\""
+    ],
+    [
+     "Před pár dny se ale zatřásla země a za městem se otevřela puklina. Lezou z ní vlci a je z ní slyšet křik.\n„Staří mágové tam dole kdysi zavřeli démony,“ říkají lidé v přístavu. „Démoni teď prý prolomili pečeť a dostali se ven. Někdo je musí zabít dřív, než si je Sinister podmaní.“",
+     "But a few days ago the ground shook and a chasm opened outside the town. Wolves crawl out of it, and you can hear screaming from inside.\n\"The old mages once locked demons down there,\" say the people in the harbour. \"Now they say the demons broke the seal and got out. Someone has to kill them before Sinister makes them his.\""
+    ]
+   ]
+  }
+ },
+ "l": {}
+}
