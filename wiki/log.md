@@ -3705,3 +3705,7 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-29] story | Rozhodnutí autora: Sinisterovo tělo a Rahovarthova kapacita
 
 - Tělo Sinisterovi složili démoni v pekle temnou mocí (`prorok`). Rahovarth neunesl celou Sinisterovu moc, proto se rozlila po světě (`zrada`, `kanaly`, `sin_rahovarth`, epilog 2); pití z dlaně hráče zrušeno.
+
+## [2026-12-29] story | Mezihra Jak vzniklo peklo
+
+- Nová mezihra `peklo` po Kasadye (konec Kerningu) podle předlohy [6249], obrazy `mezihra_mitgard` a `mezihra_peklo`.

@@ -1,0 +1,30 @@
+[
+ {
+  "art": "mezihra_mitgard",
+  "title": "Mitgard",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "A corrupt medieval city at night seen from the main square: greedy noblemen and soldiers fight each other over spilled gold coins and crowns, burning houses and war banners behind them. The ground of the square splits open under them in a huge jagged crack and red hell light shines up from the depth. In the red light deep in the crack the silhouette of a gigantic horned demon with four arms is slowly rising. Grim dark fantasy oil painting, visible thick brush strokes, muted dark palette, dramatic light. No text, no letters, no border."
+ },
+ {
+  "art": "mezihra_peklo",
+  "title": "Démoni a zlé duše",
+  "count": 4,
+  "styles": [
+   "darkmage"
+  ],
+  "aspect": "16:9 (Widescreen)",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "The road to hell: a long line of chained grey ghostly sinners is driven by tall horned demons with spears down broad black steps towards a glowing red gate. In the foreground one horned demon jailer stands still and looks at his own clawed hands, black smoke crawls from the chained souls into his arms and chest and his eyes begin to glow red. Grim dark fantasy oil painting, visible thick brush strokes, muted dark palette, dramatic light. No text, no letters, no border."
+ }
+]

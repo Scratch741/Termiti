@@ -3614,6 +3614,14 @@
         "\"I am Rahovarth. And why should I trust you? What if you are the hellspawn?\" Then the horned man laughs and hands you an apple.\n\"I used to be human and I lived in Elmor. Then Sinister sent for me and made me a demon. I can change my shape. My own I will only get back when he falls.\" At last someone is sharing supper with you.",
         "\"Sinister draws strength from every demon,\" says Rahovarth. \"He put the most into Flamewaker, who burns up there. First them, then him.\"\nHe steps out of your way. \"I am coming with you. A little way behind you.\""
       ]
+    },
+    "peklo": {
+      "title": "How Hell Was Born",
+      "scene": [
+        "On the road out of Kerning the Prophet is waiting for you. \"I knew you would pass this way,\" he says. \"Before you enter the Hall of Death, you must know where hell came from. It may sound strange, but it was not always bad.\"",
+        "\"This world was once called Mitgard. Its people craved money, glory and war.\nThere was so much evil in them that it formed a hell. Gehenna. Laciel was born in it, and he made more demons. Baal too.\"",
+        "\"They were to kill or imprison everyone whose soul was wicked and black. And they did it. Not one was left. But all that evil stayed in them, and in the end it ruled them.\"\nThe Prophet looks at your palm. \"Whoever swallows all the evil of the world must carry it. Remember that.\""
+      ]
     }
   }
 }

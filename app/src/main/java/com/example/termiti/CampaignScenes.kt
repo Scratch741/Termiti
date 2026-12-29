@@ -132,6 +132,7 @@ internal val CAMPAIGN_INTERLUDES: List<Interlude> = listOf(
     Interlude("prosba", "drg_flamewaker", listOf(R.drawable.mezihra_prosba)),
     Interlude("hlas",   "geh_sinister",   listOf(R.drawable.mezihra_pecet, R.drawable.mezihra_hlas, R.drawable.mezihra_pecet, R.drawable.mezihra_hlas)),
     Interlude("darox",  "kan_shadowsoul", listOf(R.drawable.mezihra_darox)),
+    Interlude("peklo",  "kan_kasadya",    listOf(R.drawable.mezihra_prorok, R.drawable.mezihra_mitgard, R.drawable.mezihra_peklo)),
     Interlude("windfall", "kan_kasadya",  listOf(R.drawable.mezihra_windfall)),
     Interlude("tarkan", "kan_kasadya",    listOf(R.drawable.mezihra_navrat, R.drawable.mezihra_tarkan_1)),
     Interlude("zrada",  "sin_sitri",      listOf(R.drawable.mezihra_zrada, R.drawable.mezihra_zrada_2, R.drawable.mezihra_zrada_3))

@@ -3613,6 +3613,14 @@
         "„Jsem Rahovarth. A proč bych ti měl věřit? Co když k pekelníkům patříš ty?“ Pak se rohatý muž zasměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Pak si pro mě poslal Sinister a udělal ze mě démona. Podobu si umím měnit. Tu svou zpátky dostanu, až padne.“ Po dlouhé době se s tebou někdo dělí o večeři.",
         "„Sinister čerpá sílu ze všech démonů,“ řekne Rahovarth. „Nejvíc jí vložil do Flamewakera, ten hoří tam nahoře. Nejdřív oni, potom on.“\nUhne ti z cesty. „Půjdu s tebou. Kousek za tebou.“"
       ]
+    },
+    "peklo": {
+      "title": "Jak vzniklo peklo",
+      "scene": [
+        "Cestou z Kerningu na tebe u silnice čeká Prorok. „Věděl jsem, že tudy půjdeš,“ řekne. „Než vejdeš do Síně smrti, musíš vědět, odkud se vzalo peklo. Možná to zní zvláštně, ale nebylo vždycky špatné.“",
+        "„Tenhle svět se kdysi jmenoval Mitgard. Lidé v něm dychtili po penězích, slávě a válkách.\nBylo v nich tolik zla, že se z něj utvořilo peklo. Gehenna. Zrodil se v ní Laciel a stvořil další démony. Baala taky.“",
+        "„Měli zabít nebo uvěznit každého, kdo měl duši zlou a černou. A povedlo se jim to. Nezbyla ani jedna. Jenže všechno to zlo zůstalo v nich a nakonec je ovládlo.“\nProrok se podívá na tvou dlaň. „Kdo pohltí všechno zlo světa, ten ho pak nese. Pamatuj na to.“"
+      ]
     }
   }
 }
