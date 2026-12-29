@@ -37,22 +37,22 @@ enum class BossCue { START, HIT, HURT, DEATH, CARD, RISE }
 
 /** Karta, ke které má boss vlastní hlášku: jeho speciální (B..), jinak ta, která ho vystihuje. Plní tools/repliky.py. */
 internal val BOSS_CARDS: Map<String, String> = mapOf(
-    "gob_scout" to "046", "gob_looter" to "C12", "gob_bash" to "B01", "gob_guard" to "010", "gob_king" to "026",
-    "gob_fisher" to "199", "gob_priest" to "107", "swp_imp" to "127", "swp_necromancer" to "107", "swp_damien" to "051",
-    "swp_nightmare" to "176", "swp_kukudrap" to "049", "swp_hrdlorez" to "100", "swp_zombieking" to "B02", "mra_guardian" to "163",
-    "mra_duo" to "181", "mra_lich" to "175", "mra_occultist" to "163", "mra_demon" to "163", "dwf_obsidian" to "151",
-    "dwf_orcs" to "017", "dwf_lycosa" to "198", "dwf_ironclad" to "139", "dwf_hooded" to "C41", "dra_werewolf" to "C49",
-    "dra_tainted" to "191", "dra_hellscream" to "147", "dra_demor" to "079", "exa_banshee" to "167", "exa_doomguard" to "B05",
-    "exa_azazel" to "026", "exa_summoner" to "167", "cit_apprentice" to "C08", "cit_spectral" to "078", "cit_deathbringer" to "136",
-    "cit_guardian" to "148", "cit_shadow" to "071", "cit_efreet" to "003", "cit_phantom" to "B03", "cit_lord" to "B04",
-    "kom_silvos" to "189", "kom_yavimaya" to "119", "kom_viper" to "199", "kom_orochi" to "154", "kom_seth" to "188",
-    "drg_infernal" to "079", "drg_soulreaper" to "121", "drg_lucifer" to "051", "drg_abaddon" to "131", "drg_laciel" to "C10",
-    "drg_baal" to "B06", "drg_flamewaker" to "B07", "geh_plaguemaster" to "B08", "geh_hollow" to "052", "geh_corpsemaker" to "B09",
-    "geh_eternal" to "100", "geh_deathhand" to "B10", "geh_blackhand" to "B11", "geh_sinister" to "B12", "kan_shooter" to "026",
-    "kan_monster" to "143", "kan_occultist" to "C05", "kan_servant" to "C47", "kan_rotter" to "133", "kan_sabatha" to "107",
-    "kan_astaroth" to "B19", "kan_shadowsoul" to "B14", "kan_kasadya" to "B13", "sin_damned" to "198", "sin_nybras" to "133",
-    "sin_agares" to "023", "sin_zagan" to "146", "sin_barbas" to "199", "sin_dagon" to "143", "sin_sitri" to "B20",
-    "sin_rahovarth" to "B15", "vyz_shadowbeast" to "B20"
+    "gob_scout" to "C12", "gob_looter" to "046", "gob_bash" to "B01", "gob_guard" to "010", "gob_king" to "026",
+    "gob_priest" to "107", "swp_imp" to "127", "swp_necromancer" to "107", "swp_damien" to "051", "swp_nightmare" to "176",
+    "swp_kukudrap" to "049", "swp_hrdlorez" to "100", "swp_zombieking" to "B02", "mra_guardian" to "163", "mra_duo" to "181",
+    "mra_lich" to "175", "mra_occultist" to "163", "mra_demon" to "163", "dwf_obsidian" to "151", "dwf_orcs" to "017",
+    "dwf_lycosa" to "198", "dwf_ironclad" to "139", "dwf_hooded" to "C41", "dra_werewolf" to "C49", "dra_tainted" to "191",
+    "dra_hellscream" to "147", "dra_demor" to "079", "exa_banshee" to "167", "exa_doomguard" to "B05", "exa_azazel" to "026",
+    "exa_summoner" to "167", "cit_apprentice" to "C08", "cit_spectral" to "078", "cit_deathbringer" to "136", "cit_guardian" to "148",
+    "cit_shadow" to "071", "cit_efreet" to "003", "cit_phantom" to "B03", "cit_lord" to "B04", "kom_silvos" to "189",
+    "kom_yavimaya" to "119", "kom_viper" to "199", "kom_orochi" to "154", "kom_seth" to "188", "drg_infernal" to "079",
+    "drg_soulreaper" to "121", "drg_lucifer" to "051", "drg_abaddon" to "131", "drg_laciel" to "C10", "drg_baal" to "B06",
+    "drg_flamewaker" to "B07", "geh_plaguemaster" to "B08", "geh_hollow" to "052", "geh_corpsemaker" to "B09", "geh_eternal" to "100",
+    "geh_deathhand" to "B10", "geh_blackhand" to "B11", "geh_sinister" to "B12", "kan_shooter" to "026", "kan_monster" to "143",
+    "kan_occultist" to "C05", "kan_servant" to "C47", "kan_rotter" to "133", "kan_sabatha" to "107", "kan_astaroth" to "B19",
+    "kan_shadowsoul" to "B14", "kan_kasadya" to "B13", "sin_damned" to "198", "sin_nybras" to "133", "sin_agares" to "023",
+    "sin_zagan" to "146", "sin_barbas" to "199", "sin_dagon" to "143", "sin_sitri" to "B20", "sin_rahovarth" to "B15",
+    "vyz_shadowbeast" to "B20"
 )
 
 /** Jak dlouho po poslední animaci počká výsledek, ať jdou poslední slova bosse přečíst. */

@@ -1,0 +1,180 @@
+{
+ "mezihra_prorok_cesta": {
+  "ref": [
+   "mezihra_prorok"
+  ],
+  "n": 3,
+  "p": "Keep the same two characters: the Prophet in a long black robe with long black hair covering his face, and the traveller in a plain black hooded cloak seen from behind. Replace the whole room: they now meet outdoors on a muddy country road at dusk. The Prophet sits on a milestone and raises one hand to stop the traveller. Bare trees, a distant town with a few lit windows behind them. No skulls, no shelves, no candles, no purple smoke. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "uvod_thodos_sit": {
+  "ref": [
+   "uvod_thodos_2",
+   "uvod_thodos_goblini"
+  ],
+  "n": 3,
+  "p": "Edit picture 1: the person lying in the net has no boots, two bare pale feet with natural toes are visible, like the lying person in picture 2. The fisherman keeps his own boots and holds a lit lantern in his free hand. The net, beach, wreck and light stay unchanged. No goblins. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_klece": {
+  "ref": [
+   "mezihra_komnaty",
+   "uvod_komnaty_2"
+  ],
+  "n": 3,
+  "p": "Keep the traveller with the candle and the painting of two boys with one scratched face from picture 1 unchanged. Remove both small bird cages. On the left and right stand tall iron cells like in picture 2 with their doors standing wide open. Inside each cell a patchwork stitched creature sits quietly in the shadow, hands on its knees, looking out and not daring to step over the threshold. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_pecet_otisk": {
+  "ref": [
+   "sc_pecet_1"
+  ],
+  "n": 3,
+  "p": "Close-up of the cracked round stone seal. One burned handprint with glowing orange edges, only slightly larger than a human hand. The traveller in the black hooded cloak, seen from behind at the right edge, lays a bare hand exactly inside the handprint; the burned print reaches about one finger-width beyond the hand on every side. No giant handprint, only one print. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_mitgard_laciel": {
+  "ref": [
+   "mezihra_mitgard",
+   "mezihra_zona"
+  ],
+  "n": 3,
+  "p": "Keep the city, armies, gold and red chasm of picture 1 unchanged. Replace the horned shadow in the chasm with the red-hooded demon with the iron faceplate from picture 2, rising out of the red glow. He has exactly four arms: two raised, two lowered. No horns, no weapon. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_kral_misa_zlato": {
+  "ref": [
+   "sc_kral_misa",
+   "sc_kral_1"
+  ],
+  "n": 3,
+  "p": "Keep the king, the wheel throne, his big black boot and the chained smoking golden bowl of picture 1. The floor is covered with scattered gold coins like in picture 2, but there is an empty bare circle around the bowl. The goblins on both sides lean far away from the bowl and shield their faces with their hands, frightened. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_laciel_konec": {
+  "ref": [
+   "sc_u_drg_laciel_1"
+  ],
+  "n": 3,
+  "p": "The same workshop after the battle. The oven is cold and dark, the clay demons on the shelves are cracked and crumbling to dust. The red-hooded demon with the iron faceplate sits slumped behind the table and looks down at his exactly four empty open hands, covered with grey ash. No finished demon on the table. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_kapitan_kamen": {
+  "ref": [
+   "mezihra_kapitan",
+   "mezihra_emerald_dlan"
+  ],
+  "n": 3,
+  "p": "Edit picture 1: the captain holds the loose square-cut green emerald from picture 2 between thumb and forefinger up against the light instead of the small glass bottle. No bottle, no cap. Everything else stays the same. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_sinister_orb": {
+  "ref": [
+   "sc_u_geh_sinister_2",
+   "mezihra_prosba"
+  ],
+  "n": 3,
+  "p": "Edit picture 1: the small traveller seen from behind raises one arm high and holds up the small glowing red lava orb from picture 2, its warm light falls on the stairs. Keep the throne and the king. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_druidi_dlan": {
+  "ref": [
+   "uvod_les_2"
+  ],
+  "n": 3,
+  "p": "The old bearded druid holds the traveller's open palm in both hands and bends over the faint violet mark, the two younger druids lean in, puzzled. The traveller in the black hooded cloak is seen from behind. No fire anywhere, fresh green leaves, soft morning light. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_cela_krik": {
+  "ref": [
+   "mezihra_cela"
+  ],
+  "n": 3,
+  "p": "The prisoner in the navy and gold robe throws himself against the inside of the dome, both palms pressed on it, head thrust forward in a desperate scream, face hidden in black shadow. The mages do not move. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_rahovarth_praskliny": {
+  "ref": [
+   "sc_rahovarth_1"
+  ],
+  "n": 3,
+  "p": "Deep glowing violet cracks run across the skull, crown and breastplate, violet light pours out of them. He has fallen on one knee and stares at his hands in surprise. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_soulreaper_usazeni": {
+  "ref": [
+   "sc_u_drg_soulreaper_2"
+  ],
+  "n": 3,
+  "p": "The traveller in the plain black hooded cloak, seen from behind, is just sitting down on the red chair. The reaper politely points to the chair. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_kasadya_zvednuti": {
+  "ref": [
+   "sc_kasadya_2",
+   "sc_kasadya_1"
+  ],
+  "n": 3,
+  "p": "The four hooded acolytes grip the horned red-haired woman by her arms and pull her up to her feet, fire and violet light flow from their hands into her. The black horse with the burning mane from picture 2 waits behind them. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_agares_clovek": {
+  "ref": [
+   "sc_u_sin_agares_2"
+  ],
+  "n": 3,
+  "p": "Make the hooded skull fighter human-sized, only a head taller than the traveller, climbing out of a small hole in the sand with a curved sabre in each hand. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_domobrana_nedam": {
+  "ref": [
+   "sc_domobrana_denik"
+  ],
+  "n": 3,
+  "p": "The traveller in the black cloak turns the shoulder to the guard and holds the small leather book high above the head in one raised hand, out of his reach. The guard stretches both hands up for it in vain. The parchment lies on the ground. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_lucifer_skvrna": {
+  "ref": [
+   "sc_lucifer_2",
+   "sc_lucifer_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1: the golden shoulder armour is solid and undamaged like in picture 2, but splashed with one big stain of black mud. He stares at the stain in horror. No melting gold. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_tabor_oslava": {
+  "ref": [
+   "uvod_gehenna_1"
+  ],
+  "n": 3,
+  "p": "The soldiers celebrate around a big fire with raised mugs. Their commander alone has lowered his mug and looks at the traveller. The volcano in the distance is dark and quiet, no lava. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_draunn_stopy": {
+  "ref": [
+   "sc_draunn_koleje_1"
+  ],
+  "n": 3,
+  "p": "Add a clear trail of large wolf pawprints with glowing ember edges in the dust between the rails, leading from the dark tunnel toward the viewer. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_kan_netvor_spi": {
+  "ref": [
+   "sc_kan_netvor_1"
+  ],
+  "n": 3,
+  "p": "The stone monster sleeps peacefully: eyes closed, no glow in the eyes, mouth relaxed, head sunk into the pillow. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_draunn_sadar": {
+  "ref": [
+   "mezihra_draunn"
+  ],
+  "n": 3,
+  "p": "Add an old orchard keeper in a straw hat with a basket of apples, standing beside the apple tree and nodding to the traveller. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_abaddon_lebka": {
+  "ref": [
+   "sc_u_drg_abaddon_2",
+   "sc_u_drg_abaddon_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1: replace the human face with the skull face from picture 2. Keep everything else. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_brana_lava": {
+  "ref": [
+   "mezihra_brana"
+  ],
+  "n": 3,
+  "p": "Replace the blue water with glowing orange lava. Only around the traveller's feet it hardens into black cracked rock with frost and steam. The ice orb in the hand is cracking. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_okultistka_cedulky": {
+  "ref": [
+   "sc_u_mra_occultist_2",
+   "sc_mra_okultistka_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1: hang the blank wooden name tags back on the ice pillars as in picture 2 and put a blank tag on the empty pedestal instead of the lantern. Keep the painting style. Dark fantasy oil painting, visible brush strokes. No text."
+ }
+}

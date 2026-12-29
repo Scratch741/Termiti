@@ -225,3 +225,18 @@ Doom sbíral hry, Server měřil, hlavní PC učil (`smycka4.js`). Výsledná s�
 | AI podle pravidel (`hra`) | 68,6 ± 0,3 % | 74,6 ± 0,6 % | 61,4 ± 0,4 % |
 
 Porovnání s „nejlepší" (kolem 50–51 %) pokrok podhodnocuje, protože se nejlepší síť v noci šestkrát posunula. Se zrychleným prohledáváním jako v telefonu zatím neměřeno.
+
+## Nezávislé srovnání kroku 303 (2026-12-29)
+
+Nové hry na PC Doom a Server. Krok 303 = nejlepší síť po běhu do kroku 314, zatím mimo aplikaci.
+
+| Souboj | stejný balíček | super náhodný | nová karta |
+|---|---|---|---|
+| Síť 303 proti `hry150n` | 53,7 ± 0,4 % | 56,7 ± 0,6 % | 54,2 ± 0,4 % |
+| Síť 303 proti kroku 187 | 50,6 ± 0,4 % | 51,3 ± 0,6 % | 50,6 ± 0,4 % |
+| Síť 303 proti AI ze hry | 69,4 ± 0,3 % | 75,6 ± 0,4 % | 61,9 ± 0,3 % |
+| **Celý Mistr (303) proti nynějšímu Mistrovi** | 51,0 ± 2,7 % | 49,2 ± 4,4 % | 52,7 ± 3,1 % |
+
+Mistr = `dohra|sims=64|z=1|k=4|kol=1|rozh=1` s příslušnou radou a kritikem, dohromady 2612 her, asi 51,2 ± 1,9 %. Zlepšení samotné sítě se s prohledáváním neprokázalo.
+
+**Nasazeno do aplikace 2026-12-29** na přání uživatele: `nets/hry303.json` + `nets/kritik303.json` (výchozí v `telefon.js`). Do té doby byl v aplikaci zabalený `hry150` + `kritik150` se staršími pravidly bez karty 200, ne `hry150n`. Kontrola: 7383 pozic bez rozdílu mezi Kotlinem a pravidly serveru, 200 tahů ze zabalené AI bez chyby.

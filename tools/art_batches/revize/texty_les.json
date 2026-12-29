@@ -1,0 +1,82 @@
+{
+ "o": {
+  "swp_imp": {
+   "scene": [
+    [
+     "„Za strom je měďák. Za člověka celý měšec zlata!“",
+     "\"A tree is worth a copper. A human, a whole purse of gold!\""
+    ],
+    [
+     "„Hele! Měšec zlata!“",
+     "\"Look! A purse of gold!\""
+    ]
+   ]
+  },
+  "swp_damien": {
+   "scene": [
+    [
+     "„Každý kus této země přetvořím na pekelnou!“",
+     "\"I will turn every piece of this land into hell!\""
+    ],
+    [
+     "„Tady bude láva. A támhle taky.“",
+     "\"Lava goes here. And over there too.\""
+    ]
+   ]
+  },
+  "swp_nightmare": {
+   "desc": [
+    "Vysává ti zásoby i hrad.",
+    "Drains your supplies and your castle."
+   ],
+   "scene": [
+    [
+     "„Druidi pili po doušcích. Já to vypiju do dna.“",
+     "\"The druids took sips. I will drink it dry.\""
+    ],
+    [
+     "Měsíc nad studnou zhasne.",
+     "The moon above the well goes out."
+    ]
+   ],
+   "before": [
+    "Druidi z Handoo čerpali sílu z Měsíční studny celé věky. S démony do ní slezl Nightmare a pije ji místo nich. „Každou noc je v ní měsíce míň,“ řeknou druidi. „Až zmizí celý, zemře s ním i les.“",
+    "The druids of Handoo have drawn strength from the Moon Well for ages. With the demons came Nightmare, climbed down into it and drinks in their place. \"Every night there is less moon in it,\" say the druids. \"When it is gone, the forest dies with it.\""
+   ],
+   "after": [
+    "„V tobě skoro nic není,“ zachroptí Nightmare, než se rozpustí ve vodě. „Kdo ti vypil vzpomínky?“ Měsíc se ve studni znovu objeví celý. Druidi ti nabídnou doušek. Voda od tvé dlaně tiše ucouvne.",
+    "\"There is almost nothing in you,\" rasps Nightmare before it dissolves in the water. \"Who drank your memories?\" The moon is whole in the well again. The druids offer you a sip. The water quietly backs away from your palm."
+   ]
+  }
+ },
+ "m": {
+  "draga": {
+   "scene": [
+    [
+     "„Sinister býval princ. Když přitáhl s démony k Ydrai, už vládl peklu,“ řeknou druidi a ukážou ti staré bojiště. „Zastavila ho jeho sestra Draga. Vyhrála a stálo ji to život.“\nPán pekel si k ní klekl. „Mrzí mě to.“ Zelené oči mu na chvíli pohasly. Pak k němu přišel démon a znovu se rozsvítily.",
+     "\"Sinister used to be a prince. By the time he marched on Ydrai with his demons, he ruled hell,\" say the druids, showing you the old battlefield. \"His sister Draga stopped him. She won, and it cost her her life.\"\nThe lord of hell knelt beside her. \"I'm sorry.\" For a moment his green eyes went dark. Then a demon came to him, and they lit up again."
+    ],
+    [
+     "Pak ti druidi dlouho drží dlaň. „To znamení neznáme,“ přiznají. „Ale v Dominoru žije Prorok, který vidí, co teprve přijde. Třeba uvidí i tebe.“\nCesta k němu vede přes Mrazivou pustinu.",
+     "Then the druids hold your palm for a long time. \"We do not know that mark,\" they admit. \"But in Dominor lives a Prophet who sees what is yet to come. Perhaps he will see you too.\"\nThe way to him leads through the Frozen Wastes."
+    ]
+   ]
+  },
+  "prorok": {
+   "scene": [
+    [
+     "„Věděl jsem, že přijdeš,“ řekne Prorok a uvede tě do tranzu. „Vidím, co teprve bude. Bez toho, co bylo, ale nic z toho nepochopíš. Začneme tím, kdo je Sinister.“",
+     "\"I knew you would come,\" says the Prophet and puts you into a trance. \"I see what is yet to be. But without what has been, you would understand none of it. Let us start with who Sinister is.\""
+    ],
+    [
+     "„Sinister, syn krále Erwina. Lákala ho temná magie a absolutní moc. Čtyři mocní mágové ho drží svou silou v antimagické zóně. Bez mříží a bez okovů.“\n„To nejsem já!“ křičí vězeň. Nikdo mu neodpoví.",
+     "\"Sinister, son of King Erwin. Dark magic and absolute power tempted him. Four mighty mages hold him by their own strength in an antimagic zone. No bars and no chains.\"\n\"It is not me!\" the prisoner screams. Nobody answers him."
+    ],
+    [
+     "„Démoni Baal a Laciel ho vystopovali. Zónu prolomili a tři mágy zabili. Čtvrtý se obětoval: zbavil Sinistera těla a jeho duši poslal pryč z tohoto světa.“\nProrok se podívá na tvou dlaň. „Vrátila se. Rovnou do pekla. Démoni jako Baal mu tam temnou mocí složili nové tělo a teď peklu vládne. A odkud se vracíš ty… Sedni si. Podíváme se.“",
+     "\"The demons Baal and Laciel tracked him down. They broke the zone and killed three of the mages. The fourth sacrificed himself: he stripped Sinister of his body and sent his soul out of this world.\"\nThe Prophet looks at your palm. \"It came back. Straight to hell. Demons like Baal used dark power to piece together a new body for him, and now he rules there. And you? Where did you come back from… Sit down. Let us look.\""
+    ]
+   ]
+  }
+ }
+}

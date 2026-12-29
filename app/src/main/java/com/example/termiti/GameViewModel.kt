@@ -3221,6 +3221,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun hasRogueSave(): Boolean = RogueSaveManager.hasSave()
 
+    /** Rozehraný run (v paměti, jinak uložený na disku) pro stránku módu; null = žádný neběží. */
+    fun ongoingRogueRun(): RogueRun? = when (roguePhase.value) {
+        null                                  -> RogueSaveManager.load(allCards)?.run
+        RoguePhase.BATTLE, RoguePhase.REWARD  -> rogueRun.value
+        RoguePhase.DRAFT, RoguePhase.ENDED    -> null
+    }
+
     /** Obnoví uložený run. REWARD → odměna; BATTLE → přesně obnovená bitva (fér). */
     fun resumeRoguelike() {
         cancelGameJobs()

@@ -3713,3 +3713,68 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-29] story | Tarkanovo očarování a Dragin dopis
 
 - Znamení v dlani je Tarkanovo očarování (`elmor`, epilog 2; místo „prázdného místa“). Nová mezihra `dopis` v Mrazivé pustině, obraz `mezihra_dopis`, výplata v epilogu 4.
+
+## [2026-12-29] story | Thodos přepsaný: zlatá mísa, Bashův emerald a kapitán
+
+- Nové pořadí Drancovač, Průzkumník, Král, Bash, Domobrana, Kněz; Rybář už není soupeř (76 soupeřů). Texty `texty_thodos_misa.json`, obrazy `thodos_misa.json`, `thodos_misa2.json`, `thodos_emerald.json`.
+- Dvě nová bojiště: `castle_background_thodos` (přístavní město) a `castle_background_thodos_pobrezi` (pobřeží vraků), dávky `bojiste_thodos2.json` a `bojiste_thodos3.json`.
+- Obtížnost přeměřená, čísla v campaign.md.
+- Deník mísu nezmiňuje (rozhodnutí autora): Bashe prokleli Thodosané, k čemu mísa je, prozradí až Kněz.
+
+## [2026-12-29] ui | Předmenu Roguelike, bez otazníků u Kampaně a Roguelike
+
+- `RogueModeScreen` v `ModeScreen.kt` (společný `ModePage`): vysvětlivky, Nový run / Pokračovat / Vzdát se, Pravidla. Konec runu a odchod z bitvy se vrací sem. `rulesCampaign` smazán.
+
+## [2026-12-29] story | Temný les po připomínkách autora, Prorok vidí budoucnost
+
+- Imp, Damien (scéna přeměny), Nekromancer (facepalm) a Nightmare (nové texty, vazba na ztracenou paměť). Prorok „vidí, co teprve přijde“, ne minulost.
+
+## [2026-12-29] story | Třetí kolo kritiky (7 kritiků) a nezávislí čtenáři
+
+- Známky: hlasy 8, humor 8, čeština 7,5, detektiv 8, obrazy 7,5, zdravý rozum 7,5, předloha 8. Nezávislí čtenáři bez poznámek: Sonnet 7, Haiku 5, Gemma 4 (místní) 8.
+- Texty: `texty_kolo3.json`, `texty_kolo3b.json`, `texty_kolo3c.json`, `texty_nezavisli.json`, 28 hlášek v `repliky_boje.txt`, epilog 1, 2, 4 a 5 (i záloha v `LanguagePack.kt`).
+- 24 přemalovaných scén (`kritika_kolo3.json`, výběr `kritika_kolo3_vyber.json`), 22 starých obrazů smazáno. Laciel má po boji jeden obraz místo dvou.
+- Dosud nerozhodnuto (autor): vtip s Temným mágem na poslední stránce, Strážce Drakharu jako vetřelec z portálu.
+
+## [2026-12-29] story | Čtvrté a páté kolo kritiky
+
+- Čtvrté kolo: Sonnet 7, Opus 7, tempo 6, hrdinova linka 6, čeština 8,5, angličtina 8. Páté kolo po přepisu: Sonnet 7, Opus 7,5, Haiku 4, kontrola návaznosti 8,5. Cíl 9 zatím nesplněn.
+- Hlavní motiv je **jméno hrdiny**: prázdný límec na Thodosu, čárka v seznamu mrtvých, jméno vyslovené v Dominoru, zapomínání u vrat, předání Tarkanovi v epilogu 3.
+- **Dragin dopis hraje:** Erwin ho čte a nevěří mu (nová druhá stránka `erwin`), hrdina ho čte nahlas Sinisterovi, král si to v epilogu 4 vyčítá.
+- Nová prostřední stránka `tarkan` (obraz `mezihra_tarkan_talir`): „Odpustit ti to dneska neumím. Ale najez se.“
+- Rahovartha zničí jeho chamtivost: vytáhne z hrdiny všechnu tmu a neunese ji.
+- Nové texty PO u dvanácti soupeřů v Dominoru, Kerningu a Síni smrti, druhý otisk dlaně ve stoce, Morous odemkne vrata.
+- Texty: `tools/art_batches/revize/texty_kolo4.json`, `texty_kolo5.json`, `texty_kolo5b.json`; epilog 2 až 5 i v `LanguagePack.kt`; výkřiky v `repliky_boje.txt`.
+- Zamítnuto: Tarkan podezírá Rahovartha před Sitrim (autor chce odhalení až po něm).
+
+## [2026-12-29] story | Šesté kolo kritiky a poslední průchod
+
+- Známky: Sonnet 7, Opus 7. Tempo podle střihače: Drakhar 5 → odhad 7, Kerning 5 → odhad 6,5.
+- Drakhar: sešit od Učně je věc, o kterou se bojuje, portál zavře hrdina. Kerning: stopa vede od světla přes svíčky a bedny k Daroxovi.
+- Princovo tělo vynese hrdina před bránu, lávový orb zhasne s ním, Rahovarthova lež o pečeti je uvěřitelnější, na oslavě zazní „Už je po něm!“ ze vzpomínky.
+- Podtitul Sinistera „Pán Gehenny“ (starý prozrazoval konec).
+- Texty: `texty_kolo6.json`, `texty_kolo6b.json`, epilog 3 i v `LanguagePack.kt`.
+
+## [2026-12-29] story | Závěr kol kritiky
+
+- Závěrečná známka: čtenář bez znalosti příběhu 7 (Opus), kontrola návaznosti 9. Cíl 9 od nezávislého čtenáře nesplněn, brání mu stavba (délka Kerningu, cesta od princovy smrti ke Zradě).
+- Opravy: nový plášť z tábora, Tarkan pro bratra půjde s otcem, dozví se o hlasu, Tarkan slyší o budoucnosti, stránka VELKÉ DVEŘE je spálená, věta v epilogu 2 rozdělená.
+- Texty: `texty_kolo7.json`, `texty_kolo8.json`.
+
+## [2026-12-29] ai | Nezávislé srovnání sítě z kroku 303
+
+- Samotná síť poráží `hry150n` v 53,7 / 56,7 / 54,2 % her, celý Mistr s ní ale nynějšího Mistra průkazně neporáží (asi 51,2 ± 1,9 %). Nenasazeno, viz `wiki/systems/ai-training.md`.
+
+## [2026-12-29] ai | Mistr se sítí z kroku 303 v aplikaci
+
+- `telefon.js` balí `hry303.json` + `kritik303.json`, pravidla v `ai.js` jsou nynější (včetně karty 200). Nainstalováno do telefonu.
+
+## [2026-12-29] story | Thodos srozumitelně, popisky soupeřů, text mimo obraz
+
+- Podle připomínek autora přepsány všechny texty Thodosu včetně hlášek v boji a krátké popisky všech 76 soupeřů, česky i anglicky (`texty_thodos2.json`).
+- Obrazy: průzkumník má i na portrétu jednu botu, král ji má na levé noze (zrcadlově), Domobrana bez seznamu mrtvých, goblini házejí střepy mísy (`thodos_opravy.json`).
+- Text scének je nahoře, u meziher dole vedle tlačítek nebo nahoře vedle nadpisu; tmavý je jen pruh pod textem.
+
+## [2026-12-29] story | Zlatá mísa studí
+
+- Text mezihry `misa`: chlad je jen vlastnost kovu, ale hráči svítí znamení v dlani a má z mísy zvláštní pocit (`texty_misa.json`).

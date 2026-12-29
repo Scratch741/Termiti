@@ -1,0 +1,646 @@
+{
+ "o": {
+  "gob_looter": {
+   "desc": [
+    "Krade všechno, co vidí. Zloděj je to ale mizerný. Postav hrad na 45, nebo zbourej ten jeho.",
+    "He steals everything he sees. He is just terrible at it. Build your castle to 45 or bring his down."
+   ],
+   "scene": [
+    [
+     "„Lžíce, lžíce, kompas…“",
+     "\"Spoon, spoon, compass…\""
+    ],
+    [
+     "„…a jejda!“",
+     "\"…uh-oh!\""
+    ]
+   ],
+   "before": [
+    "Ve vraku tvé lodi sedí goblin a cpe si do pytle všechno, co najde. Na krku mu visí tvůj měšec, už prázdný. „To leželo na pláži!“ brání se. „Takže je to moje!“ Pak si všimne tvého pláště a oči se mu rozzáří.",
+    "A goblin sits in the wreck of your ship, stuffing everything he finds into a sack. Your purse hangs around his neck, already empty. \"It was lying on the beach!\" he protests. \"So it's mine!\" Then he notices your cloak and his eyes light up."
+   ],
+   "after": [
+    "Drancovač zahodí měšec a uteče i s hrncem na hlavě. „Mísu má náš král!“ křičí už z dálky. Na písku po něm zůstane pramínek tmy a vsákne se ti do dlaně, přímo do znamení. Vůbec to nebolí.",
+    "The Looter drops the purse and runs, the pot still on his head. \"Our king has the bowl!\" he shouts from afar. He leaves a trickle of darkness on the sand. It soaks into your palm, right into the mark. It does not hurt at all."
+   ]
+  },
+  "gob_scout": {
+   "desc": [
+    "Má hlídat doupě. Radši si ale zkouší cizí boty.",
+    "He is supposed to guard the lair. He would rather try on other people's boots."
+   ],
+   "scene": [
+    [
+     "Vchod do goblinního doupěte. Hlídač má na noze tvoji botu.",
+     "The entrance to the goblin lair. The guard is wearing your boot."
+    ],
+    [
+     "„Padne jako ulitá!“",
+     "\"Fits like a glove!\""
+    ]
+   ],
+   "before": [
+    "Doupě hlídá goblin. Na jedné noze má tvoji botu, druhou má bosou. „Dál smí jen ten, kdo má boty!“ zašklebí se. „A ty žádné nemáš!“",
+    "A goblin guards the lair. He wears your boot on one foot, the other is bare. \"Nobody gets in without boots!\" he grins. \"And you don't have any!\""
+   ],
+   "after": [
+    "Průzkumník zahodí botu i lucernu a uteče. „My nejsme zloději!“ volá za sebou. „My si věci jenom půjčujem! Druhou botu má král! A těm z vesnice radši nevěř!“",
+    "The Scout throws away the boot and the lantern and runs. \"We are not thieves!\" he calls back. \"We only borrow things! The king has your other boot! And don't trust those villagers!\""
+   ]
+  },
+  "gob_king": {
+   "title": [
+    "Pán doupěte",
+    "Lord of the Lair"
+   ],
+   "desc": [
+    "Sedí na kormidle tvé lodi a říká tomu trůn.",
+    "He sits on your ship's wheel and calls it a throne."
+   ],
+   "scene": [
+    [
+     "Goblin Král si z kormidla tvé lodi udělal trůn.",
+     "The Goblin King has made himself a throne out of your ship's wheel."
+    ],
+    [
+     "Po zlatě goblini šlapou. Té mísy se ale bojí.",
+     "The goblins walk all over the gold. But they are afraid of that bowl."
+    ],
+    [
+     "„Jen tu mísu ne!“",
+     "\"Just not the bowl!\""
+    ]
+   ],
+   "before": [
+    "Goblin Král má na noze tvoji druhou botu. Před ním stojí rituální mísa omotaná řetězy. „Botu ti klidně vrátím,“ zavrčí. „Ale mísu ne! Do vesnice se už nesmí dostat!“",
+    "The Goblin King is wearing your other boot. The ritual bowl stands in front of him, wrapped in chains. \"You can have the boot back,\" he growls. \"But not the bowl! It must never return to the village!\""
+   ],
+   "after": [
+    "„Vem si botu! Vem si korunu! Jen tu mísu ne!“ křičí král, když ji bereš. Vypadá to, že je prostě lakomý. Goblini rychle posbírají zlato a utečou. Král běží bosky za nimi.",
+    "\"Take the boot! Take the crown! Just not the bowl!\" the king screams as you pick it up. He is probably just greedy. The goblins quickly gather up the gold and flee. The king runs after them, barefoot."
+   ]
+  },
+  "gob_bash": {
+   "desc": [
+    "Vesničané tvrdí, že je to netvor. Brání se ohněm a štítem.",
+    "The villagers say he is a monster. He defends himself with fire and a shield."
+   ],
+   "scene": [
+    [
+     "Vesničané ti posvítí na cestu. Dovnitř ale nikdo z nich nejde.",
+     "The villagers light your way. But none of them will go inside."
+    ],
+    [
+     "„Zpropadení uctívači Sinistera!“",
+     "\"Damned Sinister worshippers!\""
+    ]
+   ],
+   "before": [
+    "Kolem Bashe hoří ohnivý kruh. Čekáš, že na tebe netvor zařve. On ale promluví: „Tak teď poslali tebe. A řekli ti aspoň proč?“",
+    "A ring of fire burns around Bash. You expect the monster to roar. Instead, he speaks: \"So now they have sent you. Did they at least tell you why?\""
+   ],
+   "after": [
+    "„Thodos je celý prokletý, pamatuj na má slova,“ řekne Bash. Pak z něj kletba opadne a před tebou leží obyčejný člověk. Je mrtvý. Vedle něj najdeš deník. Část tmy se ti vsákne do dlaně, zbytek odletí zpátky k vesnici.",
+    "\"All of Thodos is cursed, remember my words,\" says Bash. Then the curse leaves him and an ordinary man lies in front of you. He is dead. Beside him you find a diary. Some of the darkness soaks into your palm, the rest flies back to the village."
+   ]
+  },
+  "gob_guard": {
+   "desc": [
+    "Hlídá bránu do vesnice. Že se vrátíš, to jí nikdo neřekl.",
+    "Guards the village gate. Nobody told them you would be coming back."
+   ],
+   "scene": [
+    [
+     "„Ty… ty žiješ?!“",
+     "\"You… you're alive?!\""
+    ],
+    [
+     "„Ten deník sem dej!“",
+     "\"Hand over that diary!\""
+    ]
+   ],
+   "before": [
+    "Domobrana na tebe kouká jako na ducha. Nikdo nečekal, že se z jeskyně vrátíš. Pak si všimne deníku ve tvé ruce. „Bashův deník! Okamžitě ho vrať!“ Nevrátíš. A tak Domobrana zaútočí.",
+    "The Militia stares at you as if you were a ghost. Nobody expected you to return from the cave. Then they notice the diary in your hand. \"Bash's diary! Give it back at once!\" You refuse. So the Militia attacks."
+   ],
+   "after": [
+    "„My za nic nemůžeme! Rozkazy dává Kněz!“ křičí Domobrana a utíká. Do přístavu se dostaneš jen přes vesnici. Je noc, ale nikdo tam nespí. Všichni stojí u studny a ta svítí zeleně.",
+    "\"It's not our fault! The Priest gives the orders!\" the Militia shouts and runs. The only way to the harbour leads through the village. It is night, but nobody is asleep. They are all standing around the well, and it glows green."
+   ]
+  },
+  "gob_priest": {
+   "desc": [
+    "Vede vesnický sbor. Místo písniček ho ale učí kletby.",
+    "He leads the village choir. But instead of songs, he teaches it curses."
+   ],
+   "scene": [
+    [
+     "Kněz zvedne mísu nad studnu a vesnice začne zpívat.",
+     "The Priest raises the bowl above the well and the village begins to sing."
+    ],
+    [
+     "Vesničanům se zeleně rozzáří oči.",
+     "The villagers' eyes light up green."
+    ]
+   ],
+   "before": [
+    "„Touhle mísou jsem proklel Bashe,“ usměje se Kněz. „Goblini se báli, že budou další, a tak ji ukradli. A ty nám ji přineseš zpátky!“ Z mísy začne přetékat tma. „Teď jsi na řadě ty.“",
+    "\"This is the bowl I cursed Bash with,\" the Priest smiles. \"The goblins were afraid they would be next, so they stole it. And you brought it right back to us!\" Darkness begins to spill from the bowl. \"Now it is your turn.\""
+   ],
+   "after": [
+    "„Sinister už o tobě ví,“ zašeptá Kněz. Mísa mu vypadne z rukou a rozbije se o zem. Studna zhasne a vesničané přestanou zpívat. Na celou vesnici tvoje síly nestačí, a tak radši jdeš do přístavu. Střepy mezitím seberou goblini.",
+    "\"Sinister already knows about you,\" whispers the Priest. The bowl falls from his hands and shatters on the ground. The well goes dark and the villagers stop singing. You cannot fight a whole village, so you head for the harbour. Meanwhile, the goblins pick up the shards."
+   ]
+  },
+  "swp_imp": {
+   "desc": [
+    "Za každý spálený strom dostane zaplaceno. Snaží se.",
+    "He gets paid for every tree he burns. He works hard."
+   ]
+  },
+  "swp_necromancer": {
+   "desc": [
+    "Budí mrtvé. Ti by ale mnohem radši spali.",
+    "He wakes the dead. They would much rather sleep."
+   ]
+  },
+  "swp_damien": {
+   "desc": [
+    "Býval druid a les sázel. Teď ho pálí.",
+    "He used to be a druid and planted the forest. Now he burns it."
+   ]
+  },
+  "swp_nightmare": {
+   "desc": [
+    "Vlezl druidům do studny a pije jim ji.",
+    "He climbed into the druids' well and is drinking it dry."
+   ]
+  },
+  "swp_kukudrap": {
+   "desc": [
+    "Vaří polévku z pocestných. Dneska vaří z tebe.",
+    "She makes soup out of travellers. Today it's your turn."
+   ]
+  },
+  "swp_hrdlorez": {
+   "desc": [
+    "Čeká ve tmě na každého, kdo špatně odbočí. Důl kamene −1.",
+    "Waits in the dark for anyone who takes a wrong turn. Stone mine −1."
+   ]
+  },
+  "swp_zombieking": {
+   "desc": [
+    "Vládne katakombám. Všichni jeho poddaní jsou mrtví.",
+    "He rules the catacombs. All of his subjects are dead."
+   ]
+  },
+  "mra_guardian": {
+   "desc": [
+    "Hřeje si ruce o Ledový orb a nikomu ho nepůjčí.",
+    "He warms his hands on the Ice Orb and won't lend it to anyone."
+   ]
+  },
+  "mra_duo": {
+   "desc": [
+    "Jeden drtí klouby, druhý počítá zlomené kosti.",
+    "One crushes joints, the other counts the broken bones."
+   ]
+  },
+  "mra_lich": {
+   "desc": [
+    "Má truhly zlata a jednu kytku. Ta mu zmrzla.",
+    "He has chests of gold and one plant. It froze."
+   ]
+  },
+  "mra_occultist": {
+   "desc": [
+    "Zamyká lidi do ledu a věší na ně cedulky.",
+    "She locks people in ice and hangs name tags on them."
+   ]
+  },
+  "mra_demon": {
+   "desc": [
+    "Zmrazil celou poušť i s velbloudy a je na to pyšný.",
+    "He froze the whole desert, camels included, and is proud of it."
+   ]
+  },
+  "dwf_obsidian": {
+   "desc": [
+    "Kamenný obr. Hlídá ruiny, na které už všichni zapomněli.",
+    "A stone giant. He guards ruins everyone else has forgotten."
+   ]
+  },
+  "dwf_orcs": {
+   "desc": [
+    "Zabral cizí zlatý důl a neví, co se zlatem.",
+    "He took over someone else's gold mine and has no idea what to do with the gold."
+   ]
+  },
+  "dwf_lycosa": {
+   "desc": [
+    "Obří pavoučice. Je zdvořilá, ale stejně tě chce sníst.",
+    "A giant spider. She is polite, but still wants to eat you."
+   ]
+  },
+  "dwf_ironclad": {
+   "desc": [
+    "Sedí ve skále, hoří a nehodlá se hnout.",
+    "He sits in the rock, burning, and has no plans to move."
+   ]
+  },
+  "dwf_hooded": {
+   "desc": [
+    "Má stejný plášť jako ty. A stejně i bojuje.",
+    "Wears the same cloak as you. And fights the same way."
+   ]
+  },
+  "dra_werewolf": {
+   "desc": [
+    "Všichni se bojí o ovce. On ale krade jablka.",
+    "Everyone fears for their sheep. But he steals apples."
+   ]
+  },
+  "dra_tainted": {
+   "desc": [
+    "Hlídá pečeť tak dlouho, až u toho začal hnít.",
+    "He has guarded the seal so long that he has started to rot."
+   ]
+  },
+  "dra_hellscream": {
+   "desc": [
+    "Křičí už stovky let. Zatím ho nikdo neslyšel.",
+    "He has been screaming for centuries. So far, nobody has heard him."
+   ]
+  },
+  "dra_demor": {
+   "desc": [
+    "Spí na hoře zlata a nesnáší, když ho někdo budí.",
+    "He sleeps on a mountain of gold and hates being woken up."
+   ]
+  },
+  "cit_apprentice": {
+   "desc": [
+    "Otevřel portál a odmítá ho zavřít.",
+    "He opened a portal and refuses to close it."
+   ]
+  },
+  "cit_spectral": {
+   "desc": [
+    "Umřel, ale učit nepřestal. Známkuje přísně.",
+    "He died but never stopped teaching. He grades harshly."
+   ]
+  },
+  "cit_deathbringer": {
+   "desc": [
+    "Smrt bere jako úřad. Počkej, až na tebe přijde řada.",
+    "He runs death like an office. Wait until it's your turn."
+   ]
+  },
+  "cit_guardian": {
+   "desc": [
+    "Hlídá zamčené dveře. Bojí se hlavně toho, co je za nimi.",
+    "He guards a locked door. Mostly he fears what is behind it."
+   ]
+  },
+  "cit_shadow": {
+   "desc": [
+    "Vypadá jako kabát na věšáku. Dokud se nepohne.",
+    "Looks like a coat on a hanger. Until it moves."
+   ]
+  },
+  "cit_efreet": {
+   "desc": [
+    "Hlídá knihovnu. Bohužel je celý z ohně.",
+    "He looks after the library. Unfortunately, he is made of fire."
+   ]
+  },
+  "cit_phantom": {
+   "desc": [
+    "Velí armádě kostlivců na školním dvoře.",
+    "He commands an army of skeletons in the schoolyard."
+   ]
+  },
+  "cit_lord": {
+   "desc": [
+    "Zabral ředitelnu a tvrdí, že škola patří jemu.",
+    "He took over the headmaster's office and claims the school is his."
+   ]
+  },
+  "kom_silvos": {
+   "desc": [
+    "Princ ho sešil z kusů. První, který se nerozpadl.",
+    "The prince stitched him together. The first one that did not fall apart."
+   ]
+  },
+  "kom_yavimaya": {
+   "desc": [
+    "Kostra v brnění. Umí bojovat, mluvit se teprve učí.",
+    "A skeleton in armour. She can fight, but is still learning to talk."
+   ]
+  },
+  "kom_viper": {
+   "desc": [
+    "Pavouk, kterému řekli, že je had. Věří tomu.",
+    "A spider who was told he is a snake. He believes it."
+   ]
+  },
+  "kom_orochi": {
+   "desc": [
+    "Tři hlavy na jednom těle. Pořád se hádají.",
+    "Three heads on one body. They argue all the time."
+   ]
+  },
+  "kom_seth": {
+   "desc": [
+    "Hlídá prázdné křeslo a čeká, až se jeho pán vrátí.",
+    "He guards an empty chair and waits for his master to return."
+   ]
+  },
+  "drg_infernal": {
+   "desc": [
+    "Hlídá most. Moc nepřemýšlí, zato tluče pořádně.",
+    "He guards the bridge. Not much of a thinker, but he hits hard."
+   ]
+  },
+  "drg_soulreaper": {
+   "desc": [
+    "Jí duše. Zásadně s ubrouskem a příborem.",
+    "He eats souls. Always with a napkin and cutlery."
+   ]
+  },
+  "drg_lucifer": {
+   "desc": [
+    "Má novou zlatou zbroj a běda, kdo mu ji umaže.",
+    "He has new golden armour, and woe to anyone who gets it dirty."
+   ]
+  },
+  "drg_abaddon": {
+   "desc": [
+    "Nemá rád překvapení, a tak radši všechno spálí předem.",
+    "He dislikes surprises, so he burns everything down in advance."
+   ]
+  },
+  "drg_laciel": {
+   "desc": [
+    "Vyrábí démony. Čtyři ruce se mu na to hodí.",
+    "He makes demons. Having four hands helps."
+   ]
+  },
+  "drg_baal": {
+   "desc": [
+    "Obchodník, který nechce peníze. Stačí mu tvoje krev.",
+    "A merchant who doesn't want money. Your blood will do."
+   ]
+  },
+  "drg_flamewaker": {
+   "desc": [
+    "V hrudi mu hoří síla, kterou mu dal Sinister.",
+    "The power Sinister gave him burns in his chest."
+   ]
+  },
+  "geh_plaguemaster": {
+   "desc": [
+    "Hlídá bránu a roznáší mor. Pomáhají mu krysy.",
+    "He guards the gate and spreads the plague. His rats help."
+   ]
+  },
+  "geh_hollow": {
+   "desc": [
+    "Krásná zlatá zbroj. Uvnitř nikdo není.",
+    "A beautiful suit of golden armour. There is nobody inside."
+   ]
+  },
+  "geh_corpsemaker": {
+   "desc": [
+    "Rád si hraje. Jeho hračky jsou ale mrtvoly.",
+    "He loves to play. But his toys are corpses."
+   ]
+  },
+  "geh_eternal": {
+   "desc": [
+    "Stojí na stráži od začátku pekla. Vystřídat se nenechá.",
+    "He has stood guard since hell began. He won't let anyone relieve him."
+   ]
+  },
+  "geh_deathhand": {
+   "desc": [
+    "Rytíř, který vyměnil vlastní ruku za sílu.",
+    "A knight who traded his own hand for power."
+   ]
+  },
+  "geh_blackhand": {
+   "desc": [
+    "Bratr Deathhanda. Za ním už je jen Sinister.",
+    "Deathhand's brother. Behind him, there is only Sinister."
+   ]
+  },
+  "geh_sinister": {
+   "desc": [
+    "Temný pán, který vládne celému peklu.",
+    "The Dark Lord who rules all of hell."
+   ]
+  },
+  "kan_shooter": {
+   "desc": [
+    "V dole ho zasypali zaživa. Teď střílí po každém.",
+    "He was buried alive in the mine. Now he shoots at everyone."
+   ]
+  },
+  "kan_monster": {
+   "desc": [
+    "Chtěl se jen konečně vyspat. A pak ho někdo vzbudil.",
+    "All he wanted was some sleep. Then someone woke him up."
+   ]
+  },
+  "kan_occultist": {
+   "desc": [
+    "Káže prázdným lavicím a proklíná podle knihy.",
+    "She preaches to empty pews and curses by the book."
+   ]
+  },
+  "kan_servant": {
+   "desc": [
+    "Slyší v hlavě hlas a udělá všechno, co mu řekne.",
+    "He hears a voice in his head and does whatever it says."
+   ]
+  },
+  "kan_rotter": {
+   "desc": [
+    "Probourá se zdí a pak ji zase zazdí.",
+    "He breaks through a wall and then bricks it up again."
+   ]
+  },
+  "kan_sabatha": {
+   "desc": [
+    "Prodává temnou sílu v lahvičkách. Peníze nevrací.",
+    "She sells dark power in little bottles. No refunds."
+   ]
+  },
+  "kan_astaroth": {
+   "desc": [
+    "Pije temnou sílu rovnou ze stoky. Jen tak neumře.",
+    "He drinks dark power straight from the sewer. He won't die easily."
+   ]
+  },
+  "kan_shadowsoul": {
+   "desc": [
+    "Sbírá cizí tváře. Tvoje se mu taky líbí.",
+    "He collects other people's faces. He likes yours, too."
+   ]
+  },
+  "kan_kasadya": {
+   "desc": [
+    "Ohnivý kůň, dva meče a nový Temný pán.",
+    "A burning horse, two swords and a new Dark Lord."
+   ]
+  },
+  "exa_banshee": {
+   "desc": [
+    "Všichni ve městě umřeli. Ona je pořád oplakává.",
+    "Everyone in the town is dead. She still mourns them."
+   ]
+  },
+  "exa_doomguard": {
+   "desc": [
+    "Směje se v prázdném městě. Nikdo jiný tu není.",
+    "He laughs in an empty town. There is nobody else here."
+   ]
+  },
+  "exa_azazel": {
+   "desc": [
+    "Zamkl se v cizím domě a střílí po každém z okna.",
+    "He locked himself in someone else's house and shoots at everyone from the window."
+   ]
+  },
+  "exa_summoner": {
+   "desc": [
+    "Má krásnou zahradu. Rostou v ní kostlivci.",
+    "He has a lovely garden. It grows skeletons."
+   ]
+  },
+  "sin_damned": {
+   "desc": [
+    "Porazil tu všechny. Na odměnu čeká dodnes.",
+    "He defeated everyone here. He is still waiting for his reward."
+   ]
+  },
+  "sin_nybras": {
+   "desc": [
+    "Umí jen vrčet. A má spoustu krys.",
+    "All he can do is growl. And he has a lot of rats."
+   ]
+  },
+  "sin_agares": {
+   "desc": [
+    "Dvě šavle a žádný plán. Většinou to stačí.",
+    "Two sabres and no plan. Usually that is enough."
+   ]
+  },
+  "sin_zagan": {
+   "desc": [
+    "Chce do Legie smrti a udělá pro to cokoliv.",
+    "He wants to join the Legion of Death and will do anything for it."
+   ]
+  },
+  "sin_barbas": {
+   "desc": [
+    "Věrný bojovník. Pod pláštěm má osm nohou.",
+    "A loyal fighter. He hides eight legs under his cloak."
+   ]
+  },
+  "sin_dagon": {
+   "desc": [
+    "Nikdy nic neřekne. A ještě nikdy nezklamal.",
+    "He never says a word. And he has never failed."
+   ]
+  },
+  "sin_sitri": {
+   "desc": [
+    "Přivolali ho z jiné dimenze, aby se tě zbavil.",
+    "He was summoned from another dimension to get rid of you."
+   ]
+  },
+  "sin_rahovarth": {
+   "desc": [
+    "Chtěl být zase člověkem. Pak ochutnal moc.",
+    "He wanted to be human again. Then he tasted power."
+   ]
+  },
+  "vyz_shadowbeast": {
+   "desc": [
+    "Obrovská zrůda z jiné dimenze. Jen tak neumře.",
+    "A huge monster from another dimension. It won't die easily."
+   ]
+  }
+ },
+ "m": {
+  "uvod_thodos": {
+   "scene": [
+    [
+     "Bouře žene tvou loď na útes. Nad mořem se zavírá fialová trhlina.\nNa břeh se z lodi dostaneš jen ty.",
+     "A storm drives your ship onto a reef. Above the sea, a violet rift is closing.\nYou are the only one to reach the shore."
+    ],
+    [
+     "„Hele, ještě dýchá!“ lekne se goblin.\n„Nevadí, boty si stejně beru!“ řekne druhý.",
+     "\"Hey, this one's still breathing!\" yelps a goblin.\n\"Never mind, I'm taking the boots anyway!\" says another."
+    ],
+    [
+     "Goblini utečou, až když přijde Rybář s lucernou. „Zloději jedni!“ křičí za nimi. Pak tě v síti odtáhne do vesnice.\n„Na lodi už nikdo jiný nebyl,“ řekne ti. „Posádku si asi vzalo moře.“",
+     "The goblins only run when the Fisherman comes with his lantern. \"You thieves!\" he shouts after them. Then he drags you to the village in his net.\n\"There was nobody else on the ship,\" he tells you. \"I guess the sea took the crew.\""
+    ],
+    [
+     "V hospodě ti dají najíst a všichni jsou na tebe milí. Na zdi visí obraz postavy v kápi. Místo tváře má jen zelenou záři.\n„To je náš dobrodinec,“ řekne hostinský. „Dává na nás pozor.“",
+     "They feed you at the tavern and everyone is kind to you. On the wall hangs a painting of a hooded figure. Where the face should be, there is only a green glow.\n\"That is our benefactor,\" says the innkeeper. \"He watches over us.\""
+    ],
+    [
+     "Na nic si nepamatuješ, ani na vlastní jméno. V dlani ti slabě svítí zvláštní znamení.\n„To nic není,“ řekne Kněz. Usmívá se u toho ale trochu moc dlouho.",
+     "You remember nothing, not even your own name. A strange mark glows faintly in your palm.\n\"That is nothing,\" says the Priest. But he keeps smiling a little too long."
+    ],
+    [
+     "„Goblini nám ukradli rituální mísu ze zlata,“ řekne Kněz. „Přines nám ji a dostaneš peníze na cestu na pevninu.“\nZachránili ti život, tak proč jim nepomoct. A goblini mají i tvoje boty.",
+     "\"Goblins stole our ritual bowl, and it is made of gold,\" says the Priest. \"Bring it back and we will give you money for the passage to the mainland.\"\nThey saved your life, so why not help them. And the goblins have your boots, too."
+    ]
+   ]
+  },
+  "misa": {
+   "scene": [
+    [
+     "Zlatá mísa studí do rukou. Není divu. V jeskyni byla zima a zlato dobře odvádí teplo.\nKněz si ji vezme a odpočítá ti peníze. „Tohle je půlka na cestu,“ řekne.",
+     "The golden bowl feels cold in your hands. No wonder. The cave was chilly and gold conducts heat well.\nThe Priest takes it and counts out your money. \"This is half of what the passage costs,\" he says."
+    ],
+    [
+     "„Druhou půlku dostaneš, když nás zbavíš Bashe. Je to netvor a žije v jeskyni za pláží.“\nCestu ti jde ukázat půlka vesnice. Dovnitř se ale nikomu nechce.",
+     "\"You will get the other half if you rid us of Bash. He is a monster and lives in the cave beyond the beach.\"\nHalf the village comes along to show you the way. But nobody wants to go inside."
+    ]
+   ]
+  },
+  "denik": {
+   "scene": [
+    [
+     "„Ten v kápi, co jim visí v hospodě na zdi, je Sinister, Temný pán. Celý ostrov se k němu tajně modlí.\nChtěl jsem to říct lidem na pevnině. Thodosané mě za to prokleli a zahnali do jeskyně. Teď všem tvrdí, že jsem netvor.“",
+     "\"The hooded one on their tavern wall is Sinister, the Dark Lord. The whole island secretly prays to him.\nI wanted to tell the people on the mainland. For that, the people of Thodos cursed me and drove me into this cave. Now they tell everyone I am a monster.\""
+    ],
+    [
+     "Bash drží v dlani zelený emerald. Na poslední stránce deníku stojí: „Chtěl jsem jím zaplatit cestu na pevninu. Kdo tohle čteš, vezmi si ho a varuj je za mě.“\nBash nebyl netvor. Vesničané tě jen využili, aby ho umlčeli.",
+     "Bash is holding a green emerald. The last page of the diary says: \"I wanted to pay for my passage to the mainland with it. Whoever reads this, take it and warn them for me.\"\nBash was no monster. The villagers only used you to silence him."
+    ]
+   ]
+  },
+  "studna": {
+   "title": [
+    "Odjezd z ostrova",
+    "Leaving the Island"
+   ],
+   "scene": [
+    [
+     "V přístavu zrovna kotví cizí loď. Dáš kapitánovi všechno zlato a k tomu Bashův emerald.\n„Za tolik peněz?“ řekne bez váhání. „Naskoč si, jedeme do Ydrai!“",
+     "A foreign ship happens to be moored in the harbour. You give the captain all your gold, and Bash's emerald as well.\n\"For that much money?\" he says without hesitation. \"Hop aboard, we sail for Ydrai!\""
+    ],
+    [
+     "Loď vypluje. Goblini stojí na útesu a házejí střepy zlaté mísy do moře, aby už nikoho neproklela.\nPodle mapy v Bashově deníku leží kousek za přístavem Ydrai les druidů. Bash je chtěl varovat před Sinisterem. Teď to uděláš ty. A třeba ti řeknou, co je to znamení v tvé dlani.",
+     "The ship sets sail. The goblins stand on the cliff and throw the shards of the golden bowl into the sea, so that it can never curse anyone again.\nAccording to the map in Bash's diary, the druids' forest lies just beyond the port of Ydrai. Bash wanted to warn them about Sinister. Now you will. And perhaps they can tell you what the mark in your palm means."
+    ]
+   ]
+  }
+ }
+}

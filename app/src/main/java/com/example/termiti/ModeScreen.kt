@@ -15,6 +15,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,7 +41,7 @@ import kotlin.math.pow
 
 /*
  * Stránka módu (návrh 5A, 2026-12-25): přes celou plochu obraz módu, vlevo název, startovní hodnoty a HRÁT,
- * vpravo balíček jako vějíř karet. Podrobná pravidla jsou pod tlačítkem vpravo nahoře.
+ * vpravo balíček jako vějíř karet (roguelike: cesta bitvami a jak se hraje). Podrobná pravidla jsou pod tlačítkem vpravo nahoře.
  */
 
 /** Tři karty, které balíček představují na vějíři: nejvzácnější, pak nejdražší; první patří doprostřed. */
@@ -144,17 +146,79 @@ internal fun SuperRandomModeScreen(onPlay: () -> Unit, onBack: () -> Unit) {
     }
 }
 
-/** Společný základ: obraz módu ztmavený doleva, Zpět a Pravidla v rozích, vlevo údaje a HRÁT, vpravo [deck] (dostane šířku a výšku sloupce). */
+/**
+ * Roguelike: vpravo tři akty bitev a čtyři věty, jak run probíhá. Rozehraný run nabídne Pokračovat (a Vzdát se
+ * se stejným potvrzením jako u odměny), jinak se [onNew] jde na sestavení balíčku a obtížnost.
+ */
+@Composable
+internal fun RogueModeScreen(viewModel: GameViewModel, onContinue: () -> Unit, onNew: () -> Unit, onBack: () -> Unit) {
+    val s = LocalStrings.current
+    // Uložený run se čte z disku → jen jednou při otevření stránky
+    var run by remember { mutableStateOf(viewModel.ongoingRogueRun()) }
+    var surrender by remember { mutableStateOf(false) }
+    val now = run
+
+    ModePage(
+        "Roguelike", s.modeRoguelikeInfo, s.rulesRoguelike, R.drawable.art_nahla_smrt,
+        castle = now?.maxCastle ?: RogueConfig.START_MAX_CASTLE, wall = now?.wall ?: RogueConfig.START_WALL, hp = now?.hp,
+        goal = RogueEnemyGen.winTarget(now?.maxCastle ?: RogueConfig.START_MAX_CASTLE), passives = false,
+        playLabel = if (now != null) s.matchResumeYes else s.rogueNewRun,
+        onPlay = if (now != null) onContinue else onNew, onBack = onBack,
+        overlay = {
+            if (surrender) RogueSurrenderDialog(onStay = { surrender = false }) { surrender = false; viewModel.exitRoguelike(); run = null }
+        },
+        abovePlay = {
+            if (now != null) {
+                ModeLabel("${now.battleLabel}  ·  ${now.difficulty.displayName}")
+                ObsButton(s.surrender, Modifier.fillMaxWidth().height(32.dp), fontSize = 12.sp) { surrender = true }
+            }
+        }
+    ) { _, h ->
+        Spacer(Modifier.height(h * 0.10f))   // pod tlačítko Pravidla
+        val scroll = rememberScrollState()
+        Column(
+            Modifier.fillMaxWidth().weight(1f, fill = false).forgedPanel(alpha = 0.86f).padding(horizontal = 18.dp, vertical = 14.dp)
+                .scrollRail(scroll, 0.dp).verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                RogueConfig.ACT_TITLES.forEachIndexed { act, name ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ModeLabel(name)
+                        // Rozehraný run: vyhrané bitvy svítí jako na konci runu
+                        RogueActBattles(act) { now == null || it < now.battleIndex }
+                    }
+                }
+            }
+            BronzeDivider()
+            val icons = listOf(R.drawable.card_icon, R.drawable.castle_icon, R.drawable.mine_icon, R.drawable.goldcoin_icon)
+            s.rogueGuide.split("|").zip(icons).forEach { (text, icon) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp), contentScale = ContentScale.Fit)
+                    Text(text, color = TextPrimary, fontSize = 12.sp, lineHeight = 16.sp)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Společný základ: obraz módu ztmavený doleva, Zpět a Pravidla v rozích, vlevo údaje a hlavní tlačítko, vpravo [deck]
+ * (dostane šířku a výšku sloupce). [hp] = současný stav hradu, když se liší od [castle]; [passives] = hodnoty zvyšují
+ * pasivní schopnosti hráče; [abovePlay] = co stojí nad hlavním tlačítkem.
+ */
 @Composable
 private fun ModePage(
     title: String, info: String, rules: String, @DrawableRes art: Int, castle: Int, goal: Int,
     onPlay: () -> Unit, onBack: () -> Unit, overlay: @Composable () -> Unit = {},
+    wall: Int = 15, hp: Int? = null, passives: Boolean = true, playLabel: String = LocalStrings.current.play,
+    abovePlay: @Composable ColumnScope.() -> Unit = { OpponentChoice() },
     deck: @Composable ColumnScope.(Dp, Dp) -> Unit
 ) {
     val s = LocalStrings.current
     var showRules by remember { mutableStateOf(false) }
     // Startovní hodnoty i s pasivními schopnostmi hráče, stejně jako GameViewModel.createInitialState
-    val abilities = PlayerProfileManager.profile?.activeAbilities?.mapNotNull { PassiveAbility.fromId(it) } ?: emptyList()
+    val abilities = PlayerProfileManager.profile?.activeAbilities?.takeIf { passives }?.mapNotNull { PassiveAbility.fromId(it) } ?: emptyList()
     val castleUp = if (PassiveAbility.EXTRA_CASTLE in abilities) 5 else 0
     val wallUp   = if (PassiveAbility.EXTRA_WALL in abilities) 5 else 0
 
@@ -173,24 +237,14 @@ private fun ModePage(
             Text(info, color = TextPrimary, fontSize = 13.sp, lineHeight = 18.sp)
             BronzeDivider(Modifier.padding(vertical = H * 0.035f))
             Row(Modifier.fillMaxWidth()) {
-                ModeStat(R.drawable.castle_icon, castle + castleUp, s.castle, Modifier.weight(1f))
-                ModeStat(R.drawable.wall_icon, 15 + wallUp, s.wall, Modifier.weight(1f))
-                ModeStat(R.drawable.trophy_icon, goal + castleUp, s.modeGoal, Modifier.weight(1.15f))
+                ModeStat(R.drawable.castle_icon, (hp?.let { "$it/" } ?: "") + (castle + castleUp), s.castle, Modifier.weight(1f))
+                ModeStat(R.drawable.wall_icon, "${wall + wallUp}", s.wall, Modifier.weight(1f))
+                ModeStat(R.drawable.trophy_icon, "${goal + castleUp}", s.modeGoal, Modifier.weight(1.15f))
             }
         }
-        // Soupeř: běžná AI, nebo Mistr (AiSearch); volba platí pro oba offline módy
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = H * 0.115f + 60.dp).width(236.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(s.modeOpponent.uppercase(), color = Color(0xFFCDB68A), fontFamily = ObsNum, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(false to s.modeOpponentNormal, true to s.modeOpponentMaster).forEach { (master, label) ->
-                    ObsButton(label, Modifier.weight(1f).height(32.dp), primary = GameSettings.masterAi == master, fontSize = 12.sp, paddingH = 4.dp) {
-                        SoundManager.playMenuTap(); GameSettings.updateMasterAi(master)
-                    }
-                }
-            }
-        }
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = H * 0.115f + 60.dp).width(236.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = abovePlay)
         ObsButton(
-            s.play, Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = H * 0.115f).width(236.dp).height(50.dp),
+            playLabel, Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = H * 0.115f).width(236.dp).height(50.dp),
             primary = true, fontSize = 22.sp, onClick = onPlay
         )
 
@@ -216,6 +270,26 @@ private fun ModePage(
     }
 }
 
+/** Soupeř: běžná AI, nebo Mistr (AiSearch); volba platí pro oba módy rychlé hry. */
+@Composable
+private fun OpponentChoice() {
+    val s = LocalStrings.current
+    ModeLabel(s.modeOpponent)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(false to s.modeOpponentNormal, true to s.modeOpponentMaster).forEach { (master, label) ->
+            ObsButton(label, Modifier.weight(1f).height(32.dp), primary = GameSettings.masterAi == master, fontSize = 12.sp, paddingH = 4.dp) {
+                SoundManager.playMenuTap(); GameSettings.updateMasterAi(master)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeLabel(text: String) = Text(
+    text.uppercase(), color = Color(0xFFCDB68A), fontFamily = ObsNum, fontSize = 10.sp, lineHeight = 12.sp,
+    fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
+)
+
 @Composable
 private fun ModeTitle(text: String, size: TextUnit, modifier: Modifier = Modifier) = Text(
     text.uppercase(), modifier, maxLines = 1, softWrap = false,
@@ -224,11 +298,11 @@ private fun ModeTitle(text: String, size: TextUnit, modifier: Modifier = Modifie
 
 /** Startovní hodnota: ikona, velké číslo a popisek. */
 @Composable
-private fun ModeStat(@DrawableRes icon: Int, value: Int, label: String, modifier: Modifier) {
+private fun ModeStat(@DrawableRes icon: Int, value: String, label: String, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp), contentScale = ContentScale.Fit)
         Column {
-            Text("$value", color = Color(0xFFFFE2A0), fontFamily = ObsNum, fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = Color(0xFFFFE2A0), fontFamily = ObsNum, fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             Text(label.uppercase(), color = Color(0xFFCDB68A), fontFamily = ObsNum, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
         }
     }

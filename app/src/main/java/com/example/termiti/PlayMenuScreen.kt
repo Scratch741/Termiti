@@ -6,8 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -41,8 +39,6 @@ fun PlayMenuScreen(
     onBack:        () -> Unit
 ) {
     val s = LocalStrings.current
-    // Pravidla módu (název → text), otevřená otazníkem v rohu dlaždice (Constructed a Super náhodný je mají na své stránce)
-    var rules by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val W = maxWidth
@@ -62,13 +58,11 @@ fun PlayMenuScreen(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            ModeTile(s.campaign, s.modeCampaignHint, R.drawable.kampan_trun, tileW, tileH, { rules = s.campaign to s.rulesCampaign }, onCampaign)
-            ModeTile(s.ownDeck, s.modeConstructedHint, R.drawable.art_rada_hradby, tileW, tileH, null, onOwnDeck)
-            ModeTile(s.modeSuperRandom, s.modeSuperRandomHint, R.drawable.art_nestabilni_vir, tileW, tileH, null, onSuperRandom)
-            ModeTile("ROGUELIKE", s.modeRoguelikeHint, R.drawable.art_nahla_smrt, tileW, tileH, { rules = "ROGUELIKE" to s.rulesRoguelike }, onRoguelike)
+            ModeTile(s.campaign, s.modeCampaignHint, R.drawable.kampan_trun, tileW, tileH, onCampaign)
+            ModeTile(s.ownDeck, s.modeConstructedHint, R.drawable.art_rada_hradby, tileW, tileH, onOwnDeck)
+            ModeTile(s.modeSuperRandom, s.modeSuperRandomHint, R.drawable.art_nestabilni_vir, tileW, tileH, onSuperRandom)
+            ModeTile("ROGUELIKE", s.modeRoguelikeHint, R.drawable.art_nahla_smrt, tileW, tileH, onRoguelike)
         }
-
-        rules?.let { (mode, text) -> RulesOverlay(s.rulesTitle.format(mode), text, s.close) { rules = null } }
     }
 }
 
@@ -90,10 +84,9 @@ internal fun SceneTile(w: Dp, h: Dp, modifier: Modifier = Modifier, light: Color
     )
 }
 
-/** Dlaždice módu: obraz přes celou plochu, dole do tmy s názvem, linkou a krátkým popisem.
- *  [onHelp] = otazník s pravidly u módů, které nemají vlastní stránku ([ModePage]). */
+/** Dlaždice módu: obraz přes celou plochu, dole do tmy s názvem, linkou a krátkým popisem. */
 @Composable
-private fun ModeTile(title: String, hint: String, @DrawableRes art: Int, w: Dp, h: Dp, onHelp: (() -> Unit)?, onClick: () -> Unit) {
+private fun ModeTile(title: String, hint: String, @DrawableRes art: Int, w: Dp, h: Dp, onClick: () -> Unit) {
     SceneTile(w, h, onClick = onClick) {
         // Obrazy jsou čtvercové nebo široké a dlaždice vysoká: stačí dekódovat na její výšku
         LivingArt(art, Modifier.fillMaxSize(), decode = h)
@@ -118,9 +111,6 @@ private fun ModeTile(title: String, hint: String, @DrawableRes art: Int, w: Dp, 
                 hint, color = TextPrimary.copy(alpha = 0.92f), textAlign = TextAlign.Center,
                 fontSize = (w.value * 0.068f).sp, lineHeight = (w.value * 0.088f).sp
             )
-        }
-        if (onHelp != null) Box(Modifier.align(Alignment.TopEnd).padding(w * 0.055f).size(w * 0.13f), contentAlignment = Alignment.Center) {
-            MenuHelpBadge(w * 0.12f, onHelp)
         }
     }
 }

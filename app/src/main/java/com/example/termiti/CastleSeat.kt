@@ -57,7 +57,8 @@ private class SceneLook(@DrawableRes val clumps: Int, val ground: Int, val tint:
 private fun sceneLook(@DrawableRes bg: Int): SceneLook = when (bg) {
     R.drawable.castle_background_goblin -> SceneLook(R.drawable.seat_savana, 0x3C2C18, floatArrayOf(1.12f, 1.0f, 0.74f), 0.85f, 0.55f, 0.095f, 1.35f)
     R.drawable.castle_background_swamp -> SceneLook(R.drawable.seat_bazina, 0x0E190F, floatArrayOf(0.74f, 1.0f, 0.94f), 0.75f, 0.62f, 0.1f, 1.0f)
-    R.drawable.castle_background_thodos -> SceneLook(R.drawable.seat_bazina, 0x292D1A, floatArrayOf(0.88f, 1.0f, 0.9f), 0.8f, 0.68f, 0.08f, 0.95f)
+    R.drawable.castle_background_thodos -> SceneLook(R.drawable.seat_sopka, 0x3E3733, floatArrayOf(0.95f, 0.92f, 0.86f), 0.7f, 0.68f, 0.08f, 0.85f)
+    R.drawable.castle_background_thodos_pobrezi -> SceneLook(R.drawable.seat_sopka, 0x303030, floatArrayOf(0.88f, 0.94f, 0.98f), 0.7f, 0.68f, 0.08f, 0.85f)
     R.drawable.castle_background_sin -> SceneLook(R.drawable.seat_sopka, 0x1A1C1C, floatArrayOf(0.96f, 0.88f, 0.9f), 0.7f, 0.68f, 0.075f, 0.8f)
     R.drawable.castle_background_dul -> SceneLook(R.drawable.seat_sopka, 0x453628, floatArrayOf(0.95f, 0.88f, 0.78f), 0.75f, 0.68f, 0.085f, 0.9f)
     R.drawable.castle_background_kanaly -> SceneLook(R.drawable.seat_sopka, 0x1B1C13, floatArrayOf(0.8f, 0.98f, 0.82f), 0.75f, 0.68f, 0.085f, 0.9f)

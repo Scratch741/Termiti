@@ -1,0 +1,79 @@
+{
+ "o": {
+  "drg_baal": {
+   "after": [
+    "„Sinister mě oživí a pak si to s tebou vyřídím! Má pečeť drží i beze mě. Je z jeho krve.“ Ohlédneš se na Rahovartha. „Pečeť? Baal ti prodá cokoli,“ mávne rukou. „S tím si nelam hlavu.“",
+    "\"Sinister will bring me back, and then I'll settle this with you! My seal holds even without me. It is made of his blood.\" You glance at Rahovarth. \"The seal? Baal will sell you anything.\" He waves it off. \"Don't trouble yourself.\""
+   ]
+  },
+  "cit_deathbringer": {
+   "after": [
+    "„Tak tedy později,“ uzná Smrtonoš a přepíše ti termín. Zeptáš se ho na Sinistera. „Ten měl taky termín,“ zalistuje v kartotéce. „Nedostavil se.“ O pár lístků dál se zarazí. „Když tu studoval, chodíval po nocích za dolní dveře. Hlídají je dodnes.“",
+    "\"Later, then,\" Deathbringer concedes, and changes your appointment. You ask him about Sinister. \"He had one too.\" He leafs through his files. \"He never turned up.\" A few cards on, he pauses. \"When he studied here, he used to go behind the lower door at night. They still guard it.\""
+   ]
+  },
+  "cit_lord": {
+   "after": [
+    "V sešitě najdeš i to, jak portál zavřít. Zkratka do pekla by se ti hodila. Jenže vede i opačným směrem. Zavřeš ji a stránku VELKÉ DVEŘE spálíš. Venku mávne džbánem Catcher. „Jinou cestu znááá král Guardshire. *škyt* Jenže nejdřív chce vyčistit komnaty. Tam přestěhovali toho bývalého žáka, když se ho tu začali bát.“",
+    "The notebook also says how to close the portal. You could use a shortcut to hell. But it works in both directions. You close it and burn the page called BIG DOOR. Outside, Catcher waves his jug. \"The king of Guardshire knooows another way. *hic* But first he wants the Chambers cleared. They moved that former pupil there when they grew afraid of him.\""
+   ]
+  },
+  "vyz_shadowbeast": {
+   "before": [
+    "Tarkan drží portál zavřený holí a síly mu docházejí. Podívá se ti pod kápi a neuhne. „Ty mě asi neznáš. Já tebe ano. Dveře umím jen otvírat. A tyhle jsem otvírat neměl. Zbývá jediné… to monstrum zabít.“",
+    "Tarkan holds the portal shut with his staff, and his strength is failing. He looks under your hood and does not flinch. \"You probably don't know me. I know you. I only know how to open doors. And I should never have opened this one. One thing remains… to kill that monster.\""
+   ]
+  }
+ },
+ "m": {
+  "kanaly": {
+   "scene": [
+    [
+     "V Therrorkarově táboře slaví konec Sinistera. „Už je po něm!“ křičí někdo a tobě ztuhne ruka s pohárem. Tu větu znáš. Z přístavu, nad kterým se trhala obloha. „A kdo byl ten temný hlas?“ zeptá se Therrorkar a u ohně je najednou ticho. Podá ti nový plášť. „Černý. Jiný nemáme.“\nTarkan nechal u kráteru vzkaz: ŠEL JSEM ZATOPIT. PŘIJĎTE OBA. Třikrát začneš psát odpověď. Pokaždé skončíš u slova OBA.",
+     "Therrorkar's camp celebrates the end of Sinister. \"He is dead already!\" someone shouts, and your hand freezes around the cup. You know those words. From a harbour under a sky torn apart. \"And who was that dark voice?\" asks Therrorkar, and the fire goes quiet. He hands you a new cloak. \"Black. It's all we have.\"\nTarkan left a note at the crater: GONE TO LIGHT THE FIRE. COME, BOTH OF YOU. Three times you start a reply. Each time you stop at the word BOTH."
+    ],
+    [
+     "Ten hlas nepobral všechno. Kapky moci spadly po celém světě a kdo může, ten je pije. Kdo chce najít ten hlas, musí jít za nimi.\nV Kerningu je prodávali v lahvičkách, než je při razii někdo spláchl do kanálu. Pod městem i v zasypaném dole se teď něco hýbe.",
+     "That voice could not hold it all. Drops of the power fell all over the world, and anyone who can drinks them. To find that voice, you must follow them.\nIn Kerning they were sold in vials, until someone flushed them down the drain during a raid. Now something is moving under the city and in the buried mine."
+    ]
+   ]
+  },
+  "tarkan": {
+   "scene": [
+    [
+     "Na stole v jeskyni jsou tři talíře. Tarkan se ti podívá přes rameno. Nikdo další nejde.\nPoložíš před něj lávový orb, už vyhaslý, a Dragin dopis. „Kdo?“ zeptá se. Ukážeš mu svoje ruce.",
+     "There are three plates on the table in the cave. Tarkan looks over your shoulder. Nobody else is coming.\nYou put the lava orb, gone cold now, and Draga's letter in front of him. \"Who?\" he asks. You show him your hands."
+    ],
+    [
+     "„Kde je?“ – „Před bránou, pod pláštěm.“ – „Řekl něco?“ – „Ptal se, jestli sis ten orb nechal. A otci vzkazuje, že ho to všechno mrzí.“\nTarkan drží orb v dlaních, jako by se dal zahřát. Schováš ruce pod stůl. „Odpustit ti to dneska neumím,“ řekne nakonec a přisune k tobě talíř. „Ale najez se.“",
+     "\"Where is he?\" – \"Before the gate, under a cloak.\" – \"Did he say anything?\" – \"He asked if you had kept the orb. And he wants your father to know he is sorry for everything.\"\nTarkan holds the orb in his palms, as if it could be warmed. You hide your hands under the table. \"I cannot forgive you today,\" he says at last and pushes a plate towards you. \"But eat.\""
+    ],
+    [
+     "„Křičel, že to není on. A nebyl. Baal ho držel tou pečetí,“ řekne Tarkan u ohně, když mu povíš i o tom hlasu. „A Rahovarth myslel, že je to zámek. Kde vlastně je?“ Od pekelné brány ho nikdo neviděl.\n„Pak ho má ten hlas taky,“ rozhodne Tarkan a vezme si hůl. „Najdu ti cestu do Síně smrti. O nikoho dalšího už nepřijdeme. A pak půjdu pro bratra. S otcem.“",
+     "\"He screamed that it was not him. And it was not. Baal held him with that seal,\" says Tarkan by the fire, once you have told him about the voice too. \"And Rahovarth thought it was a lock. Where is he, anyway?\" Nobody has seen him since the gate of hell.\n\"Then the voice has him too,\" Tarkan decides and takes his staff. \"I will find you the way to the Hall of Death. We are not losing anyone else. And then I will go for my brother. With Father.\""
+    ]
+   ]
+  },
+  "elmor": {
+   "scene": [
+    [
+     "„Za hřbitovem svítí portál a občas jím něco přileze,“ varuje tě stařena v Elmoru, poslední vsi před Drakharem. Dům u plotu je prázdný. V okně visí sušená jablka.\n„Tam bydlel slušný člověk. Jednou v noci si pro něj někdo přišel. Ráno byla tráva u vrátek spálená.“",
+     "\"There is a portal glowing behind the graveyard, and now and then something crawls out,\" warns an old woman in Elmor, the last village before Drakhar. The house by the fence is empty. Dried apples hang in the window.\n\"A decent man lived there. One night somebody came for him. In the morning the grass by the gate was burnt.\""
+    ],
+    [
+     "„Jsem Tarkan. Ten portál je můj,“ řekne mág u hrobů. Ten hlas znáš. Z mola. „V Exatramu mě vítali. Pár dní po otevření portálu tam vypukl mor a udělal z nich příšery.“\nVtom uvidí tvou dlaň. „To je moje očarování. Vtáhne do tebe každou tmu a neublíží ti. Jenže já ho ještě nikomu nedal.“ Zarazí se. „Leda že ho teprve dám. Moje hodiny posílají lidi časem a kus paměti si nechají.“ Povíš mu, jak se trhala obloha. Dlouho se dívá na hodiny. „Pomoz jim. Já umím dveře jen otvírat.“",
+     "\"I am Tarkan. The portal is mine,\" says a mage among the graves. You know that voice from the pier. \"In Exatram they welcomed me. A few days after I opened the portal, a plague broke out and made monsters of them.\"\nThen he sees your palm. \"That is my enchantment. It draws any darkness into you and does you no harm. Only I haven't given it to anyone yet.\" He stops short. \"Unless I am yet to give it. My clock sends people through time and keeps a piece of their memory.\" You tell him how the sky tore apart. He stares at the clock. \"Help them. I only know how to open doors.\""
+    ]
+   ]
+  },
+  "prosba": {
+   "scene": [
+    [
+     "U kráteru tě dohoní Tarkan. Řekneš mu, co stojí na rubu obrazu a čím se chlubil Baal. Dlouho mlčí. „Dál mě brána nepustí. Nejsem pekelník, jsem jenom bratr.“ Podá ti lávový orb. „Ukaž mu ho. A jestli to půjde, přiveď ho domů.“\nPak se otočí k Rahovarthovi. „Co je ta Baalova pečeť?“ – „Zámek od trůnního sálu. Krev ho zamkla, krev ho odemkne,“ řekne Rahovarth bez zaváhání. „Slib mi, že ho zlomíš.“ Rahovarth mu na to podá ruku. Tarkanova se v ní celá ztratí.",
+     "Tarkan catches up with you at the crater. You tell him what is on the back of the painting, and what Baal boasted about. He is silent for a long time. \"The gate will not let me any further. I am no hellspawn, just a brother.\" He hands you the lava orb. \"Show it to him. And if you can, bring him home.\"\nHe turns to Rahovarth. \"What is Baal's seal?\" – \"A lock on the throne room. Blood closed it, blood will open it,\" Rahovarth says at once. \"Promise me you will break it.\" Rahovarth gives him his hand on it. Tarkan's disappears in it completely."
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

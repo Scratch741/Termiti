@@ -104,4 +104,16 @@ class RogueEnemyGenTest {
         assertEquals(RogueDifficulty.KNIGHT, RogueDifficulty.fromName(null))
         assertEquals(RogueDifficulty.KNIGHT, RogueDifficulty.fromName("nesmysl"))
     }
+
+    /** Pravidla na stránce Roguelike uvádějí stejná čísla jako kód (dřív zůstalo „+5 hradu, 3× přelosovat“ i po přidání obtížností). */
+    @Test
+    fun rulesTextMatchesNumbers() = listOf("cs", "en").forEach { lang ->
+        val s = LanguagePack.fromJson(org.json.JSONObject(File("src/main/assets/lang/$lang.json").readText())).strings
+        val names = s.rogueDifficultyNames.split("|")
+        RogueDifficulty.entries.forEach { d ->
+            assertTrue("$lang $d", "${names[d.ordinal]} +${d.healOnWin}" in s.rulesRoguelike)
+            assertTrue("$lang $d", "${names[d.ordinal]} ${d.rerolls}×" in s.rulesRoguelike)
+        }
+        assertEquals(lang, 4, s.rogueGuide.split("|").size)
+    }
 }

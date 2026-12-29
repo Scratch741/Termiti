@@ -66,6 +66,7 @@ class AppStrings(
     val modeRoguelikeHint: String by values
     val modeConstructedInfo: String by values
     val modeSuperRandomInfo: String by values
+    val modeRoguelikeInfo: String by values
     val modeRandomCards: String by values
     val modeGoal: String by values
     val modeOpponent: String by values
@@ -246,7 +247,6 @@ class AppStrings(
     val rulesConstructed: String by values
     val rulesSuperRandom: String by values
     val rulesRoguelike: String by values
-    val rulesCampaign: String by values
     val dbCode: String by values
     val dbCodeMsg: String by values
     val dbFilters: String by values
@@ -810,6 +810,9 @@ class AppStrings(
     val rogueDeckEmpty: String by values
     val rogueFillDeck: String by values
     val rogueStartRun: String by values
+    val rogueNewRun: String by values
+    /** Čtyři věty na stránce Roguelike (oddělovač "|"): balíček, hrad, karty, odměny. */
+    val rogueGuide: String by values
     val rogueDeckNotReady: String by values
     val rogueVictory: String by values
     val rogueNext: String by values

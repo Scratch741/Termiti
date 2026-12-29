@@ -38,7 +38,7 @@ import com.example.termiti.ui.theme.TermitiTheme
 
 private enum class Screen {
     PROFILE_SETUP,
-    MENU, PLAY_MENU, MODE_CONSTRUCTED, MODE_SUPER, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
+    MENU, PLAY_MENU, MODE_CONSTRUCTED, MODE_SUPER, MODE_ROGUELIKE, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
     CAMPAIGN_MAP, CAMPAIGN_LOCATION, CAMPAIGN_GAME, CAMPAIGN_RESULT, CAMPAIGN_REVIEW,
     SHOP, LEADERBOARD;
 
@@ -205,14 +205,14 @@ class MainActivity : ComponentActivity() {
                     // profil, nastavení) mají přednost. V menu platí systémové chování (odchod z aplikace).
                     androidx.activity.compose.BackHandler(enabled = screen != Screen.MENU && screen != Screen.PROFILE_SETUP) {
                         screen = when (screen) {
-                            Screen.CAMPAIGN_MAP, Screen.MODE_CONSTRUCTED, Screen.MODE_SUPER -> Screen.PLAY_MENU
+                            Screen.CAMPAIGN_MAP, Screen.MODE_CONSTRUCTED, Screen.MODE_SUPER, Screen.MODE_ROGUELIKE -> Screen.PLAY_MENU
                             Screen.CAMPAIGN_LOCATION -> Screen.CAMPAIGN_MAP
                             Screen.CAMPAIGN_RESULT   -> Screen.CAMPAIGN_LOCATION
                             // běžící run se tlačítkem Zpět nezahodí
                             Screen.ROGUELIKE -> when (roguePhase) {
-                                RoguePhase.REWARD -> Screen.PLAY_MENU
+                                RoguePhase.REWARD -> Screen.MODE_ROGUELIKE
                                 RoguePhase.BATTLE -> Screen.ROGUELIKE
-                                else -> { viewModel.exitRoguelike(); Screen.PLAY_MENU }
+                                else -> { viewModel.exitRoguelike(); Screen.MODE_ROGUELIKE }
                             }
                             else -> Screen.MENU
                         }
@@ -258,14 +258,7 @@ class MainActivity : ComponentActivity() {
                         Screen.PLAY_MENU -> PlayMenuScreen(
                             onOwnDeck     = { viewModel.trimAllDecksToOwned(); modeDeck = viewModel.activeDeckIndex.value; screen = Screen.MODE_CONSTRUCTED },
                             onSuperRandom = { screen = Screen.MODE_SUPER },
-                            onRoguelike   = {
-                                when {
-                                    viewModel.roguePhase.value != null -> { /* run běží v paměti → jen zobraz */ }
-                                    viewModel.hasRogueSave()           -> viewModel.resumeRoguelike()  // přežil zabití procesu
-                                    else                               -> viewModel.startRoguelike()   // nový run
-                                }
-                                screen = Screen.ROGUELIKE
-                            },
+                            onRoguelike   = { screen = Screen.MODE_ROGUELIKE },
                             onCampaign    = { screen = Screen.CAMPAIGN_MAP },
                             onBack        = { screen = Screen.MENU }
                         )
@@ -291,6 +284,17 @@ class MainActivity : ComponentActivity() {
                         Screen.MODE_SUPER -> SuperRandomModeScreen(
                             onPlay = { gameRandom = false; gameSuperRandom = true;  viewModel.restartGame(randomDeck = false, superRandom = true); screen = Screen.GAME },
                             onBack = { screen = Screen.PLAY_MENU }
+                        )
+
+                        Screen.MODE_ROGUELIKE -> RogueModeScreen(
+                            viewModel  = viewModel,
+                            onContinue = {
+                                // V paměti → jen zobraz; jinak přežil zabití procesu
+                                if (viewModel.roguePhase.value == null) viewModel.resumeRoguelike()
+                                screen = Screen.ROGUELIKE
+                            },
+                            onNew      = { viewModel.startRoguelike(); screen = Screen.ROGUELIKE },
+                            onBack     = { screen = Screen.PLAY_MENU }
                         )
 
                         Screen.SHOP -> ShopScreen(
@@ -432,11 +436,11 @@ class MainActivity : ComponentActivity() {
                         Screen.ROGUELIKE -> when (roguePhase) {
                             RoguePhase.DRAFT -> RogueDraftScreen(
                                 viewModel = viewModel,
-                                onBack    = { viewModel.exitRoguelike(); screen = Screen.PLAY_MENU }
+                                onBack    = { viewModel.exitRoguelike(); screen = Screen.MODE_ROGUELIKE }
                             )
                             RoguePhase.BATTLE -> GameScreen(
                                 viewModel    = viewModel,
-                                onBackToMenu = { viewModel.endMatch(); viewModel.exitRoguelike(); screen = Screen.PLAY_MENU },
+                                onBackToMenu = { viewModel.endMatch(); viewModel.exitRoguelike(); screen = Screen.MODE_ROGUELIKE },
                                 onGameEnd    = { win ->
                                     PlayerProfileManager.recordGameResult(win = win, online = false, draw = viewModel.gameOver.value.isDraw)
                                     if (win) QuestManager.onRogueWin()
@@ -445,16 +449,16 @@ class MainActivity : ComponentActivity() {
                             )
                             RoguePhase.REWARD -> RogueRewardScreen(
                                 viewModel = viewModel,
-                                onExit    = { viewModel.exitRoguelike(); screen = Screen.PLAY_MENU },
+                                onExit    = { viewModel.exitRoguelike(); screen = Screen.MODE_ROGUELIKE },
                                 // Menu = jen odejít, run zůstává rozehraný (v paměti + na disku
                                 // díky auto-save) – "Vzdát se" ho oproti tomu natvrdo zahodí.
-                                onMenu    = { screen = Screen.PLAY_MENU }
+                                onMenu    = { screen = Screen.MODE_ROGUELIKE }
                             )
                             RoguePhase.ENDED -> RogueEndScreen(
                                 viewModel = viewModel,
-                                onBack    = { viewModel.exitRoguelike(); screen = Screen.PLAY_MENU }
+                                onBack    = { viewModel.exitRoguelike(); screen = Screen.MODE_ROGUELIKE }
                             )
-                            null -> { screen = Screen.PLAY_MENU }
+                            null -> { screen = Screen.MODE_ROGUELIKE }
                         }
                     } }
                     // Hláška o neúplném balíčku – nad obrazovkou, ze které se hra spouštěla

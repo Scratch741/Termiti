@@ -1,0 +1,192 @@
+{
+ "o": {
+  "gob_looter": {
+   "desc": [
+    "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
+    "The weakest of the band. Build your castle to 45 or bring his down."
+   ],
+   "before": [
+    "Ve vraku tvé lodi sedí goblin a třídí kořist do pytle. Tvůj měšec má pověšený na krku. „Tvoje? Leželo to na pláži,“ brání se. „Ty taky.“ Pak si všimne tvého pláště.",
+    "In the wreck of your ship a goblin sits sorting loot into a sack. Your purse hangs around his neck. \"Yours? It was lying on the beach,\" he protests. \"So were you.\" Then he notices your cloak."
+   ],
+   "after": [
+    "Drancovač pustí měšec a uteče i s hrncem na hlavě. „Mísu má král!“ křičí už z dálky. Na písku po něm zůstane pramínek tmy a vsákne se ti do dlaně. Nebolí to. Právě to je na tom zvláštní.",
+    "The Looter drops the purse and runs, pot still on his head. \"The king has the bowl!\" he shouts from afar. A trickle of darkness stays on the sand and soaks into your palm. It does not hurt. That is the strange part."
+   ]
+  },
+  "gob_scout": {
+   "desc": [
+    "Hlídá doupě. Hlavně před majiteli bot.",
+    "Guards the lair. Mostly from the owners of the boots."
+   ],
+   "scene": [
+    [
+     "Vchod do goblinního doupěte. Ta bota ti je povědomá.",
+     "The entrance to the goblin lair. That boot looks familiar."
+    ],
+    [
+     "„Padne jak ulitá!“",
+     "\"Fits like a glove!\""
+    ]
+   ],
+   "before": [
+    "Doupě hlídá goblin v jedné botě. V tvojí. „Dál smí jen ten, kdo má boty,“ zašklebí se. „A tyhle jsou moje. Teda levá. Pravou má král.“",
+    "A goblin in a single boot guards the lair. It is yours. \"Only those with boots may pass,\" he grins. \"And these are mine. Well, the left one. The king has the right.\""
+   ],
+   "after": [
+    "Průzkumník zahodí botu i lucernu a uteče do tmy. „My jenom krademe!“ volá za sebou. „Oni si na všechno špinavé najdou někoho cizího!“",
+    "The Scout throws away the boot and the lantern and flees into the dark. \"We only steal!\" he calls back. \"They find a stranger for everything dirty!\""
+   ]
+  },
+  "gob_king": {
+   "scene": [
+    [
+     "Král doupěte. Na trůnu z tvého kormidla.",
+     "King of the lair. On a throne made of your ship's wheel."
+    ],
+    [
+     "Zlato leží všude. Od mísy se všichni drží dál.",
+     "Gold lies everywhere. They all keep away from the bowl."
+    ],
+    [
+     "„Jen tu ne!“",
+     "\"Not that one!\""
+    ]
+   ],
+   "before": [
+    "Goblin Král má na noze tvou pravou botu a zlato se mu válí po zemi. Jen rituální mísa stojí stranou, omotaná řetězy. „Kradu, co se dá prodat,“ zavrčí. „Tohle by nekoupil nikdo. A ty to nedostaneš.“",
+    "The Goblin King wears your right boot and gold lies scattered on his floor. Only the ritual bowl stands apart, wrapped in chains. \"I steal what I can sell,\" he growls. \"Nobody would buy that. And you are not getting it.\""
+   ],
+   "after": [
+    "„Vem si boty! Vem si zlato! Jen tu ne!“ křičí král, když bereš mísu. Zní to jako lakota. Tlupa se rozprchne do tmy a král za ní, bosý.",
+    "\"Take the boots! Take the gold! Not that one!\" the king screams as you pick up the bowl. It sounds like greed. The band scatters into the dark and the king runs after them, barefoot."
+   ]
+  },
+  "gob_bash": {
+   "after": [
+    "„Thodos je celý prokletý, pamatuj na má slova.“ Kletba z Bashe opadne a na zemi leží obyčejný člověk. Vedle něj deník. Pramínek tmy se ti vsákne do dlaně. Druhý odpluje zpátky k vesnici.",
+    "\"All of Thodos is cursed, remember my words.\" The curse falls from Bash and an ordinary man lies on the ground. Beside him, a diary. A trickle of darkness soaks into your palm. Another drifts back towards the village."
+   ]
+  },
+  "gob_guard": {
+   "scene": [
+    [
+     "„Tady stojí, že jsi po smrti.“",
+     "\"It says here you are dead.\""
+    ],
+    [
+     "„Co to neseš?“",
+     "\"What is that you are carrying?\""
+    ]
+   ],
+   "before": [
+    "„Ty… žiješ?“ Domobrana už tě má na seznamu mrtvých. S tím, že se vrátíš, tu nikdo nepočítal. Zeptáš se, kdo je Sinister. Domobrana zbledne a podívá se na deník ve tvé ruce. „Ten sešit mi dej.“ Nedáš.",
+    "\"You… are alive?\" The Militia already has you on the list of the dead. Nobody here counted on you coming back. You ask who Sinister is. The Militia turns pale and looks at the diary in your hand. \"Give me that book.\" You do not."
+   ],
+   "after": [
+    "„Měli jsme jen počkat, až nevyjde nikdo,“ zasténá Domobrana. Za branou leží ves a za ní přístav. Nikdo nespí. U studny hoří svíčky.",
+    "\"We were only to wait until nobody came out,\" groans the Militia. Behind the gate lies the village, and behind it the harbor. Nobody is asleep. Candles burn by the well."
+   ]
+  },
+  "gob_priest": {
+   "before": [
+    "Nad studnou drží Kněz zlatou mísu a přetéká z ní tma. Bashova. „Goblini se báli, koho z ní prokleju příště,“ usměje se. „Tak ji ukradli. A pak nám ji přineseš zrovna ty.“ Celá vesnice začne zpívat.",
+    "Above the well the Priest holds the golden bowl and darkness spills over its rim. Bash's. \"The goblins feared whom I would curse with it next,\" he smiles. \"So they stole it. And then you, of all people, bring it back.\" The whole village begins to sing."
+   ],
+   "after": [
+    "„On už o tobě ví,“ zašeptá Kněz blaženě. Studna zhasne a zpěv ustane. Vesničané jen stojí a dívají se. Necháš je být, na celou vesnici tvoje síly nestačí. Mísa už na zemi neleží. Někdo ji zase ukradl.",
+    "\"He already knows about you,\" the Priest whispers blissfully. The well goes dark and the singing stops. The villagers just stand and watch. You leave them be, a whole village is more than you could survive. The bowl is no longer on the ground. Someone has stolen it again."
+   ]
+  }
+ },
+ "m": {
+  "uvod_thodos": {
+   "title": [
+    "Ztroskotání",
+    "Shipwreck"
+   ],
+   "scene": [
+    [
+     "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ lodi se na břeh dostane jediný člověk: ty.",
+     "A storm. A reef. A violet rift above the sea, closing.\nOne person makes it from the ship to the shore: you."
+    ],
+    [
+     "„Dýchá,“ řekne goblin zklamaně.\n„Nevadí,“ na to druhý. „Boty nedýchají.“",
+     "\"Still breathing,\" says a goblin, disappointed.\n\"Never mind,\" says another. \"Boots don't breathe.\""
+    ],
+    [
+     "Zažene je až Rybář s lucernou. „Zloději,“ uleví si a táhne tě v síti po písku k vesnici.\n„Na lodi už nikdo nebyl. Posádku si asi vzalo moře.“",
+     "Only the Fisherman with his lantern drives them off. \"Thieves,\" he mutters and drags you in a net across the sand to the village.\n\"There was nobody else on the ship. I guess the sea took the crew.\""
+    ],
+    [
+     "„Jez, ať máš sílu!“ V hospodě jsou milí. Ze zdi na tebe hledí postava v kápi. Místo tváře má jen zelenou záři.\n„To je náš dobrodinec,“ řekne hostinský. „Dává na nás pozor.“",
+     "\"Eat, you will need your strength!\" They are kind in the tavern. A hooded figure watches you from the wall. Where a face should be, there is only a green glow.\n\"That is our benefactor,\" says the innkeeper. \"He keeps an eye on us.\""
+    ],
+    [
+     "Paměť je pryč. Zůstal plášť a znamení v dlani, které slabě svítí.\n„To nic není,“ řekne Kněz a usmívá se o chvilku déle, než by musel.",
+     "Your memory is gone. What remains is a cloak and a mark in your palm that faintly glows.\n\"That is nothing,\" says the Priest, and keeps smiling a moment longer than he needs to."
+    ],
+    [
+     "Kdo jsi, tu nikdo neví. Možná na pevnině, jenže převoz stojí zlato. „Práce by byla,“ řekne Kněz. „Goblini nám ukradli rituální mísu. Celou zlatou.“\nZachránili ti život a dali ti najíst. A boty si u goblinů vyzvedneš cestou.",
+     "Nobody here knows who you are. Perhaps on the mainland, but the passage costs gold. \"There is work,\" says the Priest. \"Goblins stole our ritual bowl. Solid gold.\"\nThey saved your life and fed you. And you can pick up your boots from the goblins on the way."
+    ]
+   ]
+  },
+  "misa": {
+   "title": [
+    "Zlatá mísa",
+    "The Golden Bowl"
+   ],
+   "scene": [
+    [
+     "Mísa studí, i když ji celou cestu neseš na slunci. Jenže tihle lidé tě vytáhli z moře.\nKněz ji pohladí a odpočítá ti zlato. „Na převoz je to půlka,“ řekne omluvně.",
+     "The bowl is cold, though you carried it in the sun all the way. But these people pulled you out of the sea.\nThe Priest strokes it and counts out your gold. \"That is half the passage,\" he says apologetically."
+    ],
+    [
+     "„Druhou půlku dostaneš za ještě jednu službu. V jeskyni za pláží bydlí netvor jménem Bash.“\nVšichni ti ukazují cestu. S tebou nejde nikdo.",
+     "\"You will get the other half for one more favor. In the cave beyond the beach lives a monster named Bash.\"\nEveryone points the way. Nobody comes along."
+    ]
+   ]
+  },
+  "denik": {
+   "title": [
+    "Deník",
+    "The Diary"
+   ],
+   "scene": [
+    [
+     "„Ten v kápi, co jim visí v každém domě, je Sinister. Temný pán. Celý ostrov se k němu tajně modlí.“\nDál se písmo třese. „Chtěl jsem to říct na pevnině, tak mě Thodosané prokleli a zahnali do jeskyně. Teď všem říkají, že jsem netvor.“",
+     "\"The hooded one hanging in every house here is Sinister. The dark lord. The whole island secretly prays to him.\"\nFurther on the writing trembles. \"I wanted to tell the mainland, so the people of Thodos cursed me and drove me into the cave. Now they tell everyone I am a monster.\""
+    ],
+    [
+     "Bash svírá v dlani emerald. Na poslední stránce stojí: „Tohle měla být moje cesta na pevninu. Kdo to čteš, odpluj za mě.“\nBash to chtěl říct světu. Umlčeli ho tvýma rukama.",
+     "Bash is clutching an emerald. The last page says: \"This was to be my way to the mainland. Whoever reads this, sail for me.\"\nBash wanted to tell the world. They silenced him with your hands."
+    ]
+   ]
+  },
+  "studna": {
+   "title": [
+    "Náhoda je blbec",
+    "Chance Is a Fool"
+   ],
+   "scene": [
+    [
+     "V přístavu zrovna kotví cizí loď. „Náhoda je blbec,“ pokrčí rameny kapitán. „Měl jsem namířeno jinam.“\nDáš mu všechno zlato a k tomu Bashův emerald. Prohlédne si ho proti světlu. „Za tohle vezu dva.“\nPodíváš se na deník. Vlastně jste dva.",
+     "A foreign ship is just mooring in the harbor. \"Chance is a fool,\" the captain shrugs. \"I was headed elsewhere.\"\nYou give him all your gold and Bash's emerald on top. He holds it up to the light. \"For this I carry two.\"\nYou look at the diary. In a way, there are two of you."
+    ],
+    [
+     "Rybář beze slova odváže lano. Na útesu stojí Goblin Král a hází zlatou mísu do moře. Potřetí už ji krást nechce.\nV deníku je mapa: přístav Ydrai a kousek za ním les druidů. Bash jim to chtěl říct, řekneš jim to ty. A třeba poznají to znamení v tvé dlani.",
+     "The Fisherman unties the rope without a word. On the cliff stands the Goblin King, throwing the golden bowl into the sea. He does not want to steal it a third time.\nIn the diary there is a map: the port of Ydrai and, a little beyond it, the druids' forest. Bash wanted to tell them, now you will. And perhaps they will know the mark in your palm."
+    ]
+   ]
+  }
+ },
+ "l": {
+  "loc_goblins": {
+   "desc": [
+    "Zachránili ti život, dali ti najíst a mají pro tebe práci.",
+    "They saved your life, fed you, and have a job for you."
+   ]
+  }
+ }
+}

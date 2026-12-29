@@ -1,0 +1,121 @@
+{
+ "o": {
+  "geh_sinister": {
+   "before": [
+    "Zvedneš lávový orb, jak si Tarkan přál, a nahlas čteš Dragin dopis. „Bratře, vím, že to nejsi ty.“ Zelené oči pohasnou. „Drago?“ Pak se znovu rozsvítí. „Rahovarth mě zradil… Pekelné nestvůry, povstaňte a bojujte za mě!“ Z podlahy vstanou i duchové Deathhanda a Blackhanda.",
+    "You raise the lava orb, as Tarkan asked, and read Draga's letter aloud. \"Brother, I know it is not you.\" The green eyes go dark. \"Draga?\" Then they light up again. \"Rahovarth has betrayed me… Creatures of hell, rise and fight for me!\" The ghosts of Deathhand and Blackhand rise too."
+   ]
+  },
+  "sin_rahovarth": {
+   "before": [
+    "„U ohně jsem říkal, že chci být zase člověkem. To jsem chtěl, než jsem tu moc ochutnal. Ty ji poneseš, já řeknu kam. Nabízím ti, co ti nikdo jiný nabídnout nemůže. Absolutní moc! Přidej se ke mně, ke straně vítězů. Rozhodnutí je na tobě, člověče!“ Natáhne kostnatou ruku stejně jako tehdy u ohně.",
+    "\"By the fire I said I wanted to be human again. I did, until I tasted this power. You will carry it, I will say where. I offer you something no one else can. Absolute power! Join me, join the winning side. The choice is yours, human!\" He holds out a bony hand, just as he did by the fire."
+   ],
+   "after": [
+    "„Tak ji unesu sám!“ Rahovarth ti sevře dlaň a všechna tma z tebe se hrne do něj. Pustit už nedokáže. Po lebce mu přeběhnou praskliny. „Zase se nevejde,“ hlesne. „Oči… větší než žaludek.“ Podoby z něj opadají, až zbude ta první, lidská. Na jediné nadechnutí. Pak je z něj popel a nad ním se roztrhne obloha.",
+    "\"Then I will carry it myself!\" Rahovarth seizes your palm and all the darkness in you rushes into him. He can no longer let go. Cracks race across his skull. \"Still won't fit,\" he breathes. \"Eyes… bigger than my stomach.\" The shapes fall away until only the first is left, the human one. For a single breath. Then he is ash, and above it the sky tears open."
+   ]
+  },
+  "vyz_shadowbeast": {
+   "before": [
+    "Tarkan drží portál zavřený holí a síly mu docházejí. Podívá se ti pod kápi a neuhne. „Ty mě asi neznáš. Já tebe ano. Hledal jsem bratrovu duši a našel tohle. Dveře umím jen otvírat. Zbývá jediné… to monstrum zabít.“",
+    "Tarkan holds the portal shut with his staff, and his strength is failing. He looks under your hood and does not flinch. \"You probably don't know me. I know you. I was looking for my brother's soul and found this. I only know how to open doors. One thing remains… to kill that monster.\""
+   ]
+  }
+ },
+ "m": {
+  "erwin": {
+   "scene": [
+    [
+     "„Jsem král Dominoru a Sinisterův otec. Snažím se zabít vlastního syna. A prosím tě o pomoc.“\nErwin svírá podobiznu královny Evelyn. „Zemřela při jeho porodu a vešla do něj velká moc. Jeho starší bratr ho hlídal a už se nevrátil.“",
+     "\"I am the king of Dominor and Sinister's father. I am trying to kill my own son. And I am asking you to help me.\"\nErwin clutches a portrait of Queen Evelyn. \"She died giving birth to him, and a great power passed into him. His elder brother guarded him and never came back.\""
+    ],
+    [
+     "Podáš mu Dragin dopis. Má jen pár vět a král ho čte dlouho. „Věřila mu. Teď leží u Ydrai,“ řekne a vrátí ti ho. „Já už si věřit nedovolím.“\nCestu do pekla prý znají na škole v Drakharu. Slovo „zabít“ už podruhé neřekne. „Jen ať ho to nebolí.“ Podáš mu na to ruku. Tu bez znamení.",
+     "You hand him Draga's letter. It is only a few lines, and the king takes a long time to read it. \"She believed in him. Now she lies near Ydrai,\" he says and gives it back. \"I will not let myself believe again.\"\nThe school in Drakhar is said to know the way to hell. He does not say \"kill\" again. \"Just don't let it hurt him.\" You give him your hand on it. The one without the mark."
+    ]
+   ]
+  },
+  "draga": {
+   "scene": [
+    [
+     "„Sinister býval princ. Když přitáhl s démony k Ydrai, už vládl peklu,“ řeknou druidi a ukážou ti staré bojiště. „Zastavila ho jeho sestra Draga. Zahnala ho zpátky do pekla a stálo ji to život.\nViděli jsme, jak si k ní pán pekel klekl. Řekl, že ho to mrzí. Zelené oči mu na chvíli pohasly. Pak k němu přišel démon a znovu se rozsvítily.“",
+     "\"Sinister used to be a prince. By the time he marched on Ydrai with his demons, he ruled hell,\" say the druids, showing you the old battlefield. \"His sister Draga stopped him. She drove him back to hell, and it cost her her life.\nWe saw the lord of hell kneel beside her. He said he was sorry. For a moment his green eyes went dark. Then a demon came to him, and they lit up again.\""
+    ],
+    [
+     "Pak ti druidi dlouho drží dlaň. „To znamení neznáme,“ přiznají. „Ale v Dominoru žije Prorok, který vidí, co teprve přijde. Třeba uvidí i tebe.“\nCesta k němu vede přes Mrazivou pustinu.",
+     "Then the druids hold your palm for a long time. \"We do not know that mark,\" they admit. \"But in Dominor lives a Prophet who sees what is yet to come. Perhaps he will see you too.\"\nThe way to him leads through the Frozen Wastes."
+    ]
+   ]
+  },
+  "prorok": {
+   "scene": [
+    [
+     "„Věděl jsem, že přijdeš,“ řekne Prorok a uvede tě do tranzu. „Vidím, co teprve bude. Jenže bez toho, co bylo, z toho nic nepochopíš. Začneme tím, kdo je Sinister.“",
+     "\"I knew you would come,\" says the Prophet and puts you into a trance. \"I see what is yet to be. But without what has been, you would understand none of it. Let us start with who Sinister is.\""
+    ],
+    [
+     "„Sinister, syn krále Erwina. Lákala ho temná magie a absolutní moc. Čtyři mocní mágové ho drží svou silou v antimagické zóně. Bez mříží a bez okovů.“\n„To nejsem já!“ křičí vězeň. Nikdo mu neodpoví.",
+     "\"Sinister, son of King Erwin. Dark magic and absolute power tempted him. Four mighty mages hold him by their own strength in an antimagic zone. No bars and no chains.\"\n\"It is not me!\" the prisoner screams. Nobody answers him."
+    ],
+    [
+     "„Démoni Baal a Laciel ho vystopovali. Zónu prolomili a tři mágy zabili. Čtvrtý se obětoval: zbavil Sinistera těla a jeho duši poslal pryč z tohoto světa. Vrátila se rovnou do pekla. Démoni jako Baal mu tam temnou mocí složili nové tělo. Teprve pak přitáhl k Ydrai.“\nProrok se podívá na tvou dlaň. „A odkud se vracíš ty… Sedni si. Podíváme se.“",
+     "\"The demons Baal and Laciel tracked him down. They broke the zone and killed three of the mages. The fourth sacrificed himself: he stripped Sinister of his body and sent his soul out of this world. It came back straight to hell. There, demons like Baal used dark power to piece together a new body for him. Only then did he march on Ydrai.\"\nThe Prophet looks at your palm. \"And you, where did you come back from… Sit down. Let us look.\""
+    ]
+   ]
+  },
+  "peklo": {
+   "scene": [
+    [
+     "Cestou z Kerningu na tebe u silnice čeká Prorok. „Věděl jsem, že tudy půjdeš,“ řekne. „Než vejdeš do Síně smrti, musíš vědět, odkud se vzalo peklo. Možná to zní zvláštně, ale nebylo vždycky špatné.“",
+     "On the road out of Kerning the Prophet is waiting for you. \"I knew you would pass this way,\" he says. \"Before you enter the Hall of Death, you must know where hell came from. It may sound strange, but it was not always bad.\""
+    ],
+    [
+     "„Tenhle svět se kdysi jmenoval Mitgard. Lidé v něm dychtili po penězích, slávě a válkách.\nBylo v nich tolik zla, že se z něj utvořilo peklo. Gehenna. Zrodil se v ní Laciel a stvořil další démony. Baala taky.“",
+     "\"This world was once called Mitgard. Its people craved money, glory and war.\nThere was so much evil in them that it formed a hell. Gehenna. Laciel was born in it, and he made more demons. Baal too.\""
+    ],
+    [
+     "„Měli zabít nebo uvěznit každého, kdo měl duši zlou a černou. A povedlo se jim to. Nezbyla ani jedna. Jenže všechno to zlo zůstalo v nich a nakonec je ovládlo.“\nProrok se podívá na tvou dlaň. „Kdo pohltí všechno zlo světa, ten ho pak nese.“",
+     "\"They were to kill or imprison everyone whose soul was wicked and black. And they did it. Not one was left. But all that evil stayed in them, and in the end it ruled them.\"\nThe Prophet looks at your palm. \"Whoever swallows all the evil of the world must carry it.\""
+    ]
+   ]
+  },
+  "hlas": {
+   "scene": [
+    [
+     "Něco v něm praskne jako sklo a zelené světlo vyhasne. Pod kápí je to, co peklo nechalo z prince. Po dlouhých letech se zase rozhlíží sám za sebe.\n„Kdo to…“ zašeptá. „Kdo je tu ještě s námi?“",
+     "Something inside him cracks like glass and the green light dies. Under the hood is what hell has left of a prince, and after long years he looks around as himself again.\n\"Who is…\" he whispers. \"Who else is here with us?\""
+    ],
+    [
+     "„Celou dobu mu vysávám sílu,“ ozve se odnikud temný hlas. „Nejsem dost silný, abych ho zabil sám. Děkuji ti za pomoc.“\nPak promluví k princi. „Někdo tu moc musí převzít. Někdo, kdo nezklame jako ty, Sinistře. Někdo, kdo svět dokáže zničit.“",
+     "\"I have been draining him all along,\" says a dark voice out of nowhere. \"I am not strong enough to kill him alone. Thank you for your help.\"\nThen it speaks to the prince. \"Someone must take this power. Someone who won't fail like you, Sinister. Someone who can destroy the world.\""
+    ],
+    [
+     "„Prosím… vyřiď mému otci Erwinovi, že mě to všechno mrzí,“ hlesne princ. Pak uvidí v tvé ruce lávový orb. „Tarkan si ho nechal?“\nChvíli popadá dech. „Jako malého mě proklel pekelník. Jeho pečeť mě ovládala… celou dobu. Jen u Dragy na chvíli pustila.“",
+     "\"Please… tell my father Erwin that I am sorry for everything,\" the prince breathes. Then he sees the lava orb in your hand. \"Tarkan kept it?\"\nHe fights for breath. \"A demon cursed me when I was small. His seal controlled me… all this time. Only beside Draga did it let go for a moment.\""
+    ],
+    [
+     "„Jak dojemné,“ zasměje se hlas. „Je čas odejít. Myslím, že se ještě někdy setkáme.“\nPoslední větu Dragina dopisu už princ neuslyší. A jeho moc neletí k tobě, ale za tím hlasem. Podruhé někdo použil tvoje ruce.",
+     "\"How touching,\" laughs the voice. \"Time to go. I believe we shall meet again.\"\nThe prince will never hear the last line of Draga's letter. And his power does not come to you, it follows the voice. For the second time, someone has used your hands."
+    ]
+   ]
+  },
+  "zrada": {
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář. I ten úsměv od ohně.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. Pravda by princi možná zachránila život. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice. It has Rahovarth's face. And that smile from the campfire.\n\"I knew about Baal's seal from the start. Tarkan asked me, and I told him it was a lock. The truth might have saved the prince. And I needed him dead.\""
+    ],
+    [
+     "„A tahle tvář?“ Nechá ji zmizet jako kouř. Pod ní je lebka a na lebce zlatá koruna.\n„Podob mám spoustu. Hlasů taky. Tohle pod nimi zbylo, když mi Sinister půjčil kousek své moci.“ Přejede si prstem po zubech. „Zachutnala mi. Po jeho smrti jsem ji chtěl všechnu. Jenže se do mě nevešla a rozlila se po světě.“ Podívá se na tvou dlaň. „Do tebe se vejde.“",
+     "\"And this face?\" He lets it drift away like smoke. Underneath is a skull, and on the skull a golden crown.\n\"I have plenty of shapes. Voices too. This is what was left underneath when Sinister lent me a piece of his power.\" He runs a finger along his teeth. \"I liked the taste. When he died, I wanted all of it. But it would not fit in me, and it spilled across the world.\" He looks at your palm. \"It fits in you.\""
+    ],
+    [
+     "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu. Větší ruka.\n„Vševidoucí oko mi tě ukázalo dřív než útes,“ řekne mile. „Ty démony v Draunnu jsem ti pustil naproti. A dnes i své bojovníky. Někdo tě musel krmit. Jablka by na to nestačila.“",
+     "He leans on the wall and the stone melts under his palm. You know that print from Draunn. The bigger hand.\n\"The All-Seeing Eye showed you to me before the reef did,\" he says kindly. \"Those demons in Draunn, I let them out for you. And today, my own fighters. Someone had to feed you. Apples would never have been enough.\""
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

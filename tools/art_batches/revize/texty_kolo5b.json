@@ -1,0 +1,137 @@
+{
+ "o": {
+  "dwf_lycosa": {
+   "after": [
+    "Vlákna popraskají a ze stropu se vysype výzbroj celé dominorské hlídky. Přilby, štíty, boty. Hlídka v ní není. Dominor může zase chodit po celých chodidlech. Ty jdeš po schodech radši pořád po špičkách.",
+    "The threads snap, and down from the ceiling rains the gear of an entire Dominor patrol. Helmets, shields, boots. The patrol is not in it. Dominor can walk on its heels again. You climb the stairs on tiptoe all the same."
+   ]
+  },
+  "gob_guard": {
+   "after": [
+    "„Měli jsme jen zapsat, že nikdo nevyšel,“ zasténá Domobrana a seznam mrtvých jí vypadne z ruky. Bash v něm má jméno. Ty jen čárku. Za branou leží ves a za ní přístav. Nikdo nespí. U studny hoří svíčky.",
+    "\"We were only supposed to write down that nobody came out,\" groans the Militia and drops the list of the dead. Bash has a name on it. You are only a tally mark. Behind the gate lies the village, and behind it the harbour. Nobody is asleep. Candles burn by the well."
+   ]
+  },
+  "kan_monster": {
+   "after": [
+    "„Naší smrtí nic nevyřešíš,“ zachrčí netvor. „Jen tím živíš někoho jiného.“ Koho, to neřekne. Jdeš dál. Jiná stopa k tomu hlasu není.",
+    "\"Our death solves nothing,\" the horror rasps. \"You are only feeding someone else.\" It does not say whom. You go on. There is no other trail to that voice."
+   ]
+  },
+  "kan_sabatha": {
+   "before": [
+    "Sabatha plní lahvičky rovnou z trubky a rovná je podle barvy. „Síla. Zuřivost. A tahle je bez záruky.“ Tu poslední podává tobě.",
+    "Sabatha fills her vials straight from the pipe and sorts them by colour. \"Strength. Rage. And this one comes with no warranty.\" She holds the last one out to you."
+   ]
+  },
+  "kan_shadowsoul": {
+   "after": [
+    "„Tvoji tvář ti vracím,“ zasípe Shadowsoul. „Nedrží. Dlouho ji nosit nebudeš.“ Sáhneš si pod kápi. Zatím je na svém místě. Stíny se rozprchnou a jeden zůstane. Tvůj. Ukazuje zpátky k městu.",
+    "\"You can have your face back,\" wheezes Shadowsoul. \"It won't stay on. You will not wear it for long.\" You reach under your hood. It is still in its place, for now. The shadows scatter and one remains. Yours. It points back towards the city."
+   ]
+  },
+  "sin_zagan": {
+   "after": [
+    "„Ubožák. Myslel jsem si, že je v něm něco víc…“ povzdechne si hlas. Morous pověsí přilbu na zeď k ostatním uchazečům. Je to dlouhá zeď. „A kolik jich do Legie vzal?“ zeptáš se. Morous se ohlédne k balkonu. „Zatím nikoho,“ zašeptá.",
+    "\"Pathetic. I thought there was something more in him…\" sighs the voice. Morous hangs the helmet on the wall with the other applicants. It is a long wall. \"And how many has he taken into the Legion?\" you ask. Morous glances up at the balcony. \"Nobody yet,\" he whispers."
+   ]
+  },
+  "swp_zombieking": {
+   "after": [
+    "Shinta, Zage i jejich král konečně leží. Tma ti teče do dlaně, jen jeden pramínek zase uhne stranou, jako by ho někdo volal.",
+    "Shinta, Zage and their king lie still at last. The darkness flows into your palm, but again one trickle turns aside, as if called."
+   ]
+  },
+  "drg_baal": {
+   "after": [
+    "„Sinister mě oživí a pak si to s tebou vyřídím! Má pečeť drží i beze mě. Je z jeho krve.“ Ohlédneš se na Rahovartha. „Pečeť? Zámek od trůnního sálu,“ mávne rukou. „S tím si nelam hlavu.“",
+    "\"Sinister will bring me back, and then I'll settle this with you! My seal holds even without me. It is made of his blood.\" You glance at Rahovarth. \"The seal? A lock on the throne room.\" He waves it off. \"Don't trouble yourself.\""
+   ]
+  },
+  "geh_deathhand": {
+   "before": [
+    "Deathhand býval rytíř. Pravou ruku vyměnil za sílu a levou od té doby používá jen k psaní omluvných dopisů.",
+    "Deathhand used to be a knight. He traded his right hand for power and has since used the left one only to write letters of apology."
+   ]
+  }
+ },
+ "m": {
+  "zrada": {
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář. I ten úsměv od ohně.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. Pravda by princi možná zachránila život. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice. It has Rahovarth's face. And that smile from the campfire.\n\"I knew about Baal's seal from the start. Tarkan asked me, and I told him it was a lock. The truth might have saved the prince. And I needed him dead.\""
+    ],
+    [
+     "„A tahle tvář?“ Nechá ji zmizet jako kouř. Pod ní je lebka a na lebce zlatá koruna.\n„Podob mám spoustu. Hlasů taky. Tohle pod nimi zbylo, když mi Sinister půjčil kousek své moci.“ Přejede si prstem po zubech. „Zachutnala mi. Po jeho smrti jsem ji chtěl všechnu. Jenže se do mě nevešla a rozlila se po světě.“ Podívá se na tvou dlaň. „Do tebe se vejde.“",
+     "\"And this face?\" He lets it drift away like smoke. Underneath is a skull, and on the skull a golden crown.\n\"I have plenty of shapes. Voices too. This is what was left underneath when Sinister lent me a piece of his power.\" He runs a finger along his teeth. \"I liked the taste. When he died, I wanted all of it. But it would not fit in me, and it spilled across the world.\" He looks at your palm. \"It fits in you.\""
+    ],
+    [
+     "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu i ze stoky. Větší ruka.\n„Vševidoucí oko mi tě ukázalo, ještě než tvoje loď narazila na útes,“ řekne mile. „Ty démony v Draunnu jsem ti pustil naproti. A dnes i své bojovníky. Někdo tě musel krmit, jinak by tě princ rozmáčkl. Jablka by na to nestačila.“",
+     "He leans on the wall and the stone melts under his palm. You know that print from Draunn, and from the sewer. The bigger hand.\n\"The All-Seeing Eye showed you to me before your ship ever hit the reef,\" he says kindly. \"Those demons in Draunn, I let them out for you. And today, my own fighters. Someone had to feed you, or the prince would have crushed you. Apples would never have been enough.\""
+    ]
+   ]
+  },
+  "portal": {
+   "scene": [
+    [
+     "Stojíš u kormidla, na lodi nikdo jiný není. Za tebou se trhá obloha a hoří pobřeží. „Vždyť už je po něm!“ křičí někdo z přístavu. „Tak proč to pořád hoří?“ Po kom, to už vítr odnese.\nPřed přídí se otevírá fialová trhlina. Na molu kdosi svírá svítící hodiny a volá tvoje jméno. Připlouváš z budoucnosti, které jde ještě zabránit. Vyslovíš to jméno nahlas. Pak ještě jednou.",
+     "You stand at the helm, alone on the ship. Behind you the sky tears apart and the coast burns. \"But he is dead already!\" someone shouts from the harbour. \"So why is it still burning?\" Who he was, the wind carries away.\nAhead of the bow a violet rift is opening. On the pier somebody holds a glowing clock and calls your name. You come from a future that can still be prevented. You say the name out loud. Then once more."
+    ]
+   ]
+  },
+  "oko": {
+   "scene": [
+    [
+     "„Na pekelném území stojí Vševidoucí oko. Kdo do něj vejde, uvidí, co přijde.“ Tarkan zůstane venku. Prý už toho viděl dost.\nUvidíš vrata. Obrovská. Někdo za nimi pomalu tleská. Pak černý trůn. Kdo na něm sedí, vidět není.",
+     "\"In the land of hell stands the All-Seeing Eye. Whoever walks into it sees what is coming.\" Tarkan stays outside. He says he has seen enough.\nYou see doors. Enormous ones. Behind them, someone is slowly clapping. Then a black throne. Who sits on it, you cannot see."
+    ],
+    [
+     "Povíš Tarkanovi o vratech. „Obrovská? Ta znám,“ řekne. „Stojí u Windfallu, na hrobě všech zlých lidí, které peklo vyhladilo.“ Cestou se tě zeptá, jak se jmenuješ. Nikdo jiný to zatím vědět nechtěl. Chvíli to jméno hledáš. V Dominoru ti ještě šlo samo.\nU vrat natáhne staré hodiny. „Kdyby to nevyšlo, pošlu tě zpátky.“ Podívá se na tvou dlaň. „Znovu.“",
+     "You tell Tarkan about the doors. \"Enormous? I know those,\" he says. \"They stand near Windfall, on the grave of every wicked soul hell ever wiped out.\" On the way he asks what your name is. Nobody else has wanted to know. It takes you a while to find it. In Dominor it still came by itself.\nAt the doors he winds up an old clock. \"If this fails, I will send you back.\" He looks at your palm. \"Again.\""
+    ]
+   ]
+  },
+  "studna": {
+   "scene": [
+    [
+     "V přístavu zrovna kotví cizí loď. „Náhoda je blbec,“ pokrčí rameny kapitán. „Měl jsem namířeno jinam.“\nDáš mu všechno zlato a k tomu Bashův emerald. Prohlédne si ho proti světlu. „Za tohle vezu dva.“\nBashův deník máš pod pláštěm. Vlastně jste dva.",
+     "A foreign ship is just mooring in the harbour. \"Chance is a fool,\" the captain shrugs. \"I was headed elsewhere.\"\nYou give him all your gold and Bash's emerald on top. He holds it up to the light. \"For this I'd carry two.\"\nBash's diary is under your cloak. In a way, there are two of you."
+    ],
+    [
+     "Rybář beze slova odváže lano. Na útesu stojí Goblin Král a hází zlatou mísu do moře. Potřetí už ji krást nechce.\nV deníku je mapa: přístav Ydrai a kousek za ním les druidů. Bash je chtěl varovat, varuješ je ty. A třeba poznají to znamení v tvé dlani.",
+     "The Fisherman unties the rope without a word. On the cliff stands the Goblin King, throwing the golden bowl into the sea. He does not want to steal it a third time.\nIn the diary there is a map: the port of Ydrai and, a little beyond it, the druids' forest. Bash wanted to warn them, now you will. And perhaps they will know the mark in your palm."
+    ]
+   ]
+  },
+  "uvod_thodos": {
+   "scene": [
+    [
+     "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ lodi se na břeh dostane jediný člověk: ty.",
+     "A storm. A reef. A violet rift above the sea, closing.\nOne person makes it from the ship to the shore: you."
+    ],
+    [
+     "„Dýchá,“ řekne goblin zklamaně.\n„Nevadí,“ na to druhý. „Boty nedýchají.“",
+     "\"Still breathing,\" says a goblin, disappointed.\n\"Never mind,\" says another. \"Boots don't breathe.\""
+    ],
+    [
+     "Zažene je až Rybář s lucernou. „Zloději,“ zavrčí a táhne tě v síti po písku k vesnici.\n„Na lodi už nikdo nebyl. Posádku si asi vzalo moře.“",
+     "Only the Fisherman with his lantern drives them off. \"Thieves,\" he growls and drags you in a net across the sand to the village.\n\"There was nobody else on the ship. I guess the sea took the crew.\""
+    ],
+    [
+     "„Jez, ať máš sílu!“ V hospodě jsou milí. Ze zdi na tebe hledí postava v kápi. Místo tváře má jen zelenou záři.\n„To je náš dobrodinec,“ řekne hostinský. „Dává na nás pozor.“",
+     "\"Eat, you will need your strength!\" They are kind in the tavern. A hooded figure watches you from the wall. Where a face should be, there is only a green glow.\n\"That is our benefactor,\" says the innkeeper. \"He keeps an eye on us.\""
+    ],
+    [
+     "Paměť je pryč. Zůstal ti plášť. Obrátíš límec, jestli v něm není vyšité jméno. Je tam jen sůl.\nV dlani ti slabě svítí znamení. „To nic není,“ řekne Kněz a usmívá se o chvilku déle, než by musel.",
+     "Your memory is gone. What remains is a cloak. You turn out the collar, in case a name is sewn inside. There is only salt.\nA mark glows faintly in your palm. \"That is nothing,\" says the Priest, and keeps smiling a moment longer than he needs to."
+    ],
+    [
+     "Kdo jsi, tu nikdo neví. Možná na pevnině, jenže převoz stojí zlato. „Práce by byla,“ řekne Kněz. „Goblini nám ukradli rituální mísu. Celou zlatou.“\nDali ti najíst a nic za to nechtěli. Až teď. A boty si u goblinů vyzvedneš cestou.",
+     "Nobody here knows who you are. Perhaps on the mainland, but the passage costs gold. \"There is work,\" says the Priest. \"Goblins stole our ritual bowl. Solid gold.\"\nThey fed you and asked for nothing. Until now. And you can pick up your boots from the goblins on the way."
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

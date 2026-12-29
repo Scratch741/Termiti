@@ -4141,13 +4141,15 @@ const names=Object.keys(PRESET),pick=a=>a[Math.random()*a.length|0];
 const pool=C.ALL_CARDS.filter(c=>!c.isPlaceholder&&!C.isPileJunk(c)&&!C.validateDeckIds(Array(30).fill(c.id))?.includes?.('unknown')).map(c=>c.id);
 const max=id=>{const c=C.CARD_MAP.get(id);return c.maxCopies||C.MAX_COPIES[c.rarity]||2};
 /** Náhodný balíček: 45 % šablona, 35 % upravená šablona, 20 % směs dvou. */
-function randomDeck(){const r=Math.random();let d=PRESET[pick(names)].slice();if(r<.45)return d;
+function randomDeck(){if(Math.random()<.1)return rodDeck();const r=Math.random();let d=PRESET[pick(names)].slice();if(r<.45)return d;
  const other=r<.8?pool:PRESET[pick(names)];const k=r<.8?2+(Math.random()*13|0):15;
  for(let i=0;i<k;i++){for(let t=0;t<20;t++){const c=pick(other);if(d.filter(x=>x===c).length<max(c)){d[Math.random()*d.length|0]=c;break}}}
  return d}
+/** Balíček pro Poslední svého rodu (200): každá karta jen jednou, většinou z několika šablon, občas odkudkoli. */
+function rodDeck(){const z=new Set(['200']);const zdroj=Math.random()<.8?[1,2,3,4].flatMap(()=>PRESET[pick(names)]):pool;for(let t=0;t<600&&z.size<30;t++)z.add(pick(t<300?zdroj:pool));return C.shuffle([...z])}
 /** Doučování: šablona ze seznamu, občas s pár změnami. */
 function focusDeck(list){const d=PRESET[pick(list)].slice();if(Math.random()<.4)for(let i=0;i<3;i++){const c=pick(pool);if(d.filter(x=>x===c).length<max(c))d[Math.random()*d.length|0]=c}return d}
-module.exports={focusDeck,PRESET,names,randomDeck,pool,mk};
+module.exports={rodDeck,focusDeck,PRESET,names,randomDeck,pool,mk};
 
 };
 DEF["deep"]=(module,exports,require)=>{// Plánování dopředu: nejlepší konce vlastního tahu se dohrají o pár tahů dál (soupeř, já, …) s náhodně
@@ -4324,7 +4326,7 @@ module.exports={tah,volba,nezname};
 DEF["features"]=(module,exports,require)=>{// Co síť o hře vidí. Jen to, co smí vědět hráč: svoji ruku, SLOŽENÍ svého balíčku (ne pořadí),
 // svůj odhazovací balíček, soupeřův veřejný stav a karty, které soupeř už ukázal.
 const {E,C,O}=require('./sim.js');const {knownDeck}=require('./known.js');
-/* bez karet bossů kampaně (Bxx): síť je nezná a mimo kampaň se neobjeví */const IDS=C.ALL_CARDS.map(c=>c.id).filter(x=>!/^(B\d\d|200)$/.test(x))/* 200 = Poslední svého rodu: přidaná až po učení, zařadit při dalším učení od začátku */.sort(),IX=Object.fromEntries(IDS.map((x,i)=>[x,i])),N=IDS.length;
+/* bez karet bossů kampaně (Bxx): síť je nezná a mimo kampaň se neobjeví */const IDS=C.ALL_CARDS.map(c=>c.id).filter(x=>!/^B\d\d$/.test(x)).sort(),IX=Object.fromEntries(IDS.map((x,i)=>[x,i])),N=IDS.length;
 const KINDS=Object.keys(E.AURA_SOURCE),KX=Object.fromEntries(KINDS.map((k,i)=>[k,i]));
 const RES=['MAGIC','ATTACK','STONES','CHAOS'],MIN=['MAGIC','ATTACK','STONES','CHAOS'];
 // Povaha karty: 0 útok, 1 přímo do hradu, 2 boření hradeb, 3 stavba hradu, 4 hradby, 5 doly, 6 suroviny,
@@ -4402,12 +4404,12 @@ module.exports={ST,features,F,D,N,NS,TIPS,SKRYTE,BLIZKO,PER,IDS,KINDS,pristi};
 };
 DEF["rada"]=(module,exports,require)=>{// „Rada“: rychlá síť, která opravuje AI ze hry (hra.js). Pro pozici a možný tah odhadne, o kolik se zvýší šance na výhru proti tahu AI ze hry.
 // Učí se z dohrávání (dohra.js): node gen.js … dohra → train_rada.py. Vstup = stav (features.js + rozehraný tah) + popis tahu; jeden výpočet stavu pro všechny tahy.
-const fs=require('fs'),S=require('./sim.js'),{features,D,F,N,NS,IDS,KINDS,ST}=require('./features.js');const {moves,O}=S;const H0=require('./hra.js').tah;
+const fs=require('fs'),S=require('./sim.js'),{features,D,F,N,NS,IDS,KINDS,ST}=require('./features.js');const {moves,O}=S,UNI=S.E.isUniqueDeck;const H0=require('./hra.js').tah;
 const IX=Object.fromEntries(IDS.map((x,i)=>[x,i])),KX=Object.fromEntries(KINDS.map((k,i)=>[k,i])),K=KINDS.length,RES=['MAGIC','ATTACK','STONES','CHAOS'];
-const EX=12,SLOT=3*N+6+3*K,MD=3*NS+3,bid=c=>{for(const b of[c.displayBaseId,c.baseId,String(c.id).split('_')[0]])if(b in IX)return b;return null};
+const EX=13,SLOT=3*N+6+3*K,MD=3*NS+3,bid=c=>{for(const b of[c.displayBaseId,c.baseId,String(c.id).split('_')[0]])if(b in IX)return b;return null};
 /** Co features.js nevidí: rozehraný tah. */
 function extra(g,s,x,o){const p=g.state[s];x[o]=g.discardUsedThisTurn[s]?1:0;x[o+1]=p.nextCardIsCombo?1:0;x[o+2]=p.cloneNextPlayed||0;x[o+3]=(p.attackCardsThisTurn||0)/3;x[o+4]=p.webbedTurn?1:0;x[o+5]=(p.drawCardOnPlay||[]).length;x[o+6]=(p.gainResourcePerCardPlayed||[]).length;x[o+7]=(p.gainCastlePerCardPlayed||[]).length;
- x[o+8]=((p.attackBonusTurn||0)-(p.damageMalusTurn||0))/6;x[o+9]=g.pendingDecision?1:0;let n=0;for(const c of p.hand)if(c.isXCost||(p.resources[c.costType]||0)>=(c.cost||0)+(c.costModifier||0))n++;x[o+10]=n/5;x[o+11]=g.fatigueOn||p.fatigueOn?1:0}
+ x[o+8]=((p.attackBonusTurn||0)-(p.damageMalusTurn||0))/6;x[o+9]=g.pendingDecision?1:0;let n=0;for(const c of p.hand)if(c.isXCost||(p.resources[c.costType]||0)>=(c.cost||0)+(c.costModifier||0))n++;x[o+10]=n/5;x[o+11]=g.fatigueOn||p.fatigueOn?1:0;x[o+12]=UNI(p)?1:0/* v lízacím balíčku nejsou dvě stejné karty (Poslední svého rodu) */}
 /** Číslo tahu a jeho popis: [slot, d], d = vlastnosti karty zvlášť pro hrát / zahodit / vybrat, změna ceny, zbytek surovin, je to tah AI ze hry. */
 function popis(g,s,m,ja){const d=new Float32Array(MD),p=g.state[s];d[MD-1]=ja?1:0;if(m[0]==='E')return[3*N,d];const t=m[0]==='P'?0:m[0]==='D'?1:2;let c=null;
  if(t<2)c=p.hand.find(c=>c.id===m[1]);else{const q=g.pendingDecision,id=m[1];if(id===null||id===undefined)return[3*N+5+3*K,d];c=(q&&q.options||[]).find(c=>c.id===id);const r=RES.indexOf(id);if(r>=0)return[3*N+1+r,d];

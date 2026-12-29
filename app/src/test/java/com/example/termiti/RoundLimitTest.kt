@@ -18,6 +18,6 @@ class RoundLimitTest {
     @Test fun textsMatch() = listOf("cs", "en").forEach { lang ->
         val text = File("src/main/assets/lang/$lang.json").readText()
         val found = Regex("""(?:konec |Po |Limit |round |limit \()(\d+)(?:\. kol| kol|\)| is decided| the higher)""").findAll(text).map { it.groupValues[1].toInt() }.toList()
-        assertEquals("$lang: $found", List(8) { ROUND_LIMIT }, found)
+        assertEquals("$lang: $found", List(7) { ROUND_LIMIT }, found)
     }
 }

@@ -1,0 +1,24 @@
+{
+ "sc_domobrana_denik2": {
+  "ref": [
+   "sc_domobrana_1"
+  ],
+  "n": 4,
+  "p": "The long parchment lies on the ground. The soldier in the yellow gambeson leans forward, pale and frightened, and points with his finger at a small old brown leather book. The hooded figure is still seen from behind on the right, its back is only plain black cloth; its left arm in a black sleeve is stretched out to the side, away from the soldier, and the hand holds the small leather book there, out of his reach. Keep the painting style and lighting the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_kapitan2": {
+  "ref": [
+   "sc_rybar_1"
+  ],
+  "n": 4,
+  "p": "The wrecked ship is replaced by a proud intact three-masted sailing ship standing upright and level at the pier with furled sails, on calm water at night with lanterns on deck. The fisherman is replaced by a sea captain with a black beard, a long worn dark blue coat and an old black tricorn hat, no hook. He holds a small green emerald up to a lantern light between two fingers and looks at it with one eye closed. The hooded figure seen from behind holds an old leather book at its side. Keep the painting style and lighting the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_odplouva2": {
+  "ref": [
+   "mezihra_studna",
+   "sc_u_gob_scout_1"
+  ],
+  "n": 4,
+  "p": "The ship, the hooded figure with the book and the lantern stay the same. The green fire, the well and all people on the island are removed, the sea has no green reflections, only pale moonlight. On the edge of the dark cliff stand three small green goblins like the one in picture 2, tiny in the distance; the middle one wears a golden crown and a red cape, stands upright and has just hurled a small golden bowl from the cliff, it falls towards the sea. Keep the painting style and lighting the same. Dark fantasy oil painting, visible brush strokes. No text."
+ }
+}

@@ -20,7 +20,14 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
-- Ostrov Thodos začíná příběhem v pěti obrazech: Rybář tě najde na pláži a vesnice tě pošle na Bashe.
+- Kampaň: srozumitelnější příběh na Thodosu, nové popisky všech soupeřů a text scén už nezakrývá obraz.
+- Soupeř Mistr má nově naučenou síť a zná i nejnovější karty.
+- Kampaň: linka se ztraceným jménem hrdiny, Dragin dopis má v příběhu roli, dvě nové stránky meziher (Tarkanův stůl, Erwin čte dopis) a nové texty po dvanácti soubojích.
+- **Kampaň – příběh po třetím kole kritiky:** asi 70 srozumitelnějších textů v češtině i angličtině, 28 nových hlášek v boji, jasnější konec a 24 přemalovaných scén.
+- **Temný les:** nové texty Impa a Nightmara, Nekromancer s rukou na tváři, Damien přeměňuje zem; Prorok teď vidí budoucnost.
+- Ostrov Thodos má nový příběh: goblini tě okradou, vesnice tě pošle pro ukradenou zlatou mísu a teprve potom na Bashe. S Rybářem už se nebojuje.
+- Thodos má dvě nová bojiště: pobřeží vraků a přístavní město.
+- Roguelike má vlastní úvodní obrazovku s vysvětlením pravidel. Otazníky u Kampaně a Roguelike zmizely.
 - Každá lokace kampaně má vlastní úvod v obrazech. Dřív začínala rovnou soubojem.
 - Střední část příběhu na sebe navazuje: z Drakharu vede stopa do Komnat zla, odtud k odboji pod Gehennou a teprve tam potkáš Rahovartha.
 - Ledový orb má v příběhu význam, v Drakharu zjistíš, jaký byl Sinister ve škole, a portál k Shadowbeastovi otevřel Tarkan.

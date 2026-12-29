@@ -231,31 +231,36 @@ fun RogueRewardScreen(viewModel: GameViewModel, onExit: () -> Unit, onMenu: () -
         }
     }
 
-    if (showExitConfirm) {
-        GameDialog(onDismissRequest = { showExitConfirm = false }) {
-            DialogPanel(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DialogTitle(LocalStrings.current.surrenderQ, fontSize = 22.sp)
-                Spacer(Modifier.height(2.dp))
-                Text(LocalStrings.current.rogueSurrenderMsg, color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ObsButton(
-                        text      = LocalStrings.current.stay,
-                        modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
-                        primary   = true,
-                        fontSize  = 13.sp,
-                        paddingH  = 20.dp,
-                        onClick   = { showExitConfirm = false }
-                    )
-                    ObsButton(
-                        text      = LocalStrings.current.surrender,
-                        modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
-                        textColor = HpRed,
-                        fontSize  = 13.sp,
-                        paddingH  = 20.dp,
-                        onClick   = { showExitConfirm = false; onExit() }
-                    )
-                }
+    if (showExitConfirm) RogueSurrenderDialog(onStay = { showExitConfirm = false }) { showExitConfirm = false; onExit() }
+}
+
+/** Potvrzení, že se rozehraný run zahodí (odměna, stránka módu). */
+@Composable
+internal fun RogueSurrenderDialog(onStay: () -> Unit, onSurrender: () -> Unit) {
+    val s = LocalStrings.current
+    GameDialog(onDismissRequest = onStay) {
+        DialogPanel(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogTitle(s.surrenderQ, fontSize = 22.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(s.rogueSurrenderMsg, color = DialogTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ObsButton(
+                    text      = s.stay,
+                    modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
+                    primary   = true,
+                    fontSize  = 13.sp,
+                    paddingH  = 20.dp,
+                    onClick   = onStay
+                )
+                ObsButton(
+                    text      = s.surrender,
+                    modifier  = Modifier.widthIn(min = 114.dp).height(36.dp),
+                    textColor = HpRed,
+                    fontSize  = 13.sp,
+                    paddingH  = 20.dp,
+                    onClick   = onSurrender
+                )
             }
         }
     }
@@ -560,21 +565,8 @@ fun RogueEndScreen(viewModel: GameViewModel, onBack: () -> Unit) {
                 )
             }
             // Dvanáct bitev ve třech aktech – vyhrané zlatě, boss každého aktu větší
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment     = Alignment.CenterVertically
-            ) {
-                repeat(RogueConfig.TOTAL_BATTLES) { i ->
-                    val boss = i % RogueConfig.BATTLES_PER_ACT == RogueConfig.BATTLES_PER_ACT - 1
-                    val won  = i < battlesWon
-                    Image(
-                        painter            = painterResource(if (boss) R.drawable.skull_icon else R.drawable.shield_icon),
-                        contentDescription = null,
-                        modifier           = Modifier.size(if (boss) 18.dp else 13.dp).alpha(if (won) 1f else 0.22f)
-                    )
-                    // mezera mezi akty
-                    if (boss && i < RogueConfig.TOTAL_BATTLES - 1) Spacer(Modifier.width(8.dp))
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                repeat(RogueConfig.ACTS) { act -> RogueActBattles(act) { it < battlesWon } }
             }
 
             viewModel.rogueEndReward.value?.let { RogueEndRewards(it) }
@@ -588,6 +580,21 @@ fun RogueEndScreen(viewModel: GameViewModel, onBack: () -> Unit) {
                 onClick  = onBack
             )
           }
+        }
+    }
+}
+
+/** Bitvy jednoho aktu: štíty a větší lebka bosse; bitvy, pro které [lit] neplatí, jsou ztlumené. */
+@Composable
+internal fun RogueActBattles(act: Int, lit: (Int) -> Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(RogueConfig.BATTLES_PER_ACT) { n ->
+            val boss = n == RogueConfig.BATTLES_PER_ACT - 1
+            Image(
+                painter            = painterResource(if (boss) R.drawable.skull_icon else R.drawable.shield_icon),
+                contentDescription = null,
+                modifier           = Modifier.size(if (boss) 18.dp else 13.dp).alpha(if (lit(act * RogueConfig.BATTLES_PER_ACT + n)) 1f else 0.22f)
+            )
         }
     }
 }

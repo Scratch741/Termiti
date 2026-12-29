@@ -132,12 +132,12 @@ object CampaignData {
 
         CampaignLocation(
             id = "loc_goblins", name = "Ostrov Thodos", emoji = "",
-            description = "Vesničané jsou milí a lístek na loď je zadarmo. Skoro.",
+            description = "Zachránili ti život, dali ti najíst a mají pro tebe práci.",
             opponents = listOf(
 
                 CampaignOpponent(
-                    id = "gob_scout", name = "Goblin Průzkumník", title = "Drzý rváč",
-                    avatar = "player_icon_10", cardArt = "goblin_pruzkumnik", description = "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
+                    id = "gob_looter", name = "Goblin Drancovač", title = "Mistr nepořádku",
+                    avatar = "player_icon_10", cardArt = "goblin_drancovac", description = "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
                     aiCastle = 25, aiWall = 5, aiMaxWall = 5,
                     deckCardCounts = mapOf(
                         "132" to 4, "046" to 2, "012" to 4, "D04" to 4,
@@ -148,8 +148,8 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "gob_looter", name = "Goblin Drancovač", title = "Mistr nepořádku",
-                    avatar = "player_icon_10", cardArt = "goblin_drancovac", description = "Drancuje vesnice a pak se diví, proč ho nikdo nemá rád.",
+                    id = "gob_scout", name = "Goblin Průzkumník", title = "Drzý rváč",
+                    avatar = "player_icon_10", cardArt = "goblin_pruzkumnik", description = "Hlídá doupě. Hlavně před majiteli bot.",
                     aiCastle = 32, aiWall = 8, aiMaxWall = 8,
                     deckCardCounts = mapOf(
                         "046" to 3, "012" to 2, "056" to 3, "017" to 3,
@@ -161,6 +161,19 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
+                    id = "gob_king", name = "Goblin Král", title = "Pán tábora",
+                    avatar = "goblin_kral_profil", cardArt = "goblin_kral", description = "Vládne ostrovu. Aspoň té části, kam vesničané nechodí.",
+                    aiCastle = 38, aiWall = 12, aiMaxWall = 14,
+                    deckCardCounts = mapOf(
+                        "104" to 2, "001" to 3, "008" to 3, "004" to 2,
+                        "046" to 2, "022" to 4, "017" to 5, "015" to 2,
+                        "037" to 3, "026" to 2, "038" to 3
+                    ),
+                    winTarget = 60, aiWinTarget = 46,
+                    rewardGold = 100
+                ),
+
+                CampaignOpponent(
                     id = "gob_bash", name = "Bash", title = "Netvor z jeskyně",
                     avatar = "player_icon_10", cardArt = "thodos_bash", description = "Ohnivý kruh, štít a špatná pověst.",
                     isBoss = true,
@@ -168,7 +181,7 @@ object CampaignData {
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
                     deckCardCounts = mapOf("003" to 2, "B01" to 2, 
                         "104" to 2, "109" to 3, "119" to 2, "001" to 3,
-                        "004" to 4, "046" to 3, "056" to 2, "022" to 4,
+                        "004" to 3, "046" to 3, "056" to 3, "022" to 3,
                         "017" to 3, "015" to 1, "050" to 1, "038" to 3,
                         "054" to 2
                     ),
@@ -179,33 +192,10 @@ object CampaignData {
                 CampaignOpponent(
                     id = "gob_guard", name = "Domobrana", title = "Bez rozkazu ani krok",
                     avatar = "player_icon_10", cardArt = "thodos_domobrana", description = "Schovává se za palisádou a čeká na rozkaz.",
-                    aiCastle = 36, aiWall = 16, aiMaxWall = 18,
+                    aiCastle = 40, aiWall = 18, aiMaxWall = 22,
                     deckCardCounts = mapOf("010" to 4, "028" to 3, "029" to 2, "109" to 3, "104" to 2, "046" to 2, "022" to 3, "017" to 3, "015" to 2, "025" to 2, "098" to 2, "001" to 2),
                     winTarget = 60, aiWinTarget = 48,
-                    rewardGold = 70
-                ),
-
-                CampaignOpponent(
-                    id = "gob_king", name = "Goblin Král", title = "Pán tábora",
-                    avatar = "goblin_kral_profil", cardArt = "goblin_kral", description = "Vládne ostrovu. Aspoň té části, kam vesničané nechodí.",
-                    aiCastle = 40, aiWall = 14, aiMaxWall = 16,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf(
-                        "104" to 2, "001" to 3, "008" to 3, "004" to 2,
-                        "046" to 2, "022" to 4, "017" to 5, "015" to 2,
-                        "037" to 3, "026" to 2, "038" to 3
-                    ),
-                    winTarget = 60, aiWinTarget = 54,
-                    rewardGold = 80
-                ),
-
-                CampaignOpponent(
-                    id = "gob_fisher", name = "Rybář", title = "Nic tu není zadarmo",
-                    avatar = "player_icon_10", cardArt = "thodos_rybar", description = "Vytahuje z tvé ruky a zásob, co se mu líbí.",
-                    aiCastle = 36, aiWall = 10, aiMaxWall = 18, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("065" to 3, "197" to 3, "199" to 2, "196" to 3, "023" to 2, "017" to 3, "022" to 3, "012" to 2, "054" to 2, "015" to 1, "029" to 2, "046" to 2, "144" to 1),
-                    winTarget = 62, aiWinTarget = 54,
-                    rewardGold = 90
+                    rewardGold = 120
                 ),
 
                 CampaignOpponent(
@@ -215,7 +205,7 @@ object CampaignData {
                     deckCardCounts = mapOf("001" to 2, "003" to 4, "107" to 2, "163" to 2, "192" to 1, "037" to 3, "011" to 2, "013" to 2, "126" to 2, "113" to 2, "127" to 1, "029" to 2, "059" to 2, "196" to 2),
                     winTarget = 64, aiWinTarget = 60,
                     isBoss = true, rewardXp = 200,
-                    rewardGold = 160,
+                    rewardGold = 180,
                     aiStartHandSize = 5
                 )
             ).map { it.copy(aiCastleSkin = "castle_player_4", aiWallSkin = "wall_goblin", aiCardBackSkin = "card_back_goblin", aiBannerSkin = "banner_goblins") }
@@ -1064,7 +1054,7 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "geh_sinister", name = "Sinister", title = "Princ, který se omluvil",
+                    id = "geh_sinister", name = "Sinister", title = "Pán Gehenny",
                     avatar = "🔥", cardArt = "gehenna_sinister", description = "Kletby bez konce a zelené oči pod kápí.",
                     isBoss = true,
                     aiCastle = 54, aiWall = 22,

@@ -19,13 +19,12 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
     "gob_scout" to CampaignScene(listOf(R.drawable.sc_u_gob_scout_1, R.drawable.sc_u_gob_scout_2)),
     "gob_looter" to CampaignScene(listOf(R.drawable.sc_u_gob_looter_1, R.drawable.sc_u_gob_looter_2)),
     "gob_bash" to CampaignScene(listOf(R.drawable.sc_bash_1, R.drawable.sc_bash_2)),
-    "gob_guard" to CampaignScene(listOf(R.drawable.sc_domobrana_1, R.drawable.sc_u_gob_guard_2)),
-    "gob_king" to CampaignScene(listOf(R.drawable.sc_kral_1, R.drawable.sc_kral_2), end = listOf(R.drawable.sc_kral_3)),
-    "gob_fisher" to CampaignScene(listOf(R.drawable.sc_rybar_1, R.drawable.sc_u_gob_fisher_2)),
-    "gob_priest" to CampaignScene(listOf(R.drawable.sc_knez_1, R.drawable.sc_u_gob_priest_2)),
+    "gob_guard" to CampaignScene(listOf(R.drawable.sc_domobrana_1, R.drawable.sc_domobrana_nedam)),
+    "gob_king" to CampaignScene(listOf(R.drawable.sc_kral_1, R.drawable.sc_kral_misa_zlato), end = listOf(R.drawable.sc_kral_misa_konec)),
+    "gob_priest" to CampaignScene(listOf(R.drawable.sc_knez_misa_1, R.drawable.sc_knez_misa_2)),
     "swp_imp" to CampaignScene(listOf(R.drawable.sc_imp_1, R.drawable.sc_u_swp_imp_2)),
-    "swp_necromancer" to CampaignScene(listOf(R.drawable.sc_nekromancer_1, R.drawable.sc_nekromancer_2, R.drawable.sc_nekromancer_3)),
-    "swp_damien" to CampaignScene(listOf(R.drawable.sc_damien_1, R.drawable.sc_damien_2)),
+    "swp_necromancer" to CampaignScene(listOf(R.drawable.sc_nekromancer_1, R.drawable.sc_nekromancer_2, R.drawable.sc_nekromancer_facepalm)),
+    "swp_damien" to CampaignScene(listOf(R.drawable.sc_damien_1, R.drawable.sc_damien_premena)),
     "swp_nightmare" to CampaignScene(listOf(R.drawable.sc_nightmare_1, R.drawable.sc_u_swp_nightmare_2)),
     "swp_kukudrap" to CampaignScene(listOf(R.drawable.sc_kukudrap_1, R.drawable.sc_u_swp_kukudrap_2)),
     "swp_hrdlorez" to CampaignScene(listOf(R.drawable.sc_hrdlorez_1, R.drawable.sc_hrdlorez_2)),
@@ -33,14 +32,14 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
     "mra_guardian" to CampaignScene(listOf(R.drawable.sc_u_mra_guardian_1, R.drawable.sc_u_mra_guardian_2), end = listOf(R.drawable.sc_mra_orb)),
     "mra_duo" to CampaignScene(listOf(R.drawable.sc_u_mra_duo_1, R.drawable.sc_u_mra_duo_2)),
     "mra_lich" to CampaignScene(listOf(R.drawable.sc_u_mra_lich_1, R.drawable.sc_u_mra_lich_2)),
-    "mra_occultist" to CampaignScene(listOf(R.drawable.sc_mra_okultistka_1, R.drawable.sc_u_mra_occultist_2)),
+    "mra_occultist" to CampaignScene(listOf(R.drawable.sc_mra_okultistka_1, R.drawable.sc_okultistka_cedulky)),
     "mra_demon" to CampaignScene(listOf(R.drawable.sc_u_mra_demon_1, R.drawable.sc_u_mra_demon_2, R.drawable.sc_u_mra_demon_3)),
     "dwf_obsidian" to CampaignScene(listOf(R.drawable.sc_u_dwf_obsidian_1, R.drawable.sc_u_dwf_obsidian_2)),
     "dwf_orcs" to CampaignScene(listOf(R.drawable.sc_vudce_orku_1, R.drawable.sc_vudce_orku_2)),
     "dwf_lycosa" to CampaignScene(listOf(R.drawable.sc_lycosa_1, R.drawable.sc_lycosa_2)),
     "dwf_ironclad" to CampaignScene(listOf(R.drawable.sc_u_dwf_ironclad_1, R.drawable.sc_u_dwf_ironclad_2)),
     "dwf_hooded" to CampaignScene(listOf(R.drawable.sc_v_kapi_1, R.drawable.sc_u_dwf_hooded_2, R.drawable.sc_u_dwf_hooded_3)),
-    "dra_werewolf" to CampaignScene(listOf(R.drawable.sc_draunn_koleje_1, R.drawable.sc_u_dra_werewolf_2)),
+    "dra_werewolf" to CampaignScene(listOf(R.drawable.sc_draunn_stopy, R.drawable.sc_u_dra_werewolf_2)),
     "dra_tainted" to CampaignScene(listOf(R.drawable.sc_u_dra_tainted_1, R.drawable.sc_u_dra_tainted_2)),
     "dra_hellscream" to CampaignScene(listOf(R.drawable.sc_hellscream_1, R.drawable.sc_u_dra_hellscream_2)),
     "dra_demor" to CampaignScene(listOf(R.drawable.sc_demor_1, R.drawable.sc_u_dra_demor_2, R.drawable.sc_u_dra_demor_3)),
@@ -62,10 +61,10 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
     "kom_orochi" to CampaignScene(listOf(R.drawable.sc_u_kom_orochi_1, R.drawable.sc_u_kom_orochi_2)),
     "kom_seth" to CampaignScene(listOf(R.drawable.sc_u_kom_seth_1, R.drawable.sc_u_kom_seth_2, R.drawable.sc_u_kom_seth_3)),
     "drg_infernal" to CampaignScene(listOf(R.drawable.sc_u_drg_infernal_1, R.drawable.sc_u_drg_infernal_2)),
-    "drg_soulreaper" to CampaignScene(listOf(R.drawable.sc_soulreaper_1, R.drawable.sc_u_drg_soulreaper_2)),
-    "drg_lucifer" to CampaignScene(listOf(R.drawable.sc_lucifer_1, R.drawable.sc_lucifer_2)),
-    "drg_abaddon" to CampaignScene(listOf(R.drawable.sc_u_drg_abaddon_1, R.drawable.sc_u_drg_abaddon_2), end = listOf(R.drawable.sc_abaddon_1, R.drawable.sc_abaddon_2)),
-    "drg_laciel" to CampaignScene(listOf(R.drawable.sc_u_drg_laciel_1, R.drawable.sc_u_drg_laciel_2), end = listOf(R.drawable.sc_laciel_1, R.drawable.sc_laciel_2)),
+    "drg_soulreaper" to CampaignScene(listOf(R.drawable.sc_soulreaper_1, R.drawable.sc_soulreaper_usazeni)),
+    "drg_lucifer" to CampaignScene(listOf(R.drawable.sc_lucifer_1, R.drawable.sc_lucifer_skvrna)),
+    "drg_abaddon" to CampaignScene(listOf(R.drawable.sc_u_drg_abaddon_1, R.drawable.sc_abaddon_lebka), end = listOf(R.drawable.sc_abaddon_1, R.drawable.sc_abaddon_2)),
+    "drg_laciel" to CampaignScene(listOf(R.drawable.sc_u_drg_laciel_1, R.drawable.sc_u_drg_laciel_2), end = listOf(R.drawable.sc_laciel_konec)),
     "drg_baal" to CampaignScene(listOf(R.drawable.sc_baal_1, R.drawable.sc_baal_2)),
     "drg_flamewaker" to CampaignScene(listOf(R.drawable.sc_u_drg_flamewaker_1, R.drawable.sc_u_drg_flamewaker_2, R.drawable.sc_u_drg_flamewaker_3)),
     "geh_plaguemaster" to CampaignScene(listOf(R.drawable.sc_u_geh_plaguemaster_1, R.drawable.sc_u_geh_plaguemaster_2), end = listOf(R.drawable.sc_plaguemaster_1)),
@@ -74,9 +73,9 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
     "geh_eternal" to CampaignScene(listOf(R.drawable.sc_u_geh_eternal_1, R.drawable.sc_u_geh_eternal_2)),
     "geh_deathhand" to CampaignScene(listOf(R.drawable.sc_u_geh_deathhand_1, R.drawable.sc_u_geh_deathhand_2), end = listOf(R.drawable.sc_deathhand_1)),
     "geh_blackhand" to CampaignScene(listOf(R.drawable.sc_u_geh_blackhand_1, R.drawable.sc_u_geh_blackhand_2), end = listOf(R.drawable.sc_blackhand_1)),
-    "geh_sinister" to CampaignScene(listOf(R.drawable.sc_u_geh_sinister_1, R.drawable.sc_u_geh_sinister_2, R.drawable.sc_u_geh_sinister_3)),
+    "geh_sinister" to CampaignScene(listOf(R.drawable.sc_u_geh_sinister_1, R.drawable.sc_sinister_orb, R.drawable.sc_u_geh_sinister_3)),
     "kan_shooter" to CampaignScene(listOf(R.drawable.sc_u_kan_shooter_1, R.drawable.sc_u_kan_shooter_2)),
-    "kan_monster" to CampaignScene(listOf(R.drawable.sc_kan_netvor_1, R.drawable.sc_u_kan_monster_2)),
+    "kan_monster" to CampaignScene(listOf(R.drawable.sc_kan_netvor_spi, R.drawable.sc_u_kan_monster_2)),
     "kan_occultist" to CampaignScene(listOf(R.drawable.sc_okultistka_1, R.drawable.sc_okultistka_2)),
     "kan_servant" to CampaignScene(listOf(R.drawable.sc_u_kan_servant_1, R.drawable.sc_u_kan_servant_2)),
     "kan_rotter" to CampaignScene(listOf(R.drawable.sc_kan_cistic, R.drawable.sc_u_kan_rotter_1, R.drawable.sc_u_kan_rotter_2)),
@@ -86,12 +85,12 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
     "kan_kasadya" to CampaignScene(listOf(R.drawable.sc_kasadya_1, R.drawable.sc_u_kan_kasadya_2)),
     "sin_damned" to CampaignScene(listOf(R.drawable.sc_u_sin_damned_1, R.drawable.sc_u_sin_damned_2)),
     "sin_nybras" to CampaignScene(listOf(R.drawable.sc_u_sin_nybras_1, R.drawable.sc_u_sin_nybras_2)),
-    "sin_agares" to CampaignScene(listOf(R.drawable.sc_sin_agares_1, R.drawable.sc_u_sin_agares_2)),
+    "sin_agares" to CampaignScene(listOf(R.drawable.sc_sin_agares_1, R.drawable.sc_agares_clovek)),
     "sin_zagan" to CampaignScene(listOf(R.drawable.sc_u_sin_zagan_1, R.drawable.sc_u_sin_zagan_2)),
     "sin_barbas" to CampaignScene(listOf(R.drawable.sc_u_sin_barbas_1, R.drawable.sc_u_sin_barbas_2)),
     "sin_dagon" to CampaignScene(listOf(R.drawable.sc_u_sin_dagon_1, R.drawable.sc_u_sin_dagon_2)),
     "sin_sitri" to CampaignScene(listOf(R.drawable.sc_sin_sitri_1, R.drawable.sc_u_sin_sitri_2)),
-    "sin_rahovarth" to CampaignScene(listOf(R.drawable.sc_u_sin_rahovarth_1, R.drawable.sc_u_sin_rahovarth_2, R.drawable.sc_u_sin_rahovarth_3), end = listOf(R.drawable.sc_rahovarth_1, R.drawable.sc_rahovarth_2, R.drawable.sc_rahovarth_3)),
+    "sin_rahovarth" to CampaignScene(listOf(R.drawable.sc_u_sin_rahovarth_1, R.drawable.sc_u_sin_rahovarth_2, R.drawable.sc_u_sin_rahovarth_3), end = listOf(R.drawable.sc_rahovarth_praskliny, R.drawable.sc_rahovarth_2, R.drawable.sc_rahovarth_3)),
     "vyz_shadowbeast" to CampaignScene(listOf(R.drawable.mezihra_portal, R.drawable.sc_shadowbeast_0, R.drawable.sc_shadowbeast_1), end = listOf(R.drawable.sc_shadowbeast_3))
 )
 
@@ -99,7 +98,7 @@ internal val CAMPAIGN_SCENES: Map<String, CampaignScene> = mapOf(
 internal class BossRise(@param:DrawableRes val art: Int, val portrait: String)
 
 internal val BOSS_RISES: Map<String, BossRise> = mapOf(
-    "kan_kasadya" to BossRise(R.drawable.sc_kasadya_2, "kasadya_promenena"),
+    "kan_kasadya" to BossRise(R.drawable.sc_kasadya_zvednuti, "kasadya_promenena"),
     "vyz_shadowbeast" to BossRise(R.drawable.sc_shadowbeast_2, "shadowbeast_zurivy")
 )
 
@@ -111,47 +110,48 @@ internal fun riseTextIndex(id: String): Int = CAMPAIGN_SCENES[id]?.art?.size ?: 
 internal fun BossRiseScreen(opponent: CampaignOpponent, onDone: () -> Unit) {
     val rise = BOSS_RISES[opponent.id]
     if (rise == null) { androidx.compose.runtime.LaunchedEffect(Unit) { onDone() }; return }
-    CampaignStoryScreen(null, listOf(StoryPage(rise.art, LanguageManager.campaignStory(opponent.id)?.scene?.getOrNull(riseTextIndex(opponent.id)).orEmpty())), comic = true, onDone = onDone)
+    CampaignStoryScreen(null, listOf(scenePage(rise.art, LanguageManager.campaignStory(opponent.id)?.scene?.getOrNull(riseTextIndex(opponent.id)).orEmpty())), comic = true, onDone = onDone)
 }
 
 /** Mezihra: přehraje se po první výhře nad soupeřem [after], pak je v „Příběhu“. */
 internal class Interlude(val id: String, val after: String, val art: List<Int>)
 
 internal val CAMPAIGN_INTERLUDES: List<Interlude> = listOf(
-    Interlude("denik",  "gob_bash",       listOf(R.drawable.mezihra_denik, R.drawable.mezihra_hospoda_2)),
-    Interlude("studna", "gob_priest",     listOf(R.drawable.mezihra_studna)),
-    Interlude("draga",  "swp_zombieking", listOf(R.drawable.mezihra_draga, R.drawable.uvod_les_2)),
+    Interlude("misa",   "gob_king",       listOf(R.drawable.mezihra_misa, R.drawable.uvod_thodos_bash)),
+    Interlude("denik",  "gob_bash",       listOf(R.drawable.mezihra_denik, R.drawable.mezihra_emerald_dlan)),
+    Interlude("studna", "gob_priest",     listOf(R.drawable.mezihra_kapitan_kamen, R.drawable.mezihra_odplouva)),
+    Interlude("draga",  "swp_zombieking", listOf(R.drawable.mezihra_draga, R.drawable.mezihra_druidi_dlan)),
     Interlude("dopis",  "mra_occultist",  listOf(R.drawable.mezihra_dopis)),
     Interlude("ymir",   "mra_demon",      listOf(R.drawable.mezihra_ymir)),
     Interlude("stiny",  "dwf_lycosa",     listOf(R.drawable.mezihra_stiny)),
-    Interlude("prorok", "dwf_ironclad",   listOf(R.drawable.mezihra_prorok, R.drawable.mezihra_cela, R.drawable.mezihra_zona)),
+    Interlude("prorok", "dwf_ironclad",   listOf(R.drawable.mezihra_prorok, R.drawable.mezihra_cela_krik, R.drawable.mezihra_zona)),
     Interlude("portal", "dwf_hooded",     listOf(R.drawable.mezihra_vzpominka)),
-    Interlude("erwin",  "dwf_hooded",     listOf(R.drawable.mezihra_erwin)),
-    Interlude("otisk",  "dra_tainted",    listOf(R.drawable.sc_pecet_1)),
-    Interlude("bratr",  "exa_summoner",   listOf(R.drawable.mezihra_bratr, R.drawable.mezihra_cela)),
-    Interlude("chlapci", "kom_seth",      listOf(R.drawable.mezihra_komnaty)),
+    Interlude("erwin",  "dwf_hooded",     listOf(R.drawable.mezihra_erwin, R.drawable.mezihra_erwin_dopis)),
+    Interlude("otisk",  "dra_tainted",    listOf(R.drawable.sc_pecet_otisk)),
+    Interlude("bratr",  "exa_summoner",   listOf(R.drawable.mezihra_bratr, R.drawable.mezihra_cela_krik)),
+    Interlude("chlapci", "kom_seth",      listOf(R.drawable.mezihra_klece)),
     Interlude("prosba", "drg_flamewaker", listOf(R.drawable.mezihra_prosba)),
     Interlude("hlas",   "geh_sinister",   listOf(R.drawable.mezihra_pecet, R.drawable.mezihra_hlas, R.drawable.mezihra_pecet, R.drawable.mezihra_hlas)),
     Interlude("darox",  "kan_shadowsoul", listOf(R.drawable.mezihra_darox)),
-    Interlude("peklo",  "kan_kasadya",    listOf(R.drawable.mezihra_prorok, R.drawable.mezihra_mitgard, R.drawable.mezihra_peklo)),
+    Interlude("peklo",  "kan_kasadya",    listOf(R.drawable.mezihra_prorok_cesta, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_peklo)),
     Interlude("windfall", "kan_kasadya",  listOf(R.drawable.mezihra_windfall)),
-    Interlude("tarkan", "kan_kasadya",    listOf(R.drawable.mezihra_navrat, R.drawable.mezihra_tarkan_1)),
+    Interlude("tarkan", "kan_kasadya",    listOf(R.drawable.mezihra_navrat, R.drawable.mezihra_tarkan_talir, R.drawable.mezihra_tarkan_1)),
     Interlude("zrada",  "sin_sitri",      listOf(R.drawable.mezihra_zrada, R.drawable.mezihra_zrada_2, R.drawable.mezihra_zrada_3))
 )
 
 /** Úvod lokace: přehraje se při prvním vstupu, pak je pod tlačítkem Příběh v lokaci i na mapě. Klíč = id lokace, texty jako u meziher. */
 internal val LOCATION_INTROS: Map<String, Interlude> = mapOf(
-    "loc_goblins" to Interlude("uvod_thodos", "", listOf(R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_2, R.drawable.mezihra_hospoda_1, R.drawable.uvod_thodos_4, R.drawable.uvod_thodos_5)),
+    "loc_goblins" to Interlude("uvod_thodos", "", listOf(R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.mezihra_hospoda_1, R.drawable.uvod_thodos_4, R.drawable.uvod_thodos_prace)),
     "loc_swamp" to Interlude("uvod_les", "", listOf(R.drawable.uvod_les_1, R.drawable.uvod_les_2)),
     "loc_pustina" to Interlude("uvod_pustina", "", listOf(R.drawable.uvod_pustina_1, R.drawable.uvod_pustina_2)),
     "loc_dwarves" to Interlude("uvod_dominor", "", listOf(R.drawable.sc_hornik_1, R.drawable.sc_hornik_2)),
-    "loc_draunn" to Interlude("draunn", "", listOf(R.drawable.mezihra_draunn, R.drawable.uvod_draunn_2)),
+    "loc_draunn" to Interlude("draunn", "", listOf(R.drawable.mezihra_draunn_sadar, R.drawable.uvod_draunn_2)),
     "loc_exatram" to Interlude("elmor", "", listOf(R.drawable.mezihra_elmor, R.drawable.mezihra_tarkan_2)),
     "loc_citadel" to Interlude("uvod_drakhar", "", listOf(R.drawable.uvod_drakhar_1, R.drawable.uvod_drakhar_2)),
     "loc_komnaty" to Interlude("uvod_komnaty", "", listOf(R.drawable.uvod_komnaty_1, R.drawable.uvod_komnaty_2)),
     "loc_dragon" to Interlude("uvod_gehenna", "", listOf(R.drawable.uvod_gehenna_1, R.drawable.mezihra_ohen, R.drawable.uvod_gehenna_2)),
-    "loc_gehenna" to Interlude("brana", "", listOf(R.drawable.mezihra_brana)),
-    "loc_kerning" to Interlude("kanaly", "", listOf(R.drawable.uvod_gehenna_1, R.drawable.mezihra_kanaly)),
+    "loc_gehenna" to Interlude("brana", "", listOf(R.drawable.mezihra_brana_lava)),
+    "loc_kerning" to Interlude("kanaly", "", listOf(R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly)),
     "loc_sin" to Interlude("oko", "", listOf(R.drawable.mezihra_oko, R.drawable.mezihra_vrata))
 )
 
@@ -171,15 +171,29 @@ internal fun StoryReplay(chapters: List<Pair<String, List<StoryPage>>>, onDone: 
 internal fun Interlude.title(): String = LanguageManager.campaignInterlude(id)?.title.orEmpty()
 internal fun Interlude.pages(): List<StoryPage> {
     val t = LanguageManager.campaignInterlude(id)?.scene.orEmpty()
-    return art.mapIndexed { i, a -> StoryPage(a, t.getOrElse(i) { "" }, top = true) }
+    return art.mapIndexed { i, a -> StoryPage(a, t.getOrElse(i) { "" }, top = a !in ART_LOW, textTop = a in TEXT_TOP) }
 }
+
+/** Mezihry s hlavní věcí dole a prázdným nebem nebo stropem nahoře: text patří nahoru. U ostatních jsou nahoře obličeje. */
+private val TEXT_TOP = setOf(
+    R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.uvod_thodos_prace, R.drawable.mezihra_emerald_dlan, R.drawable.mezihra_odplouva,
+    R.drawable.uvod_les_1, R.drawable.mezihra_dopis, R.drawable.uvod_draunn_2, R.drawable.mezihra_elmor, R.drawable.mezihra_bratr, R.drawable.uvod_drakhar_1, R.drawable.uvod_drakhar_2,
+    R.drawable.uvod_komnaty_1, R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_windfall
+)
+/** Obrazy s důležitou věcí u spodního okraje: neořezávat jen zdola. */
+private val ART_LOW = setOf(R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.sc_rahovarth_3, R.drawable.sc_abaddon_2, R.drawable.sc_shadowbeast_2)
+/** Scénky s důležitou věcí nahoře (nápis DIE KID, deník nad hlavou): text zůstává dole. */
+private val SCENE_TEXT_LOW = setOf(R.drawable.sc_zombie_kral_1, R.drawable.sc_zombie_kral_2, R.drawable.sc_domobrana_1, R.drawable.sc_domobrana_nedam)
+
+/** Stránka scénky: jedna věta nahoře, obraz oříznutý hlavně zdola, ať věta nesedí postavám na hlavách. */
+private fun scenePage(@DrawableRes art: Int, text: String) = StoryPage(art, text, top = art !in ART_LOW, textTop = art !in SCENE_TEXT_LOW)
 
 /** Scénka přes celou obrazovku: obrazy se rychle prolnou ve stejném záběru, takže změna působí jako pohyb. */
 @Composable
 internal fun CampaignSceneScreen(opponent: CampaignOpponent, scene: CampaignScene, end: Boolean = false, onDone: () -> Unit) {
     val t = LanguageManager.campaignStory(opponent.id)?.scene.orEmpty()
     val skip = if (end) scene.art.size + (if (opponent.id in BOSS_RISES) 1 else 0) else 0
-    CampaignStoryScreen(null, (if (end) scene.end else scene.art).mapIndexed { i, a -> StoryPage(a, t.getOrElse(skip + i) { "" }) }, comic = true, onDone = onDone)
+    CampaignStoryScreen(null, (if (end) scene.end else scene.art).mapIndexed { i, a -> scenePage(a, t.getOrElse(skip + i) { "" }) }, comic = true, onDone = onDone)
 }
 
 /** Portréty nepřátel nové kampaně: jméno obrázku → drawable. */
@@ -265,6 +279,7 @@ internal fun campaignBattlefield(id: String): Int = when (id) {
     "mra_guardian"    -> R.drawable.castle_background_ledovy_dul
     "mra_demon"       -> R.drawable.castle_background_podledem
     "dwf_obsidian"    -> R.drawable.castle_background_ruiny
+    "gob_guard", "gob_priest" -> R.drawable.castle_background_thodos
     "dwf_orcs"        -> R.drawable.castle_background_orci_tabor
     "dra_werewolf"    -> R.drawable.castle_background_draunn
     "cit_phantom", "cit_lord" -> R.drawable.castle_background_drakhar_portal
@@ -273,7 +288,7 @@ internal fun campaignBattlefield(id: String): Int = when (id) {
     "kan_shadowsoul"  -> R.drawable.castle_background_jeskyne
     "kan_kasadya"     -> R.drawable.castle_background_kasadya
     else -> when (id.substringBefore("_")) {
-        "gob" -> R.drawable.castle_background_thodos
+        "gob" -> R.drawable.castle_background_thodos_pobrezi
         "swp" -> R.drawable.castle_background_temny_les
         "mra" -> R.drawable.castle_background_permafrost
         "dwf" -> R.drawable.castle_background_dominor

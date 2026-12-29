@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
@@ -31,8 +33,8 @@ import kotlin.math.floor
 import kotlin.math.sin
 
 /** Stránka příběhu: obraz přes celou obrazovku a text; [art] null = živé pozadí menu (Temný mág na trůnu). */
-/** [button] = vlastní nápis místo „Pokračovat“. [top] = hlavní věc obrazu je nahoře: ořízne se spodek, ať ji nezakryje nadpis. */
-internal class StoryPage(@param:DrawableRes val art: Int?, val text: String, val top: Boolean = false, val button: String? = null)
+/** [button] = vlastní nápis místo „Pokračovat“. [top] = hlavní věc obrazu je nahoře: ořízne se spodek, ať ji nezakryje nadpis. [textTop] = text nahoře, protože hlavní věc je dole. */
+internal class StoryPage(@param:DrawableRes val art: Int?, val text: String, val top: Boolean = false, val button: String? = null, val textTop: Boolean = false)
 
 internal fun epiloguePages(s: AppStrings) = listOf(
     StoryPage(R.drawable.pribeh_boure, s.campaignEpilogue1),
@@ -43,7 +45,7 @@ internal fun epiloguePages(s: AppStrings) = listOf(
 )
 
 /**
- * Prolog, mezihry a epilog kampaně: obraz se pomalu přibližuje, stoupají jiskry, text dole. Klepnutí = další strana.
+ * Prolog, mezihry a epilog kampaně: obraz se pomalu přibližuje, stoupají jiskry. Text je dole vedle tlačítek, nebo nahoře vedle nadpisu ([StoryPage.textTop]); ztmaví se jen pruh pod ním. Klepnutí = další strana.
  * [comic] = scénka soupeře: bez nadpisu, jisker a přibližování, rychlé prolnutí. [onClose] = tlačítko Zpět.
  */
 @Composable
@@ -53,6 +55,10 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
     val last = page == pages.lastIndex
     val fade = if (comic) 320 else 900
     val next = { if (last) onDone() else page++ }
+    // Text se vejde vedle nadpisu a tlačítek: jejich skutečná šířka, čeština a angličtina se liší
+    val density = LocalDensity.current
+    var titleW by remember { mutableIntStateOf(0) }
+    var buttonsW by remember { mutableIntStateOf(0) }
     BackHandler(onBack = onClose ?: onDone)
     Box(
         Modifier.fillMaxSize().background(Color.Black)
@@ -69,9 +75,8 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
                     if (p.top) transformOrigin = TransformOrigin(.5f, 0f)
                 }, alignment = if (p.top) Alignment.TopCenter else Alignment.Center, contentScale = ContentScale.Crop)
                 Box(Modifier.fillMaxSize().drawBehind {
-                    // Scénka beze slov: jen lehké přítmí dole, ať nezakryje pointu obrazu
-                    if (comic && p.text.isBlank()) drawRect(Brush.verticalGradient(.8f to Color.Transparent, 1f to Color(0x80050308)))
-                    else drawRect(Brush.verticalGradient(0f to Color(if (comic) 0x00000000L else 0x99000000L), .18f to Color.Transparent, .5f to Color.Transparent, .78f to Color(0xD9050308), 1f to Color(0xF5050308)))
+                    if (!comic) drawRect(Brush.verticalGradient(0f to Color(0x99000000), .18f to Color.Transparent))
+                    drawRect(Brush.verticalGradient(.8f to Color.Transparent, 1f to Color(0x80050308)))
                     // Jiskry stoupají přes obraz
                     val u = size.height / 400f
                     for (k in 0 until if (comic) 0 else 26) {
@@ -81,18 +86,30 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
                         drawCircle(Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color.Transparent), c, 6f * u), 6f * u, c, alpha = a * .7f, blendMode = BlendMode.Plus); drawCircle(Color(0xFFFFD9A0), 1.1f * u, c, alpha = a, blendMode = BlendMode.Plus)
                     }
                 })
-                Text(
-                    p.text, color = Color(0xFFF3E7CC), fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center,
-                    style = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 8f), lineBreak = LineBreak.Heading),
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (comic) 22.dp else 68.dp).widthIn(max = if (comic) 420.dp else 640.dp).fillMaxWidth(if (comic) .5f else .84f)
-                        .graphicsLayer { val a = ((t.floatValue - if (comic) .1f else .45f) / if (comic) .3f else .8f).coerceIn(0f, 1f); alpha = a; translationY = (1f - a) * 10.dp.toPx() }
-                )
+                val dark = Color(0xE6050308)
+                if (p.text.isNotBlank()) Box(
+                    Modifier.align(if (p.textTop) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth()
+                        .background(if (p.textTop) Brush.verticalGradient(0f to dark, .55f to Color(0xB3050308), 1f to Color.Transparent) else Brush.verticalGradient(0f to Color.Transparent, .4f to Color(0xC0050308), 1f to dark))
+                        .padding(
+                            start = if (comic || !p.textTop) 40.dp else with(density) { titleW.toDp() } + 50.dp,
+                            end = if (p.textTop) 40.dp else with(density) { buttonsW.toDp() } + 60.dp,
+                            top = if (p.textTop) 12.dp else 34.dp, bottom = if (p.textTop) 32.dp else 16.dp
+                        ),
+                    contentAlignment = if (comic && p.textTop) Alignment.Center else Alignment.CenterStart
+                ) {
+                    Text(
+                        p.text, color = Color(0xFFF3E7CC), fontSize = 16.sp, lineHeight = 21.sp, textAlign = if (comic && p.textTop) TextAlign.Center else TextAlign.Start,
+                        style = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 8f), lineBreak = LineBreak.Paragraph),
+                        modifier = Modifier.widthIn(max = 640.dp)
+                            .graphicsLayer { val a = ((t.floatValue - if (comic) .1f else .45f) / if (comic) .3f else .8f).coerceIn(0f, 1f); alpha = a; translationY = (1f - a) * 10.dp.toPx() }
+                    )
+                }
             }
         }
-        if (title != null) DialogTitle(title, Modifier.align(Alignment.TopStart).padding(start = 34.dp, top = 14.dp).widthIn(min = 200.dp), fontSize = 18.sp)
-        Row(Modifier.align(if (comic) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = 16.dp, end = if (comic) 40.dp else 0.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (!last) ObsButton(s.campaignSkip, Modifier.height(38.dp), fontSize = 12.sp, paddingH = 24.dp, onClick = onDone)
-            ObsButton(pages[page].button ?: s.campaignContinue, Modifier.height(38.dp), primary = true, fontSize = 12.sp, paddingH = 30.dp) { next() }
+        if (title != null) DialogTitle(title, Modifier.align(Alignment.TopStart).padding(start = 34.dp, top = 14.dp).widthIn(min = 200.dp).onSizeChanged { titleW = it.width }, fontSize = 18.sp)
+        Column(Modifier.align(Alignment.BottomEnd).padding(bottom = 16.dp, end = 40.dp).width(IntrinsicSize.Max).onSizeChanged { buttonsW = it.width }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!last) ObsButton(s.campaignSkip, Modifier.fillMaxWidth().height(38.dp), fontSize = 12.sp, paddingH = 24.dp, onClick = onDone)
+            ObsButton(pages[page].button ?: s.campaignContinue, Modifier.fillMaxWidth().height(38.dp), primary = true, fontSize = 12.sp, paddingH = 30.dp) { next() }
         }
     }
 }

@@ -1,0 +1,83 @@
+{
+ "uvod_thodos_goblini": {
+  "ref": [
+   "uvod_thodos_2",
+   "sc_u_gob_looter_1"
+  ],
+  "n": 3,
+  "p": "The same grey beach and wreck as in picture 1. The person in the plain black hooded cloak lies unconscious face down on the wet sand, barefoot. Three small green goblins like the one in picture 2 are robbing them: one runs away with a pair of black boots, one shakes coins out of a small leather purse, one pulls at the cloak. Far in the background the fisherman in the dark raincoat runs closer with a raised lantern. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "uvod_thodos_prace": {
+  "ref": [
+   "sc_knez_1",
+   "uvod_thodos_4"
+  ],
+  "n": 3,
+  "p": "The same village church and stone well, in grey morning daylight, nothing glows green, no singing choir. The priest in the violet robe from picture 2 stands beside an empty stone pedestal next to the well and sadly points at its empty top. A few worried villagers stand behind him. On the left stands the figure in the plain black hooded cloak, seen from behind, face never visible, barefoot. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_kral_misa": {
+  "ref": [
+   "sc_kral_2"
+  ],
+  "n": 3,
+  "p": "In the right foreground, apart from the gold coins, a wide shallow antique golden ritual bowl with engraved rim stands on a rough stone block, wrapped in rusty iron chains, a faint black smoke rises from it. The goblins on the right side lean away from the bowl in fear. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_kral_misa_konec": {
+  "ref": [
+   "sc_kral_3"
+  ],
+  "n": 3,
+  "p": "The figure in the plain black hooded cloak, seen from behind, face never visible now holds a wide shallow antique golden ritual bowl with engraved rim under one arm. The goblin king on the throne stretches both hands after the bowl in panic with wide frightened eyes, the black boot lies on the floor. The other goblins run away into the dark. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_misa": {
+  "ref": [
+   "uvod_thodos_4"
+  ],
+  "n": 3,
+  "p": "A wide shallow antique golden ritual bowl with engraved rim stands in the middle of the table instead of the wooden bowl. The priest holds it lovingly with both hands and smiles down into it. A small open leather purse with a few gold coins lies in front of the hooded figure. Inside the bowl a little black smoke curls up. The palm does not glow. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "uvod_thodos_bash": {
+  "ref": [
+   "uvod_thodos_5",
+   "sc_bash_1"
+  ],
+  "n": 3,
+  "p": "The hooded figure now wears black leather boots. The bare rock with the cave on the right side is replaced by the overgrown cave entrance from picture 2, with red poppies, white flowers and a dim red fire glow deep inside. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_domobrana_denik": {
+  "ref": [
+   "sc_domobrana_1"
+  ],
+  "n": 3,
+  "p": "The soldier has let the long parchment fall to the ground. He stares frightened with pale face and reaches with an open hand for a small old brown leather book, which the hooded figure holds tightly against the chest. The two soldiers behind him lower their spears. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_knez_misa_1": {
+  "ref": [
+   "sc_knez_1"
+  ],
+  "n": 3,
+  "p": "The priest holds a wide shallow antique golden ritual bowl with engraved rim high above the well with both hands. Thin black smoke flows over its rim down into the well. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "sc_knez_misa_2": {
+  "ref": [
+   "sc_u_gob_priest_2"
+  ],
+  "n": 3,
+  "p": "The priest holds a wide shallow antique golden ritual bowl with engraved rim high above the well with both hands. Thick black smoke pours over its rim down into the glowing well. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_kapitan": {
+  "ref": [
+   "sc_rybar_1"
+  ],
+  "n": 3,
+  "p": "The fisherman is replaced by a different man: a weathered sea captain with a black beard, a long worn dark blue coat and a wide brimmed captain hat, no hook. He holds a small green emerald up against the light between two fingers and looks at it with one closed eye. The ship behind is a proud undamaged sailing ship moored calmly at the pier. The hooded figure holds an old leather book. Keep the painting style, lighting and all other people exactly the same. Dark fantasy oil painting, visible brush strokes. No text."
+ },
+ "mezihra_odplouva": {
+  "ref": [
+   "mezihra_studna",
+   "sc_kral_1"
+  ],
+  "n": 3,
+  "p": "The ship, the hooded figure with the book and the lantern stay the same. On the dark cliff of the island there is no fire, no well and no people. Only the goblin king with the golden crown and red cape from picture 2 stands on the edge of the cliff in the moonlight with two small goblins and throws a wide shallow antique golden ritual bowl with engraved rim down into the sea; the bowl is falling through the air. No green light anywhere. Dark fantasy oil painting, visible brush strokes. No text."
+ }
+}

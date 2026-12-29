@@ -1,0 +1,66 @@
+{
+ "o": {
+  "cit_apprentice": {
+   "before": [
+    "Portál není větší než dveře od skříně. Za noc z učně vypil všechno až na kosti. Učeň ho ale odmítá zavřít, dokud mu portál nevrátí aspoň kůži.",
+    "The portal is no bigger than a wardrobe door. It drank the apprentice down to the bone overnight, yet he refuses to close it until it gives him back at least his skin."
+   ]
+  },
+  "cit_lord": {
+   "after": [
+    "Portál zhasne a s ním i zkratka do pekla. Venku mávne džbánem Catcher. „Jinou cestu znááá král Guardshire. *škyt* Jenže nejdřív chce vyčistit komnaty. Tam přestěhovali toho bývalého žáka, když se ho tu začali bát. Aby kouzlil jinde.“",
+    "The portal goes dark, and with it the shortcut to hell. Outside, Catcher waves his jug. \"The king of Guardshire knooows another way. *hic* But first he wants the chambers cleared. That is where they moved that former pupil when they grew afraid of him here. So he'd cast somewhere else.\""
+   ]
+  },
+  "sin_sitri": {
+   "after": [
+    "„Představení je u konce!“ ozve se z balkonu. „Musím uznat, že to bylo zábavné a zároveň potěšující. V mé Legii smrti by se pro tebe místo našlo.“ Balkon zhasne. Po schodech se blíží kroky.",
+    "\"The show is over!\" comes from the balcony. \"I must admit it was both amusing and pleasing. There would be a place for you in my Legion of Death.\" The balcony goes dark. Footsteps come down the stairs."
+   ]
+  },
+  "cit_efreet": {
+   "after": [
+    "Z celé knihovny zbyla jediná stránka. Tarkan na ni kdysi psal bratrovi: „Takovou moc nelze zničit. Lze ji jen přelít do někoho, kdo na ni má místo. Vzal bych ji za tebe, bratře. Jenže ve mně místo není.“ Přes podpis má razítko: VYLOUČEN.",
+    "A single page is left of the whole library. Tarkan once wrote on it to his brother: \"Such power cannot be destroyed. It can only be poured into someone who has room for it. I would take it for you, brother. But there is no room in me.\" Stamped across his name: EXPELLED."
+   ]
+  }
+ },
+ "m": {
+  "draga": {
+   "scene": [
+    [
+     "„Sinister býval princ. Když přitáhl s démony k Ydrai, už vládl peklu,“ řeknou druidi a ukážou ti staré bojiště. „Zastavila ho jeho sestra Draga. Zahnala ho zpátky do pekla a stálo ji to život.“\nPán pekel si k ní klekl. „Mrzí mě to.“ Zelené oči mu na chvíli pohasly. Pak k němu přišel démon a znovu se rozsvítily.",
+     "\"Sinister used to be a prince. By the time he marched on Ydrai with his demons, he ruled hell,\" say the druids, showing you the old battlefield. \"His sister Draga stopped him. She drove him back to hell, and it cost her her life.\"\nThe lord of hell knelt beside her. \"I'm sorry.\" For a moment his green eyes went dark. Then a demon came to him, and they lit up again."
+    ],
+    [
+     "Pak ti druidi dlouho drží dlaň. „To znamení neznáme,“ přiznají. „Ale v Dominoru žije Prorok, který vidí, co teprve přijde. Třeba uvidí i tebe.“\nCesta k němu vede přes Mrazivou pustinu.",
+     "Then the druids hold your palm for a long time. \"We do not know that mark,\" they admit. \"But in Dominor lives a Prophet who sees what is yet to come. Perhaps he will see you too.\"\nThe way to him leads through the Frozen Wastes."
+    ]
+   ]
+  },
+  "portal": {
+   "scene": [
+    [
+     "Stojíš u kormidla, na lodi nikdo jiný není. Za tebou se trhá obloha a hoří pobřeží, před tebou se nad mořem otevírá portál. Na molu kdosi svírá svítící hodiny.\nPřiplouváš z budoucnosti, které jde ještě zabránit. Vrátí se ti přístav, hlas z mola a vlastní jméno.",
+     "You stand at the helm, alone on the ship. Behind you the sky tears apart and the coast burns, ahead a portal opens above the sea. On the pier somebody holds a glowing clock.\nYou come from a future that can still be prevented. A harbour comes back to you, a voice from the pier, your own name."
+    ]
+   ]
+  },
+  "zrada": {
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář. I ten úsměv od ohně.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. Pravda by princi možná zachránila život. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice. It has Rahovarth's face. And that smile from the campfire.\n\"I knew about Baal's seal from the start. Tarkan asked me, and I told him it was a lock. The truth might have saved the prince. And I needed him dead.\""
+    ],
+    [
+     "„A tahle tvář?“ Nechá ji zmizet jako kouř. Pod ní je lebka a na lebce zlatá koruna.\n„Podob mám spoustu. Hlasů taky. Tohle je ta, kterou mi nechal Sinister. I s kouskem své moci.“ Přejede si prstem po zubech. „Zachutnala mi. Po jeho smrti jsem ji chtěl všechnu. Jenže se do mě nevešla a rozlila se po světě.“",
+     "\"And this face?\" He lets it drift away like smoke. Underneath is a skull, and on the skull a golden crown.\n\"I have plenty of shapes. Voices too. This is the one Sinister left me. Along with a piece of his power.\" He runs a finger along his teeth. \"I liked the taste. When he died, I wanted all of it. But it would not fit in me, and it spilled across the world.\""
+    ],
+    [
+     "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu. Větší ruka.\n„Vševidoucí oko mi tě ukázalo dřív, než tvoje loď narazila na útes. Ty démony v Draunnu jsem ti pustil naproti,“ řekne mile. „Bez té tmy by tě Sinister rozmáčkl. Někdo tě musel krmit. Jablka by na to nestačila.“",
+     "He leans on the wall and the stone melts under his palm. You know that print from Draunn. The bigger hand.\n\"The All-Seeing Eye showed you to me before your ship ever hit the reef. Those demons in Draunn, I let them out for you,\" he says kindly. \"Without that darkness Sinister would have crushed you. Someone had to feed you. Apples would never have been enough.\""
+    ]
+   ]
+  }
+ }
+}

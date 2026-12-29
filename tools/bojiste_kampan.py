@@ -8,7 +8,7 @@ sys.argv = _a
 from PIL import Image, ImageDraw, ImageFont
 KT = open(h.ROOT + '/app/src/main/java/com/example/termiti/CastleSeat.kt', encoding='utf-8').read()
 ZAKLAD = {v: k for k, v in h.SUF.items()}
-HRAD = dict(thodos='player_4', ledovy_dul='hory', temny_les='baziny', katakomby='baziny', ritual='baziny', permafrost='hory', podledem='hory', winter='hory', dominor='hory', ruiny='hory', orci_tabor='hory',
+HRAD = dict(thodos='player_4', thodos_pobrezi='player_4', ledovy_dul='hory', temny_les='baziny', katakomby='baziny', ritual='baziny', permafrost='hory', podledem='hory', winter='hory', dominor='hory', ruiny='hory', orci_tabor='hory',
             peklo='drak', trun='gehenna', gehenna='gehenna', sin='gehenna', jeskyne='gehenna', kasadya='gehenna', kanaly='gehenna', dul='gehenna', shadowbeast='gehenna')
 S = dict(h.sets); HRAC = ['castle_player_12', 'castle_player_10', 'castle_player_3', 'castle_player_15', 'castle_player_24']
 def slozit(i, a):
