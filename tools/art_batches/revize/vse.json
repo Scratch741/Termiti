@@ -1,0 +1,649 @@
+{
+ "sc_imp_1": {
+  "ref": [
+   "sc_imp_1",
+   "les_imp"
+  ],
+  "p": "Edit image 1. The small imp is now exactly the character from image 2: the same ragged grey-brown hood with two big curved horns, black smoky body, burning orange eyes and jagged glowing grin, ember claws. On the left burnt trees, on the right green trees with small price tags on strings. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Mossy forest ground with roots, ash and fallen leaves. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_swp_imp_2": {
+  "ref": [
+   "sc_u_swp_imp_2",
+   "les_imp"
+  ],
+  "p": "Edit image 1. The small imp is now exactly the character from image 2: the same ragged grey-brown hood with two big curved horns, black smoky body, burning orange eyes and jagged glowing grin, ember claws. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Mossy forest ground with roots, ash and fallen leaves. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_nekromancer_1": {
+  "ref": [
+   "sc_nekromancer_1",
+   "les_nekromancer"
+  ],
+  "p": "Edit image 1. The necromancer is now exactly the character from image 2: the same skull face deep inside the same ragged black-green hood, no hair at all, the same tattered dark robe, bony hands with green ghostly smoke. He raises both arms over the open grave. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_nekromancer_2": {
+  "ref": [
+   "sc_nekromancer_2",
+   "les_nekromancer"
+  ],
+  "p": "Edit image 1. The necromancer is now exactly the character from image 2: the same skull face deep inside the same ragged black-green hood, no hair at all, the same tattered dark robe, bony hands with green ghostly smoke. He raises both arms over the open grave, a natural pale skeleton hand reaches out of the grave in soft green mist. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_nekromancer_3": {
+  "ref": [
+   "sc_nekromancer_3",
+   "les_nekromancer"
+  ],
+  "p": "Edit image 1. The necromancer is now exactly the character from image 2: the same skull face deep inside the same ragged black-green hood, no hair at all, the same tattered dark robe, bony hands with green ghostly smoke. He kneels sadly and pushes the soil back over the grave with both bony hands. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_damien_2": {
+  "ref": [
+   "sc_damien_1",
+   "les_damien"
+  ],
+  "p": "Edit image 1. The demon Damien is now exactly the character from image 2: the same black hood with two thick antlers, burnt skull face with red glowing eyes, black spiked thorny armor with glowing cracks. He is large, close to the viewer, and he looks down in shock at the bright green fresh grass and small flowers sprouting around his boots. On the left the burning red forest, on the right the green forest. Keep the forest, the big tree and the light of image 1.",
+  "n": 2
+ },
+ "sc_kukudrap_1": {
+  "ref": [
+   "sc_kukudrap_1",
+   "bazina_jezibaba"
+  ],
+  "p": "Edit image 1. The witch Kukudrap is now exactly the character from image 2: the same broad wrinkled greenish face, one bulging eye, big wide nose, long black stringy hair, black robe and necklace of small skulls. She stirs the cauldron with a big wooden spoon and looks at the viewer. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_swp_kukudrap_2": {
+  "ref": [
+   "sc_u_swp_kukudrap_2",
+   "bazina_jezibaba"
+  ],
+  "p": "Edit image 1. The witch Kukudrap is now exactly the character from image 2: the same broad wrinkled greenish face, one bulging eye, big wide nose, long black stringy hair, black robe and necklace of small skulls. She points with her finger at the closed door with two hats hanging on it. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_hrdlorez_1": {
+  "ref": [
+   "sc_hrdlorez_1",
+   "gehenna_hrdlorez"
+  ],
+  "p": "Edit image 1. Show the brick vault brighter and closer: hooks and chains hang from the ceiling, one empty rope noose in the middle, a burning lantern from image 2 stands on the wooden table and a curved dagger lies next to it. Nobody is there. Warm yellow lantern light on the bricks.",
+  "n": 2
+ },
+ "sc_hrdlorez_2": {
+  "ref": [
+   "sc_hrdlorez_1",
+   "gehenna_hrdlorez"
+  ],
+  "p": "Edit image 1. Now the man from image 2: the same stern young face, the same olive-brown hood and belted coat, the same curved dagger in his hand stands in the brick vault under the hooks and chains, holding the burning lantern up in the other hand, one empty rope noose hangs beside him. He stares at the viewer. Warm yellow lantern light, his figure is big and clearly visible. No scythe, no skull.",
+  "n": 2
+ },
+ "sc_u_mra_duo_2": {
+  "ref": [
+   "sc_u_mra_duo_2",
+   "mraz_dvojice"
+  ],
+  "p": "Edit image 1. The two skeleton brothers are exactly the two characters from image 2: the left one has a pitch black skull and dark red plate armor, the right one has a pale bone skull and torn brown leather armor. The skull of the left one must be black. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_mra_lich_2": {
+  "ref": [
+   "sc_u_mra_lich_2",
+   "mraz_lich"
+  ],
+  "p": "Edit image 1. The lich is now exactly the character from image 2: the same bare bone skull burning with blue flames, no human face, no skin, the same dark red armor with white plates. The water from his watering can freezes into ice on the pot. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_mra_occultist_2": {
+  "ref": [
+   "sc_u_mra_occultist_2",
+   "mraz_okultistka"
+  ],
+  "p": "Edit image 1. The woman in front of the ice pillars is now exactly the character from image 2: the same pale face with blue lips and frost on the cheek, the same black hood covering her hair, the same black robe, an ice dagger in her hand. Her other hand is raised and frost spreads from it. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_mra_okultistka_1": {
+  "ref": [
+   "sc_mra_okultistka_1",
+   "mraz_okultistka"
+  ],
+  "p": "Edit image 1. The woman in front of the ice pillars is now exactly the character from image 2: the same pale face with blue lips, the same black hood covering her hair, the same black robe. She points at an empty ice pedestal. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_mra_demon_3": {
+  "ref": [
+   "sc_u_mra_demon_3",
+   "mraz_demon"
+  ],
+  "p": "Edit image 1. The frost demon is now exactly the character from image 2: the same greenish gaunt face with two short curved horns, long pale stringy hair, torn dark blue coat with a silver collar, red sash. He thrusts his frosty axe at the viewer and a burst of ice shards flies from it. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_hornik_1": {
+  "ref": [
+   "sc_hornik_1"
+  ],
+  "p": "Edit image 1. A dwarf miner with a braided orange beard and an old dented iron helmet with one candle on it sits on a wooden powder crate in a mine and eats a chunk of dark bread with bacon from a cloth. Next to him wooden powder kegs with ropes, a pickaxe leaning on a beam, a dark mine tunnel with rails goes down on the left. No modern dynamite sticks, no sandwich. Realistic grim painterly face, not cartoonish. Keep the pose and the warm candle light of image 1.",
+  "n": 2
+ },
+ "sc_hornik_2": {
+  "ref": [
+   "sc_hornik_1"
+  ],
+  "p": "Edit image 1. A dwarf miner with a braided orange beard and an old dented iron helmet with one candle on it sits on a wooden powder crate in a mine and eats a chunk of dark bread with bacon from a cloth. He stopped eating and points with his pickaxe into the dark mine tunnel on the left; deep in the tunnel two small red glowing eyes of a black stone figure shine. Next to him wooden powder kegs with ropes. No modern dynamite sticks, no sandwich, no sparks. Realistic grim painterly face, not cartoonish. Keep the warm candle light of image 1.",
+  "n": 2
+ },
+ "sc_vudce_orku_1": {
+  "ref": [
+   "sc_vudce_orku_1",
+   "dominor_vudce_orku"
+  ],
+  "p": "Edit image 1. The orc chief is now exactly the character from image 2: the same green face with big lower tusks, long black hair and short black beard, brown leather armor with metal shoulder plates, a heavy axe leaning beside him. He sits behind a straight sturdy wooden table in the gold mine, bites a gold nugget and raises a wooden beer mug, lantern on the table, heaps of gold nuggets and gold bars around. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the wooden mine beams and the warm lantern light of image 1.",
+  "n": 2
+ },
+ "sc_vudce_orku_2": {
+  "ref": [
+   "sc_vudce_orku_2",
+   "dominor_vudce_orku"
+  ],
+  "p": "Edit image 1. The orc chief is now exactly the character from image 2: the same green face with big lower tusks, long black hair and short black beard, brown leather armor with metal shoulder plates, a heavy axe leaning beside him. He jumps up from behind the table and slams both fists on it, the wooden beer mug falls over and beer spills, he roars angrily at the viewer, heaps of gold around. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the wooden mine beams and the warm lantern light of image 1.",
+  "n": 2
+ },
+ "sc_lycosa_1": {
+  "ref": [
+   "sc_lycosa_1"
+  ],
+  "p": "Edit image 1. The traveller seen from behind now has the big black hood pulled over the head, no hair visible. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "mezihra_erwin": {
+  "ref": [
+   "mezihra_erwin"
+  ],
+  "p": "Edit image 1. The old king holds a small oval portrait of a young fair-haired queen in a golden frame in both hands and looks at it sadly. There is no wooden toy, no horse anywhere. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_dra_tainted_1": {
+  "ref": [
+   "sc_u_dra_tainted_1",
+   "draunn_zkazeny"
+  ],
+  "p": "Edit image 1. The figure is now exactly the character from image 2: the same half golden half grey cracked skull with one violet glowing eye, the same torn dark blue hood with silver pattern, silver armor, holding the round stone with violet glow from image 2 in his bony hand. He stands next to the broken round stone seal and is a bit larger and well lit. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_dra_tainted_2": {
+  "ref": [
+   "sc_u_dra_tainted_2",
+   "draunn_zkazeny"
+  ],
+  "p": "Edit image 1. The figure is now exactly the character from image 2: the same half golden half grey cracked skull with one violet glowing eye, the same torn dark blue hood with silver pattern, silver armor, holding the round stone with violet glow from image 2 in his bony hand. He stretches his other bony hand to the viewer, he is a bit larger and well lit. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_hellscream_1": {
+  "ref": [
+   "sc_hellscream_1",
+   "draunn_hellscream"
+  ],
+  "p": "Edit image 1. The demon on the throne is now exactly the character from image 2: the same dark purple-black skin, short horns, pointed ears, stone plates with carved runes fixed on his forehead and cheek. He roars with a wide open mouth full of teeth, stones fly around. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_dra_hellscream_2": {
+  "ref": [
+   "sc_u_dra_hellscream_2",
+   "draunn_hellscream"
+  ],
+  "p": "Edit image 1. The demon on the throne is now exactly the character from image 2: the same dark purple-black skin, short horns, pointed ears, stone plates with carved runes fixed on his forehead and cheek. His mouth is closed, he holds his hand behind his ear and listens, dust falls from the ceiling. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_pecet_1": {
+  "ref": [
+   "sc_pecet_1"
+  ],
+  "p": "Edit image 1. The broken round stone seal has a clearly visible imprint of a human hand melted deep into the stone, dark and burnt with small orange embers on its edges, no violet light, no glowing. The hooded traveller stands in front of it and holds the own open palm next to the imprint, comparing it; the palm has only a tiny faint violet mark. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_exa_banshee_1": {
+  "ref": [
+   "sc_u_exa_banshee_1",
+   "exatram_banshee"
+  ],
+  "p": "Edit image 1. The floating banshee is now exactly the character from image 2: the same dead pale face, ragged grey hood over long white hair, torn dark red dress. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_exa_banshee_2": {
+  "ref": [
+   "sc_u_exa_banshee_2",
+   "exatram_banshee"
+  ],
+  "p": "Edit image 1. The floating banshee is now exactly the character from image 2: the same dead pale face, ragged grey hood over long white hair, torn dark red dress. She screams. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_exa_azazel_2": {
+  "ref": [
+   "sc_u_exa_azazel_2",
+   "sopka_azazel"
+  ],
+  "p": "Edit image 1. The skeleton archer in the window is now exactly the character from image 2: the same red helmet with plume. He has just released the bowstring; one single burning arrow with the steel tip in front flies from the window to the right side of the picture, feathers at its back end, a trail of fire behind it. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_ucen_1": {
+  "ref": [
+   "sc_ucen_1",
+   "drakhar_ucen"
+  ],
+  "p": "Edit image 1. The young man wears the same rust-red hooded robe with a round metal clasp as in image 2, clean and whole. He is a pale young student with a human face. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_ucen_2": {
+  "ref": [
+   "sc_ucen_2",
+   "drakhar_ucen"
+  ],
+  "p": "Edit image 1. The young man wears the same rust-red hooded robe with a round metal clasp as in image 2, now torn and singed. His face is grey, hollow and half dead. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_ucen_3": {
+  "ref": [
+   "sc_ucen_3",
+   "drakhar_ucen"
+  ],
+  "p": "Edit image 1. The skeleton is now exactly the character from image 2: the same skull under the same torn rust-red hood, the same torn rust-red robe with a round metal clasp covering his whole body, bony hands. He holds the parchment. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_spektral_1": {
+  "ref": [
+   "sc_spektral_1",
+   "drakhar_spektral"
+  ],
+  "p": "Edit image 1. The ghost teacher is now exactly the character from image 2: the same glowing green skull deep inside the same dark blue-black hood, dark ragged robe with green glowing edges, green glowing bony claws. He points at the pupils. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_spektral_2": {
+  "ref": [
+   "sc_spektral_2",
+   "drakhar_spektral"
+  ],
+  "p": "Edit image 1. The ghost teacher is now exactly the character from image 2: the same glowing green skull deep inside the same dark blue-black hood, dark ragged robe with green glowing edges, green glowing bony claws. He points at the pupils. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_spektral_3": {
+  "ref": [
+   "sc_spektral_3",
+   "drakhar_spektral"
+  ],
+  "p": "Edit image 1. The ghost teacher is now exactly the character from image 2: the same glowing green skull deep inside the same dark blue-black hood, dark ragged robe with green glowing edges, green glowing bony claws. He covers his skull with one claw in despair. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_smrtonos_1": {
+  "ref": [
+   "sc_smrtonos_1",
+   "drakhar_smrtonos"
+  ],
+  "p": "Edit image 1. The skeleton in the doorway is now exactly the character from image 2: the same skull under the same black hood, black robe with a red-brown belt, black plate shoulder and arm armor, a lit candle in one hand and the big battle axe on his shoulder. White ghosts sit in a row in the waiting room. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Old wooden floorboards. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_cit_deathbringer_2": {
+  "ref": [
+   "sc_u_cit_deathbringer_2",
+   "drakhar_smrtonos"
+  ],
+  "p": "Edit image 1. The skeleton in the doorway is now exactly the character from image 2: the same skull under the same black hood, black robe with a red-brown belt, black plate shoulder and arm armor, a lit candle in one hand and the big battle axe on his shoulder. He points with his bony finger at the traveller, the white ghosts in the row point too. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Old wooden floorboards. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_strazce_1": {
+  "ref": [
+   "sc_strazce_1",
+   "citadela_strazce"
+  ],
+  "p": "Edit image 1. The knight is now exactly the character from image 2: the same black closed helmet with a black plume, the same dark steel plate armor, the same tall halberd, the same black shield shaped like a castle tower with battlements and a skull on it. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Old stone paving. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_strazce_2": {
+  "ref": [
+   "sc_strazce_2",
+   "citadela_strazce"
+  ],
+  "p": "Edit image 1. The knight is now exactly the character from image 2: the same black closed helmet with a black plume, the same dark steel plate armor, the same tall halberd, the same black shield shaped like a castle tower with battlements and a skull on it. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Old stone paving with red light. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_efrit_1": {
+  "ref": [
+   "sc_efrit_1"
+  ],
+  "p": "Edit image 1. One last sheet of paper falls in the light of the burnt library. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Ash, burnt books and paper on the stone floor. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_prizrak_1": {
+  "ref": [
+   "sc_prizrak_1",
+   "drakhar_prizrak"
+  ],
+  "p": "Edit image 1. The leader in the middle of the row is now exactly the character from image 2: the same screaming skull in the same orange-red open roman style helmet with a crest, the same orange-red cape. The other skeletons keep their simple grey hoods. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_cit_phantom_2": {
+  "ref": [
+   "sc_u_cit_phantom_2",
+   "drakhar_prizrak"
+  ],
+  "p": "Edit image 1. The leader in the middle of the row is now exactly the character from image 2: the same screaming skull in the same orange-red open roman style helmet with a crest, the same orange-red cape. The other skeletons keep their simple grey hoods. He points with his sword at the traveller. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "mezihra_ohen": {
+  "ref": [
+   "mezihra_ohen"
+  ],
+  "p": "Edit image 1.  The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The cloak covers the whole body, no armor. The horned man with the apple stays exactly the same. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kom_silvos_2": {
+  "ref": [
+   "sc_u_kom_silvos_2",
+   "komnaty_silvos"
+  ],
+  "p": "Edit image 1. The zombie coming out of the dark cage is now exactly the character from image 2: the same huge fat bald stitched body, sewn pale face, iron collar, tight dark red stitched shirt, big hands. The grey cat runs away. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kom_yavimaya_2": {
+  "ref": [
+   "sc_u_kom_yavimaya_2",
+   "komnaty_yavimaya"
+  ],
+  "p": "Edit image 1. The skeleton knight is now exactly the character from image 2: the same bare skull, the same bright blue plate armor with gold trim, the same long blue sword. He stands in the same heroic attacking pose over the overturned school desk. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_viper_1": {
+  "ref": [
+   "sc_viper_1",
+   "komnaty_viper"
+  ],
+  "p": "Edit image 1. The creature behind the open grate is now exactly the character from image 2: the same spider with black hairy legs with red joints, green-black head with red eyes, a big body made of sewn pieces of green snake skin and one snake tail curled up. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kom_viper_2": {
+  "ref": [
+   "sc_u_kom_viper_2",
+   "komnaty_viper"
+  ],
+  "p": "Edit image 1. The creature behind the open grate is now exactly the character from image 2: the same spider with black hairy legs with red joints, green-black head with red eyes, a big body made of sewn pieces of green snake skin and one snake tail curled up. It hisses and leans out of the cage. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kom_orochi_2": {
+  "ref": [
+   "sc_u_kom_orochi_2",
+   "komnaty_orochi"
+  ],
+  "p": "Edit image 1. The three-headed skeleton is now exactly the character from image 2: three skulls on one ribcage held together by copper straps, a chain around the shoulder, green mist inside. He stands with crossed arms and the side heads look away from each other. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_lucifer_1": {
+  "ref": [
+   "sc_lucifer_1",
+   "sopka_lucifer"
+  ],
+  "p": "Edit image 1. The golden king is now exactly the character from image 2: the same golden metallic skull and golden crown, black cloth around the neck, golden armor. He admires himself in the polished golden shield. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_lucifer_2": {
+  "ref": [
+   "sc_lucifer_2",
+   "sopka_lucifer"
+  ],
+  "p": "Edit image 1. The golden king is now exactly the character from image 2: the same golden metallic skull and golden crown, black cloth around the neck, golden armor. The gold of his shoulder melts and splashes away, his jaw drops in horror. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_abaddon_1": {
+  "ref": [
+   "sc_abaddon_1",
+   "sopka_abaddon"
+  ],
+  "p": "Edit image 1. The skeleton general is now exactly the character from image 2: the same skull in the same red riveted helmet with a spike, dark red armor, red cape, long sword on his back. He stands on the burnt battlefield and looks into the distance. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_abaddon_2": {
+  "ref": [
+   "sc_abaddon_2",
+   "sopka_abaddon"
+  ],
+  "p": "Edit image 1. The skeleton general is now exactly the character from image 2: the same skull in the same red riveted helmet with a spike, dark red armor, red cape, long sword on his back. He bends down and looks at one small green blade of grass growing from the ash. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_laciel_1": {
+  "ref": [
+   "sc_laciel_1",
+   "sopka_laciel"
+  ],
+  "p": "Edit image 1. The big demon craftsman seen from behind is now exactly the character from image 2: the same dark red hooded cloak, no horns, no tail, four muscular arms with black bracers. He works at the bench on clay demon figures. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_laciel_2": {
+  "ref": [
+   "sc_laciel_2",
+   "sopka_laciel"
+  ],
+  "p": "Edit image 1. The big demon craftsman seen from behind is now exactly the character from image 2: the same dark red hooded cloak, no horns, no tail, four muscular arms with black bracers. He works at the bench on clay demon figures. A small finished demon with a pickaxe on his shoulder walks away through the open door. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "mezihra_brana": {
+  "ref": [
+   "mezihra_brana",
+   "mezihra_ohen"
+  ],
+  "p": "Edit image 1.  The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. He jumps into the lava pit towards the glowing gate. The horned man on the edge who waves is exactly the horned man from image 2: the same young handsome smiling face, curved black horns, black coat with gold buttons and high collar. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_plaguemaster_1": {
+  "ref": [
+   "sc_plaguemaster_1",
+   "gehenna_plaguemaster"
+  ],
+  "p": "Edit image 1. The master of plague is now exactly the character from image 2: the same yellow skull, purple hood, heavy purple plate armor with golden spikes and the rusty axe. He kneels on one knee and reaches out his hand to his rats, sad. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_hollow_1": {
+  "ref": [
+   "sc_hollow_1",
+   "gehenna_hollow"
+  ],
+  "p": "Edit image 1. The empty golden armor is now exactly the character from image 2: the same golden plate armor and closed golden helmet with a pointed top. He holds his fist on his chest. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_hollow_2": {
+  "ref": [
+   "sc_hollow_2",
+   "gehenna_hollow"
+  ],
+  "p": "Edit image 1. The empty golden armor is now exactly the character from image 2: the same golden plate armor and golden helmet, but the visor is open and there is only black emptiness inside. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_corpsemaker_1": {
+  "ref": [
+   "sc_corpsemaker_1",
+   "gehenna_corpsemaker"
+  ],
+  "p": "Edit image 1. The doll maker is now exactly the character from image 2: the same purple stitched hood and robe, the same grey sewn face with a stitched mouth. He stands in the light in the middle, clearly visible, and threads a big needle. Rag dolls sit on both sides. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_geh_corpsemaker_2": {
+  "ref": [
+   "sc_u_geh_corpsemaker_2",
+   "gehenna_corpsemaker"
+  ],
+  "p": "Edit image 1. The doll maker is now exactly the character from image 2: the same purple stitched hood and robe, the same grey sewn face with a stitched mouth. He stands in the light in the middle, clearly visible, holds a big needle and a new small rag doll in a black hooded cloak. Rag dolls sit on both sides. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "mezihra_hlas": {
+  "ref": [
+   "mezihra_hlas"
+  ],
+  "p": "Edit image 1.  The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_kan_netvor_1": {
+  "ref": [
+   "sc_kan_netvor_1",
+   "dul_netvor"
+  ],
+  "p": "Edit image 1. The monster is now exactly the character from image 2: the same body built of sharp grey stones and golden crystals, stone face with jagged teeth and small orange eyes. It lies in bed under a grey blanket in the broken cave and grumbles, a candle beside it. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kan_monster_2": {
+  "ref": [
+   "sc_u_kan_monster_2",
+   "dul_netvor"
+  ],
+  "p": "Edit image 1. The monster is now exactly the character from image 2: the same body built of sharp grey stones and golden crystals, stone face with jagged teeth and small orange eyes. It lies in bed under a grey blanket, its eyes glow angrily and it lifts its stone fist. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_kan_leviatan_1": {
+  "ref": [
+   "sc_kan_leviatan_1",
+   "kanaly_leviatan"
+  ],
+  "p": "Edit image 1. The giant fish is now exactly the character from image 2: the same brown golden scaly skin, yellow eyes and long sharp teeth. It looks out of the round sewer pipe at the traveller. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kan_leviathan_2": {
+  "ref": [
+   "sc_u_kan_leviathan_2",
+   "kanaly_leviatan"
+  ],
+  "p": "Edit image 1. The giant fish is now exactly the character from image 2: the same brown golden scaly skin, yellow eyes and long sharp teeth. It is stuck in the round sewer pipe and rolls its eyes at the traveller. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kan_rotter_1": {
+  "ref": [
+   "sc_u_kan_rotter_1",
+   "kanaly_hnilak"
+  ],
+  "p": "Edit image 1. The skeleton is now exactly the character from image 2: the same skull under the same ragged dark hood, the same rotten torn robe over his ribs, big bony claws. He scrapes the mortar out of the brick wall with a small trowel. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kan_rotter_2": {
+  "ref": [
+   "sc_u_kan_rotter_2",
+   "kanaly_hnilak"
+  ],
+  "p": "Edit image 1. The skeleton is now exactly the character from image 2: the same skull under the same ragged dark hood, the same rotten torn robe over his ribs, big bony claws. He breaks through the brick wall, bricks fly around. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "kanaly_sabatha": {
+  "ref": [
+   "kanaly_sabatha"
+  ],
+  "p": "Edit image 1. All the potions in the glass bottles are now glowing green instead of pink, with soft green light on the glass. Everything else stays exactly the same: the witch with the big black hat, her pose, face, clothes, shelves and the background.",
+  "w": 1024,
+  "h": 1024,
+  "n": 2
+ },
+ "sc_kan_astaroth_1": {
+  "ref": [
+   "sc_kan_astaroth_1",
+   "kanaly_astaroth"
+  ],
+  "p": "Edit image 1. The undead king is now exactly the character from image 2: the same skull with the same tall dark iron crown with long spikes, green corroded armor with an open ribcage, torn black cape, the long dark sword. He stands on the stone platform and raises both arms to the audience. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_kan_astaroth_2": {
+  "ref": [
+   "sc_kan_astaroth_2",
+   "kanaly_astaroth"
+  ],
+  "p": "Edit image 1. The undead king is now exactly the character from image 2: the same skull with the same tall dark iron crown with long spikes, green corroded armor with an open ribcage, torn black cape, the long dark sword. He sits on the stone step, tired, and pets the rats at his feet. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_shadowsoul_1": {
+  "ref": [
+   "sc_shadowsoul_1"
+  ],
+  "p": "Edit image 1. The shadow figure and the wall of masks stay the same. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Old stone floor. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_shadowsoul_2": {
+  "ref": [
+   "sc_shadowsoul_2"
+  ],
+  "p": "Edit image 1. The shadow figure with the mask and the wall of masks stay the same. The picture fills the whole frame down to the bottom edge: paint a natural detailed floor in the foreground instead of the empty flat dark strip. Old stone floor. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_kasadya_1": {
+  "ref": [
+   "sc_kasadya_1",
+   "gehenna_kasadya"
+  ],
+  "p": "Edit image 1. The horned woman is now exactly the character from image 2: the same face, long red hair, curled ram horns, dark leather corset armor with red trousers and black boots, the same sword, the same black horse with burning mane. The horse rears up. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_kan_kasadya_2": {
+  "ref": [
+   "sc_u_kan_kasadya_2",
+   "gehenna_kasadya"
+  ],
+  "p": "Edit image 1. The horned woman is now exactly the character from image 2: the same face, long red hair, curled ram horns, dark leather corset armor with red trousers and black boots, the same sword, the same black horse with burning mane. She rides out of the water with a drawn sword. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_kasadya_2": {
+  "ref": [
+   "sc_kasadya_2",
+   "gehenna_kasadya"
+  ],
+  "p": "Edit image 1. The horned woman is now exactly the character from image 2: the same face, long red hair, curled ram horns, dark leather corset armor with red trousers and black boots. She kneels in the circle of four hooded mages. There is no horse. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "kasadya_promenena": {
+  "ref": [
+   "kasadya_promenena",
+   "gehenna_kasadya"
+  ],
+  "p": "Edit image 1. The horned woman is now exactly the character from image 2: the same face, long red hair, curled ram horns, dark leather corset armor with red trousers and black boots. She stands with two swords and the four colors of magic swirl around her. There is no horse. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_sin_sitri_1": {
+  "ref": [
+   "sc_sin_sitri_1",
+   "sin_sitri"
+  ],
+  "p": "Edit image 1. The panther demon is now exactly the character from image 2: the same muscular black body with glowing violet-pink cracks, leopard head with violet flames above it and small horns. He walks out of the gate, the wings are folded. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_u_sin_sitri_2": {
+  "ref": [
+   "sc_u_sin_sitri_2",
+   "sin_sitri"
+  ],
+  "p": "Edit image 1. The panther demon is now exactly the character from image 2: the same muscular black body with glowing violet-pink cracks, leopard head with violet flames above it and small horns. He roars and spreads huge dark wings. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "mezihra_zrada": {
+  "ref": [
+   "mezihra_zrada",
+   "mezihra_ohen"
+  ],
+  "p": "Edit image 1. The horned man is exactly the horned man from image 2: the same young handsome face, curved black horns, black coat with gold buttons and high collar. He holds the violet flame on his palm and smiles coldly. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The cloak covers the whole body. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "mezihra_zrada_2": {
+  "ref": [
+   "mezihra_zrada_2",
+   "rahovarth_kral"
+  ],
+  "p": "Edit image 1. The skeleton king is now exactly the character from image 2: the same skull, golden crown with red gems, black and gold armor with a big red gem, violet cloth. He holds the violet flame on his palm. The hooded traveller seen from behind wears a plain clean pure black hooded cloak, intact, no torn edges. The cloak covers the whole body. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_rahovarth_1": {
+  "ref": [
+   "sc_rahovarth_1",
+   "rahovarth_kral"
+  ],
+  "p": "Edit image 1. The skeleton king is now exactly the character from image 2: the same skull, golden crown with red gems, black and gold armor with red gems, violet cloth. Violet light shines from cracks in his bones and armor. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ },
+ "sc_rahovarth_2": {
+  "ref": [
+   "sc_rahovarth_2",
+   "mezihra_ohen"
+  ],
+  "p": "Edit image 1. The man is exactly the man from image 2 but without the horns: the same young handsome face and dark hair, the same black coat with gold buttons and high collar. Two broken horn stumps are on his forehead. He looks down at his own empty hands. Keep the place, camera angle, composition, all other characters and objects and the light of image 1 unchanged.",
+  "n": 2
+ }
+}

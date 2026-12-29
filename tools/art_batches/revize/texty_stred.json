@@ -1,0 +1,108 @@
+{
+ "o": {
+  "cit_lord": {
+   "after": [
+    "Portál zhasne a s ním i zkratka do pekla. Venku na tebe mávne džbánem Catcher. „Jinou cestu do pekla neznááám… *hic* Ale nad Guardshire je portál do Sinisterových komnat. Tam to s ním prý všechno začalo.“",
+    "The portal goes dark, and with it the shortcut to hell. Outside, Catcher waves his jug at you. \"Don't knooow another way to hell… *hic* But above Guardshire there's a portal to Sinister's chambers. They say that's where it all began with him.\""
+   ]
+  },
+  "dra_demor": {
+   "after": [
+    "Demor si lehne zpátky na zlato. „Tomu druhému jsem řekl totéž,“ zabručí a zavře oko. „Bojovat nechtěl. Jen nám otevřel a šel dál.“",
+    "Demor lies back down on the gold. \"I told the other one the same thing,\" he grumbles and closes his eye. \"He did not want a fight. He just let us out and moved on.\""
+   ]
+  }
+ },
+ "m": {
+  "hrob": null,
+  "ohen": null,
+  "draunn": {
+   "scene": [
+    [
+     "Cestou k Drakharu voní jablka. Draunn je malý přístav, kde se nikdy nic nedělo.\n„Vezmi si,“ kývne sadař k jabloním. „Poslední pocestný si jich odnesl plnou kapsu. Slušný člověk.“",
+     "The road to Drakhar smells of apples. Draunn is a small harbour where nothing ever used to happen.\n\"Help yourself,\" the orchard keeper nods at the trees. \"The last traveller left with a pocketful. Decent sort.\""
+    ],
+    [
+     "Před pár dny se zatřásla země a za městem se otevřela puklina. Vycházejí z ní vlci a křik.\n„Dávní démoni prolomili pečeť starých mágů,“ říká se v přístavu. „Někdo je musí zabít dřív, než si je Sinister podmaní.“",
+     "A few days ago the ground shook and a chasm opened outside the town. Wolves and screaming come out of it.\n\"Ancient demons broke the seal of the old mages,\" they say in the harbour. \"Someone has to kill them before Sinister makes them his.\""
+    ]
+   ]
+  },
+  "bratr": {
+   "scene": [
+    [
+     "Tarkan převaluje v dlaních malý lávový orb. „Dal mi ho bratr. Jmenuje se Sinister.“\n„Pomáhal jsem stavět portál do komnat, kde mohl v klidu kouzlit. A když začal kouzlit temně, šel jsem ho s dalšími třemi zavřít.“",
+     "Tarkan turns a small lava orb over in his palms. \"My brother gave it to me. His name is Sinister.\"\n\"I helped build the portal to the chambers where he could practise in peace. And when his magic turned dark, I went with three others to lock him up.\""
+    ],
+    [
+     "„Křičel, že to není on. Nevěřil jsem mu.“\n„Čtvrtý se prý obětoval.“ Zavrtí hlavou. „Neobětoval. Poslal bratrovu duši pryč a utekl.“ Schová orb do rukávu. „V Drakharu raději neříkej, že mě znáš.“",
+     "\"He screamed that it was not him. I did not believe him.\"\n\"They say the fourth mage sacrificed himself.\" He shakes his head. \"He did not. He sent his brother's soul away and ran.\" He hides the orb in his sleeve. \"In Drakhar, better not tell them you know me.\""
+    ]
+   ]
+  },
+  "uvod_komnaty": {
+   "scene": [
+    [
+     "Portál do Komnat zla dal postavit král Guardshire na počest prince Sinistera. Kouzlili na něm tři mágové a jeden z nich byl Tarkan.\nDnes se dovnitř neodváží ani on.",
+     "The king of Guardshire had the portal to the Chambers of Evil built in honour of Prince Sinister. Three mages worked the spells, and one of them was Tarkan.\nToday not even he dares to go in."
+    ],
+    [
+     "Princ tu měl v klidu rozvíjet své nadání.\nRozvíjel ho. Jen ne tak, jak si to představovali.",
+     "The prince was meant to develop his gift here in peace.\nHe did. Just not the way they had imagined."
+    ]
+   ]
+  },
+  "chlapci": {
+   "scene": [
+    [
+     "Klíčem odemkneš všechny klece. Nikdo nevyjde. Čekají, až jim to někdo dovolí.\nNad křeslem visí starý obraz dvou chlapců. Na rámu je vyryto: TARKAN A JÁ. Tarkanovi někdo rozškrábal tvář. Na rubu je princovým písmem pořád dokola jediná věta: TO NEJSEM JÁ.",
+     "You unlock every cage with the key. Nobody comes out. They are waiting for someone to allow it.\nAbove the chair hangs an old painting of two boys. Carved into the frame: TARKAN AND ME. Someone has scratched out Tarkan's face. On the back, in the prince's hand, one sentence over and over: IT IS NOT ME."
+    ]
+   ]
+  },
+  "uvod_gehenna": {
+   "scene": [
+    [
+     "Král Guardshire za Komnaty poděkuje a pošle tě pod rudou horu Gehennu. Táboří tu Therrorkarův odboj, hrstka lidí, co bojují s peklem přímo na jeho území.\n„Možná tomu nebudeš věřit, ale máme spojence v řadách démonů,“ řekne Therrorkar. „Čeká na tebe u ohně.“",
+     "The king of Guardshire thanks you for the Chambers and sends you to Gehenna, the red mountain. Therrorkar's resistance camps below it, a handful of people who fight hell on its own ground.\n\"You may not believe it, but we have an ally among the demons,\" says Therrorkar. \"He is waiting for you by the fire.\""
+    ],
+    [
+     "„Rahovarth. A já ti mám věřit? Co když patříš k pekelníkům?“ Pak se rohatý muž zasměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Pak si pro mě poslal Sinister a udělal mi tohle. Až padne, budu člověkem zase.“ Po dlouhé době se s tebou někdo dělí o večeři.",
+     "\"Rahovarth. And I'm supposed to trust you? What if you're with the hellspawn?\" Then the horned man laughs and hands you an apple.\n\"I used to be human and I lived in Elmor. Then Sinister sent for me and did this. When he falls, I will be human again.\" At last someone is sharing supper with you."
+    ],
+    [
+     "„Nahoře hoří Flamewaker a s ním velký kus Sinisterovy moci,“ ukáže Rahovarth. „Nejdřív on, potom Sinister.“\nUhne ti z cesty. „Půjdu s tebou. Kousek za tebou.“",
+     "\"Flamewaker burns up there, and with him a large piece of Sinister's power,\" Rahovarth points. \"First him, then Sinister.\"\nHe steps out of your way. \"I am coming with you. A little way behind you.\""
+    ]
+   ]
+  },
+  "zrada": {
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. S pravdou by ho tvoje ruka možná ušetřila. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice. It has Rahovarth's face.\n\"I knew about Baal's seal from the start. Tarkan asked me, and I told him it was a lock. Had you known the truth, your hand might have spared him. And I needed him dead.\""
+    ],
+    [
+     "„A tahle tvář?“ Stáhne si ji jako rukavici. Pod ní je lebka a na lebce zlatá koruna.\n„Tu jsem měl jen na cesty.“",
+     "\"And this face?\" He pulls it off like a glove. Underneath is a skull, and on the skull a golden crown.\n\"I only wore it for travelling.\""
+    ],
+    [
+     "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu. Větší ruka.\n„Vševidoucí oko mi tě ukázalo dřív, než tvoje loď narazila na útes. Ty démony v Draunnu jsem ti pustil naproti,“ řekne mile. „Někdo tě po cestě musel krmit. Jablka by na to nestačila.“",
+     "He leans on the wall and the stone melts under his palm. You know that print from Draunn. The bigger hand.\n\"The All-Seeing Eye showed you to me before your ship ever hit the reef. Those demons in Draunn, I let them out for you,\" he says kindly. \"Someone had to feed you along the way. Apples would never have been enough.\""
+    ]
+   ]
+  },
+  "tarkan": {
+   "scene": [
+    [
+     "Na stole v jeskyni jsou tři talíře. Tarkan se ti podívá přes rameno. Nikdo další nejde.\nPoložíš před něj orb. Je vyhaslý. „Ptal se, jestli ho ještě máš,“ řekneš. „A otci mám vyřídit, že ho vše mrzí.“ Tarkan orb dlouho drží v dlaních, jako by se dal zahřát.",
+     "There are three plates on the table in the cave. Tarkan looks over your shoulder. Nobody else is coming.\nYou put the orb down in front of him. It has gone out. \"He asked if you still had it,\" you say. \"And I am to tell your father he is sorry for everything.\" Tarkan holds the orb in his palms for a long time, as if it could be warmed."
+    ],
+    [
+     "„Křičel, že to není on. A nebyl. Celou dobu ho ovládal Baal.“ Tarkan vstane a zatopí. „Otci to řekneme spolu. A Rahovarth?“ Od pekelné brány ho nikdo neviděl.\n„Pak ho má ten hlas taky,“ rozhodne Tarkan a vezme si hůl. „Najdu ti cestu do Síně smrti. O nikoho dalšího už nepřijdeme.“",
+     "\"He screamed that it was not him. And it was not. Baal controlled him all along.\" Tarkan gets up and lights the fire. \"We will tell father together. And Rahovarth?\" Nobody has seen him since the gate of hell.\n\"Then the voice has him too,\" Tarkan decides and takes his staff. \"I will find you the way to the Hall of Death. We are not losing anyone else.\""
+    ]
+   ]
+  }
+ }
+}

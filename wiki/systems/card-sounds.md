@@ -2,6 +2,9 @@
 
 > Každá karta má vlastní zvuk zahrání: WAV v `res/raw`, napojený přes `soundResId` v `CardPresentation.kt`. 176 zvuků je sestaveno z knihoven nahrávek (Sonniss GDC 2024/2026, RPG Sound Pack CC0). Předchozí verze vygenerovaná přes Stable Audio byla nahrazena, protože uživatel ji označil za „hroznou“.
 
+
+> **Format:** sound effects ship as OGG Vorbis (since 2026-12-28; `.wav` names below are the pre-conversion files). The sound tools still write WAV – after any of them run `python tools/wav_ogg.py`, it converts `res/raw/*.wav`, checks length, onset and loudness, and removes the WAV (two files of one name break the build). A tool that needs the original samples: take them from git history.
+
 ## Jak se zvuk karty přehraje
 
 - `playSoundForCardGlobal(card)` v `GameViewModel.kt` (sdílené offline i online) má pořadí: `card.soundResId` → `card.sound` (`CardSound`) → automatická detekce z efektů (`ATTACK`, `BUILD`, `RESOURCE`, `MINE_DESTROY`, `CARD_PLAY`).

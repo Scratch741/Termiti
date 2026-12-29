@@ -1,0 +1,92 @@
+{
+ "mezihra_cela": {
+  "ref": [
+   "mezihra_cela",
+   "gehenna_sinister",
+   "mezihra_tarkan_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. The prisoner standing inside the glowing dome becomes Sinister, the hooded figure from picture 2: deep navy blue hooded robe with WIDE ORNATE GOLD TRIM on the hood, shoulders and hem, face completely black inside the hood with two small green eyes. He holds nothing. The mage at the front right becomes the hooded mage from picture 3 who holds the staff: black and teal robe with gold trim and the twisted wooden staff with a glowing teal orb, seen from behind. The other three mages keep plain dark robes. Everything else in picture 1 stays exactly the same."
+ },
+ "mezihra_zona": {
+  "ref": [
+   "mezihra_zona",
+   "gehenna_sinister",
+   "sopka_baal",
+   "sopka_laciel"
+  ],
+  "n": 4,
+  "p": "Edit picture 1. The kneeling figure in green flames becomes Sinister, the hooded figure from picture 2: deep navy blue hooded robe with WIDE ORNATE GOLD TRIM on the hood, shoulders and hem, face completely black inside the hood with two small green eyes. The two beasts breaking through the shattered dome are replaced: the left one becomes the demon from picture 3 (dark hood with gold band, black horns, face split into a pale mask half and a black demon half), the right one becomes the giant from picture 4 (deep red hooded robe, iron faceplate, exactly four muscular arms). Keep the three dead mages on the floor and the standing mage with the staff. Everything else in picture 1 stays exactly the same."
+ },
+ "mezihra_draga": {
+  "ref": [
+   "mezihra_draga",
+   "sopka_baal"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. On the far hill next to the green obelisk only one demon walks closer: a small distant figure of the demon from picture 2, dark hooded robe with a gold band, black horns, face half pale mask and half black demon. Remove the second horned silhouette. The kneeling hooded man in the navy robe with gold trim and the red haired dead knight woman stay untouched. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_u_drg_laciel_1": {
+  "ref": [
+   "sc_u_drg_laciel_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. The red hooded giant has too many arms. Remove the two raised upper arms completely, so he has exactly four arms: two hands hold the small clay demon figure, two hands are open at his sides. Dark wooden workshop wall where the removed arms were. Everything else in picture 1 stays exactly the same."
+ },
+ "mezihra_prosba": {
+  "ref": [
+   "mezihra_prosba",
+   "mezihra_ohen"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. The horned man leaning on the rock on the right becomes the horned demon man from picture 2: the same face, warm skin, swept back black hair, long curved ridged black horns, pointed ears, black high-collared coat with gold trim, brown trousers and tall boots. The same leaning pose and smile. The mage with the pink gem and the hooded traveller stay untouched. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_u_sin_rahovarth_1": {
+  "ref": [
+   "sc_u_sin_rahovarth_1",
+   "rahovarth_kral"
+  ],
+  "n": 2,
+  "p": "Edit picture 1. The skeleton king becomes exactly the skeleton king from picture 2: ivory skull, gold crown with red gems, black armour with thick polished gold edges, round red gems on the shoulders, purple cloth. He sits on the throne, both hands resting. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_u_sin_rahovarth_2": {
+  "ref": [
+   "sc_u_sin_rahovarth_2",
+   "rahovarth_kral"
+  ],
+  "n": 2,
+  "p": "Edit picture 1. The skeleton king becomes exactly the skeleton king from picture 2: ivory skull, gold crown with red gems, black armour with thick polished gold edges, round red gems on the shoulders, purple cloth. He sits on the throne and offers the red apple on his bony palm. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_u_sin_rahovarth_3": {
+  "ref": [
+   "sc_u_sin_rahovarth_3",
+   "rahovarth_kral"
+  ],
+  "n": 2,
+  "p": "Edit picture 1. The skeleton king becomes exactly the skeleton king from picture 2: ivory skull, gold crown with red gems, black armour with thick polished gold edges, round red gems on the shoulders, purple cloth. He stands before the throne and holds the staff from picture 2: a purple shaft with a head of curved purple claws. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_u_sin_nybras_2": {
+  "ref": [
+   "sc_u_sin_nybras_2",
+   "sc_sin_sitri_1"
+  ],
+  "n": 2,
+  "p": "Edit picture 1. The small thin figure standing at the left of the big monster becomes the doorkeeper from picture 2: a skeleton with a dark skull, long worn black leather coat and an old key hanging on his chest. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_u_sin_zagan_2": {
+  "ref": [
+   "sc_u_sin_zagan_2",
+   "sc_sin_sitri_1"
+  ],
+  "n": 2,
+  "p": "Edit picture 1. The man standing on the left with his hand on his face becomes the doorkeeper from picture 2: a skeleton with a dark skull, long worn black leather coat and an old key hanging on his chest, he covers his eyes with his bony hand in embarrassment. Everything else in picture 1 stays exactly the same."
+ },
+ "sc_sin_agares_1": {
+  "ref": [
+   "sc_sin_agares_1",
+   "sc_sin_sitri_1"
+  ],
+  "n": 2,
+  "p": "Edit picture 1. The bent figure standing by the gate on the right becomes the doorkeeper from picture 2: a skeleton with a dark skull, long worn black leather coat and an old key hanging on his chest, he holds the key in his hand. Everything else in picture 1 stays exactly the same."
+ }
+}

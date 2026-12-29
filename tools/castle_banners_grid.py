@@ -6,7 +6,7 @@ import castle_damage as cd
 import castle_banners as cb
 from PIL import Image, ImageDraw, ImageFont
 A = cb.A
-B = Image.open(f'app/src/main/res/drawable/arena_{sys.argv[2]}.png').convert('RGBA') if len(sys.argv) > 2 else None
+B = Image.open(f'app/src/main/res/drawable/arena_{sys.argv[2]}.webp').convert('RGBA') if len(sys.argv) > 2 else None
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 F = ImageFont.truetype('arial.ttf', 15)
 for i in A:

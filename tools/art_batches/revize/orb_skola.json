@@ -1,0 +1,34 @@
+{
+ "mezihra_portal": {
+  "ref": [
+   "mezihra_portal",
+   "mezihra_tarkan_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. The hooded mage who strikes the rock with his staff becomes exactly the hooded mage from picture 2: the same black and teal robe with gold trim, pink gem on the chest, black shadow under the hood, and his gnarled wooden staff with a glowing teal orb. Everything else in picture 1 stays exactly the same. Dark fantasy oil painting."
+ },
+ "mezihra_brana": {
+  "ref": [
+   "mezihra_brana",
+   "sc_u_mra_guardian_1"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. The black hooded figure jumping into the lava holds in his outstretched hand the pale blue glowing ice orb from picture 2, small like an apple. Right under him the lava freezes into dark blue ice with frost and steam. The horned man on the edge and the glowing gate stay untouched. Everything else in picture 1 stays exactly the same. Dark fantasy oil painting."
+ },
+ "sc_mra_orb": {
+  "ref": [
+   "sc_u_mra_guardian_2",
+   "mezihra_draunn"
+  ],
+  "n": 3,
+  "p": "Edit picture 1. The big guardian lies defeated on the snow in the background with empty hands. In the foreground the hooded traveller in the plain black cloak, face hidden, seen from behind and side, holds the glowing pale blue orb in one hand, small like an apple, a warm orange spark glows deep inside the orb. Everything else in picture 1 stays exactly the same. Dark fantasy oil painting."
+ },
+ "sc_strazce_3": {
+  "ref": [
+   "sc_strazce_2",
+   "sc_spektral_1"
+  ],
+  "n": 4,
+  "p": "The view through the open doors from picture 1 into an abandoned round stone training room of a school of magic: a single old wooden school desk with one chair stands alone in the middle, the floor and walls around it are scorched black in a big circle, blue torchlight. In the foreground the hooded traveller in the plain black cloak, face hidden stands with his back to us in the doorway. No knight, no skeletons, no monsters. Dark fantasy oil painting."
+ }
+}

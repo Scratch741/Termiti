@@ -177,7 +177,7 @@ def slot(size=92, state='empty', icon=None):
         img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(2)))
         img.alpha_composite(glow)
     if state == 'locked':
-        lock = Image.open(ROOT + 'app/src/main/res/drawable/lock_icon.png').convert('RGBA'); lock.thumbnail((26, 26))
+        lock = Image.open(ROOT + 'app/src/main/res/drawable/lock_icon.webp').convert('RGBA'); lock.thumbnail((26, 26))
         img.alpha_composite(lock, (size - 30, size - 32))
     return img
 
@@ -256,7 +256,7 @@ def label(dr, xy, txt, size=16):
     dr.text(xy, txt, font=ImageFont.truetype(SANS, size), fill=(170, 150, 120))
 
 
-icons = {n: Image.open(ROOT + f'app/src/main/res/drawable/{n}.png').convert('RGBA')
+icons = {n: Image.open(ROOT + f'app/src/main/res/drawable/{n}.webp').convert('RGBA')
          for n in ['card_icon', 'goldcoin_icon', 'trophy_icon', 'scroll_icon', 'shield_icon', 'skull_icon', 'diamond_icon', 'star_icon']}
 
 # ── List 1: knihovna prvků ──────────────────────────────────────────────────────
@@ -344,7 +344,7 @@ for i, n in enumerate(['trophy_icon', 'goldcoin_icon', 'diamond_icon']):
     drop_shadow(scr, slot(74, 'empty', icons[n]), 350 + i * 92, 580, 3, 3)
 # levá a pravá deska jako v menu
 lp = panel(220, 420); drop_shadow(scr, lp, 40, 160, 5, 6)
-av = Image.open(ROOT + 'app/src/main/res/drawable/player_icon_1.png').convert('RGBA').resize((110, 110), Image.LANCZOS)
+av = Image.open(ROOT + 'app/src/main/res/drawable/player_icon_1.webp').convert('RGBA').resize((110, 110), Image.LANCZOS)
 drop_shadow(scr, slot(130, 'selected', None), 85, 190, 3, 3); scr.alpha_composite(av, (95, 200))
 text_c(d2, (40, 335, 260, 370), 'Scrrr', ImageFont.truetype(SANSB, 24), CREAM)
 scr.alpha_composite(rows(176, [('Lv.', '31', GOLD), ('Zlato', '530', GOLD), ('Gemy', '24', (126, 200, 227))], 36), (62, 380))

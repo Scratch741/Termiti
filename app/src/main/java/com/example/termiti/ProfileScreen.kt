@@ -835,6 +835,14 @@ private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onProf
             CampaignManager.setAllUnlocked(!campaignUnlocked)
             campaignUnlocked = CampaignManager.allUnlocked
         }
+        // Kampaň od začátku i se všemi scénami; maže až druhé klepnutí
+        var forget by remember { mutableStateOf(0) }
+        ObsButton(
+            text     = when (forget) { 0 -> s.campaignDebugForget; 1 -> s.campaignDebugForgetSure; else -> s.campaignDebugForgetDone },
+            modifier = Modifier.fillMaxWidth().height(32.dp),
+            textColor = PrDebug,
+            fontSize = 11.sp
+        ) { if (forget == 1) CampaignManager.debugForget(); forget = if (forget == 1) 2 else 1 }
     }
 }
 

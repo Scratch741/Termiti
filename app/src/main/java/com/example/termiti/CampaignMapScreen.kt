@@ -47,24 +47,15 @@ fun CampaignMapScreen(
     onLocationSelected: (CampaignLocation) -> Unit,
     onBack: () -> Unit
 ) {
-    // Prolog se ukáže sám jen při prvním vstupu do kampaně. Tlačítko „Příběh“ přehraje prolog, mezihry,
-    // které už hráč zažil, a po posledním bossovi i závěr; Zpět přehrávání ukončí. null = zavřeno.
-    var story by remember { mutableStateOf<Int?>(if (CampaignManager.prologueSeen) null else 0) }
+    // Tlačítko „Příběh“ přehraje úvody lokací a mezihry, které už hráč zažil, a po posledním bossovi i závěr.
+    // Úvod lokace se poprvé ukáže sám až uvnitř ní (CampaignLocationScreen).
+    var story by remember { mutableStateOf(false) }
     val strings = LocalStrings.current
-    story?.let { i ->
-        fun known(id: String) = CampaignManager.isDefeated(id) || CampaignManager.allUnlocked
-        val chapters: List<Pair<String, List<StoryPage>>> = buildList {
-            add(strings.campaignPrologueTitle to prologuePages(strings))
-            CAMPAIGN_INTERLUDES.filter { known(it.after) }.forEach { add(it.title() to it.pages()) }
-            if (known(CampaignData.FINAL_BOSS)) add(strings.campaignEpilogueTitle to epiloguePages(strings))
-        }
-        key(i) {
-            CampaignStoryScreen(chapters[i].first, chapters[i].second, onClose = { CampaignManager.markPrologueSeen(); story = null }) {
-                val replay = CampaignManager.prologueSeen
-                CampaignManager.markPrologueSeen()
-                story = (i + 1).takeIf { replay && it < chapters.size }
-            }
-        }
+    if (story) {
+        StoryReplay(remember {
+            CampaignData.visibleLocations.filter { CampaignManager.isLocationUnlocked(it) }.flatMap { storyChapters(it) }.map { it.title() to it.pages() } +
+                if (CampaignManager.isDefeated(CampaignData.FINAL_BOSS) || CampaignManager.allUnlocked) listOf(strings.campaignEpilogueTitle to epiloguePages(strings)) else emptyList()
+        }) { story = false }
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -77,7 +68,7 @@ fun CampaignMapScreen(
         ObsButton(
             strings.campaignStoryBtn, Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = H * 0.045f).width(96.dp).height(34.dp),
             fontSize = 12.sp
-        ) { story = 0 }
+        ) { story = true }
 
         val locations = CampaignData.visibleLocations
         val next  = locations.firstOrNull { CampaignManager.isLocationUnlocked(it) && !CampaignManager.isLocationCleared(it) }

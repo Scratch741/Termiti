@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 RES = 'app/src/main/res/'
 W, H = 800, 1195
 for n in ('magic', 'attack', 'chaos', 'stones'):
-    src = Image.open(f'{RES}drawable/card_frame_{n}.png').convert('RGBA'); f = src.copy()
+    src = Image.open(f'{RES}drawable/card_frame_{n}.webp').convert('RGBA'); f = src.copy()
     # Boky v místě stuhy a hrotů: kus rámu z výšky ilustrace, svisle zrcadlený (navazuje na sebe)
     strip = src.crop((0, 330, W, 600)).transpose(Image.FLIP_TOP_BOTTOM)
     m = Image.new('L', strip.size, 255); ImageDraw.Draw(m).rectangle([0, 250, W, 270], fill=0); m = m.filter(ImageFilter.GaussianBlur(6))

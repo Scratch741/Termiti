@@ -112,7 +112,7 @@ def gen(only):
         if only and i not in only: continue
         os.makedirs(f'{G}/{i}', exist_ok=True)
         src = f'{G}/{i}/s0.png'
-        grey(canvas(f'{D}/{i}.png')[0], src)
+        grey(canvas(f'{D}/{i}.webp')[0], src)
         for k, p in enumerate((WP if wall else CP), 1):
             for v in range(1, VARS + 1):
                 dest = f'{G}/{i}/s{k}_v{v}.png'
@@ -138,9 +138,9 @@ def base():
         ('castle_player_19', f'{S}/castle_desert_v1.png', rep + ' The walls stay light sand yellow sandstone, the domes are faded slate blue with dull brass tips. Bright enough to read clearly.'),
         ('castle_player_20', f'{S}/castle_ice_v2.png', rep + ' The walls stay pale frosty blue-grey ice blocks and stone, thick white snow on the roofs and ledges, icicles. Bright enough to read clearly.'),
         ('castle_player_21', f'{S}/castle_elven_v2.png', rep + ' The walls stay pale ivory white stone, the leaves and leaf roofs are muted moss green, the trunks and roots are grey-brown. Bright enough to read clearly.'),
-        ('wall_player12', f'{D}/wall_player4.png', rw + ' built of weathered light sand yellow sandstone blocks with a small faded slate blue dome with a dull brass tip on each corner, hand-painted fantasy game style, matte, slightly muted. Keep the plain grey background.'),
-        ('wall_player13', f'{D}/wall_player3.png', rw + ' built of rough pale frosty blue-grey ice blocks and stone with thick white snow on the battlements and icicles hanging from the top, hand-painted fantasy game style, matte, muted. Keep the plain grey background.'),
-        ('wall_player14', f'{D}/wall_player6.png', rw + ' built of weathered pale ivory white stone overgrown with thick grey-brown tree roots and muted moss green leaves on top, hand-painted fantasy game style, matte, muted. Keep the plain grey background.'),
+        ('wall_player12', f'{D}/wall_player4.webp', rw + ' built of weathered light sand yellow sandstone blocks with a small faded slate blue dome with a dull brass tip on each corner, hand-painted fantasy game style, matte, slightly muted. Keep the plain grey background.'),
+        ('wall_player13', f'{D}/wall_player3.webp', rw + ' built of rough pale frosty blue-grey ice blocks and stone with thick white snow on the battlements and icicles hanging from the top, hand-painted fantasy game style, matte, muted. Keep the plain grey background.'),
+        ('wall_player14', f'{D}/wall_player6.webp', rw + ' built of weathered pale ivory white stone overgrown with thick grey-brown tree roots and muted moss green leaves on top, hand-painted fantasy game style, matte, muted. Keep the plain grey background.'),
     ]
     os.makedirs(f'{G}/base', exist_ok=True)
     for i, src, p in jobs:
@@ -215,7 +215,7 @@ def build():
     for i, wall, (m, d, glow) in ids():
         if not all(os.path.exists(f'{G}/{i}/s{k}_v{PICK.get(i, [1, 1, 1, 1])[k - 1]}.png') for k in range(1, 5)):
             print('beze změny', i); rows.append(old[i]); continue
-        im0, s = canvas(f'{D}/{i}.png')
+        im0, s = canvas(f'{D}/{i}.webp')
         ims = [im0]
         bb0 = im0.getchannel('A').point(lambda a: 255 if a > 60 else 0).getbbox()
         for k in range(1, 5):
@@ -231,7 +231,7 @@ def build():
         size = 384 if wall else 640
         for k, im in enumerate(ims):
             im.resize((size, size), Image.LANCZOS).save(f'{ND}/{i}_dmg{k}.webp', quality=88, method=6)
-        w0, h0 = Image.open(f'{D}/{i}.png').size
+        w0, h0 = Image.open(f'{D}/{i}.webp').size
         # velikost na bojišti: hrad 110 × nejvýš 150 dp, hradba 42 × 58 dp
         f = min(42 / w0, 58 / h0) if wall else min(110 / w0, 150 / h0)
         if wall: f *= 1.32            # široké zdi smí přesáhnout políčko, jinak by byly nízké

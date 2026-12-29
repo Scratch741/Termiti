@@ -1,6 +1,7 @@
 package com.example.termiti
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.cos
@@ -180,27 +181,39 @@ internal fun BattleFx.priceTick(c1: Int = 0xFF8C28, c2: Int = 0xFFC850) {
     }
 }
 
-/** Zahrání Pijavice: jen ji hodí na soupeřův hrad, kde se zakousne a zaleze dovnitř. Saje až tik ([leechTick]). */
+/** Zahrání Pijavice: přízrak z karty připlave vzduchem k soupeřovu hradu, zakousne se a vleze dovnitř. Saje až tik ([leechTick]). */
 internal fun BattleFx.leechThrow() {
     val b = if (dir > 0) ec else pc; val s = src(); val d = dir; val im = I.pijavice
     val (u, v) = b.surf(.4, .6, .35, .6); val (x1, y1) = b.P(u, v); val x0 = s.cx + d * 70; val y0 = GY - s.s * .66
-    val F = .65; val E = 1.9; val w = 150.0; val h = w * im.h / im.w; val rest = .5   // natočení po dopadu: tlamou do zdi
-    var t = 0.0; var x = x0; var y = y0; var hit = false; dimTo = .25; val l = light(x, y, 220, .35, 0xFF2A3C)
+    val F = .85; val E = 2.2; val w = 235.0; val h = w * im.h / im.w
+    val mu = .9; val mv = .3; val face = .42                       // tlama v obrázku a natočení, při kterém tělo míří po dráze
+    var t = 0.0; var x = x0; var y = y0; var rot = face; var hit = false; dimTo = .25; val l = light(x, y, 240, .4, 0x4FB4FF)
+    // vlní se od hlavy k ocasu: tlama drží, ocas švihá nejvíc
+    fun body(g: G, amp: Double, speed: Double) = g.wave(im, -w * mu, -h * mv, w, h) { q -> val k = clamp((mu - q) / mu); amp * k * sin(t * speed + q * 7) }
     cust({ g ->
-        if (t < F) g.at(x, y, rest - (F - t) * 11, d < 0) { g.alpha = clamp(t * 8); g.img(im, -w / 2, -h / 2, w, h) }
-        else {
-            val a = t - F; val splat = .35 * exp(-a * 9) * cos(a * 26); val pulse = .07 * sin(a * 11); val k = clamp((E - t) / .45)
-            // střed otáčení je tlama, tělo se kroutí za ní a na konci zaleze
-            g.at(x1, y1, rest + .1 * sin(a * 8), d < 0, (1 + pulse - splat) * (.35 + .65 * k), (1 - pulse + splat) * (.35 + .65 * k)) { g.alpha = k; g.img(im, -w * .92, -h * .78, w, h) }
-            g.add { g.alpha = .4 * k * (.7 + .3 * sin(a * 11)); g.blit(glow(0xFF3040), x1, y1, 90) }
+        if (t < F) {
+            g.add { g.alpha = .4 * clamp(t * 8); g.blit(glow(0x3C96FF), x, y, 150) }
+            g.at(x, y, rot, d < 0) { g.alpha = clamp(t * 8); body(g, 17.0, 15.0) }
+        } else {
+            val a = t - F; val splat = .22 * exp(-a * 9) * cos(a * 26); val pulse = .05 * sin(a * 11); val k = clamp((E - t) / .5); val z = .25 + .75 * k
+            g.at(x1, y1, face + .08 * sin(a * 6), d < 0, (1 + pulse - splat) * z, (1 - pulse + splat) * z) { g.alpha = k; body(g, 13.0, 11.0) }
+            g.add { g.alpha = .5 * k * (.7 + .3 * sin(a * 11)); g.blit(glow(0xFF3040), x1, y1, 100); g.alpha = .3 * k; g.blit(glow(0x3C96FF), x1, y1, 170) }
         }
     }) { dt ->
         t += dt
-        if (t < F) { val e = t / F; x = lerp(x0, x1, e); y = lerp(y0, y1, e) - 140 * 4 * e * (1 - e); l.x = x; l.y = y; if (R() < dt * 30) spark(x, y, rnd(-30, 30), rnd(-20, 50), 0xC81E2D, .5, 260, 1.6) }
-        else {
-            if (!hit) { hit = true; snd(FxSnd.KREV, .7); l.x = x1; l.y = y1; b.shake = 6.0; shake = max(shake, 4.0); repeat(20) { spark(x1, y1, rnd(-240, 240), rnd(-280, 60), pickC(0xC81E2D, 0xFF5060), rnd(.3, .7)) }; repeat(2) { spr(pick(I.blood), x1, y1, 50, 130, .5) } }
+        if (t < F) {
+            val e = t / F; val q = e * e * (3 - 2 * e); val px = x; val py = y
+            x = lerp(x0, x1, q); y = lerp(y0, y1, q) - 110 * 4 * q * (1 - q); l.x = x; l.y = y
+            // hlava míří tam, kam letí
+            if (dt > 0 && q > .02) rot += (face + atan2(y - py, abs(x - px) + .01).coerceIn(-.7, .8) - rot) * clamp(dt * 9)
+            if (R() < dt * 34) spark(x - d * rnd(20, 90), y + rnd(-14, 24), -d * rnd(10, 60), rnd(-20, 30), pickC(0x5AC8FF, 0xFF4650), .5, 60, 1.8)
+        } else {
+            if (!hit) {
+                hit = true; snd(FxSnd.KREV, .7); l.x = x1; l.y = y1; b.shake = 6.0; shake = max(shake, 4.0)
+                repeat(22) { spark(x1, y1, rnd(-240, 240), rnd(-280, 60), pickC(0xC81E2D, 0x64C8FF), rnd(.3, .7)) }; repeat(2) { spr(pick(I.blood), x1, y1, 50, 130, .5) }
+            }
             if (t < E - .5 && R() < dt * 16) spark(x1 + rnd(-10, 10), y1, rnd(-8, 8), rnd(10, 50), 0xC81E2D, rnd(.5, .9), 200, rnd(2, 3.5), 1.5)
-            l.i = .4 * clamp((E - t) / .5)
+            l.i = .45 * clamp((E - t) / .5)
         }
         if (t > E - .5) dimTo = 0.0
         if (t < E) true else { l.dead = true; false }

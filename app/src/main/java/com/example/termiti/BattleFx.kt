@@ -239,6 +239,17 @@ internal class G {
         dst.set(x.toFloat(), y.toFloat(), x.toFloat() + w.toFloat(), y.toFloat() + h.toFloat())
         c.drawBitmap(s.bmp, src, dst, p)
     }
+    private val waveV = FloatArray((WAVE_N + 1) * 4)
+    /** Obrázek, který se vlní do výšky: [dy] = posun svislého řezu v místě 0–1 zleva. */
+    fun wave(s: Spr, x: Double, y: Double, w: Double, h: Double, dy: (Double) -> Double) {
+        val al = a(); if (al == 0) return
+        for (i in 0..WAVE_N) {
+            val u = i / WAVE_N.toDouble(); val px = (x + w * u).toFloat(); val py = y + dy(u); val j = i * 2; val k = (WAVE_N + 1) * 2 + j
+            waveV[j] = px; waveV[j + 1] = py.toFloat(); waveV[k] = px; waveV[k + 1] = (py + h).toFloat()
+        }
+        p.alpha = al; p.colorFilter = s.f; p.xfermode = if (plus) addMode else null
+        c.drawBitmapMesh(s.bmp, WAVE_N, 1, waveV, 0, null, 0, p)
+    }
     fun blit(s: Spr, x: Number, y: Number, w: Number, h: Number = w, rot: Double = 0.0) {
         val ww = w.toDouble(); val hh = h.toDouble()
         if (rot == 0.0) raw(s, x.toDouble() - ww / 2, y.toDouble() - hh / 2, ww, hh)
@@ -398,6 +409,8 @@ internal object HandPrices {
     fun shown(card: Card, idx: Int): Card =
         if (off < 0 && idx >= hit && card.costModifier <= off) card.copy(costModifier = card.costModifier - off) else card
 }
+
+private const val WAVE_N = 14   // dílků vlnícího se obrázku (G.wave)
 
 /** Kdy nejpozději dopadne právě běžící efekt – tah AI na něj počká (viz GameViewModel). */
 internal object BattleFxClock {

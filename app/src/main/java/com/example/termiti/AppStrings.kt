@@ -529,6 +529,9 @@ class AppStrings(
     val questSwapOnce: String by values
     val questDebugFinish: String by values
     val questDebugNew: String by values
+    val campaignDebugForget: String by values
+    val campaignDebugForgetSure: String by values
+    val campaignDebugForgetDone: String by values
     val campaignDebugWin: String by values
     val questCompletedNotif: String by values   // toast vpravo dole při dokončení questu
     val questCompletedHint: String by values
@@ -764,15 +767,14 @@ class AppStrings(
     val campaignLocked: String by values
     val campaignDefeated: String by values
     val campaignOppLocked: String by values
+    val campaignVoiceName: String by values
+    val campaignVoiceDesc: String by values
     val campaignFight: String by values
     val storyBuildWin: String by values
     val storyNoBuildWin: String by values
     val storyStartHand: String by values
     val storyHandicap: String by values
     val storyMine: String by values
-    val campaignPrologueTitle: String by values
-    val campaignPrologue1: String by values
-    val campaignPrologue2: String by values
     val campaignEpilogueTitle: String by values
     val campaignEpilogue1: String by values
     val campaignEpilogue2: String by values

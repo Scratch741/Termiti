@@ -6,7 +6,7 @@ Postup a doporučení ve wiki/systems/card-animation.md.
   python tools/animate_card.py art_drak "..." --frames 33 --seed 7 --count 2
   python tools/animate_card.py cesta/k/obrazku.png "..." --mode free
 
-  art = název drawable (app/src/main/res/drawable/<art>.png) nebo cesta k obrázku.
+  art = název drawable (app/src/main/res/drawable/<art>.webp) nebo cesta k obrázku.
   Výstup: ~/Pictures/Generated/animace/<art>/<art>_s<seed>.webp (animovaný WebP),
   syrový výstup ComfyUI v <art>/_tmp/.
 
@@ -236,7 +236,7 @@ def main():
 
     if (a.frames - 1) % 4:
         sys.exit('--frames musí být 4n+1 (17, 25, 33, 41, 49 …)')
-    src = a.art if os.path.isfile(a.art) else os.path.join(DRAWABLE, a.art + '.png')
+    src = a.art if os.path.isfile(a.art) else os.path.join(DRAWABLE, a.art + '.webp')
     if not os.path.isfile(src):
         sys.exit(f'Obrázek nenalezen: {src}')
     name = os.path.splitext(os.path.basename(src))[0]

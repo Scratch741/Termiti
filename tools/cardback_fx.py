@@ -3,7 +3,7 @@ rub_frame_4_blesk.webp. Kreslí se přičítáním přes rub, takže stačí vyb
 Souřadnice jsou v obrázku 512×832. Spouštět z kořene repa; [složka] = kam uložit kontrolní přehled."""
 import sys, cv2, numpy as np
 from PIL import Image
-R = 'app/src/main/res/drawable/card_back_%s.png'; D = 'app/src/main/res/drawable-nodpi/'
+R = 'app/src/main/res/drawable/card_back_%s.webp'; D = 'app/src/main/res/drawable-nodpi/'
 yy, xx = np.mgrid[0:832, 0:512].astype('float32'); r_ = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1); HOT = []
 def kde(obl, feather=6):
     m = np.zeros((832, 512), 'float32')

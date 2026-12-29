@@ -1,0 +1,160 @@
+{
+ "o": {
+  "mra_guardian": {
+   "after": [
+    "„Tento orb nezískáš!“ trvá na svém Strážce, i když už leží. Zvedneš ho a nestudí. Strážce měl pravdu, opravdu hřeje. Je v něm zavřený oheň celé pouště. Mráz venku ale drží démon a ten o tobě už ví.",
+    "\"You will not have this orb!\" the Guardian insists, though he is already lying down. You pick it up and it is not cold. The Guardian was right, it does warm you. The fire of the whole desert is locked inside. But the frost outside is held by the demon, and now he knows about you."
+   ],
+   "scene": [
+    [
+     "Hřeje si o něj ruce.",
+     "He warms his hands on it."
+    ],
+    [
+     "Teď je nemůže odlepit.",
+     "Now he can't get them off."
+    ],
+    [
+     "",
+     ""
+    ]
+   ]
+  },
+  "mra_demon": {
+   "before": [
+    "„Jediný jsem dokázal zmrazit oheň!“ Mrazivý démon rozmáchne rukama. Poušť, oáza i karavana. Všechno krásně drží tvar. Pak se podívá na tebe a nic. Orb v tvé dlani jeho pohled vypije.",
+    "\"I alone managed to freeze fire!\" The Frost Demon spreads his arms. The desert, the oasis, the caravan. Everything holds its shape beautifully. Then he looks at you, and nothing happens. The orb in your palm drinks his gaze."
+   ]
+  },
+  "cit_apprentice": {
+   "after": [
+    "Portál zapraská a sáhne i po tobě. Nic si nevezme. „Ze mě vypil všechno,“ zašeptá učeň. „Do tebe… jako by přiléval.“ Strčí ti starý sešit, jen ať už ho nemá. Na deskách je jediné písmeno: S.",
+    "The portal crackles and reaches for you too. It takes nothing. \"It drank everything out of me,\" whispers the apprentice. \"Into you… it's as if it were pouring.\" He pushes the old notebook at you, just to be rid of it. On the cover there is a single letter: S."
+   ]
+  },
+  "cit_spectral": {
+   "after": [
+    "Zazvoní a kostlivci odejdou na přestávku. Spektrál zalistuje v třídní knize a prst mu zůstane u písmene S. „Sinister. Nejlepší žák, jakého jsem kdy měl. Ve dne.“ Knihu zaklapne. „V noci kouzlil někdo jiný.“",
+    "The bell rings and the skeletons leave for their break. Spectral leafs through the class register and his finger stops at the letter S. \"Sinister. The best pupil I ever had. By day.\" He snaps the book shut. \"At night, someone else was casting.\""
+   ]
+  },
+  "cit_guardian": {
+   "after": [
+    "Strážce ti podá klíč skoro s úlevou. Za dveřmi je začouzená cvičebna a v ní jediná lavice. „Nikdo jiný s ním cvičit nechtěl. Jen bratr,“ řekne. Do dřeva jsou vyrytá dvě písmena: T a S.",
+    "The guardian hands you the key, almost relieved. Behind the door is a soot-black training room with a single desk. \"Nobody else wanted to practise with him. Only his brother,\" he says. Two letters are carved into the wood: T and S."
+   ],
+   "scene": [
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     ""
+    ]
+   ]
+  },
+  "cit_efreet": {
+   "after": [
+    "Z celé knihovny zbyla jediná stránka. „Moc se nedá zničit. Dá se jen přelít do někoho, kdo na ni má místo. Vzal bych ji za tebe, bratře. Já ho nemám.“ Dole je podpis: Tarkan. Přes něj razítko: VYLOUČEN.",
+    "A single page is left of the whole library. \"Power cannot be destroyed. It can only be poured into someone who has room for it. I would take it for you, brother. I have no room.\" It is signed: Tarkan. Stamped across the name: EXPELLED."
+   ]
+  },
+  "cit_lord": {
+   "after": [
+    "Portál zhasne a s ním i zkratka do pekla. Venku na tebe mávne džbánem Catcher. „Jinou cestu do pekla neznááám… *hic* Ale nad Guardshire je portál do Sinisterových komnat. Když se ho tu začali bát, dostal vlastní. Aby kouzlil jinde.“",
+    "The portal goes dark, and with it the shortcut to hell. Outside, Catcher waves his jug at you. \"Don't knooow another way to hell… *hic* But above Guardshire there's a portal to Sinister's chambers. When they grew afraid of him here, he got his own. So he'd cast somewhere else.\""
+   ]
+  },
+  "exa_azazel": {
+   "scene": [
+    [
+     "Všichni odešli.",
+     "Everyone left."
+    ],
+    [
+     "Jemu to nikdo neřekl.",
+     "Nobody told him."
+    ]
+   ]
+  },
+  "vyz_shadowbeast": {
+   "scene": [
+    [
+     "Tarkan hledal bratrovu duši. Klepl holí do skály a otevřel další dveře.",
+     "Tarkan was looking for his brother's soul. He struck the rock with his staff and opened another door."
+    ],
+    [
+     "Na ceduli stojí: VSTUP ZDARMA. O výstupu ani slovo.",
+     "The sign says: FREE ENTRY. Not a word about the exit."
+    ],
+    [
+     "„Utrhnu ti hlavu!“",
+     "“I will tear your head off!”"
+    ],
+    [
+     "„Má duše se umí rozštípit a tím se stávám nesmrtelným…“",
+     "“My soul can split, and that makes me immortal…”"
+    ],
+    [
+     "Ticho. Skoro.",
+     "Silence. Almost."
+    ]
+   ],
+   "before": [
+    "Tarkan drží portál zavřený holí a síly mu docházejí. Podívá se ti pod kápi a neuhne. „Ty mě asi neznáš. Já tebe ano. Hledal jsem bratra a našel tohle. Dveře umím jen otvírat. Zbývá jediné… to monstrum zabít.“",
+    "Tarkan holds the portal shut with his staff, and his strength is failing. He looks under your hood and does not flinch. \"You probably don't know me. I know you. I was looking for my brother and found this. I only know how to open doors. One thing remains… to kill that monster.\""
+   ],
+   "after": [
+    "Zbroj se rozsype a kouř se vsákne do kamene. „Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, mnohem silnější a zuřivější!“ Portál konečně zhasne. Tarkan ti podá náhrdelník, který po té zrůdě zbyl. „Pořád hřeje. Jako tehdy ten orb.“",
+    "The armour falls apart and the smoke sinks into the stone. \"Shadowbeast cannot die! I will return from the land of the dead, far stronger and more furious!\" The portal goes dark at last. Tarkan hands you the necklace the beast left behind. \"Still warm. Like that orb once was.\""
+   ]
+  }
+ },
+ "m": {
+  "uvod_pustina": {
+   "scene": [
+    [
+     "Na mapě je tu poušť. Písek najdeš až pod sněhem.",
+     "The map says desert. The sand is there, under the snow."
+    ],
+    [
+     "„Jeden démon tu našel Ledový orb a proměnil oheň v led,“ řekne Dingo. Rukavice nesundá ani k jídlu. „Dokud tu mrzne, do Dominoru nikdo neprojde. A na koho se ten démon podívá, ten zmrzne na kost.“\n„Vezmi si orb. Kdo ho nese, toho led nezabije. Strážce ho hlídá ve starém dole.“",
+     "\"A demon found the Ice Orb here and turned fire into ice,\" says Dingo. He won't take his gloves off even to eat. \"While it freezes, nobody gets through to Dominor. And whoever that demon looks at freezes to the bone.\"\n\"Take the orb. Ice cannot kill the one who carries it. The Guardian keeps it in the old mine.\""
+    ]
+   ]
+  },
+  "ymir": {
+   "scene": [
+    [
+     "„Žil jsem tu, když to ještě byla poušť,“ řekne průvodce Ymir a poprvé po letech si rozepne kožich. „Pocházím z Dominoru a cesta je zase volná. Za Prorokem se jde přes důl.“\nPak kývne na tvou dlaň. „Orb si nech. V mrazu hřeje. A v ohni prý studí.“",
+     "\"I lived here when it was still a desert,\" says Ymir the guide, unbuttoning his fur coat for the first time in years. \"I come from Dominor, and the road is open again. The way to the Prophet leads through the mine.\"\nThen he nods at your palm. \"Keep the orb. It warms you in the frost. And in fire, they say, it cools.\""
+    ]
+   ]
+  },
+  "brana": {
+   "scene": [
+    [
+     "„Brána pustí jen pekelníky. Skoč do lávy. Když to přežiješ, vezme tě mezi své.“\nSevřeš Ledový orb a skočíš. Láva kolem tebe ztuhne, orb v dlani praskne a zhasne. Přežiješ. Rahovarth se opře do pekelných vrat. „Podržím ti je otevřené. O zbytek se postarám.“",
+     "\"The gate only lets hellspawn through. Jump into the lava. If you survive, it will take you for its own.\"\nYou grip the Ice Orb and jump. The lava around you hardens, the orb cracks in your palm and goes dark. You survive. Rahovarth leans into the gate. \"I'll hold it open. I'll take care of the rest.\""
+    ]
+   ]
+  },
+  "uvod_drakhar": {
+   "scene": [
+    [
+     "„Heeej, máme trochuuu *hic* problém,“ mávne na tebe před školou opilý Catcher. „Jeden učeň zkusil temnou magii a otevřel si portál. Malý. Do pekla.“",
+     "\"Heeey, we have a liiittle *hic* problem,\" drunken Catcher waves at you outside the school. \"One of the apprentices tried dark magic and opened a portal. A small one. To hell.\""
+    ],
+    [
+     "„Mágové utekli. To, co tím portálem přišlo, zůstalo uvnitř.“ Catcher zvedne džbán. „Já hlídám. Odtud.“\nPak ztiší hlas. „Postup prý měl ze starého sešitu. Po jednom bývalém žákovi. Jméno se tu nevyslovuje.“",
+     "\"The mages ran. What came through the portal stayed inside.\" Catcher raises his jug. \"I am guarding it. From here.\"\nThen he lowers his voice. \"They say he had the recipe from an old notebook. Belonged to a former pupil. We don't say the name here.\""
+    ]
+   ]
+  }
+ }
+}

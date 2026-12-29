@@ -1,0 +1,63 @@
+# Story canon
+
+Single source of truth for the campaign story. The author's `quests.yml` wins, and the author's newer decisions win over the file. Numbers in brackets are line numbers in `quests.yml`. **Check every new text and picture against this page, one location at a time.**
+
+## Timeline
+1. Laciel created demons in Gehenna to punish the wicked, Baal among them [6249].
+2. Queen Evelyn of Dominor died giving birth to Sinister. Baal, disguised as a merchant, took a drop of the blood and made the seal through which he controlled Sinister from early childhood [6197].
+3. The king of Guardshire had a portal to the Chambers built in honour of Sinister, with Tarkan and two other mages. Sinister developed a dark gift there [5206].
+4. Four mages held the **adult** Sinister by their own strength in an antimagic zone. No bars, no shackles. Baal and Laciel broke it and killed three. The fourth sent Sinister's soul away [2857–2961]. The fourth was **Tarkan** and he survived (author, 2026-12-28).
+5. Rahovarth, Sinister's friend, had left him because of the dark magic and lived in Elmor. Sinister, by then in hell, had him brought and turned him into a demon against his will [5347].
+6. Battle of Ydrai: Sinister, already ruler of hell, against his sister Draga. She won and died. He knelt to her: "I am sorry." Baal repaired the seal [6223]. A dark force stayed behind at Ydrai [1106].
+7. Tarkan opened the portal to Exatram. A few days later came the plague, then the people turned into monsters [3685]. Tarkan was expelled [5151].
+8. The player comes from the FUTURE, sent by Tarkan's clock, alone on the ship, memory lost.
+
+## What the player knows, and when
+| Location | Learns | From whom |
+|---|---|---|
+| Thodos | a hooded benefactor hangs in every house; only after Bash that he is Sinister | Bash's diary |
+| Temný les | Sinister was a prince, his sister Draga stopped him | druids |
+| Pustina | the Ice Orb holds the fire of the desert; it protects from the demon's gaze and later from the lava at the gate of hell; the way to the Prophet | Dingo, Ymir |
+| Dominor | who Sinister is, four mages, own memory: arrival from the future | the Prophet, Erwin |
+| Draunn | someone opened the seal by hand, a palm bigger than yours | Zkažený, the print |
+| Exatram | Tarkan is the brother and the fourth mage; the prisoner screamed "it is not me" and Tarkan did not believe him | Tarkan |
+| Drakhar | Tarkan and Sinister studied here; the best pupil by day, "at night someone else was casting"; the portal recipe came from his notebook; they feared him, so he got his own chambers; power can only be poured over, Tarkan would have taken it for his brother | the apprentice, Spectral, the Guardian, Tarkan's page, Catcher |
+| Komnaty | the four mages came for Sinister; he wrote "it is not me" over and over | Seth, the back of the painting |
+| Gehenna | an ally among the demons, once a man from Elmor; Baal's seal, Rahovarth brushes it off | Therrorkar, Rahovarth, Baal |
+| Za bránou | Baal controlled Sinister; the dark voice takes the power | Sinister |
+| Kerning | the voice drinks the shards back; Hall of Death | Darox, Kasadya |
+| Síň smrti | (until Sitri falls, the last opponent card shows only "Temný hlas") the voice is Rahovarth, he also opened Draunn | Rahovarth (only after Sitri) |
+
+## Looks (identical in every picture)
+| Character | Look | Reference picture |
+|---|---|---|
+| Player | plain intact black hooded cloak, face never shown, faint violet mark in the palm | `mezihra_draunn` |
+| Sinister | navy blue hooded robe with wide gold trim, black face, green eyes; never a knight | `gehenna_sinister` |
+| Tarkan | black and teal robe, gold trim, pink gem, magic STAFF with a teal orb | `mezihra_tarkan_1` |
+| Rahovarth, borrowed shape (he can change shape and voice; author 2026-12-29: since Sinister gave him power his real face is never human) | young, handsome, black curved horns, black high-collared coat with gold buttons | `mezihra_ohen` |
+| Rahovarth, true shape since his transformation | skull, gold crown with red gems, black and gold armour | `rahovarth_kral` |
+| Baal | dark hood with gold band, black horns, face half pale mask, half black demon | `sopka_baal` |
+| Laciel | red hood, iron faceplate, exactly FOUR arms | `sopka_laciel` |
+| King Erwin | grey-ginger long beard, gold crown, red coat with wide gold collar | `mezihra_erwin` |
+| Morous, doorkeeper of Síň smrti | dark skull, long black leather coat, old key on the chest | `sc_sin_sitri_1` |
+| Catcher | stout drunk soldier, crooked helmet, light shirt | `uvod_drakhar_1` |
+| everybody else | exactly as in the portrait | card art of the opponent |
+
+Tool: `tools/obraz_ref.py` (picture 1 = scene, picture 2 = portrait), jobs in `tools/art_batches/revize/`.
+
+## Not in the source (added for the game)
+Accepted by the author or harmless jokes: apples as Rahovarth's trail, the palm print on the seal (his betrayal is hinted this way), the story of the Chambers' monsters as "friends" sewn by the prince, Deathhand's letters, Rahovarth stealing apples with Sinister as boys, Síň smrti "rented" through Windfall, the prisoner's cry "It is not me!" in the vision, Tarkan's memory of it and the same sentence on the back of the painting, Rahovarth seeing the player in the All-Seeing Eye (explains how he could open Draunn in advance).
+
+Added with the author's consent (2026-12-29): Drakhar as the school of both brothers, the purpose of the Ice Orb, Tarkan opening the Shadowbeast's portal while searching for his brother's soul (in `quests.yml` an unknown dark mage opened it and Denerik held it; Tarkan now replaces both; it plays after the epilogue, so the player no longer remembers him).
+
+Added after the six-critic review (2026-12-29, not in the source, the author may veto): the clock keeps a piece of the traveller's memory (explains the amnesia) and Tarkan's voice is the one from the pier; Tarkan offers to send the player back to the beginning (epilogue 2); Tarkan asks for the player's name and keeps it after the sacrifice; the Prophet's covered picture was the player on the throne; the Eye also shows a black throne; Tarkan's note at the crater ("come, both of you"); black crystal under the player's feet after Dagon; Erwin believes Tarkan is dead; the king of Guardshire promises the way to hell in advance.
+
+Second critic round (2026-12-29, own additions, the author may veto): the lost memory leaves an empty space and that is why the dark flows into the player; the player tells Tarkan about Erwin's task; the mark goes out when the player takes the power; the player is tempted for a moment at Sabatha's; Sabatha's best customer in a hood is Darox; Drakhar page is quoted in the epilogue. Older additions found unmarked: the villagers cursed Bash and drove him into the cave; the palm drinks the dark from Thodos on; Baal's seal holds after his death; the Drakhar portal stayed open.
+
+**Author decisions (2026-12-29):** demons like Baal pieced Sinister a new body together in hell with dark power. Rahovarth never had the capacity for all of Sinister's power: he got a piece of it late in life, liked it and wanted more, but his body cannot hold it all, which is also why part of the power spilled across the world after Sinister's death. He does not drink from the player. The Frozen Waste keeps all its opponents. Hell and Gehenna are the same place; the red mountain stands in it.
+
+From the source, second round: Sinister changed Rahovarth as a reward for a friend [5347]; "the winning side" [7588]; the plague made monsters of the people of Exatram [3685]; Windfall's garrison fights for the mill where a being from another dimension is called [7390, 7505, 7518]; "I hope you will use it for good" [7142].
+
+From the source, newly used: Evelyn died giving birth to Sinister and a great power passed into him [6197]; Sinister draws strength from all demons [3865]; Windfall stands on the grave of all wicked people [7518]; evil stayed in the demons who punished it [6249]; "The choice is yours, human!" [7588]; worship in exchange for being spared by hell [4998, moved to Thodos].
+
+Removed on 2026-12-29: the grave on the cliff (`hrob`), the road to Gehenna leading through the Chambers, twelve castaways and their cloaks, the empty prison under Dominor with three broken staffs, rock that blocks magic, the wooden horse, "he was seven" and "so he isn't cold" for the lava orb and Flamewaker, the hundred years of the Ice Orb guardian, Tarkan's inscription above the portal.

@@ -64,12 +64,12 @@ fun CampaignResultScreen(
         CampaignStoryScreen(s.campaignEpilogueTitle, epiloguePages(s), onDone = onBackToMap)
         return
     }
-    // První výhra: scénka „po“ hned, mezihra až při odchodu z výsledku
-    val scene = CAMPAIGN_SCENES[opponent.id]?.takeIf { playerWon && (it.after || it.end.isNotEmpty()) }
-    val sceneKey = if (scene?.after == false) "${opponent.id}_konec" else opponent.id
+    // První výhra: obrazy po výhře hned, mezihra až při odchodu z výsledku
+    val scene = CAMPAIGN_SCENES[opponent.id]?.takeIf { playerWon && it.end.isNotEmpty() }
+    val sceneKey = "${opponent.id}_konec"
     var play by remember { mutableStateOf(scene != null && !CampaignManager.isSeen(sceneKey)) }
     if (play && scene != null) {
-        CampaignSceneScreen(opponent, scene, end = !scene.after) { CampaignManager.markSeen(sceneKey); play = false }
+        CampaignSceneScreen(opponent, scene, end = true) { CampaignManager.markSeen(sceneKey); play = false }
         return
     }
     var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -85,6 +85,7 @@ fun CampaignResultScreen(
         val i = if (playerWon) CampaignManager.pendingInterlude(opponent.id) else null
         if (i == null) go() else { leaving = go; interlude = i }
     }
+    androidx.activity.compose.BackHandler { leave(onBackToLocation) }   // systémové Zpět nesmí mezihru přeskočit
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         LocationBackdrop(CampaignData.locations.first { l -> l.opponents.any { it.id == opponent.id } }.id)
@@ -92,9 +93,7 @@ fun CampaignResultScreen(
         val screenHeight = maxHeight
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = screenHeight)
-                .run { val st = rememberScrollState(); scrollRail(st, 0.dp).verticalScroll(st) }
+                .fillMaxSize()   // deska stojí; posouvá se jen dlouhý text uvnitř
                 // odsazení od kamenného rámu jako na ostatních obrazovkách kampaně + rezerva,
                 // aby nadpis ani tlačítka nelícovaly s rámem
                 .padding(
@@ -108,7 +107,8 @@ fun CampaignResultScreen(
         ) {
           // Stejná deska jako úvod před bojem (CampaignIntro), jen zrcadlově: text vlevo, portrét
           // vpravo. Poražený soupeř zešedne a přes portrét se vypálí ohnivý šrám.
-          val artH = (screenHeight - 208.dp).coerceIn(120.dp, 230.dp)
+          // Portrét se vejde do místa mezi rámem obrazovky, nadpisem a tlačítky
+          val artH = (screenHeight - campaignInsetTop(screenHeight) - campaignInsetBottom(screenHeight) - 16.dp - DialogTitleTop - 134.dp - 6.dp).coerceIn(96.dp, 230.dp)
           DialogPanel(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(0.92f), horizontalPadding = 30.dp, bottomPadding = 20.dp) {
             DialogTitle(
                 if (playerWon) s.campaignVictory else s.campaignDefeat,
@@ -117,7 +117,7 @@ fun CampaignResultScreen(
                 modifier = Modifier.widthIn(min = 260.dp)
             )
             Spacer(modifier = Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     Modifier.weight(1f).heightIn(max = artH + 6.dp).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -147,7 +147,7 @@ fun CampaignResultScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             // ── Tlačítka ──────────────────────────────────────────────────────
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.shrinkToWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!playerWon) {
                     ObsButton(
                         text     = s.campaignRetry,

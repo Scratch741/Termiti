@@ -17,7 +17,7 @@ def field(bg_path, art, hp=0.85):
     x0, y0 = (bg.width - FW) // 2, (bg.height - FH) // 2
     f = bg.crop((x0, y0, x0 + FW, y0 + FH)).convert('RGBA')
     cs, ws = SKINS[art]
-    c = Image.open(os.path.join(DRAW, cs + '.png')).convert('RGBA'); w = Image.open(os.path.join(DRAW, ws + '.png')).convert('RGBA')
+    c = Image.open(os.path.join(DRAW, cs + '.webp')).convert('RGBA'); w = Image.open(os.path.join(DRAW, ws + '.webp')).convert('RGBA')
     cw, ch = 110 * K, 165 * K; kc = min(cw / c.width, ch / c.height); c = c.resize((round(c.width * kc), round(c.height * kc)), Image.LANCZOS)
     w = w.resize((42 * K, 58 * K), Image.LANCZOS)
     sink = lambda im, frac: im.crop((0, 0, im.width, round(im.height * frac)))
@@ -33,7 +33,7 @@ def main(batches):
     S = 0.5; tw, th = int(FW * S), int(FH * S); cols = 3; lab = 40
     rows = []
     for it in items:
-        art = it['art']; paths = [os.path.join(DRAW, art + '.png')]
+        art = it['art']; paths = [os.path.join(DRAW, art + '.webp')]
         for b in batches: paths += sorted(glob.glob(os.path.join(GEN, art, f'{art}_{b}_v*.png')), key=lambda p: int(p.rsplit('_v', 1)[1][:-4]))
         rows.append((it['title'], paths))
     nrows = sum((len(p) + cols - 1) // cols for _, p in rows)

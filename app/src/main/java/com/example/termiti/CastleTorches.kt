@@ -61,7 +61,7 @@ private val CASTLE_TORCHES: Map<Int, TorchSet> = mapOf(
     R.drawable.castle_player_17 to painted(spot(.606f, .832f, .030f, 2), spot(.741f, .802f, .030f, 2), spot(.632f, .402f, .024f)),
     R.drawable.castle_player_18 to gate(.538f, .632f, .790f, FlameTint.VIOLET),
     R.drawable.castle_player_19 to gate(.556f, .645f, .800f),
-    R.drawable.castle_player_20 to gate(.340f, .458f, .770f, FlameTint.BLUE),
+    R.drawable.castle_player_20 to gate(.542f, .660f, .770f, FlameTint.BLUE),
     R.drawable.castle_player_21 to gate(.560f, .668f, .760f),
     R.drawable.castle_player_22 to gate(.565f, .658f, .790f, FlameTint.RED),
     R.drawable.castle_player_23 to TorchSet(FlameTint.WARM, listOf(spot(.264f, .325f, .036f, 1), Torch(.338f, .765f, .042f), Torch(.428f, .765f, .042f))),
@@ -76,10 +76,10 @@ private val CASTLE_TORCHES: Map<Int, TorchSet> = mapOf(
     R.drawable.castle_player_32 to gate(.512f, .654f, .735f, FlameTint.TEAL),
     R.drawable.castle_player_33 to painted(spot(.424f, .185f, .045f)),
     R.drawable.castle_player_34 to gate(.532f, .612f, .815f, size = .042f),
-    R.drawable.castle_player_4  to painted(spot(.476f, .668f, .060f, 2)),
+    R.drawable.castle_player_4  to painted(spot(.524f, .668f, .060f, 2)),
     R.drawable.castle_baziny    to gate(.462f, .605f, .775f, FlameTint.TEAL),
     R.drawable.castle_hory      to gate(.530f, .630f, .780f),
-    R.drawable.castle_citadela  to painted(spot(.336f, .760f, .045f, 2), spot(.518f, .772f, .045f, 2)),
+    R.drawable.castle_citadela  to painted(spot(.664f, .760f, .045f, 2), spot(.482f, .772f, .045f, 2)),
     R.drawable.castle_drak      to gate(.520f, .722f, .790f),
     R.drawable.castle_gehenna   to TorchSet(FlameTint.VIOLET, listOf(Torch(.566f, .800f, .045f), Torch(.683f, .795f, .042f), spot(.622f, .634f, .030f)))
 )

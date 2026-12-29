@@ -20,17 +20,32 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- Ostrov Thodos začíná příběhem v pěti obrazech: Rybář tě najde na pláži a vesnice tě pošle na Bashe.
+- Každá lokace kampaně má vlastní úvod v obrazech. Dřív začínala rovnou soubojem.
+- Střední část příběhu na sebe navazuje: z Drakharu vede stopa do Komnat zla, odtud k odboji pod Gehennou a teprve tam potkáš Rahovartha.
+- Ledový orb má v příběhu význam, v Drakharu zjistíš, jaký byl Sinister ve škole, a portál k Shadowbeastovi otevřel Tarkan.
+- Kerning je kratší: zmizely Krvelačná piraňa, Topivec a Leviatan.
+- Ostrov Thodos, Temný les, důl Ledového orbu, zamrzlá poušť, zlatý důl orků, Komnaty zla, Sinisterův trůnní sál a Síň smrti mají nová bojiště a kampaň má v menu nový obraz.
+- Příběh kampaně je souvislejší: víc důvodů k soubojům a silnější závěr.
+- V každé lokaci kampaně je tlačítko Příběh, které znovu přehraje, co se v ní zatím stalo.
 - Nová kampaň: desítky nepřátel v devíti lokacích (Ostrov Thodos, Temný les, Mrazivá pustina, Dominor, Draunn, Drakhar, Komnaty zla, Gehenna a Za pekelnou bránou) s novým příběhem od ztroskotání až po trůn. A možná to za pekelnou bránou nekončí. Postup v kampani začíná od začátku.
 - Komiksové scénky u desítek nepřátel a mezihry mezi lokacemi. Znovu si je pustíš v úvodu před bojem a tlačítkem Příběh na mapě.
 - Bojiště: hradby jsou o čtvrtinu větší, na začátku hry ještě výraznější a poškozují se rovnoměrněji, počítadla hradu a hradby jsou bez ikonek, tlačítko konce tahu už neukazuje číslo kola a nápis má uprostřed.
 - Každé místo v kampani má vlastní bojiště: Temný les, katakomby, zmrzlé jezero, dvůr orků, síně Dominoru a Drakharu, Komnaty zla, peklo i trůnní sál.
 - Výzva po dohrání kampaně: za portálem do jiné dimenze čeká Shadowbeast. Má dvě fáze a nejvyšší odměnu v kampani.
 - Kasadya má druhou fázi: když jí srazíš hrad, její akolyté ji zvednou a boj pokračuje. Vstane s novým hradem, silnější a bez kleteb.
+- Soupeři v kampani mluví i během boje: na začátku, po velké ráně, při své speciální kartě a když padnou.
 - Bossové kampaně mají vlastní karty, které jinde nezískáš. V boji jim je ale můžeš ukrást nebo zkopírovat.
 - Nová legendární karta Poslední svého rodu (8 kamene): pokud v balíčku nemáš dvě stejné karty, nastaví tvůj hrad i hradby na počáteční hodnoty. Počítá se balíček, ze kterého právě lížeš.
 - Soupeř Mistr v offline hrách: mnohem silnější umělá inteligence, která promýšlí tahy dopředu.
 
 ### Opraveno
+- Postavy v kampani vypadají ve scénkách stejně jako na své kartě: přemalováno přes sto obrazů.
+- Příběh kampaně prošel kontrolou lokaci po lokaci, takže na sebe místa a postavy lépe navazují.
+- Karta posledního soupeře v Síni smrti už předem neprozradí, kdo na tebe čeká.
+- Hrad Citadely, goblinský tábor a Ledový hrad stojí bránou k bojišti, ne od něj.
+- Tabulka s výsledkem boje v kampani se už neposouvá.
+- Tlačítko Bojuj v kampani má zase velký a čitelný nápis.
 - Druhé zahození v kole: karta přetažená ke kraji obrazovky se vrátí do ruky. Dřív se nad úrovní karet omylem zahrála.
 - Archmág: když ho zahraješ hned po jiné kartě, nejdřív doletí líznuté karty a až potom zlevní celá ruka. Dřív animace zlevnění proběhla před líznutím.
 - Archmág: cena každé karty v ruce se změní až ve chvíli, kdy do ní uhodí modrý blesk, ne už před ním.
@@ -38,6 +53,11 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Online: odměna, statistiky a questy za jeden zápas se připíšou jen jednou, i když výsledek přijde víckrát.
 
 ### Změněno
+- Příběh kampaně prošel celkovou kontrolou: děj na sebe líp navazuje a postavy vysvětlí, kdo je kdo.
+- Bossové v boji mluví běžným písmem místo samých velkých písmen.
+- Tarkan má kouzelnou hůl a několik obrazů příběhu je překreslených.
+- Pijavice v boji vypadá jako na kartě: modrý přízrak s runami, který připlave k hradu a zakousne se.
+- Hra je o víc než polovinu menší. Obrázky a zvuky mají úspornější formát.
 - Obří pavouk má nový obrázek bez světlého obrysu.
 
 ## [0.12.2] – 2026-12-26

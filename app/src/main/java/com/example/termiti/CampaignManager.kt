@@ -15,7 +15,6 @@ object CampaignManager {
     private const val KEY_DEFEATED  = "defeated_v2"          // nová kampaň 2026-12: postup od začátku; JSONArray stringů
     private const val KEY_REWARDED  = "rewarded_opponents"   // JSONArray stringů
     private const val KEY_UNLOCKALL = "debug_unlock_all"     // Boolean
-    private const val KEY_PROLOGUE  = "prologue_seen_v2"     // Boolean
     private const val KEY_SEEN      = "seen_scenes"          // Set<String>: scénky (id soupeře) a mezihry (mz_<klíč>)
 
     private var prefs: SharedPreferences? = null
@@ -39,8 +38,6 @@ object CampaignManager {
     fun isDefeated(opponentId: String): Boolean = opponentId in _defeated
     fun isRewarded(opponentId: String): Boolean = opponentId in _rewarded
 
-    /** Prolog kampaně už hráč viděl (sám se ukáže jen jednou). */
-    val prologueSeen: Boolean get() = prefs?.getBoolean(KEY_PROLOGUE, false) ?: true
     /** Scénku nebo mezihru už hráč viděl (sama se ukáže jen jednou). */
     fun isSeen(key: String): Boolean = prefs?.getStringSet(KEY_SEEN, emptySet())?.contains(key) ?: true
     fun markSeen(key: String) {
@@ -50,8 +47,6 @@ object CampaignManager {
     /** Mezihra po výhře nad [opponentId], kterou hráč ještě neviděl. */
     internal fun pendingInterlude(opponentId: String): Interlude? =
         CAMPAIGN_INTERLUDES.firstOrNull { it.after == opponentId && !isSeen("mz_${it.id}") }
-
-    fun markPrologueSeen() { prefs?.edit()?.putBoolean(KEY_PROLOGUE, true)?.apply() }
 
     /**
      * DEBUG: true pokud je aktivní přepínač "vše odemčeno".
@@ -101,6 +96,13 @@ object CampaignManager {
 
     /** Okamžitá výhra nad soupeřem kampaně – jen v testovací aplikaci (balíček .debug), ve verzi pro hráče nikdy. */
     val debugWin: Boolean = BuildConfig.APPLICATION_ID.endsWith(".debug")
+
+    /** DEBUG: zapomene výhry, zhlédnuté scénky, mezihry i úvody lokací. Vyplacené odměny zůstávají, ať se nedají brát znovu. */
+    fun debugForget() {
+        _defeated.clear()
+        prefs?.edit()?.remove(KEY_SEEN)?.apply()
+        save()
+    }
 
     /** Označí soupeře jako poraženého. */
     fun markDefeated(opponentId: String) {

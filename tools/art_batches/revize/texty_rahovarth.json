@@ -1,0 +1,68 @@
+{
+ "o": {
+  "sin_rahovarth": {
+   "after": [
+    "Po lebce mu přeběhnou praskliny a moc z nich teče ven. „Nevejde se,“ hlesne udiveně. „Oči… větší než žaludek.“ Všechny podoby z něj opadají, až zbude ta první, lidská. Na jediné nadechnutí. Pak už je z něj jen popel a nad ním se roztrhne obloha.",
+    "Cracks race across his skull and the power pours out of them. \"It won't fit,\" he says, astonished. \"Eyes… bigger than my stomach.\" Every shape falls away from him until only the first is left, the human one. For a single breath. Then there is only ash, and above it the sky tears open."
+   ]
+  }
+ },
+ "m": {
+  "prorok": {
+   "title": [
+    "Prorok",
+    "The Prophet"
+   ],
+   "scene": [
+    [
+     "„Věděl jsem, že přijdeš,“ řekne Prorok. „Chceš vědět, kdo jsi. Uvedu tě do tranzu. Nejdřív ale musíš vidět, kdo je Sinister.“",
+     "\"I knew you would come,\" says the Prophet. \"You want to know who you are. I will put you into a trance. But first you must see who Sinister is.\""
+    ],
+    [
+     "„Sinister, syn krále Erwina. Lákala ho temná magie a absolutní moc. Čtyři mocní mágové ho drží svou silou v antimagické zóně. Bez mříží a bez okovů.“\n„To nejsem já!“ křičí vězeň. Nikdo mu neodpoví.",
+     "\"Sinister, son of King Erwin. Dark magic and absolute power tempted him. Four mighty mages hold him by their own strength in an antimagic zone. No bars and no chains.\"\n\"It is not me!\" the prisoner screams. Nobody answers him."
+    ],
+    [
+     "„Démoni Baal a Laciel ho vystopovali. Zónu prolomili a tři mágy zabili. Čtvrtý se obětoval: zbavil Sinistera těla a jeho duši poslal pryč z tohoto světa.“\nProrok se podívá na tvou dlaň. „Vrátila se. Rovnou do pekla. Démoni jako Baal mu tam temnou mocí složili nové tělo a teď peklu vládne. A odkud se vracíš ty… Sedni si. Podíváme se.“",
+     "\"The demons Baal and Laciel tracked him down. They broke the zone and killed three of the mages. The fourth sacrificed himself: he stripped Sinister of his body and sent his soul out of this world.\"\nThe Prophet looks at your palm. \"It came back. Straight to hell. Demons like Baal used dark power to piece together a new body for him, and now he rules there. And you? Where did you come back from… Sit down. Let us look.\""
+    ]
+   ]
+  },
+  "zrada": {
+   "title": [
+    "Zrada",
+    "The Betrayal"
+   ],
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. S pravdou by ho tvoje ruka možná ušetřila. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice. It has Rahovarth's face.\n\"I knew about Baal's seal from the start. Tarkan asked me, and I told him it was a lock. Had you known the truth, your hand might have spared him. And I needed him dead.\""
+    ],
+    [
+     "„A tahle tvář?“ Nechá ji zmizet jako kouř. Pod ní je lebka a na lebce zlatá koruna.\n„Podob mám spoustu. Hlasů taky. Tohle je ta, kterou mi nechal Sinister. I s kouskem své moci.“ Olízne si zuby. „Zachutnala mi. Po jeho smrti jsem ji chtěl všechnu. Jenže se do mě nevešla a rozlila se po světě.“",
+     "\"And this face?\" He lets it drift away like smoke. Underneath is a skull, and on the skull a golden crown.\n\"I have plenty of shapes. Voices too. This is the one Sinister left me. Along with a piece of his power.\" He licks his teeth. \"I liked the taste. When he died, I wanted all of it. But it would not fit in me, and it spilled across the world.\""
+    ],
+    [
+     "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu. Větší ruka.\n„Vševidoucí oko mi tě ukázalo dřív, než tvoje loď narazila na útes. Ty démony v Draunnu jsem ti pustil naproti,“ řekne mile. „Někdo tě po cestě musel krmit. Jablka by na to nestačila.“",
+     "He leans on the wall and the stone melts under his palm. You know that print from Draunn. The bigger hand.\n\"The All-Seeing Eye showed you to me before your ship ever hit the reef. Those demons in Draunn, I let them out for you,\" he says kindly. \"Someone had to feed you along the way. Apples would never have been enough.\""
+    ]
+   ]
+  },
+  "kanaly": {
+   "title": [
+    "Lahvička",
+    "The Vial"
+   ],
+   "scene": [
+    [
+     "V Therrorkarově táboře slaví konec Sinistera. „Ale kdo byl ten temný hlas?“ zeptá se Therrorkar a u ohně je najednou ticho.\nRahovarth u brány nečekal. Nikdo ho od té doby neviděl. A Tarkan nechal u kráteru vzkaz: ŠEL JSEM ZATOPIT. PŘIJĎTE OBA. Zatím ho necháš bez odpovědi.",
+     "Therrorkar's camp celebrates the end of Sinister. \"But who was that dark voice?\" asks Therrorkar, and the fire goes quiet.\nRahovarth was not waiting at the gate. Nobody has seen him since. And Tarkan left a note at the crater: GONE TO LIGHT THE FIRE. COME, BOTH OF YOU. For now, you leave it unanswered."
+    ],
+    [
+     "Ten hlas nepobral všechno. Střípky moci spadly po celém světě a kdo může, ten je pije. Kdo chce najít ten hlas, musí jít za nimi.\nV Kerningu je prodávali v lahvičkách, než je při razii někdo spláchl do kanálu. Pod městem i v zasypaném dole se teď něco hýbe.",
+     "That voice could not hold it all. Shards of the power fell all over the world, and whoever can, drinks them. Whoever wants to find that voice must follow them.\nIn Kerning they were sold in vials, until someone flushed them down the drain during a raid. Now something is moving under the city and in the buried mine."
+    ]
+   ]
+  }
+ }
+}

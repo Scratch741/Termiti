@@ -12,7 +12,7 @@ B = dict(axes=(88, 224, 430), bear=(76, 260, 318), black=(120, 248, 335), bloodh
          storm=(62, 312, 378, .87, 18, 202, 13, 212), sword=(50, 360, 396, .8, 80, 174, 46, 204), swords=(64, 278, 352), tower=(94, 234, 345))
 for n, q in B.items():
     t, b, v = q[:3]; s, l, r, xl, xr = q[3:] if len(q) > 3 else (1., 100, 156, 40, 216)
-    p = f'app/src/main/res/drawable/arena_banner_{n}.png'; o = f'design/prapory_puvodni/arena_banner_{n}.png'
+    p = f'app/src/main/res/drawable/arena_banner_{n}.webp'; o = f'design/prapory_puvodni/arena_banner_{n}.png'
     im = Image.open(o if os.path.exists(o) else io.BytesIO(subprocess.check_output(['git', 'show', f'{REV}:{p}']))).convert('RGBA'); a = np.asarray(im).astype('float32')
     h, w = a.shape[:2]; b2 = TOP + (b - t) * s; v2 = max(v, b2 + GAP); Y = np.arange(h); X = np.arange(w)
     ys = np.interp(Y, [0, ROD, TOP - 2, b2 + 2, v2, h], [0, ROD, t - 2, b + 2, v, h]); c = (l + r) / 2
@@ -20,4 +20,4 @@ for n, q in B.items():
     k = np.interp(Y, [TOP - 45, TOP - 4, b2 + 4, b2 + 45], [0, 1, 1, 0]); k = (k * k * (3 - 2 * k))[:, None]
     mx = (X[None] * (1 - k) + xz[None] * k).astype('float32'); my = np.repeat(ys[:, None], w, 1).astype('float32')
     al = a[..., 3:] / 255; z = cv2.remap(np.concatenate([a[..., :3] * al, a[..., 3:]], 2), mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
-    z[..., :3] /= np.maximum(z[..., 3:] / 255, 1e-3); Image.fromarray(z.round().clip(0, 255).astype('uint8'), 'RGBA').save(p, optimize=True)
+    z[..., :3] /= np.maximum(z[..., 3:] / 255, 1e-3); Image.fromarray(z.round().clip(0, 255).astype('uint8'), 'RGBA').save(p, lossless=True)

@@ -1,0 +1,68 @@
+{
+ "o": {
+  "sin_rahovarth": {
+   "after": [
+    "Po lebce mu přeběhnou praskliny. „Nevejde se,“ hlesne udiveně. „Oči… větší než žaludek.“ Všechny podoby z něj opadají, až zbude ta první, lidská. Na jediné nadechnutí. Pak už je z něj jen popel a nad ním se roztrhne obloha.",
+    "Cracks race across his skull. \"It won't fit,\" he says, astonished. \"Eyes… bigger than my stomach.\" Every shape falls away from him until only the first is left, the human one. For a single breath. Then there is only ash, and above it the sky tears open."
+   ]
+  }
+ },
+ "m": {
+  "uvod_les": {
+   "scene": [
+    [
+     "V přístavu Ydrai čte strážný Bashův deník a bledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské.“\nPak ztiší hlas. „To jméno tu nahlas neříkej. Od té války tu po něm něco zůstalo.“",
+     "In the harbour of Ydrai the guard reads Bash's diary and turns pale. \"All of Thodos worships Sinister? And they sent you to kill an innocent man? That is inhuman.\"\nThen he lowers his voice. \"Do not say that name out loud here. Ever since the war, something of him has stayed behind.\""
+    ],
+    [
+     "Druidi z Handoo kdysi za městem vysadili les, aby v něm léčili. Po válce se do něj nastěhovaly příšery.\n„Vrať nám ho,“ poprosí. „A na to znamení ve tvé dlani se podíváme.“",
+     "The druids of Handoo once planted a forest beyond the town so they could heal in it. After the war, monsters moved in.\n\"Give it back to us,\" they ask. \"And we will take a look at that mark in your palm.\""
+    ]
+   ]
+  },
+  "uvod_gehenna": {
+   "scene": [
+    [
+     "Král Guardshire za Komnaty poděkuje a pošle tě pod rudou horu Gehennu. Táboří tu Therrorkarův odboj, hrstka lidí, co bojují s peklem přímo na jeho území.\n„Možná tomu nebudeš věřit, ale máme spojence v řadách démonů,“ řekne Therrorkar. „Čeká na tebe u ohně.“",
+     "The king of Guardshire thanks you for the Chambers and sends you to Gehenna, the red mountain. Therrorkar's resistance camps below it, a handful of people who fight hell on its own ground.\n\"You may not believe it, but we have an ally among the demons,\" says Therrorkar. \"He is waiting for you by the fire.\""
+    ],
+    [
+     "„Rahovarth. A já ti mám věřit? Co když patříš k pekelníkům?“ Pak se rohatý muž zasměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Pak si pro mě poslal Sinister a udělal ze mě démona. Podobu si umím měnit. Tu svou zpátky dostanu, až padne.“ Po dlouhé době se s tebou někdo dělí o večeři.",
+     "\"Rahovarth. And I'm supposed to trust you? What if you're with the hellspawn?\" Then the horned man laughs and hands you an apple.\n\"I used to be human and I lived in Elmor. Then Sinister sent for me and made me a demon. I can change my shape. My own I will only get back when he falls.\" At last someone is sharing supper with you."
+    ],
+    [
+     "„Nahoře hoří Flamewaker a s ním velký kus Sinisterovy moci,“ ukáže Rahovarth. „Nejdřív on, potom Sinister.“\nUhne ti z cesty. „Půjdu s tebou. Kousek za tebou.“",
+     "\"Flamewaker burns up there, and with him a large piece of Sinister's power,\" Rahovarth points. \"First him, then Sinister.\"\nHe steps out of your way. \"I am coming with you. A little way behind you.\""
+    ]
+   ]
+  },
+  "zrada": {
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. S pravdou by ho tvoje ruka možná ušetřila. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice. It has Rahovarth's face.\n\"I knew about Baal's seal from the start. Tarkan asked me, and I told him it was a lock. Had you known the truth, your hand might have spared him. And I needed him dead.\""
+    ],
+    [
+     "„A tahle tvář?“ Nechá ji zmizet jako kouř. Pod ní je lebka a na lebce zlatá koruna.\n„Podob mám spoustu. Hlasů taky. Tohle je ta, kterou mi nechal Sinister.“",
+     "\"And this face?\" He lets it drift away like smoke. Underneath is a skull, and on the skull a golden crown.\n\"I have plenty of shapes. Voices too. This is the one Sinister left me.\""
+    ],
+    [
+     "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu. Větší ruka.\n„Vševidoucí oko mi tě ukázalo dřív, než tvoje loď narazila na útes. Ty démony v Draunnu jsem ti pustil naproti,“ řekne mile. „Někdo tě po cestě musel krmit. Jablka by na to nestačila.“",
+     "He leans on the wall and the stone melts under his palm. You know that print from Draunn. The bigger hand.\n\"The All-Seeing Eye showed you to me before your ship ever hit the reef. Those demons in Draunn, I let them out for you,\" he says kindly. \"Someone had to feed you along the way. Apples would never have been enough.\""
+    ]
+   ]
+  },
+  "kanaly": {
+   "scene": [
+    [
+     "V Therrorkarově táboře slaví konec Sinistera. „Ale kdo byl ten temný hlas?“ zeptá se Therrorkar a u ohně je najednou ticho.\nRahovarth u brány nečekal. Nikdo ho od té doby neviděl.",
+     "Therrorkar's camp celebrates the end of Sinister. \"But who was that dark voice?\" asks Therrorkar, and the fire goes quiet.\nRahovarth was not waiting at the gate. Nobody has seen him since."
+    ],
+    [
+     "Ne všechna moc odletěla. Střípky spadly po celém světě a kdo může, ten je pije. Kdo chce najít ten hlas, musí jít za nimi.\nV Kerningu je prodávali v lahvičkách, než je při razii někdo spláchl do kanálu. Pod městem i v zasypaném dole se teď něco hýbe.",
+     "Not all the power flew away. Shards fell all over the world, and whoever can, drinks them. Whoever wants to find that voice must follow them.\nIn Kerning they were sold in vials, until someone flushed them down the drain during a raid. Now something is moving under the city and in the buried mine."
+    ]
+   ]
+  }
+ }
+}

@@ -34,16 +34,11 @@ import kotlin.math.sin
 /** [button] = vlastní nápis místo „Pokračovat“. [top] = hlavní věc obrazu je nahoře: ořízne se spodek, ať ji nezakryje nadpis. */
 internal class StoryPage(@param:DrawableRes val art: Int?, val text: String, val top: Boolean = false, val button: String? = null)
 
-internal fun prologuePages(s: AppStrings) = listOf(
-    StoryPage(R.drawable.pribeh_vrak, s.campaignPrologue1),
-    StoryPage(R.drawable.pribeh_znameni, s.campaignPrologue2)
-)
-
 internal fun epiloguePages(s: AppStrings) = listOf(
     StoryPage(R.drawable.pribeh_boure, s.campaignEpilogue1),
-    StoryPage(R.drawable.pribeh_vrak, s.campaignEpilogue2),
+    StoryPage(R.drawable.pribeh_hodiny, s.campaignEpilogue2),
     StoryPage(R.drawable.pribeh_promena, s.campaignEpilogue3, top = true, button = s.campaignAccept),
-    StoryPage(R.drawable.pribeh_plast, s.campaignEpilogue4, top = true),
+    StoryPage(R.drawable.pribeh_synove, s.campaignEpilogue4, top = true),
     StoryPage(null, s.campaignEpilogue5)
 )
 

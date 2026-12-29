@@ -37,7 +37,7 @@ for art, f in PICK.items():
         if abs(size[0] / size[1] - 1) > 0.01:  # staré záložní arty byly 400×560, karty mají art 512×512
             size = (512, 512)
     else:
-        dest = os.path.join(DRAW, art + '.png'); size = (496, 496)
+        dest = os.path.join(DRAW, art + '.webp'); size = (496, 496)
     im = Image.open(src).convert('RGB').resize(size, Image.LANCZOS)
     if dest.endswith('.jpg'): im.save(dest, quality=92)
     elif dest.endswith('.webp'): im.save(dest, quality=90)

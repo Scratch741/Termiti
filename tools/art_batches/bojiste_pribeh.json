@@ -1,0 +1,56 @@
+[
+ {
+  "count": 5,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_thodos",
+  "title": "Ostrov Thodos: pobřeží",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat coastal meadow of short wet dark green grass, trampled mud and flat grey stones on a stormy northern island. Far away on the horizon a cold grey sea with white surf, a small medieval fishing village with steep dark roofs, a little church, a windmill, and a tall stone lighthouse on a cliff; a wrecked three-mast sailing ship lies on the distant beach. Heavy dusk clouds with one cold pale break of light. No savanna, no acacia, no desert, no palm trees. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, completely empty and level, also on the left and right side. All buildings are far away and tiny, with hundreds of tiny lit windows. No furniture, no large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 5,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_komnaty",
+  "title": "Komnaty zla: podzemní vězení",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat floor of worn dark stone slabs with faint glowing violet cracks inside a gigantic underground gothic prison hall as large as a city. Far away endless tiers of tiny barred cells, colossal gothic arches, hanging chains and iron cages high in the darkness, dead ivy, and in the centre on the horizon a huge round portal gate with violet smoke. Sickly green and violet light, thick darkness above. No sky, no daylight, no grass, no bricks street. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, completely empty and level, also on the left and right side. All buildings are far away and tiny, with hundreds of tiny lit windows. No furniture, no large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 5,
+  "styles": [],
+  "aspect": "21:9 (Ultrawide)",
+  "size": [
+   1200,
+   400
+  ],
+  "mp": 1.3,
+  "art": "castle_background_sin",
+  "title": "Síň smrti",
+  "prompt": "Epic wide panoramic landscape seen from a high vantage point, colossal scale. A vast flat dark arena floor of black sand and bone dust inside a gigantic underground cathedral of death. Far away walls built of thousands of skulls and bones, colossal black pillars shaped like hooded reapers, tiny rows of candles, blood red banners, and in the centre on the horizon a high balcony with three tiny empty thrones above a black iron gate glowing red. Cold fog on the floor, deep blackness above, blood red and bone colours. No sky, no daylight, no ivy, no colosseum. The flat ground starts at the horizon in the upper third and fills the lower two thirds of the picture, completely empty and level, also on the left and right side. All buildings are far away and tiny, with hundreds of tiny lit windows. No furniture, no large objects in the foreground, no walls close to the viewer, no characters. Grim dark fantasy oil painting with visible painterly brushwork, muted palette, dramatic light, no cartoon, no anime, no text, no letters, no border."
+ },
+ {
+  "count": 5,
+  "styles": [
+   "darkmage"
+  ],
+  "aspect": "2:3 (Portrait Photo)",
+  "size": [
+   832,
+   1248
+  ],
+  "mp": 1.1,
+  "art": "kampan_trun",
+  "title": "Kampaň: Sinister na trůnu",
+  "prompt": "Tall vertical composition, low camera angle. At the bottom a small lone figure in a plain black hooded cloak stands with its back to us, a violet glowing mark in its open palm. High above on a colossal throne of black stone and bones at the top of a steep staircase sits a prince in a navy blue robe with gold trim, deep hood, face in shadow, two glowing green eyes staring down. Behind the throne his giant shadow on the wall has long demon horns and wings. Red banners, green embers in the air, candles along the stairs. Epic grim dark fantasy oil painting, dramatic light. No text, no letters, no border."
+ }
+]

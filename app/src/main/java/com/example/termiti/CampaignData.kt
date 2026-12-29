@@ -320,24 +320,6 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "swp_shade", name = "Prokletá bludička", title = "Čaruje magii, která tě spálí",
-                    avatar = "🔥", cardArt = "bazina_bludicka", description = "Pálí ti karty z ruky a krade je. Libuje si v chaosu. Hrad −5.",
-                    aiCastle = 37, aiWall = 13, aiMaxWall = 16, aiStartMagic = 1,
-                    aiExtraMines = mapOf(
-                        ResourceType.MAGIC to 1, ResourceType.CHAOS to 1
-                    ),
-                    deckCardCounts = mapOf(
-                        "108" to 2, "135" to 2, "137" to 2, "C19" to 2,
-                        "C17" to 2, "037" to 2, "071" to 2, "069" to 2,
-                        "C20" to 1, "059" to 2, "D05" to 2, "031" to 2,
-                        "C31" to 3, "C22" to 5, "C11" to 3, "C28" to 2
-                    ),
-                    winTarget = 66, aiWinTarget = 67,
-                    playerHandicap = PlayerHandicap(extraCastle = -5),
-                    rewardGold = 110
-                ),
-
-                CampaignOpponent(
                     id = "swp_zombieking", name = "Král zombií", title = "Pán katakomb",
                     avatar = "player_icon_10", cardArt = "les_zombie_kral", description = "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
                     aiCastle = 42, aiWall = 14,
@@ -585,6 +567,63 @@ object CampaignData {
         ),
 
         CampaignLocation(
+            id = "loc_exatram", name = "Exatram", emoji = "",
+            description = "Svět za cizím portálem. Kdysi tu rádi vítali hosty.",
+            opponents = listOf(
+
+                CampaignOpponent(
+                    id = "exa_banshee", name = "Banshee", title = "Poslední hlas města",
+                    avatar = "player_icon_10", cardArt = "exatram_banshee", description = "Kletby, krvácení a kostlivci z čerstvých hrobů.",
+                    aiCastle = 43, aiWall = 14, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf("163" to 2, "107" to 2, "176" to 2, "179" to 3, "C50" to 2, "121" to 1, "166" to 4, "167" to 2, "013" to 2, "C24" to 2, "C26" to 2, "100" to 2, "023" to 1, "012" to 2, "104" to 2, "059" to 3, "029" to 3, "087" to 2),
+                    winTarget = 80, aiWinTarget = 78,
+                    rewardGold = 120
+                ),
+
+                CampaignOpponent(
+                    id = "exa_doomguard", name = "Doomguard", title = "Smích v prázdném městě",
+                    avatar = "player_icon_10", cardArt = "sopka_doomguard", description = "Udeří jednou. Rána pak krvácí ještě dlouho.",
+                    aiCastle = 42, aiWall = 14,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf("B05" to 2, 
+                        "179" to 4, "176" to 2, "C50" to 2, "163" to 2,
+                        "100" to 2, "023" to 1, "007" to 1, "017" to 1,
+                        "104" to 2, "013" to 2, "C26" to 2, "085" to 1,
+                        "160" to 3, "084" to 3, "029" to 3
+                    ),
+                    winTarget = 80, aiWinTarget = 78,
+                    rewardGold = 125
+                ),
+
+                CampaignOpponent(
+                    id = "exa_azazel", name = "Azazel", title = "Lučištník pekelné armády",
+                    avatar = "player_icon_10", cardArt = "sopka_azazel", description = "Jeden šíp nestačí. Proto jich posílá celou řadu.",
+                    aiCastle = 48, aiWall = 17,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "125" to 2, "001" to 3, "008" to 3, "019" to 3,
+                        "020" to 2, "C43" to 1, "123" to 3, "144" to 3,
+                        "012" to 3, "104" to 2, "054" to 3, "C06" to 2,
+                        "051" to 1, "022" to 4, "059" to 2, "029" to 2,
+                        "026" to 3
+                    ),
+                    winTarget = 82, aiWinTarget = 78,
+                    rewardGold = 130
+                ),
+
+                CampaignOpponent(
+                    id = "exa_summoner", name = "Summoner", title = "Zahradník mrtvých",
+                    avatar = "player_icon_10", cardArt = "exatram_summoner", description = "Co padne, to mu znovu vyroste.",
+                    aiCastle = 47, aiWall = 16, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf("084" to 1, "168" to 2, "167" to 3, "181" to 2, "169" to 1, "152" to 1, "175" to 1, "013" to 3, "037" to 2, "016" to 1, "166" to 2, "104" to 2, "007" to 2, "100" to 2, "163" to 3, "176" to 2, "099" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    winTarget = 85, aiWinTarget = 80,
+                    rewardGold = 245,
+                    isBoss = true, rewardGems = 3, rewardXp = 205
+                )
+            ).map { it.copy(aiCastleSkin = "castle_citadela", aiWallSkin = "wall_citadela", aiCardBackSkin = "card_back_citadela", aiBannerSkin = "banner_citadel") }
+        ),
+
+        CampaignLocation(
             id = "loc_citadel", name = "Drakhar", emoji = "",
             description = "Škola magie. Jeden učeň otevřel špatné dveře.",
             opponents = listOf(
@@ -722,7 +761,7 @@ object CampaignData {
 
         CampaignLocation(
             id = "loc_komnaty", name = "Komnaty zla", emoji = "",
-            description = "Sinister si tu vyráběl kamarády. A pak je zamkl.",
+            description = "Někdo si tu vyráběl kamarády. A pak je zamkl.",
             opponents = listOf(
 
                 CampaignOpponent(
@@ -1102,36 +1141,6 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "kan_pirana", name = "Krvelačná piraňa", title = "Hejno pod mřížemi",
-                    avatar = "player_icon_10", cardArt = "kanaly_pirana", description = "Spousta malých zubů. Kouše často a nechá tě krvácet.",
-                    aiCastle = 52, aiWall = 18, aiStartAttack = 1, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("007" to 2, "100" to 2, "196" to 3, "179" to 3, "001" to 3, "046" to 2, "056" to 3, "123" to 2, "054" to 2, "012" to 3, "027" to 2, "023" to 2, "146" to 2, "029" to 3, "059" to 3),
-                    winTarget = 999, aiWinTarget = 90,
-                    rewardGold = 320,
-                    aiStartHandSize = 5
-                ),
-
-                CampaignOpponent(
-                    id = "kan_drowned", name = "Topivec", title = "Vděčný zákazník",
-                    avatar = "player_icon_10", cardArt = "kanaly_topivec", description = "Podemílá hradby a stahuje tě ke dnu.",
-                    aiCastle = 56, aiWall = 25, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.STONES to 1),
-                    deckCardCounts = mapOf("104" to 1, "023" to 2, "054" to 2, "051" to 1, "197" to 1, "050" to 3, "194" to 2, "144" to 1, "007" to 4, "100" to 3, "049" to 2, "138" to 1, "029" to 3, "059" to 3, "062" to 2, "088" to 1, "021" to 2, "163" to 2, "013" to 2),
-                    winTarget = 999, aiWinTarget = 92,
-                    rewardGold = 340,
-                    aiStartHandSize = 5,
-                    playerHandicap = PlayerHandicap(extraCastle = -3)
-                ),
-
-                CampaignOpponent(
-                    id = "kan_leviathan", name = "Leviatan", title = "Nevešel se zpátky",
-                    avatar = "player_icon_10", cardArt = "kanaly_leviatan", description = "Tlustá kůže, dlouhé hradby. Útočí pomalu a jednou.",
-                    aiCastle = 52, aiWall = 30, aiStartHandSize = 5, aiExtraMines = mapOf(ResourceType.STONES to 1, ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("151" to 2, "087" to 3, "062" to 3, "057" to 3, "029" to 3, "148" to 1, "143" to 2, "131" to 1, "021" to 2, "079" to 2, "099" to 1, "059" to 3, "084" to 2, "104" to 2, "139" to 1),
-                    winTarget = 999, aiWinTarget = 115,
-                    rewardGold = 360
-                ),
-
-                CampaignOpponent(
                     id = "kan_rotter", name = "Hnilák z kanalizace", title = "Zedník proti své vůli",
                     avatar = "player_icon_10", cardArt = "kanaly_hnilak", description = "Krysy, jed a pěst velká jako vrata.",
                     aiCastle = 42, aiWall = 15, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
@@ -1199,66 +1208,6 @@ object CampaignData {
                     isBoss = true, rewardGems = 8, rewardXp = 250
                 )
             ).map { it.copy(aiCastleSkin = "castle_baziny", aiWallSkin = "wall_baziny", aiCardBackSkin = "card_back_baziny", aiBannerSkin = "banner_swamp") }
-        ),
-
-        CampaignLocation(
-            id = "loc_exatram", name = "Exatram", emoji = "",
-            description = "Svět za Tarkanovým portálem. Bydleli tu lidé.",
-            opponents = listOf(
-
-                CampaignOpponent(
-                    id = "exa_banshee", name = "Banshee", title = "Poslední hlas města",
-                    avatar = "player_icon_10", cardArt = "exatram_banshee", description = "Kletby, krvácení a kostlivci z čerstvých hrobů.",
-                    aiCastle = 46, aiWall = 16, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("163" to 2, "107" to 2, "176" to 2, "179" to 3, "C50" to 2, "121" to 1, "166" to 4, "167" to 2, "013" to 2, "C24" to 2, "C26" to 2, "100" to 2, "023" to 1, "012" to 2, "104" to 2, "059" to 3, "029" to 3, "087" to 2),
-                    winTarget = 999, aiWinTarget = 95,
-                    rewardGold = 360
-                ),
-
-                CampaignOpponent(
-                    id = "exa_doomguard", name = "Doomguard", title = "Smích v prázdném městě",
-                    avatar = "player_icon_10", cardArt = "sopka_doomguard", description = "Udeří jednou. Rána pak krvácí ještě dlouho.",
-                    aiCastle = 48, aiWall = 20,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("B05" to 2, 
-                        "179" to 4, "176" to 2, "C50" to 2, "163" to 2,
-                        "100" to 2, "023" to 1, "007" to 1, "017" to 1,
-                        "104" to 2, "013" to 2, "C26" to 2, "085" to 1,
-                        "160" to 3, "084" to 3, "029" to 3
-                    ),
-                    winTarget = 999, aiWinTarget = 100,
-                    playerStartHandSize = 3,
-                    rewardGold = 370
-                ),
-
-                CampaignOpponent(
-                    id = "exa_azazel", name = "Azazel", title = "Lučištník pekelné armády",
-                    avatar = "player_icon_10", cardArt = "sopka_azazel", description = "Jeden šíp nestačí. Proto jich posílá celou řadu.",
-                    aiCastle = 54, aiWall = 18,
-                    aiStartAttack = 2,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf(
-                        "125" to 2, "001" to 3, "008" to 3, "019" to 3,
-                        "020" to 2, "C43" to 1, "123" to 3, "144" to 3,
-                        "012" to 3, "104" to 2, "054" to 3, "C06" to 2,
-                        "051" to 1, "022" to 4, "059" to 2, "029" to 2,
-                        "026" to 3
-                    ),
-                    winTarget = 999, aiWinTarget = 80, aiStartHandSize = 5,
-                    playerHandicap = PlayerHandicap(extraCastle = -3, extraWall = -3),
-                    rewardGold = 380
-                ),
-
-                CampaignOpponent(
-                    id = "exa_summoner", name = "Summoner", title = "Zahradník mrtvých",
-                    avatar = "player_icon_10", cardArt = "exatram_summoner", description = "Co padne, to mu znovu vyroste.",
-                    aiCastle = 48, aiWall = 18, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("084" to 1, "168" to 2, "167" to 3, "181" to 2, "169" to 1, "152" to 1, "175" to 1, "013" to 3, "037" to 2, "016" to 1, "166" to 2, "104" to 2, "007" to 2, "100" to 2, "163" to 3, "176" to 2, "099" to 1, "059" to 3, "029" to 3, "087" to 2),
-                    winTarget = 999, aiWinTarget = 100,
-                    rewardGold = 700,
-                    isBoss = true, rewardGems = 9, rewardXp = 270
-                )
-            ).map { it.copy(aiCastleSkin = "castle_citadela", aiWallSkin = "wall_citadela", aiCardBackSkin = "card_back_citadela", aiBannerSkin = "banner_citadel") }
         ),
 
         CampaignLocation(
@@ -1362,7 +1311,7 @@ object CampaignData {
         // Výzva po dohrání kampaně: na mapě až po výhře nad Rahovarthem (FINAL_BOSS), příběh končí i bez ní
         CampaignLocation(
             id = "loc_portal", name = "Jiná dimenze", emoji = "",
-            description = "Portál, který tu včera nebyl. Něco z druhé strany klepe.",
+            description = "Portál, který tu včera nebyl. To klepání je slyšet až k tvému trůnu.",
             opponents = listOf(
 
                 CampaignOpponent(

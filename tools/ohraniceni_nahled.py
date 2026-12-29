@@ -55,7 +55,7 @@ def badge(name, col, curse, var, bg):
     S = 170; b = arr(bg.resize((S, S))); y, x = np.mgrid[0:S, 0:S]; dx, dy = x - S / 2 + .5, y - S / 2 + .5; r = np.hypot(dx, dy); an = np.arctan2(dy, dx); R = 58
     disc = lambda q: np.clip(q - r + .5, 0, 1)
     b = b * (1 - .5 * np.clip((R + 16 - r) / 14, 0, 1)[..., None])
-    a = Image.open(RES + name + ('.webp')).convert('RGB') if __import__('os').path.exists(RES.replace('-nodpi','') + name + '.webp') else Image.open(RES.replace('-nodpi','') + name + '.png').convert('RGB')
+    a = Image.open(RES + name + ('.webp')).convert('RGB') if __import__('os').path.exists(RES.replace('-nodpi','') + name + '.webp') else Image.open(RES.replace('-nodpi','') + name + '.webp').convert('RGB')
     q = int(R * 1.72); a = a.resize((q, q), Image.LANCZOS); art = np.zeros((S, S, 3)); o = (S - q) // 2; art[o:o + q, o:o + q] = arr(a)
     if var == 0:
         if curse:

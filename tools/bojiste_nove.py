@@ -10,7 +10,7 @@ cmd, i, batch = sys.argv[1:4]; B = json.load(open(batch, encoding='utf-8')); G =
 
 
 def puvodni(i):
-    return next(p for p in (f'app/src/main/res/drawable/{i}.png', f'design/hrady_pozadi/puvodni_plane/{i}.png') if os.path.exists(p))
+    return next(p for p in (f'app/src/main/res/drawable/{i}.webp', f'design/hrady_pozadi/puvodni_plane/{i}.png') if os.path.exists(p))
 
 
 def t2i(prompt, seed, dest):

@@ -3586,3 +3586,122 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-28] fix | Kraje obrazovky nikdy nezahrají kartu
 
 - `dragZone` v `HandDrag.kt`: kraj je zahození po celé výšce, i když už se v kole zahazovalo; karta se vrátí do ruky a telefon zavibruje. Test `DragZoneTest`.
+
+## [2026-12-28] change | Kampaň: Exatram hned za Draunnem a nová Tarkanova linka
+
+- `loc_exatram` je mezi Draunnem a Drakharem (dřív skrytý za Kerningem), soupeři zeslabeni a přeměřeni: Banshee 76, Doomguard 51, Azazel 81, Summoner 59 (150 her).
+- Nové mezihry `elmor`, `bratr`, `prosba`; přepsané `erwin`, `chlapci`, `windfall`, `tarkan`, `hlas`, `zrada` (3 strany, vysvětlí větší otisk z Draunnu) a závěr. Azazel už nemluví o Sinisterově smrti. Dávka obrazů `kampan_tarkan3`.
+
+## [2026-12-28] fix | Nový portrét Okultistky z Kerningu
+
+- `sopka_okultistka` měl zdeformovaný úzký obličej; nový portrét (dávka `kampan_okultistka2`) a podle něj přemalované obě scénky `sc_okultistka_1/2`.
+
+## [2026-12-28] feat | Úvodní scénky pro všechny soupeře kampaně
+
+- Každý z 81 soupeřů má před bojem 2–3 obrazy s textem (cs i en); přibylo 109 obrazů `sc_u_*` (13 MB).
+- `CampaignScene` už nemá příznak `after`; obrazy po výhře jsou v `end`. Tlačítko Scénka u poraženého soupeře přehraje i je.
+- Test `everyOpponentHasTwoIntroPictures`; scénář a nástroj `tools/art_batches/uvodni_scenky.txt`, `tools/uvodni_scenky.py`.
+
+## [2026-12-28] build | Obrázky hry převedeny z PNG do WebP
+
+- 616 PNG v `res/drawable*` (200 MB) → WebP (33 MB), názvy a rozměry beze změny; obrazy v kvalitě 90, průhledné 95, malé a tenké prvky bezeztrátově (`bg_separator` jinak ztrácel barvu). Nástroj `tools/png_webp.py`.
+- Nástroje na grafiku čtou a ukládají WebP (`art_batch.py`, `castle_skin.py`, `castle_damage.py` a další); po starším nástroji, který uloží PNG, spustit `png_webp.py`.
+- Další rezerva: zvuky ve WAV (284 souborů, 66 MB) a hudba MP3 (42 MB).
+
+## [2026-12-28] build | Zvuky v OGG a úklid nepoužívaných obrázků
+
+- 284 zvukových efektů z WAV (66 MB) do OGG Vorbis, nástroj `tools/wav_ogg.py` (kontrola délky, nástupu a hlasitosti); názvy beze změny, hudba MP3 nedotčena.
+- Smazáno 22 nepoužívaných obrázků (stará kampaň, vyřazené scénky, `pribeh_princ`, `pribeh_plast`, `button_6`) a složky `drawable/icons`, `icons_add` (30 PNG, do hry se nedostávaly). Vše zůstává v historii gitu.
+
+## [2026-12-28] feature | Repliky soupeřů během boje
+
+- Všech 81 soupeřů mluví v bublině pod portrétem: začátek, velká rána (dá/dostane), vlastní karta, smrt; Kasadya a Shadowbeast i po povstání. Přednost mají původní hlášky ze serveru.
+- `BossTalk.kt`, texty `tools/art_batches/repliky_boje.txt` + `tools/repliky.py`, test `BossTalkTest`. Výsledek po výhře čeká o 2,6 s déle.
+
+## [2026-12-28] fix | Otočené hrady, posuvný výsledek a nová Pijavice
+
+- `castle_citadela`, `castle_player_4` a `castle_player_20` měly bránu vlevo; zrcadleny obrázky i stavy poškození, světla, ohně, prapory a podklady pro `castle_damage.py`. Pravidlo platí dál: brána vpravo, soupeřovu stranu zrcadlí hra.
+- `CampaignResultScreen`: obrazovka se neposouvá, posouvá se jen text příběhu v desce.
+- `fx_pijavice` překreslená podle karty (`tools/pijavice_fx.py`), `leechThrow` se vlní přes nové `G.wave` (mesh).
+
+## [2026-12-28] fix | Malý nápis Bojuj
+
+- `CampaignIntro` a `CampaignResultScreen`: řada tlačítek se při nedostatku místa zmenší celá (`shrinkToWidth`), ne jen poslední tlačítko; Bojuj má písmo 17 sp.
+
+## [2026-12-28] fix | Bubliny bossů běžnými písmeny
+
+- `BossTalkBubble` používá písmo příběhu místo Cinzelu (ten má jen verzálky).
+- Nový `tools/prehled_lokace.py`: očíslovaný přehled lokace (obrazy, texty, hlášky) do `design/prehled/<prefix>.html`.
+
+## [2026-12-28] change | Úvod Thodosu a kontrola logiky celého příběhu
+
+- Úvod lokace (`LOCATION_INTROS`), tlačítko Příběh v lokaci, starý prolog a mezihra `hospoda` zrušeny.
+- 49 textů opraveno podle toho, co hráč v tu chvíli ví, a podle `quests.yml` autora (loď bez posádky, lístek za Bashe, Ydrai z mapy v deníku, čtyři mágové od Horníka, Prorokova vize, Rahovarthova proměna).
+- Obrazy: v každém domě jen jeden obraz Sinistera a visí na očích; Tarkan má hůl s krystalem místo halapartny; Vzpomínka má vlastní obraz `mezihra_vzpominka`; opraveny `mezihra_prosba`, `mezihra_cela`, Sabatha, Morous u Nybrase.
+
+## [2026-12-29] change | Sinister ve vězení jako dospělý, Tarkan jako přeživší mág
+
+- Podle autora: žádné dětské vězení. Přepsáno 12 textů (Ocelák, `kovar`, `cela`, `prorok`, `erwin`, `bratr`, `chlapci`, `tarkan`, Silvos, Yavimaya, Viper, Seth) v obou jazycích a obrazy `mezihra_cela`, `sc_kovar_1`.
+- Sinister má všude zelené oči: portrét v hospodě (`mezihra_hospoda_1`, jen tlumená zelená záře bez zorniček) i malý princ na obraze v Komnatách zla (`mezihra_komnaty`); text `uvod_thodos` upraven.
+
+## [2026-12-29] change | DEBUG: zapomenout postup kampaně, jasnější Drancovač a Rybář
+
+- Profil → DEBUG → Zapomenout postup kampaně (`CampaignManager.debugForget`, dvojí klepnutí): smaže výhry i zhlédnuté scény, vyplacené odměny nechá.
+- Texty `gob_looter` a `gob_fisher`: kdo bylo těch dvanáct a proč tě Rybář nechce pustit.
+- Oprava: systémové Zpět na výsledku přeskočilo mezihru (třeba Deník po Bashovi). Neviděná mezihra se teď navíc přehraje při vstupu do lokace.
+- Sinister u Dragy a po prasknutí pečeti už není rytíř ve zbroji: nové `mezihra_draga` (Temný pán, Baal s Lacielem, zelený obelisk) a `mezihra_pecet` (jeho roucho); text `draga` upřesněn.
+- Temný les: Prokletá bludička vyřazena, v příběhu autora není (80 soupeřů).
+- Sinister po výhře a v závěru zohavený peklem, stejné roucho jako v boji; dřevěný koník ze závěru pryč, u Erwina vysvětlen.
+- Dominor: mezihry `kovar` (okovy) a `cela` zrušeny; Prorok ukáže v tranzu antimagickou zónu se čtyřmi mágy a její prolomení Baalem a Lacielem (`prorok` 3 obrazy). Obsidián už neprozrazuje čtyři mágy předem.
+
+## [2026-12-29] update | Kampaň: revize příběhu a obrazů lokaci po lokaci
+- Nová stránka `systems/story-canon.md`: časová osa z quests.yml, co hráč kdy ví, pevný vzhled postav, seznam toho, co v předloze není.
+- Texty: pryč dvanáct trosečníků, sto let strážce orbu, „bylo mu sedm“, Tarkanův nápis; nové úvody Temného lesa, Pustiny, Dominoru, Drakharu, Komnat a Gehenny; po nezávislé kontrole opraveno 12 míst (hodiny posílají časem, Obsidián, rod hráče, čeština).
+- Obrazy: 112 scén přemalováno a 11 nových úvodních obrazů; Prorokovo vidění, Draga a závěr mají Sinistera v jeho rouchu, Baal, Laciel (čtyři ruce), Erwin a Morous všude stejní; vše podle portrétů postav (`tools/obraz_ref.py`, výběr `tools/art_batches/revize/vyber.json`).
+- Karta Rahovartha je zahalená („Temný hlas“), dokud nepadne Sitri.
+
+## [2026-12-29] ai | Noční trénink rady, krok 187
+
+- Proti `hry150n` 53,1 / 55,1 / 53,6 % (stejný balíček / super náhodný / nová karta), nezávisle změřeno. Do hry zatím nenasazeno, viz `wiki/systems/ai-training.md`.
+
+## [2026-12-29] story | Střední část kampaně a hrob
+
+- Smazán hrob v Pustině (`hrob`, `mezihra_hrob.webp`).
+- Cesta do pekla podle questů: Catcher → Komnaty → král Guardshire → Therrorkarův odboj. Rahovartha hráč potká až u odboje pod Gehennou (`ohen` je teď 2. strana `uvod_gehenna`), sám řekne, že žil v Elmoru.
+- Nit „to nejsem já": Prorok → Tarkan (`bratr`, nová 2. strana) → rub obrazu v Komnatách → Baal → Tarkanovo přiznání.
+- Draunn má důvod (démony by si podmanil Sinister), ubrány nápovědy na Rahovartha (klobouk, Demorova „větší ruka"). `zrada`: Rahovarth hráče viděl ve Vševidoucím oku.
+- Rahovarth (rozhodnutí autora): od chvíle, kdy mu Sinister dal moc, nemá lidskou tvář; mění podobu i hlas. Řekne to sám u ohně, v `zrada` ukáže tu pravou (lebka).
+- Ydrai reaguje na Bashův deník (podle questů). Po Sinisterovi nová 1. strana `kanaly`: odboj slaví, Therrorkar se ptá na hlas, Rahovarth zmizel.
+
+## [2026-12-29] story | Ledový orb, škola dvou bratrů a Tarkanův portál
+
+- Pustina: orb drží oheň pouště, chrání před pohledem Mrazivého démona a u pekelné brány (`brana`) před lávou. Nový závěrečný obraz `sc_mra_orb`.
+- Drakhar: učili se tu Tarkan a Sinister (sešit S., třídní kniha, lavice T a S, stránka pro bratra). Nový závěrečný obraz `sc_strazce_3`.
+- Portál Shadowbeasta otevřel Tarkan, když hledal bratrovu duši; Denerik ve hře není. `mezihra_portal` a `mezihra_brana` přemalované.
+- Exatram: Azazel a Summoner mají méně vtipů.
+
+## [2026-12-29] campaign | Kerning zkrácen na 9 soupeřů
+
+- Na přání autora pryč Krvelačná piraňa, Topivec a Leviatan (data, texty, repliky, obrazy). Kampaň má 77 soupeřů.
+- Navázání: za Služebníkem je stoka, Čistič kanálů uvádí Hniláka (`sc_kan_cistic`, dřív obraz u piraně), Sinisterovu sílu pozná hráč u Sabathy.
+- Drakhar: Spektrál řekne, že portál do pekla je ze Sinisterova sešitu.
+
+## [2026-12-29] art | Obrazy k orbu, škole a stoce
+
+- Nové závěry `sc_ucen_4` (sešit S) a `sc_spektral_4` (třídní kniha). Přemalované `sc_kan_cistic` (stoka místo piraní), `sc_shadowbeast_0` (Tarkan drží portál), `sc_u_mra_demon_3` (orb pije mráz). Podklad `tools/art_batches/revize/orb_skola2.json`.
+
+## [2026-12-29] story | Revize příběhu šesti kritiky, nová bojiště a obraz kampaně
+
+- Texty (cs i en, `texty_swarm.json`): důvody k soubojům v Pustině a Dominoru, důvod jít do Komnat, Tarkan po Sinisterově smrti, jméno hráče, výplata časové smyčky a Prorokova zakrytého obrazu, epilog 1–5. Vlastní doplňky jsou v `story-canon.md`.
+- Bojiště: `castle_background_thodos` (dřív savana), nové `castle_background_komnaty` a `castle_background_sin`. Savana zůstává v běžných hrách.
+- Menu: obraz dlaždice Kampaň `kampan_trun` (Sinister na krystalovém trůnu).
+- Přemalované vadné scény podle kontroly obrazů (`kritika_swarm.json`).
+
+## [2026-12-29] story | Druhé kolo šesti kritiků
+
+- Známky 8,5 (texty, pět kritiků) a 8 (obrázky). Opravy v `texty_swarm4.json` a epilogu 2–4: Tarkan ví o Erwinově úkolu, král Guardshire neprozrazuje, že Tarkan žije, Sinister výslovně umírá, Erwin reaguje na živého Tarkana, vysvětlené prázdné místo po paměti, Rahovarthova proměna jako odměna.
+- Nová bojiště: `trun`, `temny_les`, `orci_tabor`, `podledem` a `ledovy_dul` (Strážce orbu; `winter` zůstává běžným hrám). Opravené scény: `kritika_kolo2.json`.
+
+## [2026-12-29] story | Rozhodnutí autora: Sinisterovo tělo a Rahovarthova kapacita
+
+- Tělo Sinisterovi složili démoni v pekle temnou mocí (`prorok`). Rahovarth neunesl celou Sinisterovu moc, proto se rozlila po světě (`zrada`, `kanaly`, `sin_rahovarth`, epilog 2); pití z dlaně hráče zrušeno.

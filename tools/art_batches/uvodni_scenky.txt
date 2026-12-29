@@ -1,0 +1,197 @@
+# Úvodní scénky (min. 2 obrazy před bojem). Řádek: zdroj | zadání | česky | anglicky
+# zdroj: P = z portrétu soupeře, N = úprava předchozího obrazu, S = stávající obraz scénky (jen text; prázdné zadání). {H} = postava hráče.
+@gob_scout
+P | The same goblin crouches on a grey beach at dawn and pulls the boot off the foot of {H} who lies face down in the wet sand, a broken ship wreck in the surf behind | Ráno. Pláž. Někdo ti pomáhá s botami. | Morning. A beach. Someone is helping you with your boots.
+N | The goblin now sits on the sand, wears the big boot on his own foot and admires it with a proud grin | Nepomáhá. | He is not helping.
+@gob_looter
+P | The same goblin with the cooking pot on his head sits on a pile of looted chests inside a stranded ship wreck and pulls a brass compass out of a big sack, spoons lie around | „Lžíce, lžíce, kompas…“ | "Spoon, spoon, compass…"
+N | {H} now stands in front of the goblin, the goblin holds up an empty black hooded cloak and compares it with the cloak of that figure, eyes wide | „…a tenhle ještě chodí.“ | "…and this one still walks."
+@gob_guard
+S | | „Na tohle tu nic není.“ | "There is nothing here about this."
+N | The front soldier now holds the parchment turned upside down close to his face, the other two soldiers lean over his shoulders and stare at it helplessly | „Zkus to vzhůru nohama.“ | "Try it upside down."
+@gob_fisher
+S | | „Lístek.“ | "Ticket."
+N | The fisherman now holds a big heavy fishing net spread wide between his raised hands and blocks the way to the ship | „A síť je za příplatek.“ | "The net costs extra."
+@gob_priest
+S | | Prvních šest slok je povinných. | The first six verses are mandatory.
+N | The singing has stopped: every villager and the priest now stand facing left, their pale faces look straight at the dark cloaked visitor on the far left side, small green lights glow in the eyes of the villagers, their song books are lowered, the well shines bright green | Při sedmé se všichni otočí. | On the seventh, everyone turns around.
+@swp_imp
+S | | „Platí nás od stromu. Za lidi je příplatek.“ | "We are paid by the tree. People cost extra."
+N | {H} now stands on the left, the small imp runs towards that figure with a burning ember in each claw and a huge delighted grin | „Hele. Příplatek.“ | "Look. Extra."
+@swp_nightmare
+S | | „Obsazeno.“ | "Occupied."
+N | The light shaft from above is gone and the hall is much darker, the horned armoured skeleton now stands upright in front of his seat with two bright white glowing eyes and lifts his hammer, the water around him boils | Měsíc nad studnou zhasne. | The moon above the well goes out.
+@swp_kukudrap
+S | | „Na vývar, nebo na řízky?“ | "Broth or schnitzel?"
+N | The witch now smiles at the viewer and points with her ladle at the door, next to the two hats there is one more empty iron hook lit by green light | Zevnitř ty dveře otevřít nejdou. | The door does not open from the inside.
+@swp_shade
+P | The same small glowing ghost floats over a black swamp at night and lights the way with its little flame for {H} walking on a narrow wooden plank path | Světlo v bažině ti ukazuje cestu. | A light in the swamp shows you the way.
+N | The ghost flame burns bright and reveals dozens of pale skeletons and skeletal hands lying in the shallow water on both sides of the path | Ukazovalo ji i všem před tebou. | It showed it to everyone before you, too.
+@mra_guardian
+P | The same bald giant sits in a snowstorm in front of icy ruins, hugs the glowing ice orb with both arms and breathes on his fingers, wide shot | Sto let si o něj hřeje ruce. | For a hundred years he has warmed his hands on it.
+N | Both hands of the giant are now frozen to the orb with thick white ice, he pulls and looks at them puzzled | Sto let je nemůže odlepit. | For a hundred years he can't get them off.
+@mra_duo
+P | The same two armoured skeletons sit on the floor of an ice cave and sort human bones into long neat rows, one points at a bone with his finger | „Sto deset, sto jedenáct…“ | "One hundred and ten, one hundred and eleven…"
+N | Both skeletons have lifted their heads and stare at {H} who stands at the cave entrance on the left, one of them points at that figure | „…a tady je dalších dvě stě šest.“ | "…and there are another two hundred and six."
+@mra_lich
+P | The same skeleton knight with the blue flame stands in an ice cave next to treasure chests and carefully waters a small dry withered potted tree with a tiny watering can | Každé ráno ji zalije. | He waters it every morning.
+N | The water between the watering can and the pot is now frozen into a long icicle, the pot is covered with ice, the knight looks at it sadly with lowered shoulders | Každé ráno to zmrzne. | Every morning it freezes.
+@mra_occultist
+S | | „Místo už máš připravené.“ | "Your place is ready."
+N | Blue ice now grows up from the snow around the legs of the hooded figure in the foreground, the sorceress smiles politely and raises one hand | „Jen chvilku postůj.“ | "Just stand still for a moment."
+@mra_demon
+P | The same horned ice demon stands on a frozen desert dune, behind him a whole caravan of camels and merchants completely frozen in clear blue ice and icy palm trees, wide shot | Karavana jela k moři. | The caravan was heading for the sea.
+N | The demon now gently sweeps snow off the back of a frozen camel with his hand like a proud collector | Jede dodnes. | It still is.
+N | The demon has turned to the viewer and points his axe forward, a blast of frost and ice spikes bursts across the sand towards the viewer | „Ty se ještě hýbeš.“ | "You are still moving."
+@dwf_obsidian
+P | The same black stone golem sits motionless like an old statue among mossy underground ruins, two small bearded miners sit at his feet having lunch, their coats and a lantern hang on his stone arm and on the pickaxe in his shoulder | Havíři si na něj věšeli kabáty. | The miners used to hang their coats on him.
+N | The golem has opened glowing red eyes and lifted his head, the two miners run away in panic, the coats lie on the ground | Tisíc let mu to nevadilo. | For a thousand years he didn't mind.
+@dwf_ironclad
+P | The same iron armoured giant sits cross-legged with closed eyes on a quiet stone terrace between small prayer cushions and candles, fire glows in the gaps of his armour | Místo k rozjímání. | A place for meditation.
+N | All the prayer cushions and curtains around him are on fire, he still sits calm and motionless in the middle | Rozjímá důkladně. | He meditates thoroughly.
+@dwf_hooded
+S | | Z kouře někdo vychází. Má tvůj plášť. | Someone steps out of the smoke. In your cloak.
+N | Both hooded figures have now raised one arm high above their heads with an open hand, both raised palms shine bright violet and light up their cloaks, like a mirror image | Zvedneš ruku. Zvedne ji taky. | You raise a hand. So does the other.
+N | The right hooded figure now stands much closer, its violet palm blazes in the whole picture, behind it a burning city | Jen o chvilku dřív. | Only a moment sooner.
+@dra_werewolf
+S | | Koleje vedou dolů. Stopy vedou ven. | The rails lead down. The tracks lead out.
+P | The same black werewolf with the broken chain sits at night under an apple tree in an orchard, holds a red apple carefully in both paws and looks caught, many apple cores around him | A končí pod jabloní. | And end under an apple tree.
+@dra_tainted
+P | The same undead mage guard stands at attention next to a huge round stone seal that is cracked in half, thick cobwebs connect him with the wall, wide shot of a mossy cave | Nikdo mu neřekl, že směna skončila. | Nobody told him the shift was over.
+N | The cobwebs tear, he steps forward and stretches one open hand towards the viewer to stop him, his eyes glow violet | „Heslo?“ | "Password?"
+@dra_hellscream
+S | | „HALÓÓÓÓÓ?!“ | "HELLOOOOO?!"
+N | The demon on the throne has closed his mouth, leans forward and holds a hand behind his ear listening, dust falls from the ceiling, the hooded figure has lowered its hands | Slušně počká na odpověď. | He politely waits for an answer.
+@dra_demor
+S | | „Ještě pět století.“ | "Five more centuries."
+N | Both black wolves have lifted their heads and stare at the viewer with glowing eyes, the sleeping demon has opened one glowing orange eye | Vlci už vzhůru jsou. | The wolves are up already.
+N | The huge tusked demon now stands upright with the purple sword in his hands, gold coins pour down from his shoulders, the wolves bare their teeth | „Tak čtyři.“ | "Four, then."
+@exa_banshee
+P | The same grey haired ghost woman floats at dusk over two large grassy grave mounds in an abandoned overgrown town and holds a bunch of withered flowers, seen from the side, wide shot | Každý večer volá všechny jménem. | Every evening she calls everyone by name.
+N | She has turned to the viewer and screams, the withered flowers and leaves are blown towards the viewer by a blue wave | Dnes poprvé někdo přišel. | Tonight, for the first time, someone came.
+@exa_doomguard
+P | The same skeleton warrior in red spiked armour stands on steps and laughs loudly with his head thrown back in front of an empty overgrown town square with rows of empty wooden benches, wide shot | Zná jediný vtip. | He knows one joke.
+N | He has stopped laughing and stares down at {H} who now sits alone on the first bench | Konečně ho má komu říct. | Finally there is someone to tell it to.
+@exa_azazel
+P | The same skeleton archer in red armour leans out of the barred window of a small cosy townhouse with lace curtains and flower pots and aims his bow into an empty street where a stream of lava flows, wide shot of the house front | Cizí dům. Cizí záclony. | Someone else's house. Someone else's curtains.
+N | He has just shot, a large burning arrow flies straight towards the viewer in the foreground | Zvonek nefunguje. | The doorbell is broken.
+@exa_summoner
+P | The same hooded mage in dark green robe waters neat garden beds with black smoke pouring from an old watering can, in a lovely overgrown garden in the ruins of a town, wide shot | Zalévá každé ráno. | He waters it every morning.
+N | Skeletal hands now grow out of the garden beds in long neat rows like vegetables | Letos pěkně vzešly. | A good year for growing.
+N | Many skeletons now stand upright in the garden beds in rows, the mage spreads his arms proudly, violet smoke rises | Sklizeň. | Harvest.
+@cit_deathbringer
+S | | Vezmi si lístek. | Take a number.
+N | All the veiled ghosts on the bench now point politely at the door with their hands, the skeleton in the doorway beckons to the hooded figure with one bony finger | Všichni tě ochotně pustí před sebe. | Everyone kindly lets you go first.
+@cit_efreet
+P | The same burning fire spirit sits behind a librarian desk in a huge old library with high wooden bookshelves and holds a finger to his lips asking for silence, wide shot | „Pššš.“ | "Shhh."
+N | The books on the desk and the bookshelves behind him are now on fire, he holds a small heap of ash in his hands and looks at it satisfied | „Dočteno.“ | "Finished it."
+@cit_phantom
+S | | Nástup. | Line up.
+N | All the skeletons have turned their skulls and stare at the hooded figure in the foreground, the skeleton in orange points at that figure with an outstretched arm | „Kde máš uniformu?“ | "Where is your uniform?"
+@cit_lord
+P | The same dark lord in black spiked armour and crown sits behind a massive headmaster desk in a gloomy school office, candles, torn portraits on the wall, tall window with a red moon, wide shot | Nový ředitel. | A new headmaster.
+N | The dark lord holds up a long old paper scroll that burns in violet flames in his hand | Nový školní řád. | New school rules.
+N | The dark lord now stands, his giant violet shadow with dragon wings covers the whole wall and ceiling behind him, all candles are out | Nové tresty. | New punishments.
+@kom_silvos
+S | | Všichni před ním utekli. I ti s drápy. | Everyone ran from him. Even those with claws.
+N | The cat now runs away to the left, a huge bald stitched zombie man in a torn red shirt stands in the dark cell doorway and stretches out one big hand towards the cat | Chtěl si jenom pohladit. | He only wanted to pet it.
+@kom_yavimaya
+P | The same skeleton knight in blue armour sits squeezed at a tiny wooden school desk for children in an ivy covered stone chamber, a small slate with a simple chalk drawing of two stick figures stands in front, wide shot | Její učitel měl deset let. | Her teacher was ten years old.
+N | The skeleton knight has jumped up with the raised blue sword, the tiny desk is knocked over and the slate is broken on the floor | Vyučování skončilo v půlce. | Lessons ended halfway.
+@kom_viper
+S | | „Sss?“ | "Sss?"
+N | The spider now stands on its back legs, rears up high like a cobra and its scaly tail is raised behind it, the hooded figure tilts its head | „SSSS!“ | "SSSS!"
+@kom_orochi
+P | The same three headed skeleton stands behind the iron bars of an old cell, the left and the right skull look at the middle skull waiting, wide shot with ivy | Kdo začne? | Who goes first?
+N | The three skulls have turned away from each other in three different directions, offended, the skeleton has crossed its arms | Nikdo. | Nobody.
+@kom_seth
+P | The same old knight with long white hair stands next to a small empty wooden throne for a child in an ivy covered hall, a big iron key hangs on his neck, candles, wide shot | Jedno křeslo. Jeden klíč. | One chair. One key.
+N | The knight kneels and carefully wipes dust off the empty little throne with a cloth | Každý den ho opráší. | He dusts it every day.
+N | The knight stands in front of the little throne and holds his long sword raised against the viewer | Je obsazené. | It is taken.
+@drg_infernal
+P | The same dark armoured knight with the burning sword stands in the middle of a long stone bridge over a lava river, a hell fortress behind him, {H} stands at the near end of the bridge, wide shot | Most má jednoho hlídače. | The bridge has one guard.
+N | The knight has slammed the burning sword into the bridge, a glowing crack runs through the stone towards the viewer, stones fall into the lava | A od teď i jednu prasklinu. | And, as of now, one crack.
+@drg_soulreaper
+S | | Stůl pro dva. | A table for two.
+N | The reaper now looks at the viewer and politely points with his bony hand at the empty red chair, which is pulled away from the table | Hlavní chod se právě usazuje. | The main course is just being seated.
+@drg_abaddon
+P | The same general in red cape stands at a big wooden war table with a relief map and small wooden soldiers inside a dark campaign tent, he holds a burning torch, wide shot | Plán A: všechno spálit. | Plan A: burn everything.
+N | The war table with the map and the small soldiers is now on fire, the general looks at it satisfied with folded arms | Plán B shořel s plánem A. | Plan B burned with plan A.
+@drg_laciel
+P | The same four armed demon sits in a dark pottery workshop at a workbench and shapes a small clay demon figure with all four hands, rows of finished clay demons on shelves, a glowing kiln, wide shot | Každého dělá ručně. | Every one is made by hand.
+N | All the clay demon figures on the shelves have opened glowing orange eyes and look at the viewer | Reklamace nepřijímá. | No returns.
+@drg_flamewaker
+P | The same horned man with the furnace grill in his chest sits chained on a black rock in the middle of a dark volcanic crater, the fire in his chest burns only faintly, wide shot | Sinisterovi bývá zima. | Sinister is often cold.
+N | The furnace in his chest now blazes bright yellow, his armour cracks glow and lava rises around the rock | Proto tu hoří tohle. | That is why this one burns.
+N | He stands upright with torn chains, his arms spread, gigantic flames fill the whole crater behind him | Od teď i kvůli tobě. | From now on, because of you too.
+@geh_plaguemaster
+P | The same skeleton in purple armour stands guard with his axe in front of a big rusty gate in a yellow green fog, a line of black rats sits in front of him like small guards, {H} stands before them, wide shot | Vstupní prohlídka. | Entrance check.
+N | The black rats have stepped aside and left a free path, but the skeleton holds his big axe across the path | Krysy tě pustily. On ne. | The rats let you through. He won't.
+@geh_corpsemaker
+S | | Některé si ještě pamatují, že bývaly lidmi. | Some still remember being human.
+N | All the dolls have turned their heads to the viewer, the dark figure in the background is closer, wears a purple hood and holds up a huge needle with thread and a tiny black hooded doll cloak | Na tebe už má střih. | He already has your pattern.
+@geh_eternal
+P | The same skeleton knight in cracked white armour stands motionless in a dark red hall, cobwebs on his shoulders, two collapsed old skeleton guards lie under his boots, wide shot | Střídání stráží. | Changing of the guard.
+N | A third small skeleton guard with a spear has just arrived on the left and stops frightened, the white knight looks down at him | Dneska zase ne. | Not today either.
+@geh_deathhand
+P | The same skeleton knight sits at a small desk by candlelight in a dark stone hall and writes a letter with a quill in his left hand, his right skeletal hand in white flames burns a corner of the paper, wide shot | Píše levou. Pravá mu to pokaždé spálí. | He writes with his left. His right always burns it.
+N | The knight has stood up and turned to the viewer, he raises his burning white skeletal hand, burnt pieces of paper fly around | Dopis počká. | The letter can wait.
+@geh_blackhand
+P | The same hooded skeleton knight with the violet burning hand guards an enormous black door with green light shining through the gap, wide shot of a dark hall | Za ním jsou poslední dveře. | Behind him is the last door.
+N | The knight has lowered his head and holds a white sealed letter in his armoured hand, the violet flame of his other hand is almost out | Na chvíli zapomene, že hlídá. | For a moment he forgets he is on guard.
+@geh_sinister
+P | The same hooded prince with green eyes sits on a big throne of black crystals at the end of an enormous dark hall, {H} stands small in front of the stairs, wide shot | Konec cesty. | The end of the road.
+N | The hooded prince leans forward on the throne, his green eyes blaze and the pink crystal in his hands shines | „Tak tebe poslal můj otec.“ | "So you are the one my father sent."
+N | The hooded prince stands, two green transparent ghosts of armoured knights rise from the floor left and right of him, green light everywhere | „A koho pošle pro tebe?“ | "And whom will he send for you?"
+@kan_shooter
+P | The same skeleton miner archer sits on a crate in a collapsed mine tunnel next to a broken lantern, many tally marks scratched into the rock behind him, wide shot | Zasypali ho uprostřed směny. | They buried him in the middle of his shift.
+N | He now stands and aims his bow with a glowing turquoise arrow at the viewer | Přesčasy mu nikdo neproplatil. | Nobody ever paid his overtime.
+@kan_monster
+S | | „Pššš.“ | "Shhh."
+N | The big rock monster has opened one glowing yellow eye and looks at the hooded figure, the figure stands frozen with the lantern | Pozdě. | Too late.
+@kan_servant
+P | The same masked man in the purple hood kneels in a dark mine tunnel and holds his ear against a black crack in the wall, green smoke comes out of the crack, wide shot | Stěna mu něco šeptá. | The wall is whispering to him.
+N | He has turned his masked face to the viewer and points at the viewer with one finger, the green smoke flows towards the viewer | O tobě. | About you.
+@kan_pirana
+S | | „Hlídám to tu. Odsud.“ | "I'm guarding this. From here."
+N | The old man with the lantern now stands far away in the background and only his small lantern light is visible, the water in the round hole boils and many small teeth and eyes shine in it | „A teď odsud.“ | "And now from here."
+@kan_drowned
+P | The same pale blue drowned man stands to his waist in the water of a brick sewer canal and drinks from a small bottle with glowing green liquid, wide shot | Našel to ve vodě. | He found it in the water.
+N | The drowned man has torn his chain, his eyes and veins glow green, he spreads his arms and high waves rise around him | Chutná to po vzteku. | It tastes of rage.
+@kan_leviathan
+S | | Hlavní stoka je ucpaná. | The main sewer is blocked.
+N | The giant fish now looks sideways with rolled eyes away from the hooded figure, embarrassed, small bubbles on its mouth | Ví o tom. | It knows.
+@kan_rotter
+P | The same rotten skeleton in rags builds a brick wall in a sewer tunnel with a mason trowel, bright daylight shines through the last hole in the wall, wide shot | Nejdřív boural. Teď zdí. | First he tore it down. Now he builds.
+N | The skeleton has turned to the viewer with raised claws, the new brick wall behind him breaks and bricks fly around | Vyrušit ho byla chyba. | Disturbing him was a mistake.
+@kan_sabatha
+S | | „První je zadarmo.“ | "The first one is free."
+N | The rat is now three times bigger, as big as a bear, muscular, with violet glowing eyes, an empty small bottle lies in front of it | Krysa si koupila druhou. | The rat bought a second one.
+@kan_kasadya
+S | | „Kampak jdeš? Hezky pojď sem!“ | "Where are you going? Come here!"
+N | The black horse with the burning mane now gallops straight towards the hooded figure, the rider swings her sword, water and leaves splash up | Kůň se neptá nikdy. | The horse never asks.
+@sin_damned
+P | The same undead champion with the golden laurel wreath sits on a bench in a dark dungeon between dozens of dusty old trophies and cups, wide shot | Vyhrál úplně všechno. | He has won absolutely everything.
+N | {H} now stands on the left, the undead champion has lifted his head hopefully and holds out both open hands | „Neseš mi tu cenu?“ | "Did you bring my prize?"
+@sin_nybras
+P | The same roaring bald brute with rats on his shoulders blocks a corridor built of bones, wide shot | „Grrrrrrrrrrrrrrr.“ | "Grrrrrrrrrrrrrrr."
+N | A thin pale servant in a long dark coat with a big key on his neck now stands next to the brute and politely raises one finger | „Říká, že ti ten plášť sluší.“ | "He says the cloak suits you."
+@sin_agares
+S | | „Máš tu člověka na hraní!“ | "There is a human for you to play with!"
+P | The same hooded skull creature with two big bone blades climbs out of a deep hole in the sand floor of an old roofless church arena, sand flies around, {H} steps back, wide shot | Písek se pohnul. | The sand moved.
+@sin_zagan
+P | The same armoured brute with the bull skull head stands in a church arena with sand floor, holds a horned iron helmet under his arm and salutes up to a balcony with a red curtain, wide shot | Uchazeč o místo v Legii smrti. | An applicant for the Legion of Death.
+N | The iron helmet has fallen into the sand and rolls away, the brute bends down after it embarrassed, a thin servant in a dark coat covers his eyes with his hand | Pohovor nezačíná dobře. | The interview is not off to a good start.
+@sin_barbas
+P | A tall figure in a closed black cloak with horns stands calmly on a church balcony with red curtains and candles, only the horned skull face with red eyes of the same creature is visible, no spider legs, wide shot | Vypadá skoro jako člověk. | He looks almost human.
+N | Eight long thin golden spider legs unfold out of the cloak and hold the creature high above the balcony against the wall | Skoro. | Almost.
+@sin_dagon
+P | The same silent black figure with violet eyes stands on a balcony with red curtains to the right of an empty high chair, hands behind his back, candles, wide shot | Stojí vpravo. Vždycky. | He stands on the right. Always.
+N | The balcony is dark with extinguished smoking candles, the black figure now walks down the stone stairs towards the viewer, violet sparks around him | Dnes poprvé sejde dolů. | Today, for the first time, he comes down.
+@sin_sitri
+S | | Host dorazil. | The guest has arrived.
+N | The black winged panther demon now roars with widely spread huge wings, the iron gate is torn out and falls, the servant hides behind the wall | Klepat ho nikdo nenaučil. | Nobody taught him to knock.
+@sin_rahovarth
+P | The same crowned skeleton king sits relaxed on a stone throne in a dark ruined church, a wooden bowl with red apples stands next to him, {H} stands in front of him, wide shot | „Posaď se. Mluvit budu já.“ | "Sit down. I will do the talking."
+N | The skeleton king holds out one red apple on his bony palm to the hooded figure | „Jablko?“ | "An apple?"
+N | The apple in his bony hand has turned into falling black ash with violet sparks, the skeleton king stands up and holds his violet claw staff | „Škoda.“ | "Pity."

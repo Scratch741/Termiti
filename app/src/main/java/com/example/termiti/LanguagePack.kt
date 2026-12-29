@@ -16,7 +16,9 @@ data class CardText(val name: String, val desc: String, val title: String = "",
                     /** Krátké jméno soupeře do cedulky na bojišti; prázdné = vejde se celé. */
                     val short: String = "",
                     /** Texty obrazů scénky soupeře nebo strany mezihry. */
-                    val scene: List<String> = emptyList())
+                    val scene: List<String> = emptyList(),
+                    /** Repliky soupeře v boji v pořadí [BossCue]. */
+                    val lines: List<String> = emptyList())
 
 /**
  * A loaded language pack: metadata + all UI strings + all card texts.
@@ -88,7 +90,8 @@ data class LanguagePack(
                     before = e.optString("before", ""),
                     after = e.optString("after", ""),
                     short = e.optString("short", ""),
-                    scene = e.optJSONArray("scene")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
+                    scene = e.optJSONArray("scene")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
+                    lines = e.optJSONArray("lines")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
                 )
             }
             return out
@@ -586,6 +589,9 @@ data class LanguagePack(
                 "questSwapOnce" to str("questSwapOnce", "Místo něj přijde jiný. Vyměnit jde jen jeden quest denně."),
                 "questDebugFinish" to str("questDebugFinish", "Splnit questy"),
                 "questDebugNew" to str("questDebugNew", "Nové questy"),
+                "campaignDebugForget" to str("campaignDebugForget", "Zapomenout postup kampaně"),
+                "campaignDebugForgetSure" to str("campaignDebugForgetSure", "Opravdu? Klepni znovu"),
+                "campaignDebugForgetDone" to str("campaignDebugForgetDone", "Hotovo, kampaň začíná znovu"),
                 "campaignDebugWin" to str("campaignDebugWin", "DEBUG: výhra"),
                 "questCompletedNotif" to str("questCompletedNotif",      "Quest splněn"),
                 "questCompletedHint" to str("questCompletedHint", "Odměnu si vyzvedni v profilu"),
@@ -811,14 +817,13 @@ data class LanguagePack(
                 "campaignLocked" to str("campaignLocked", "Zamčeno"),
                 "campaignDefeated" to str("campaignDefeated", "Poražen"),
                 "campaignOppLocked" to str("campaignOppLocked", "Zamčen"),
+                "campaignVoiceName" to str("campaignVoiceName", "Temný hlas"),
+                "campaignVoiceDesc" to str("campaignVoiceDesc", "Dívá se z balkonu a tleská. Zatím."),
                 "storyBuildWin" to str("storyBuildWin", "Výhra stavbou: hrad %s / soupeř %s"),
                 "storyNoBuildWin" to str("storyNoBuildWin", "Stavbou nevyhraješ · soupeř ano, hradem %s"),
                 "storyStartHand" to str("storyStartHand", "Začínáš s %s kartami"),
                 "storyHandicap" to str("storyHandicap", "Tvoje nevýhoda: %s"),
                 "storyMine" to str("storyMine", "důl %s"),
-                "campaignPrologueTitle" to str("campaignPrologueTitle", "Ztroskotání"),
-                "campaignPrologue1" to str("campaignPrologue1", "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ celé lodi se na břeh dostane jediný člověk: ty."),
-                "campaignPrologue2" to str("campaignPrologue2", "Paměť je pryč. Zůstal plášť, mokré boty a znamení v dlani, které slabě svítí.\nKaždý, koho porazíš, ho rozsvítí o něco víc."),
                 "campaignEpilogueTitle" to str("campaignEpilogueTitle", "Temný pán"),
                 "campaignEpilogue1" to str("campaignEpilogue1", "Moc nemá pána. Trhá oblohu, láme hory a zapaluje vesnice.\nTenhle pohled znáš. Takhle hořel i tvůj domov."),
                 "campaignEpilogue2" to str("campaignEpilogue2", "Nad mořem se znovu otevře fialová trhlina. Cesta domů.\nRahovarth ti lhal, ale dvě věci řekl správně. Někdo ji musí převzít. Jinak svět skončí.\nOn byl plný sám sebe. V tobě místo je."),

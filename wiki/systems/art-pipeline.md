@@ -25,7 +25,10 @@ Styles are saved with `comfy_styles`; they live per PC in `Documents/ComfyWorkfl
 - Do **not** use `darkfantasy` for cards (chunky 3D look, the old style being replaced).
 - Describe distinct characters concretely (age, hair, scars, clothing) – generic descriptions give clones.
 
-### Variety – every card must be recognisable at a glance (user, 2026-11-19)
+### Same character in every picture
+Use `python -X utf8 tools/obraz_ref.py <job.json>`: reference 1 is the scene to edit, reference 2 the character's portrait; the prompt says which person to redraw exactly as in picture 2. Never describe a known character from memory, that is how Sinister once became a knight. Selection and install: `python -X utf8 tools/revize_nasad.py <key>=<variant>` (record in `tools/art_batches/revize/vyber.json`). Do not queue krea and Qwen jobs at the same time, the GPU then swaps models. Fixed looks: [[systems/story-canon]].
+
+## Variety – every card must be recognisable at a glance (user, 2026-11-19)
 Feedback from players: the new arts look great, but in the game they are hard to tell apart – same dark teal background, a dark figure in the middle doing something. Rules for every new or regenerated art:
 - **Fewer figures, more objects.** Prefer a macro / still life of the key object when it tells the card (Jed = poison flask, Hod cihlou = hand with a brick). A figure only when the person *is* the card (Ogr, Berserk, Odstřelovač).
 - **Vary the framing:** extreme close-up / macro, close-up portrait, medium shot, wide shot, top-down, low angle, silhouette against light. Do not repeat the framing of the cards most often seen next to it.
@@ -51,7 +54,7 @@ Feedback from players: the new arts look great, but in the game they are hard to
    - where it looks better (e.g. Silný úder): `comfy_edit` relight first – *"Relight the scene: add a warm rim light along the edges of the <character> and a soft warm key light on <face, hands, …>, so the figure clearly stands out from the darker background. Keep the background dark and moody and keep the original color palette (dark teal and charcoal tones…). Keep the exact composition, characters, poses, painting style and brushwork unchanged."* (`enhance` false, `output_size` 512x512), then `comfy_art_light` with `blend_image` = that result (`blend` 0.8).
    - Do not use `blend_image` to tone down a *local* edit (e.g. weaker glowing eyes): the Qwen output is not pixel-aligned with the original and the mix looks blurry/doubled (Náhlá smrt). Ask Qwen for the milder effect instead („soft, subtle glow, not too bright"). Quantities: „add a few more, about ten" – „many more" overdoes it.
    - Without the palette sentence Qwen tends to repaint skies orange. img2img re-generation (krea, denoise 0.35) does not help (tested). A mask-only brightening („D2") looks cut-out – rejected.
-4. Save as `app/src/main/res/drawable/art_<name>.png` (512×512) and a server thumbnail `server/art/art_<name>.webp` 80×112 (centre crop of the square, same processing).
+4. Save as `app/src/main/res/drawable/art_<name>.webp` (512×512, quality 90; game graphics are WebP, never PNG – after a tool that saves PNG run `python tools/png_webp.py`) and a server thumbnail `server/art/art_<name>.webp` 80×112 (centre crop of the square, same processing).
 5. `CardPresentation.kt`: square arts use `artScale = 0.80f` and no `artBiasY`.
 6. Log the card in `wiki/log.md` (what it shows, chosen variant, what was fixed).
 
@@ -101,7 +104,7 @@ gamma 0.80 → S-curve around 0.45 (×1.18) → saturation ×1.15 → elliptical
 
 ## Castle sets and damage stages
 A castle and its wall form one set (`CastleSets.kt`). Every building has five stages on the same square canvas (intact, cracked, broken, ruin, rubble).
-1. Put the intact building to `res/drawable/<id>.png` (460 px high; castle gate towards the right, wall nearer end on the left) and add the pair to `SETS` in `tools/castle_damage.py`.
+1. Put the intact building to `res/drawable/<id>.webp` (460 px high; castle gate towards the right, wall nearer end on the left) and add the pair to `SETS` in `tools/castle_damage.py`.
 2. `python tools/castle_damage.py gen <id>` (two variants per stage, about 15 s each), then `sheet` and pick variants in `tools/art_batches/castle_damage_pick.json` (default 1). Run one process at a time; background removal alternating with generation swaps big models and is slow.
 3. `python tools/castle_damage.py build` writes `drawable-nodpi/<id>_dmg0-4.webp` and `CastleDamageData.kt` (do not edit by hand).
 4. Add the set to `CastleSets.kt`, texts and the server whitelists.

@@ -2534,6 +2534,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         gameEndJob = gameScope.launch(crashHandler) {
             kotlinx.coroutines.delay(1750L)
             BattleFxClock.awaitEnd()   // výsledek až po dopadu poslední karty
+            if (result.isPlayerWin() && !LanguageManager.campaignStory(opp?.id.orEmpty())?.lines.isNullOrEmpty()) delay(BOSS_LAST_WORDS_MS)   // poslední slova bosse
             if (result.isPlayerWin()) SoundManager.playWin() else SoundManager.playLose()
             gameOver.value = result
             gameEndPending.value = false

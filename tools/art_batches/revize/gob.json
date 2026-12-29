@@ -1,0 +1,113 @@
+{
+ "uvod_thodos_2": {
+  "ref": [
+   "uvod_thodos_2",
+   "thodos_rybar"
+  ],
+  "p": "Edit image 1. The fisherman who drags the net is now exactly the man from image 2: the same weathered face, the same short grey stubble beard, the same dark wet green-black oilskin hood and coat. His face is visible under the hood. Keep the beach, the wrecked ship, the net, the person in the black cloak lying in the net, the composition and the light of image 1 unchanged."
+ },
+ "uvod_thodos_4": {
+  "ref": [
+   "uvod_thodos_4",
+   "thodos_knez"
+  ],
+  "p": "Edit image 1. The priest sitting on the right is now exactly the man from image 2: the same face, the same short black hair, the same neat full black beard, the same smug smile, the same purple robe with the white collar band and white trim. Keep the table, the candle, the bowl, the dark room, the hooded person in the plain black cloak with the glowing violet palm, the composition and the light of image 1 unchanged."
+ },
+ "sc_u_gob_scout_1": {
+  "ref": [
+   "sc_u_gob_scout_1",
+   "goblin_pruzkumnik"
+  ],
+  "p": "Edit image 1. The goblin on the path is now exactly the goblin from image 2: the same long nose, tousled straw-blond hair, big pointed ears with orange inside, dark vest with a backpack and bedroll, brass spyglass and small lantern hanging on his belt. He stands on the path and wears one single oversized black boot on his left foot, the right foot is bare. Keep the cave, rocks, bushes, the hooded person in the plain black cloak on the left, the composition and the light of image 1 unchanged."
+ },
+ "sc_u_gob_scout_2": {
+  "ref": [
+   "sc_u_gob_scout_2",
+   "goblin_pruzkumnik"
+  ],
+  "p": "Edit image 1. The dancing goblin is now exactly the goblin from image 2: the same long nose, tousled straw-blond hair, big pointed ears with orange inside, dark vest with a backpack and bedroll. He grins widely, hops on his bare right foot, lifts his left leg and proudly points at the one oversized black boot on it. Keep the cave, rocks, bushes, the hooded person in the plain black cloak on the left, the composition and the light of image 1 unchanged."
+ },
+ "sc_bash_2": {
+  "ref": [
+   "sc_bash_2",
+   "thodos_bash"
+  ],
+  "p": "Edit image 1. The warrior standing in the circle of fire is now exactly the man from image 2: the same ragged red cloth hood and red cape over his head and shoulders, bare muscular arms wrapped in bandages, dark leather armor, and the same tall pointed kite shield painted red with cracked paint. No helmet, no spikes, no round shield. Keep the ring of fire, the cave garden with flowers and pond, the hooded person in the plain black cloak on the left, the composition and the light of image 1 unchanged."
+ },
+ "mezihra_denik": {
+  "ref": [
+   "mezihra_denik",
+   "thodos_bash"
+  ],
+  "p": "Edit image 1. Replace the round shield and the red helmet lying on the ground by the tall pointed kite shield with cracked red paint from image 2 and a crumpled ragged red cloth hood with cape lying next to it. No helmet, no round shield. Keep the cave, the campfire, the crowd with torches outside the entrance, the hooded person in the plain black cloak reading the old diary, the composition and the light of image 1 unchanged."
+ },
+ "sc_domobrana_1": {
+  "ref": [
+   "sc_domobrana_1",
+   "thodos_domobrana"
+  ],
+  "p": "Edit image 1. The militia man who reads the long parchment is now exactly the man from image 2: the same riveted kettle helmet with a wide brim shading his eyes, the same reddish-brown beard, the same ochre yellow quilted padded gambeson, a halberd leaning on his shoulder. The men behind him wear the same kettle helmets and ochre gambesons. No plate armor, no pointed helmets. Keep the open wooden palisade gate, the hooded person in the plain black cloak seen from behind, the composition and the light of image 1 unchanged."
+ },
+ "sc_u_gob_guard_2": {
+  "ref": [
+   "sc_u_gob_guard_2",
+   "thodos_domobrana"
+  ],
+  "p": "Edit image 1. The militia man bending over the parchment is now exactly the man from image 2: the same riveted kettle helmet with a wide brim, the same reddish-brown beard, the same ochre yellow quilted padded gambeson. He tilts his head to read the parchment that he holds upside down. The men behind him wear the same kettle helmets and ochre gambesons. No plate armor, no pointed helmets. Keep the open wooden palisade gate, the hooded person in the plain black cloak seen from behind, the composition and the light of image 1 unchanged."
+ },
+ "sc_kral_1": {
+  "ref": [
+   "sc_kral_1",
+   "goblin_kral"
+  ],
+  "p": "Edit image 1. The goblin king on the throne is now exactly the goblin king from image 2: the same face, the same golden crown, the same silver plate shoulder armor and red royal cape. The throne is made of the big wooden ship steering wheel as in image 1. The picture fills the whole frame down to the bottom edge: rough cave floor with scattered gold coins and boots in the foreground instead of the empty dark strip. Keep the cave, the two torches, the bowing goblins on both sides and the light of image 1."
+ },
+ "sc_kral_2": {
+  "ref": [
+   "sc_kral_1",
+   "goblin_kral"
+  ],
+  "p": "Edit image 1. The goblin king from image 2, with the same face, golden crown, silver plate shoulder armor and red cape, has just tumbled down from his throne: he sits on the cave floor in front of the throne, dazed, legs spread, the crown slipped over one eye, one single black leather boot in his hand which he holds out to the viewer. The throne behind him, made of a big wooden ship steering wheel, is empty. The goblins on both sides stare in shock. The picture fills the whole frame down to the bottom edge with rough cave floor and scattered gold coins. Keep the cave, the two torches and the light of image 1."
+ },
+ "sc_rybar_1": {
+  "ref": [
+   "sc_rybar_1",
+   "thodos_rybar"
+  ],
+  "p": "Edit image 1. The fisherman is now exactly the man from image 2: the same older weathered face with deep wrinkles, the same short grey stubble beard, the same dark wet green-black oilskin hood and coat, leather apron. He holds out his open hand and has the big rusty hook in the other hand. Keep the pier, the stormy sea, the sailing ship, the hooded person in the plain black cloak seen from behind, the composition and the light of image 1 unchanged."
+ },
+ "sc_u_gob_fisher_2": {
+  "ref": [
+   "sc_u_gob_fisher_2",
+   "thodos_rybar"
+  ],
+  "p": "Edit image 1. The fisherman is now exactly the man from image 2: the same older weathered face with deep wrinkles, the same short grey stubble beard, the same dark wet green-black oilskin hood and coat, leather apron. He spreads a fishing net between his hands, ready to throw it. Keep the pier, the stormy sea, the sailing ship, the hooded person in the plain black cloak seen from behind, the composition and the light of image 1 unchanged."
+ },
+ "sc_knez_1": {
+  "ref": [
+   "sc_knez_1",
+   "thodos_knez"
+  ],
+  "p": "Edit image 1. The priest behind the well is now exactly the man from image 2: the same face, short black hair, neat full black beard, purple robe with white collar band, broad white V-shaped trim on the chest and wide sleeves with white hems. He raises both arms like a choir conductor. Keep the church, the singing villagers, the stone well, the hooded person in the plain black cloak on the left, the composition and the light of image 1 unchanged."
+ },
+ "sc_u_gob_priest_2": {
+  "ref": [
+   "sc_u_gob_priest_2",
+   "thodos_knez"
+  ],
+  "p": "Edit image 1. The priest behind the glowing green well is now exactly the man from image 2: the same face, short black hair, neat full black beard, purple robe with white collar band, broad white V-shaped trim on the chest and wide sleeves with white hems. He raises both arms and smiles. Keep the church, the villagers with softly glowing green eyes, the green light from the well, the hooded person in the plain black cloak on the left, the composition and the light of image 1 unchanged."
+ },
+ "mezihra_hospoda_2": {
+  "ref": [
+   "mezihra_hospoda_1"
+  ],
+  "p": "The same tavern late at night: the innkeeper is gone, all candles are blown out, the room is dark and cold, empty bowl on the bar. The painting on the wall stays exactly the same, the hooded figure in the painting has only two small faint green eyes deep in the black hood, and a very weak green shimmer falls from the painting on the floor. The hooded person in the plain black cloak stands in front of it. Keep the camera angle, furniture, frame and composition unchanged."
+ },
+ "mezihra_studna": {
+  "ref": [
+   "mezihra_studna",
+   "mezihra_draunn"
+  ],
+  "p": "Edit image 1. The hooded person on the ship now wears the plain clean black hooded cloak exactly like the person in image 2: pure black, intact, no holes, no torn edges, no green cloth. Keep the island, the kneeling villagers around the well with the green light, the sea, the boat, the open diary, the lantern and the composition of image 1 unchanged."
+ }
+}

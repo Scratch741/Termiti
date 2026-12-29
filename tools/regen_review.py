@@ -37,7 +37,7 @@ def main(batches):
         for b in batches:
             paths += sorted(glob.glob(os.path.join(GEN, art, f'{art}_{b}_v*.png')),
                             key=lambda p: int(p.rsplit('_v', 1)[1].split('.')[0]))
-        old = (glob.glob(os.path.join(DRAW, art + '.png')) + glob.glob(os.path.join(DRAW, art + '.jpg')) +
+        old = (glob.glob(os.path.join(DRAW, art + '.webp')) + glob.glob(os.path.join(DRAW, art + '.jpg')) +
                glob.glob(os.path.join(DRAW, art + '.webp')))
         rows.append((it.get('title', art), art, old[0] if old else None, paths))
     def cell(it):

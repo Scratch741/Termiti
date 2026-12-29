@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,6 +48,29 @@ fun CampaignLocationScreen(
     onDebugWin: (CampaignOpponent) -> Unit
 ) {
     var intro by remember(location.id) { mutableStateOf<CampaignOpponent?>(null) }   // otevřený úvod s příběhem
+    val strings = LocalStrings.current
+    // Úvod lokace: poprvé sám, pak jen tlačítkem Příběh i s mezihrami, které už hráč zažil
+    val arrival = LOCATION_INTROS[location.id]
+    var arriving by remember(location.id) { mutableStateOf(arrival != null && !CampaignManager.isSeen("uv_${location.id}")) }
+    var story by remember(location.id) { mutableStateOf(false) }
+    if (arriving && arrival != null) {
+        CampaignStoryScreen(arrival.title(), arrival.pages()) { CampaignManager.markSeen("uv_${location.id}"); arriving = false }
+        return
+    }
+    // Mezihra, která po výhře nestihla proběhnout (hra zavřená na výsledku)
+    var missed by remember(location.id) { mutableStateOf(location.opponents.filter { CampaignManager.isDefeated(it.id) }.firstNotNullOfOrNull { CampaignManager.pendingInterlude(it.id) }) }
+    missed?.let { m ->
+        key(m.id) { CampaignStoryScreen(m.title(), m.pages()) {
+            CampaignManager.markSeen("mz_${m.id}")
+            missed = location.opponents.filter { CampaignManager.isDefeated(it.id) }.firstNotNullOfOrNull { CampaignManager.pendingInterlude(it.id) }
+        } }
+        return
+    }
+    val chapters = storyChapters(location)
+    if (story) {
+        StoryReplay(chapters.map { it.title() to it.pages() }) { story = false }
+        return
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         LocationBackdrop(location.id)
 
@@ -113,6 +137,10 @@ fun CampaignLocationScreen(
             }
 
             MenuBack(H, onBack = onBack)
+            if (chapters.isNotEmpty()) ObsButton(
+                strings.campaignStoryBtn, Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = H * 0.045f).width(96.dp).height(34.dp),
+                fontSize = 12.sp
+            ) { story = true }
         }
         intro?.let { o -> CampaignIntro(o, onFight = { intro = null; onOpponentSelected(o) }, onDismiss = { intro = null }, onDebugWin = { intro = null; onDebugWin(o) }) }
     }
@@ -146,6 +174,8 @@ private fun OpponentCard(
 
     // Záře podle stavu: poražen / na řadě / zamčený. Kreslí se PŘED alpha,
     // aby ji ztmavení zamčené karty neztlumilo.
+    // Poslední boss je do té doby jen hlas z balkonu: jméno a tvář by prozradily zvrat příběhu
+    val veiled = !unlocked && opponent.id == CampaignData.FINAL_BOSS
     val glowColor = when {
         defeated -> GlowCleared
         unlocked -> GlowInProgress
@@ -183,7 +213,7 @@ private fun OpponentCard(
 
         // ── Vrstva 1: art soupeře přes celé art okno (jako u herních karet) ──
         OpponentCardArt(
-            avatar   = opponent.cardArt ?: opponent.avatar,
+            avatar   = if (veiled) "temny_hlas" else opponent.cardArt ?: opponent.avatar,
             artH     = artH,
             modifier = Modifier.align(Alignment.TopStart),
             live     = unlocked
@@ -246,7 +276,7 @@ private fun OpponentCard(
         // ── Vrstva 3: jméno – zakřivený text na stejném místě jako u karet ────
         // Stejné umístění jako u panelu lokace: 220 dp / 12 sp → baseline 135,0 dp.
         ArcCardName(
-            name         = opponent.displayName,
+            name         = if (veiled) LocalStrings.current.campaignVoiceName else opponent.displayName,
             modifier     = Modifier
                 .align(Alignment.TopStart)
                 .offset(y = 110.dp)
@@ -278,7 +308,7 @@ private fun OpponentCard(
                 // Odměna je jen za první poražení – po vyplacení zmizí a popis dostane její řádek
                 val rewarded = CampaignManager.isRewarded(opponent.id)
                 Text(
-                    opponent.displayDescription,
+                    if (veiled) LocalStrings.current.campaignVoiceDesc else opponent.displayDescription,
                     color      = Color(0xFFDDD0B0),
                     fontSize   = 8.5.sp,
                     textAlign  = TextAlign.Center,

@@ -22,7 +22,7 @@ def bojiste(src):
 def uloz(src, jmeno):
     if jmeno.startswith('castle_background'): im = bojiste(src)
     else:
-        im = Image.open(src).convert('RGB'); vel = (512, 512) if jmeno.startswith('art_boss') else (1344, 768) if jmeno.startswith(('sc_', 'mezihra_')) else (496, 496)
+        im = Image.open(src).convert('RGB'); vel = (512, 512) if jmeno.startswith('art_boss') else (1344, 768) if jmeno.startswith(('sc_', 'mezihra_', 'uvod_', 'pribeh_synove')) else (496, 496)
         if vel[0] > 1000: im = pruhy(im)
         if im.size != vel: im = im.resize(vel, Image.LANCZOS)
     im.save(OUT + jmeno + '.webp', quality=88, method=6); print(jmeno, im.size, os.path.getsize(OUT + jmeno + '.webp') // 1024, 'kB', flush=True)

@@ -368,6 +368,11 @@ fun GameScreen(
                     remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null
                 ) { SoundManager.playMenuTap(); showOppInfo = true }
             )
+            // Repliky bosse kampaně: bublina pod jeho portrétem, hru nezdrží
+            if (campaignOpponent != null && !reviewMode && tutorialStep == null) BossTalkBubble(
+                campaignOpponent.id, viewModel, talking = !isMulligan && gameOver == null,
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 112.dp)
+            )
             ArenaMenuButtons(
                 onMenu = {
                     when {

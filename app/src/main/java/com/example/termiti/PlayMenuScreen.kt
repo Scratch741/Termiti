@@ -62,7 +62,7 @@ fun PlayMenuScreen(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            ModeTile(s.campaign, s.modeCampaignHint, R.drawable.castle_background_gehenna, tileW, tileH, { rules = s.campaign to s.rulesCampaign }, onCampaign)
+            ModeTile(s.campaign, s.modeCampaignHint, R.drawable.kampan_trun, tileW, tileH, { rules = s.campaign to s.rulesCampaign }, onCampaign)
             ModeTile(s.ownDeck, s.modeConstructedHint, R.drawable.art_rada_hradby, tileW, tileH, null, onOwnDeck)
             ModeTile(s.modeSuperRandom, s.modeSuperRandomHint, R.drawable.art_nestabilni_vir, tileW, tileH, null, onSuperRandom)
             ModeTile("ROGUELIKE", s.modeRoguelikeHint, R.drawable.art_nahla_smrt, tileW, tileH, { rules = "ROGUELIKE" to s.rulesRoguelike }, onRoguelike)

@@ -1,0 +1,43 @@
+{
+ "o": {
+  "kan_servant": {
+   "after": [
+    "„Díky tobě máme konečně cestu ven, hahaha!“ Zeď za služebníkem se zřítí. Za ní vede městská stoka a někde v ní někdo zedničí.",
+    "\"Thanks to you we finally have a way out, hahaha!\" The wall behind the servant collapses. Behind it runs the city sewer, and somewhere in there someone is laying bricks."
+   ]
+  },
+  "kan_rotter": {
+   "before": [
+    "Čistič kanálů posvítí lampou do stoky, ale sám dál nejde. Hnilák si tam tři dny boural cestu ven. Pak zjistil, že venku je světlo, a začal ji zazdívat. Z díry za ním táhne teplo.",
+    "The sewer cleaner shines his lamp into the drain but goes no further. For three days the Rotter dug his way out in there. Then he found out there was light outside and began walling it up. Warm air blows from the hole behind him."
+   ],
+   "scene": [
+    [
+     "„Hlídám to tu. Odsud.“",
+     "\"I'm guarding this. From here.\""
+    ],
+    [
+     "Nejdřív boural. Teď zdí.",
+     "First he tore it down. Now he builds."
+    ],
+    [
+     "Vyrušit ho byla chyba.",
+     "Disturbing him was a mistake."
+    ]
+   ]
+  },
+  "kan_sabatha": {
+   "after": [
+    "Lahvičky popraskají a zelená mlha se ti otočí kolem prstů. Tuhle sílu znáš. Patřila Sinisterovi. Pak se stočí do tunelu, pořád jedním směrem. Něco si ji přitahuje.",
+    "The vials burst and the green mist curls around your fingers. You know this power. It belonged to Sinister. Then it drifts down the tunnel, always the same way. Something is drawing it in."
+   ]
+  },
+  "cit_spectral": {
+   "after": [
+    "Zazvoní a kostlivci odejdou na přestávku. Spektrál zalistuje v třídní knize a prst mu zůstane u písmene S. „Sinister. Nejlepší žák, jakého jsem kdy měl. Ve dne. V noci kouzlil někdo jiný.“ Knihu zaklapne. „Ten portál do pekla je z jeho sešitu.“",
+    "The bell rings and the skeletons leave for their break. Spectral leafs through the class register and his finger stops at the letter S. \"Sinister. The best pupil I ever had. By day. At night, someone else was casting.\" He snaps the book shut. \"That portal to hell came out of his notebook.\""
+   ]
+  }
+ },
+ "m": {}
+}

@@ -214,3 +214,14 @@ Stejný balíček s `hry150` + `kritik150`: **75,5 ± 1,3 %** (4056 her, 3,6 s n
 - **Měření na Serveru** (od 2026-12-28): `smycka4.js` dává PC jménem `MERI` (výchozí Server) vlastní úlohu v `uloha_<jméno>.json`, ostatní dál sbírají hry z `uloha.json`. Měří se pořád dokola nejnovější síť, šest soubojů po `SM`=60 s, a učení se kvůli tomu nezastavuje. Měřené sítě jsou `nets/mer_ted.json` a `mer_nej.json`. Nová nejlepší musí být lepší o 1,5násobek chyby, protože se měří mnohem častěji. Když Server není připojený, měří se tady každých 5 kroků jako dřív. Po násilném zastavení smaž zbylý `uloha_Server.json`, jinak Server nedostane jinou práci.
 - **Chyba nastavení, opraveno 17:20:** `smycka4.js` nepředávala brzdu kritika z dřívějších běhů (`EPV=1 LRV=1e-4 EP=3`), takže si hry pamatoval a chyba na nových rostla 0,55 → 0,88 během 5 kroků. Zkouška na odložených hrách: staré nastavení 0,750, opravené 0,559. Běh začal znovu od kroku 0. Hlídat `chyba kritika` v `kroky.txt`, má zůstat kolem 0,55.
 - Do aplikace nic nejde samo: po výběru sítě spustit `telefon.js <rada> <kritik>`.
+
+## Noc 28.–29. 12. 2026 (posilované učení rady, 187 kroků)
+
+Doom sbíral hry, Server měřil, hlavní PC učil (`smycka4.js`). Výsledná síť je krok 187 (zatím mimo `nets/`, v aplikaci je dál `hry150n`). Nezávislé měření novými hrami na hlavním PC, samotná síť bez prohledávání:
+
+| Krok 187 proti | stejný balíček | super náhodný | nová karta |
+|---|---|---|---|
+| `hry150n` (nynější Mistr) | 53,1 ± 0,5 % | 55,1 ± 0,8 % | 53,6 ± 0,5 % |
+| AI podle pravidel (`hra`) | 68,6 ± 0,3 % | 74,6 ± 0,6 % | 61,4 ± 0,4 % |
+
+Porovnání s „nejlepší" (kolem 50–51 %) pokrok podhodnocuje, protože se nejlepší síť v noci šestkrát posunula. Se zrychleným prohledáváním jako v telefonu zatím neměřeno.

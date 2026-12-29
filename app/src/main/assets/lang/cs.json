@@ -472,6 +472,9 @@
     "questSwapOnce": "Místo něj přijde jiný. Vyměnit jde jen jeden quest denně.",
     "questDebugFinish": "Splnit questy",
     "questDebugNew": "Nové questy",
+    "campaignDebugForget": "Zapomenout postup kampaně",
+    "campaignDebugForgetSure": "Opravdu? Klepni znovu",
+    "campaignDebugForgetDone": "Hotovo, kampaň začíná znovu",
     "campaignDebugWin": "DEBUG: výhra",
     "questCompletedNotif": "Quest splněn",
     "questCompletedHint": "Odměnu si vyzvedni v profilu",
@@ -690,6 +693,8 @@
     "campaignLocked": "Zamčeno",
     "campaignDefeated": "Poražen",
     "campaignOppLocked": "Zamčen",
+    "campaignVoiceName": "Temný hlas",
+    "campaignVoiceDesc": "Dívá se z balkonu a tleská. Zatím.",
     "storyBuildWin": "Výhra stavbou: hrad %s / soupeř %s",
     "storyNoBuildWin": "Stavbou nevyhraješ · soupeř ano, hradem %s",
     "storyStartHand": "Začínáš s %s kartami",
@@ -785,15 +790,12 @@
     "presetAuras": "Aury",
     "presetCurses": "Kletby",
     "presetAttacker2": "Útočník2",
-    "campaignPrologueTitle": "Ztroskotání",
-    "campaignPrologue1": "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ celé lodi se na břeh dostane jediný člověk: ty.",
-    "campaignPrologue2": "Paměť je pryč. Zůstal plášť, mokré boty a znamení v dlani, které slabě svítí.\nKaždý, koho porazíš, ho rozsvítí o něco víc.",
     "campaignEpilogueTitle": "Temný pán",
-    "campaignEpilogue1": "Moc nemá pána. Trhá oblohu, láme hory a zapaluje vesnice.\nTenhle pohled znáš. Takhle hořel i tvůj domov.",
-    "campaignEpilogue2": "Tarkan natáhne hodiny a nad mořem se znovu otevře fialová trhlina. Cesta domů.\nRahovarth ti lhal, ale dvě věci řekl správně. Někdo ji musí převzít. Jinak svět skončí.\nOn byl plný sám sebe. V tobě místo je.",
-    "campaignEpilogue3": "Dáš jí všechno, co se ti vrátilo: přístav, hlasy z paluby, vlastní jméno.\nOtevřeš náruč. A tma, celá tma světa, přijde domů.",
-    "campaignEpilogue4": "Erwin najde před zavřenou branou syna v cizím plášti a vzkaz bez podpisu: „Vše ho mrzí. Celou dobu ho ovládal Baal.“\n„Kdybych to jen věděl…“ zašeptá král. „Budiž mu země lehká.“",
-    "campaignEpilogue5": "Pekelné brány se zavřou zevnitř. Na trůnu z černých krystalů sedí někdo, kdo svět dokáže zničit. A hlídá, aby to nikdo neudělal.\nSvět se bojí Temného pána. Děti si to pletou na Temného mága. A ty je necháš.",
+    "campaignEpilogue1": "Moc nemá pána. Trhá oblohu, láme hory a zapaluje vesnice.\nSinister je mrtvý, a hoří to stejně. Takhle hořel i tvůj domov.\n„A Rahovarth?“ zeptá se Tarkan. Ukážeš na popel.",
+    "campaignEpilogue2": "Tarkan natáhne hodiny a nad mořem se znovu otevře fialová trhlina. „Zpátky na začátek. Tentokrát to vyjde,“ prosí. Pak uvidí, jak se díváš na oblohu. „Ne. Tu stránku v Drakharu jsem psal pro bratra. Ne pro tebe.“\nJenže na začátku zase čeká útes a na konci tahle obloha. Moc se nedá zničit, jen přelít. Rahovarth ji neunesl. V tobě místo je.",
+    "campaignEpilogue3": "Uděláš jí místo. Pustíš všechno, co se ti vrátilo: přístav, hlas z mola, vlastní jméno. I tvář mága, který to jméno volá.\nOtevřeš náruč. Znamení v dlani zhasne. A tma, celá tma světa, přijde domů.",
+    "campaignEpilogue4": "Před pekelnou branou najde Erwin oba syny. Toho, kterého oplakal, živého. Toho, kterého chtěl zabít, mrtvého. Někdo ho vynesl ven a přikryl černým pláštěm. „Vše ho mrzí,“ vyřídí Tarkan. „Celou dobu ho ovládal Baal.“\n„Kdybych to jen věděl…“ zašeptá král. „Budiž mu země lehká.“ Domů ho odnesou spolu.",
+    "campaignEpilogue5": "Pekelné brány se zavřou zevnitř. Na trůnu z černých krystalů sedí někdo, kdo svět dokáže zničit. A hlídá, aby to nikdo neudělal. Tenhle obraz tehdy Prorok zakryl dlaní.\nSvět se bojí Temného pána. Děti to komolí na Temného mága. A ty je necháš.\nNa prahu brány leží malý lávový orb. Každou zimu ho někdo přijde zahřát.",
     "campaignAccept": "Přijmout",
     "campaignScene": "Scénka",
     "campaignContinue": "Pokračovat",
@@ -1939,7 +1941,7 @@
     },
     "loc_dwarves": {
       "name": "Dominor",
-      "desc": "Město ve skále, prázdná cela a král, který nemluví o synovi."
+      "desc": "Město ve skále. Prorok tu na tebe prý čeká."
     },
     "loc_draunn": {
       "name": "Draunn",
@@ -1951,7 +1953,7 @@
     },
     "loc_komnaty": {
       "name": "Komnaty zla",
-      "desc": "Sinister si tu vyráběl kamarády. A pak je zamkl."
+      "desc": "Někdo si tu vyráběl kamarády. A pak je zamkl."
     },
     "loc_dragon": {
       "name": "Gehenna",
@@ -1967,7 +1969,7 @@
     },
     "loc_exatram": {
       "name": "Exatram",
-      "desc": "Svět za Tarkanovým portálem. Kdysi ho tu vítali."
+      "desc": "Svět za cizím portálem. Kdysi tu rádi vítali hosty."
     },
     "loc_sin": {
       "name": "Síň smrti",
@@ -1975,7 +1977,7 @@
     },
     "loc_portal": {
       "name": "Jiná dimenze",
-      "desc": "Portál, který tu včera nebyl. Něco z druhé strany klepe."
+      "desc": "Portál, který tu včera nebyl. To klepání je slyšet až k tvému trůnu."
     }
   },
   "campaignOpponents": {
@@ -1984,71 +1986,129 @@
       "short": "Průzkumník",
       "title": "Drzý rváč",
       "desc": "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
-      "before": "Moře tě vyplivlo na břeh bez jména i bez vzpomínek. Nad tebou stojí goblin a zouvá ti levou botu. „Nic osobního,“ ujistí tě. „Pravou už mám.“",
-      "after": "Goblin padne a z jeho stínu vyteče pramínek tmy. Vsákne se ti do dlaně jako voda do písku. Nebolí to. Právě to je na tom zvláštní."
+      "before": "Mezi skalami ti do cesty skočí goblin a dupne si tvojí levou botou. „Nic osobního,“ ujistí tě. „Stály na zápraží úplně samy. Pravou už má král.“",
+      "after": "Goblin padne a z jeho stínu vyteče pramínek tmy. Vsákne se ti do dlaně jako voda do písku. Nebolí to. Právě to je na tom zvláštní.",
+      "scene": [
+        "Ráno. Cesta k jeskyni. Ta bota ti je povědomá.",
+        "„Padne jak ulitá!“"
+      ],
+      "lines": [
+        "Stůj rovně, ať vidím, co máš po kapsách!",
+        "Hehe! To byla ta bota!",
+        "Au! Nic osobního, říkal jsem!",
+        "Dobře, dobře! Vem si aspoň tu levou!",
+        "Bratránku! Sem! Má kapsy!"
+      ]
     },
     "gob_looter": {
       "name": "Goblin Drancovač",
       "short": "Drancovač",
       "title": "Mistr nepořádku",
       "desc": "Drancuje vesnice a pak se diví, proč ho nikdo nemá rád.",
-      "before": "Drancovač obral celou posádku. Ví o ní víc než ty. „Všichni měli stejný plášť,“ přehrabuje se v pytli. „Jen v tom tvém ještě někdo je.“",
-      "after": "„Tvůj je třináctý,“ přepočítá Drancovač pláště na prstech. Pak ještě jednou. Víc prstů nemá. „Vesnice vždycky pošle dalšího.“",
+      "before": "Drancovač sedí ve vraku, který tu leží mnohem déle než ten tvůj, a přehrabuje se v pytli. „V jeskyni nic není,“ mávne rukou. „Jen Bash. A ten si pořád něco píše.“ Pak si všimne tvého pláště. „Zato tohle by se nosilo.“",
+      "after": "„Netvor? Bash?“ diví se Drancovač ze země a sbírá po písku lžíce. „Nám nikdy nic neudělal. To jen ve vesnici se o něm mluví potichu.“",
       "scene": [
-        "Dvanáct plášťů. Nikdo si pro ně už nepřijde."
+        "„Lžíce, lžíce, kompas…“",
+        "„…a tohle ještě chodí.“"
+      ],
+      "lines": [
+        "Hezký plášť. Kolik v něm toho je?",
+        "To si píšu do pytle!",
+        "Pozor na ty lžíce!",
+        "Vrátím ti kompas! Stejně ukazuje dolů.",
+        "Všechno ven! Pak se to roztřídí!"
       ]
     },
     "gob_bash": {
       "name": "Bash",
       "title": "Netvor z jeskyně",
       "desc": "Ohnivý kruh, štít a špatná pověst.",
-      "before": "Kolem Bashe plane ohnivý kruh a jeho stín má špatný tvar. Vesničané říkali, že je to netvor. Neříkali, že umí mluvit. „Taky tě napřed nakrmili?“",
+      "before": "Kolem Bashe plane ohnivý kruh a jeho stín má špatný tvar. Vesničané říkali, že je to netvor. Neříkali, že umí mluvit. „Tak tebe poslali. Řekli ti aspoň proč?“",
       "after": "„Thodos je celý prokletý, pamatuj na má slova.“ Kletba z Bashe opadne a na zemi leží obyčejný člověk. Vedle něj deník. Pramínek tmy se ti vsákne do dlaně. Druhý odpluje jinam.",
       "scene": [
         "Vesničané ti svítí na cestu. Dál než ke vchodu nejdou.",
         "„Zpropadení uctívači Sinistera!“"
+      ],
+      "lines": [
+        "Neměl sem nikdo chodit. Teď tě budu muset zabít!",
+        "Tohle nejsem já. To ta kletba!",
+        "Zpropadení uctívači Sinistera!",
+        "Ještě jednou. Už to skoro pustilo.",
+        "Ustup od ohně! Já to neovládám!"
       ]
     },
     "gob_guard": {
       "name": "Domobrana",
       "title": "Bez rozkazu ani krok",
       "desc": "Schovává se za palisádou a čeká na rozkaz.",
-      "before": "Domobrana zírá na stržené plachty a listuje v rozkazech. „Kdyby se někdo vrátil z jeskyně…“ Obrátí stránku. Další je prázdná.",
-      "after": "„Nikdo se ještě nevrátil,“ omlouvá se Domobrana ze země. „Nevěděli jsme, co se dělá potom.“",
+      "before": "Domobrana hlídá bránu a listuje v rozkazech. „Kdo zabije netvora, dostane lístek. To tu mám.“ Pak si všimne, co neseš pod paží. „Ale kdo přinese i jeho deník…“ Obrátí stránku. Další je prázdná. „Tak ho radši zabavím.“",
+      "after": "„Na deník žádný rozkaz není,“ omlouvá se Domobrana ze země. „Nikdo nečekal, že si ho někdo přečte.“",
       "scene": [
-        "„Na tohle tu nic není.“"
+        "„Na tohle tu nic není.“",
+        "„Zkus to vzhůru nohama.“"
       ],
-      "short": "Domobrana"
+      "short": "Domobrana",
+      "lines": [
+        "Podle bodu tři se teď bojuje.",
+        "Zásah! To je bod sedm.",
+        "Na tohle rozkaz nemáme!",
+        "Kde je tu bod o ústupu?!",
+        "Palisáda! To je bod jedna!"
+      ]
     },
     "gob_king": {
       "name": "Goblin Král",
       "title": "Pán tábora",
       "desc": "Sedí na tvém kormidle a dobrovolně nevstane.",
-      "before": "Tvoje loď leží na mělčině a chybí jí kormidlo. Goblin Král z něj má trůn. „Vesnice na nás vždycky někoho pošle,“ zachechtá se. „Pak ho pošle do jeskyně. A ty jdeš odtamtud? To je novinka.“",
-      "after": "Král se skutálí z trůnu a vrátí ti pravou botu. „My jenom krademe boty,“ zachroptí. „Oni kradou lidi.“ Tlupa odnese kormidlo k lodi a troll ji postrčí do vody.",
+      "before": "Lístek ti nikdo nedal, zbývá tvoje loď. Leží na mělčině bez kormidla, protože z něj má Goblin Král trůn. „Vesnice ti něco slíbila?“ zachechtá se. „Tak vítej do klubu. Já mám aspoň trůn.“",
+      "after": "Král se skutálí z trůnu a vrátí ti pravou botu. „My jenom krademe boty,“ zachroptí. „Oni si na všechno špinavé najdou někoho cizího.“ Tlupa vrátí kormidlo, zalátá trup prkny z cizích vraků a troll strčí loď do vody.",
       "scene": [
         "Král ostrova. Na trůnu z tvého kormidla.",
+        "„Pravá. Skoro nenošená.“",
         ""
+      ],
+      "lines": [
+        "Klekni! Nebo si aspoň sedni, tohle je trůn.",
+        "Král bere všechno! I hradby!",
+        "Kormidlo doleva! Doleva!",
+        "Kdo mi drží korunu?!",
+        "Támhle! Ne, to bez bot!"
       ]
     },
     "gob_fisher": {
       "name": "Rybář",
       "title": "Nic tu není zadarmo",
       "desc": "Vytahuje z tvé ruky a zásob, co se mu líbí.",
-      "before": "Rybář tě vytáhl z moře a teď stojí mezi tebou a lodí. „Nic tu není zadarmo,“ řekne skoro smutně. „Vytáhl jsem vás z vody třináct a ještě nikdo nezaplatil.“",
-      "after": "Síť se roztrhne a vypadne z ní dvanáct palubních lístků. Ani jeden není použitý. „Moře dává,“ zamumlá Rybář. „Kněz bere.“",
+      "before": "Mezi tebou a lodí stojí Rybář, který tě vytáhl z moře. „Víš, ke komu se tu modlíme,“ řekne skoro smutně. „Slíbil, že nás peklo ušetří. Když odpluješ, na pevnině se to dozví. To nemůžu dovolit.“",
+      "after": "Síť se roztrhne a vypadne z ní palubní lístek. Ten tvůj, slíbený. Rybář ho měl u sebe celou dobu. „Moře dává, moře bere,“ zamumlá. „Náš dobrodinec už jenom bere.“",
       "scene": [
-        "„Lístek.“"
+        "„Lístek.“",
+        "„A síť je za příplatek.“"
+      ],
+      "lines": [
+        "Všechno má svou cenu. I tenhle přístav.",
+        "To máš za ten lístek.",
+        "Síť zaplatíš taky!",
+        "Potápíme se. Zase.",
+        "Tahle síť ještě drží."
       ]
     },
     "gob_priest": {
       "name": "Kněz",
       "title": "Sbormistr u studny",
       "desc": "Kletby zabalené do zpěvu. Celá vesnice zná text.",
-      "before": "„Vyber si víru, která ti bude nejbližší,“ usměje se Kněz u studny. Na výběr je jedna a visí za ním v životní velikosti. Voda se rozsvítí zeleně a celá vesnice začne zpívat.",
+      "before": "„Vyber si víru, která ti bude nejbližší,“ usměje se Kněz u studny. Na výběr je jedna a visí v každém domě. Voda se rozsvítí zeleně, celá vesnice začne zpívat a tvoje loď se ani nehne.",
       "after": "„On už o tobě ví,“ zašeptá Kněz blaženě. Zelené světlo ve studni se za tebou otočí, jako by si tě chtělo zapamatovat.",
       "scene": [
-        "Prvních šest slok je povinných."
+        "Prvních šest slok je povinných.",
+        "Při sedmé se všichni otočí."
+      ],
+      "lines": [
+        "Zpívej s námi. Slova už znáš.",
+        "Druhá sloka!",
+        "Falešně! Kdo to zpíval falešně?!",
+        "On se dívá… vidíš to světlo?",
+        "A teď refrén! Všichni!"
       ]
     },
     "swp_imp": {
@@ -2058,7 +2118,15 @@
       "before": "Les hoří po kouskách. Imp běhá od stromu ke stromu, v každé ruce jedno uhlí, a píská si.",
       "after": "Z Impa zbude hromádka popela. Druidi ji pečlivě smetou do pytlíku. Prý z ní bude lektvar proti démonům. Chuť nekomentují.",
       "scene": [
-        "„Platí nás od stromu. Za lidi je příplatek.“"
+        "„Platí nás od stromu. Za lidi je příplatek.“",
+        "„Hele. Příplatek.“"
+      ],
+      "lines": [
+        "Za tebe mi dají víc než za dub!",
+        "Hoří! Hoří! Tohle mě baví!",
+        "Tohle v ceníku nebylo!",
+        "Dám ti slevu! Půlku lesa!",
+        "Tohle je prémiová služba!"
       ]
     },
     "swp_necromancer": {
@@ -2066,11 +2134,18 @@
       "title": "Budí, koho nemá",
       "desc": "Kletby, oheň a nebožtíci, kterým se nechce vstávat.",
       "before": "„Hahahahaaaa!“ směje se Nekromancer nad otevřeným hrobem. Je to jeho pátý pokus. Čtyři předchozí stojí za ním a tváří se, že ho neznají.",
-      "after": "Nebožtíci si zase lehnou. „Konečně,“ řekne jeden a přitáhne si hlínu až pod bradu.",
+      "after": "Nebožtíci si zase lehnou. „Konečně,“ řekne jeden a přitáhne si hlínu až pod bradu. „Teď ještě ten král v katakombách,“ zívne druhý. „Budí nás každou noc.“",
       "scene": [
         "",
         "",
         "„Ještě pět minut.“"
+      ],
+      "lines": [
+        "Hahahahaaaa! Vstávat!",
+        "Vidíte? Takhle se to dělá!",
+        "Kdo si zase lehl?!",
+        "Nechte mi tam místo…",
+        "Tohle zaklínadlo umím zpaměti!"
       ]
     },
     "swp_damien": {
@@ -2082,6 +2157,13 @@
       "scene": [
         "„Každý kus této země přetvořím na pekelnou!“",
         ""
+      ],
+      "lines": [
+        "Jak se mi chceš rovnat? Mám moc od samotného Sinistera!",
+        "Hezky to hoří, viď?",
+        "Šlapeš mi po záhonech!",
+        "Ne! Tady už zase něco roste!",
+        "Můj drak! Zalévá ohněm."
       ]
     },
     "swp_nightmare": {
@@ -2091,17 +2173,33 @@
       "before": "Druidi z Handoo čerpali sílu z Měsíční studny celé věky. Teď ji čerpá někdo jiný a je u toho slyšet až nahoru. „My už na to nestačíme,“ přiznají. „A hlavně neumíme plavat.“",
       "after": "Nightmare se rozpustí ve vodě a měsíc se v ní znovu objeví celý. Druidi ti nabídnou doušek. Voda od tvé dlaně tiše ucouvne.",
       "scene": [
-        "„Obsazeno.“"
+        "„Obsazeno.“",
+        "Měsíc nad studnou zhasne."
+      ],
+      "lines": [
+        "Teď uvidíš, co dokážu!",
+        "Srrrk. Výborný ročník.",
+        "Zemři, ty lidská obludo!",
+        "Voda… mi teče… ven!",
+        "Ještě doušek. Neruš."
       ]
     },
     "swp_kukudrap": {
       "name": "Kukudrap",
       "title": "Kuchařka z jeskyně",
       "desc": "Jed, kletby a domácí strava.",
-      "before": "Z hospody se ztratili dva muži a z jeskyně voní polévka. Kukudrap si tě měří okem zkušené kuchařky.",
+      "before": "Z hospody u lesa se ztratili dva muži a z jeskyně voní polévka. Kukudrap si tě měří okem zkušené kuchařky.",
       "after": "„Uvařit tě nejde,“ hudruje Kukudrap. „Chutnáš po zítřku. A lidi jsou plní sebe, to dělá vývar. V tobě je samé místo.“",
       "scene": [
-        "„Na vývar, nebo na řízky?“"
+        "„Na vývar, nebo na řízky?“",
+        "Zevnitř ty dveře otevřít nejdou."
+      ],
+      "lines": [
+        "Neboj, vařím domácí.",
+        "Ještě chvilku naklepat.",
+        "Kdo mi sahal na poklici?!",
+        "Přivolej číšníka! Ne, toho jsem snědla.",
+        "Špetka jedu. Pro chuť."
       ]
     },
     "swp_hrdlorez": {
@@ -2113,46 +2211,86 @@
       "scene": [
         "",
         ""
+      ],
+      "lines": [
+        "Áááh… přišel můj další oběšenec.",
+        "Teď tě to bude šíleně bolet!",
+        "Osud nezvrátíš!",
+        "Švec… řekni to a máme to za sebou…",
+        "Sinister ti tu hlavu odsekne!"
       ]
-    },
-    "swp_shade": {
-      "name": "Prokletá bludička",
-      "short": "Bludička",
-      "title": "Čaruje magii, která tě spálí",
-      "desc": "Pálí ti karty z ruky a krade je. Libuje si v chaosu. Hrad −5.",
-      "before": "Bludička tu bloudí od války, na kterou už všichni zapomněli. Svítí jen těm, kdo jdou ke zlému konci. Tobě svítí hodně jasně.",
-      "after": "„Viděla jsem plakat prince,“ zašeptá, než zhasne. „U Ydrai, na bojišti. Jen na chvíli.“"
     },
     "swp_zombieking": {
       "name": "Král zombií",
       "title": "Pán katakomb",
       "desc": "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
       "before": "Přes celou zeď je krvavě napsáno DIE KID. „To bylo pro minulého,“ omluví se Král zombií. „Ale platí to pořád.“ Pobočníci Shinta a Zage přikývnou. Neměli. Čelisti se na bojišti špatně hledají.",
-      "after": "Shinta, Zage i jejich král konečně leží. Tma se ti vlévá do dlaně a jeden pramínek zase uhne stranou, jako by ho někdo volal. V Dominoru prý žije Prorok, který vidí minulost. Tvoje ti chybí. Cesta k němu vede přes Mrazivou pustinu.",
-      "scene": ["„Vytrhnu ti srdce z těla!“", "Zase přikývli."]
+      "after": "Shinta, Zage i jejich král konečně leží. Tma se ti vlévá do dlaně a jeden pramínek zase uhne stranou, jako by ho někdo volal.",
+      "scene": ["„Vytrhnu ti srdce z těla!“", "Zase přikývli."],
+      "lines": [
+        "Vytrhnu ti srdce z těla!",
+        "Tvoje smrt bude pomalá a bolestivá!",
+        "Shinto! Zage! Nekývejte a bojujte!",
+        "Čelist… kam mi spadla čelist?",
+        "Shinto! Zage! Oba naráz!"
+      ]
     },
     "mra_guardian": {
       "name": "Strážce Ledového orbu",
       "short": "Strážce orbu",
       "title": "Neprojdeš",
       "desc": "Ochromí tě mrazem a svůj poklad nepustí z rukou.",
-      "before": "„Neprojdeš!“ Strážce svírá Ledový orb oběma rukama a hřeje si o něj prsty. Orb je ledový. To mu ještě nikdo neřekl.",
-      "after": "„Tento orb nezískáš!“ trvá na svém Strážce, i když už leží. Orb se mu vykutálí z rukou a hned za ním začne tát sníh. Je pod ním písek."
+      "before": "„Neprojdeš!“ Strážce svírá Ledový orb oběma rukama a hřeje si o něj prsty. Orb je ledový. Aspoň se tak jmenuje.",
+      "after": "„Tento orb nezískáš!“ trvá na svém Strážce, i když už leží. Zvedneš ho a nestudí. Strážce měl pravdu, opravdu hřeje. Je v něm zavřený oheň celé pouště. Mráz venku ale drží démon. Kus síly si schoval u bratra Licha a kus u své okultistky.",
+      "scene": [
+        "Hřeje si o něj ruce.",
+        "Teď je nemůže odlepit.",
+        ""
+      ],
+      "lines": [
+        "Neprojdeš!",
+        "Hřeje! Nikdo mi to nevěří!",
+        "Ruce pryč! Moje tedy nejdou.",
+        "Tento orb… nezískáš!",
+        "Zamrzni jako já!"
+      ]
     },
     "mra_duo": {
       "name": "Drtikloub a Kosťolam",
       "short": "Drtič a Lamač",
       "title": "Dva na jednoho",
       "desc": "Jeden drtí, druhý láme. O pořadí se hádají.",
-      "before": "Drtikloub drtí klouby holýma rukama, meč je prý pro lenochy. Kosťolam má meč. A počítá zlomené kosti. „Sto dvanáct. Nebo sto třináct? Teď mi to vypadlo!“",
-      "after": "Leží přes sebe a není poznat, která kost je čí. „Jedna,“ začne Kosťolam znovu od začátku. „Ta je moje,“ ohradí se Drtikloub."
+      "before": "Cestu k Lichovi hlídají dva. Drtikloub drtí klouby holýma rukama, meč je prý pro lenochy. Kosťolam má meč. A počítá zlomené kosti. „Sto dvanáct. Nebo sto třináct? Teď mi to vypadlo!“",
+      "after": "Leží přes sebe a není poznat, která kost je čí. „Jedna,“ začne Kosťolam znovu od začátku. „Ta je moje,“ ohradí se Drtikloub.",
+      "scene": [
+        "„Sto deset, sto jedenáct…“",
+        "„…a tady je dalších dvě stě šest.“"
+      ],
+      "lines": [
+        "Já drtím! — Já lámu! — Já začnu!",
+        "Sto čtrnáct! — To byla dvojitá!",
+        "To byla moje noha! — Ne, moje!",
+        "Sto… kolik jsme měli? — Dva. Zbyli jsme dva.",
+        "Posila! — Teď jsme tři na jednoho!"
+      ]
     },
     "mra_lich": {
       "name": "Lich",
       "title": "Bratr Mrazivého démona",
       "desc": "Kostlivci přicházejí po jednom, a pak všichni najednou.",
       "before": "„Kor'tham herz ghar!!“ Lich sedí mezi truhlami zlata a jedním uschlým stromkem. „Zlato mi tu nechal bratr. Tu kytku taky. Zmrzla první den.“",
-      "after": "„Já tu moc nikdy nechtěl. To bratr,“ vydechne Lich a modrý plamen mu pohasne. „Až ho potkáš, neříkej mu, že ta kytka umřela.“"
+      "after": "„Já tu moc nikdy nechtěl. To bratr,“ vydechne Lich a modrý plamen mu pohasne. „Až ho potkáš, neříkej mu, že ta kytka umřela.“",
+      "scene": [
+        "Každé ráno ji zalije.",
+        "Každé ráno to zmrzne."
+      ],
+      "lines": [
+        "Kor'tham herz ghar!!",
+        "Vstávejte! Všichni najednou!",
+        "Pozor na tu kytku!",
+        "Bratře? Trochu mi zhasíná hlava.",
+        "Můj portrét! Ještě s vlasy."
+      ]
     },
     "mra_occultist": {
       "name": "Ledová okultistka",
@@ -2162,79 +2300,163 @@
       "before": "V kruhu pod obřím krystalem stojí dvanáct ledových pilířů. V každém někdo je a na každém visí cedulka se jménem. „Obětí se nestává každý,“ řekne a ukáže na prázdný podstavec. Cedulka na něm je ještě mokrá. Stojí na ní: PLÁŠŤ, ČERNÝ. Tvoje jméno nikdo nezná.",
       "after": "„Slíbil mi, že se nikdy nerozpustím,“ zašeptá Okultistka a dívá se, jak jí taje rukáv. Z prvního pilíře odkápne voda. Pod ledem se někdo nadechne.",
       "scene": [
-        "„Místo už máš připravené.“"
+        "„Místo už máš připravené.“",
+        "„Jen chvilku postůj.“"
+      ],
+      "lines": [
+        "Stůj hezky. Cedulku už máš.",
+        "Ani se nehni. Myslím to vážně.",
+        "Pozor, tamten ještě není zaschlý!",
+        "Kape mi rukáv. Mně nikdy nic nekape!",
+        "Úsměv. Takhle už zůstaneš."
       ]
     },
     "mra_demon": {
       "name": "Mrazivý démon",
       "title": "Ten, kdo zmrazil poušť",
       "desc": "Led, kletby a rány, po kterých zůstanou praskliny.",
-      "before": "„Jediný jsem dokázal zmrazit oheň!“ Mrazivý démon kolem sebe rozmáchne rukama. Poušť, oáza i karavana. Všechno krásně drží tvar. „A co ty? Taky tak hezky držíš?“",
-      "after": "Led praskne od obzoru k obzoru a z trhlin se vysype písek. Démon roztaje a jeho tma steče k tvé dlani. „Bratr měl pravdu,“ zabublá. „Měl jsem té kytce dát vodu.“"
+      "before": "„Jediný jsem dokázal zmrazit oheň!“ Mrazivý démon rozmáchne rukama. Poušť, oáza i karavana. Všechno krásně drží tvar. Pak se podívá na tebe a nic. Orb v tvé dlani jeho pohled vypije.",
+      "after": "Led praskne od obzoru k obzoru a z trhlin se vysype písek. Démon roztaje a jeho tma steče k tvé dlani. „Bratr nechtěl zlato,“ zabublá. „Chtěl tu kytku. Stačilo jí nechat slunce.“",
+      "scene": [
+        "Karavana jela k moři.",
+        "Jede dodnes.",
+        "„Ty se ještě hýbeš.“"
+      ],
+      "lines": [
+        "Není ti trochu… zima? Haha!",
+        "Sinister si bere mou sílu. Přijde si i pro tvou!",
+        "Pozor, to byl velbloud! Originál!",
+        "Prasklina? Kde? KDE?",
+        "Vydrž! Teď se ani nehni!"
+      ]
     },
     "dwf_obsidian": {
       "name": "Obsidián",
       "title": "Strážce prastarých ruin",
       "desc": "Zeď, která chodí. A když dojde, spadne na tebe.",
       "before": "„Losh'noh lok'tan!“ zaduní pod dolem. Obsidián hlídá prastaré ruiny tisíce let a za tu dobu přišli jen havíři. Jeden mu nechal v rameni krumpáč.",
-      "after": "Obsidián se rozsype na kvádry a za ním ožije holá skála. Žádná magie jí neprojde. Tvoje dlaň poprvé pohasne. Teď víš, proč si čtyři mágové vybrali právě tuhle horu."
+      "after": "Obsidián se rozsype na kvádry a v dole je konečně ticho. Havíři si přijdou pro kabáty a díru do ruin zasypou. Pořádně. K Prorokovi teď vede cesta jen zlatým dolem.",
+      "scene": [
+        "Havíři si na něj ráno pověsili kabáty.",
+        "Tisíce let na něj nikdo nesáhl."
+      ],
+      "lines": [
+        "Losh'noh lok'tan!",
+        "Kil'rok eh sah il kot!",
+        "Krump… áč…",
+        "Tisíce let… a pak přijdeš ty.",
+        "Zeď… na nohy!"
+      ]
     },
     "dwf_orcs": {
       "name": "Vůdce orků",
       "title": "Majitel cizího dolu",
       "desc": "Sekery napřed, otázky potom.",
       "before": "Orkové zabrali Dominoru zlatý důl a se zlatem si nevědí rady. „Důl je náš!“ zařve Vůdce orků. „A je v něm tma!“ dodá vyčítavě.",
-      "after": "„Stejně nás sem nahnali démoni,“ zabručí Vůdce a balí tábor. Zlato nechá ležet. „Moc těžký. A nedá se jíst.“",
+      "after": "„Stejně nás sem nahnali démoni,“ zabručí Vůdce a balí tábor. Zlato nechá ležet. „Moc těžký. A nedá se jíst.“ Za dolem jsou schody nahoru. Celé v pavučinách.",
       "scene": [
         "",
         ""
+      ],
+      "lines": [
+        "Důl je náš! I ta tma!",
+        "Sekera říká dobrý den!",
+        "Ne ten stůl! Zrovna jsme ho srovnali!",
+        "Vem si zlato! Stejně nechutná!",
+        "Sekery! Všechny sekery!"
       ]
     },
     "dwf_lycosa": {
       "name": "Lycosa",
       "title": "Královna pavouků",
       "desc": "Zamotá tě do sítě. Prokletou kořist kouše víc.",
-      "before": "„Buď přijdeš o život, nebo o končetinu,“ nabídne Lycosa zdvořile. „Na tvém místě beru končetinu. Já jich mám osm a jedna sem tam nechybí.“",
+      "before": "„Buď přijdeš o život, nebo o končetinu,“ nabídne Lycosa zdvořile. „Na tvém místě beru končetinu. Já jich mám osm a jednu bych ani nepostrádala.“",
       "after": "Vlákna popraskají a ze stropu se vysype výzbroj všech, kdo to zkusili dřív. Dominor může zase chodit po celých chodidlech.",
       "scene": [
         "Po špičkách. Všichni sem chodí po špičkách.",
         ""
+      ],
+      "lines": [
+        "Život, nebo končetinu? Mysli na to.",
+        "Držíš se dobře. Ta síť taky.",
+        "To byla moje oblíbená noha!",
+        "Sedm… šest… to ještě stačí!",
+        "Dovol, abych ti představila dceru."
       ]
     },
     "dwf_ironclad": {
       "name": "Ocelák",
       "title": "Železný nájemník",
       "desc": "Samé hradby. Prolomit, nebo zemřít.",
-      "before": "Trpasličí skála bývala místem k rozjímání. Teď v ní sedí Ocelák, hoří a rozjímat nenechá nikoho. Za zády má otevřené dveře, ke kterým se v Dominoru nikdo nehlásí.",
-      "after": "Ocelák vychladne a otevřené dveře za ním zavrzají. Vedou do cely. Postel v ní je krátká, pro dítě."
+      "before": "Trpasličí skála bývala místem k rozjímání. Teď v ní sedí Ocelák, hoří a rozjímat nenechá nikoho. „Bez ticha nic neuvidím,“ vzkazuje ti Prorok.",
+      "after": "Ocelák vychladne a ve skále je konečně slyšet vlastní dech. Na schodech už čeká posel. „Prorok tě přijme. A děkuje za to ticho.“",
+      "scene": [
+        "Místo k rozjímání.",
+        "Rozjímá důkladně."
+      ],
+      "lines": [
+        "Pst. Rozjímám.",
+        "Nádech. Výdech.",
+        "Kdo to klepe?",
+        "Chladnu. To je… klid?",
+        "Tvou zeď beru do nájmu."
+      ]
     },
     "dwf_hooded": {
       "name": "Postava v kápi",
       "short": "V kápi",
       "title": "Někdo, koho znáš",
       "desc": "Hraje jako ty. Občas i tvými kartami.",
-      "before": "„Právě jsem tě uvedl do tranzu,“ řekne Prorok. Vidíš svět v plamenech, kterému vládne Sinister. A z kouře vyjde někdo v tvém plášti.",
+      "before": "Prorok tě znovu uvede do tranzu. Tentokrát vidíš svět v plamenech. „Tohle nás čeká, když Sinister vyhraje,“ řekne. A z kouře vyjde někdo v tvém plášti.",
       "after": "Pod kápí je tvoje tvář. „To není má vize… to je tvá vzpomínka!“ zbledne Prorok a poslední obraz zakryje dlaní. „Tenhle ti nepatří. Zatím.“ Za ním vstane z lavice starý muž, který celou dobu mlčel. Má na hlavě korunu.",
       "scene": [
-        ""
+        "Z kouře někdo vychází. Má tvůj plášť.",
+        "Zvedneš ruku. Zvedne ji taky.",
+        "Jen o chvilku dřív."
+      ],
+      "lines": [
+        "Vím, co zahraješ.",
+        "Tohle taky znáš.",
+        "Takhle to tehdy bolelo.",
+        "Příště budeš stát tady ty.",
+        "Poznáváš se?"
       ]
     },
     "dra_werewolf": {
       "name": "Vlkodlak",
       "title": "Postrach jabloní",
       "desc": "Trhá, kouše a krev zastavit nenechá.",
-      "before": "Z lávové jeskyně utekl jako první. Draunn vypsal odměnu za vraha ovcí, jenže ovce jsou všechny. Chybí jen jablka. Tři sta let na řetězu a tohle je první věc, která nechutná po síře.",
+      "before": "Z lávové jeskyně utekl jako první. Draunn vypsal odměnu za vraha ovcí, jenže žádná ovce nechybí. Chybí jen jablka. Tři sta let na řetězu a tohle je první věc, která nechutná po síře.",
       "after": "Obojek praskne a vlkodlak zmizí v poli. Ráno najde sadař pod jabloní tři zlaté. A díru v plotě.",
       "scene": [
-        "Koleje vedou dolů. Stopy vedou ven."
+        "Koleje vedou dolů. Stopy vedou ven.",
+        "A končí pod jabloní."
+      ],
+      "lines": [
+        "Vrrr! Ta jablka jsou moje!",
+        "Rawrrr!",
+        "Kňuk!",
+        "Jenom jedno… poslední…",
+        "Úplněk! Konečně!"
       ]
     },
     "dra_tainted": {
       "name": "Zkažený",
       "title": "Hlídač staré pečeti",
       "desc": "Hlídá, proklíná a hnije. V tomhle pořadí.",
-      "before": "Mágové ho postavili k pečeti a slíbili, že oběd přinesou hned. Pečeť je v půlce, mágové jsou prach a on pořád stojí na svém místě. Hlad ho mezitím přešel. Většina obličeje taky.",
-      "after": "„Démoni ji neprolomili,“ zachroptí. „Někdo přišel zvenku. Neměl páčidlo ani kouzla. Jen ruku.“"
+      "before": "Staří mágové ho postavili k pečeti a slíbili, že oběd přinesou hned. Pečeť je vejpůl, mágové jsou prach a on pořád stojí na svém místě. Hlad ho mezitím přešel. Většina obličeje taky.",
+      "after": "„Démoni ji neprolomili,“ zachroptí. „Někdo přišel zvenku. Neměl páčidlo ani kouzla. Jen ruku.“",
+      "scene": [
+        "Nikdo mu neřekl, že směna skončila.",
+        "„Heslo?“"
+      ],
+      "lines": [
+        "Oběd?",
+        "Krrwrrr! Heslo znělo jinak!",
+        "Něco mi upadlo. Nech to ležet.",
+        "Vystřídá mě… už někdo?",
+        "Tahle brána je zavřená. Tuhle hlídám líp."
+      ]
     },
     "dra_hellscream": {
       "name": "Hellscream",
@@ -2243,7 +2465,15 @@
       "before": "Mágové ho zavřeli do trůnního sálu, aby ho nikdo neslyšel. Hellscream to zjistil až po prvních sto letech. Od té doby křičí hlasitěji.",
       "after": "Poprvé je ticho. Hellscream se nadechne, rozmyslí si to a zašeptá: „Díky, že jste přišli.“",
       "scene": [
-        "„HALÓÓÓÓÓ?!“"
+        "„HALÓÓÓÓÓ?!“",
+        "Slušně počká na odpověď."
+      ],
+      "lines": [
+        "HALÓÓÓ?! JE TAM NĚKDO?!",
+        "NEŘVU! TAKHLE MLUVÍM!",
+        "COŽE?!",
+        "Ještě mluv… prosím… AŤ TĚ SLYŠÍM!",
+        "TOHLE BUDE NAHLAS!"
       ]
     },
     "dra_demor": {
@@ -2251,9 +2481,18 @@
       "title": "Spáč na zlatě",
       "desc": "Pomalu vstává. Pak už nepřestane.",
       "before": "Nejstarší z démonů pod Draunnem pečeť ani nezkoušel prolomit. Zavřeli ho s horou zlata, dvěma vlky a naprostým klidem. A pak ho někdo přišel vzbudit. Tebe už dneska nečeká.",
-      "after": "Demor si lehne zpátky na zlato. „Tomu druhému jsem řekl totéž,“ zabručí a zavře oko. „Tomu s větší rukou.“",
+      "after": "Demor si lehne zpátky na zlato. „Tomu druhému jsem řekl totéž,“ zabručí a zavře oko. „Bojovat nechtěl. Jen nám otevřel a šel dál.“",
       "scene": [
-        "„Ještě pět století.“"
+        "„Ještě pět století.“",
+        "Vlci už vzhůru jsou.",
+        "„Tak čtyři.“"
+      ],
+      "lines": [
+        "Tiše. Vlci spí.",
+        "Teď jsem vzhůru.",
+        "To se dělá, takhle po ránu?",
+        "Ještě chvilku… a lehnu si.",
+        "Obléhejte potichu."
       ]
     },
     "cit_apprentice": {
@@ -2261,12 +2500,20 @@
       "short": "Učeň",
       "title": "Propadl z otvírání dveří",
       "desc": "Rituály, chaos a nedodělaný úkol.",
-      "before": "„Heeej, máme trochuuu *hic* problém,“ mávne opilý Catcher. „Jeden učeň si otevřel portál. Malý. Do pekla.“ Vypil ho za noc až na kost. A učeň ho nezavře, dokud mu nevrátí aspoň kůži.",
-      "after": "Portál zapraská a sáhne i po tobě. Nic si nevezme. „Ze mě vypil všechno,“ zašeptá učeň. „Do tebe… jako by přiléval.“",
+      "before": "Portál není větší než dveře od skříně. Za noc vypil učně až na kost. Ten ho ale nezavře, dokud nedostane zpátky aspoň kůži.",
+      "after": "Portál zapraská a sáhne i po tobě. Nic si nevezme. „Ze mě vypil všechno,“ zašeptá učeň. „Do tebe… jako by přiléval.“ Strčí ti starý sešit, jen ať už ho nemá. Na deskách je jediné písmeno: S.",
       "scene": [
         "„Byl to jen domácí úkol.“",
         "Počkat.",
+        "",
         ""
+      ],
+      "lines": [
+        "Ten portál jen tak… vyzkouším!",
+        "Ono to funguje! Pišme si to!",
+        "To mělo jít na druhou stranu!",
+        "Dala by se ta známka… opravit?",
+        "Zázrak! Teda… přesně podle plánu!"
       ]
     },
     "cit_spectral": {
@@ -2274,11 +2521,19 @@
       "title": "Učí i po smrti",
       "desc": "Otráví ti zásoby a známkuje přísně.",
       "before": "„Hahaha, teď uvidíš, jak umím vyvolávat!“ Spektrál přelétne třídu pohledem a prstem ukáže na tebe.",
-      "after": "Zazvoní. Kostlivci si sbalí tašky a odejdou na přestávku, ze které se nevrátí.",
+      "after": "Zazvoní a kostlivci odejdou na přestávku. Spektrál zalistuje v třídní knize a prst mu zůstane u písmene S. „Sinister. Nejlepší žák, jakého jsem kdy měl. Ve dne. V noci kouzlil někdo jiný.“ Knihu zaklapne. „Ráno pak četl, co má v sešitě, a bál se vlastního písma.“",
       "scene": [
         "„Kdo zná odpověď?“",
         "",
+        "",
         ""
+      ],
+      "lines": [
+        "Hahaha, teď uvidíš, jak umím vyvolávat!",
+        "Nedostatečná. Sedni si.",
+        "Kdo to hodil?! Třído!",
+        "Zvoní… ale končím hodinu JÁ!",
+        "Dnes bereme draky."
       ]
     },
     "cit_deathbringer": {
@@ -2288,7 +2543,15 @@
       "before": "„Smrt dojde na každého, dřív nebo později!“ volá Smrtonoš z kabinetu. „Další!“",
       "after": "„Tak tedy později,“ uzná Smrtonoš a přepíše ti termín.",
       "scene": [
-        "Vezmi si lístek."
+        "Vezmi si lístek.",
+        "Všichni tě ochotně pustí před sebe."
+      ],
+      "lines": [
+        "Tvá duše mi bude navěky sloužit!",
+        "Podepiš tady. A tady.",
+        "Bez razítka to neplatí!",
+        "Máme… po úředních hodinách.",
+        "Poslední výzva! Doslova!"
       ]
     },
     "cit_guardian": {
@@ -2296,10 +2559,18 @@
       "title": "Strážce dolních dveří",
       "desc": "Sedí za hradbami a staví. Má spoustu času. Ty ne.",
       "before": "„Tuto budovu budu bránit do posledního dechu!“ prohlásí Strážce. Dveře za ním mají ovšem závoru zvenku. „Neboj se, že se dostaneš dovnitř,“ dodá tišeji. „Boj se, že se něco dostane ven.“",
-      "after": "Strážce ti podá klíč skoro s úlevou. Dveře jsou z vnitřní strany černé od ohně. Ve výšce očí je v kovu otisk drápu.",
+      "after": "Strážce ti podá klíč skoro s úlevou. Nic nevyběhne. Je tam jen začouzená cvičebna a jediná lavice. „Nikdo jiný s ním cvičit nechtěl. Jen bratr,“ řekne. Do dřeva jsou vyrytá dvě písmena: T a S.",
       "scene": [
         "",
+        "",
         ""
+      ],
+      "lines": [
+        "Tuto budovu budu bránit do posledního dechu!",
+        "Ustup od těch dveří. Pro tvoje dobro.",
+        "Neopírej mě o ně!",
+        "Slyšíš to škrábání? Já ano.",
+        "Věž na místo! Dveře nechte být!"
       ]
     },
     "cit_shadow": {
@@ -2307,11 +2578,18 @@
       "title": "Nejhorší věšák ve škole",
       "desc": "Krade karty, pálí je a boří ti doly.",
       "before": "„Dotknuuu se tě a pocítíš smrt!“ slibuje Stín zla. Na rameni mu pořád visí něčí kabát.",
-      "after": "„Anooo, paneee,“ zašeptá Stín ke dveřím ředitelny a rozplyne se. Za dveřmi si někdo netrpělivě odkašle.",
+      "after": "„Anooo, paneee,“ zašeptá Stín ke stropu a rozplyne se. O patro výš si někdo netrpělivě odkašle.",
       "scene": [
         "",
         "",
         ""
+      ],
+      "lines": [
+        "Dotknuuu se tě a pocítíš smrt!",
+        "Tohle ti ulehčí kapsy.",
+        "Ne za ten kabát!",
+        "Anooo, paneee… už jdu…",
+        "Vidím ti do kapsyyy…"
       ]
     },
     "cit_efreet": {
@@ -2319,9 +2597,18 @@
       "title": "Nový knihovník",
       "desc": "Oheň na hrad i na hradby. Půjčuje jen jednou.",
       "before": "„Trochu ti tu zatopím, hahááá!“ Efrít se zabydlel v knihovně. Naučné spisy hoří dobře, poezie ještě líp.",
-      "after": "Z celé knihovny zbyla jediná stránka. „Moc se nedá zničit. Dá se jen přelít do někoho, kdo na ni má místo.“ Zbytek kapitoly shořel.",
+      "after": "Z celé knihovny zbyla jediná stránka. „Moc se nedá zničit. Dá se jen přelít do někoho, kdo na ni má místo. Vzal bych ji za tebe, bratře. Jenže ve mně místo není.“ Dole je podpis: Tarkan. Přes něj razítko: VYLOUČEN.",
       "scene": [
+        "„Pššš.“",
+        "„Dočteno.“",
         ""
+      ],
+      "lines": [
+        "Trochuuu ti tu zatopííím, hahááá!",
+        "Infernóóóó!",
+        "Pššš! Tady se čte!",
+        "Dochází mi… poezie!",
+        "Tahle se vracet nemusí!"
       ]
     },
     "cit_phantom": {
@@ -2331,7 +2618,15 @@
       "before": "„Tvá duše poslouží peklu!“ kvílí Přízrak a velí mrtvým nástup na školním dvoře. Jeden ve třetí řadě chybí. Přízrak se podívá na tebe a pak na tu mezeru.",
       "after": "Vojsko mrtvých se rozejde bez rozkazu. Jeden kostlivec ti zasalutuje a palcem ukáže k ředitelně.",
       "scene": [
-        ""
+        "Nástup.",
+        "„Kde máš uniformu?“"
+      ],
+      "lines": [
+        "Dlooouho už žíííít nebudeš!",
+        "Tvá duše poslouží peklu!",
+        "Držet řadu! Držet hlavy!",
+        "Rozchod… to neplatí! Zpátky!",
+        "Dimenze stínů! Nástup!"
       ]
     },
     "cit_lord": {
@@ -2339,16 +2634,36 @@
       "title": "Ředitel v zastoupení",
       "desc": "Proklíná, krade a nakonec zavolá démona.",
       "before": "„Živým je zde vstup zakázán a porušením tohoto pravidla se trestá smrtí!“ Stínový Lord stojí v ředitelně a školní řád už přepsal. „Zde jsem pánem a tady ze živých děláme mrtvé!“",
-      "after": "Portál zhasne. Zvěd Therrorkar ukáže na mapě rudou horu Gehennu. Tam hoří Flamewaker, do kterého Sinister vložil kus své síly. „Možná tomu nebudeš věřit, ale máme spojence v řadách démonů.“"
+      "after": "Portál zhasne a s ním i zkratka do pekla. Venku mávne džbánem Catcher. „Jinou cestu znááá král Guardshire. *hic* Jenže nejdřív chce vyčistit komnaty… no, JEHO komnaty. Když se ho tu začali bát, dostal vlastní. Aby kouzlil jinde.“",
+      "scene": [
+        "Nový ředitel.",
+        "Nový školní řád.",
+        "Nové tresty."
+      ],
+      "lines": [
+        "Zde jsem pánem a tady ze živých děláme mrtvé!",
+        "V našem světě jsme nepřemožitelní!",
+        "Poznámka do žákovské!",
+        "Vyloučen? Já? Z vlastní školy?",
+        "Živým vstup zakázán!"
+      ]
     },
     "kom_silvos": {
       "name": "Silvos",
       "title": "První povedený",
       "desc": "Pochoduje, bubnuje a neví kdy přestat.",
-      "before": "Do Gehenny se jde přes Komnaty zla. „Sinister brzy vyhladí každého na tomto zatraceném světě!“ salutuje Silvos. Kabát má malý a křivě sešitý. Šil ho někdo, komu bylo tak deset.",
-      "after": "„Nevíš, s čím si vůbec zahráváš!“ sesype se Silvos. V kapse má lístek dětským písmem: SILVOS. MŮJ KAPITÁN.",
+      "before": "„Sinister brzy vyhladí každého na tomto zatraceném světě!“ salutuje Silvos. Kabát má křivě sešitý a sám je sešitý ještě hůř. Šil ho princ, který na to měl doma lidi.",
+      "after": "„Nevíš, s čím si vůbec zahráváš!“ sesype se Silvos. V kapse má lístek princovým písmem: SILVOS. KONEČNĚ JEDEN, CO SE NEROZPADL.",
       "scene": [
-        "Všichni před ním utekli. I ti s drápy."
+        "Všichni před ním utekli. I ti s drápy.",
+        "Chtěl si jenom pohladit."
+      ],
+      "lines": [
+        "Sinister brzy vyhladí každého na tomto světě!",
+        "Raz, dva! Raz, dva!",
+        "Nevíš, s čím si vůbec zahráváš!",
+        "Kapitán… hlásí… rozpáraný šev!",
+        "Prapor! Šil ho kapitán osobně!"
       ]
     },
     "kom_yavimaya": {
@@ -2356,16 +2671,35 @@
       "title": "Učí se mluvit",
       "desc": "Dlouhý meč, tlustá zbroj a krátké věty.",
       "before": "„Ty… zem'rit!“ slabikuje Yavimaya. Mluvit se učila od někoho, kdo si neměl s kým povídat. Víc ji naučit nestihl.",
-      "after": "„Ty… zůs'tat?“ zkusí Yavimaya ještě jedno slovo. Tohle ji nikdo neučil. Musela ho často slýchat."
+      "after": "„Ty… zůs'tat?“ zkusí Yavimaya ještě jedno slovo. Tohle ji nikdo neučil. Musela ho často slýchat.",
+      "scene": [
+        "Její učitel ji nejdřív musel složit.",
+        "Vyučování skončilo v půlce."
+      ],
+      "lines": [
+        "Iz'nosh tor trozg!",
+        "Ty… zem'rit!",
+        "To… bo'let!",
+        "Jak se… řek'ne… dost?",
+        "Křik'nout! To… umím!"
+      ]
     },
     "kom_viper": {
       "name": "Viper",
       "title": "Je to had",
       "desc": "Syčí, plete sítě a nohy raději schovává.",
-      "before": "Na kleci visí cedulka dětským písmem: VIPER. MŮJ HAD. Uvnitř sedí pavouk velký jako kůň. Hada nesehnal, tak vzal, co našel, a přišil tomu ocas. Pavoukovi to nikdo nikdy neřekl. Zasyčí, jak nejlíp umí.",
+      "before": "Na kleci visí cedulka: VIPER, HAD. POKUS SEDMÝ. Uvnitř sedí pavouk velký jako kůň. Hada princ nesehnal, tak vzal, co našel, a přišil tomu ocas. Pavouk se snaží. Zasyčí, jak nejlíp umí.",
       "after": "Viper složí nohy pod sebe a naposledy se zkusí stočit do klubíčka. Osm nohou se do něj nevejde. Skoro mu to vyšlo.",
       "scene": [
-        "„Sss?“"
+        "„Sss?“",
+        "„SSSS!“"
+      ],
+      "lines": [
+        "Sssss!",
+        "SSSS! Sss?",
+        "Sss! To nic, to jen noha!",
+        "Ss… s.",
+        "Sss! Tohle hadi normálně dělají!"
       ]
     },
     "kom_orochi": {
@@ -2373,21 +2707,55 @@
       "title": "Tři hlavy, žádná shoda",
       "desc": "Usekneš jednu hlavu a přijdou tři.",
       "before": "Orochi je složený z několika kostlivců, protože jeden kamarád nestačil. Tři hlavy se hádají, která z nich mluví první. Zatím vyhrává ticho.",
-      "after": "Hlavy se rozkutálí každá do jiného kouta. „To byla tvoje chyba,“ řeknou všechny tři najednou. Poprvé se na něčem shodly."
+      "after": "Hlavy se rozkutálí každá do jiného kouta. „To byla tvoje chyba,“ řeknou všechny tři najednou. Poprvé se na něčem shodly.",
+      "scene": [
+        "Kdo začne?",
+        "Nikdo."
+      ],
+      "lines": [
+        "Já začnu! — Ne, já! — Kdo?",
+        "Trefil jsem! — Trefil JÁ!",
+        "Kdo měl hlídat zleva?!",
+        "Hlasujme o ústupu! — Proti! — Proti!",
+        "Další hlava? — A co řekne? — Já nic."
+      ]
     },
     "kom_seth": {
       "name": "Seth",
       "title": "Hlídá prázdné křeslo",
       "desc": "Dlouhý meč, kletby a trpělivost.",
-      "before": "Klece jsou celé, mříže zamčené a uprostřed stojí prázdné křeslo. Vedle něj Seth s klíčem na krku. „Řekl, že se hned vrátí,“ oznámí ti. „Bylo mu jedenáct.“",
-      "after": "Klíč cinkne o dlažbu. Seth nikoho nepustil ven. Sebe taky ne. „Vyřiď mu,“ zašeptá, „že jsem se ani nehnul.“"
+      "before": "Klece stojí v řadě a uprostřed je prázdné křeslo. Vedle něj Seth s klíčem na krku. „Řekl, že se hned vrátí,“ oznámí ti. „Pak si pro něj přišli čtyři mágové.“",
+      "after": "Klíč cinkne o dlažbu. Seth nikoho nepustil ven. Sebe taky ne. „Vyřiď mu,“ zašeptá, „že jsem se ani nehnul.“",
+      "scene": [
+        "Jedno křeslo. Jeden klíč.",
+        "Každý den ho opráší.",
+        "Je obsazené."
+      ],
+      "lines": [
+        "Tohle křeslo je obsazené.",
+        "Ustup od něj.",
+        "On mi dával větší rány. Cvičným mečem.",
+        "Ještě ne. Hned se vrátí.",
+        "Tohle není zlost. To je služba."
+      ]
     },
     "drg_infernal": {
       "name": "Infernal",
       "title": "Hlídač kamenného mostu",
       "desc": "Silná zeď a za ní těžké údery.",
       "before": "„To je Infernal,“ šeptá Rahovarth. „Poctivý dříč, krátká paměť. Mě tu nevidíš.“ A zmizí za kamenem. „Za Pekelníky a Sinistera!“ zařve Infernal a most se zachvěje.",
-      "after": "Zpoza kamene se ozve potlesk. „Já bych to nezvládl,“ řekne Rahovarth uznale. Pak sleduje, jak se ti tma vsakuje do dlaně, a zamračí se starostí. „Nebolí to? Kdyby ti bylo plno, řekni.“"
+      "after": "Zpoza kamene se ozve potlesk. „Já bych to nezvládl,“ řekne Rahovarth uznale. Pak sleduje, jak se ti tma vsakuje do dlaně, a zamračí se starostí. „Nebolí to? Kdyby ti bylo plno, řekni.“",
+      "scene": [
+        "Most má jednoho hlídače.",
+        "A od teď i jednu prasklinu."
+      ],
+      "lines": [
+        "Za Pekelníky a Sinistera!",
+        "Usmažím tě!",
+        "Kdo to tleská?!",
+        "Most… drží… já ne!",
+        "Most je můj! A ten za tebou taky!"
+      ]
     },
     "drg_soulreaper": {
       "name": "Soulreaper",
@@ -2396,7 +2764,15 @@
       "before": "„Tvá duše je slabá, pochutnám si na ní!“ Soulreaper si uváže ubrousek a přeleští kosu.",
       "after": "Soulreaper ochutná a dotčeně odloží příbor. „Vždyť je to skoro prázdné. Kdo tady jedl přede mnou?“ Rahovarth na jeho stole rozkrojí pekelné ovoce a dá ti větší půlku. „Oči mám odjakživa větší než žaludek,“ přizná. Tu svou nedojí.",
       "scene": [
-        "Stůl pro dva."
+        "Stůl pro dva.",
+        "Hlavní chod se právě usazuje."
+      ],
+      "lines": [
+        "Tvá duše je slabá, pochutnám si na ní!",
+        "Smrt a mráz, to je mé druhé jméno!",
+        "Lokty ze stolu!",
+        "Účet… prosím…",
+        "Ceny dnes určuje šéfkuchař."
       ]
     },
     "drg_lucifer": {
@@ -2404,10 +2780,17 @@
       "title": "Zlatý a dobře ví, že jo",
       "desc": "Posílá draky. Když nestačí, vytáhne sekery.",
       "before": "Lucifer má novou zlatou zbroj a právě si ji umazal. Dává to za vinu tobě a pouští na tebe draka.",
-      "after": "Od Luciferova trůnu je vidět pekelná brána. „Býval to hodný kluk,“ řekne Rahovarth tiše. „Kradli jsme spolu jablka. On je pak chodil vracet.“ Chvíli mlčí. „Já ne.“",
+      "after": "Od Luciferova trůnu je vidět pekelná brána. „Sinister býval hodný kluk,“ řekne Rahovarth tiše. „Kradli jsme spolu jablka. On je pak chodil vracet. Já ne.“ Chvíli mlčí. „Když začal s temnou magií, nechal jsem ho v tom. A on si na mě v pekle stejně vzpomněl.“ Sáhne si na rohy. „Tohle měla být odměna.“",
       "scene": [
         "„Vyřídíme to rychle a čistě.“",
         ""
+      ],
+      "lines": [
+        "Vyřídíme to rychle a čistě!",
+        "Podívej, ani kapka!",
+        "Víš, co stojí tahle zbroj?!",
+        "To se nevypere!",
+        "Drak! A ať mi nešlape na plášť!"
       ]
     },
     "drg_abaddon": {
@@ -2417,8 +2800,17 @@
       "before": "Abaddon nemá rád překvapení, a tak nechal vypálit všechno mezi tebou a kráterem. „Uděláme krátký proces!“ zavolá přes tu pustinu. Stojí v ní spokojeně jako zahradník na čerstvém záhonu.",
       "after": "„Stáhl nás sem ze všech koutů světa,“ řekne Abaddon a poprvé za celou válku neví, co má rozkázat. „Kvůli jedné peci.“",
       "scene": [
+        "Plán A: všechno spálit.",
+        "Plán B shořel s plánem A.",
         "",
         ""
+      ],
+      "lines": [
+        "Uděláme krátký proces!",
+        "Přesně podle plánu A!",
+        "Kdo tam nechal hradbu?!",
+        "Plán B! Kdo má plán B?!",
+        "Invaze! Harmonogram platí!"
       ]
     },
     "drg_laciel": {
@@ -2426,10 +2818,19 @@
       "title": "Otec démonů",
       "desc": "Čtyři druhy draků a démon navrch.",
       "before": "Laciel kdysi tvořil démony, aby trestali zlé lidi. Zlí lidé došli. Démoni ne. Všechny čtyři ruce má ještě od popela a za ním schne další várka.",
-      "after": "Laciel počítá své výtvory na prstech všech čtyř rukou. Jeden chybí. Nechal po sobě výpověď.",
+      "after": "„Trestali jsme zlo, dokud nějaké bylo,“ vydechne Laciel a dívá se na své čtyři ruce. „Pak už nemělo kam jít. Zůstalo v nás.“",
       "scene": [
+        "Každého dělá ručně.",
+        "Reklamace nepřijímá.",
         "",
         ""
+      ],
+      "lines": [
+        "Postav se na kruh, vezmu ti míry.",
+        "Povedený kousek!",
+        "Ten ještě nebyl vypálený!",
+        "Dvě ruce stačí! I jedna!",
+        "Tenhle se nepovedl. Tím líp."
       ]
     },
     "drg_baal": {
@@ -2441,14 +2842,33 @@
       "scene": [
         "„Pojď blíž. Mám přesně to, co ti chybí.“",
         ""
+      ],
+      "lines": [
+        "Stačí kapka. No dobře, dvě.",
+        "Výhodná koupě. Pro mě.",
+        "Tohle ti naúčtuju!",
+        "Vrácení peněz neděláme!",
+        "Podepsáno krví. Tvou."
       ]
     },
     "drg_flamewaker": {
       "name": "Flamewaker",
       "title": "Pec se srdcem",
       "desc": "Oheň na hrad, oheň na hradby, oheň na zbytek.",
-      "before": "„Mám Sinisterovu sílu, poznáš, co je to bolest a utrpení!“ Do Flamewakera vložil Sinister kus sebe, aby ho měl čím hřát. Znamení v tvé dlani ten žár pozná. Jeden z vás musí zhasnout.",
-      "after": "„Sinistře, pomoz mi!“ – „Nemohu ti moc pomoci…“ ozve se z kráteru unavený hlas. Pec vychladne a žár se ti vejde do dlaní. Rahovarth si u nich hřeje ruce. „Co ze mě udělal tohle, je mi pořád zima.“"
+      "before": "„Mám Sinisterovu sílu, poznáš, co je to bolest a utrpení!“ Sinister do něj vložil velkou část své moci a zamkl ji za mřížemi v jeho hrudi. Znamení v tvé dlani ten žár pozná. Jeden z vás musí zhasnout.",
+      "after": "„Sinistře, pomoz mi!“ – „Nemohu ti moc pomoci…“ ozve se z kráteru unavený hlas. Pec vychladne a žár se ti vejde do dlaní. Rahovarth se na ně dívá o chvilku déle než na tebe. „Tolik moci,“ řekne tiše. „A pořád je místo.“",
+      "scene": [
+        "Je v něm velký kus Sinisterovy moci.",
+        "Hlídá ji dnem i nocí.",
+        "Od teď i před tebou."
+      ],
+      "lines": [
+        "Mám Sinisterovu sílu, poznáš bolest a utrpení!",
+        "Jsi tak pošetilý plamínek…",
+        "Přilož! Rychle přilož!",
+        "Ta moc není moje! Nesmím ji ztratit!",
+        "Sinistře, pomoz mi!"
+      ]
     },
     "geh_plaguemaster": {
       "name": "Plaguemaster",
@@ -2457,7 +2877,16 @@
       "before": "Plaguemaster si tě změří od hlavy k patě a zvedne sekeru. „Tady mohou být pouze pekelníci!“ Podle brány mezi ně patříš. Podle něj ne.",
       "after": "Plaguemaster odloží sekeru a jde si lehnout. Necítí se dobře. Poprvé v životě.",
       "scene": [
+        "Vstupní prohlídka.",
+        "Krysy tě pustily. On ne.",
         ""
+      ],
+      "lines": [
+        "Proč se tak snažíš, když stejně zemřeš?",
+        "Kašli na to. Ne, doslova.",
+        "Krysy! Kdo pustil ty krysy domů?!",
+        "Není mi… nějak dobře.",
+        "Pokoj pro tebe je připravený."
       ]
     },
     "geh_hollow": {
@@ -2469,6 +2898,13 @@
       "scene": [
         "„Sinister nikdy padnout nemůže!“",
         ""
+      ],
+      "lines": [
+        "Sinister nikdy padnout nemůže!",
+        "Vysaju ti veškerou sílu!",
+        "Bum. Slyšíš? Nic.",
+        "Šroubek… někde se kutálí šroubek…",
+        "Démone! Vlez si dovnitř, místa je dost!"
       ]
     },
     "geh_corpsemaker": {
@@ -2478,7 +2914,15 @@
       "before": "„Hahaha, budeme si hrát!“ Corpsemaker má po chodbě rozházené hračky. „Trochu ti pomohu!“ zavolá od brány Rahovarth. „Ash'tor in'ferno!“ Půlka jich vzplane. „Rahovarthe! Ty kryso! Za tohle zaplatíš!“",
       "after": "Hračky si jedna po druhé lehnou a zavřou oči. Jejich síla teče k tobě. Je jí tolik, že ti pod nohama vyrážejí střípky černého krystalu.",
       "scene": [
-        "Některé si ještě pamatují, že bývaly lidmi."
+        "Některé si ještě pamatují, že bývaly lidmi.",
+        "Na tebe už má střih."
+      ],
+      "lines": [
+        "Hahaha, budeme si hrát!",
+        "Teď jsem na řadě já!",
+        "Ty mi rozbíjíš hračky!",
+        "Nit! Podejte mi někdo nit!",
+        "Dárek! Netřes s ním!"
       ]
     },
     "geh_eternal": {
@@ -2486,7 +2930,18 @@
       "title": "Věčná stráž",
       "desc": "Tluče těžce a nechá tě krvácet.",
       "before": "Eternal stojí na svém místě od prvního dne pekla. Dvakrát se ho pokusili vystřídat. Oba střídající leží pod ním.",
-      "after": "„Věčnost,“ vydechne Eternal, „jsem si představoval delší.“"
+      "after": "„Věčnost,“ vydechne Eternal, „jsem si představoval delší.“",
+      "scene": [
+        "Dnes ho mají vystřídat.",
+        "Zase nic."
+      ],
+      "lines": [
+        "Mám čas.",
+        "Další na hromádku.",
+        "To byl… který rok?",
+        "Že by střídání?",
+        "Jedna rána za sto let. Tady je."
+      ]
     },
     "geh_deathhand": {
       "name": "Deathhand",
@@ -2495,7 +2950,16 @@
       "before": "Deathhand býval rytíř. Pravou ruku vyměnil za sílu a levou od té doby používá jen k psaní omluvných dopisů. Žádný neodeslal.",
       "after": "„Rahovarth je pitomec, přidal se na stranu poražených,“ hlesne Deathhand. „Můj bratr… mě pomstí… Blackhand…“ Z kapsy mu vypadnou neodeslané dopisy. Všechny jsou nadepsané: Bratrovi.",
       "scene": [
+        "Píše levou. Pravá mu to pokaždé spálí.",
+        "Dopis počká.",
         ""
+      ],
+      "lines": [
+        "Pravá ruka se tě ani nezeptá.",
+        "Promiň. Napíšu ti dopis.",
+        "Vyřiď to bratrovi!",
+        "Dopisy… ty dopisy jsem měl poslat.",
+        "Pomsti mě, bratře!"
       ]
     },
     "geh_blackhand": {
@@ -2505,15 +2969,36 @@
       "before": "Blackhand si od tebe vezme bratrovy dopisy a strčí je za pás. „Až potom,“ řekne. „Když tě nezabiju já, tak Sinister!“",
       "after": "„Rahovarthe, ty zrádce, věřil jsem ti!“ zahřmí za dveřmi Sinister. Od brány se ozve Rahovarth, poprvé bez úsměvu: „Musíš ho zabít, jinak svět skončí. A já se nikdy nestanu znovu člověkem.“",
       "scene": [
+        "Za ním jsou poslední dveře.",
+        "Na chvíli zapomene, že hlídá.",
         ""
+      ],
+      "lines": [
+        "Když tě nezabiju já, tak Sinister!",
+        "To je za bratra!",
+        "Pozor na ty dopisy!",
+        "Ještě jsem je… neotevřel.",
+        "Pravá ruka. Nás obou."
       ]
     },
     "geh_sinister": {
       "name": "Sinister",
       "title": "Princ, který se omluvil",
       "desc": "Kletby bez konce a zelené oči pod kápí.",
-      "before": "„Rahovarth mě zradil…“ Zelené oči se rozhoří. „Pekelné nestvůry, povstaňte a bojujte za mě!“ Z podlahy vstanou i duchové Deathhanda a Blackhanda, po letech zase bok po boku.",
-      "after": "„To není možné… Jsem přeci všemocný…“"
+      "before": "Zvedneš lávový orb, jak si Tarkan přál. Zelené oči se dívají skrz něj. „Rahovarth mě zradil… Pekelné nestvůry, povstaňte a bojujte za mě!“ Z podlahy vstanou i duchové Deathhanda a Blackhanda, po letech zase bok po boku.",
+      "after": "„To není možné… Jsem přeci všemocný…“",
+      "scene": [
+        "Konec cesty.",
+        "„Tak tebe poslal můj otec.“",
+        "„A koho pošle pro tebe?“"
+      ],
+      "lines": [
+        "Za všechno, co mi kdo vzal!",
+        "Proč bojuješ za něj?",
+        "Ta tma v tobě… tu znám!",
+        "Proč je mi… najednou zima?",
+        "Povstaňte, bratři! Ještě jednou!"
+      ]
     },
     "kan_shooter": {
       "name": "Jeskynní střelec",
@@ -2521,7 +3006,18 @@
       "title": "Zasypaný zaživa",
       "desc": "Šíp za šípem. Míří líp než dřív.",
       "before": "Kerningský důl kdysi zasypali trhavinou i s příšerami. Teď v něm zase něco svítí. „Nyní umím věci, o kterých se mi jen zdálo!“ volá Jeskynní střelec a první šíp pošle do stropu.",
-      "after": "Strop to nevydrží a za střelcem se otevře hlubší štola. Tohle asi neměl v plánu."
+      "after": "Strop to nevydrží a za střelcem se otevře hlubší štola. Tohle asi neměl v plánu.",
+      "scene": [
+        "Zasypali ho uprostřed směny.",
+        "Přesčasy mu nikdo neproplatil."
+      ],
+      "lines": [
+        "Načerpal jsem novou energii a teď ji pocítíš!",
+        "Přesčas!",
+        "Strop! Pozor na strop!",
+        "Končí mi směna… konečně.",
+        "Tohle se mi zdálo! Přesně tohle!"
+      ]
     },
     "kan_monster": {
       "name": "Jeskynní netvor",
@@ -2529,9 +3025,17 @@
       "title": "Ten, kdo měl klid",
       "desc": "Hora kamení, která nerada vstává.",
       "before": "„Měli jste nás tu nechat zasypané! Teď zemřeš!“ Jeskynní netvor poprvé za celé roky pořádně usnul. A to je přesně ta chvíle, kdy vejdeš ty.",
-      "after": "„Naší smrtí nic nevyřešíš,“ zachrčí netvor. „Jen tím živíš někoho jiného.“ Zelené světlo z něj odteče do tmy. Koho, to už neřekne.",
+      "after": "„Naší smrtí nic nevyřešíš,“ zachrčí netvor. „Jen tím živíš někoho jiného.“ Zelené světlo z něj odteče do tmy. Koho, to neřekne. Jiná stopa k tomu hlasu ale není.",
       "scene": [
-        ""
+        "„Pššš.“",
+        "Pozdě."
+      ],
+      "lines": [
+        "Měli jste nás nechat zasypané!",
+        "A teď spi ty!",
+        "Kdo zase rozsvítil?!",
+        "Pět minut… dej mi… pět minut…",
+        "To jsem se jen protáhl."
       ]
     },
     "kan_occultist": {
@@ -2539,10 +3043,17 @@
       "title": "Kletby podle knihy",
       "desc": "Magii mění v chaos a chaos v plameny.",
       "before": "Ve štole hoří svíčky a Okultistka káže prázdným lavicím. „Mám část síly padlého Sinistera, a to jen díky tobě!“ Olízne prst a otočí stránku. „Proklínám tě!“",
-      "after": "„Akorát tím posílíš Temného pána,“ procedí Okultistka a zaklapne knihu. „Aspoň si někdo z nás polepší.“",
+      "after": "„Akorát tím posílíš Temného pána,“ procedí Okultistka a zaklapne knihu. „A až padne i on? Kdo to všechno vypije potom?“",
       "scene": [
         "„Rot'koh nal'thi!“",
         "„Rot'koh nal'thi.“"
+      ],
+      "lines": [
+        "Rot'koh nal'thi!",
+        "Proklínám tě! Strana dvanáct!",
+        "Neohýbej rohy!",
+        "Mou smrtí jen někoho posílíš…",
+        "A kapitola třináct… vybuchla."
       ]
     },
     "kan_servant": {
@@ -2550,35 +3061,18 @@
       "short": "Služebník",
       "title": "Ten, kdo poslouchá tmu",
       "desc": "Jednou útočí, jednou brání. Radí mu někdo jiný.",
-      "before": "„Temná energie mi proudí v žilách a ty zažiješ neskutečné utrpení!“ Služebník nakloní hlavu, jako by mu někdo našeptával. Pak přikývne. Nikdo další tu není.",
-      "after": "„Díky tobě máme konečně cestu ven, hahaha!“ Zeď za služebníkem se zřítí. Za ní teče voda a něco v ní šplouchá."
-    },
-    "kan_pirana": {
-      "name": "Krvelačná piraňa",
-      "short": "Piraňa",
-      "title": "Hejno pod mřížemi",
-      "desc": "Spousta malých zubů. Kouše často a nechá tě krvácet.",
-      "before": "U rozbité zdi drží Čistič kanálů lampu a ukazuje někam pod tvoje nohy. „Hlídám to tu. Kdyby náhodou něco vylezlo.“ Dál nejde. Pod mříží se začne vařit voda.",
-      "after": "Voda se uklidní. Z celého hejna zbude jediná piraňa a tváří se, že k ostatním nepatřila.",
+      "before": "„Temná energie mi proudí v žilách a ty zažiješ neskutečné utrpení!“ Služebník nakloní hlavu, jako by mu někdo našeptával. Pak přikývne. „Ptá se, jestli to nebolí.“",
+      "after": "„Díky tobě máme konečně cestu ven, hahaha!“ Zeď za služebníkem se zřítí. Za ní vede městská stoka a někde v ní někdo zedničí.",
       "scene": [
-        "„Hlídám to tu. Odsud.“"
-      ]
-    },
-    "kan_drowned": {
-      "name": "Topivec",
-      "title": "Vděčný zákazník",
-      "desc": "Podemílá hradby a stahuje tě ke dnu.",
-      "before": "„Díky někomu, kdo hodil do kanalizace zvláštní látku, jsem mnohem silnější a zuřivější!“ Topivec by mu rád poděkoval osobně. Nikdo jiný než ty tu ale není.",
-      "after": "Topivec klesne ke dnu. Kolem prstů se ti otočí pramínek zelené vody a zhasne. Tuhle sílu znáš. Patřila Sinisterovi."
-    },
-    "kan_leviathan": {
-      "name": "Leviatan",
-      "title": "Nevešel se zpátky",
-      "desc": "Tlustá kůže, dlouhé hradby. Útočí pomalu a jednou.",
-      "before": "„Ummmffrrgggrrrrrrrrr!“ Leviatan sem připlul jako malý. Pak se napil. Teď ucpává hlavní stoku a je mu to trapné.",
-      "after": "Leviatan se konečně pohne a po týdnech odteče voda z celého města. Někdo nahoře tleská. Neví komu.",
-      "scene": [
-        ""
+        "Stěna mu něco šeptá.",
+        "O tobě."
+      ],
+      "lines": [
+        "Temná energie mi proudí v žilách!",
+        "Říká, že doleva.",
+        "Tohle mi neřekl!",
+        "Mlč! Ne ty. ON.",
+        "Hlas říká: teď!"
       ]
     },
     "kan_rotter": {
@@ -2586,17 +3080,37 @@
       "short": "Hnilák",
       "title": "Zedník proti své vůli",
       "desc": "Krysy, jed a pěst velká jako vrata.",
-      "before": "Tři dny si Hnilák boural cestu ven. Pak zjistil, že venku je světlo, a zazdil ji vlastními zády. Z díry za ním táhne teplo.",
-      "after": "Hnilák se rozsype a díra je zase volná. Teplo z ní páchne sírou. Tak daleko od pekla by nemělo."
+      "before": "Čistič kanálů posvítí lampou do stoky, ale sám dál nejde. Hnilák si tam tři dny boural cestu ven. Pak zjistil, že venku je světlo, a začal ji zazdívat. Z díry za ním táhne teplo.",
+      "after": "Hnilák se rozsype a díra je zase volná. Teplo z ní páchne sírou. Tak daleko od pekla by nemělo.",
+      "scene": [
+        "„Hlídám to tu. Odsud.“",
+        "Nejdřív boural. Teď zdí.",
+        "Vyrušit ho byla chyba."
+      ],
+      "lines": [
+        "Grrrr! Tady se zdí!",
+        "Maltu! A tebe do ní!",
+        "Ta zeď byla rovná!",
+        "Zazdi to… za mnou…",
+        "Krysy! Konec přestávky!"
+      ]
     },
     "kan_sabatha": {
       "name": "Sabatha",
       "title": "Prodavačka temné vody",
       "desc": "Kletby v lahvičkách. Vrátit je nejde.",
       "before": "Sabatha plní lahvičky rovnou z trubky a rovná je podle barvy. „Síla. Zuřivost. A tahle je bez záruky,“ podává ti tu poslední. „První je zadarmo.“",
-      "after": "Lahvičky popraskají. Zelená mlha se nerozplyne, ale táhne se tunelem pořád jedním směrem. Něco si ji přitahuje.",
+      "after": "Lahvičky popraskají a zelená mlha se ti otočí kolem prstů. Tuhle sílu znáš. Patřila Sinisterovi. Na chvilku se ti ji nechce pustit. Pak se ti vytrhne do tunelu. „Nejlepší zákazník měl kápi jako ty,“ hlesne Sabatha. „Bral po bednách. Prý pro svého pána.“",
       "scene": [
-        "„První je zadarmo.“"
+        "„První je zadarmo.“",
+        "Krysa si koupila druhou."
+      ],
+      "lines": [
+        "Ochutnávka zdarma, následky ne!",
+        "To byla ta bez záruky.",
+        "Rozbité se platí!",
+        "Poslední lahvička… na zdraví.",
+        "Tahle lahvička je na tebe na míru."
       ]
     },
     "kan_astaroth": {
@@ -2608,6 +3122,13 @@
       "scene": [
         "„Démoni tohoto místa, moji věrní služebníci, povstaňte!“",
         ""
+      ],
+      "lines": [
+        "Jsem pánem těchto kanálů, teď zemřeš!",
+        "Ještě chvíli a budeš prosit o smrt!",
+        "Můj hněv vás všechny sežehne!",
+        "Temná energie… kam mi to teče?!",
+        "Teď jsem se NAŠTVAL!"
       ]
     },
     "kan_shadowsoul": {
@@ -2615,61 +3136,147 @@
       "title": "Sběratel tváří",
       "desc": "Krade karty a hraje je proti tobě.",
       "before": "Díra vede do jeskyně za městem. Shadowsoul tu vysál duši už několika lidem z Kerningu a tváře si nechal. „Ve stínech nacházím sílu!“ Zrovna si rovná tu tvou.",
-      "after": "Stíny se rozprchnou a jeden zůstane. Tvůj. Má kápi přes oči a ukazuje do tmy, odkud duní kopyta.",
+      "after": "Stíny se rozprchnou a jeden zůstane. Tvůj. Má kápi přes oči a ukazuje zpátky k městu.",
       "scene": [
         "",
         ""
+      ],
+      "lines": [
+        "Vysaju ti duši z těla, jako všem před tebou!",
+        "Mé meče prahnou po krvi!",
+        "Pozor na tváře!",
+        "Která… která je ta moje?",
+        "Tuhle si nechám. Sluší mi."
       ]
     },
     "kan_kasadya": {
       "name": "Kasadya",
       "title": "Jezdkyně z pekel",
       "desc": "Bubny, pochod, dva meče. Nezastaví, dokud něco stojí.",
-      "before": "Propadneš se dírou do vody a vylezeš v jeskyni plné kostí. „Cítím tu temnou energii všude kolem sebe!“ zavolá Kasadya a dívá se přitom na tvou dlaň. „Sloužím jedině Temnému pánu!“ Sinistera tím nemyslí. Ten je po smrti.",
-      "after": "„Říkal, že to dokážeš,“ řekne Kasadya skoro s úctou. „Proto si tě vybral. Čeká v Síni smrti.“ Kůň sklopí hlavu a oheň v jeho hřívě zhasne.",
-      "scene": ["„Kampak jdeš? Hezky pojď sem!“", "Spadne z koně a čtyři akolyté ji zvednou. „Zábava ještě nekončí! Teď poznáš moji pravou sílu!“"]
+      "before": "Jdeš za dusotem kopyt, propadneš se dírou do vody a vylezeš v jeskyni plné kostí. „Cítím tu temnou energii všude kolem sebe!“ zavolá Kasadya a dívá se přitom na tvou dlaň. „Sloužím jedině Temnému pánu!“ Sinistera tím nemyslí. Ten je po smrti.",
+      "after": "„Říkal, že to dokážeš,“ řekne Kasadya skoro s úctou. „Proto si tě vybral. Čeká v Síni smrti. Účty za ni chodí do Windfallu.“ Kůň sklopí hlavu a oheň v jeho hřívě zhasne.",
+      "scene": [
+        "„Kampak jdeš? Hezky pojď sem!“",
+        "Kůň se neptá nikdy.",
+        "Spadne z koně a čtyři akolyté ji zvednou. „Zábava ještě nekončí! Teď poznáš moji pravou sílu!“"
+      ],
+      "lines": [
+        "Pojď blíž! Kůň nekouše. Kope.",
+        "Tento svět pozná jen smrt a utrpení!",
+        "Koně nech na pokoji!",
+        "Sloužím jedině Temnému pánu!",
+        "Akolyté! Do sedel!",
+        "Energie Sinistera je nyní má!"
+      ]
     },
     "exa_banshee": {
       "name": "Banshee",
       "title": "Poslední hlas města",
       "desc": "Kletby, krvácení a kostlivci z čerstvých hrobů.",
-      "before": "„Tik, tak. Čas nadešel, smrt si jde už pro tebe!“ Banshee krouží kolem dvou velkých hrobů. Kopali je tu všichni společně, dokud bylo komu.",
-      "after": "„Smrt je jen konec tvého utrpení,“ řekne Banshee tiše, jako by prosila. Na kostnatém prstě má snubní prsten. Křičet už nemusí."
+      "before": "„Tik, tak. Čas nadešel, smrt si jde už pro tebe!“ Banshee krouží kolem dvou velkých hrobů. Kopali je tu všichni společně, dokud měl kdo kopat.",
+      "after": "„Smrt je jen konec tvého utrpení,“ řekne Banshee tiše, jako by prosila. Na kostnatém prstě má snubní prsten. Křičet už nemusí.",
+      "scene": [
+        "Každý večer volá všechny jménem.",
+        "Dnes poprvé někdo přišel."
+      ],
+      "lines": [
+        "Tik, tak. Tik, tak.",
+        "Smrt je jen konec tvého utrpení!",
+        "Neprobuď je!",
+        "Už je pozdě. Slyšíš to ticho?",
+        "Vstaňte, sousedé. Jen na chvíli."
+      ]
     },
     "exa_doomguard": {
       "name": "Doomguard",
       "title": "Smích v prázdném městě",
       "desc": "Udeří jednou. Rána pak krvácí ještě dlouho.",
-      "before": "„Peklo je nepřemožitelné, hahahaha!“ Doomguard se směje na celé nádvoří. V Exatramu už mu to roky nikdo nevyvrátil. Nebylo komu.",
-      "after": "Smích dozní a je slyšet jen tráva. Na zdi někdo psal křídou: „Nemocní vpravo, zdraví domů.“ Vpravo jsou hroby. A domy jsou taky prázdné."
+      "before": "„Peklo je nepřemožitelné, hahahaha!“ Doomguard se směje na celé nádvoří. V Exatramu už mu to roky nikdo nevyvrátil. Neměl kdo.",
+      "after": "Smích dozní a je slyšet jen tráva. Na zdi někdo psal křídou: „Nemocní vpravo, zdraví domů.“ Vpravo jsou hroby. A domy jsou taky prázdné.",
+      "scene": [
+        "Zná jediný vtip.",
+        "Konečně ho má komu říct."
+      ],
+      "lines": [
+        "Peklo je nepřemožitelné, hahahaha!",
+        "Usmažíš se v pekle! Hahaha!",
+        "Haha… ha?",
+        "Pointa… ještě nebyla pointa!",
+        "Nikam neutečeš! Zkoušeli to všichni!"
+      ]
     },
     "exa_azazel": {
       "name": "Azazel",
       "title": "Lučištník pekelné armády",
       "desc": "Jeden šíp nestačí. Proto jich posílá celou řadu.",
-      "before": "„Nemůžeš zastavit pekelnou armádu!“ volá Azazel zpoza mříží. Armáda odtáhla před lety. Azazel se zamkl v cizím domě, za okna si pustil lávu a hlídá prázdnou ulici.",
-      "after": "„Nechť zhyne každý, kdo se postaví Sinisterovi!“ zašeptá Azazel a dojdou mu šípy. Že Sinister padl, mu nikdo nepřišel říct. Teď už to nemá smysl."
+      "before": "„Nemůžeš zastavit pekelnou armádu!“ volá Azazel zpoza záclon. Armáda přišla portálem a před lety zase odtáhla. Azazel se zamkl v cizím domě, za okna si pustil lávu a hlídá prázdnou ulici.",
+      "after": "„Nechť zhyne každý, kdo se postaví Sinisterovi!“ zašeptá Azazel a dojdou mu šípy. Zevnitř dveří jsou vyryté čárky. Počítal dny, než se pro něj vrátí.",
+      "scene": [
+        "Všichni odešli.",
+        "Jemu to nikdo neřekl."
+      ],
+      "lines": [
+        "Nemůžeš zastavit pekelnou armádu!",
+        "Za Sinistera! Do posledního šípu!",
+        "Posily! Kde jsou posily?!",
+        "Přijdou. Slíbili, že přijdou!",
+        "Zadržet dech. Teď!"
+      ]
     },
     "exa_summoner": {
       "name": "Summoner",
       "title": "Zahradník mrtvých",
       "desc": "Co padne, to mu znovu vyroste.",
       "before": "„Jak pošetilé! Nevíš, s kým si zahráváš!“ Uprostřed mrtvého města má Summoner krásnou zahradu. Zalévá ji tmou, která sem protekla portálem. Všechno mu tu vstává.",
-      "after": "Zahrada zvadne a tma se odplazí k tobě, jako by neměla kam jinam. Ohně na zdech jeden po druhém zhasnou. Portál už nemá co držet otevřený. Exatram konečně usne."
+      "after": "Zahrada zvadne a tma se odplazí k tobě, jako by neměla kam jinam. Ohně na zdech jeden po druhém zhasnou. Projdeš portálem zpátky a ten za tebou zhasne. Exatram konečně usne.",
+      "scene": [
+        "Zalévá každé ráno.",
+        "Letos pěkně vzešly.",
+        "Sklizeň."
+      ],
+      "lines": [
+        "Kdo se mě opovažuje rušit?!",
+        "Tady nic nezůstane mrtvé!",
+        "Nešlapej po nich! Jsou moji!",
+        "Sucho… letos bude sucho…",
+        "Koukej, jak nám to vzešlo!"
+      ]
     },
     "sin_damned": {
       "name": "Zatracený",
       "title": "Vítěz, který zůstal",
       "desc": "Jed, sítě a pavouci. Čeká, až zeslábneš.",
       "before": "Za obrovskými vraty u Windfallu sedí Zatracený. Kdysi tu porazil úplně všechny a dodnes čeká na odměnu. Nikdo mu neřekl, že tohle je ona.",
-      "after": "Otevřou se druhá vrata. Za nimi stojí hubený sluha s klíčem na krku. Jmenuje se Morous. Tváří se omluvně, ale otevírá."
+      "after": "Otevřou se druhá vrata. Za nimi stojí hubený sluha s klíčem na krku. Jmenuje se Morous. Tváří se omluvně, ale otevírá.",
+      "scene": [
+        "Vyhrál úplně všechno.",
+        "„Neseš mi tu cenu?“"
+      ],
+      "lines": [
+        "Další vyzyvatel. Ještě tu mám místo na poháry.",
+        "A vítězem je…",
+        "Tohle se nepočítá!",
+        "Druhé místo? To neexistuje.",
+        "Loňský finalista. Drží se."
+      ]
     },
     "sin_nybras": {
       "name": "Nybras",
       "title": "Grrrrrrrrrrrrrrr",
       "desc": "Přivede si krysy. Spoustu krys.",
       "before": "„Grrrrrrrrrrrrrrr.“ Nybras hlídá chodbu z kostí a po ramenou mu běhají krysy. Morous překládá: „Prý vítejte.“",
-      "after": "Krysy se rozutečou. Chodba ústí do kostela s pískem místo lavic a klecemi po stranách. Shora se dívají tři postavy, jako by měly zaplacenou lóži. Prostřední pomalu tleská."
+      "after": "Krysy se rozutečou. Chodba ústí do kostela s pískem místo lavic a klecemi po stranách. Shora se dívají tři postavy, jako by měly zaplacenou lóži. Prostřední pomalu tleská.",
+      "scene": [
+        "„Grrrrrrrrrrrrrrr.“",
+        "„Říká, že ti ten plášť sluší.“"
+      ],
+      "lines": [
+        "Grrrrrrr! (Prý ať si odložíš.)",
+        "GRRR! (Prý pardon.)",
+        "Grr?! (To nepřeložím.)",
+        "Grr… (Prý sbohem krysám.)",
+        "GRRR! (Prý dobrou chuť. To nebylo na tebe.)"
+      ]
     },
     "sin_agares": {
       "name": "Agares",
@@ -2678,7 +3285,15 @@
       "before": "„Vítám tě v mém oblíbeném místě,“ ozve se z balkonu. Ten temný hlas už znáš. „Má to tu takovou krásnou nasládlou vůni mrtvol… Agaresi, vylez ze své nory, máš tu člověka na hraní!“",
       "after": "„Agares byl slaboch, zasloužil si zemřít,“ řekne hlas a dolije si. „Sluho, otevři další bránu!“ Morous nejdřív odtáhne Agarese za nohu. Pak odemkne druhou klec.",
       "scene": [
-        "„Máš tu člověka na hraní!“"
+        "„Máš tu člověka na hraní!“",
+        "Písek se pohnul."
+      ],
+      "lines": [
+        "Dvě šavle! Plán nemám!",
+        "Plán vyšel!",
+        "Zpátky do písku!",
+        "Příště… vezmu tři.",
+        "Levá! Pravá! Dál nevím!"
       ]
     },
     "sin_zagan": {
@@ -2688,7 +3303,15 @@
       "before": "„Zagane, máš šanci se připojit do mé Legie smrti. Zabij toho člověka!“ Zagan přikývne tak horlivě, že mu spadne přilba.",
       "after": "„Ubožák. Myslel jsem si, že je v něm něco víc…“ Morous zvedne přilbu a pověsí ji na zeď k ostatním uchazečům. Je to dlouhá zeď.",
       "scene": [
-        ""
+        "Uchazeč o místo v Legii smrti.",
+        "Pohovor nezačíná dobře."
+      ],
+      "lines": [
+        "Pane, dívejte se! Teď!",
+        "Viděl jste to? Viděl?!",
+        "To jen ta přilba!",
+        "Dáte mi… ještě jeden pokus?",
+        "Hlavou napřed!"
       ]
     },
     "sin_barbas": {
@@ -2696,14 +3319,36 @@
       "title": "Osm nohou, jeden pán",
       "desc": "Lepí ti karty na ruku a pálí hrad.",
       "before": "Klece jsou prázdné. „Zkusíme si to trochu okořenit! Barbasi, můj věrný bojovníku!“ Bojovník po levici hlasu se složí do osmi nohou a sleze po stěně.",
-      "after": "„To tu nemám jediného schopného bojovníka?!“ Shora přiletí pohár. Morous ho chytí. Zjevně to není poprvé."
+      "after": "„To tu nemám jediného schopného bojovníka?!“ Shora přiletí pohár. Morous ho chytí. Zjevně to není poprvé.",
+      "scene": [
+        "Vypadá skoro jako člověk.",
+        "Skoro."
+      ],
+      "lines": [
+        "Zůstaň sedět. Lepí to.",
+        "Osm nohou, osm důvodů.",
+        "Pozor na strop, tam bydlím!",
+        "Pane, slez… ty nohy mi…",
+        "Prostřeno na stropě!"
+      ]
     },
     "sin_dagon": {
       "name": "Dagon",
       "title": "Ten, který nikdy nezklamal",
       "desc": "Mlčí, staví zeď a pak jednou udeří.",
       "before": "Na balkoně zbývají dva. „Dagone, tys mě nikdy nezklamal… ukonči to!“ Dagon celou dobu stál hlasu po pravici. Teď pomalu schází po schodech a neřekne ani slovo.",
-      "after": "„Tak i Dagon,“ povzdechne si hlas. „Byl jsem obklopen slabochy…“ Smutně to ale nezní. Zní to, jako by si něco odškrtl."
+      "after": "„Tak i Dagon,“ povzdechne si hlas. „Byl jsem obklopen slabochy…“ Smutně to ale nezní. Zní to, jako by si něco odškrtl. Písek ti pod nohama tuhne v černý krystal. Morous od tebe o krok ustoupí.",
+      "scene": [
+        "Stojí vpravo. Vždycky.",
+        "Dnes poprvé sejde dolů."
+      ],
+      "lines": [
+        "…",
+        "…!",
+        "…?",
+        "… Au.",
+        "… (Zem se zachvěje.)"
+      ]
     },
     "sin_sitri": {
       "name": "Sitri",
@@ -2712,188 +3357,261 @@
       "before": "„Zábava nekončí! Pozval jsem k nám mocného Sitriho. Vyvolal jsem ho z jiné dimenze, aby mi pomohl ovládnout tento svět.“ Morous otevře poslední bránu a schová se za ni.",
       "after": "„Představení u konce! Musím uznat, že to bylo zábavné a zároveň potěšující. V mé Legii smrti by se pro tebe místo našlo.“ Balkon zhasne. Po schodech se blíží kroky.",
       "scene": [
-        ""
+        "Host dorazil.",
+        "Klepat ho nikdo nenaučil."
+      ],
+      "lines": [
+        "Ten váš vesmír je nějaký… tuhý.",
+        "Tu kartu lízneš příští kolo. Teda, už ne.",
+        "U nás se tohle nedělá!",
+        "Zavři ty dveře… táhne na mě domov.",
+        "Tohle u vás ještě nevynalezli."
       ]
     },
     "sin_rahovarth": {
       "name": "Rahovarth",
       "title": "Temný pán",
       "desc": "Vezme ti karty, doly i trpělivost. Vždy s úsměvem.",
-      "before": "„Znovu člověkem? To jsem chtěl, než jsem tu moc ochutnal. Nabízím ti něco, co jiný ti nabídnout nemůže. Absolutní moc! Přidej se ke mně.“ Natáhne kostnatou ruku stejně jako tehdy u ohně.",
-      "after": "Po lebce mu přeběhnou praskliny. „Nevejde se,“ hlesne udiveně. „Oči… větší než žaludek.“ Na jediné nadechnutí je znovu člověkem. Pak už je z něj jen popel a nad ním se roztrhne obloha.",
+      "before": "„Znovu člověkem? To jsem chtěl, než jsem tu moc ochutnal. Nabízím ti něco, co jiný ti nabídnout nemůže. Absolutní moc! Přidej se ke mně, ke straně vítězů. Rozhodnutí je na tobě, člověče!“ Natáhne kostnatou ruku stejně jako tehdy u ohně.",
+      "after": "Po lebce mu přeběhnou praskliny a moc z nich teče ven. „Nevejde se,“ hlesne udiveně. „Oči… větší než žaludek.“ Všechny podoby z něj opadají, až zbude ta první, lidská. Na jediné nadechnutí. Pak už je z něj jen popel a nad ním se roztrhne obloha.",
       "scene": [
+        "„Posaď se. Mluvit budu já.“",
+        "„Jablko?“",
+        "„Škoda.“",
         "",
         "",
         ""
+      ],
+      "lines": [
+        "Tak ukaž, co v tobě mám.",
+        "Nebolí to? Mně by to vadilo.",
+        "Výborně! Přesně takhle jsem to učil.",
+        "Ještě… ještě kousek se do mě vejde!",
+        "Ash'tor in'ferno!"
       ]
     },
     "vyz_shadowbeast": {
       "name": "Shadowbeast",
       "title": "Temná bytost z jiné dimenze",
       "desc": "Zabít ho jednou nestačí. Potom se teprve naštve.",
-      "before": "Denerik drží portál zavřený, ale síly mu docházejí. „Vešel jsem dovnitř a spatřil monstrum, které vládne obrovskou temnou silou. Portál zavřít neumím. Zbývá jediné… to monstrum zabít.“",
-      "after": "Zbroj se rozsype a kouř se vsákne do kamene. „Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, mnohem silnější a zuřivější!“ Denerik ti podá náhrdelník, který po něm zbyl. Pořád hřeje.",
+      "before": "Tarkan drží portál zavřený holí a síly mu docházejí. Podívá se ti pod kápi a neuhne. „Ty mě asi neznáš. Já tebe ano. Hledal jsem bratra a našel tohle. Dveře umím jen otvírat. Zbývá jediné… to monstrum zabít.“",
+      "after": "Zbroj se rozsype a kouř se vsákne do kamene. „Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, silnější a zuřivější!“ Portál konečně zhasne. Tarkan ti podá náhrdelník, který po té zrůdě zbyl. „Snad ho využiješ v dobrém.“ Pak řekne jméno, které ti nic neříká. „To je tvoje. Mám ho schované.“",
       "scene": [
-        "Po smrti Sinistera klepl neznámý čaroděj holí do skály. Pak zmizel.",
+        "Tarkan hledal bratrovu duši. Klepl holí do skály a otevřel další dveře.",
         "Na ceduli stojí: VSTUP ZDARMA. O výstupu ani slovo.",
         "„Utrhnu ti hlavu!“",
         "„Má duše se umí rozštípit a tím se stávám nesmrtelným…“",
         "Ticho. Skoro."
+      ],
+      "lines": [
+        "Utrhnu ti hlavu!",
+        "Roztrhám tě na kusy a sežeru!",
+        "O výstupu se nikdo nezmínil, co?",
+        "Zemřu? Zase? Hahaha!",
+        "V mé dimenzi tomu říkáme pozdrav!",
+        "Zuřivost a sama temnota! Teď je poznáš v plné síle!"
       ]
     }
   },
   "campaignInterludes": {
-    "hospoda": {
-      "title": "Hospoda",
+    "uvod_thodos": {
+      "title": "Ztroskotání",
       "scene": [
-        "„Jez, ať máš sílu!“ Na Thodosu jsou milí. Jen všechny obrazy na zdech jsou zakryté plachtou. „Zrovna bílíme,“ řekne hostinský. V kostele prý taky.\nA jestli by tě neobtěžovala maličkost. V jeskyni za pláží bydlí netvor."
+        "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ lodi se na břeh dostane jediný člověk: ty.",
+        "„Dýchá,“ zavolá Rybář k vesnici a táhne tě v síti po písku.\n„Na lodi už nikdo nebyl. Posádku si asi vzalo moře,“ dodá. „Jen je divné, že tam nezbyla ani jedna bota.“",
+        "„Jez, ať máš sílu!“ V hospodě jsou milí. Ze zdi na tebe hledí postava v kápi. Místo tváře má jen zelenou záři.\n„To je náš dobrodinec,“ řekne hostinský. „Dává na nás pozor.“",
+        "Paměť je pryč. Zůstal plášť a znamení v dlani, které slabě svítí.\n„To nic není,“ řekne Kněz a usmívá se o chvilku déle, než by musel.",
+        "Kdo jsi, tu nikdo neví. Možná na pevnině. Jenže zadarmo tu nikdo nikoho živit ani vozit nebude. Lístek z ostrova dostane, kdo vesnici prokáže službu. V jeskyni za pláží bydlí netvor jménem Bash.\nVšichni ti ukazují cestu. Boty ti mezitím někdo ukradl ze zápraží."
       ]
     },
     "denik": {
       "title": "Deník",
       "scene": [
-        "„Celý ostrov se tajně modlí k Sinisterovi. Až to řeknu na pevnině, nikdo mi neuvěří.“\nDál se písmo třese. „Prokleli mě a vyhnali do jeskyně. Říkají mi netvor.“",
-        "V hospodě strhneš první plachtu. Pak druhou. Sinister. Všude Sinister, i nad dětskou postýlkou.\nBash to chtěl říct světu. Umlčeli ho tvýma rukama."
+        "„Ten v kápi, co jim visí v každém domě, je Sinister. Temný pán. Celý ostrov se k němu tajně modlí.“\nDál se písmo třese. „Chtěl jsem to říct na pevnině, tak mě prokleli a zahnali do jeskyně. Teď všem říkají, že jsem netvor.“",
+        "Dobrodinec z hospody má najednou jméno.\nBash to chtěl říct světu. Umlčeli ho tvýma rukama."
       ]
     },
     "studna": {
       "title": "Studna",
       "scene": [
-        "Loď odráží od břehu a u studny se zpívá dál. Deník máš v kapse. Co Bash nestihl říct světu, řekneš ty.\nNa ostrov teď dohlíží Goblin Král. Slíbil to za jednu botu."
+        "Loď odráží od břehu a u studny se zpívá dál. Na ostrov teď dohlíží Goblin Král. Bere jenom boty.\nV deníku je mapa: přístav Ydrai a kousek za ním les druidů. Bash jim to chtěl říct, řekneš jim to ty. A třeba poznají to znamení v tvé dlani."
       ]
     },
     "draga": {
       "title": "Draga",
       "scene": [
-        "Pod trávou u Ydrai je staré bojiště. Tady umírala princezna Draga a nad ní klečel její bratr Sinister.\n„Mrzí mě to,“ řekl jí. Zelené oči mu na chvíli pohasly. Pak se znovu rozsvítily."
-      ]
-    },
-    "hrob": {
-      "title": "Náhrobek na útesu",
-      "scene": [
-        "Nad zamrzlým jezerem stojí osamělý hrob. Jméno chybí. Někdo na něm nechal brýle a dvě svíčky, které nezhasne ani zdejší vítr.\n„Vymýšlel hrdiny,“ je vytesáno do kamene. „Sám jím byl taky.“"
+        "„Sinister býval princ. Když přitáhl s démony k Ydrai, už vládl peklu,“ řeknou druidi a ukážou ti staré bojiště. „Zastavila ho jeho sestra Draga. Vyhrála a stálo ji to život.“\nPán pekel si k ní klekl. „Mrzí mě to.“ Zelené oči mu na chvíli pohasly. Pak k němu přišel démon a znovu se rozsvítily.",
+        "Pak ti druidi dlouho drží dlaň. „To znamení neznáme,“ přiznají. „Ale v Dominoru žije Prorok, který vidí minulost. Možná i tu tvoji.“\nCesta k němu vede přes Mrazivou pustinu."
       ]
     },
     "ymir": {
       "title": "Cesta do Dominoru",
       "scene": [
-        "„Žil jsem tu, když to ještě byla poušť,“ řekne Ymir a poprvé po letech si rozepne kožich. „Do Dominoru tě dovedu. Za Prorokem se jde přes důl.“",
-        "V dole sedí Horník na bedně výbušnin a svačí. „Do hloubky se už léta nesmí,“ ukáže krumpáčem.",
-        "„A ty tam chceš, že jo. Každej s tím svitem v ruce tam chce.“ Odplivne si. „Dole není zlato. Dole je vězení. Prázdný. A to je právě ten průšvih.“"
-      ]
-    },
-    "kovar": {
-      "title": "Kovář",
-      "scene": [
-        "Kovář koval okovy pro čtyři mágy. „Byly na dětský zápěstí,“ řekne a dál už jen rozpaluje výheň.\nDá ti jeden článek řetězu. Je popsaný runami proti magii a v tvé ruce okamžitě zreziví."
+        "„Žil jsem tu, když to ještě byla poušť,“ řekne průvodce Ymir a poprvé po letech si rozepne kožich. „Pocházím z Dominoru a cesta je zase volná. Za Prorokem se jde přes důl.“\nPak kývne na tvou dlaň. „Orb si nech. V mrazu hřeje. A v ohni prý studí.“"
       ]
     },
     "stiny": {
       "title": "Stíny pod Dominorem",
       "scene": [
-        "Dírou za schody se sestupuje k padlým vojákům Dominoru. Nenašli klid a nikdo jim neřekl, že válka skončila.\nZvedneš dlaň a řady se jedna po druhé rozplynou. Poslední voják zasalutuje. „Střídání stráží. Konečně.“"
-      ]
-    },
-    "cela": {
-      "title": "Cela",
-      "scene": [
-        "Prince Sinistera sem zavřeli jako dítě. Čtyři mágové hlídali moc, se kterou se narodil. Jeho nehlídal nikdo.\nNa stěně jsou stovky čárek a pod nimi dětským písmem: UŽ NEBUDU."
+        "Na schodech se za tebou ozvou kroky. Zdola stoupají padlí vojáci Dominoru. Nenašli klid a drží hlídku dál.\nZvedneš dlaň a řady se jedna po druhé rozplynou. Poslední voják zasalutuje. „Střídání stráží. Konečně.“"
       ]
     },
     "prorok": {
       "title": "Prorok",
       "scene": [
-        "„Baal a Laciel prolomili kruh, který dusil magii,“ vypráví Prorok. „Tři mágy zabili. Čtvrtý se obětoval. Vzal si Sinisterovo tělo a jeho duši poslal pryč z tohoto světa.“\nPodívá se na tvou dlaň. „Vrátila se. A odkud se vracíš ty…“ Odmlčí se. „Sedni si. Podíváme se.“"
+        "„Věděl jsem, že přijdeš,“ řekne Prorok. „Chceš vědět, kdo jsi. Uvedu tě do tranzu. Nejdřív ale musíš vidět, kdo je Sinister.“",
+        "„Sinister, syn krále Erwina. Lákala ho temná magie a absolutní moc. Čtyři mocní mágové ho drží svou silou v antimagické zóně. Bez mříží a bez okovů.“\n„To nejsem já!“ křičí vězeň. Nikdo mu neodpoví.",
+        "„Démoni Baal a Laciel ho vystopovali. Zónu prolomili a tři mágy zabili. Čtvrtý se obětoval: zbavil Sinistera těla a jeho duši poslal pryč z tohoto světa.“\nProrok se podívá na tvou dlaň. „Vrátila se. Rovnou do pekla. Démoni jako Baal mu tam temnou mocí složili nové tělo a teď peklu vládne. A odkud se vracíš ty… Sedni si. Podíváme se.“"
       ]
     },
     "portal": {
       "title": "Vzpomínka",
       "scene": [
-        "Stojíš u kormidla. Za tebou hoří svět, před tebou se otevírá portál. Připlouváš z budoucnosti, které jde ještě zabránit.\nVrátí se ti přístav, hlasy z paluby a vlastní jméno."
+        "Stojíš u kormidla, na lodi nikdo jiný není. Za tebou hoří pobřeží, před tebou se nad mořem otevírá portál. Na molu kdosi svírá svítící hodiny.\nPřiplouváš z budoucnosti, které jde ještě zabránit. Vrátí se ti přístav, hlas z mola a vlastní jméno."
       ]
     },
     "erwin": {
       "title": "Král Erwin",
       "scene": [
-        "„Jsem král Dominoru a otec Sinistera. Rozumíš tomu, že se snažím zabít vlastního syna?“\nErwin svírá dřevěného koníka z prázdné cely. Slovo „zabít“ už podruhé neřekne. „Jen ať ho to nebolí.“"
+        "„Jsem král Dominoru a Sinisterův otec. Chápeš, že se snažím zabít vlastního syna?“\nErwin svírá podobiznu královny Evelyn. „Při jeho porodu zemřela a vešla do něj velká moc. Draga leží u Ydrai. Můj nejstarší bratra hlídal a už se nevrátil. Sinister je v pekle. Cestu znají na škole v Drakharu.“ Slovo „zabít“ už podruhé neřekne. „Jen ať ho to nebolí.“"
       ]
     },
     "draunn": {
       "title": "Draunn",
       "scene": [
-        "Cestou k Drakharu voní jablka. Draunn je malý přístav, kde se nic neděje. Až na to zemětřesení. A tu puklinu. A ten křik.\n„Vezmi si,“ kývne sadař k jabloním. „Poslední pocestný si jich odnesl plnou kapsu. Slušný člověk. Jen klobouk si nesundal.“"
+        "Cestou k Drakharu voní jablka. Draunn je malý přístav, kde se nikdy nic nedělo.\n„Vezmi si,“ kývne sadař k jabloním. „Poslední pocestný si jich odnesl plnou kapsu. Slušný člověk.“",
+        "Před pár dny se zatřásla země a za městem se otevřela puklina. Vycházejí z ní vlci a křik.\n„Dávní démoni prolomili pečeť starých mágů,“ říká se v přístavu. „Někdo je musí zabít dřív, než si je Sinister podmaní.“"
       ]
     },
     "otisk": {
       "title": "Otisk",
       "scene": [
-        "Do kamene je vypálená dlaň. Znamení je stejné jako tvoje, do poslední čárky.\nPřiložíš ruku. Otisk je větší."
+        "Zkažený nelhal. Do kamene je vypálená dlaň a okraje ještě žhnou.\nPřiložíš k ní ruku. Otisk je větší."
       ]
     },
-    "ohen": {
-      "title": "Táborák",
+    "elmor": {
+      "title": "Elmor",
       "scene": [
-        "„Rahovarth. A já ti mám věřit? Co když patříš k pekelníkům?“ Pak se rohatý muž zasměje a podá ti jablko. Červené, jaká rostou v Draunnu.\nSedí k ohni blíž než ty. Po dlouhé době se s tebou někdo dělí o večeři."
+        "„Za hřbitovem svítí portál a občas jím něco přileze,“ varuje tě stařena v Elmoru, poslední vsi před Drakharem. Dům u plotu je prázdný. V okně visí sušená jablka.\n„Tam bydlel slušný člověk. Jednou v noci si pro něj někdo přišel. Ráno byla tráva u vrátek spálená.“",
+        "„Jsem Tarkan. Ten portál je můj,“ řekne mág u hrobů. Ten hlas znáš. Z mola. „V Exatramu mě vítali. Pak přišel mor a udělal z nich příšery.“\nVtom uvidí tvou dlaň. „Tohle udělaly moje hodiny. Posílají lidi časem a kus paměti si nechají. Zůstane po ní prázdné místo. Jenže já s nimi ještě nikoho neposlal.“ Ustoupí. „Pomoz jim. Já umím dveře jen otvírat.“"
+      ]
+    },
+    "bratr": {
+      "title": "Zavřené dveře",
+      "scene": [
+        "Řekneš mu, že tě posílá Erwin a za kým jdeš. Tarkan dlouho převaluje v dlaních malý lávový orb. „Ten mi dal on. Sinister je můj bratr.“\n„Když začal kouzlit temně, šel jsem ho s dalšími třemi zavřít.“",
+        "„Křičel, že to není on. Nevěřil jsem mu.“\n„Čtvrtý mág se prý obětoval.“ Zavrtí hlavou. „Neobětoval. Poslal jsem bratrovu duši pryč a utekl. Otec si myslí, že jsem mrtvý.“ Schová orb do rukávu. „V Drakharu raději neříkej, že mě znáš.“"
       ]
     },
     "chlapci": {
       "title": "Dva chlapci",
       "scene": [
-        "Klíčem odemkneš všechny klece. Nikdo nevyjde. Čekají, až jim to někdo dovolí.\nNad křeslem visí obraz dvou chlapců. Jeden má tvář rozškrábanou nehty."
+        "Klíčem odemkneš všechny klece. Nikdo nevyjde. Čekají, až jim to někdo dovolí.\nNad křeslem visí starý obraz dvou chlapců. Na rámu je vyryto: TARKAN A JÁ. Tarkanovi někdo rozškrábal tvář. Na rubu je dětským písmem pořád dokola jediná věta: TO NEJSEM JÁ. Psal ji dávno předtím, než si pro něj přišli."
+      ]
+    },
+    "prosba": {
+      "title": "Prosba",
+      "scene": [
+        "U kráteru tě dohoní Tarkan. Řekneš mu, co stojí na rubu obrazu a čím se chlubil Baal. Dlouho mlčí. „Dál nemůžu. Brána pustí jen pekelníky a já jsem jenom bratr.“ Podá ti lávový orb. „Ukaž mu ho. A jestli to půjde, přiveď ho domů.“\nPak se otočí k Rahovarthovi. „Co je ta Baalova pečeť?“ – „Zámek,“ usměje se Rahovarth. Tarkan přikývne. Zámkům rozumí."
       ]
     },
     "brana": {
       "title": "Pekelná brána",
       "scene": [
-        "„Brána pustí jen pekelníky. Skoč do lávy. Když to přežiješ, vezme tě za svou.“\nPřežiješ. Rahovarth se opře do pekelných vrat. „Podržím ti je otevřené. O zbytek se postarám.“"
+        "„Brána pustí jen pekelníky,“ řekne Rahovarth. „Skoč do lávy. Když to přežiješ, vezme tě mezi své.“\nSevřeš Ledový orb a skočíš. Láva kolem tebe ztuhne, orb v dlani praskne a zhasne. Přežiješ. Rahovarth se opře o pekelná vrata. „Počkám tady. O zbytek se postarám.“"
       ]
     },
     "hlas": {
       "title": "Temný hlas",
       "scene": [
-        "Něco v něm praskne jako vosk a zelené světlo vyhasne. Pod kápí je princ. Poprvé v životě se rozhlíží sám za sebe.\n„Kdo to… Kdo je tu ještě s námi?“",
+        "Něco v něm praskne jako vosk a zelené světlo vyhasne. Pod kápí je to, co peklo nechalo z prince. Po dlouhých letech se zase rozhlíží sám za sebe.\n„Kdo to… Kdo je tu ještě s námi?“",
         "„Celý čas mu vysávám sílu. Nejsem dost silný, abych ho zabil sám. Děkuji ti za pomoc.“\n„Někdo tu moc musí převzít. Někdo, kdo nezklame jako ty, Sinistře. Někdo, kdo svět dokáže zničit.“",
-        "„Prosím… vyřiď mému otci Erwinovi, že mě vše mrzí.“\n„Pekelník mě jako malého proklel. Ta moc mě ovládala… celou dobu…“",
-        "„Jak dojemné. Je čas odejít. Myslím, že se ještě někdy setkáme.“\nMoc neletí k tobě. Letí za tím hlasem. Podruhé někdo použil tvoje ruce."
+        "„Prosím… vyřiď mému otci Erwinovi, že mě vše mrzí.“ Pak uvidí v tvé ruce lávový orb. „Tarkan ho ještě má?“\n„Pekelník mě jako malého proklel. Ta moc mě ovládala… celou dobu. Jen u Dragy na chvíli pustila.“",
+        "„Jak dojemné. Je čas odejít. Myslím, že se ještě někdy setkáme.“\nPrinc už neodpoví. Moc neletí k tobě. Letí za tím hlasem. Podruhé někdo použil tvoje ruce."
       ]
     },
     "kanaly": {
       "title": "Lahvička",
       "scene": [
-        "Ne všechna moc odletěla. Střípky spadly po celém světě a kdo může, ten je pije.\nV Kerningu je prodávali v lahvičkách. Při razii je někdo v panice spláchl do kanálu. Pod městem se teď něco hýbe. A v zasypaném dole taky."
+        "V Therrorkarově táboře slaví konec Sinistera. „Ale kdo byl ten temný hlas?“ zeptá se Therrorkar a u ohně je najednou ticho.\nRahovarth u brány nečekal. Nikdo ho od té doby neviděl. A Tarkan nechal u kráteru vzkaz: ŠEL JSEM ZATOPIT. PŘIJĎTE OBA. Zatím ho necháš bez odpovědi.",
+        "Ten hlas nepobral všechno. Střípky moci spadly po celém světě a kdo může, ten je pije. Kdo chce najít ten hlas, musí jít za nimi.\nV Kerningu je prodávali v lahvičkách, než je při razii někdo spláchl do kanálu. Pod městem i v zasypaném dole se teď něco hýbe."
       ]
     },
     "darox": {
       "title": "Darox",
       "scene": [
-        "Domobrana v Kerningu zavřela muže v kápi. Prý chce mluvit jen s tebou.\n„Vše jde podle plánu. I tohle mé zadržení,“ směje se Darox. „Můj pán ti nabízí část své moci. Zadarmo to nebude. Nejdřív přežij Kasadyu.“ Teprve venku ti dojde, že cela nebyla zamčená."
+        "Domobrana v Kerningu zavřela muže v kápi. U lesa někoho zabil temnou magií a teď chce mluvit jen s tebou.\n„Vše jde podle plánu. Sinisterova smrt i tohle mé zadržení,“ směje se Darox. „Můj pán ti nabízí část své moci. Zadarmo to nebude. Nejdřív přežij Kasadyu. Slyšíš ta kopyta?“ Teprve venku ti dojde, že cela nebyla zamčená."
       ]
     },
     "windfall": {
       "title": "Windfall",
       "scene": [
-        "V hradě nad přístavem svítí každé okno, ale na hradbách nikdo není.\n„Do Síně smrti? Cestu neznám, jen účty,“ řekne přístavní. „Celou si ji najal jeden pán. Slušný, zaplatil předem. A nechal si tam poslat bednu jablek.“ Mávne ke skalám. „Zkus toho v jeskyni. Ten ví i to, co se ještě nestalo.“"
+        "V hradě nad přístavem svítí každé okno, ale na hradbách nikdo není. Posádka brání mlýn. Prý v něm kdosi volá něco z jiné dimenze.\n„Do Síně smrti? Cestu neznám, jen účty,“ řekne přístavní. „Celou si ji najal jeden pán. Slušný, zaplatil předem. A nechal si tam poslat bednu jablek.“ Mávne ke skalám. „Zkus toho mága v jeskyni. Každé ráno se tu ptá na dva pocestné.“"
       ]
     },
     "tarkan": {
       "title": "Tarkan",
       "scene": [
-        "„Obětuj jednu věc, ať vím, že ti nejde o kořist,“ stojí na dveřích v jeskyni u Windfallu. Necháš tam poslední jablko od táboráku.\n„Jsem Tarkan, Sinisterův bratr. Lidé v tu chvíli obvykle tasí.“ Pak uvidí tvou dlaň. „Tohle udělaly moje hodiny. Jenže já s nimi ještě nikoho neposlal.“",
-        "„V Exatramu mě vítali jako přítele.“ Portál za hřbitovem v Elmoru tiše svítí. „Za týden přišel mor. Za měsíc už mě nikdo z nich nepoznal.“\n„Zavřít ho neumím, drží ho naše tma. A ta jde za tebou, vidím ti to na dlani. Pomoz jim. Já ti zatím najdu cestu do Síně smrti.“"
+        "Na stole v jeskyni jsou tři talíře. Tarkan se ti podívá přes rameno. Nikdo další nejde.\nPoložíš před něj orb. Je vyhaslý. „Ptal se, jestli ho ještě máš,“ řekneš. „A otci mám vyřídit, že ho vše mrzí.“ Tarkan orb dlouho drží v dlaních, jako by se dal zahřát.",
+        "„Křičel, že to není on. A nebyl. Baal ho držel tou pečetí. A Rahovarth myslel, že je to zámek.“ Tarkan vstane a zatopí. „Otci to řekneme spolu. A Rahovarth?“ Od pekelné brány ho nikdo neviděl.\n„Pak ho má ten hlas taky,“ rozhodne Tarkan a vezme si hůl. „Najdu ti cestu do Síně smrti. O nikoho dalšího už nepřijdeme.“"
       ]
     },
     "oko": {
       "title": "Vševidoucí oko",
       "scene": [
-        "„Na pekelném území stojí Vševidoucí oko. Kdo do něj vejde, uvidí, co přijde.“ Tarkan zůstane venku. Prý už toho viděl dost.\nUvidíš vrata. Obrovská. A za nimi někdo pomalu tleská.",
-        "„Obrovské dveře? Jedny jsou u Windfallu.“ Tarkan tě k nim dovede a natáhne staré hodiny. „Kdyby to nevyšlo, pošlu tě zpátky.“\nPodívá se na tvou dlaň. „Znovu.“"
+        "„Na pekelném území stojí Vševidoucí oko. Kdo do něj vejde, uvidí, co přijde.“ Tarkan zůstane venku. Prý už toho viděl dost.\nUvidíš vrata. Obrovská. Někdo za nimi pomalu tleská. Pak černý trůn. Kdo na něm sedí, vidět není.",
+        "„Obrovské dveře?“ zarazí se Tarkan. „U Windfallu. Stojí na hrobě všech zlých lidí, které peklo vyhladilo. Ten hlas z nich pije.“ Cestou se tě zeptá, jak se jmenuješ. Nikdo jiný to zatím vědět nechtěl.\nU vrat natáhne staré hodiny. „Kdyby to nevyšlo, pošlu tě zpátky.“ Podívá se na tvou dlaň. „Znovu.“"
       ]
     },
     "zrada": {
       "title": "Zrada",
       "scene": [
-        "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář.\n„O Baalově pečeti vím od začátku. S tou pravdou by ho tvoje ruka možná ušetřila. A já ho potřeboval mrtvého.“",
-        "„A tahle tvář?“ Stáhne si ji jako rukavici. Pod ní je lebka a na lebce zlatá koruna.\n„Tu jsem měl jen na cesty.“"
+        "„Vítám tě,“ řekne temný hlas. Má Rahovarthovu tvář.\n„O Baalově pečeti vím od začátku. Tarkan se mě ptal a já řekl, že je to zámek. S pravdou by ho tvoje ruka možná ušetřila. A já ho potřeboval mrtvého.“",
+        "„A tahle tvář?“ Nechá ji zmizet jako kouř. Pod ní je lebka a na lebce zlatá koruna.\n„Podob mám spoustu. Hlasů taky. Tohle je ta, kterou mi nechal Sinister. I s kouskem své moci.“ Olízne si zuby. „Zachutnala mi. Po jeho smrti jsem ji chtěl všechnu. Jenže se do mě nevešla a rozlila se po světě.“",
+        "Opře se o zeď a kámen se mu pod dlaní rozteče. Ten otisk znáš z Draunnu. Větší ruka.\n„Vševidoucí oko mi tě ukázalo dřív, než tvoje loď narazila na útes. Ty démony v Draunnu jsem ti pustil naproti,“ řekne mile. „Někdo tě po cestě musel krmit. Jablka by na to nestačila.“"
+      ]
+    },
+    "uvod_les": {
+      "title": "Ydrai",
+      "scene": [
+        "V přístavu Ydrai čte strážný Bashův deník a bledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské. Deník pošlu veliteli ještě dnes.“\nPak ztiší hlas. „To jméno tu nahlas neříkej. Od té války tu po něm něco zůstalo.“",
+        "Druidi z Handoo kdysi za městem vysadili les, aby v něm léčili. Po válce se do něj nastěhovaly příšery.\n„Vrať nám ho,“ poprosí. „A na to znamení ve tvé dlani se podíváme.“"
+      ]
+    },
+    "uvod_pustina": {
+      "title": "Poušť pod sněhem",
+      "scene": [
+        "Na mapě je tu poušť. Písek najdeš až pod sněhem.",
+        "„Jeden démon tu našel Ledový orb a proměnil oheň v led,“ řekne badatel Dingo. Rukavice nesundá ani k jídlu. „Dokud tu mrzne, do Dominoru nikdo neprojde. A na koho se ten démon podívá, ten zmrzne na kost.“\n„Vezmi si orb. Kdo ho nese, toho led nezabije. Strážce ho hlídá ve starém dole.“"
+      ]
+    },
+    "uvod_dominor": {
+      "title": "Důl",
+      "scene": [
+        "V dole pod Dominorem sedí Horník na bedně s prachem a svačí. „Dolů se nesmí,“ zamumlá s plnou pusou.",
+        "„Prokopali jsme se do něčeho prastarého,“ ukáže krumpáčem do tmy. „Myslel jsem, že je to zeď. Pak se ta zeď otočila.“"
+      ]
+    },
+    "uvod_drakhar": {
+      "title": "Škola v Drakharu",
+      "scene": [
+        "„Heeej, máme trochuuu *hic* problém,“ mávne na tebe před školou opilý Catcher. „Jeden učeň zkusil temnou magii a otevřel si portál. Malý. Do pekla.“",
+        "„Mágové utekli. To, co tím portálem přišlo, zůstalo uvnitř.“ Catcher zvedne džbán. „Já hlídám. Odtud.“\nPak ztiší hlas. „Postup prý měl ze starého sešitu. Po jednom bývalém žákovi. Jméno se tu nevyslovuje.“"
+      ]
+    },
+    "uvod_komnaty": {
+      "title": "Portál do komnat",
+      "scene": [
+        "Portál do Komnat zla dal postavit král Guardshire, prý na počest prince Sinistera. Kouzlili na něm tři mágové a jeden z nich byl Tarkan.\nDnes se dovnitř neodváží nikdo. „Zbav komnaty příšer,“ žádá král. „A já tě pošlu za lidmi, co táboří přímo v pekle.“",
+        "Princ tu měl v klidu rozvíjet své nadání.\nRozvíjel ho. Jen ne tak, jak si to představovali."
+      ]
+    },
+    "uvod_gehenna": {
+      "title": "Rudá hora",
+      "scene": [
+        "Král Guardshire za Komnaty poděkuje a pošle tě pod rudou horu v Gehenně. Táboří tu Therrorkarův odboj, hrstka lidí, co bojují s peklem přímo na jeho území.\n„Možná tomu nebudeš věřit, ale máme spojence v řadách démonů,“ řekne Therrorkar. „Čeká na tebe u ohně.“",
+        "„Jsem Rahovarth. A proč bych ti měl věřit? Co když k pekelníkům patříš ty?“ Pak se rohatý muž zasměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Pak si pro mě poslal Sinister a udělal ze mě démona. Podobu si umím měnit. Tu svou zpátky dostanu, až padne.“ Po dlouhé době se s tebou někdo dělí o večeři.",
+        "„Sinister čerpá sílu ze všech démonů,“ řekne Rahovarth. „Nejvíc jí vložil do Flamewakera, ten hoří tam nahoře. Nejdřív oni, potom on.“\nUhne ti z cesty. „Půjdu s tebou. Kousek za tebou.“"
       ]
     }
   }

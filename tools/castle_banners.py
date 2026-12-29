@@ -23,14 +23,14 @@ def compose(im, pts, b):
 
 
 def main(skin='banner_red', grid=''):
-    b = Image.open(f'app/src/main/res/drawable/arena_{skin}.png').convert('RGBA')
+    b = Image.open(f'app/src/main/res/drawable/arena_{skin}.webp').convert('RGBA')
     F = ImageFont.truetype('arial.ttf', 22)
     os.makedirs('design/hrad_prapory', exist_ok=True)
     ids = list(A); per = 4 if grid else 8; N = 640 if grid else 384
     for pg in range(0, len(ids), per):
         o = Image.new('RGB', ((2 if grid else 4) * N, 2 * N), (70, 66, 70)); d = ImageDraw.Draw(o)
         for k, i in enumerate(ids[pg:pg + per]):
-            im, _ = cd.canvas(f'{cd.D}/{i}.png')
+            im, _ = cd.canvas(f'{cd.D}/{i}.webp')
             compose(im, A[i], b)
             if grid:
                 g = Image.new('RGBA', (768, 768), (90, 90, 90, 255)); g.alpha_composite(im); im = g; dg = ImageDraw.Draw(im)

@@ -1,0 +1,45 @@
+{
+ "o": {
+  "cit_apprentice": {
+   "scene": [
+    [
+     "„Byl to jen domácí úkol.“",
+     "\"It was only homework.\""
+    ],
+    [
+     "Počkat.",
+     "Wait."
+    ],
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     ""
+    ]
+   ]
+  },
+  "cit_spectral": {
+   "scene": [
+    [
+     "„Kdo zná odpověď?“",
+     "\"Who knows the answer?\""
+    ],
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     ""
+    ]
+   ]
+  }
+ },
+ "m": {}
+}

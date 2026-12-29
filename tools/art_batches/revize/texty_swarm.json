@@ -1,0 +1,404 @@
+{
+ "o": {
+  "gob_guard": {
+   "before": [
+    "Domobrana hlídá bránu a listuje v rozkazech. „Kdo zabije netvora, dostane lístek. To tu mám.“ Pak si všimne, co neseš pod paží. „Ale kdo přinese i jeho deník…“ Obrátí stránku. Další je prázdná. „Tak ho radši zabavím.“",
+    "The Militia guards the gate and leafs through the orders. \"Whoever kills the monster gets a ticket. That I have here.\" Then he notices what is under your arm. \"But whoever brings back his diary as well…\" He turns the page. The next one is blank. \"Then I had better confiscate it.\""
+   ]
+  },
+  "gob_fisher": {
+   "before": [
+    "Mezi tebou a lodí stojí Rybář, který tě vytáhl z moře. „Víš, ke komu se tu modlíme,“ řekne skoro smutně. „Slíbil, že nás peklo ušetří. Když odpluješ, na pevnině se to dozví. To nemůžu dovolit.“",
+    "Between you and the ship stands the Fisherman who pulled you out of the sea. \"You know who we pray to here,\" he says, almost sadly. \"He promised hell would spare us. If you sail away, the mainland will hear of it. I cannot allow that.\""
+   ]
+  },
+  "swp_necromancer": {
+   "after": [
+    "Nebožtíci si zase lehnou. „Konečně,“ řekne jeden a přitáhne si hlínu až pod bradu. „Teď ještě ten král v katakombách,“ zívne druhý. „Budí nás každou noc.“",
+    "The dead lie down again. \"Finally,\" says one, pulling the soil up to his chin. \"Now for that king in the catacombs,\" yawns another. \"He wakes us every night.\""
+   ]
+  },
+  "swp_zombieking": {
+   "after": [
+    "Shinta, Zage i jejich král konečně leží. Tma se ti vlévá do dlaně a jeden pramínek zase uhne stranou, jako by ho někdo volal.",
+    "Shinta, Zage and their king lie still at last. Darkness pours into your palm, and again one trickle turns aside, as if called."
+   ]
+  },
+  "mra_guardian": {
+   "before": [
+    "„Neprojdeš!“ Strážce svírá Ledový orb oběma rukama a hřeje si o něj prsty. Orb je ledový. Aspoň se tak jmenuje.",
+    "\"You will not pass!\" The Guardian clutches the Ice Orb with both hands to keep his fingers warm. It is an Ice Orb. At least that is its name."
+   ],
+   "after": [
+    "„Tento orb nezískáš!“ trvá na svém Strážce, i když už leží. Zvedneš ho a nestudí. Strážce měl pravdu, opravdu hřeje. Je v něm zavřený oheň celé pouště. Mráz venku ale drží démon. Kus síly si schoval u bratra Licha a kus u své okultistky.",
+    "\"You will not have this orb!\" the Guardian insists, though he is already lying down. You pick it up and it is not cold. The Guardian was right, it does warm you. The fire of the whole desert is locked inside. But the demon still holds the frost outside. He hid part of his power with his brother Lich, and part with his occultist."
+   ]
+  },
+  "mra_duo": {
+   "before": [
+    "Cestu k Lichovi hlídají dva. Drtikloub drtí klouby holýma rukama, meč je prý pro lenochy. Kosťolam má meč. A počítá zlomené kosti. „Sto dvanáct. Nebo sto třináct? Teď mi to vypadlo!“",
+    "Two of them guard the way to Lich. Jointcrusher crushes joints with his bare hands; swords, he says, are for the lazy. Bonebreaker has a sword. And he counts broken bones. \"A hundred and twelve. Or thirteen? Now you've made me lose count!\""
+   ]
+  },
+  "dwf_obsidian": {
+   "after": [
+    "Obsidián se rozsype na kvádry a v dole je konečně ticho. Havíři si přijdou pro kabáty a díru do ruin zasypou. Pořádně. K Prorokovi teď vede cesta jen zlatým dolem.",
+    "Obsidian falls apart into blocks, and the mine is quiet at last. The miners come for their coats and fill in the hole to the ruins. Properly. The only way to the Prophet now leads through the gold mine."
+   ]
+  },
+  "dwf_orcs": {
+   "after": [
+    "„Stejně nás sem nahnali démoni,“ zabručí Vůdce a balí tábor. Zlato nechá ležet. „Moc těžký. A nedá se jíst.“ Za dolem jsou schody nahoru. Celé v pavučinách.",
+    "\"The demons drove us here anyway,\" grumbles the Chief, packing up the camp. He leaves the gold. \"Too heavy. And you can't eat it.\" Beyond the mine, stairs lead up. They are covered in cobwebs."
+   ]
+  },
+  "dra_tainted": {
+   "before": [
+    "Staří mágové ho postavili k pečeti a slíbili, že oběd přinesou hned. Pečeť je vejpůl, mágové jsou prach a on pořád stojí na svém místě. Hlad ho mezitím přešel. Většina obličeje taky.",
+    "The old mages posted him at the seal and promised to bring lunch right away. The seal is split in two, the mages are dust and he is still at his post. The hunger has passed. So has most of his face."
+   ]
+  },
+  "exa_azazel": {
+   "before": [
+    "„Nemůžeš zastavit pekelnou armádu!“ volá Azazel zpoza záclon. Armáda přišla portálem a před lety zase odtáhla. Azazel se zamkl v cizím domě, za okna si pustil lávu a hlídá prázdnou ulici.",
+    "\"You cannot stop the army of hell!\" Azazel calls from behind the curtains. The army came through the portal and left again years ago. He has locked himself in someone else's house, let lava run past the windows and guards an empty street."
+   ],
+   "after": [
+    "„Nechť zhyne každý, kdo se postaví Sinisterovi!“ zašeptá Azazel a dojdou mu šípy. Zevnitř dveří jsou vyryté čárky. Počítal dny, než se pro něj vrátí.",
+    "\"Death to all who stand against Sinister!\" whispers Azazel, and he is out of arrows. Tally marks are carved inside the door. He was counting the days until they came back for him."
+   ]
+  },
+  "exa_banshee": {
+   "before": [
+    "„Tik, tak. Čas nadešel, smrt si jde už pro tebe!“ Banshee krouží kolem dvou velkých hrobů. Kopali je tu všichni společně, dokud měl kdo kopat.",
+    "\"Tick, tock. The time has come, death is on its way to you!\" Banshee circles two large graves. The whole town dug them together, while there was still someone to dig."
+   ]
+  },
+  "exa_doomguard": {
+   "before": [
+    "„Peklo je nepřemožitelné, hahahaha!“ Doomguard se směje na celé nádvoří. V Exatramu už mu to roky nikdo nevyvrátil. Neměl kdo.",
+    "\"Hell is invincible, hahahaha!\" Doomguard's laughter fills the courtyard. Nobody in Exatram has argued with him for years. There was nobody left to."
+   ]
+  },
+  "exa_summoner": {
+   "after": [
+    "Zahrada zvadne a tma se odplazí k tobě, jako by neměla kam jinam. Ohně na zdech jeden po druhém zhasnou. Projdeš portálem zpátky a ten za tebou zhasne. Exatram konečně usne.",
+    "The garden withers and the darkness crawls to you as if it had nowhere else to go. One by one the fires on the walls go out. You step back through the portal and it goes dark behind you. Exatram can sleep at last."
+   ]
+  },
+  "cit_apprentice": {
+   "before": [
+    "Portál není větší než dveře od skříně. Za noc vypil učně až na kost. Ten ho ale nezavře, dokud nedostane zpátky aspoň kůži.",
+    "The portal is no bigger than a wardrobe door. It drank the apprentice down to the bone overnight, yet he won't close it until he gets at least his skin back."
+   ]
+  },
+  "cit_spectral": {
+   "after": [
+    "Zazvoní a kostlivci odejdou na přestávku. Spektrál zalistuje v třídní knize a prst mu zůstane u písmene S. „Sinister. Nejlepší žák, jakého jsem kdy měl. Ve dne. V noci kouzlil někdo jiný.“ Knihu zaklapne. „Ten portál do pekla je z jeho sešitu.“ „Ráno se ho pokaždé bál.“",
+    "The bell rings and the skeletons leave for their break. Spectral leafs through the class register and his finger stops at the letter S. \"Sinister. The best pupil I ever had. By day. At night, someone else was casting.\" He snaps the book shut. \"That portal to hell came out of his notebook.\" \"Every morning he was afraid of it.\""
+   ]
+  },
+  "cit_guardian": {
+   "after": [
+    "Strážce ti podá klíč skoro s úlevou. Nic nevyběhne. Je tam jen začouzená cvičebna a jediná lavice. „Nikdo jiný s ním cvičit nechtěl. Jen bratr,“ řekne. Do dřeva jsou vyrytá dvě písmena: T a S.",
+    "The guardian hands you the key, almost relieved. Nothing runs out. There is only a soot-black training room and a single desk. \"Nobody else wanted to practise with him. Only his brother,\" he says. Two letters are carved into the wood: T and S."
+   ]
+  },
+  "cit_shadow": {
+   "after": [
+    "„Anooo, paneee,“ zašeptá Stín ke stropu a rozplyne se. O patro výš si někdo netrpělivě odkašle.",
+    "\"Yesss, massster,\" the Shadow whispers to the ceiling and melts away. One floor up, someone clears their throat impatiently."
+   ]
+  },
+  "cit_lord": {
+   "after": [
+    "Portál zhasne a s ním i zkratka do pekla. Venku mávne džbánem Catcher. „Jinou cestu znááá král Guardshire. *hic* Jenže nejdřív chce vyčistit Sinisterovy komnaty. Když se prince začali v Drakharu bát, dostal vlastní. Aby kouzlil jinde.“",
+    "The portal goes dark, and with it the shortcut to hell. Outside, Catcher waves his jug. \"The king of Guardshire knooows another way. *hic* But first he wants Sinister's chambers cleared. When Drakhar grew afraid of the prince, he got his own. So he'd cast somewhere else.\""
+   ]
+  },
+  "kom_viper": {
+   "before": [
+    "Na kleci visí cedulka: VIPER, HAD. POKUS SEDMÝ. Uvnitř sedí pavouk velký jako kůň. Hada princ nesehnal, tak vzal, co našel, a přišil tomu ocas. Pavouk se snaží. Zasyčí, jak nejlíp umí.",
+    "A sign hangs on the cage: VIPER, SNAKE. SEVENTH ATTEMPT. Inside sits a spider the size of a horse. The prince could not find a snake, so he took what there was and sewed a tail on it. The spider does its best. It hisses as well as it can."
+   ]
+  },
+  "drg_laciel": {
+   "after": [
+    "„Trestali jsme zlo, dokud nějaké bylo,“ vydechne Laciel a dívá se na své čtyři ruce. „Pak už nemělo kam jít. Zůstalo v nás.“",
+    "\"We punished evil for as long as there was any,\" breathes Laciel, looking at his four hands. \"Then it had nowhere else to go. It stayed in us.\""
+   ]
+  },
+  "kan_monster": {
+   "after": [
+    "„Naší smrtí nic nevyřešíš,“ zachrčí netvor. „Jen tím živíš někoho jiného.“ Zelené světlo z něj odteče do tmy. Koho, to neřekne. Jiná stopa k tomu hlasu ale není.",
+    "\"Our death solves nothing,\" the horror rasps. \"You are only feeding someone else.\" Green light drains from it into the dark. It does not say whom. But there is no other trail to that voice."
+   ]
+  },
+  "kan_occultist": {
+   "after": [
+    "„Akorát tím posílíš Temného pána,“ procedí Okultistka a zaklapne knihu. „A až padne i on? Kdo to všechno vypije potom?“",
+    "\"All you do is make the Dark Lord stronger,\" the Occultist hisses and shuts her book. \"And when he falls too? Who drinks it all then?\""
+   ]
+  },
+  "kan_servant": {
+   "before": [
+    "„Temná energie mi proudí v žilách a ty zažiješ neskutečné utrpení!“ Služebník nakloní hlavu, jako by mu někdo našeptával. Pak přikývne. „Ptá se, jestli to nebolí.“",
+    "\"Dark energy flows in my veins and you will suffer beyond belief!\" The Servant tilts his head as if someone were whispering to him. Then he nods. \"He asks if it hurts.\""
+   ]
+  },
+  "kan_shadowsoul": {
+   "after": [
+    "Stíny se rozprchnou a jeden zůstane. Tvůj. Má kápi přes oči a ukazuje zpátky k městu.",
+    "The shadows scatter and one remains. Yours. Its hood is pulled over its eyes and it points back towards the town."
+   ]
+  },
+  "sin_dagon": {
+   "after": [
+    "„Tak i Dagon,“ povzdechne si hlas. „Byl jsem obklopen slabochy…“ Smutně to ale nezní. Zní to, jako by si něco odškrtl. Písek ti pod nohama tuhne v černý krystal. Morous od tebe o krok ustoupí.",
+    "\"So Dagon too,\" the voice sighs. \"I was surrounded by weaklings…\" It does not sound sad, though. It sounds like ticking off a list. The sand under your feet hardens into black crystal. Morous takes a step back from you."
+   ]
+  },
+  "sin_rahovarth": {
+   "before": [
+    "„Znovu člověkem? To jsem chtěl, než jsem tu moc ochutnal. Nabízím ti něco, co jiný ti nabídnout nemůže. Absolutní moc! Přidej se ke mně. Rozhodnutí je na tobě, člověče!“ Natáhne kostnatou ruku stejně jako tehdy u ohně.",
+    "\"Human again? I wanted that, until I tasted this power. I offer you something no one else can. Absolute power! Join me. The choice is yours, human!\" He holds out a bony hand, just as he did by the fire."
+   ]
+  },
+  "vyz_shadowbeast": {
+   "after": [
+    "Zbroj se rozsype a kouř se vsákne do kamene. „Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, silnější a zuřivější!“ Portál konečně zhasne. Tarkan ti podá náhrdelník, který po té zrůdě zbyl. „Pořád hřeje. Jako tehdy ten orb.“ Pak řekne jméno, které ti nic neříká. „To je tvoje. Mám ho schované.“",
+    "The armour falls apart and the smoke sinks into the stone. \"Shadowbeast cannot die! I will return from the land of the dead, stronger and more furious!\" The portal goes dark at last. Tarkan hands you the necklace the beast left behind. \"Still warm. Like that orb once was.\" Then he says a name that means nothing to you. \"It is yours. I am keeping it safe.\""
+   ]
+  }
+ },
+ "m": {
+  "uvod_thodos": {
+   "scene": [
+    [
+     "Bouře. Útes. Fialová trhlina nad mořem, která se zavírá.\nZ lodi se na břeh dostane jediný člověk: ty.",
+     "A storm. A reef. A violet rift above the sea, closing.\nOne person makes it from the ship to the shore: you."
+    ],
+    [
+     "„Dýchá,“ zavolá Rybář k vesnici a táhne tě v síti po písku.\n„Na lodi už nikdo nebyl. Posádku si asi vzalo moře,“ dodá. „Jen je divné, že tam nezbyla ani jedna bota.“",
+     "\"Still breathing,\" the Fisherman calls toward the village, dragging you across the sand in his net.\n\"Nobody else aboard. The sea must have taken the crew,\" he adds. \"Odd, though. Not even a boot left behind.\""
+    ],
+    [
+     "„Jez, ať máš sílu!“ V hospodě jsou milí. Ze zdi na tebe hledí postava v kápi. Místo tváře má jen zelenou záři.\n„To je náš dobrodinec,“ řekne hostinský. „Dává na nás pozor.“",
+     "\"Eat, you will need your strength!\" They are kind in the tavern. A hooded figure watches you from the wall. Where a face should be, there is only a green glow.\n\"That is our benefactor,\" says the innkeeper. \"He keeps an eye on us.\""
+    ],
+    [
+     "Paměť je pryč. Zůstal plášť a znamení v dlani, které slabě svítí.\n„To nic není,“ řekne Kněz a usmívá se o chvilku déle, než by musel.",
+     "Your memory is gone. What remains is a cloak and a mark in your palm that faintly glows.\n\"That is nothing,\" says the Priest, and keeps smiling a moment longer than he needs to."
+    ],
+    [
+     "Kdo jsi, tu nikdo neví. Možná na pevnině. Jenže zadarmo tu nikdo nikoho živit ani vozit nebude. Lístek z ostrova dostane, kdo vesnici prokáže službu. V jeskyni za pláží bydlí netvor jménem Bash.\nVšichni ti ukazují cestu. Boty ti mezitím někdo ukradl ze zápraží.",
+     "Nobody here knows who you are. Perhaps on the mainland. But nobody gets fed or ferried here for nothing. A ticket off the island goes to whoever does the village a service. In the cave past the beach lives a monster called Bash.\nEveryone points the way. Meanwhile, someone has stolen your boots from the doorstep."
+    ]
+   ]
+  },
+  "uvod_les": {
+   "scene": [
+    [
+     "V přístavu Ydrai čte strážný Bashův deník a bledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské. Deník pošlu veliteli ještě dnes.“\nPak ztiší hlas. „To jméno tu nahlas neříkej. Od té války tu po něm něco zůstalo.“",
+     "In the harbour of Ydrai the guard reads Bash's diary and turns pale. \"All of Thodos worships Sinister? And they sent you to kill an innocent man? That is inhuman. This diary goes to the commander today.\"\nThen he lowers his voice. \"Do not say that name out loud here. Ever since the war, something of him has stayed behind.\""
+    ],
+    [
+     "Druidi z Handoo kdysi za městem vysadili les, aby v něm léčili. Po válce se do něj nastěhovaly příšery.\n„Vrať nám ho,“ poprosí. „A na to znamení ve tvé dlani se podíváme.“",
+     "The druids of Handoo once planted a forest beyond the town so they could heal in it. After the war, monsters moved in.\n\"Give it back to us,\" they ask. \"And we will take a look at that mark in your palm.\""
+    ]
+   ]
+  },
+  "draga": {
+   "scene": [
+    [
+     "„Sinister býval princ. Když přitáhl s démony k Ydrai, už vládl peklu,“ řeknou druidi a ukážou ti staré bojiště. „Zastavila ho jeho sestra Draga. Vyhrála a stálo ji to život.“\nPán pekel si k ní klekl. „Mrzí mě to.“ Zelené oči mu na chvíli pohasly. Pak k němu přišel démon a znovu se rozsvítily.",
+     "\"Sinister used to be a prince. By the time he marched on Ydrai with his demons, he ruled hell,\" say the druids, showing you the old battlefield. \"His sister Draga stopped him. She won, and it cost her her life.\"\nThe lord of hell knelt beside her. \"I'm sorry.\" For a moment his green eyes went dark. Then a demon came to him, and they lit up again."
+    ],
+    [
+     "Pak ti druidi dlouho drží dlaň. „To znamení neznáme,“ přiznají. „Ale v Dominoru žije Prorok, který vidí minulost. Možná i tu tvoji.“\nCesta k němu vede přes Mrazivou pustinu.",
+     "Then the druids hold your palm for a long time. \"We do not know that mark,\" they admit. \"But in Dominor lives a Prophet who can see the past. Perhaps yours too.\"\nThe way to him leads through the Frozen Wastes."
+    ]
+   ]
+  },
+  "stiny": {
+   "scene": [
+    [
+     "Dírou za schody se sestupuje k padlým vojákům Dominoru. Nenašli klid a drží hlídku dál.\nZvedneš dlaň a řady se jedna po druhé rozplynou. Poslední voják zasalutuje. „Střídání stráží. Konečně.“",
+     "A hole behind the stairs leads down to Dominor's fallen soldiers. They found no peace and still stand watch.\nYou raise your palm and the ranks dissolve one by one. The last soldier salutes. \"Changing of the guard. At last.\""
+    ]
+   ]
+  },
+  "prorok": {
+   "scene": [
+    [
+     "„Věděl jsem, že přijdeš,“ řekne Prorok. „Chceš vědět, kdo jsi. Uvedu tě do tranzu. Nejdřív ale musíš vidět, kdo je Sinister.“",
+     "\"I knew you would come,\" says the Prophet. \"You want to know who you are. I will put you into a trance. But first you must see who Sinister is.\""
+    ],
+    [
+     "„Sinister, syn krále Erwina. Lákala ho temná magie a absolutní moc. Čtyři mocní mágové ho drží svou silou v antimagické zóně. Bez mříží a bez okovů.“\n„To nejsem já!“ křičí vězeň. Nikdo mu neodpoví.",
+     "\"Sinister, son of King Erwin. Dark magic and absolute power tempted him. Four mighty mages hold him by their own strength in an antimagic zone. No bars and no chains.\"\n\"It is not me!\" the prisoner screams. Nobody answers him."
+    ],
+    [
+     "„Démoni Baal a Laciel ho vystopovali. Zónu prolomili a tři mágy zabili. Čtvrtý se obětoval: zbavil Sinistera těla a jeho duši poslal pryč z tohoto světa.“\nProrok se podívá na tvou dlaň. „Vrátila se. A odkud se vracíš ty… Sedni si. Podíváme se.“",
+     "\"The demons Baal and Laciel tracked him down. They broke the zone and killed three of the mages. The fourth sacrificed himself: he stripped Sinister of his body and sent his soul out of this world.\"\nThe Prophet looks at your palm. \"It came back. And you? Where did you come back from… Sit down. Let us look.\""
+    ]
+   ]
+  },
+  "erwin": {
+   "scene": [
+    [
+     "„Jsem král Dominoru a otec Sinistera. Rozumíš tomu, že se snažím zabít vlastního syna?“\nErwin svírá podobiznu královny Evelyn. „Při jeho porodu zemřela a vešla do něj velká moc. Draga leží u Ydrai. Můj nejstarší bratra hlídal a už se nevrátil. Sinister je v pekle. Cestu tam znají na škole v Drakharu.“ Slovo „zabít“ už podruhé neřekne. „Jen ať ho to nebolí.“",
+     "\"I am the king of Dominor and Sinister's father. Do you understand that I am trying to kill my own son?\"\nErwin clutches a portrait of Queen Evelyn. \"She died giving birth to him, and a great power passed into him. Draga lies near Ydrai. My eldest guarded his brother and never came back. Sinister is in hell. They know the way at the school in Drakhar.\" He does not say \"kill\" again. \"Just don't let it hurt him.\""
+    ]
+   ]
+  },
+  "elmor": {
+   "scene": [
+    [
+     "„Za hřbitovem svítí portál a občas jím něco přileze,“ varuje tě stařena v Elmoru, poslední vsi před Drakharem. Dům u plotu je prázdný. V okně visí sušená jablka.\n„Tam bydlel slušný člověk. Jednou v noci si pro něj někdo přišel. Ráno byla tráva u vrátek spálená.“",
+     "\"There is a portal glowing behind the graveyard, and now and then something crawls out,\" warns an old woman in Elmor, the last village before Drakhar. The house by the fence is empty. Dried apples hang in the window.\n\"A decent man lived there. One night somebody came for him. In the morning the grass by the gate was burnt.\""
+    ],
+    [
+     "„Jsem Tarkan. Ten portál je můj,“ řekne mág u hrobů. Ten hlas znáš. Z mola. „V Exatramu mě vítali. Pak přišel mor a nikdo z nich mě už nepoznal.“\nVtom uvidí tvou dlaň. „Tohle udělaly moje hodiny. Posílají lidi časem a kus paměti si nechají. Jenže já s nimi ještě nikoho neposlal.“ Ustoupí. „Pomoz jim. Já umím dveře jen otvírat.“",
+     "\"I am Tarkan. The portal is mine,\" says the mage among the graves. You know that voice. From the pier. \"In Exatram they welcomed me. Then the plague came, and none of them knew me any more.\"\nThen he sees your palm. \"My clock did that. It sends people through time and keeps a piece of their memory. Only I haven't sent anyone yet.\" He steps aside. \"Help them. I only know how to open doors.\""
+    ]
+   ]
+  },
+  "bratr": {
+   "scene": [
+    [
+     "Tarkan převaluje v dlaních malý lávový orb. „Dal mi ho bratr. Jmenuje se Sinister.“\n„Pomáhal jsem stavět portál do komnat, kde mohl v klidu kouzlit. A když začal kouzlit temně, šel jsem ho s dalšími třemi zavřít.“",
+     "Tarkan turns a small lava orb over in his palms. \"My brother gave it to me. His name is Sinister.\"\n\"I helped build the portal to the chambers where he could practise in peace. And when his magic turned dark, I went with three others to lock him up.\""
+    ],
+    [
+     "„Křičel, že to není on. Nevěřil jsem mu.“\n„Čtvrtý mág se prý obětoval.“ Zavrtí hlavou. „Neobětoval. Poslal jsem bratrovu duši pryč a utekl. Otec si myslí, že jsem mrtvý.“ Schová orb do rukávu. „V Drakharu raději neříkej, že mě znáš.“",
+     "\"He screamed that it was not him. I did not believe him.\"\n\"They say the fourth mage sacrificed himself.\" He shakes his head. \"I did not. I sent my brother's soul away and ran. Father thinks I am dead.\" He hides the orb in his sleeve. \"In Drakhar, better not tell them you know me.\""
+    ]
+   ]
+  },
+  "uvod_komnaty": {
+   "scene": [
+    [
+     "Portál do Komnat zla dal postavit král Guardshire na počest prince Sinistera. Kouzlili na něm tři mágové a jeden z nich byl Tarkan.\nDnes se dovnitř neodváží ani on. „Zbav komnaty příšer,“ žádá král. „A já tě pošlu za lidmi, co táboří přímo v pekle.“",
+     "The king of Guardshire had the portal to the Chambers of Evil built in honour of Prince Sinister. Three mages worked the spells, and one of them was Tarkan.\nToday not even he dares to go in. \"Rid the chambers of monsters,\" asks the king. \"And I will send you to people who camp in hell itself.\""
+    ],
+    [
+     "Princ tu měl v klidu rozvíjet své nadání.\nRozvíjel ho. Jen ne tak, jak si to představovali.",
+     "The prince was meant to develop his gift here in peace.\nHe did. Just not the way they had imagined."
+    ]
+   ]
+  },
+  "chlapci": {
+   "scene": [
+    [
+     "Klíčem odemkneš všechny klece. Nikdo nevyjde. Čekají, až jim to někdo dovolí.\nNad křeslem visí starý obraz dvou chlapců. Na rámu je vyryto: TARKAN A JÁ. Tarkanovi někdo rozškrábal tvář. Na rubu je dětským písmem pořád dokola jediná věta: TO NEJSEM JÁ. Psal ji dávno předtím, než si pro něj přišli.",
+     "You unlock every cage with the key. Nobody comes out. They are waiting for someone to allow it.\nAbove the chair hangs an old painting of two boys. Carved into the frame: TARKAN AND ME. Someone has scratched out Tarkan's face. On the back, in a child's hand, one sentence over and over: IT IS NOT ME. He wrote it long before they came for him."
+    ]
+   ]
+  },
+  "uvod_gehenna": {
+   "scene": [
+    [
+     "Král Guardshire za Komnaty poděkuje a pošle tě pod rudou horu Gehennu. Táboří tu Therrorkarův odboj, hrstka lidí, co bojují s peklem přímo na jeho území.\n„Možná tomu nebudeš věřit, ale máme spojence v řadách démonů,“ řekne Therrorkar. „Čeká na tebe u ohně.“",
+     "The king of Guardshire thanks you for the Chambers and sends you to Gehenna, the red mountain. Therrorkar's resistance camps below it, a handful of people who fight hell on its own ground.\n\"You may not believe it, but we have an ally among the demons,\" says Therrorkar. \"He is waiting for you by the fire.\""
+    ],
+    [
+     "„Jsem Rahovarth. A proč bych ti měl věřit? Co když k pekelníkům patříš ty?“ Pak se rohatý muž zasměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Pak si pro mě poslal Sinister a udělal ze mě démona. Podobu si umím měnit. Tu svou zpátky dostanu, až padne.“ Po dlouhé době se s tebou někdo dělí o večeři.",
+     "\"I am Rahovarth. And why should I trust you? What if you are the hellspawn?\" Then the horned man laughs and hands you an apple.\n\"I used to be human and I lived in Elmor. Then Sinister sent for me and made me a demon. I can change my shape. My own I will only get back when he falls.\" At last someone is sharing supper with you."
+    ],
+    [
+     "„Sinister čerpá sílu ze všech démonů,“ řekne Rahovarth. „Nejvíc jí vložil do Flamewakera, ten hoří tam nahoře. Nejdřív oni, potom on.“\nUhne ti z cesty. „Půjdu s tebou. Kousek za tebou.“",
+     "\"Sinister draws strength from every demon,\" says Rahovarth. \"He put the most into Flamewaker, who burns up there. First them, then him.\"\nHe steps out of your way. \"I am coming with you. A little way behind you.\""
+    ]
+   ]
+  },
+  "prosba": {
+   "scene": [
+    [
+     "U kráteru tě dohoní Tarkan. Řekneš mu, co stojí na rubu obrazu. Dlouho mlčí. „Dál nemůžu. Brána pustí jen pekelníky a já jsem jenom bratr.“ Vloží ti do dlaně lávový orb. „Ukaž mu ho. A jestli to půjde, přiveď ho domů.“\nPak se otočí k Rahovarthovi. „Baal prý mluvil o pečeti. Co to je?“ – „Zámek,“ usměje se Rahovarth. Tarkan přikývne. Zámkům rozumí.",
+     "Tarkan catches up with you at the crater. You tell him what is written on the back of the painting. He is silent for a long time. \"This is as far as I go. The gate only lets hellspawn through, and I am just a brother.\" He puts the lava orb in your palm. \"Show it to him. And if there is any way, bring him home.\"\nThen he turns to Rahovarth. \"I hear Baal spoke of a seal. What is it?\" – \"A lock,\" smiles Rahovarth. Tarkan nods. He understands locks."
+    ]
+   ]
+  },
+  "brana": {
+   "scene": [
+    [
+     "„Brána pustí jen pekelníky,“ řekne Rahovarth. „Skoč do lávy. Když to přežiješ, vezme tě mezi své.“\nSevřeš Ledový orb a skočíš. Láva kolem tebe ztuhne, orb v dlani praskne a zhasne. Přežiješ. Rahovarth se opře o pekelná vrata. „Počkám tady. O zbytek se postarám.“",
+     "\"The gate only lets hellspawn through,\" says Rahovarth. \"Jump into the lava. If you survive, it will take you for its own.\"\nYou grip the Ice Orb and jump. The lava around you hardens, the orb cracks in your palm and goes dark. You survive. Rahovarth leans on the gate. \"I'll wait here. I'll take care of the rest.\""
+    ]
+   ]
+  },
+  "hlas": {
+   "scene": [
+    [
+     "Něco v něm praskne jako vosk a zelené světlo vyhasne. Pod kápí je to, co peklo nechalo z prince. Po dlouhých letech se zase rozhlíží sám za sebe.\n„Kdo to… Kdo je tu ještě s námi?“",
+     "Something inside him cracks like wax and the green light dies. Under the hood is what hell has left of a prince, and after long years he looks around as himself again.\n\"Who is… Who else is here with us?\""
+    ],
+    [
+     "„Celý čas mu vysávám sílu. Nejsem dost silný, abych ho zabil sám. Děkuji ti za pomoc.“\n„Někdo tu moc musí převzít. Někdo, kdo nezklame jako ty, Sinistře. Někdo, kdo svět dokáže zničit.“",
+     "\"I have drained him all along. I am not strong enough to kill him alone. Thank you for your help.\"\n\"Someone must take this power. Someone who won't fail like you, Sinister. Someone who can destroy the world.\""
+    ],
+    [
+     "„Prosím… vyřiď mému otci Erwinovi, že mě vše mrzí.“ Pak uvidí v tvé ruce lávový orb. „Tarkan ho ještě má?“\n„Pekelník mě jako malého proklel. Ta moc mě ovládala… celou dobu. Jen u Dragy na chvíli pustila.“",
+     "\"Please… tell my father Erwin that I am sorry for everything.\" Then he sees the lava orb in your hand. \"Tarkan still has it?\"\n\"A demon cursed me when I was small. That power controlled me… all this time. Only beside Draga did it let go for a moment.\""
+    ],
+    [
+     "„Jak dojemné. Je čas odejít. Myslím, že se ještě někdy setkáme.“\nMoc neletí k tobě. Letí za tím hlasem. Podruhé někdo použil tvoje ruce.",
+     "\"How touching. Time to go. I believe we shall meet again.\"\nThe power does not come to you. It follows the voice. For the second time, someone has used your hands."
+    ]
+   ]
+  },
+  "kanaly": {
+   "scene": [
+    [
+     "V Therrorkarově táboře slaví konec Sinistera. „Ale kdo byl ten temný hlas?“ zeptá se Therrorkar a u ohně je najednou ticho.\nRahovarth u brány nečekal. Nikdo ho od té doby neviděl. A Tarkan nechal u kráteru vzkaz: ŠEL JSEM ZATOPIT. PŘIJĎTE OBA. Zatím ho necháš bez odpovědi.",
+     "Therrorkar's camp celebrates the end of Sinister. \"But who was that dark voice?\" asks Therrorkar, and the fire goes quiet.\nRahovarth was not waiting at the gate. Nobody has seen him since. And Tarkan left a note at the crater: GONE TO LIGHT THE FIRE. COME, BOTH OF YOU. For now, you leave it unanswered."
+    ],
+    [
+     "Ne všechna moc odletěla. Střípky spadly po celém světě a kdo může, ten je pije. Kdo chce najít ten hlas, musí jít za nimi.\nV Kerningu je prodávali v lahvičkách, než je při razii někdo spláchl do kanálu. Pod městem i v zasypaném dole se teď něco hýbe.",
+     "Not all the power flew away. Shards fell all over the world, and whoever can, drinks them. Whoever wants to find that voice must follow them.\nIn Kerning they were sold in vials, until someone flushed them down the drain during a raid. Now something is moving under the city and in the buried mine."
+    ]
+   ]
+  },
+  "darox": {
+   "scene": [
+    [
+     "Domobrana v Kerningu zavřela muže v kápi. U lesa někoho zabil temnou magií a teď chce mluvit jen s tebou.\n„Vše jde podle plánu. Sinisterova smrt i tohle mé zadržení,“ směje se Darox. „Můj pán ti nabízí část své moci. Zadarmo to nebude. Nejdřív přežij Kasadyu. Slyšíš ta kopyta?“ Teprve venku ti dojde, že cela nebyla zamčená.",
+     "The Kerning home guard has locked up a hooded man. He killed someone near the woods with dark magic, and now he will only talk to you.\n\"Everything goes according to plan. Sinister's death, and even my arrest,\" laughs Darox. \"My master offers you a part of his power. It will not be free. First, survive Kasadya. Hear those hooves?\" Only outside do you realise the cell was never locked."
+    ]
+   ]
+  },
+  "tarkan": {
+   "scene": [
+    [
+     "Na stole v jeskyni jsou tři talíře. Tarkan se ti podívá přes rameno. Nikdo další nejde.\nPoložíš před něj orb. Je vyhaslý. „Ptal se, jestli ho ještě máš,“ řekneš. „A otci mám vyřídit, že ho vše mrzí.“ Tarkan orb dlouho drží v dlaních, jako by se dal zahřát.",
+     "There are three plates on the table in the cave. Tarkan looks over your shoulder. Nobody else is coming.\nYou put the orb down in front of him. It has gone out. \"He asked if you still had it,\" you say. \"And I am to tell your father he is sorry for everything.\" Tarkan holds the orb in his palms for a long time, as if it could be warmed."
+    ],
+    [
+     "„Křičel, že to není on. A nebyl. Baal ho držel tou pečetí. A Rahovarth myslel, že je to zámek.“ Tarkan vstane a zatopí. „Otci to řekneme spolu. A Rahovarth?“ Od pekelné brány ho nikdo neviděl.\n„Pak ho má ten hlas taky,“ rozhodne Tarkan a vezme si hůl. „Najdu ti cestu do Síně smrti. O nikoho dalšího už nepřijdeme.“",
+     "\"He screamed that it was not him. And it was not. Baal held him with that seal. And Rahovarth thought it was a lock.\" Tarkan gets up and lights the fire. \"We will tell father together. And Rahovarth?\" Nobody has seen him since the gate of hell.\n\"Then the voice has him too,\" Tarkan decides and takes his staff. \"I will find you the way to the Hall of Death. We are not losing anyone else.\""
+    ]
+   ]
+  },
+  "oko": {
+   "scene": [
+    [
+     "„Na pekelném území stojí Vševidoucí oko. Kdo do něj vejde, uvidí, co přijde.“ Tarkan zůstane venku. Prý už toho viděl dost.\nUvidíš vrata. Obrovská. Někdo za nimi pomalu tleská. Pak černý trůn. Kdo na něm sedí, vidět není.",
+     "\"In the land of hell stands the All-Seeing Eye. Whoever walks into it sees what is coming.\" Tarkan stays outside. He says he has seen enough.\nYou see doors. Enormous ones. Behind them, someone is slowly clapping. Then a black throne. Who sits on it, you cannot see."
+    ],
+    [
+     "„Obrovské dveře? U Windfallu. Stojí na hrobě všech zlých lidí, které peklo vyhladilo. Ten hlas z nich pije.“ Cestou se tě Tarkan zeptá, jak se jmenuješ. Nikdo jiný to zatím vědět nechtěl.\nU vrat natáhne staré hodiny. „Kdyby to nevyšlo, pošlu tě zpátky.“ Podívá se na tvou dlaň. „Znovu.“",
+     "\"Enormous doors? Near Windfall. It stands on the grave of every wicked soul hell ever wiped out. That voice drinks from them.\" On the way Tarkan asks what your name is. Nobody else has wanted to know.\nAt the doors he winds up an old clock. \"If this fails, I will send you back.\" He looks at your palm. \"Again.\""
+    ]
+   ]
+  }
+ },
+ "l": {
+  "loc_portal": {
+   "desc": [
+    "Portál, který tu včera nebyl. To klepání je slyšet až k tvému trůnu.",
+    "A portal that was not here yesterday. The knocking reaches all the way to your throne."
+   ]
+  }
+ }
+}
