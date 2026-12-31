@@ -4089,3 +4089,12 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 - `CloudChoiceOverlay` in `SettingsScreen.kt`: one forged panel per progress (portrait, level, stat tiles) with its own button; separate title and warning when the phone has no progress yet.
 - Preview in the test build: `adb shell am start -n com.example.termiti.debug/com.example.termiti.MainActivity --ei cloudDemo 1` (one progress) or `2` (both).
 - Restore after reinstall confirmed by the user on the Google Play build.
+
+## [2026-12-31] feature | Online multiplayer requires Google sign-in (app side)
+- `OnlineMpScreen` shows `SignInPanel` until `CloudSave.onlineAllowed`; a player already inside is not thrown out when sign-in drops. Test builds (`.debug`) cannot sign in and are let through.
+- The **server does not verify the account yet**, it still trusts name and device id. See [[systems/roadmap-accounts-monetization]].
+
+## [2026-12-31] feature | Server verifies the Google account (`server/game/GoogleAuth.js`)
+- `JOIN` carries a one-time `authCode`; the server exchanges it at Google, reads the Play Games player id and uses `g:<player id>` as the player key (ratings, bans, reconnect). `WELCOME` returns a signed 12-hour pass (`auth`) for reconnects.
+- Off until `data/google_secret.txt` exists on the server, so deploying it alone changes nothing. Setup in [[systems/online-accounts]].
+- 4 new server tests (58 in total). Not yet tried against the real Google.

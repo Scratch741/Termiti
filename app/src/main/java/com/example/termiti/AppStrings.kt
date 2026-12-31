@@ -248,6 +248,9 @@ class AppStrings(
     val matchResumeMsg: String by values
     val matchResumeYes: String by values
     val matchResumeNo: String by values
+    val mpSigningIn: String by values
+    val mpSignInNeeded: String by values
+    val mpSignInFailed: String by values
     val cloudTitle: String by values
     val cloudSignIn: String by values
     val cloudSaveNow: String by values

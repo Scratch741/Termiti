@@ -22,6 +22,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [0.12.6] – 2026-12-31
 
 ### Změněno
+- Online multiplayer jde spustit jen po přihlášení účtem Google. Offline hra přihlášení nepotřebuje.
+- Server ověřuje účet přímo u Googlu. Hodnocení a bany patří k účtu, takže přežijí nový telefon; dosavadní hodnocení se převede při prvním přihlášení.
 - Výběr mezi postupem v telefonu a zálohou ukazuje každý postup ve vlastním okně: portrét, úroveň, zlato, získané karty a postup kampaní. Tlačítko je přímo pod postupem, kterého se týká.
 - Na novém telefonu má okno nadpis „Našli jsme tvůj postup“ a upozorní, že nový začátek zálohu přepíše.
 

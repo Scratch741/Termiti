@@ -50,6 +50,14 @@ fun OnlineMpScreen(
     onBack: () -> Unit,
     @Suppress("UNUSED_PARAMETER") onLeaderboard: () -> Unit = {}
 ) {
+    // Online jen s účtem Google. Kdo jednou prošel, zůstane až do odchodu – výpadek přihlášení nesmí ukončit zápas.
+    var signedIn by rememberSaveable { mutableStateOf(CloudSave.onlineAllowed) }
+    if (!signedIn) {
+        if (CloudSave.onlineAllowed) SideEffect { signedIn = true }
+        SignInPanel(onBack)
+        return
+    }
+
     val phase by vm.phase
     // Žebříček se kreslí uvnitř lobby – spojení se serverem při jeho prohlížení zůstává.
     var showLeaderboard by rememberSaveable { mutableStateOf(false) }
@@ -385,6 +393,41 @@ private fun ConnectingPanel(vm: OnlineLobbyViewModel, onCancel: () -> Unit) {
             Spacer(Modifier.weight(1f))
             BusyMedallion(R.drawable.button_8, H * 0.26f)
             Spacer(Modifier.weight(1.6f))
+        }
+    }
+}
+
+// ─── Přihlášení ──────────────────────────────────────────────────────────────
+/** Hráč není přihlášený: proč to online hra potřebuje a tlačítko. Dokud se to zjišťuje, jen točící se medailon. */
+@Composable
+internal fun SignInPanel(onBack: () -> Unit) {
+    val s = LocalStrings.current
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.activity.compose.BackHandler { onBack() }
+    MenuFrame(onBack = onBack) { centerW, H ->
+        MpTable("Multiplayer", H, sub = { if (CloudSave.checking) HeaderNote(s.mpSigningIn, H) }) {
+            Spacer(Modifier.weight(1f))
+            if (CloudSave.checking) BusyMedallion(R.drawable.button_8, H * 0.26f)
+            else Column(
+                Modifier.fillMaxWidth(0.94f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(H * 0.04f)
+            ) {
+                Text(
+                    if (CloudSave.signInFailed) s.mpSignInFailed else s.mpSignInNeeded,
+                    style = obsLabelStyle((H.value * 0.036f).sp, ObsText).copy(
+                        lineHeight = (H.value * 0.048f).sp,
+                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 10f)
+                    )
+                )
+                ForgedButton(
+                    text     = s.cloudSignIn.uppercase(),
+                    modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
+                    fontSize = 19.sp,
+                    onClick  = { if (activity != null) CloudSave.signIn(activity) }
+                )
+            }
+            Spacer(Modifier.weight(1.3f))
         }
     }
 }

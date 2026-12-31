@@ -51,6 +51,7 @@
 | [[systems/card-animation]] | Card animation: Wan 2.2 I2V 14B in ComfyUI, `tools/animate_card.py`, ping-pong loops; on hold, not in the game | 2026-11-20 |
 | [[systems/desk-display]] | ESP32 CYD desk display: `/status` + leaderboards, LVGL UI, build, fonts with Czech diacritics | 2026-10-31 |
 | [[systems/cloud-save]] | Play Games sign-in and progress backup: what is saved, when the player chooses, what is missing | 2026-12-31 |
+| [[systems/online-accounts]] | Google account check for online play: flow, server files, rollout order, test devices | 2026-12-31 |
 | [[systems/roadmap-accounts-monetization]] | Future plan: Google Play identity → server-side progress → paid packs/gold; open decisions, known server gaps | 2026-10-06 |
 
 ## Missing pages (TODO)

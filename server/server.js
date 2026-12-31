@@ -7,18 +7,18 @@
  *
  * ── Lobby protokol ──────────────────────────────────────────────────────────
  * Klient → Server:
- *   { type:"JOIN",              protocolVersion:N, name:"...", avatar:"..." }
+ *   { type:"JOIN",              protocolVersion:N, name:"...", avatar:"...", deviceId:"...", authCode?:"..." (kód od Googlu), authPass?:"..." (z WELCOME) }
  *   { type:"QUEUE_JOIN" }
  *   { type:"QUEUE_LEAVE" }
  *   { type:"PING" }
  *
  * Server → Klient:
- *   { type:"WELCOME",           online:N, queue:N, ratings:{...}, season:N }
+ *   { type:"WELCOME",           online:N, queue:N, ratings:{...}, season:N, auth?:"..." }
  *   { type:"COUNT",             online:N, queue:N }
  *   { type:"QUEUE_OK" }
  *   { type:"MATCH_FOUND",       gameId:"...", opponentName:"...", opponentAvatar:"...", opponentCastleSkin:"...", opponentWallSkin:"...", background:"...", side:"A"|"B" }
  *   { type:"VERSION_MISMATCH",  server:N, client:N, msg:"..." }
- *   { type:"ERROR",             msg:"...", code?:"DECK_INVALID"|"MAINTENANCE"|"BANNED" }
+ *   { type:"ERROR",             msg:"...", code?:"DECK_INVALID"|"MAINTENANCE"|"BANNED"|"AUTH_REQUIRED"|"AUTH_FAILED" }
  *   { type:"MAINTENANCE",       at:ms (0 = zrušeno), closeAt:ms, msg:"...", serverTimeMs }
  *   { type:"PONG" }
  *
@@ -55,6 +55,7 @@ const { ratingSystem } = require('./game/RatingSystem');
 const { cleanupOldLogs } = require('./game/GameLogger');
 const { parseReplay, listReplays, buildListHtml, buildViewerHtml, isFinished, publicReplay } = require('./game/ReplayViewer');
 const adminStore = require('./game/AdminStore');
+const googleAuth = require('./game/GoogleAuth');
 const { buildAdminHtml, buildSeasonHtml } = require('./game/AdminPage');
 
 // Smaž staré logy při startu + jednou denně
@@ -949,7 +950,7 @@ function tryMatchFromQueue(q, mode) {
 /** Ratingy a sezona do WELCOME – i při návratu rovnou do hry, jinak by po ní v lobby chyběly. */
 function welcomeStats(deviceId) {
   const st = deviceId ? ratingSystem.getStats(deviceId) : null;
-  return { online: players.size, queue: queue.length + superQueue.length, ratings: st ? st.modes : {}, season: adminStore.currentSeason().current };
+  return { online: players.size, queue: queue.length + superQueue.length, ratings: st ? st.modes : {}, season: adminStore.currentSeason().current, auth: googleAuth.issuePass(deviceId) ?? undefined };
 }
 
 /**
@@ -1086,7 +1087,28 @@ wss.on('connection', (ws, req) => {
         // Sanitizace jména: odstraň řídicí znaky, ponech jen tisknutelné znaky + mezery
         const rawName  = String(msg.name ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim();
         const name     = [...rawName].slice(0, 20).join(''); // slice po znacích (bezpečné pro emoji)
-        const deviceId = String(msg.deviceId ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 64);
+        const sentId   = String(msg.deviceId ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 64);
+        const phoneId  = googleAuth.isAccount(sentId) ? '' : sentId;   // za účet se zařízení vydávat nesmí
+        // Kdo to je, řekne Google. Ověření chvíli trvá; pak se tahle zpráva zpracuje znovu už s účtem.
+        if (googleAuth.enabled && !ws.account) {
+          if (ws.identifying) return;
+          ws.authTries = (ws.authTries || 0) + 1;
+          if (ws.authTries > 5) { ws.terminate(); return; }   // každý pokus je dotaz na Google
+          ws.identifying = true;
+          googleAuth.identify(msg, phoneId).then(who => {
+            ws.identifying = false;
+            if (ws.readyState !== WebSocket.OPEN) return;
+            if (!who.id) {
+              log('JOIN', `Odmítnut (${who.code})`);
+              send(ws, { type: 'ERROR', code: who.code, msg: who.msg });
+              return;
+            }
+            ws.account = who.id;
+            ws.emit('message', raw, false);
+          }).catch(e => { ws.identifying = false; log('ERR', `Ověření účtu: ${e.message}`); });
+          return;
+        }
+        const deviceId = ws.account || phoneId;   // klíč hráče: ověřený účet, bez ověřování zařízení
         if (!name) {
           send(ws, { type: 'ERROR', msg: 'Přezdívka nesmí být prázdná' });
           return;
@@ -1224,12 +1246,13 @@ wss.on('connection', (ws, req) => {
           .filter(a => typeof a === 'string' && KNOWN_ABILITIES.has(a))
           .slice(0, 2);
         // Zabanovaný hráč se do lobby nedostane (návrat do rozehrané hry výš projde, fronta ho pak odmítne)
-        const ban = adminStore.findBan(deviceId, name);
+        const ban = adminStore.findBan(deviceId, name) || adminStore.findBan(phoneId, name);
         if (ban) {
           log('JOIN', `Odmítnut (ban): "${name}"`);
           send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(ban) });
           return;
         }
+        if (googleAuth.isAccount(deviceId)) ratingSystem.moveToAccount(phoneId, deviceId);   // hodnocení z doby před účty
         players.set(ws, { id: uuidv4(), name, avatar, cardBackSkin, castleSkin, wallSkin, bannerSkin, level, deviceId, activeAbilities, inQueue: false, gameId: null, side: null });
         log('JOIN', `${name} (online: ${players.size})`);
 

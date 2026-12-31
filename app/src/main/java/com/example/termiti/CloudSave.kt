@@ -151,6 +151,14 @@ object CloudSave {
     /** Jméno z Play Games, dokud je hráč přihlášený. */
     var playerName by mutableStateOf<String?>(null)
         private set
+    /** Právě se zjišťuje, jestli je hráč přihlášený. */
+    var checking by mutableStateOf(false)
+        private set
+    /** Poslední ruční přihlášení nevyšlo (hráč ho zavřel, nemá profil hráče, není internet…). */
+    var signInFailed by mutableStateOf(false)
+        private set
+    /** Online hra jen s účtem Google. Testovací sestavení se přihlásit neumí, to pustíme rovnou. */
+    val onlineAllowed: Boolean get() = !enabled || playerName != null
     /** Čeká na rozhodnutí hráče; do té doby se nic nenahrává. */
     var choice by mutableStateOf<CloudChoice?>(null)
         private set
@@ -158,6 +166,8 @@ object CloudSave {
     private const val TAG = "CloudSave"
     private const val SNAPSHOT = "darkmage_postup"
     private const val WAIT_S = 30L
+    /** Klient „Herní server“ v Google Cloudu; veřejný údaj, tajný klíč má jen server. */
+    private const val SERVER_CLIENT_ID = "339363613373-no1epvfgmveh74a6rg0jjbguep6hp873.apps.googleusercontent.com"
 
     // Záměrně chybí: nastavení (patří k telefonu), ID zařízení a rozehraná offline hra.
     private val FILES = listOf("termiti_profile", "termiti_campaign", "termiti_quests", "termiti_decks", "termiti_rogue")
@@ -165,7 +175,9 @@ object CloudSave {
     private const val BOOT_CLOCK = "quest_reset_elapsed_ms"   // čas od zapnutí telefonu, na jiném nedává smysl
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var screen = java.lang.ref.WeakReference<Activity>(null)
     private val busy = AtomicBoolean(false)
+    private var again = false   // přišel další požadavek, zatímco se srovnávalo
 
     private fun marks(c: Context) = c.getSharedPreferences("termiti_cloud", Context.MODE_PRIVATE)
 
@@ -214,7 +226,12 @@ object CloudSave {
 
     /** Srovná telefon se zálohou: nahraje nový postup, nebo se zeptá. Volat na hlavním vlákně. */
     fun sync(activity: Activity) {
-        if (!enabled || choice != null || !busy.compareAndSet(false, true)) return
+        if (!enabled) return
+        screen = java.lang.ref.WeakReference(activity)
+        if (choice != null) return
+        if (!busy.compareAndSet(false, true)) { again = true; return }
+        again = false
+        checking = playerName == null
         val app = activity.applicationContext
         val signIn  = PlayGames.getGamesSignInClient(activity)
         val players = PlayGames.getPlayersClient(activity)
@@ -225,7 +242,7 @@ object CloudSave {
                 val result = withContext(Dispatchers.IO) {
                     if (!Tasks.await(signIn.isAuthenticated, WAIT_S, TimeUnit.SECONDS).isAuthenticated) return@withContext null
                     val me = Tasks.await(players.currentPlayer, WAIT_S, TimeUnit.SECONDS)
-                    withContext(Dispatchers.Main) { playerName = me.displayName; status = Status.WORKING }
+                    withContext(Dispatchers.Main) { playerName = me.displayName; signInFailed = false; status = Status.WORKING }
                     syncWith(app, saves, me.playerId, data)
                 }
                 if (result == null) { playerName = null; status = Status.SIGNED_OUT } else status = result
@@ -233,7 +250,9 @@ object CloudSave {
                 Log.w(TAG, "Záloha se nepovedla", e)
                 if (playerName != null) status = if (online(app)) Status.ERROR else Status.OFFLINE
             } finally {
+                checking = false
                 busy.set(false)
+                if (again) sync(activity)
             }
         }
     }
@@ -298,11 +317,24 @@ object CloudSave {
         return checkNotNull(r.data) { "Střet záloh se nepodařilo vyřešit" }
     }
 
+    /** Jednorázový kód, kterým si herní server u Googlu ověří, kdo hraje. null = nepovedlo se. */
+    suspend fun serverCode(): String? {
+        val activity = screen.get() ?: return null
+        val task = PlayGames.getGamesSignInClient(activity).requestServerSideAccess(SERVER_CLIENT_ID, false)
+        return withContext(Dispatchers.IO) {
+            runCatching { Tasks.await(task, 10, TimeUnit.SECONDS) }.onFailure { Log.w(TAG, "Kód pro server", it) }.getOrNull()
+        }
+    }
+
     // ── Volby hráče ──────────────────────────────────────────────────────────
 
     fun signIn(activity: Activity) {
         if (!enabled) return
-        PlayGames.getGamesSignInClient(activity).signIn().addOnCompleteListener { sync(activity) }
+        signInFailed = false
+        PlayGames.getGamesSignInClient(activity).signIn().addOnCompleteListener { t ->
+            signInFailed = !(t.isSuccessful && t.result.isAuthenticated)
+            sync(activity)
+        }
     }
 
     /** Nahradí postup v telefonu zálohou a spustí hru znovu, ať se všechno načte čistě. */

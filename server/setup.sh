@@ -55,6 +55,7 @@ copy_if_different "$SRC/game/GameLogger.js"   "$APP_DIR/game/GameLogger.js"
 copy_if_different "$SRC/game/ReplayViewer.js" "$APP_DIR/game/ReplayViewer.js"
 copy_if_different "$SRC/game/AdminStore.js"   "$APP_DIR/game/AdminStore.js"
 copy_if_different "$SRC/game/AdminPage.js"    "$APP_DIR/game/AdminPage.js"
+copy_if_different "$SRC/game/GoogleAuth.js"   "$APP_DIR/game/GoogleAuth.js"
 copy_if_different "$SRC/game/card_data.json"  "$APP_DIR/game/card_data.json"
 
 # Art thumbnails (WebP, 80×112px)
@@ -66,6 +67,7 @@ fi
 # Oprávnění pro data/ a logs/ – nobody musí moci zapisovat
 chown -R nobody:nogroup "$APP_DIR/data"
 chmod 755 "$APP_DIR/data"
+for f in google_secret.txt pass_key.txt; do [ -f "$APP_DIR/data/$f" ] && chmod 600 "$APP_DIR/data/$f"; done || true
 chown -R nobody:nogroup "$APP_DIR/logs"
 chmod -R 755 "$APP_DIR/logs"
 
@@ -116,6 +118,7 @@ echo "=== Hotovo! ==="
 echo "Status:  systemctl status $SERVICE"
 echo "Logy:    journalctl -u $SERVICE -f"
 echo "Server:  ws://$(hostname -I | awk '{print $1}'):$PORT/lobby"
+if [ -s "$APP_DIR/data/google_secret.txt" ]; then echo "Účty:    online jen s ověřeným účtem Google"; else echo "Účty:    neověřují se (chybí data/google_secret.txt)"; fi
 # Správcovský klíč (seznam her, crash logy) – server ho vygeneruje při prvním startu
 sleep 2
 if [ -f "$APP_DIR/data/admin_key.txt" ]; then

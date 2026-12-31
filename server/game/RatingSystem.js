@@ -196,6 +196,16 @@ class RatingSystem {
     return d;
   }
 
+  /** Hodnocení z doby před účty převede ze zařízení na ověřený účet – jednou, a jen když účet vlastní ještě nemá. */
+  moveToAccount(deviceId, account) {
+    if (!deviceId || deviceId === account || !this._data[deviceId] || this._data[account]) return false;
+    this._data[account] = this._data[deviceId];
+    delete this._data[deviceId];
+    this._save();
+    console.log(`[Rating] Hodnocení hráče "${this._data[account].name}" převedeno na účet Google`);
+    return true;
+  }
+
   /** Kopie všech dat (záloha při konci sezóny). */
   exportAll() { return JSON.parse(JSON.stringify(this._data)); }
 

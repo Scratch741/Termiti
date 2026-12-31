@@ -485,8 +485,9 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     // Záloha v účtu Google se liší od postupu v telefonu – vybírá hráč, nikdy ne hra sama
-                    var demo by remember { mutableStateOf(if (cloudDemo > 0) demoCloudChoice(both = cloudDemo == 2) else null) }
+                    var demo by remember { mutableStateOf(if (cloudDemo in 1..2) demoCloudChoice(both = cloudDemo == 2) else null) }
                     demo?.let { CloudChoiceOverlay(it, onCloud = { demo = null }, onPhone = { demo = null }) }
+                    if (cloudDemo == 3) SignInPanel {}
                     val cloudChoice = CloudSave.choice
                     if (cloudChoice != null && (screen == Screen.MENU || screen == Screen.PROFILE_SETUP)) {
                         CloudChoiceOverlay(cloudChoice, onCloud = { CloudSave.useCloud(this@MainActivity) }, onPhone = { CloudSave.keepPhone(this@MainActivity) })

@@ -14,9 +14,10 @@ Today the player's identity online is `name + deviceId` sent by the client, and 
 - Online: the client asks Google for a short-lived auth code, sends it with `JOIN`, the **server verifies it with Google** and uses the Play Games player id as the account key (replaces `deviceId` in `RatingSystem`). An id that the server merely receives from the client would change nothing.
 - **Offline play must stay available without sign-in and without internet** (quick game, campaign, roguelike, arena, deck builder). A failed or declined sign-in only disables online.
 
+Decided 2026-12-31: **no online play without sign-in**. The app enforces it since 0.12.6 and the server can verify the account ([[systems/online-accounts]]). Ratings keyed by `deviceId` move to the account at the first sign-in.
+
 Open decisions:
-- Players without Play Games: no online at all, or a guest mode (today's name + deviceId) without rating?
-- Migration of existing ratings keyed by `deviceId`.
+- Unique nickname bound to the account.
 
 ### Friends (after Google sign-in; user request 2026-12-06)
 - A friend system like Hearthstone: friend list with online status, **1v1 challenge** of a friend (a private match outside the ranked queue), **text messages** between friends.

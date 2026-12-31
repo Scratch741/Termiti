@@ -439,8 +439,21 @@ class OnlineLobbyViewModel(
         statusMsg.value = LanguageManager.currentStrings.mpConnecting
         errorMsg.value  = ""
 
-        val request = Request.Builder().url(LOBBY_WS_URL).build()
-        ws = httpClient.newWebSocket(request, GameListener(connectionGeneration))
+        dial()
+    }
+
+    /** Propustka od serveru po ověření účtu (WELCOME) – pro návrat po výpadku, kód od Googlu platí jen jednou. */
+    @Volatile private var authPass: String? = null
+    @Volatile private var authCode: String? = null
+
+    /** Otevře spojení; bez propustky si nejdřív řekne Googlu o kód. */
+    private fun dial() {
+        val gen = connectionGeneration
+        viewModelScope.launch {
+            authCode = if (CloudSave.enabled && authPass == null) CloudSave.serverCode() else null
+            if (gen != connectionGeneration) return@launch
+            ws = httpClient.newWebSocket(Request.Builder().url(LOBBY_WS_URL).build(), GameListener(gen))
+        }
     }
 
     /**
@@ -524,6 +537,7 @@ class OnlineLobbyViewModel(
 
     fun disconnect() {
         closeSocket()
+        authPass = null   // příště se ověří znovu – hráč mohl změnit účet
         lobbyRetry = false; requeue = null; lostInGame = false
         ws = null
         // Zruš i naplánovaný reconnect – jinak by se appka z menu sama připojila zpátky
@@ -835,6 +849,8 @@ class OnlineLobbyViewModel(
                 put("level",            PlayerProfileManager.profile?.level  ?: 1)
                 put("activeAbilities",  abilitiesArr)
                 put("deviceId",         deviceId)
+                authPass?.let { put("authPass", it) }
+                authCode?.let { put("authCode", it) }
             }.toString())
         }
 
@@ -915,8 +931,7 @@ class OnlineLobbyViewModel(
             // Přeruš pokud mezitím přišlo nové manuální connect()
             if (!isReconnecting.value || snapGen != connectionGeneration) return@launch
             connectionGeneration++
-            val request = Request.Builder().url(LOBBY_WS_URL).build()
-            ws = httpClient.newWebSocket(request, GameListener(connectionGeneration))
+            dial()
         }
     }
 
@@ -1042,6 +1057,7 @@ class OnlineLobbyViewModel(
             when (json.optString("type")) {
 
                 "WELCOME" -> {
+                    json.optString("auth").takeIf { it.isNotEmpty() }?.let { authPass = it }
                     maintenanceAt.value = 0L   // platný plán server pošle hned po WELCOME (MAINTENANCE)
                     onlineCount.value    = json.optInt("online", 0)
                     queueSize.value      = json.optInt("queue",  0)
@@ -1744,6 +1760,7 @@ class OnlineLobbyViewModel(
 
                 "ERROR" -> {
                     val msg = json.optString("msg", "Chyba serveru")
+                    if (json.optString("code").startsWith("AUTH_")) authPass = null   // „Zkusit znovu“ si řekne o nový kód
                     errorMsg.value = msg
                     lobbyRetry = false; requeue = null
                     if (isReconnecting.value) {
