@@ -17,7 +17,7 @@ class CampaignDataTest {
     private fun lang(code: String) = JSONObject(File("src/main/assets/lang/$code.json").readText())
 
     @Test fun `souperi s jedinecnym id`() {
-        assertEquals(76, all.size); assertEquals(76, all.map { it.id }.toSet().size)
+        assertEquals(75, all.size); assertEquals(75, all.map { it.id }.toSet().size)
         // Za posledním bossem příběhu je už jen výzva navíc
         assertEquals(listOf(CampaignData.FINAL_BOSS, "vyz_shadowbeast"), all.takeLast(2).map { it.id })
         assertTrue(all.any { it.id == CampaignData.HIDDEN_AFTER })

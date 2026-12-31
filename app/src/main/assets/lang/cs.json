@@ -2607,7 +2607,7 @@
       "title": "Velitel školního dvora",
       "desc": "Velí armádě kostlivců na školním dvoře.",
       "before": "„Tvá duše poslouží peklu!“ kvílí Přízrak. Na školním dvoře má nastoupenou armádu kostlivců. Až se otevře velký portál, přidá se k nim zbytek pekla a společně zaútočí na Dominor a pak na zbytek světa. Jeden kostlivec v řadě chybí. A Přízrak chce na jeho místo tebe.",
-      "after": "Kostlivci zůstanou bez velitele, a tak se prostě rozejdou. Jeden ti zasalutuje a palcem ukáže na ředitelnu. Tam sedí ten, kdo chce velký portál otevřít.",
+      "after": "Kostlivci zůstanou bez velitele, a tak se prostě rozejdou. Jeden ti zasalutuje a palcem ukáže zpátky do školy. U učňova portálu tam čeká ten, kdo chce otevřít velký.",
       "scene": [
         "„Nástup!“",
         "„Kde máš uniformu?“"
@@ -2622,21 +2622,21 @@
     },
     "cit_lord": {
       "name": "Stínový Lord",
-      "title": "Ředitel v zastoupení",
-      "desc": "Zabral ředitelnu a tvrdí, že škola patří jemu.",
-      "before": "„Živým je zde vstup zakázán a porušení tohoto pravidla se trestá smrtí!“ Stínový Lord zabral ředitelnu a vydává vlastní školní řád. „Zde jsem pánem a tady ze živých děláme mrtvé!“ Pak natáhne ruku. „A teď mi dej ten sešit! Otevřu velký portál a pustím sem celé peklo.“",
-      "after": "Učňův malý portál do pekla by se ti hodil, jenže jím chodí příšery i sem. Podle sešitu ho zavřeš a obě kouzla pak spálíš. Venku mávne džbánem Catcher. „Jinou cestu do pekla znááá král země Guardshire. *škyt* Nejdřív ale chce, ať někdo vyčistí Komnaty zla. Tam Sinistera přestěhovali, když se ho tu začali bát.“",
+      "title": "Pán stínů",
+      "desc": "Přišel portálem z pekla a velí všem stínům.",
+      "before": "„Živým je zde vstup zakázán a porušení tohoto pravidla se trestá smrtí!“ Stínový Lord přišel učňovým portálem z pekla a poslouchají ho všechny stíny. I Stín zla byl jeho sluha. Pak na tebe ukáže mečem. „Dej mi ten sešit! Otevřu velký portál a pustím sem celé peklo.“",
+      "after": "Stínový Lord se rozplyne a všechny stíny zmizí s ním. Učňův malý portál do pekla by se ti hodil, jenže jím chodí příšery i sem. Podle sešitu ho zavřeš a pak spálíš stránky s oběma kouzly. Venku mávne džbánem Catcher. „Jinou cestu do pekla znááá král země Guardshire. *škyt* Nejdřív ale chce, ať někdo vyčistí Komnaty zla. Tam Sinistera přestěhovali, když se ho tu začali bát.“",
       "scene": [
-        "Nový ředitel.",
-        "Nový školní řád.",
-        "Nové tresty."
+        "U portálu do pekla na tebe čeká pán stínů.",
+        "Stín zla mu tvůj sešit nepřinesl. Teď si pro něj jde sám.",
+        "„Zde jsem pánem a tady ze živých děláme mrtvé!“"
       ],
       "lines": [
-        "O tom, kdo tu dýchá, rozhoduje ředitel!",
+        "Všechny stíny slouží mně!",
         "V našem světě jsme nepřemožitelní!",
-        "Poznámka do žákovské!",
-        "Vyloučen? Já? Z vlastní školy?",
-        "Živým vstup zakázán!"
+        "Za to zaplatíš životem!",
+        "Stíny… kam jdete…",
+        "Živým je zde vstup zakázán!"
       ]
     },
     "kom_silvos": {
@@ -2750,46 +2750,28 @@
     },
     "drg_soulreaper": {
       "name": "Soulreaper",
-      "title": "Labužník",
-      "desc": "Jí duše. Zásadně s ubrouskem a příborem.",
-      "before": "„Tvá duše je slabá, pochutnám si na ní!“ těší se Soulreaper. Ubrousek už má na krku. Místo nože si teď brousí kosu.",
-      "after": "Soulreaper ochutná tvou duši a uraženě odloží příbor. „Vždyť v ní chybí skoro všechny vzpomínky! Kdo tady jedl přede mnou?“ Pak se mrtvý svalí pod stůl. Rahovarth na stole rozkrojí pekelné ovoce a dá ti větší půlku. Tu svou ani nedojí. „Mám odjakživa větší oči než žaludek,“ přizná.",
+      "title": "Jedlík duší",
+      "desc": "Chodí po bojišti a jí duše mrtvých. I těch, kdo ještě žijí.",
+      "before": "Soulreaper dojí poslední duši a otočí se k tobě. „Tvá duše je slabá, pochutnám si na ní!“ Ucítíš, jak ti kousek duše vytáhl z těla. Musíš ho porazit dřív, než ji sní celou.",
+      "after": "Kousek duše se ti vrátí zpátky. „Vždyť v ní chybí skoro všechny vzpomínky!“ zachroptí Soulreaper. „Kdo ti je vzal?“ Pak se rozpadne na prach. Rahovarth si z nejbližšího stromu utrhne pekelné ovoce a dá ti větší půlku. Tu svou ani nedojí. „Mám odjakživa větší oči než žaludek,“ přizná.",
       "scene": [
-        "Soulreaper prostřel pro dva.",
-        "„Jen seď. Ty jsi hlavní chod.“"
+        "Soulreaper jí duše padlých vojáků.",
+        "Teď dostal chuť na tu tvoji."
       ],
       "lines": [
         "Tvá duše je slabá, pochutnám si na ní!",
         "Smrt a mráz, to je mé druhé jméno!",
-        "Au! U jídla se nepere!",
-        "Účet… prosím…",
-        "Dnešní menu zdražilo!"
-      ]
-    },
-    "drg_lucifer": {
-      "name": "Lucifer",
-      "title": "Zlatý a dobře to ví",
-      "desc": "Má novou zlatou zbroj a běda, kdo mu ji umaže.",
-      "before": "Lucifer má úplně novou zlatou zbroj a právě si ji umazal. „To je tvoje vina!“ zařve na tebe a zavolá draka.",
-      "after": "„Se Sinisterem jsme byli kamarádi už jako kluci,“ řekne Rahovarth tiše. „Kradli jsme spolu jablka. On je pak chodil vracet. Já ne.“ Chvíli mlčí. „Když propadl temné magii, nechal jsem ho v tom samotného. On na mě ale nezapomněl. Udělal ze mě démona a myslel, že mi tím dělá radost.“ Rahovarth si sáhne na rohy.",
-      "scene": [
-        "„Vyřídíme to rychle a čistě.“",
-        "„Moje nová zbroj!“"
-      ],
-      "lines": [
-        "Vyřídíme to rychle a čistě!",
-        "Podívej, ani kapka!",
-        "Víš, co stojí tahle zbroj?!",
-        "To už nikdo nevyleští!",
-        "Drak! A ať mi nešlape na plášť!"
+        "Moje kosa tě stejně dostane!",
+        "Ty duše… utíkají mi…",
+        "Tvoji duši si nechám nakonec!"
       ]
     },
     "drg_abaddon": {
       "name": "Abaddon",
       "title": "Architekt spáleniště",
       "desc": "Nemá rád překvapení, a tak radši všechno spálí předem.",
-      "before": "Abaddon nemá rád překvapení. Celou krajinu před kráterem proto nechal spálit, aby se v ní nikdo neschoval. Tebe tak vidí už z dálky. „Uděláme krátký proces!“ zavolá.",
-      "after": "„Sinister nás sem stáhl ze všech koutů světa,“ řekne poražený Abaddon. „Všichni máme hlídat Flamewakera. Má v sobě nejvíc Sinisterovy moci. Když o něj přijdeme, náš pán zeslábne.“ Spálenou pláň máš za sebou a ke kráteru už není daleko.",
+      "before": "Abaddon nemá rád překvapení. Celou krajinu před sopkou proto nechal spálit, aby se v ní nikdo neschoval. Tebe tak vidí už z dálky. „Uděláme krátký proces!“ zavolá.",
+      "after": "„Se Sinisterem jsme byli kamarádi už jako kluci,“ řekne Rahovarth tiše, když jdete přes spálenou pláň. „Kradli jsme spolu jablka. On je pak chodil vracet. Já ne.“ Chvíli mlčí. „Když propadl temné magii, nechal jsem ho v tom samotného. On na mě ale nezapomněl. Udělal ze mě démona a myslel, že mi tím dělá radost.“ Rahovarth si sáhne na rohy.",
       "scene": [
         "Plán A: všechno spálit.",
         "Plán B shořel taky.",
@@ -2809,7 +2791,7 @@
       "title": "Otec démonů",
       "desc": "Vyrábí démony. Čtyři ruce se mu na to hodí.",
       "before": "Laciel stvořil démony, aby trestali zlé lidi. Dnes už trestají každého a Laciel jich vyrábí další a další. Kdysi spolu s Baalem osvobodil Sinistera a zabil tři mágy. „Z tebe bude taky pěkný démon,“ řekne a natáhne po tobě všechny čtyři ruce.",
-      "after": "„Nebyli jsme vždycky zlí,“ vydechne Laciel a dívá se na své prázdné ruce. „Trestali jsme jen zlé lidi. Bylo jich ale tolik, že už jsme v nikom neviděli čistou duši. A pak nám přeskočilo.“",
+      "after": "„Nebyli jsme vždycky zlí,“ vydechne Laciel a dívá se na své prázdné ruce. „Trestali jsme jen zlé lidi. Bylo jich ale tolik, že už jsme v nikom neviděli čistou duši.“",
       "scene": [
         "Laciel vyrábí démony. Každého ručně.",
         "Hotové kusy už se na tebe dívají.",
@@ -2843,13 +2825,13 @@
     },
     "drg_flamewaker": {
       "name": "Flamewaker",
-      "title": "Pec se srdcem",
-      "desc": "V hrudi mu hoří síla, kterou mu dal Sinister.",
-      "before": "„Mám Sinisterovu sílu, poznáš, co je to bolest a utrpení!“ zařve Flamewaker. Sinister mu dal velkou část své moci a zamkl ji za mříže v jeho hrudi. Teď tam hoří jako v peci. Když ho porazíš, bude ta síla tvoje.",
-      "after": "„Sinistře, pomoz mi!“ volá Flamewaker. „Nemohu ti moc pomoci…“ ozve se z kráteru Sinisterův unavený hlas. Oheň zhasne a všechna jeho síla ti vteče do dlaně. „Tolik moci! A do tebe se vešla celá,“ žasne Rahovarth. „Teď už máš proti Sinisterovi šanci.“",
+      "title": "Démon ze sopky",
+      "desc": "Mocný démon, který žije v lávě uvnitř sopky.",
+      "before": "Vejdeš do sopky a z lávy se před tebou zvedne Flamewaker. „Ty jsi tak pošetilý plamínek,“ zahřmí. „Mám Sinisterovu sílu, poznáš, co je to bolest a utrpení!“ Sinister mu svěřil velkou část své moci. Když ho porazíš, bude tvoje.",
+      "after": "„Sinistře, pomoz mi!“ volá Flamewaker. „Ty slabochu!“ zahřmí z hlubin Sinisterův hlas. „Dal jsem ti svou sílu a ty si ji necháš vzít?!“ Flamewaker zhasne, potopí se do lávy a všechna jeho síla ti vteče do dlaně. „Tolik moci! A do tebe se vešla celá,“ žasne Rahovarth. „Teď už máš proti Sinisterovi šanci.“",
       "scene": [
-        "Flamewaker má v hrudi velký kus Sinisterovy moci.",
-        "Hlídá ji dnem i nocí.",
+        "Uvnitř sopky žije Flamewaker.",
+        "Má v sobě velký kus Sinisterovy moci.",
         "A tobě ji nedá!"
       ],
       "lines": [
@@ -2899,20 +2881,20 @@
     },
     "geh_corpsemaker": {
       "name": "Corpsemaker",
-      "title": "Krejčí z mrtvých",
-      "desc": "Rád si hraje. Jeho hračky jsou ale mrtvoly.",
-      "before": "„Hahaha, budeme si hrát!“ Corpsemaker šije hračky z mrtvých a má jich plnou chodbu. „Trochu ti pomohu!“ zavolá shora Rahovarth. „Ash'tor in'ferno!“ Půlka hraček vzplane. „Rahovarthe! Ty kryso! Za tohle zaplatíš!“ zařve Corpsemaker.",
-      "after": "Hračky si jedna po druhé lehnou a zavřou oči. Konečně mají klid. Jejich temnota se ti vsákne do dlaně. Je jí tolik, že ti kolem nohou vyroste pár střípků černého krystalu. To se ti ještě nikdy nestalo.",
+      "title": "Řezník mrtvých",
+      "desc": "Sešívá z mrtvol obrovské zrůdy.",
+      "before": "Corpsemaker sešívá mrtvoly dohromady a dělá z nich obrovské zrůdy. „Hahaha, budeme si hrát!“ zavolá a zrůdy se začnou zvedat. „Trochu ti pomohu!“ křikne shora Rahovarth. „Ash'tor in'ferno!“ Půlka zrůd vzplane. „Rahovarthe! Ty kryso! Za tohle zaplatíš!“ zařve Corpsemaker.",
+      "after": "Bez Corpsemakera se zrůdy zastaví a stehy se jim rozpářou. Mrtví mají konečně klid. Jejich temnota se ti vsákne do dlaně. Je jí tolik, že ti kolem nohou vyroste pár střípků černého krystalu. To se ti ještě nikdy nestalo.",
       "scene": [
-        "Tyhle panenky bývaly lidmi.",
-        "Tu tvoji už má hotovou."
+        "Corpsemaker sešívá z mrtvol novou zrůdu.",
+        "„A už se hýbe!“"
       ],
       "lines": [
         "Hahaha, budeme si hrát!",
         "Teď jsem na řadě já!",
-        "Ty mi rozbíjíš hračky!",
-        "Nit! Podejte mi někdo nit!",
-        "Dárek! Netřes s ním!"
+        "Víš, jak dlouho jsem ho šil?!",
+        "Stehy… povolují mi stehy…",
+        "Vstávej, ty moje zrůdo!"
       ]
     },
     "geh_eternal": {
@@ -2936,19 +2918,19 @@
     "geh_deathhand": {
       "name": "Deathhand",
       "title": "Rytíř s cizí rukou",
-      "desc": "Rytíř, který vyměnil vlastní ruku za sílu.",
-      "before": "Deathhand býval rytíř. Vyměnil svou pravou ruku za kouzelnou, protože chtěl být silnější. Od té doby se za to bratrovi omlouvá v dopisech.",
-      "after": "„Rahovarth je pitomec, přidal se na stranu poražených,“ hlesne Deathhand. „Můj bratr… mě pomstí… Blackhand…“ Z kapsy mu vypadnou neodeslané dopisy. Na všech stojí: Bratrovi. Vezmeš je s sebou.",
+      "desc": "Čeho se dotkne pravou rukou, to se rozpadne na popel.",
+      "before": "Deathhand býval rytíř. Chtěl být silnější, a tak si nechal vyměnit pravou ruku za prokletou. Od té doby se každý, koho se jí dotkne, rozpadne na popel. Dokonce i jeho vlastní vojáci. „Pojď blíž,“ řekne a natáhne ruku po tobě.",
+      "after": "„Rahovarth je pitomec, přidal se na stranu poražených,“ hlesne Deathhand. „Můj bratr… mě pomstí… Blackhand…“ Prokletá ruka se obrátí proti němu a promění ho v popel. Zůstane po něm jen železná rukavice. Vezmeš ji s sebou.",
       "scene": [
-        "Levou rukou píše dopisy bratrovi.",
-        "Pravá mu jich většinu spálí.",
-        "Neposlal ani jeden."
+        "Deathhand se dotkne vojáka a ten se rozpadne na popel.",
+        "Teď tu ruku natahuje po tobě.",
+        "Zbyla po něm jen železná rukavice."
       ],
       "lines": [
-        "Moje pravá ruka spálí všechno!",
-        "Promiň. Napíšu ti dopis.",
-        "Tohle řeknu bratrovi!",
-        "Dopisy… ty dopisy jsem měl poslat.",
+        "Stačí jeden dotek!",
+        "Popel. Nic než popel.",
+        "Tohle ti bratr nedaruje!",
+        "Ta ruka… už mě neposlouchá…",
         "Pomsti mě, bratře!"
       ]
     },
@@ -2956,18 +2938,18 @@
       "name": "Blackhand",
       "title": "Poslední strážce",
       "desc": "Bratr Deathhanda. Za ním už je jen Sinister.",
-      "before": "Dáš Blackhandovi dopisy od jeho bratra. Chvíli se na ně dívá a pak si je schová za pás. „Přečtu si je potom,“ řekne a v černé ruce mu vzplane fialový oheň. „Když tě nezabiju já, tak Sinister!“",
-      "after": "Blackhand padne na bratrovy dopisy. Už si je nepřečte. „Rahovarthe, ty zrádce, věřil jsem ti!“ zahřmí za dveřmi Sinister. Rahovarth shora zavolá, poprvé bez úsměvu: „Musíš ho zabít, jinak svět skončí! A já se nikdy nestanu znovu člověkem.“",
+      "before": "Blackhand uvidí u tebe železnou rukavici a hned ji pozná. „Ta je mého bratra,“ řekne tiše. Vezme ti ji a dlouho ji drží. Pak mu v černé ruce vzplane fialový oheň. „Když tě nezabiju já, tak Sinister!“",
+      "after": "Blackhand padne a ještě jednou sáhne po bratrově rukavici. „Rahovarthe, ty zrádce, věřil jsem ti!“ zahřmí za dveřmi Sinister. Rahovarth shora zavolá, poprvé bez úsměvu: „Musíš ho zabít, jinak svět skončí! A já se nikdy nestanu znovu člověkem.“",
       "scene": [
         "Hlídá poslední dveře. Za nimi je Sinister.",
-        "„Dopis? Od bratra?“",
+        "„Ta rukavice… je mého bratra.“",
         "„Bratře…“"
       ],
       "lines": [
         "Když tě nezabiju já, tak Sinister!",
         "To je za bratra!",
-        "Pozor! Mám tu dopisy od bratra!",
-        "Ty dopisy… jsem si ani nepřečetl.",
+        "Tohle ti bratr oplatí i po smrti!",
+        "Bratře… už jdu za tebou…",
         "I já mám takovou ruku!"
       ]
     },
@@ -2978,7 +2960,7 @@
       "before": "Držíš Tarkanův lávový orb a nahlas čteš Dragin dopis. „Bratře, vím, že to nejsi ty.“ Zelené oči pohasnou. „Drago?“ zašeptá Sinister. Pak se oči znovu rozsvítí. „Rahovarth mě zradil… Pekelné nestvůry, bojujte za mě!“ Duchové Deathhanda a Blackhanda se pohnou proti tobě.",
       "after": "„To není možné…“ zašeptá Sinister a klesne zpátky na trůn. „Jsem přece všemocný…“",
       "scene": [
-        "Stojíš před Sinisterem, Temným pánem. Sedí na svém trůnu.",
+        "Stojíš před Sinisterem, Temným pánem. Sedí na trůnu a v rukou drží krystal plný své moci.",
         "„Tak tebe poslal můj otec.“",
         "„Deathhande! Blackhande! Povstaňte!“"
       ],
@@ -3032,7 +3014,7 @@
       "name": "Okultistka",
       "title": "Kletby podle knihy",
       "desc": "Káže lebkám a proklíná podle knihy.",
-      "before": "Svíčky patří Okultistce. Napila se Sinisterovy moci a teď káže lebkám na zemi. „Mám část síly padlého Sinistera, a to jen díky tobě!“ Olízne prst a otočí stránku v knize. „Proklínám tě!“",
+      "before": "Svíčky patří Okultistce. Káže lebkám na zemi. „Mám část síly padlého Sinistera, a to jen díky tobě!“ Olízne prst a otočí stránku v knize. „Proklínám tě!“",
       "after": "„Akorát tím posílíš nového Temného pána,“ procedí Okultistka. „Sbírá všechno, co po Sinisterovi zbylo. Vzadu ve štole k jednomu z nás i mluví.“ Pak ztiší hlas. „A co když zabiješ i jeho? Kam ta moc půjde potom?“ Na to odpověď nemáš.",
       "scene": [
         "„Rot'koh nal'thi!“",
@@ -3073,7 +3055,7 @@
       "before": "Zelené světlo teče dál stokou, ale v cestě stojí Hnilák. Tři dny si ve zdi boural díru ven. Pak zjistil, že venku je světlo, a začal ji zase zazdívat. Čistič kanálů ti na něj posvítí lampou. Blíž nejde.",
       "after": "Hnilák se rozsype a cesta je volná. Vedle díry je do zdi vypálený otisk dlaně. Má dlouhé prsty s drápy a okraje ještě žhnou. Stejný otisk byl na pečeti v Draunnu, odkud někdo pustil netvory.",
       "scene": [
-        "„Na tohle mi kartáč nestačí,“ řekne ti čistič kanálů.",
+        "Za zbouranou zdí je městská stoka. „Já tu čistím kanály,“ řekne muž s lucernou. „Ale na něj mi kartáč nestačí.“",
         "Nejdřív zeď zboural. Teď ji staví znovu.",
         "A nemá rád, když ho někdo ruší."
       ],
@@ -3087,10 +3069,10 @@
     },
     "kan_sabatha": {
       "name": "Sabatha",
-      "title": "Prodavačka temné vody",
-      "desc": "Prodává temnou sílu v lahvičkách. Peníze nevrací.",
-      "before": "Sabatha chytá Sinisterovu moc z kanálu a prodává ji v lahvičkách. „Síla. Zuřivost. A tahle je bez záruky,“ ukazuje na ně. Tu poslední podá tobě. Když si ji nevezmeš, urazí se.",
-      "after": "Lahvičky popraskají a Sinisterova moc se ti ovine kolem prstů. Na chvilku se ti ji nechce pustit. Pak ti uletí do tunelu. „Můj nejlepší zákazník nosí kápi jako ty,“ hlesne Sabatha. „Kupuje celé bedny. Prý pro svého pána.“",
+      "title": "Prodavačka drogy",
+      "desc": "Prodává lahvičky, po kterých lidé zesílí a zuří. Peníze nevrací.",
+      "before": "Sabatha tu zakázanou drogu prodává dál. Teď ji nabírá přímo ze stoky, kde se smíchala se Sinisterovou mocí. „Síla. Zuřivost. A tahle je bez záruky,“ ukazuje na lahvičky. Tu poslední podá tobě. Když si ji nevezmeš, urazí se.",
+      "after": "Lahvičky popraskají a Sinisterova moc z nich se ti ovine kolem prstů. Na chvilku se ti ji nechce pustit. Pak ti uletí do tunelu. „Můj nejlepší zákazník nosí kápi jako ty,“ hlesne Sabatha. „Kupuje celé bedny. Prý pro svého pána.“",
       "scene": [
         "„První je zadarmo.“",
         "Krysa si koupila druhou lahvičku."
@@ -3509,14 +3491,15 @@
     "prosba": {
       "title": "Tarkanova prosba",
       "scene": [
-        "U kráteru tě dohoní Tarkan. Povíš mu o Baalově pečeti. „Takže to písmo v sešitě bylo Baalovo? A bratr za nic nemůže? Musíme tu pečeť zlomit!“ vyhrkne Tarkan. Rahovarth zavrtí hlavou. „I kdyby Baal nelhal, taková pečeť je moc silná. Nikdo z nás ji nezlomí.“ „Tak mi aspoň slib, že bratra zkusíte zachránit,“ žádá ho Tarkan. „Slibuju,“ řekne Rahovarth a podá mu svou velkou ruku. Tobě dá Tarkan lávový orb od bratra. „Ukaž mu ho, ať si na mě vzpomene. A jestli to půjde, přiveď bratra domů živého.“"
+        "U sopky tě dohoní Tarkan. Povíš mu o Baalově pečeti. „Takže to písmo v sešitě bylo Baalovo? A bratr za nic nemůže? Musíme tu pečeť zlomit!“ vyhrkne Tarkan. Rahovarth zavrtí hlavou. „I kdyby Baal nelhal, taková pečeť je moc silná. Nikdo z nás ji nezlomí.“ „Tak mi aspoň slib, že bratra zkusíte zachránit,“ žádá ho Tarkan. „Slibuju,“ řekne Rahovarth a podá mu svou velkou ruku.",
+        "Tobě dá Tarkan lávový orb od bratra. „Ukaž mu ho, ať si na mě vzpomene. A jestli to půjde, přiveď bratra domů živého.“"
       ]
     },
     "brana": {
       "title": "Pekelná brána",
       "scene": [
         "Rahovarth tě dovede ke stavbě se zeleným krystalem. Kolem ní trčí ze země čtyři obrovské kamenné drápy. „Tudy se jde dolů k Sinisterovi,“ řekne. „Uvnitř je studna plná lávy a u hladiny je brána. Ta ale pustí jen pekelníky.“",
-        "„Skoč do lávy. Když to přežiješ, brána tě pustí jako jednoho z nás,“ řekne Rahovarth. Sevřeš Ledový orb z pustiny a skočíš. Láva kolem tebe ztuhne. Orb praskne a zhasne, ale přežiješ to a brána se otevře. „Já počkám tady nahoře,“ zavolá Rahovarth. „Kdyby něco, pomůžu ti odsud.“"
+        "„Brána pozná pekelníky podle temné moci,“ řekne Rahovarth. „Té už máš v sobě tolik, že k nám zčásti patříš. K bráně ale musíš přes lávu.“ Sevřeš Ledový orb z pustiny a skočíš. Láva pod tebou ztuhne, pak orb praskne a zhasne. Brána se před tebou otevře. „Já počkám tady nahoře,“ zavolá Rahovarth. „Kdyby něco, pomůžu ti odsud.“"
       ]
     },
     "hlas": {
@@ -3525,14 +3508,14 @@
         "Sinisterovi dojde síla a s ní praskne i Baalova pečeť. Zelené světlo v jeho očích zhasne. Kouzlo, které ho celý život ovládalo, je pryč. Na trůnu už nesedí Temný pán. Sedí tam zraněný princ a poprvé po letech se rozhlíží vlastníma očima. „Kdo to…“ zašeptá. „Kdo je tu ještě s námi?“",
         "Ze tmy k tobě promluví temný hlas. „Celou dobu mu tajně vysávám sílu. Na to, abych ho zabil, jsem ale byl slabý. Děkuji ti za pomoc.“ Pak se obrátí k princi. „Zklamal jsi, Sinistře. Tvou moc teď převezme někdo lepší. Někdo, kdo si s ní podmaní celý svět.“",
         "Sinister umírá a mluví už jen k tobě. „Prosím… vyřiď mému otci Erwinovi, že mě to všechno mrzí. Jako malého mě proklel démon Baal. Svou pečetí ze mě udělal loutku. Jen jednou jsem ji prolomil, když umírala Draga. Baal ji ale hned opravil.“ Pak uvidí v tvé ruce lávový orb. „Ten jsem dal Tarkanovi. On si ho nechal?“ Přikývneš. „A Seth ti vzkazuje, že se od tvého křesla ani nehnul.“ Princ se slabě usměje. „Už to nebolí,“ zašeptá a zavře oči.",
-        "„Jak dojemné,“ zasměje se hlas. „Myslím, že se ještě setkáme.“ Princova moc odletí za ním. Už podruhé tě někdo využil k vraždě. Poprvé vesničané z Thodosu, teď ten hlas. Lávový orb ti v dlani zhasne. Dočteš princi Dragin dopis až do konce: „Přijdu pro tebe.“ Už tě neslyší. Vyneseš ho ze studny ven, položíš před vchod do pekla a přikryješ svým černým pláštěm. Rahovarth tu měl čekat, ale není tu."
+        "„Jak dojemné,“ zasměje se hlas. „Myslím, že se ještě setkáme.“ Princova moc odletí za ním. Už podruhé tě někdo využil k vraždě. Poprvé vesničané z Thodosu, teď ten hlas. Lávový orb ti v dlani zhasne. Dočteš princi Dragin dopis až do konce: „Přijdu pro tebe.“ Už tě neslyší. Vyneseš ho z pekla ven, položíš před vchod do stavby s krystalem a přikryješ svým černým pláštěm. Rahovarth tu měl čekat, ale není tu."
       ]
     },
     "kanaly": {
       "title": "Lahvička",
       "scene": [
-        "V Therrorkarově táboře slaví konec Sinistera. „Už je po něm!“ křičí někdo. Stejná slova znáš ze své vzpomínky. Svět tehdy hořel. „A komu patřil ten temný hlas?“ zeptá se Therrorkar. To nikdo neví. Dá ti nový plášť. „Černý. Jiný nemáme.“ Tarkan ti tu nechal vzkaz: ŠEL JSEM DOMŮ ZATOPIT. PŘIJĎTE OBA. Ještě neví, že bratr je mrtvý. A ty nevíš, jak mu to napsat.",
-        "Temný hlas nepobral všechnu Sinisterovu moc. Její kapky spadly po celém světě a kdo je vypije, ten zesílí. V Kerningu se prodávaly v lahvičkách. Když přišla stráž, prodavač je vylil do kanálu. Teď se pod městem probouzejí příšery. Ten hlas bude chtít i zbytek. Když půjdeš po stopě té moci, najdeš ho."
+        "V Therrorkarově táboře slaví konec Sinistera. „Už je po něm!“ křičí někdo. Stejná slova znáš ze své vzpomínky. Svět tehdy hořel. „A komu patřil ten temný hlas?“ zeptá se Therrorkar. To nikdo neví. Dá ti nový plášť. „Černý. Jiný nemáme.“ Tarkan ti tu nechal vzkaz: BRATR JE MRTVÝ. CÍTIL JSEM TO. PŘIJĎ ZA MNOU DOMŮ.",
+        "Temný hlas nepobral všechnu Sinisterovu moc. Zbytek se rozlétl po světě a vlil se i do příšer pod městem Kerning. Tam se navíc prodávala zakázaná droga v lahvičkách. Lidé po ní byli silnější, ale taky zuřiví. Když ji stráže začaly hledat, všichni ji rychle vylévali do kanálů. Droga a Sinisterova moc dohromady udělaly z příšer mocné zrůdy. Ten hlas bude chtít i zbytek moci. Když půjdeš po její stopě, najdeš ho."
       ]
     },
     "darox": {
@@ -3550,8 +3533,8 @@
     "tarkan": {
       "title": "Tarkan",
       "scene": [
-        "„Počkej, málem bych zapomněl!“ zavolá za tebou čistič kanálů a ukáže dírou ve zdi ven. „Támhle ve skalách bydlí nějaký mág. Každé ráno se mě ptá, jestli nedorazili dva pocestní.“ To je Tarkan. Čeká na tebe a na svého bratra.",
-        "Na stole v jeskyni jsou tři talíře. Jeden pro Tarkana, jeden pro tebe a jeden pro jeho bratra. Tarkan se podívá za tebe, jestli jde i bratr. Nikdo další nejde. Položíš před něj vyhaslý lávový orb a Dragin dopis. „Kdo ho zabil?“ zeptá se. Ukážeš mu svoje ruce.",
+        "„Počkej, málem bych zapomněl!“ zavolá za tebou čistič kanálů a ukáže dírou ve zdi ven. „Támhle ve skalách bydlí nějaký mág. Každé ráno se mě ptá, jestli už nejdeš.“ To je Tarkan. Čeká na tebe.",
+        "Na stole v jeskyni jsou tři talíře. Ten třetí dal Tarkan pro bratra, i když ví, že už nepřijde. „Když umřel, cítil jsem to,“ řekne Tarkan. „Jeho temnota se rozlétla po celém světě. To pozná každý mág. A tu pečeť nešlo zlomit. Věděl jsem, jak to skončí.“ Položíš před něj vyhaslý lávový orb a Dragin dopis. „Umřel tvou rukou?“ zeptá se. Přikývneš.",
         "„Kde je?“ zeptá se Tarkan. „Před vchodem do pekla, pod pláštěm,“ odpovíš. „Řekl něco?“ – „Ptal se, jestli sis ten orb nechal. A otci vzkazuje, že ho to všechno mrzí.“ Tarkan drží orb v dlaních, jako by se dal zahřát. Schováš ruce pod stůl. „Odpustit ti to dneska neumím,“ řekne nakonec a přisune k tobě talíř. „Ale najez se.“",
         "U ohně mu povíš i o Baalovi a temném hlasu. „Bratr křičel, že to není on. A já mu nevěřil,“ řekne Tarkan. „Ovládala ho ta pečeť a my ji neuměli zlomit. Kde je vlastně Rahovarth?“ Od pekelné brány ho nikdo neviděl. „Tak to ho nejspíš zajal ten hlas,“ řekne Tarkan a vezme si hůl. „Ty jdi dál po stopě ve stoce. Já se zeptám v přístavech, jestli o tom hlasu někdo něco neví. O nikoho dalšího už nepřijdeme. A pak půjdu pro bratra. S otcem.“"
       ]
@@ -3611,7 +3594,7 @@
       "scene": [
         "Král Guardshire dodrží slovo a pošle tě do Gehenny. Tak se jmenuje peklo, kde vládne Sinister. Pod rudou horou tu táboří Therrorkar a jeho lidé. Bojují s démony přímo u nich doma. „Démoni chtějí, aby takhle vypadal celý svět,“ ukáže Therrorkar na spálenou zemi. „Možná tomu nebudeš věřit, ale máme spojence i mezi nimi. Jeden na tebe čeká u ohně.“",
         "„Jsem Rahovarth. Můžu ti vůbec věřit? Co když patříš k pekelníkům?“ zeptá se rohatý muž přísně. Pak se rozesměje a podá ti jablko. „Býval jsem člověk a žil jsem v Elmoru. Jednou v noci si pro mě Sinister poslal a udělal ze mě démona. Až padne, budu zase člověkem. Proto ti pomůžu.“",
-        "Povíš mu o znamení v dlani, které nasává temnou sílu poražených. „To je ono!“ řekne Rahovarth. „Sinister bere sílu ze svých démonů. S každým démonem, kterého porazíš, on zeslábne a ty zesílíš. Nejvíc síly dal Flamewakerovi, ten je nahoře v kráteru. Bez ní se Sinisterovi neubráníš.“ Pak ti ukáže cestu. „Půjdu s tebou. Kousek za tebou.“"
+        "Povíš mu o znamení v dlani, které nasává temnou sílu poražených. „To je ono!“ řekne Rahovarth. „Sinister bere sílu ze svých démonů. S každým démonem, kterého porazíš, on zeslábne a ty zesílíš. Nejvíc síly dal Flamewakerovi, ten žije uvnitř sopky. Bez ní se Sinisterovi neubráníš.“ Pak ti ukáže cestu. „Půjdu s tebou. Kousek za tebou.“"
       ]
     },
     "peklo": {

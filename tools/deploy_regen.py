@@ -21,7 +21,7 @@ PICK = {
  'hory_kolos': v(H,3), 'hory_thane': v(H,3), 'trpaslici_hory': v(H,3),
  'citadela_rytir': v(C,3), 'citadela_lucistnik': v(C,3), 'citadela_carodej': v(C,2), 'citadela_nekromant': v(C,1),
  'citadela_valecnik': v(C,3), 'citadela_strazce': v(C,1), 'citadela_saboter': v(C,2), 'citadela_drak': v(C,1),
- 'citadela_general': v('kampan_opravy',1), 'citadela_pan': v(C,1), 'temna_citadela': v(C,1),
+ 'citadela_general': v('kampan_opravy',1), 'temna_citadela': v(C,1),
  'draci_strazce': v(D,1), 'draci_saman': v(D,4), 'draci_jezdec': v(D,3), 'draci_saboter': v(D,1), 'draci_wyrm': v(D,4),
  'draci_general': v(D,2), 'draci_jedovaty': v(D,1), 'draci_tyran': v(D,1), 'draci_archon': v(D,1), 'draci_cisar': v(D,3),
  'draci_imperium': v(D,1),

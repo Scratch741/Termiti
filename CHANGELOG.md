@@ -19,6 +19,25 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Změněno
+- Flamewaker je mocný démon z lávy uvnitř sopky: nová profilovka, tři nové obrazy i texty. Sinister mu na volání o pomoc odpoví naštvaně.
+- Corpsemaker místo hraček sešívá z mrtvol obří zrůdy, Soulreaper jí duše padlých a Deathhand pravou rukou mění v popel vše, čeho se dotkne. Blackhand pozná bratrovu rukavici. Vše s novými obrazy.
+- Abaddon má novou profilovku a obrazy v pekelné krajině. Po jeho porážce Rahovarth vypráví o sobě a Sinisterovi.
+- Stínový Lord v Drakharu je pán stínů z pekla: černý kostlivec v kožené zbroji s mečem a štítem. Má novou profilovku, tři nové obrazy, popisek i hlášky.
+- Pekelná brána tě pustí díky temné moci, kterou v sobě neseš. Ledový orb tě chrání před lávou na cestě k ní.
+- Stavba s krystalem je obrovská jako na mapě světa a Tarkanova prosba má dvě stránky.
+- Kerning: příšery v kanálech zesílily spojením Sinisterovy moci a drogy, kterou lidé vylévali při raziích. Hnilák je v opravdové městské stoce.
+- Tarkan už ví, že jeho bratr zemřel, protože to cítil.
+- Na mapě světa přibyl Infernalův most přes lávu a Baalův stánek.
+
+### Odstraněno
+- Lucifer z Gehenny.
+
+### Opraveno
+- Infernal, Sinister na trůnu, duchové bratrů, Plaguemaster a Jeskynní netvor mají správné proporce a prsty.
+- Přízrak v Drakharu má hlavu ve správné velikosti a při nástupu zavřenou tlamu.
+- Seth v Komnatách zla má na všech obrazech holou lebku a černý meč.
+
 ## [0.12.4] – 2026-12-31
 
 ### Přidáno

@@ -760,8 +760,8 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "cit_lord", name = "Stínový Lord", title = "Ředitel v zastoupení",
-                    avatar = "☠️", cardArt = "citadela_pan", description = "Proklíná, krade a nakonec zavolá démona.",
+                    id = "cit_lord", name = "Stínový Lord", title = "Pán stínů",
+                    avatar = "☠️", cardArt = "drakhar_stinovy_lord", description = "Proklíná, krade a nakonec zavolá démona.",
                     isBoss = true,
                     aiCastle = 38, aiWall = 16,
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1),
@@ -881,8 +881,8 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "drg_soulreaper", name = "Soulreaper", title = "Labužník",
-                    avatar = "player_icon_10", cardArt = "sopka_soulreaper", description = "Karty ti ukradne nebo zdraží. Duši si nechá k dezertu.",
+                    id = "drg_soulreaper", name = "Soulreaper", title = "Jedlík duší",
+                    avatar = "player_icon_10", cardArt = "sopka_soulreaper", description = "Karty ti ukradne nebo zdraží. A nakonec i duši.",
                     aiCastle = 48, aiWall = 19,
                     deckCardCounts = mapOf(
                         "C31" to 3, "C46" to 3, "C09" to 1, "C12" to 1,
@@ -894,21 +894,6 @@ object CampaignData {
                     winTarget = 999, aiWinTarget = 95,
                     playerHandicap = PlayerHandicap(extraMines = mapOf(ResourceType.STONES to -1)),
                     rewardGold = 240
-                ),
-
-                CampaignOpponent(
-                    id = "drg_lucifer", name = "Lucifer", title = "Zlatý a dobře ví, že jo",
-                    avatar = "player_icon_10", cardArt = "sopka_lucifer", description = "Posílá draky. Když nestačí, vytáhne sekery.",
-                    aiCastle = 35, aiWall = 14,
-                    deckCardCounts = mapOf(
-                        "051" to 1, "078" to 1, "146" to 2, "021" to 2,
-                        "022" to 1, "007" to 2, "056" to 2, "017" to 3,
-                        "104" to 2, "076" to 1, "012" to 2, "091" to 3,
-                        "087" to 3, "059" to 3, "084" to 2, "029" to 2,
-                        "053" to 2, "019" to 2, "010" to 1
-                    ),
-                    winTarget = 999, aiWinTarget = 95,
-                    rewardGold = 350
                 ),
 
                 CampaignOpponent(
@@ -962,7 +947,7 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "drg_flamewaker", name = "Flamewaker", title = "Pec se srdcem",
+                    id = "drg_flamewaker", name = "Flamewaker", title = "Démon ze sopky",
                     avatar = "player_icon_10", cardArt = "gehenna_flamewaker", description = "Oheň na hrad, oheň na hradby, oheň na zbytek.",
                     aiCastle = 42, aiWall = 17,
                     deckCardCounts = mapOf(
@@ -1017,7 +1002,7 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "geh_corpsemaker", name = "Corpsemaker", title = "Krejčí z mrtvých",
+                    id = "geh_corpsemaker", name = "Corpsemaker", title = "Řezník mrtvých",
                     avatar = "player_icon_10", cardArt = "gehenna_corpsemaker", description = "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
                     aiCastle = 33, aiWall = 10,
                     aiExtraMines = mapOf(ResourceType.CHAOS to 1),
@@ -1181,7 +1166,7 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "kan_sabatha", name = "Sabatha", title = "Prodavačka temné vody",
+                    id = "kan_sabatha", name = "Sabatha", title = "Prodavačka drogy",
                     avatar = "player_icon_10", cardArt = "kanaly_sabatha", description = "Kletby v lahvičkách. Vrátit je nejde.",
                     aiCastle = 39, aiWall = 16,
                     deckCardCounts = mapOf(

@@ -46,7 +46,7 @@ internal val BOSS_CARDS: Map<String, String> = mapOf(
     "exa_summoner" to "167", "cit_apprentice" to "C08", "cit_spectral" to "078", "cit_deathbringer" to "136", "cit_guardian" to "148",
     "cit_shadow" to "071", "cit_efreet" to "003", "cit_phantom" to "B03", "cit_lord" to "B04", "kom_silvos" to "189",
     "kom_yavimaya" to "119", "kom_viper" to "199", "kom_orochi" to "154", "kom_seth" to "188", "drg_infernal" to "079",
-    "drg_soulreaper" to "121", "drg_lucifer" to "051", "drg_abaddon" to "131", "drg_laciel" to "C10", "drg_baal" to "B06",
+    "drg_soulreaper" to "121", "drg_abaddon" to "131", "drg_laciel" to "C10", "drg_baal" to "B06",
     "drg_flamewaker" to "B07", "geh_plaguemaster" to "B08", "geh_hollow" to "052", "geh_corpsemaker" to "B09", "geh_eternal" to "100",
     "geh_deathhand" to "B10", "geh_blackhand" to "B11", "geh_sinister" to "B12", "kan_shooter" to "026", "kan_monster" to "143",
     "kan_occultist" to "C05", "kan_servant" to "C47", "kan_rotter" to "133", "kan_sabatha" to "107", "kan_astaroth" to "B19",

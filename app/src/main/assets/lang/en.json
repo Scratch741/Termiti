@@ -2608,7 +2608,7 @@
       "title": "Commander of the Schoolyard",
       "desc": "He commands an army of skeletons in the schoolyard.",
       "before": "\"Your soul shall serve hell!\" wails the Phantom. An army of skeletons is lined up in the schoolyard. When the big portal opens, the rest of hell will join them and they will attack Dominor and then the rest of the world. One skeleton is missing from the line. And the Phantom wants you to take its place.",
-      "after": "With no commander left, the skeletons simply walk away. One of them salutes you and points a thumb at the headmaster's office. That is where you will find the one who wants to open the big portal.",
+      "after": "With no commander left, the skeletons simply walk away. One of them salutes you and points a thumb back at the school. By the apprentice's portal waits the one who wants to open the big one.",
       "scene": [
         "\"Line up!\"",
         "\"Where is your uniform?\""
@@ -2623,21 +2623,21 @@
     },
     "cit_lord": {
       "name": "Shadow Lord",
-      "title": "Acting Headmaster",
-      "desc": "He took over the headmaster's office and claims the school is his.",
-      "before": "\"The living are forbidden to enter, and breaking this rule is punished by death!\" The Shadow Lord has taken over the headmaster's office and makes his own school rules. \"Here I am master, and here we turn the living into the dead!\" Then he holds out his hand. \"Now give me that notebook! I will open the big portal and let all of hell in.\"",
-      "after": "You could use the apprentice's small portal to hell, but it lets monsters in here too. You close it, following the notebook, and then burn both spells. Outside, Catcher waves his jug. \"The king of Guardshire knooows another way to hell. *hic* But first he wants someone to clear the Chambers of Evil. They moved Sinister there when people here grew afraid of him.\"",
+      "title": "Master of Shadows",
+      "desc": "He came through the portal from hell and commands all shadows.",
+      "before": "\"The living are forbidden to enter, and breaking this rule is punished by death!\" The Shadow Lord came from hell through the apprentice's portal, and all shadows obey him. The Shadow of Evil was his servant too. Then he points his sword at you. \"Give me that notebook! I will open the big portal and let all of hell in.\"",
+      "after": "The Shadow Lord fades away and all the shadows vanish with him. You could use the apprentice's small portal to hell, but it lets monsters in here too. You close it, following the notebook, and then burn the pages with both spells. Outside, Catcher waves his jug. \"The king of Guardshire knooows another way to hell. *hic* But first he wants someone to clear the Chambers of Evil. They moved Sinister there when people here grew afraid of him.\"",
       "scene": [
-        "A new headmaster.",
-        "New school rules.",
-        "New punishments."
+        "The master of shadows is waiting for you by the portal to hell.",
+        "The Shadow of Evil failed to bring him your notebook. Now he has come for it himself.",
+        "\"Here I am master, and here we turn the living into the dead!\""
       ],
       "lines": [
-        "The headmaster decides who breathes here!",
+        "All shadows serve me!",
         "In our world we are invincible!",
-        "That goes on your record!",
-        "Expelled? Me? From my own school?",
-        "No entry for the living!"
+        "You will pay for that with your life!",
+        "Shadows… where are you going…",
+        "The living are forbidden to enter!"
       ]
     },
     "kom_silvos": {
@@ -2751,46 +2751,28 @@
     },
     "drg_soulreaper": {
       "name": "Soulreaper",
-      "title": "The Gourmet",
-      "desc": "He eats souls. Always with a napkin and cutlery.",
-      "before": "\"Your soul is weak, I shall enjoy it!\" Soulreaper can hardly wait. His napkin is already on. Now he sharpens his scythe instead of a knife.",
-      "after": "Soulreaper tastes your soul and puts down his cutlery, offended. \"Almost all the memories are missing! Who ate here before me?\" Then he drops dead under the table. Rahovarth cuts a hellfruit on it and gives you the bigger half. He doesn't even finish his own. \"My eyes have always been bigger than my stomach,\" he admits.",
+      "title": "Eater of Souls",
+      "desc": "He walks the battlefield and eats the souls of the dead. And of those still alive.",
+      "before": "Soulreaper finishes the last soul and turns to you. \"Your soul is weak, I shall enjoy it!\" You feel him pull a piece of it out of your body. You must beat him before he eats it all.",
+      "after": "The piece of your soul comes back to you. \"Almost all the memories are missing from it!\" rasps Soulreaper. \"Who took them?\" Then he crumbles to dust. Rahovarth picks a hellfruit from the nearest tree and gives you the bigger half. He doesn't even finish his own. \"My eyes have always been bigger than my stomach,\" he admits.",
       "scene": [
-        "Soulreaper has set the table for two.",
-        "\"Stay seated. You are the main course.\""
+        "Soulreaper eats the souls of fallen soldiers.",
+        "Now he has a taste for yours."
       ],
       "lines": [
         "Your soul is weak, I will savour it!",
         "Death and frost, that is my middle name!",
-        "Ow! No fighting at the table!",
-        "The bill… please…",
-        "Today's menu just got pricier!"
-      ]
-    },
-    "drg_lucifer": {
-      "name": "Lucifer",
-      "title": "Golden, and He Knows It",
-      "desc": "He has new golden armour, and woe to anyone who gets it dirty.",
-      "before": "Lucifer has brand new golden armour, and he has just got it dirty. \"This is your fault!\" he roars at you and calls his dragon.",
-      "after": "\"Sinister and I were friends when we were boys,\" Rahovarth says quietly. \"We stole apples together. He would go and give them back. I didn't.\" He pauses. \"When he fell to dark magic, I left him alone with it. But he never forgot me. He turned me into a demon and thought he was making me happy.\" And he touches his horns.",
-      "scene": [
-        "\"Let's make this quick and clean.\"",
-        "\"My new armor!\""
-      ],
-      "lines": [
-        "We'll do this quickly and cleanly!",
-        "Look, not a single drop!",
-        "Do you know what this armour costs?!",
-        "Nobody will ever polish that out!",
-        "Dragon! And keep it off my cape!"
+        "My scythe will get you anyway!",
+        "The souls… they are escaping…",
+        "I will save your soul for last!"
       ]
     },
     "drg_abaddon": {
       "name": "Abaddon",
       "title": "Architect of Ashes",
       "desc": "He dislikes surprises, so he burns everything down in advance.",
-      "before": "Abaddon does not like surprises. So he had all the land before the crater burned down, to leave nowhere to hide. That is how he spots you from far away. \"We'll make short work of this!\" he calls.",
-      "after": "\"Sinister pulled us here from every corner of the world,\" says the beaten Abaddon. \"We are all here to guard Flamewaker. He holds more of Sinister's power than any of us. If we lose him, our master grows weak.\" The burned plain is behind you, and the crater is not far now.",
+      "before": "Abaddon does not like surprises. So he had all the land before the volcano burned down, to leave nowhere to hide. That is how he spots you from far away. \"We'll make short work of this!\" he calls.",
+      "after": "\"Sinister and I were friends when we were boys,\" Rahovarth says quietly as you cross the burned plain. \"We stole apples together. He would go and give them back. I didn't.\" He pauses. \"When he fell to dark magic, I left him alone with it. But he never forgot me. He turned me into a demon and thought he was making me happy.\" And he touches his horns.",
       "scene": [
         "Plan A: burn everything.",
         "Plan B burned as well.",
@@ -2810,7 +2792,7 @@
       "title": "Father of Demons",
       "desc": "He makes demons. Having four hands helps.",
       "before": "Laciel created demons to punish evil people. Now they punish everyone, and Laciel keeps making more and more of them. It was he and Baal who once freed Sinister and killed three mages. \"You will make a fine demon, too,\" he says and reaches for you with all four hands.",
-      "after": "\"We were not always evil,\" breathes Laciel, looking at his empty hands. \"We punished only evil people. But there were so many of them that we could no longer see a pure soul in anyone. And then we went mad.\"",
+      "after": "\"We were not always evil,\" breathes Laciel, looking at his empty hands. \"We punished only evil people. But there were so many of them that we could no longer see a pure soul in anyone.\"",
       "scene": [
         "Laciel makes demons. Each one by hand.",
         "The finished ones are already looking at you.",
@@ -2844,13 +2826,13 @@
     },
     "drg_flamewaker": {
       "name": "Flamewaker",
-      "title": "Furnace with a Heart",
-      "desc": "The power Sinister gave him burns in his chest.",
-      "before": "\"I have Sinister's power, you will learn what pain and suffering are!\" roars Flamewaker. Sinister gave him a large part of his power and locked it behind the bars in his chest. Now it burns there like a furnace. If you beat him, that strength will be yours.",
-      "after": "\"Sinister, help me!\" calls Flamewaker. \"I cannot help you much…\" says Sinister's weary voice from the crater. The fire goes out and all its strength flows into your palm. \"So much power! And all of it fitted into you,\" Rahovarth marvels. \"Now you stand a chance against Sinister.\"",
+      "title": "Demon of the Volcano",
+      "desc": "A mighty demon who lives in the lava inside the volcano.",
+      "before": "You enter the volcano and Flamewaker rises from the lava before you. \"Such a foolish little flame,\" he thunders. \"I have Sinister's power, you will learn what pain and suffering are!\" Sinister gave him a large part of his power. If you beat him, it will be yours.",
+      "after": "\"Sinister, help me!\" calls Flamewaker. \"You weakling!\" thunders Sinister's voice from the depths. \"I gave you my power and you let it be taken?!\" Flamewaker goes dark and sinks into the lava, and all his strength flows into your palm. \"So much power! And all of it fitted into you,\" Rahovarth marvels. \"Now you stand a chance against Sinister.\"",
       "scene": [
-        "Flamewaker carries a large piece of Sinister's power in his chest.",
-        "He guards it day and night.",
+        "Flamewaker lives inside the volcano.",
+        "He carries a large piece of Sinister's power.",
         "And he won't let you have it!"
       ],
       "lines": [
@@ -2900,20 +2882,20 @@
     },
     "geh_corpsemaker": {
       "name": "Corpsemaker",
-      "title": "Tailor of the Dead",
-      "desc": "He loves to play. But his toys are corpses.",
-      "before": "\"Hahaha, let's play!\" Corpsemaker sews toys out of the dead, and the hall is full of them. \"Let me help you a little!\" Rahovarth calls from above. \"Ash'tor in'ferno!\" Half of the toys catch fire. \"Rahovarth! You rat! You'll pay for this!\" roars Corpsemaker.",
-      "after": "One by one the toys lie down and close their eyes. They are at peace at last. Their darkness sinks into your palm. There is so much of it that a few shards of black crystal grow around your feet. That has never happened before.",
+      "title": "Butcher of the Dead",
+      "desc": "He stitches corpses together into huge abominations.",
+      "before": "Corpsemaker stitches corpses together and turns them into huge abominations. \"Hahaha, let's play!\" he calls, and the abominations begin to rise. \"Let me help you a little!\" Rahovarth shouts from above. \"Ash'tor in'ferno!\" Half of them catch fire. \"Rahovarth! You rat! You'll pay for this!\" roars Corpsemaker.",
+      "after": "Without Corpsemaker the abominations stop and their stitches come undone. The dead are at peace at last. Their darkness sinks into your palm. There is so much of it that a few shards of black crystal grow around your feet. That has never happened before.",
       "scene": [
-        "These dolls used to be people.",
-        "Yours is already finished."
+        "Corpsemaker is stitching a new abomination out of corpses.",
+        "\"It's moving!\""
       ],
       "lines": [
         "Hahaha, let's play!",
         "My turn now!",
-        "You're breaking my toys!",
-        "Thread! Somebody hand me thread!",
-        "A present! Don't shake it!"
+        "Do you know how long I spent stitching him?!",
+        "My stitches… they are coming loose…",
+        "Get up, my abomination!"
       ]
     },
     "geh_eternal": {
@@ -2937,19 +2919,19 @@
     "geh_deathhand": {
       "name": "Deathhand",
       "title": "Knight with a Borrowed Hand",
-      "desc": "A knight who traded his own hand for power.",
-      "before": "Deathhand used to be a knight. He traded his right hand for a magic one because he wanted to be stronger. Ever since, he has been writing letters to his brother to say sorry.",
-      "after": "\"Rahovarth is a fool, he joined the losing side,\" gasps Deathhand. \"My brother… will avenge me… Blackhand…\" The unsent letters fall from his pocket. They all say: To my brother. You take them with you.",
+      "desc": "Whatever his right hand touches crumbles to ash.",
+      "before": "Deathhand used to be a knight. He wanted to be stronger, so he traded his right hand for a cursed one. Ever since, everyone it touches crumbles to ash. Even his own soldiers. \"Come closer,\" he says and reaches for you.",
+      "after": "\"Rahovarth is a fool, he joined the losing side,\" gasps Deathhand. \"My brother… will avenge me… Blackhand…\" The cursed hand turns against him and he crumbles to ash. Only his iron gauntlet is left. You take it with you.",
       "scene": [
-        "With his left hand he writes letters to his brother.",
-        "His right hand burns most of them.",
-        "He never sent a single one."
+        "Deathhand touches a soldier and the man crumbles to ash.",
+        "Now he is reaching for you.",
+        "Only his iron gauntlet is left."
       ],
       "lines": [
-        "My right hand burns everything!",
-        "Sorry. I'll write you a letter.",
-        "I'm telling my brother!",
-        "The letters… I should have sent the letters.",
+        "One touch is enough!",
+        "Ash. Nothing but ash.",
+        "My brother won't forgive you for that!",
+        "The hand… it no longer obeys me…",
         "Avenge me, brother!"
       ]
     },
@@ -2957,18 +2939,18 @@
       "name": "Blackhand",
       "title": "The Last Guardian",
       "desc": "Deathhand's brother. Behind him, there is only Sinister.",
-      "before": "You give Blackhand his brother's letters. He looks at them for a while, then tucks them into his belt. \"I'll read them later,\" he says, and violet fire flares up in his black hand. \"If I don't kill you, Sinister will!\"",
-      "after": "Blackhand falls on his brother's letters. He will never read them. \"Rahovarth, you traitor, I trusted you!\" thunders Sinister behind the door. Rahovarth calls from above, for once without a smile: \"You must kill him, or the world will end! And I will never be human again.\"",
+      "before": "Blackhand sees the iron gauntlet you carry and knows it at once. \"That is my brother's,\" he says quietly. He takes it from you and holds it for a long time. Then violet fire flares up in his black hand. \"If I don't kill you, Sinister will!\"",
+      "after": "Blackhand falls and reaches once more for his brother's gauntlet. \"Rahovarth, you traitor, I trusted you!\" thunders Sinister behind the door. Rahovarth calls from above, for once without a smile: \"You must kill him, or the world will end! And I will never be human again.\"",
       "scene": [
         "He guards the last door. Sinister is behind it.",
-        "\"A letter? From my brother?\"",
+        "\"That gauntlet… is my brother's.\"",
         "\"Brother…\""
       ],
       "lines": [
         "If I don't kill you, Sinister will!",
         "That is for my brother!",
-        "Careful! I have my brother's letters here!",
-        "The letters… I never got to read them.",
+        "My brother will repay you, even in death!",
+        "Brother… I am coming to you…",
         "I have a hand like that, too!"
       ]
     },
@@ -2979,7 +2961,7 @@
       "before": "You hold Tarkan's lava orb and read Draga's letter aloud. \"Brother, I know it is not you.\" The green eyes go dark. \"Draga?\" whispers Sinister. Then the eyes light up again. \"Rahovarth has betrayed me… Creatures of hell, fight for me!\" The ghosts of Deathhand and Blackhand move towards you.",
       "after": "\"This cannot be…\" whispers Sinister and sinks back onto his throne. \"But I am all-powerful…\"",
       "scene": [
-        "You stand before Sinister, the Dark Lord. He sits on his throne.",
+        "You stand before Sinister, the Dark Lord. He sits on his throne, holding a crystal filled with his power.",
         "\"So you are the one my father sent.\"",
         "\"Deathhand! Blackhand! Rise!\""
       ],
@@ -3033,7 +3015,7 @@
       "name": "Occultist",
       "title": "Curses by the Book",
       "desc": "She preaches to skulls and curses by the book.",
-      "before": "The candles belong to the Occultist. She drank some of Sinister's power and now she preaches to the skulls on the floor. \"I hold a part of fallen Sinister's power, and only thanks to you!\" She licks a finger and turns a page in her book. \"I curse you!\"",
+      "before": "The candles belong to the Occultist. She preaches to the skulls on the floor. \"I hold a part of fallen Sinister's power, and only thanks to you!\" She licks a finger and turns a page in her book. \"I curse you!\"",
       "after": "\"You will only make the new Dark Lord stronger,\" hisses the Occultist. \"He collects everything Sinister left behind. Deeper in the tunnel he even speaks to one of us.\" Then she lowers her voice. \"And what if you kill him too? Where will the power go then?\" You have no answer to that.",
       "scene": [
         "\"Rot'koh nal'thi!\"",
@@ -3074,7 +3056,7 @@
       "before": "The green light flows on through the sewer, but the Rotter is in the way. For three days he dug a hole through the wall to get out. Then he found out that it is light outside and started to wall the hole up again. The sewer cleaner shines his lamp at him for you. He won't go any closer.",
       "after": "The Rotter crumbles and the way is clear. Beside the hole, a handprint is burned into the wall. It has long clawed fingers and its edges still glow. The same print was on the seal in Draunn, where someone set the monsters free.",
       "scene": [
-        "\"My brush is no good for this,\" the sewer cleaner tells you.",
+        "Behind the broken wall is the city sewer. \"I clean the sewers here,\" says a man with a lantern. \"But my brush is no good against him.\"",
         "First he tore the wall down. Now he is rebuilding it.",
         "And he doesn't like to be disturbed."
       ],
@@ -3088,10 +3070,10 @@
     },
     "kan_sabatha": {
       "name": "Sabatha",
-      "title": "Seller of Dark Water",
-      "desc": "She sells dark power in little bottles. No refunds.",
-      "before": "Sabatha catches Sinister's power from the sewer and sells it in little bottles. \"Strength. Rage. And this one comes with no warranty,\" she points. She holds the last one out to you. When you do not take it, she is offended.",
-      "after": "The bottles burst and Sinister's power curls around your fingers. For a moment you don't want to let it go. Then it flies off down the tunnel. \"My best customer wears a hood like yours,\" breathes Sabatha. \"He buys whole crates. For his master, he says.\"",
+      "title": "The Drug Seller",
+      "desc": "She sells little bottles that make people strong and furious. No refunds.",
+      "before": "Sabatha still sells the banned drug. Now she scoops it straight from the sewer, where it has mixed with Sinister's power. \"Strength. Rage. And this one comes with no warranty,\" she points at the bottles. She holds the last one out to you. When you do not take it, she is offended.",
+      "after": "The bottles burst and Sinister's power from inside them curls around your fingers. For a moment you don't want to let it go. Then it flies off down the tunnel. \"My best customer wears a hood like yours,\" breathes Sabatha. \"He buys whole crates. For his master, he says.\"",
       "scene": [
         "\"The first one is free.\"",
         "The rat bought a second bottle."
@@ -3510,14 +3492,15 @@
     "prosba": {
       "title": "Tarkan's Request",
       "scene": [
-        "Tarkan catches up with you at the crater. You tell him about Baal's seal. \"So that was Baal's handwriting in the notebook? And none of it is my brother's fault? We must break that seal!\" Tarkan bursts out. Rahovarth shakes his head. \"Even if Baal is telling the truth, a seal like that is too strong. None of us can break it.\" \"Then at least promise me you will try to save him,\" Tarkan asks. \"I promise,\" says Rahovarth and shakes his hand. Tarkan hands you his brother's lava orb. \"Show it to him, so he remembers me. And if you can, bring him home alive.\""
+        "Tarkan catches up with you at the volcano. You tell him about Baal's seal. \"So that was Baal's handwriting in the notebook? And none of it is my brother's fault? We must break that seal!\" Tarkan bursts out. Rahovarth shakes his head. \"Even if Baal is telling the truth, a seal like that is too strong. None of us can break it.\" \"Then at least promise me you will try to save him,\" Tarkan asks. \"I promise,\" says Rahovarth and shakes his hand.",
+        "Tarkan hands you his brother's lava orb. \"Show it to him, so he remembers me. And if you can, bring him home alive.\""
       ]
     },
     "brana": {
       "title": "The Gate of Hell",
       "scene": [
         "Rahovarth leads you to a building with a green crystal. Four huge stone claws rise from the ground around it. \"This is the way down to Sinister,\" he says. \"Inside is a well full of lava, with a gate just above the surface. But it only lets hellspawn through.\"",
-        "\"Jump into the lava. If you survive, the gate will let you in as one of us,\" says Rahovarth. You grip the Ice Orb from the Frozen Wastes and jump. The lava around you hardens. The orb cracks and goes dark, but you survive and the gate opens. \"I'll wait up here,\" Rahovarth calls. \"If you need help, I'll help you from here.\""
+        "\"The gate knows hellspawn by their dark power,\" says Rahovarth. \"You carry so much of it now that you are partly one of us. But to reach it you must cross the lava.\" You grip the Ice Orb from the Frozen Wastes and jump. The lava hardens beneath you, then the orb cracks and goes dark. The gate opens before you. \"I'll wait up here,\" Rahovarth calls. \"If you need help, I'll help you from here.\""
       ]
     },
     "hlas": {
@@ -3526,14 +3509,14 @@
         "Sinister's power runs out, and Baal's seal cracks with it. The green light in his eyes goes out. The spell that controlled him all his life is gone. It is no longer the Dark Lord on the throne. It is a wounded prince, and for the first time in years he looks around with his own eyes. \"Who is…\" he whispers. \"Who else is here with us?\"",
         "A dark voice speaks to you from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" Then it turns to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\"",
         "Sinister is dying, and he speaks only to you now. \"Please… tell my father Erwin that I am sorry for everything. The demon Baal cursed me when I was small. His seal made me a puppet. I broke it only once, when Draga was dying. But Baal repaired it at once.\" Then he sees the lava orb in your hand. \"I gave that to Tarkan. He kept it?\" You nod. \"And Seth wants you to know he never moved from your chair.\" The prince smiles faintly. \"It doesn't hurt anymore,\" he whispers and closes his eyes.",
-        "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him up out of the well, lay him down at the entrance to hell and cover him with your black cloak. Rahovarth was supposed to wait here, but he is gone."
+        "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him out of hell, lay him down at the entrance of the building with the crystal and cover him with your black cloak. Rahovarth was supposed to wait here, but he is gone."
       ]
     },
     "kanaly": {
       "title": "The Little Bottle",
       "scene": [
-        "Therrorkar's camp celebrates the end of Sinister. \"He is dead already!\" someone shouts. You know those words from your memory. The world was burning then. \"And whose was that dark voice?\" asks Therrorkar. Nobody knows. He gives you a new cloak. \"Black. It's all we have.\" Tarkan left you a note: GONE HOME TO LIGHT THE FIRE. COME, BOTH OF YOU. He doesn't know yet that his brother is dead. And you don't know how to tell him.",
-        "The dark voice could not take all of Sinister's power. Drops of it fell all over the world, and whoever drinks them grows stronger. In Kerning they were sold in little bottles, until the guards came and the seller poured them down the drain. Now monsters are waking up under the city. The voice will want the rest, too. Follow the trail of that power and you will find it."
+        "Therrorkar's camp celebrates the end of Sinister. \"He is dead already!\" someone shouts. You know those words from your memory. The world was burning then. \"And whose was that dark voice?\" asks Therrorkar. Nobody knows. He gives you a new cloak. \"Black. It's all we have.\" Tarkan left you a note: MY BROTHER IS DEAD. I FELT IT. COME AND SEE ME AT HOME.",
+        "The dark voice could not take all of Sinister's power. The rest scattered over the world, and some of it flowed into the monsters under the city of Kerning. A banned drug was also sold there in little bottles. It made people stronger, but also furious. When the guards began to search for it, everyone quickly poured it down the drains. Together, the drug and Sinister's power turned the monsters into mighty horrors. The voice will want the rest of that power, too. Follow its trail and you will find him."
       ]
     },
     "darox": {
@@ -3551,8 +3534,8 @@
     "tarkan": {
       "title": "Tarkan",
       "scene": [
-        "\"Wait, I almost forgot!\" the sewer cleaner calls after you and points out through the hole in the wall. \"A mage lives up there in the cliffs. Every morning he asks me if two travellers have arrived.\" That is Tarkan. He is waiting for you and his brother.",
-        "There are three plates on the table in the cave. One for Tarkan, one for you and one for his brother. Tarkan looks behind you to see if his brother is there. Nobody else is coming. You put the lava orb, gone cold now, and Draga's letter in front of him. \"Who killed him?\" he asks. You show him your hands.",
+        "\"Wait, I almost forgot!\" the sewer cleaner calls after you and points out through the hole in the wall. \"A mage lives up there in the cliffs. Every morning he asks me if you have come yet.\" That is Tarkan. He is waiting for you.",
+        "There are three plates on the table in the cave. Tarkan set the third one for his brother, though he knows he is not coming. \"I felt it when he died,\" says Tarkan. \"His darkness flew all over the world. Every mage can tell. And that seal could not be broken. I knew how it would end.\" You put the lava orb, gone cold now, and Draga's letter in front of him. \"Did he die by your hand?\" he asks. You nod.",
         "\"Where is he?\" asks Tarkan. \"At the entrance to hell, under a cloak,\" you answer. \"Did he say anything?\" – \"He asked if you had kept the orb. And he wants your father to know he is sorry for everything.\" Tarkan holds the orb in his palms, as if it could be warmed. You hide your hands under the table. \"I cannot forgive you today,\" he says at last and pushes a plate towards you. \"But eat.\"",
         "By the fire you also tell him about Baal and the voice. \"My brother screamed that it was not him. And I didn't believe him,\" says Tarkan. \"That seal controlled him, and we could not break it. Where is Rahovarth, anyway?\" Nobody has seen him since the gate of hell. \"Then the voice must have captured him,\" says Tarkan and takes his staff. \"You follow the trail in the sewer. I will ask in the harbours if anyone knows about that voice. We are not losing anyone else. And then I will go for my brother. With Father.\""
       ]
@@ -3612,7 +3595,7 @@
       "scene": [
         "The king of Guardshire keeps his word and sends you to Gehenna. That is the name of the hell where Sinister rules. Therrorkar and his people camp here below the red mountain. They fight the demons on their own ground. \"The demons want the whole world to look like this,\" says Therrorkar, pointing at the scorched land. \"You may not believe it, but we have an ally even among them. He is waiting for you by the fire.\"",
         "\"I am Rahovarth. Can I even trust you? What if you are one of the hellspawn?\" the horned man asks sternly. Then he bursts out laughing and hands you an apple. \"I used to be human and I lived in Elmor. One night Sinister sent for me and turned me into a demon. When he falls, I will be human again. That is why I'll help you.\"",
-        "You tell him about the mark in your palm that soaks up the dark power of those you defeat. \"That's it!\" says Rahovarth. \"Sinister takes his strength from his demons. With each demon you beat, he gets weaker and you get stronger. He gave the most strength to Flamewaker, up in the crater. Without it you can't stand up to Sinister.\" Then he shows you the way. \"I'm coming with you. A little way behind you.\""
+        "You tell him about the mark in your palm that soaks up the dark power of those you defeat. \"That's it!\" says Rahovarth. \"Sinister takes his strength from his demons. With each demon you beat, he gets weaker and you get stronger. He gave the most strength to Flamewaker, who lives inside the volcano. Without it you can't stand up to Sinister.\" Then he shows you the way. \"I'm coming with you. A little way behind you.\""
       ]
     },
     "peklo": {

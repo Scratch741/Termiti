@@ -1,6 +1,6 @@
 # Campaign
 
-Rebuilt 2026-12-28 after the author's Minecraft server story ("Sinister"). 76 opponents in 13 locations (the last one is an optional challenge): Ostrov Thodos 6, Temný les 7, Mrazivá pustina 5, Dominor 5, Draunn 4, Exatram 4, Drakhar 8, Komnaty zla 5, Gehenna 7 (id `loc_dragon`), Za pekelnou bránou 7 (id `loc_gehenna`), and hidden Kerning 9 and Síň smrti 8. Story proposal and source texts: `design/pribeh/` (not in git).
+Rebuilt 2026-12-28 after the author's Minecraft server story ("Sinister"). 75 opponents in 13 locations (the last one is an optional challenge): Ostrov Thodos 6, Temný les 7, Mrazivá pustina 5, Dominor 5, Draunn 4, Exatram 4, Drakhar 8, Komnaty zla 5, Gehenna 7 (id `loc_dragon`), Za pekelnou bránou 7 (id `loc_gehenna`), and hidden Kerning 9 and Síň smrti 8. Story proposal and source texts: `design/pribeh/` (not in git).
 
 ## Where things live
 - `CampaignData.kt`: locations, opponents, decks. The location ids (`loc_goblins` …) and opponent prefixes (`gob`, `swp`, `mra` = Mrazivá pustina, `dwf`, `dra` = Draunn, `cit`, `kom` = Komnaty zla, `drg` = Gehenna, `geh` = Za pekelnou bránou, `kan` = Kerning, `exa`, `sin` = Síň smrti) choose the boss entrance. The battlefield is chosen by `campaignBattlefield(id)` in `CampaignScenes.kt`: an own place first (17 special cases), then the prefix; every new battlefield also needs a line in `sceneLook` (`CastleSeat.kt`).
@@ -72,7 +72,7 @@ Player win %, player = **Mistr**, opponent = ordinary AI (measured 2026-12-31, 4
 - **Exatram:** Banshee 71, Doomguard 88, Azazel 80, Summoner 52
 - **Drakhar:** Učeň Drakharu 88, Spektrál 82, Smrtonoš 74, Temný Strážce 92, Stín zla 61, Efrít 75, Přízrak 76, Stínový Lord 55
 - **Komnaty zla:** Silvos 71, Yavimaya 71, Viper 64, Orochi 71, Seth 58
-- **Gehenna:** Infernal 74, Soulreaper 68, Lucifer 57, Abaddon 65, Laciel 66, Baal 70, Flamewaker 51
+- **Gehenna:** Infernal 74, Soulreaper 68, Abaddon 65, Laciel 66, Baal 70, Flamewaker 51
 - **Za pekelnou bránou:** Plaguemaster 64, Hollow 60, Corpsemaker 50, Eternal 69, Deathhand 71, Blackhand 55, Sinister 45
 - **Kerning:** Jeskynní střelec 54, Jeskynní netvor 69, Okultistka 61, Služebník temného hlasu 63, Hnilák z kanalizace 55, Sabatha 60, Astaroth 54, Shadowsoul 61, Kasadya 46
 - **Síň smrti:** Zatracený 68, Nybras 58, Agares 60, Zagan 60, Barbas 49, Dagon 50, Sitri 46, Rahovarth 45

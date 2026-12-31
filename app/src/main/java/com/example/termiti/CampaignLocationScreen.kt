@@ -422,7 +422,7 @@ private val FULL_ART_AVATARS = setOf(
     "bazina_zaba", "bazina_pijavice", "bazina_carodejka", "bazina_zaklinac", "bazina_alchymista",
     "bazina_jezibaba", "bazina_had", "bazina_bludicka", "bazina_druid", "bazina_pan_mlhy",
     "citadela_rytir", "citadela_lucistnik", "citadela_carodej", "citadela_nekromant", "citadela_valecnik",
-    "citadela_strazce", "citadela_saboter", "citadela_drak", "citadela_general", "citadela_pan",
+    "citadela_strazce", "citadela_saboter", "citadela_drak", "citadela_general",
     "draci_strazce", "draci_saman", "draci_jezdec", "draci_saboter", "draci_wyrm",
     "draci_general", "draci_jedovaty", "draci_tyran", "draci_archon", "draci_cisar",
     "gehenna_hrdlorez", "gehenna_lycosa", "gehenna_zombie_kral", "gehenna_deathhand", "gehenna_kasadya",
@@ -476,7 +476,6 @@ internal fun avatarDrawableRes(avatar: String): Int? = when (avatar) {
     "citadela_saboter"         -> R.drawable.citadela_saboter
     "citadela_drak"            -> R.drawable.citadela_drak
     "citadela_general"         -> R.drawable.citadela_general
-    "citadela_pan"             -> R.drawable.citadela_pan
     "draci_strazce"              -> R.drawable.draci_strazce
     "draci_saman"                -> R.drawable.draci_saman
     "draci_jezdec"               -> R.drawable.draci_jezdec
@@ -555,8 +554,7 @@ private val ART_SHIFT_Y = mapOf(
     "citadela_strazce"   to 0.20f,
     "citadela_saboter"   to 0.20f,
     "citadela_drak"      to 0.20f,
-    "citadela_general"   to 0.20f,
-    "citadela_pan"       to 0.20f
+    "citadela_general"   to 0.20f
 )
 
 /**

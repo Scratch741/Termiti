@@ -4057,3 +4057,21 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2026-12-31] release | Verze 0.12.4
 - `versionCode` 54, CHANGELOG uzavřen pod 0.12.4. `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-31] art | Hlava Přízraka
+- `sc_prizrak_1`, `sc_u_cit_phantom_2`: menší hlava ve velikosti ostatních kostlivců, na prvním obraze zavřená tlama.
+
+## [2026-12-31] art | Seth bez nosu
+- `sc_u_kom_seth_2`, `sc_u_kom_seth_3`: místo lidské tváře lebka podle karty `komnaty_seth`; na třetím obraze ztmavený meč.
+
+## [2026-12-31] story | Gehenna and Kerning after the author's remarks #153–#209
+- Removed `drg_lucifer` (belongs to Krainir's hell island): data, texts, scenes, `kampan_motivy.json`; 75 opponents. His Rahovarth × Sinister story moved to `drg_abaddon.after`; Abaddon no longer tells on Flamewaker.
+- New art and texts: Flamewaker (inside the volcano), Soulreaper (`sc_soulreaper_2` replaces `sc_soulreaper_usazeni`), Corpsemaker (stitched abominations), Deathhand (ash hand, iron gauntlet), Blackhand (his brother's gauntlet). New art: Abaddon, Infernal's bridge, Sinister on the throne, sewer for the Rotter (`sc_kan_cistic*`, `sc_u_kan_rotter_*`), `mezihra_brana_stavba`. Portraits: `sopka_abaddon`, `gehenna_flamewaker`, `gehenna_corpsemaker`.
+- `prosba` has two pages (`mezihra_prosba_orb`). `hlas`: the prince is carried out of hell to the entrance of the crystal building.
+- Kerning: drug vials + Sinister's power made the sewer monsters (`kanaly`, `kan_sabatha`). Tarkan felt his brother die (`kanaly`, `tarkan`).
+- World map: lava bridge under Infernal's gate, Baal's stall by the road; motion regenerated.
+- Hands: `sc_plaguemaster_1`, `sc_kan_netvor_spi`, `sc_u_kan_monster_2`, `sc_u_geh_sinister_3`.
+
+## [2026-12-31] story | Shadow Lord and the gate of hell (author picked #172 A)
+- `cit_lord`: no longer a headmaster. Black skeleton with sword and shield in leather armour (source: `Stinovy_lord` in DrakharHC.yml), master of the shadows who came from hell through the apprentice's portal; his original three lines are used. New portrait `drakhar_stinovy_lord` (replaces `citadela_pan`), new `sc_u_cit_lord_1`–`3`. `cit_phantom.after` points to the portal, not to the headmaster's office.
+- `brana`: the gate lets the hero in because of the dark power absorbed from the demons; the Ice Orb only protects from the lava.
