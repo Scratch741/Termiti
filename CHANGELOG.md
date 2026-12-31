@@ -19,6 +19,18 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.6] – 2026-12-31
+
+### Změněno
+- Výběr mezi postupem v telefonu a zálohou ukazuje každý postup ve vlastním okně: portrét, úroveň, zlato, získané karty a postup kampaní. Tlačítko je přímo pod postupem, kterého se týká.
+- Na novém telefonu má okno nadpis „Našli jsme tvůj postup“ a upozorní, že nový začátek zálohu přepíše.
+
+## [0.12.5] – 2026-12-31
+
+### Přidáno
+- Přihlášení k Play Games a záloha postupu do účtu Google (jen ve verzi z Google Play). Zálohuje se profil, karty, balíčky, úkoly, kampaň a rozehraný roguelike. Když se záloha liší od telefonu, hráč si vybere, který postup chce. Hrát jde dál i bez přihlášení a bez internetu.
+- V nastavení je stav zálohy a tlačítko pro přihlášení nebo zálohování.
+
 ### Změněno
 - Flamewaker je mocný démon z lávy uvnitř sopky: nová profilovka, tři nové obrazy i texty. Sinister mu na volání o pomoc odpoví naštvaně.
 - Corpsemaker místo hraček sešívá z mrtvol obří zrůdy, Soulreaper jí duše padlých a Deathhand pravou rukou mění v popel vše, čeho se dotkne. Blackhand pozná bratrovu rukavici. Vše s novými obrazy.

@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
 
     <application
+        android:name=".TermitiApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -17,6 +18,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Termiti"
         android:usesCleartextTraffic="true">
+        <!-- Play Games: přihlášení a záloha postupu (CloudSave.kt) -->
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/game_services_project_id" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -214,9 +214,11 @@ object PlayerProfileManager {
 
     private fun loadFromPrefs(): PlayerProfile? {
         val raw = prefs?.getString(KEY_PROFILE, null) ?: return null
-        val loaded = runCatching { json.decodeFromString(PlayerProfile.serializer(), raw) }.getOrNull()
-        return loaded?.let(::migrate)
+        return parse(raw)?.let(::migrate)
     }
+
+    /** Přečte uložený profil; null = nečitelný. */
+    internal fun parse(raw: String): PlayerProfile? = runCatching { json.decodeFromString(PlayerProfile.serializer(), raw) }.getOrNull()
 
     /**
      * Úpravy profilů uložených starší verzí hry.

@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -72,6 +73,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             onValueChange = { v -> sfxVol = v; SoundManager.setSfxVolume(v) }
                         )
                         BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.55f)
+                        if (CloudSave.enabled) CloudRow()
                         LanguageToggle(
                             label       = s.languageLabel,
                             currentPack = currentPack,
@@ -136,6 +138,99 @@ private fun LanguageToggle(
             selected = allPacks.firstOrNull { it.language.code == currentPack?.language?.code } ?: allPacks.first(),
             onSelect = onSelect
         )
+    }
+}
+
+/** Záloha do účtu Google: stav a jedno tlačítko (přihlásit / zálohovat hned). */
+@Composable
+private fun CloudRow() {
+    val s = LocalStrings.current
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity ?: return
+    val signedOut = CloudSave.status == CloudSave.Status.SIGNED_OUT
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        SectionLabel(s.cloudTitle)
+        ObsButton(
+            text     = (if (signedOut) s.cloudSignIn else s.cloudSaveNow).uppercase(),
+            modifier = Modifier.fillMaxWidth().height(34.dp),
+            enabled  = CloudSave.status != CloudSave.Status.WORKING,
+            fontSize = 12.sp,
+            onClick  = { if (signedOut) CloudSave.signIn(activity) else CloudSave.sync(activity) }
+        )
+        val info = if (CloudSave.choice != null) s.cloudWaiting else when (CloudSave.status) {
+            CloudSave.Status.SIGNED_OUT   -> s.cloudSignedOut
+            CloudSave.Status.WORKING      -> s.cloudWorking
+            CloudSave.Status.SAVED        -> s.cloudSaved.format(CloudSave.playerName.orEmpty())
+            CloudSave.Status.OFFLINE      -> s.cloudOffline
+            CloudSave.Status.NEEDS_UPDATE -> s.cloudNeedsUpdate
+            CloudSave.Status.ERROR        -> s.cloudError
+        }
+        Text(info, color = ObsTextMuted, fontSize = 9.sp, lineHeight = 12.sp)
+    }
+}
+
+/** Výběr mezi postupem v telefonu a zálohou v účtu Google: každý postup má své okno a pod ním své tlačítko. */
+@Composable
+internal fun CloudChoiceOverlay(choice: CloudChoice, onCloud: () -> Unit, onPhone: () -> Unit) {
+    val s = LocalStrings.current
+    val phone = choice.phone
+    val date = remember(choice) {
+        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(choice.cloud.savedAt))
+    }
+    // Ťuknutí vedle nic nerozhodne, jen neprojde do menu pod oknem
+    Box(
+        Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(alpha = 0.82f)) }.pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center
+    ) {
+        DialogPanel(horizontalPadding = 30.dp, bottomPadding = 24.dp, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            DialogTitle(if (phone == null) s.cloudFoundTitle else s.cloudChoiceTitle)
+            Text(
+                if (phone == null) s.cloudFoundMsg else s.cloudChoiceMsg,
+                color = ObsText, fontSize = 12.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.widthIn(max = if (phone == null) 340.dp else 560.dp)
+            )
+            val button = Modifier.fillMaxWidth().height(36.dp)
+            if (phone == null) {
+                SavePanel(s.cloudBackupLabel, date, choice.cloud, Modifier.width(340.dp))
+                Row(Modifier.width(340.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ObsButton(s.cloudStartNew, Modifier.weight(1f).height(36.dp), fontSize = 12.sp, onClick = onPhone)
+                    ObsButton(s.cloudUse, Modifier.weight(1f).height(36.dp), primary = true, fontSize = 12.sp, onClick = onCloud)
+                }
+            } else Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                Column(Modifier.width(290.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SavePanel(s.cloudPhoneLabel, s.cloudNow, phone)
+                    ObsButton(s.cloudKeepPhone, button, fontSize = 12.sp, onClick = onPhone)
+                }
+                Column(Modifier.width(290.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SavePanel(s.cloudBackupLabel, date, choice.cloud)
+                    ObsButton(s.cloudUse, button, fontSize = 12.sp, onClick = onCloud)
+                }
+            }
+        }
+    }
+}
+
+/** Jeden postup: odkud je a z kdy, portrét, jméno, úroveň a co v něm hráč má. */
+@Composable
+private fun SavePanel(label: String, time: String, save: SaveSummary, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
+    Column(modifier.fillMaxWidth().forgedPanel().padding(horizontal = 16.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(label.uppercase(), style = obsLabelStyle(12.sp, BronzeText, letterSpacing = 2.sp), maxLines = 1)
+            Text(time, color = ObsTextMuted, fontSize = 10.sp, maxLines = 1)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            AvatarPlate(save.avatar, 66.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                CampaignTitle(save.name, fontSize = 18.sp, modifier = Modifier.shrinkToWidth())
+                Text(s.profileLevel.format(save.level).uppercase(), style = obsLabelStyle(11.sp, BronzeText, letterSpacing = 1.sp), maxLines = 1)
+                Box(Modifier.fillMaxWidth().height(8.dp).forgedGauge(Bronze) { save.xpShare })
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatTile(R.drawable.goldcoin_icon, "${save.gold}", s.cloudGold, Modifier.weight(1f))
+            StatTile(R.drawable.card_icon, "${save.cards}", s.cloudCards, Modifier.weight(1f))
+            StatTile(R.drawable.trophy_icon, "${save.defeated}", s.cloudWins, Modifier.weight(1f))
+        }
     }
 }
 

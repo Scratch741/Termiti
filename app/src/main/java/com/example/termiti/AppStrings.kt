@@ -248,6 +248,29 @@ class AppStrings(
     val matchResumeMsg: String by values
     val matchResumeYes: String by values
     val matchResumeNo: String by values
+    val cloudTitle: String by values
+    val cloudSignIn: String by values
+    val cloudSaveNow: String by values
+    val cloudSignedOut: String by values
+    val cloudWorking: String by values
+    val cloudSaved: String by values
+    val cloudOffline: String by values
+    val cloudNeedsUpdate: String by values
+    val cloudError: String by values
+    val cloudWaiting: String by values
+    val cloudChoiceTitle: String by values
+    val cloudChoiceMsg: String by values
+    val cloudFoundMsg: String by values
+    val cloudFoundTitle: String by values
+    val cloudPhoneLabel: String by values
+    val cloudBackupLabel: String by values
+    val cloudNow: String by values
+    val cloudGold: String by values
+    val cloudCards: String by values
+    val cloudWins: String by values
+    val cloudUse: String by values
+    val cloudKeepPhone: String by values
+    val cloudStartNew: String by values
     val rulesTitle: String by values
     val rulesConstructed: String by values
     val rulesSuperRandom: String by values

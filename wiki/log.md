@@ -4075,3 +4075,17 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-31] story | Shadow Lord and the gate of hell (author picked #172 A)
 - `cit_lord`: no longer a headmaster. Black skeleton with sword and shield in leather armour (source: `Stinovy_lord` in DrakharHC.yml), master of the shadows who came from hell through the apprentice's portal; his original three lines are used. New portrait `drakhar_stinovy_lord` (replaces `citadela_pan`), new `sc_u_cit_lord_1`–`3`. `cit_phantom.after` points to the portal, not to the headmaster's office.
 - `brana`: the gate lets the hero in because of the dark power absorbed from the demons; the Ice Orb only protects from the lava.
+
+## [2026-12-31] feature | Cloud backup through Play Games (0.12.5, versionCode 55)
+- `CloudSave.kt`: automatic Play Games sign-in, one Saved Games snapshot `darkmage_postup` with five preference files (profile, campaign, quests, decks, roguelike). Not included: settings, device id, a match in progress.
+- The game never picks between two different progresses by itself, the player does; the rejected one stays in `zaloha_nepouzita.bin`. Backups from a newer app version are neither used nor overwritten.
+- Works only under `com.scratch.darkmage` (Google Play build). Test builds have no sign-in.
+- Play Console: app in internal testing, Play Games project 339363613373, saved games on, three Android OAuth clients (classic, post-quantum and previous signing key). See [[systems/cloud-save]].
+
+## [2026-12-31] test | Play Games sign-in works in the internal test
+- First sign-in failed with `NOT_FOUND`; it worked after the account was added to the Play Games Services testers. The three tester lists are described in [[systems/cloud-save]].
+
+## [2026-12-31] ui | Progress choice window redesigned (0.12.6, versionCode 56)
+- `CloudChoiceOverlay` in `SettingsScreen.kt`: one forged panel per progress (portrait, level, stat tiles) with its own button; separate title and warning when the phone has no progress yet.
+- Preview in the test build: `adb shell am start -n com.example.termiti.debug/com.example.termiti.MainActivity --ei cloudDemo 1` (one progress) or `2` (both).
+- Restore after reinstall confirmed by the user on the Google Play build.

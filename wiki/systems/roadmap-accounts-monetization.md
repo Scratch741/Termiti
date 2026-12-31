@@ -25,6 +25,8 @@ Open decisions:
 
 ## Step 2 — Progress and economy on the server (cloud save)
 
+> Since 2026-12-31 the backup itself runs through Play Games Saved Games, without our server ([[systems/cloud-save]]). Server-side economy is still needed before paid purchases, because the phone data can be forged.
+
 - Balance (gold, gems, dust), collection and decks stored per account on the server; the phone keeps a local copy for offline play and syncs when connected.
 - The server can then verify card ownership of a deck sent in `QUEUE_JOIN` (today it cannot — it does not know collections).
 - Restores progress on a new phone.

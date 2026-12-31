@@ -106,6 +106,8 @@ class MainActivity : ComponentActivity() {
         if (bench > 0 && BuildConfig.APPLICATION_ID.endsWith(".debug"))
             lifecycleScope.launch { AiSearch.bench(applicationContext, bench) }
 
+        val cloudDemo = if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getIntExtra("cloudDemo", 0) else 0
+
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         enableEdgeToEdge()
         hideSystemUI()
@@ -226,6 +228,7 @@ class MainActivity : ComponentActivity() {
 
                     // Sleduj aktuální obrazovku pro crash reporting
                     CrashReporter.lastScreen = screen.name
+                    LaunchedEffect(screen) { if (screen == Screen.MENU) syncInMenu() }
 
                     ScreenFade(screen) { shown -> when (shown) {
 
@@ -481,7 +484,13 @@ class MainActivity : ComponentActivity() {
                             )
                         )
                     }
-                    if (offerResume && screen == Screen.MENU) {
+                    // Záloha v účtu Google se liší od postupu v telefonu – vybírá hráč, nikdy ne hra sama
+                    var demo by remember { mutableStateOf(if (cloudDemo > 0) demoCloudChoice(both = cloudDemo == 2) else null) }
+                    demo?.let { CloudChoiceOverlay(it, onCloud = { demo = null }, onPhone = { demo = null }) }
+                    val cloudChoice = CloudSave.choice
+                    if (cloudChoice != null && (screen == Screen.MENU || screen == Screen.PROFILE_SETUP)) {
+                        CloudChoiceOverlay(cloudChoice, onCloud = { CloudSave.useCloud(this@MainActivity) }, onPhone = { CloudSave.keepPhone(this@MainActivity) })
+                    } else if (offerResume && screen == Screen.MENU) {
                         val s = LocalStrings.current
                         ChoiceOverlay(
                             title     = s.matchResumeTitle,
@@ -502,8 +511,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onResume()  { super.onResume();  SoundManager.resumeBackgroundMusic() }
-    override fun onPause()   { super.onPause();   viewModel.snapshotOnPause(); SoundManager.pauseBackgroundMusic() }
+    // Návrat do menu po hře: postup se zálohuje hned, ne až při zavření
+    private var lastMenuSync = 0L
+    private fun syncInMenu() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastMenuSync > 60_000L) { lastMenuSync = now; CloudSave.sync(this) }
+    }
+
+    override fun onResume()  { super.onResume();  SoundManager.resumeBackgroundMusic(); CloudSave.sync(this) }
+    override fun onPause()   { super.onPause();   viewModel.snapshotOnPause(); SoundManager.pauseBackgroundMusic(); CloudSave.sync(this) }
     override fun onDestroy() { super.onDestroy(); SoundManager.stopBackgroundMusic(); SoundManager.releaseSounds() }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

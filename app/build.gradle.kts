@@ -29,8 +29,8 @@ android {
         targetSdk = 36
         // Verzování: versionName = SemVer (MAJOR.MINOR.PATCH), hra je v beta fázi (0.x).
         // versionCode MUSÍ růst o 1 při každém vydaném buildu (požadavek Androidu pro update).
-        versionCode = 54
-        versionName = "0.12.4"
+        versionCode = 56
+        versionName = "0.12.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -167,4 +167,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 // Serializace profilu a questů (PlayerProfileManager, QuestManager)
     implementation(libs.kotlinx.serialization.json)
+    // Přihlášení a záloha postupu do účtu Google (CloudSave)
+    implementation(libs.play.services.games)
 }
