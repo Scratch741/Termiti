@@ -61,7 +61,7 @@ after(async () => {
 });
 
 /** Pošle JOIN a vrátí první odpověď (WELCOME nebo ERROR). */
-async function join(name, extra = {}) {
+async function join(name, extra = {}, keep = false) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}/lobby`);
   sockets.push(ws);
   await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; });
@@ -71,6 +71,7 @@ async function join(name, extra = {}) {
   });
   ws.send(JSON.stringify({ type: 'JOIN', protocolVersion: 1, name, deviceId: 'dev-' + name, ...extra }));
   const m = await answer;
+  if (keep) return { m, ws };
   ws.close();
   await sleep(50);
   return m;
@@ -106,4 +107,50 @@ test('povolené testovací zařízení hraje bez účtu', async () => {
   const m = await join('Tester', { deviceId: 'muj-telefon' });
   assert.equal(m.type, 'WELCOME');
   assert.equal(m.auth, undefined);
+});
+
+test('dva účty smí mít stejné jméno, kód mají různý a při změně jména zůstává', async () => {
+  const a = await join('Dvojnik', { authCode: 'kod-Prvni-1' }, true);
+  const b = await join('Dvojnik', { authCode: 'kod-Druhy-1' }, true);
+  assert.equal(a.m.type, 'WELCOME');
+  assert.equal(b.m.type, 'WELCOME');
+  assert.ok(a.m.code >= 1000 && b.m.code >= 1000 && a.m.code !== b.m.code);
+  a.ws.close(); b.ws.close(); await sleep(50);
+  assert.equal((await join('Jine jmeno', { authCode: 'kod-Prvni-2' })).code, a.m.code);
+});
+
+test('stejný účet na druhém telefonu: první dostane REPLACED a spojení skončí kódem 1000', async () => {
+  const a = await join('Doma', { authCode: 'kod-Dva-1' }, true);
+  const msgs = [];
+  a.ws.onmessage = e => msgs.push(JSON.parse(e.data));
+  const closed = new Promise(r => { a.ws.onclose = e => r(e.code); });
+  assert.equal((await join('Venku', { deviceId: 'jiny', authCode: 'kod-Dva-2' })).type, 'WELCOME');
+  assert.equal(await closed, 1000);
+  assert.ok(msgs.some(m => m.code === 'REPLACED'));
+});
+
+test('žebříček ukazuje nové jméno a kód, ID účtu ne', async () => {
+  const me = await join('Nova Ada', { authCode: 'kod-Ada-9' });
+  const body = await (await fetch(`http://127.0.0.1:${port}/leaderboard?mode=normal&limit=7`)).text();
+  const row = JSON.parse(body).players.find(p => p.code === me.code);
+  assert.equal(row.name, 'Nova Ada');
+  assert.equal(row.rating, 1250);
+  assert.ok(!body.includes('g:'));
+});
+
+test('ban podle kódu platí pro účet i po změně jména, jmenovec hraje dál', async () => {
+  const bad = await join('Zlobil', { authCode: 'kod-Zly-1' });
+  const act = b => fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams(b) });
+  const res = await act({ action: 'ban', name: '#' + bad.code });
+  assert.ok(res.headers.get('location').includes('ok='), res.headers.get('location'));
+  assert.equal((await join('Hodny', { authCode: 'kod-Zly-2' })).code, 'BANNED');
+  assert.equal((await join('Zlobil', { authCode: 'kod-Jiny-1' })).type, 'WELCOME');
+  assert.ok((await act({ action: 'ban', name: '#999999999' })).headers.get('location').includes('err='));
+});
+
+test('nevhodné přezdívky neprojdou, slušné ano', async () => {
+  assert.equal((await join('K0K0T', { authCode: 'kod-Spr-1' })).code, 'NAME_NOT_ALLOWED');
+  const { nameAllowed } = require(path.join(dir, 'game', 'Players'));
+  for (const n of ['kokooot', 'Čurák', 'x_FUCK_x', 'k u r v a', 'píča', 'negrmaňaaěéćčnňň', 'n1gger', 'Kunda 5', 'big tits', 'držka']) assert.equal(nameAllowed(n), false, n);
+  for (const n of ['Scratchzzzzz', 'Týnulína', 'Picard', 'Montenegro', 'Sussex', 'Kurt', 'Peacock', 'xx Drak xx', 'Assassin', 'Kundalini', 'Hloubal', 'Classic', 'Tynulina 1']) assert.equal(nameAllowed(n), true, n);
 });

@@ -44,10 +44,13 @@ function listBans() {
   return bans;
 }
 
-/** Ban, který se na hráče vztahuje (podle zařízení nebo přezdívky), jinak null. */
+/**
+ * Ban, který se na hráče vztahuje, jinak null. Přezdívku může mít víc lidí, takže ban s ID platí jen pro to ID;
+ * jméno v něm je pro správce. Podle přezdívky platí jen ban, který ID nemá.
+ */
 function findBan(deviceId, name) {
   const n = norm(name);
-  return listBans().find(b => (b.deviceId && deviceId && b.deviceId === deviceId) || (b.name && n && norm(b.name) === n)) || null;
+  return listBans().find(b => (b.deviceId && deviceId && b.deviceId === deviceId) || (!b.deviceId && b.name && n && norm(b.name) === n)) || null;
 }
 
 /** @param days 0/prázdné = trvale */

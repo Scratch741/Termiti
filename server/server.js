@@ -13,12 +13,12 @@
  *   { type:"PING" }
  *
  * Server → Klient:
- *   { type:"WELCOME",           online:N, queue:N, ratings:{...}, season:N, auth?:"..." }
+ *   { type:"WELCOME",           online:N, queue:N, ratings:{...}, season:N, auth?:"...", code?:N (pevný kód hráče) }
  *   { type:"COUNT",             online:N, queue:N }
  *   { type:"QUEUE_OK" }
  *   { type:"MATCH_FOUND",       gameId:"...", opponentName:"...", opponentAvatar:"...", opponentCastleSkin:"...", opponentWallSkin:"...", background:"...", side:"A"|"B" }
  *   { type:"VERSION_MISMATCH",  server:N, client:N, msg:"..." }
- *   { type:"ERROR",             msg:"...", code?:"DECK_INVALID"|"MAINTENANCE"|"BANNED"|"AUTH_REQUIRED"|"AUTH_FAILED" }
+ *   { type:"ERROR",             msg:"...", code?:"DECK_INVALID"|"MAINTENANCE"|"BANNED"|"AUTH_REQUIRED"|"AUTH_FAILED"|"REPLACED"|"NAME_NOT_ALLOWED" }
  *   { type:"MAINTENANCE",       at:ms (0 = zrušeno), closeAt:ms, msg:"...", serverTimeMs }
  *   { type:"PONG" }
  *
@@ -56,6 +56,7 @@ const { cleanupOldLogs } = require('./game/GameLogger');
 const { parseReplay, listReplays, buildListHtml, buildViewerHtml, isFinished, publicReplay } = require('./game/ReplayViewer');
 const adminStore = require('./game/AdminStore');
 const googleAuth = require('./game/GoogleAuth');
+const playerBook = require('./game/Players');
 const { buildAdminHtml, buildSeasonHtml } = require('./game/AdminPage');
 
 // Smaž staré logy při startu + jednou denně
@@ -236,7 +237,7 @@ function handleHttp(req, res) {
   if (path === '/admin') {
     if (!requireAdmin(req, res, url)) return;
     const online = new Map();
-    for (const p of players.values()) online.set(p.deviceId || p.name, { name: p.name, deviceId: p.deviceId, gameId: p.gameId });
+    for (const p of players.values()) online.set(p.deviceId || p.id, { name: p.name, deviceId: p.deviceId, gameId: p.gameId, code: playerBook.codeOf(p.deviceId) });
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     res.end(buildAdminHtml({
@@ -481,7 +482,7 @@ function handleHttp(req, res) {
         <tr><th>#</th><th>Hráč</th><th>⭐ Rating</th><th>W</th><th>L</th><th>%</th></tr>`;
       for (const p of players) {
         const wr = p.games > 0 ? Math.round((p.wins / p.games) * 100) : 0;
-        rows += `<tr><td>${p.rank}</td><td>${esc(p.name)}</td>
+        rows += `<tr><td>${p.rank}</td><td>${esc(p.name)}${p.code ? ` <span class="ts">#${p.code}</span>` : ''}</td>
           <td><b>${p.rating}</b></td><td>${p.wins}</td><td>${p.losses}</td><td>${wr}%</td></tr>`;
       }
       rows += '</table>';
@@ -717,7 +718,10 @@ function adminAction(f) {
   }
   if (action === 'maintcancel') { setMaintenance(null); return 'Údržba zrušena.'; }
   if (action === 'ban') {
-    const ban = adminStore.addBan({ deviceId: f.get('deviceId'), name: f.get('name'), reason: f.get('reason'), days: f.get('days') });
+    const byCode = String(f.get('name') || '').trim();
+    const found  = f.get('deviceId') ? null : playerBook.idOfCode(byCode);
+    if (byCode.startsWith('#') && !found && !f.get('deviceId')) throw new Error(`Hráč s kódem ${byCode} neexistuje.`);
+    const ban = adminStore.addBan({ deviceId: f.get('deviceId') || found, name: f.get('name'), reason: f.get('reason'), days: f.get('days') });
     // připojení hráči: z fronty ven a zpráva; rozehraná hra doběhne
     for (const [ws, p] of players) {
       if (adminStore.findBan(p.deviceId, p.name) !== ban) continue;
@@ -755,7 +759,7 @@ if (maintenance) maintenanceTimer = setTimeout(closeQueueForMaintenance, Math.ma
 
 // ── Reconnect ─────────────────────────────────────────────────────────────────
 // Hráči, kteří se odpojili uprostřed hry a čekají na reconnect
-// Map<name, { id, name, avatar, level, deviceId, gameId, side }>
+// Map<deviceId (bez něj id spojení), { id, name, avatar, level, deviceId, gameId, side }>
 // Návrat nemá pevnou lhůtu: hráč se může vrátit, dokud hra běží (propadlé tahy hlídá GameSession).
 const disconnectedPlayers = new Map();
 
@@ -950,7 +954,7 @@ function tryMatchFromQueue(q, mode) {
 /** Ratingy a sezona do WELCOME – i při návratu rovnou do hry, jinak by po ní v lobby chyběly. */
 function welcomeStats(deviceId) {
   const st = deviceId ? ratingSystem.getStats(deviceId) : null;
-  return { online: players.size, queue: queue.length + superQueue.length, ratings: st ? st.modes : {}, season: adminStore.currentSeason().current, auth: googleAuth.issuePass(deviceId) ?? undefined };
+  return { online: players.size, queue: queue.length + superQueue.length, ratings: st ? st.modes : {}, season: adminStore.currentSeason().current, auth: googleAuth.issuePass(deviceId) ?? undefined, code: playerBook.codeOf(deviceId) ?? undefined };
 }
 
 /**
@@ -1118,78 +1122,56 @@ wss.on('connection', (ws, req) => {
           return;
         }
 
-        // ── Reconnect po odpojení uprostřed hry ──────────────────
-        // Rozehraná hra se hledá i podle zařízení: hráč si mezitím mohl změnit přezdívku
-        let dpName = name;
-        if (deviceId && disconnectedPlayers.get(name)?.deviceId !== deviceId)
-          for (const [n, d] of disconnectedPlayers) if (d.deviceId === deviceId && games.has(d.gameId)) { dpName = n; break; }
-        const dp = disconnectedPlayers.get(dpName);
-        log('JOIN', `"${name}" – disconnectedPlayers=${!!dp} deviceMatch=${dp ? deviceId===dp.deviceId : 'N/A'}`);
-        if (dp && deviceId && deviceId === dp.deviceId) {
-          disconnectedPlayers.delete(dpName);
-
+        // ── Návrat po výpadku a druhé připojení téhož hráče ──────
+        // Hráče určuje jen ID účtu. Přezdívku může mít víc lidí, takže podle ní se nic nehledá.
+        const dp = deviceId ? disconnectedPlayers.get(deviceId) : null;
+        if (dp) {
+          disconnectedPlayers.delete(deviceId);
           const session = games.get(dp.gameId);
           log('RECONNECT', `Path1 "${name}" – session=${!!session} phase=${session?.phase}`);
           if (session && session.phase !== 'ended') {
-            // Přepojit hráče
-            // Celý záznam hráče včetně vzhledu a schopností – dřív se tu skládal ručně
-            // a vzhled se ztratil, takže další zápas v témže spojení měl výchozí skiny.
+            // Celý záznam hráče včetně vzhledu, schopností a jména, se kterým do hry šel
             players.set(ws, { ...dp, deviceId, inQueue: false });
             resumeGame(ws, session, dp.side);
             // Informovat soupeře
             const opp = dp.side === 'A' ? 'B' : 'A';
             session._send(opp, { type: 'OPPONENT_RECONNECTED' });
-            log('RECONNECT', `"${name}" se vrátil do hry ${dp.gameId}`);
+            log('RECONNECT', `"${dp.name}" se vrátil do hry ${dp.gameId}`);
             broadcastCount();
             return;
           }
           games.delete(dp.gameId);
           log('RECONNECT', `"${name}" se vrátil, ale hra ${dp.gameId} již skončila`);
-        } else if (dp) {
-          // Jiné zařízení se stejnou přezdívkou během výpadku. Dřív to čekání
-          // zrušilo i s časovačem kontumace – kdokoli tak mohl odpojenému hráči zabránit
-          // v návratu a hra navíc neskončila. Přezdívka je teď do konce hry rezervovaná
-          // pro původní zařízení.
-          log('JOIN', `Odmítnut: "${name}" je rezervována pro odpojeného hráče (jiné zařízení)`);
-          send(ws, { type: 'ERROR', msg: `Přezdívka "${name}" je obsazena` });
-          return;
         }
 
-        // Zkontroluj, zda nick není obsazený aktivním spojením
-        for (const [existingWs, p] of players.entries()) {
-          if (p.name !== name && !(deviceId && p.deviceId === deviceId && games.has(p.gameId))) continue;
-
-          const isAlive = existingWs.readyState === WebSocket.OPEN;
-          const sameDevice = deviceId && p.deviceId && deviceId === p.deviceId;
-
-          if (!isAlive || sameDevice) {
-            // Mrtvé spojení NEBO stejné zařízení → povol reconnect
-            removeFromQueue(existingWs);
-            existingWs.terminate();
-            players.delete(existingWs);
-
-            // Pokud běží hra a jde o stejné zařízení → NEZASTAVUJ hru, jen updatuj WS
-            if (sameDevice && p.gameId) {
-              const session = games.get(p.gameId);
-              log('RECONNECT', `Path2 "${name}" – session=${!!session} phase=${session?.phase}`);
-              if (session && session.phase !== 'ended') {
-                // Přepoj hráče do existující hry
-                // Převezmi celý záznam (vzhled, schopnosti) – dřív se tu ztrácely
-                // skiny i pasivní schopnosti pro další zápas v témže spojení.
-                players.set(ws, { ...p, deviceId, inQueue: false });
-                resumeGame(ws, session, p.side);
-                log('RECONNECT', `"${name}" se vrátil do hry ${p.gameId}`);
-                broadcastCount();
-                return;
-              }
-              games.delete(p.gameId);
+        for (const [existingWs, p] of [...players.entries()]) {
+          if (!deviceId || p.deviceId !== deviceId) continue;
+          // Staré spojení (výpadek, nebo jiný telefon se stejným účtem) končí. Kód 1000 a REPLACED:
+          // druhý telefon se nesmí sám připojovat zpátky, jinak by se oba vyhazovali dokola.
+          removeFromQueue(existingWs);
+          players.delete(existingWs);
+          send(existingWs, { type: 'ERROR', code: 'REPLACED', msg: 'Tvůj účet se připojil z jiného zařízení.' });
+          existingWs.close(1000);
+          if (p.gameId) {
+            const session = games.get(p.gameId);
+            log('RECONNECT', `Path2 "${name}" – session=${!!session} phase=${session?.phase}`);
+            if (session && session.phase !== 'ended') {
+              // Hra běží dál, jen na novém spojení a s celým záznamem hráče (vzhled, schopnosti, jméno)
+              players.set(ws, { ...p, deviceId, inQueue: false });
+              resumeGame(ws, session, p.side);
+              log('RECONNECT', `"${p.name}" se vrátil do hry ${p.gameId}`);
+              broadcastCount();
+              return;
             }
-            log('RECONNECT', `"${name}" se vrátil do lobby`);
-          } else {
-            // Jiné zařízení, živé spojení → blokuj
-            send(ws, { type: 'ERROR', msg: `Přezdívka "${name}" je obsazena` });
-            return;
+            games.delete(p.gameId);
           }
+          log('RECONNECT', `"${name}" se vrátil do lobby`);
+        }
+
+        if (!playerBook.nameAllowed(name)) {
+          log('JOIN', 'Odmítnut: nevhodná přezdívka');
+          send(ws, { type: 'ERROR', code: 'NAME_NOT_ALLOWED', msg: 'Tahle přezdívka není povolená. Změň si ji v profilu.' });
+          return;
         }
 
         const rawAvatar = String(msg.avatar ?? '⚔️').replace(/[\x00-\x1F\x7F]/g, '').trim();
@@ -1253,6 +1235,8 @@ wss.on('connection', (ws, req) => {
           return;
         }
         if (googleAuth.isAccount(deviceId)) ratingSystem.moveToAccount(phoneId, deviceId);   // hodnocení z doby před účty
+        if (googleAuth.enabled) playerBook.ensureCode(deviceId);
+        ratingSystem.rename(deviceId, name);
         players.set(ws, { id: uuidv4(), name, avatar, cardBackSkin, castleSkin, wallSkin, bannerSkin, level, deviceId, activeAbilities, inQueue: false, gameId: null, side: null });
         log('JOIN', `${name} (online: ${players.size})`);
 
@@ -1399,7 +1383,7 @@ wss.on('connection', (ws, req) => {
             log('RECONNECT', `"${player.name}" se úmyslně odpojil (1000) – hra ${player.gameId} ukončena`);
           } else {
             // Výpadek sítě / crash → hra běží dál, hráč se může vrátit
-            disconnectedPlayers.set(player.name, {
+            disconnectedPlayers.set(player.deviceId || player.id, {
               ...player,            // i vzhled (rub, hrad, hradba) a schopnosti
               activeAbilities: player.activeAbilities ?? [],
               inQueue: false,

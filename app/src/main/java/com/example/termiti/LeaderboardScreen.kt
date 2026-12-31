@@ -41,6 +41,7 @@ private const val SERVER_BASE = "http://138.2.136.49:8765"
 data class LeaderboardPlayer(
     val rank   : Int,
     val name   : String,
+    val code   : Int,   // pevný kód hráče, 0 = starý záznam bez účtu
     val rating : Int,
     val wins   : Int,
     val losses : Int,
@@ -107,7 +108,9 @@ fun LeaderboardScreen(onBack: () -> Unit) {
 
     val profile   = PlayerProfileManager.profile
     val myName    = profile?.name.orEmpty()
-    val me        = players.firstOrNull { it.name == myName }
+    // Podle kódu, jméno může mít víc hráčů
+    val isMe      = { p: LeaderboardPlayer -> if (profile != null && profile.code > 0) p.code == profile.code else p.name == myName }
+    val me        = players.firstOrNull(isMe)
     val modeLabel = if (selectedMode == "normal") "Constructed" else s.lbModeSuperRandom
 
     MenuFrame(
@@ -192,7 +195,7 @@ fun LeaderboardScreen(onBack: () -> Unit) {
                     val listState = rememberLazyListState()
                     LazyColumn(Modifier.weight(1f).fillMaxWidth().scrollRail(listState), state = listState) {
                         itemsIndexed(players) { _, player ->
-                            PlayerRow(player, isMe = player.name == myName)
+                            PlayerRow(player, isMe = isMe(player))
                         }
                     }
                 }
@@ -262,14 +265,17 @@ private fun PlayerRow(player: LeaderboardPlayer, isMe: Boolean) {
             color = rankColor, fontFamily = ObsNum, fontSize = if (top) 13.sp else 11.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.width(COL_RANK)
         )
-        Text(
-            player.name,
-            color      = if (isMe) Gold else TextPrimary.copy(alpha = if (top) 1f else 0.85f),
-            fontSize   = 12.sp,
-            fontWeight = if (top || isMe) FontWeight.Bold else FontWeight.Normal,
-            maxLines   = 1, overflow = TextOverflow.Ellipsis,
-            modifier   = Modifier.weight(1f)
-        )
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(
+                player.name,
+                color      = if (isMe) Gold else TextPrimary.copy(alpha = if (top) 1f else 0.85f),
+                fontSize   = 12.sp,
+                fontWeight = if (top || isMe) FontWeight.Bold else FontWeight.Normal,
+                maxLines   = 1, overflow = TextOverflow.Ellipsis,
+                modifier   = Modifier.weight(1f, fill = false)
+            )
+            if (player.code > 0) Text("#${player.code}", color = ObsTextMuted, fontFamily = ObsNum, fontSize = 10.sp, maxLines = 1)
+        }
         Row(
             Modifier.width(COL_RATING),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
@@ -338,6 +344,7 @@ private fun fetchLeaderboard(mode: String): Pair<List<LeaderboardPlayer>, Int> {
         LeaderboardPlayer(
             rank   = p.optInt("rank", i + 1),
             name   = p.optString("name", "?"),
+            code   = p.optInt("code", 0),
             rating = p.optInt("rating", 1000),
             wins   = p.optInt("wins",   0),
             losses = p.optInt("losses", 0),

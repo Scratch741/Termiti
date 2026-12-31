@@ -17,7 +17,7 @@ Today the player's identity online is `name + deviceId` sent by the client, and 
 Decided 2026-12-31: **no online play without sign-in**. The app enforces it since 0.12.6 and the server can verify the account ([[systems/online-accounts]]). Ratings keyed by `deviceId` move to the account at the first sign-in.
 
 Open decisions:
-- Unique nickname bound to the account.
+- Nickname: done 2026-12-31 as a free label plus a fixed player code. The code will be used for adding friends.
 
 ### Friends (after Google sign-in; user request 2026-12-06)
 - A friend system like Hearthstone: friend list with online status, **1v1 challenge** of a friend (a private match outside the ranked queue), **text messages** between friends.
@@ -68,3 +68,6 @@ From the review on 2026-10-06 (see [[log]]), not fixed yet:
 ## Changelog
 - 2026-10-07: Two server gaps closed (reconnect grace, crash-report limits).
 - 2026-10-06: Page created from the discussion after the server bug/exploit review.
+
+## Friends and chat (proposal 2026-12-31)
+Order: nicknames and codes (0.12.7) → friends and unrated invitations → domain and TLS → chat between friends (with blocking, reporting, rules and moderation required by Google Play).

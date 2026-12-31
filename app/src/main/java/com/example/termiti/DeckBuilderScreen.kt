@@ -1186,7 +1186,8 @@ internal fun DeckPickerOverlay(
         }
     }
     renaming?.let { i ->
-        DeckRenameOverlay(
+        RenameOverlay(
+            title     = s.dbRename,
             name      = deckTitle(decks[i].name),
             // Beze změny se neukládá – vestavěný název by se přestal překládat
             onSave    = { if (it.trim() != deckTitle(decks[i].name)) onRename?.invoke(i, it); renaming = null },
@@ -1195,9 +1196,9 @@ internal fun DeckPickerOverlay(
     }
 }
 
-/** Nový název balíčku. Okno sedí nahoře, aby ho v poloze na šířku nezakryla klávesnice. */
+/** Nový název balíčku nebo přezdívka hráče. Okno sedí nahoře, aby ho v poloze na šířku nezakryla klávesnice. */
 @Composable
-private fun DeckRenameOverlay(name: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun RenameOverlay(title: String, name: String, onSave: (String) -> Unit, onDismiss: () -> Unit, maxLength: Int = 20, valid: (String) -> Boolean = { true }) {
     val s = LocalStrings.current
     var input by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(name, androidx.compose.ui.text.TextRange(0, name.length))) }
     val focus = remember { FocusRequester() }
@@ -1214,15 +1215,15 @@ private fun DeckRenameOverlay(name: String, onSave: (String) -> Unit, onDismiss:
             modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) {},
             horizontalPadding = 30.dp, bottomPadding = 20.dp, verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            DialogTitle(s.dbRename)
+            DialogTitle(title)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 BasicTextField(
                     value           = input,
-                    onValueChange   = { if (it.text.length <= 20) input = it },
+                    onValueChange   = { if (it.text.length <= maxLength) input = it },
                     singleLine      = true,
                     textStyle       = TextStyle(color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onSave(input.text) }),
+                    keyboardActions = KeyboardActions(onDone = { if (valid(input.text)) onSave(input.text) }),
                     cursorBrush     = SolidColor(Gold),
                     modifier        = Modifier.width(230.dp).height(36.dp).focusRequester(focus),
                     decorationBox   = { inner ->
@@ -1231,6 +1232,7 @@ private fun DeckRenameOverlay(name: String, onSave: (String) -> Unit, onDismiss:
                 )
                 ObsButton(
                     text     = s.dbRenameSave,
+                    enabled  = valid(input.text),
                     modifier = Modifier.width(110.dp).height(36.dp),
                     primary  = true,
                     fontSize = 12.sp,
@@ -1243,9 +1245,9 @@ private fun DeckRenameOverlay(name: String, onSave: (String) -> Unit, onDismiss:
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
-/** Tužka u jména balíčku; dotyková plocha je větší než ikona. */
+/** Tužka u jména balíčku nebo hráče; dotyková plocha je větší než ikona. */
 @Composable
-private fun RenamePencil(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun RenamePencil(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier.size(30.dp).clickable(remember { MutableInteractionSource() }, null) { SoundManager.playMenuTap(); onClick() },
         contentAlignment = Alignment.Center

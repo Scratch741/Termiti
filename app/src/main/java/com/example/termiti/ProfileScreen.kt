@@ -215,6 +215,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
     var tab     by remember { mutableStateOf(if (QuestManager.quests.any { it.canClaim }) ProfileTab.QUESTS else ProfileTab.OVERVIEW) }
     var zoomedLook by remember { mutableStateOf<Pair<LookTab, String>?>(null) }   // vzhled zvětšený podržením
     var cutscenes by remember { mutableStateOf(false) }   // ladicí přehrávač přes celou obrazovku
+    var renaming by remember { mutableStateOf(false) }
     val s = LocalStrings.current
     if (cutscenes) { CutsceneDebugScreen { cutscenes = false }; return }
 
@@ -268,7 +269,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             when (tab) {
                                 ProfileTab.QUESTS    -> QuestTab { profile = PlayerProfileManager.profile }
-                                ProfileTab.OVERVIEW  -> OverviewTab(p)
+                                ProfileTab.OVERVIEW  -> OverviewTab(p) { renaming = true }
                                 ProfileTab.LOOK      -> LookTabContent(p, onZoom = { t, id -> zoomedLook = t to id }) { profile = it }
                                 ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
                                 ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial, { cutscenes = true }) { profile = PlayerProfileManager.profile }
@@ -282,6 +283,14 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
         }
         MenuBack(H, onBack = onBack)
         zoomedLook?.let { (t, id) -> LookZoom(t, id) { zoomedLook = null } }
+        if (renaming && p != null) RenameOverlay(
+            title     = s.profileRename,
+            name      = p.name,
+            onSave    = { if (PlayerProfileManager.rename(it)) profile = PlayerProfileManager.profile; renaming = false },
+            onDismiss = { renaming = false },
+            maxLength = PlayerProfileManager.NAME_LENGTH.last,
+            valid     = { it.trim().length in PlayerProfileManager.NAME_LENGTH }
+        )
     }
 }
 
@@ -365,7 +374,7 @@ private fun ProgressBar(fraction: Float, color: Color, modifier: Modifier = Modi
 // ── Záložka PŘEHLED ───────────────────────────────────────────────────────────
 
 @Composable
-private fun OverviewTab(profile: PlayerProfile) {
+private fun OverviewTab(profile: PlayerProfile, onRename: () -> Unit) {
     val s = LocalStrings.current
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(
@@ -377,7 +386,11 @@ private fun OverviewTab(profile: PlayerProfile) {
                 AvatarDisplay(profile.avatar, sizeDp = 96f, modifier = Modifier.portraitFrame())
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
-                    CampaignTitle(profile.name, fontSize = 22.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.weight(1f, fill = false)) { CampaignTitle(profile.name, fontSize = 22.sp) }
+                        RenamePencil(onRename)
+                    }
+                    if (profile.code > 0) Text("#${profile.code}", style = obsLabelStyle(12.sp, ObsTextMuted, letterSpacing = 1.sp).copy(shadow = shadow), maxLines = 1)
                     Text(s.profileLevel.format(profile.level).uppercase(), style = obsLabelStyle(12.sp, BronzeText, letterSpacing = 1.sp).copy(shadow = shadow), maxLines = 1)
                     Text("${profile.xp} / ${profile.xpNeeded()} XP", style = obsLabelStyle(11.sp, BronzeText, letterSpacing = 0.6.sp).copy(shadow = shadow), maxLines = 1)
                     ProgressBar(profile.xp.toFloat() / profile.xpNeeded(), Bronze, Modifier.fillMaxWidth(), height = 10.dp)

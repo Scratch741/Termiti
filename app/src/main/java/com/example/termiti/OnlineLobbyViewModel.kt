@@ -1058,6 +1058,8 @@ class OnlineLobbyViewModel(
 
                 "WELCOME" -> {
                     json.optString("auth").takeIf { it.isNotEmpty() }?.let { authPass = it }
+                    val code = json.optInt("code", 0)
+                    PlayerProfileManager.profile?.let { if (code > 0 && it.code != code) PlayerProfileManager.save(it.copy(code = code)) }
                     maintenanceAt.value = 0L   // platný plán server pošle hned po WELCOME (MAINTENANCE)
                     onlineCount.value    = json.optInt("online", 0)
                     queueSize.value      = json.optInt("queue",  0)
@@ -1759,7 +1761,19 @@ class OnlineLobbyViewModel(
                 }
 
                 "ERROR" -> {
-                    val msg = json.optString("msg", "Chyba serveru")
+                    if (json.optString("code") == "REPLACED") {
+                        // Stejný účet na jiném zařízení: sám se zpátky nepřipojuj, jinak by se telefony vyhazovaly dokola
+                        connectionGeneration++
+                        ws?.cancel(); ws = null
+                        lobbyRetry = false; requeue = null; lostInGame = false
+                        isReconnecting.value = false
+                        resetGameState()
+                        errorMsg.value = LanguageManager.currentStrings.mpReplaced
+                        phase.value    = OnlinePhase.ERROR
+                        return@launch
+                    }
+                    val msg = if (json.optString("code") == "NAME_NOT_ALLOWED") LanguageManager.currentStrings.mpNameNotAllowed
+                              else json.optString("msg", "Chyba serveru")
                     if (json.optString("code").startsWith("AUTH_")) authPass = null   // „Zkusit znovu“ si řekne o nový kód
                     errorMsg.value = msg
                     lobbyRetry = false; requeue = null

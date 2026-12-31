@@ -19,6 +19,19 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.7] – 2026-12-31
+
+### Přidáno
+- Přezdívku jde kdykoli změnit v profilu (tužka u jména). Při další online hře ji uvidí i ostatní.
+- Každý účet má pevný kód hráče, třeba #4821. Je vidět v profilu a v žebříčku a nemění se.
+
+### Změněno
+- Stejnou přezdívku může mít víc hráčů; hodnocení a bany patří k účtu, ne ke jménu.
+- Server nepustí do online hry sprosté přezdívky.
+
+### Opraveno
+- Stejný účet na dvou zařízeních: online zůstane to, které se připojilo později, a první se dozví proč. Dřív by se vyhazovala dokola.
+
 ## [0.12.6] – 2026-12-31
 
 ### Změněno

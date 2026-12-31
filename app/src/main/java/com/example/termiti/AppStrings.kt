@@ -465,6 +465,9 @@ class AppStrings(
     val fxQualityHint: String by values
     val profileLosses: String by values
     val profileGames: String by values
+    val profileRename: String by values
+    val mpReplaced: String by values
+    val mpNameNotAllowed: String by values
     val profileLevel: String by values             // %d
     val profileGold: String by values
     val profileGems: String by values

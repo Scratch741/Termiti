@@ -31,6 +31,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { codeOf, nameAllowed } = require('./Players');
 
 const DATA_DIR  = path.join(__dirname, '..', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'ratings.json');
@@ -159,13 +160,14 @@ class RatingSystem {
    * Vrátí žebříček hráčů seřazený podle ratingu pro daný mód.
    * @param {string} mode   - 'normal' | 'super_random'
    * @param {number} limit  - max počet hráčů
-   * @returns {{ rank, name, rating, wins, losses, draws, games }[]}
+   * @returns {{ rank, name, code?, rating, wins, losses, draws, games }[]}
    */
   getLeaderboard(mode, limit = 20) {
-    return Object.values(this._data)
-      .filter(d => d.modes && d.modes[mode])
-      .map(d => ({
-        name:   d.name,
+    return Object.entries(this._data)
+      .filter(([, d]) => d.modes && d.modes[mode])
+      .map(([id, d]) => ({
+        name:   nameAllowed(d.name) ? d.name : 'Hráč',   // nevhodná jména z doby před kontrolou
+        code:   codeOf(id) ?? undefined,
         rating: d.modes[mode].rating,
         wins:   d.modes[mode].wins,
         losses: d.modes[mode].losses,
@@ -182,7 +184,7 @@ class RatingSystem {
   /** Všichni hráči pro správce: [{ deviceId, name, lastSeen, modes }], naposledy viděné první. */
   listPlayers() {
     return Object.entries(this._data)
-      .map(([deviceId, d]) => ({ deviceId, name: d.name, lastSeen: d.lastSeen, modes: d.modes || {} }))
+      .map(([deviceId, d]) => ({ deviceId, code: codeOf(deviceId), name: d.name, lastSeen: d.lastSeen, modes: d.modes || {} }))
       .sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)));
   }
 
@@ -194,6 +196,14 @@ class RatingSystem {
     this._save();
     console.log(`[Rating] Hráč "${d.name}" (${deviceId}) smazán správcem`);
     return d;
+  }
+
+  /** Nové zobrazené jméno; hodnocení zůstává, patří k ID. */
+  rename(deviceId, name) {
+    const d = this._data[deviceId];
+    if (!d || d.name === name) return;
+    d.name = name;
+    this._save();
   }
 
   /** Hodnocení z doby před účty převede ze zařízení na ověřený účet – jednou, a jen když účet vlastní ještě nemá. */

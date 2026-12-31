@@ -9,6 +9,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PlayerProfile(
     val name: String,
+    /** Pevný kód hráče od serveru (#4821), 0 = ještě nehrál online. Jméno se smí měnit, kód ne. */
+    val code: Int = 0,
 
     // ── Avatar ────────────────────────────────────────────────────────────────
     val avatar: String = "player_icon_1",

@@ -33,7 +33,7 @@ private val PsTextMuted   = Color(0xFF7A6E5F)
 fun ProfileSetupScreen(onDone: () -> Unit) {
     var name by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
-    val canConfirm = name.trim().length in 2..16
+    val canConfirm = name.trim().length in PlayerProfileManager.NAME_LENGTH
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 

@@ -42,15 +42,15 @@ function buildAdminHtml(d) {
   const onlineList = [...d.online.values()];
   // hráči z žebříčku + připojení, kteří ještě nehráli (jde je zabanovat)
   const rows = [...d.players];
-  for (const o of onlineList) if (!o.deviceId || !rows.some(p => p.deviceId === o.deviceId)) rows.unshift({ deviceId: o.deviceId || '', name: o.name, lastSeen: null, modes: {}, onlyOnline: true });
-  const shown = rows.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.deviceId).toLowerCase().includes(q)).slice(0, 300);
+  for (const o of onlineList) if (!o.deviceId || !rows.some(p => p.deviceId === o.deviceId)) rows.unshift({ deviceId: o.deviceId || '', code: o.code, name: o.name, lastSeen: null, modes: {}, onlyOnline: true });
+  const shown = rows.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.deviceId).toLowerCase().includes(q) || (p.code && ('#' + p.code).includes(q))).slice(0, 300);
 
   const playerRows = shown.map(p => {
     const on = onlineList.find(o => (p.deviceId && o.deviceId === p.deviceId) || (!p.deviceId && o.name === p.name));
     const ban = d.findBan(p.deviceId, p.name);
     return `<tr>
-      <td><b>${esc(p.name)}</b> ${on ? `<span class="on">● online${on.gameId ? ' (hraje)' : ''}</span>` : ''} ${ban ? '<span class="ban">ZABANOVÁN</span>' : ''}
-        <div class="muted" title="${esc(p.deviceId)}">${esc(p.deviceId ? p.deviceId.slice(0, 12) + '…' : 'bez zařízení')}</div></td>
+      <td><b>${esc(p.name)}</b> ${p.code ? `<span class="muted">#${p.code}</span>` : ''} ${on ? `<span class="on">● online${on.gameId ? ' (hraje)' : ''}</span>` : ''} ${ban ? '<span class="ban">ZABANOVÁN</span>' : ''}
+        <div class="muted" title="${esc(p.deviceId)}">${esc(p.deviceId || 'bez zařízení')}</div></td>
       <td>${modeCell(p.modes.normal)}</td><td>${modeCell(p.modes.super_random)}</td>
       <td class="muted">${p.lastSeen ? esc(fmt(Date.parse(p.lastSeen))) : (p.onlyOnline ? 'jen online' : '—')}</td>
       <td>
@@ -96,10 +96,10 @@ ${d.ok ? `<p class="ok">${esc(d.ok)}</p>` : ''}${d.err ? `<p class="err">${esc(d
 <h2>🚫 Bany (${d.bans.length})</h2>
 ${d.bans.length ? `<table><tr><th>Hráč</th><th>Důvod</th><th>Od</th><th>Do</th><th></th></tr>${banRows}</table>` : '<div class="box muted">Nikdo není zabanovaný.</div>'}
 <form class="inline box" method="post" action="/admin/action"><input type="hidden" name="action" value="ban">
-  Ban podle přezdívky: <input name="name" size="14" placeholder="přezdívka"> <input name="reason" size="16" placeholder="důvod"> <input name="days" size="8" placeholder="dní"><button>Ban</button></form>
+  Ban podle kódu: <input name="name" size="14" placeholder="#4821"> <input name="reason" size="16" placeholder="důvod"> <input name="days" size="8" placeholder="dní"><button>Ban</button></form>
 
 <h2>👥 Hráči (${d.players.length} v žebříčku, ${onlineList.length} online)</h2>
-<form method="get" action="/admin" class="inline"><input name="q" value="${esc(d.q || '')}" placeholder="hledat jméno nebo zařízení" size="30"><button>Hledat</button></form>
+<form method="get" action="/admin" class="inline"><input name="q" value="${esc(d.q || '')}" placeholder="hledat jméno, #kód nebo ID" size="30"><button>Hledat</button></form>
 <table><tr><th>Hráč</th><th>Constructed</th><th>Super náhodný</th><th>Naposledy</th><th>Akce</th></tr>${playerRows}</table>
 ${rows.length > shown.length ? `<p class="muted">Zobrazeno ${shown.length} z ${rows.length} – zúž hledání.</p>` : ''}
 `);
@@ -114,7 +114,7 @@ function buildSeasonHtml(s, seasons) {
   for (const [mode, list] of Object.entries(s.leaderboards || {})) {
     if (!list.length) continue;
     body += `<h2>${esc(labels[mode] || mode)}</h2><table><tr><th>#</th><th>Hráč</th><th>Rating</th><th>W</th><th>L</th><th>Her</th></tr>` +
-      list.slice(0, 100).map(p => `<tr><td>${p.rank}</td><td>${esc(p.name)}</td><td><b>${p.rating}</b></td><td>${p.wins}</td><td>${p.losses}</td><td>${p.games}</td></tr>`).join('') + '</table>';
+      list.slice(0, 100).map(p => `<tr><td>${p.rank}</td><td>${esc(p.name)}${p.code ? ` <span class="muted">#${p.code}</span>` : ''}</td><td><b>${p.rating}</b></td><td>${p.wins}</td><td>${p.losses}</td><td>${p.games}</td></tr>`).join('') + '</table>';
   }
   return page(`Termiti – sezóna ${s.season}`, body);
 }

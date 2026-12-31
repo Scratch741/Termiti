@@ -41,6 +41,17 @@ object PlayerProfileManager {
         prefs?.edit()?.putString(KEY_PROFILE, toJson(profile))?.apply()
     }
 
+    /** Pravidla pro přezdívku – stejná při založení profilu i při změně. */
+    val NAME_LENGTH = 2..16
+
+    fun rename(name: String): Boolean {
+        val p = _profile ?: return false
+        val n = name.trim()
+        if (n.length !in NAME_LENGTH) return false
+        if (n != p.name) save(p.copy(name = n))
+        return true
+    }
+
     // ── Odměny ───────────────────────────────────────────────────────────────
 
     /**

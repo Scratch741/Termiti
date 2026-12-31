@@ -4098,3 +4098,15 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 - `JOIN` carries a one-time `authCode`; the server exchanges it at Google, reads the Play Games player id and uses `g:<player id>` as the player key (ratings, bans, reconnect). `WELCOME` returns a signed 12-hour pass (`auth`) for reconnects.
 - Off until `data/google_secret.txt` exists on the server, so deploying it alone changes nothing. Setup in [[systems/online-accounts]].
 - 4 new server tests (58 in total). Not yet tried against the real Google.
+
+## [2026-12-31] test | Google account check confirmed on the live server
+- Server rejects a missing and a made-up code. A Constructed match between the Play build (Google account) and `tools/ai/bot.js` (exempt device) finished without errors; the player's rating was saved under a `g:` id.
+- The bot needs `BOT_ID` with an id listed in `test_devices.txt`; its default id is public in the repo and must not be exempted.
+
+## [2026-12-31] feature | Free nicknames and fixed player codes (0.12.7)
+- The nickname is display only: it can be changed in the profile at any time and need not be unique. The server no longer looks up anyone by nickname (reconnect, second connection, bans with an id).
+- `server/game/Players.js`: unique code per account (`data/players.json`), nickname filter (built-in list + optional `data/bad_names.txt`). Code is sent in `WELCOME`, shown in the profile, leaderboard and `/admin`; bans can be given by code.
+- Same account on two devices: the older connection gets `REPLACED` and closes with 1000, so the devices do not kick each other in a loop.
+- Old improper names show as "Hráč" in the leaderboard. 5 new server tests (63 in total). See [[systems/online-accounts]].
+- The filter also uses whole words from `server/game/bad_words.txt` (LDNOOBW cs + en, CC BY 4.0, about 390 entries after leaving out common words).
+- Proposal only, not in the game: friends list and match invitation (`design/pratele/navrh.html`). Decided with the user: friends by code, chat later and only after an encrypted connection.
