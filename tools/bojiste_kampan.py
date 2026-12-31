@@ -8,8 +8,9 @@ sys.argv = _a
 from PIL import Image, ImageDraw, ImageFont
 KT = open(h.ROOT + '/app/src/main/java/com/example/termiti/CastleSeat.kt', encoding='utf-8').read()
 ZAKLAD = {v: k for k, v in h.SUF.items()}
-HRAD = dict(thodos='player_4', thodos_pobrezi='player_4', ledovy_dul='hory', temny_les='baziny', katakomby='baziny', ritual='baziny', permafrost='hory', podledem='hory', winter='hory', dominor='hory', ruiny='hory', orci_tabor='hory',
-            peklo='drak', trun='gehenna', gehenna='gehenna', sin='gehenna', jeskyne='gehenna', kasadya='gehenna', kanaly='gehenna', dul='gehenna', shadowbeast='gehenna')
+HRAD = dict(thodos='player_33', thodos_noc='player_31', thodos_tabor='player_4', thodos_jeskyne='player_28', temny_les='baziny', swamp='baziny', studna='baziny', ritual='player_15', katakomby='player_15',
+            permafrost='player_20', ledovy_dul='player_20', podledem='player_20', dominor='hory', orci_tabor='hory', ruiny='player_14', vulcan='player_12', draunn='player_33', draunn_puklina='player_3', exatram='player_29',
+            komnaty='player_34', peklo='drak', trun='gehenna', gehenna='gehenna', dul='player_16', kanaly='player_24', jeskyne='player_15', kasadya='gehenna', sin='player_22', shadowbeast='player_18')
 S = dict(h.sets); HRAC = ['castle_player_12', 'castle_player_10', 'castle_player_3', 'castle_player_15', 'castle_player_24']
 def slozit(i, a):
     k, _, f = a.partition('='); sc = 'castle_background_' + k

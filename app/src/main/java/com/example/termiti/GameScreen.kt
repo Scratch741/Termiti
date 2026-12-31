@@ -96,6 +96,8 @@ fun GameScreen(
     val baseOpponent         by viewModel.activeCampaignOpponent
     // Druhá fáze bosse má vlastní portrét
     val campaignOpponent = baseOpponent?.let { o -> BOSS_RISES[o.id]?.takeIf { viewModel.gameState.value.aiState.risen }?.let { o.copy(cardArt = it.portrait) } ?: o }
+        // Postava v kápi = ty sám: má tvůj hrad, hradbu i prapor (rub karet viz oppCardBack)
+        ?.let { o -> if (o.id == "dwf_hooded") o.copy(aiCastleSkin = playerCastleSet().castle, aiWallSkin = playerCastleSet().wall, aiBannerSkin = playerBannerSkin()) else o }
     // Tutoriál: aktuální krok skriptu, co má svítit a která karta v ruce je na řadě
     val tutorialActive       by viewModel.tutorialActive
     val tutorialStepIndex    by viewModel.tutorialStep
@@ -231,7 +233,7 @@ fun GameScreen(
         }
         val handOwner = if (viewingOppHand) state.aiState else state.playerState
         val handOpp   = if (viewingOppHand) state.playerState else state.aiState
-        val oppCardBack = campaignOpponent?.let { cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value
+        val oppCardBack = campaignOpponent?.let { if (it.id == "dwf_hooded") playerCardBackResId() else cardBackSkinDrawable(it.aiCardBackSkin) } ?: viewModel.opponentCardBackResId.value
         val bannerSeed = with(viewModel) { "${randomOpponentAvatar.value}${battleBackgroundResId.value}${opponentCastleResId.value}${opponentWallResId.value}${opponentCardBackResId.value}" }
         val oppBanner = remember(campaignOpponent, bannerSeed) { campaignOpponent?.aiBannerSkin ?: opponentBannerSkin(bannerSeed) }
         // Přiblížení ruky jako v HS: klepnutí na kartu ruku rozprostře a zvětší a klepnutou

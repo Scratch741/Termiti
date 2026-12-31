@@ -49,7 +49,7 @@ def tiles(src, prompt, denoise, dest, tmp):
 
 def main(i, desc):
     G = os.path.expanduser('~/Pictures/Generated/bojiste/' + i); os.makedirs(G, exist_ok=True)
-    src = f'app/src/main/res/drawable/{i}.webp'; p = desc + STYLE
+    src = f'app/src/main/res/drawable-nodpi/{i}.webp'; p = desc + STYLE
     a = f'{G}/a.png'
     if not os.path.exists(a): ups(src, a)
     for k, d in (('b', .28), ('c', .42)):

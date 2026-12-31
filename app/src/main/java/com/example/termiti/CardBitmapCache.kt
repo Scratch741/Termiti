@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
 /**
  * Zmenšené bitmapy pro dlaždice karet (Tvorba balíčku, obchod).
  *
- * Proč to existuje: obrázky leží v res/drawable/ bez hustotního kvalifikátoru, takže je
+ * Proč to existuje: obrázky ležely v res/drawable/ bez hustotního kvalifikátoru (od 2026-12-31 jsou v drawable-nodpi), takže je
  * Android bere jako mdpi a painterResource je dekóduje ZVĚTŠENÉ podle hustoty displeje.
  * Rám karty 800×1195 se na 3× telefonu dekóduje na 2400×3585 (~34 MB) a kreslí se do
  * dlaždice ~300×420 px. Navíc synchronně na UI vlákně pokaždé, když dlaždice vjede do

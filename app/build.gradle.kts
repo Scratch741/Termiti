@@ -29,8 +29,8 @@ android {
         targetSdk = 36
         // Verzování: versionName = SemVer (MAJOR.MINOR.PATCH), hra je v beta fázi (0.x).
         // versionCode MUSÍ růst o 1 při každém vydaném buildu (požadavek Androidu pro update).
-        versionCode = 52
-        versionName = "0.12.2"
+        versionCode = 53
+        versionName = "0.12.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -91,6 +91,11 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+// Testovací build jde nainstalovat i na Android 7 (Galaxy S8). Vydání pro Play zůstává od Androidu 8.
+androidComponents {
+    beforeVariants(selector().withBuildType("perf")) { it.minSdk = 24 }
 }
 
 tasks.withType<com.android.build.gradle.tasks.PackageApplication>().configureEach {

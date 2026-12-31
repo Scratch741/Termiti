@@ -22,10 +22,10 @@ All in `GoldenCard.kt`, enabled by `golden = true` in `CardPres` (copied to `Car
 - Wired into the three renderers: `CardViewTextured` (game, `GameCardView.kt`), `CardPreview` (album) and `FullCardPreview` (detail, `scale = 2.52`) in `DeckBuilderScreen.kt`.
 
 ### Level 2 – layered art (per card, manual)
-1. Characters: `comfy_remove_bg` on the finished 512×512 art → `res/drawable/art_<name>_fg.png` (transparent).
+1. Characters: `comfy_remove_bg` on the finished 512×512 art → `res/drawable-nodpi/art_<name>_fg.png` (transparent).
 2. Background without characters: `comfy_edit` (Qwen), `enhance` false, `output_size` 512x512, `count` 2:
    > Remove the <characters> completely, including <their magic/effects>, and fill the space with what is behind them: <ground/wall they stand on> and <sky>. Keep the <moon, bats, ruins…>, the exact composition, the dark teal and charcoal color palette and the painting style unchanged. No people.
-   → `res/drawable/art_<name>_bg.png`. **Do not use `comfy_inpaint`** for this: it repaints the ground (characters then float above a different floor) and leaves a dark halo of the mask.
+   → `res/drawable-nodpi/art_<name>_bg.png`. **Do not use `comfy_inpaint`** for this: it repaints the ground (characters then float above a different floor) and leaves a dark halo of the mask.
 3. Effects cut away with the background (glowing magic in hands) are drawn in code: `ArtLayers(bgResId, fgResId, glowX, glowY, glowRadius, glowColor)` – glow centre in fractions of the image (Upír: 0.54, 0.41, purple `0xFFB066FF`).
 4. `CardPresentation.kt`: `golden = true, artLayers = ArtLayers(R.drawable.art_<name>_bg, R.drawable.art_<name>_fg, …)`; `artResId` stays the normal art (thumbnails, server).
 5. `GoldenLayeredArt` draws bg (scale 1.07, slight vertical counter-move) → glow (`BlendMode.Plus`, pulsing) → fg (hover), using the same `artModifier` / `artAlignment` as the normal art.

@@ -2,7 +2,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 
-D = 'C:/Users/Scratch/AndroidStudioProjects/Termiti/app/src/main/res/drawable/'
+D = 'C:/Users/Scratch/AndroidStudioProjects/Termiti/app/src/main/res/drawable-nodpi/'
 G = 'C:/Users/Scratch/Pictures/Generated/ui/menu/'
 S = 'C:/Users/Scratch/AppData/Local/Temp/claude/ea80e39437178693/c6655303-cca4-4e10-a4b0-2c34c7a925eb/scratchpad/'
 

@@ -1,0 +1,50 @@
+[
+ {
+  "art": "svet_zapad",
+  "title": "Svet zapad",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "cut": false,
+  "prompt": "Painted fantasy world map seen from high above at a slanted bird's eye view, dark sea along the whole bottom edge, dark mountains and night clouds along the top edge. The left third is open sea with one small rocky island: a tiny fishing village with a wooden pier and a sailing ship moored at it, and on the island's other shore a big broken shipwreck lying on the rocks. In the middle on the mainland coast a harbour town with stone houses, long wooden piers and sailing ships, and a big dark old forest right behind the town. Above the forest at the top a frozen desert: snow covered sand dunes with frozen palm trees. On the right side a huge unbroken wall of high steep rocky mountains cuts the land off, with only one narrow snowy gorge leading through it from the frozen desert to a great stone city carved into a mountain at the right edge. All landmarks are clearly separated with open land between them, spread evenly from the left edge to the right edge, small in the landscape and easy to recognize, connected by thin winding paths. No people, no text, no letters, no labels, no border, no frame. Dark fantasy oil painting with visible painterly brushwork, dramatic light."
+ },
+ {
+  "art": "svet_stred",
+  "title": "Svet stred",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "cut": false,
+  "prompt": "Painted fantasy world map seen from high above at a slanted bird's eye view, dark sea along the whole bottom edge, dark mountains and night clouds along the top edge. From the left: a small coastal town with red roofed houses, a white lighthouse, a windmill, wooden piers with sailing ships and apple orchards around it; then a small old graveyard with a tall round stone ring portal glowing with violet light; in the middle, dominating the whole picture, an enormous magnificent castle of magic with many tall pointed towers, a huge dome and violet glowing windows on a wide hill; then on the right a very large walled royal city with hundreds of houses, blue banners and a palace; and at the far right in dark cliffs above the city a lonely gloomy black stone keep overgrown with ivy, with red lit windows. All landmarks are clearly separated with open land between them, spread evenly from the left edge to the right edge, small in the landscape and easy to recognize, connected by thin winding paths. No people, no text, no letters, no labels, no border, no frame. Dark fantasy oil painting with visible painterly brushwork, dramatic light."
+ },
+ {
+  "art": "svet_vychod",
+  "title": "Svet vychod",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "cut": false,
+  "prompt": "Painted fantasy world map seen from high above at a slanted bird's eye view, dark sea along the whole bottom edge, dark mountains and night clouds along the top edge. The left third is a scorched dark red wasteland with a big erupting red volcano, rivers of lava, burning dead trees, and a small black temple whose four giant curved black claws hold a big glowing green crystal above a deep glowing hole in the ground; a deep black chasm separates this wasteland from the rest of the land. In the middle a very large crowded medieval city with a round stone wall, hundreds of roofs and green mist from its sewers. On the right a harbour town below a castle on a rock, with ships at the piers, wide golden wheat fields and a windmill; next to the fields in dark rocks an old black gothic church with huge wooden doors. At the far right edge on a lonely cape a violet swirling portal with lightning. All landmarks are clearly separated with open land between them, spread evenly from the left edge to the right edge, small in the landscape and easy to recognize, connected by thin winding paths. No people, no text, no letters, no labels, no border, no frame. Dark fantasy oil painting with visible painterly brushwork, dramatic light."
+ }
+]

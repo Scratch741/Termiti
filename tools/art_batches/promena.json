@@ -1,0 +1,34 @@
+[
+ {
+  "art": "pribeh_promena_a",
+  "title": "Promena",
+  "count": 3,
+  "size": [
+   1344,
+   768
+  ],
+  "aspect": "16:9 (Widescreen)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "cut": false,
+  "prompt": "A lone hooded mage in a plain intact black hooded cloak stands on a dark sandy sea shore at night, seen from the front, arms spread wide open with open palms, the face completely hidden in black shadow of the hood, no eyes visible. From the whole stormy sky above the sea a huge funnel of black smoke and dark violet lightning pours down into the mage's chest. Behind the mage dark waves and small burning villages on the far coast whose fires are going out. The mage stands in the upper middle of the picture, the head in the upper third, empty dark sand at the bottom. Palette: deep grey blue, black, violet, small orange fires. Wide cinematic scene, dark fantasy oil painting with visible painterly brushwork, dramatic light, no text, no border, no frame."
+ },
+ {
+  "art": "pribeh_promena_b",
+  "title": "Promena",
+  "count": 3,
+  "size": [
+   1344,
+   768
+  ],
+  "aspect": "16:9 (Widescreen)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "cut": false,
+  "prompt": "Seen from behind and slightly below: a lone mage in a plain black hooded cloak stands on a dark sandy sea shore at night, arms spread wide open. From the whole stormy sky a huge whirling funnel of black smoke and dark violet lightning is drawn down into the mage, the cloak whips in the wind. Dark waves, distant burning coast, the first calm stars at the edge of the sky. The mage stands in the upper middle of the picture, the head in the upper third, empty dark sand at the bottom. Palette: deep grey blue, black, violet, small orange fires. Wide cinematic scene, dark fantasy oil painting with visible painterly brushwork, dramatic light, no text, no border, no frame."
+ }
+]

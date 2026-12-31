@@ -1,7 +1,7 @@
 """Nasadí krvavé prapory z 24. 12. 2026 (ComfyUI krea, Pictures/Generated/ui/skiny) → res/drawable. Spouštět z kořene repa."""
 import os, cv2, numpy as np
 from PIL import Image
-S = os.path.expanduser('~/Pictures/Generated/ui/skiny').replace(os.sep, '/'); D = 'app/src/main/res/drawable'
+S = os.path.expanduser('~/Pictures/Generated/ui/skiny').replace(os.sep, '/'); D = 'app/src/main/res/drawable-nodpi'
 # id praporu: soubor
 BAN = {'axes': 'axes_v2', 'sword': 'bloodsword_v2', 'bloodhand': 'bloodhand_v2', 'executioner': 'executioner_v1', 'chalice': 'chalice_v2',
        'swords': 'swords_v1', 'redsword': 'bloodsword2_v1', 'deathhead': 'executioner2_v1'}

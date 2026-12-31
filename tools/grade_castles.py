@@ -18,7 +18,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'tools', 'castle_src')
-RES = os.path.join(ROOT, 'app', 'src', 'main', 'res', 'drawable')
+RES = os.path.join(ROOT, 'app', 'src', 'main', 'res', 'drawable-nodpi')
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 OUT = args[0] if args else RES
 STATS = '--stats' in sys.argv

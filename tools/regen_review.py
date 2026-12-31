@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEN = os.path.expanduser('~/Pictures/Generated/karty')
-DRAW = os.path.join(ROOT, 'app/src/main/res/drawable')
+DRAW = os.path.join(ROOT, 'app/src/main/res/drawable-nodpi')
 OUT = os.path.join(ROOT, 'design/regen')
 
 

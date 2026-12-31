@@ -6,7 +6,7 @@ do smyčky 64 snímků: avatar_N_ohen.webp = mřížka 8×8. Obrázky bez namalo
 import sys
 import cv2, numpy as np
 from PIL import Image
-R = 'app/src/main/res/drawable/player_icon_%d.webp'; D = 'app/src/main/res/drawable-nodpi/'
+R = 'app/src/main/res/drawable-nodpi/player_icon_%d.webp'; D = 'app/src/main/res/drawable-nodpi/'
 src = lambda n: np.array(Image.open(R % n).convert('RGB')).astype('float32')
 r_ = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
 hladce = lambda v, a, b: (lambda q: q * q * (3 - 2 * q))(r_(v, a, b))

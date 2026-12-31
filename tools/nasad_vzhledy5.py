@@ -1,7 +1,7 @@
 """Nasadí vzhledy z 23. 12. 2026 (dávka vzhledy5): 6 praporů a 6 profilovek → res/drawable. Spouštět z kořene repa."""
 import os, cv2, numpy as np
 from PIL import Image
-S = os.path.expanduser('~/Pictures/Generated/ui/skiny').replace(os.sep, '/'); D = 'app/src/main/res/drawable'
+S = os.path.expanduser('~/Pictures/Generated/ui/skiny').replace(os.sep, '/'); D = 'app/src/main/res/drawable-nodpi'
 BAN = {'spider': 1, 'storm': 2, 'boar': 1, 'hourglass': 2, 'frost': 2, 'scorpion': 2}
 # zbytky světlého pozadí v dírách látky: oblast (podíl výřezu), kde se světlé nebarevné pixely zprůhlední
 CISTIT = {'spider': (.45, .70, .82, .82), 'hourglass': (.38, 0, .62, .075)}

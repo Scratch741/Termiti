@@ -12,7 +12,7 @@ B = dict(axes=(88, 224, 430), bear=(76, 260, 318), black=(120, 248, 335), bloodh
          storm=(62, 312, 378, .87, 18, 202, 13, 212), sword=(50, 360, 396, .8, 80, 174, 46, 204), swords=(64, 278, 352), tower=(94, 234, 345))
 for n, q in B.items():
     t, b, v = q[:3]; s, l, r, xl, xr = q[3:] if len(q) > 3 else (1., 100, 156, 40, 216)
-    p = f'app/src/main/res/drawable/arena_banner_{n}.webp'; o = f'design/prapory_puvodni/arena_banner_{n}.png'
+    p = f'app/src/main/res/drawable-nodpi/arena_banner_{n}.webp'; o = f'design/prapory_puvodni/arena_banner_{n}.png'
     im = Image.open(o if os.path.exists(o) else io.BytesIO(subprocess.check_output(['git', 'show', f'{REV}:{p}']))).convert('RGBA'); a = np.asarray(im).astype('float32')
     h, w = a.shape[:2]; b2 = TOP + (b - t) * s; v2 = max(v, b2 + GAP); Y = np.arange(h); X = np.arange(w)
     ys = np.interp(Y, [0, ROD, TOP - 2, b2 + 2, v2, h], [0, ROD, t - 2, b + 2, v, h]); c = (l + r) / 2

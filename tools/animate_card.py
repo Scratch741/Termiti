@@ -6,7 +6,7 @@ Postup a doporučení ve wiki/systems/card-animation.md.
   python tools/animate_card.py art_drak "..." --frames 33 --seed 7 --count 2
   python tools/animate_card.py cesta/k/obrazku.png "..." --mode free
 
-  art = název drawable (app/src/main/res/drawable/<art>.webp) nebo cesta k obrázku.
+  art = název drawable (app/src/main/res/drawable-nodpi/<art>.webp) nebo cesta k obrázku.
   Výstup: ~/Pictures/Generated/animace/<art>/<art>_s<seed>.webp (animovaný WebP),
   syrový výstup ComfyUI v <art>/_tmp/.
 
@@ -29,7 +29,7 @@ import argparse, json, os, random, sys, time, uuid, urllib.request
 
 HOST = os.environ.get('COMFY_HOST', 'http://192.168.125.140:8188')
 ROOT = os.getcwd()
-DRAWABLE = os.path.join(ROOT, 'app/src/main/res/drawable')
+DRAWABLE = os.path.join(ROOT, 'app/src/main/res/drawable-nodpi')
 OUT = os.path.expanduser('~/Pictures/Generated/animace')
 
 HIGH = 'Wan2.2/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors'

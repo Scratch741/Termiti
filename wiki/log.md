@@ -3803,3 +3803,231 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 - Opraveny nejasné věty (`tools/art_batches/revize/texty_chatgpt2.json`), hlavně kdo co dělá a koho se věta týká.
 - Časová osa: Tarkana vyloučili za portál do Exatramu ještě jako žáka, tedy dřív, než pomohl uvěznit Sinistera.
+
+## [2026-12-30] update | Výsledek kampaně a úvod před bojem bez posuvníku
+
+- `StoryText` (`CampaignIntro.kt`) zmenší písmo ze 14 sp, dokud se text nevejde celý; posuvník zmizel na výsledku i v úvodu.
+- Výsledek (`CampaignResultScreen.kt`): širší deska, jméno s podtitulem a odměna každé na jednom řádku.
+
+## [2026-12-30] update | Zlatá mísa pálí
+
+- Podle autora mísa lehce pálí do rukou (dřív studila). Že Kněze nepálí, je naše doplnění. Úloha `texty_misa_pali.json`.
+
+## [2026-12-30] update | Thodos: hrady a bojiště, opravy obrazů, příběh v odstavcích
+
+- Goblinní tábor jako hrad mají jen goblini. Bash: `castle_player_28`, Domobrana: `castle_player_33`, Kněz: `castle_player_31`; každý má vlastní hradbu, rub karet i prapor.
+- Nová bojiště `castle_background_thodos_tabor` (goblini) a `castle_background_thodos_jeskyne` (Bash), dávka `bojiste_thodos4.json`; `castle_background_thodos_pobrezi` smazáno.
+- Přemalováno: ruce u smaragdu (`mezihra_emerald_dlan`), odplutí z Thodosu (`mezihra_odplouva`: přirozený ostrov, málo střepů), druidi (`mezihra_druidi_dlan`: navíc ruce a hole).
+- Draga: démon Sinisterovi položí ruku na záda a něco mu udělá; před smrtí Sinister řekne, že pečeť prolomil a Baal ji opravil (podle předlohy).
+- Texty příběhu jsou bez zalomení řádků, každá stránka je jeden odstavec (`texty_odstavce.json`). „Tma do dlaně“ u druidů, Tarkana, Rahovartha a Proroka řečena jednodušeji (`texty_tma.json`).
+
+## [2026-12-30] update | Noční kontrola kampaně: hrady, bojiště, obrazy, texty
+
+- Sedm agentů prošlo všech 248 obrazů, texty a hrady 76 soupeřů; opravy dělány na jednom místě.
+- **Hrady podle soupeřů** (`CampaignData.kt`): dřív měly `castle_citadela` čtyři lokace, `castle_hory` a `castle_baziny` dvě. Teď má každá lokace vlastní tvář, viz tabulka v `systems/campaign.md`. Postava v kápi (`dwf_hooded`) má hrad, hradbu, prapor i rub karet hráče (`GameScreen.kt`).
+- **Nová bojiště** (`bojiste_noc.json`, `_noc2`, `_noc3`): trůn, Exatram, Dominor, hřbitov Nekromancera, Měsíční studna, dvůr Drakharu, Drakhar, zmrzlá poušť, katakomby, jeskyně Shadowsoula, Draunn, Komnaty zla, Síň smrti a noční Thodos (`thodos_noc`, Kněz). Vize ohnivého světa má `vulcan`, Kukudrap a Hrdlořez `swamp`.
+- **Přemalované obrazy**: `tools/art_batches/revize/noc_1.json` až `noc_6.json` (prsty a ruce navíc, věci ve vzduchu, obraz proti textu). Nový obraz `mezihra_draga_2`: démon s rukou na Sinisterových zádech.
+- **Texty** (`texty_noc.json`, `texty_noc_draga.json`): jasný mluvčí, dvě řeči za sebou spojené, Rahovarth moc nejdřív dostal a pak ji tajně bral dál, první svět shořel, protože moc nikdo neunesl.
+
+## [2026-12-30] ai | Trénink do kroku 500 a srovnání
+- 12 hodin tréninku na Doom a Server; nová síť vyhrává nad `hry303` 51 až 52 % her. Zabalena do aplikace jako `hry454.json` + `kritik454.json`, viz `systems/ai-training.md`.
+
+## [2026-12-30] ui | Obrazovka po prohře v kampani
+- Místo prázdné desky hláška soupeře, důvod prohry, kolo a dva ukazatele hradů; portrét má stejný rám jako jinde. Remíza má vlastní nadpis.
+
+## [2026-12-30] story | Druhý posudek ChatGPT (7/10)
+- 29 drobných oprav jasnosti (`texty_gpt3.json`). Nepřevzaty rady, které mění děj nebo rozhodnutí autora (DIE KID, „půjčujem“, znamení bere vzpomínky) a vysvětlují pointy.
+
+## [2026-12-30] story | Tempo Drakharu a Komnat zla
+- Nová mezihra `sesit` po Stínu zla (5. z 8 soupeřů): Tarkan pozná v sešitě cizí písmo. Dozvuk: Orochi (zelené oči v noci), `chlapci`, `prosba` (písmo bylo Baalovo). Souhlas uživatele 2026-12-30.
+
+## [2026-12-30] story | Druhý názor přes Codex (Astra 6.3)
+- `sesit`: Tarkan už neslibuje pátrání, které nikdy nepřijde; `chlapci`: hrdina závěr jen naznačí.
+
+## [2026-12-30] ai | Kontrola tréninku a příběhu od ChatGPT (Astra 6.3)
+- `tools/chatgpt.py`: pošle zadání (a obrázky) přes Codex CLI, odpověď uloží do souboru.
+- `rada.js`: stejná karta už není mezi možnými tahy dvakrát (dřív 1,4 % rozhodnutí); `site.js` přegenerován.
+- Příběh, 18 míst + epilog 3 a 4: hrdina spálí obě kouzla z Bratrova sešitu (MALÉ DVEŘE mu dřív zůstalo), princ odpoví na slib králi („Už to nebolí“), pečeť je na Sinisterových zádech, jasnější věty.
+
+## [2026-12-30] ai | Trénink rovnoměrně ve třech režimech
+- `gen.js … vse … hry`: třetina her stejný balíček, třetina Super náhodný, třetina balíček s kartami po jednom kuse (dřív náhodné balíčky, půlka Super). Výpis `rez` = počty her.
+- `ENT` 0,002 → 0,005 (víc zkoušení). Obě změny naráz, takže se nepozná, která pomohla.
+- Obrázky od ChatGPT se nepoužijí, styl je hrubší než náš; zůstává ComfyUI.
+
+## [2026-12-30] art | Karta Goblina Krále a úpravy obrazů přes ChatGPT
+- `goblin_kral.webp` nově (Qwen, `revize/goblin_kral_karta.json`): kormidlo, jen levá bota.
+- `sc_lucifer_skvrna` (koruna jako v `sc_lucifer_1`) a `castle_background_ritual` (menší náhrobky): úprava od ChatGPT, vlepené jen změněné místo (`tools/vlepit.py`).
+
+## [2026-12-30] ui | Karta soupeře bez štítku BOSS
+- `CampaignLocationScreen.kt`: hlavního soupeře značí legendární rám a červené číslo.
+
+## [2026-12-30] art | Bashova ruka se smaragdem
+- `mezihra_emerald_dlan`: úprava od ChatGPT, verzi vybral uživatel; ruka hrdiny je pryč, Bash má ovázané předloktí. `thodos_bash`: odstraněný falešný podpis.
+- Poučení: u rukou počítat prsty a zkontrolovat, že při dlani nahoru nejsou vidět nehty.
+
+## [2026-12-30] story | Kontrola celého příběhu 22 rolemi ChatGPT
+- Dramaturg 8/10; nálezy ověřené proti textu a obrazům, převzaté jen potvrzené. Texty: `revize/texty_astra3.json`, `texty_astra4.json` a tři hlášky v `repliky_boje.txt`.
+- 15 obrazů upravil ChatGPT (`revize/astra_upravy.json`, nový nástroj `tools/astra_upravy.py`), vlepené jen změněné místo (`tools/vlepit.py`).
+- Odmítnuto: lebka místo rohaté podoby Rahovartha v Gehenně (proměna je v textu), nápisy v obrazech (hra je dvojjazyčná).
+- Návrhy na změnu děje čekají na autora.
+
+## [2026-12-30] story | Rozhodnutí autora po kontrole: dvoje hodiny, Tarkan uprostřed Kerningu
+- Cesta v čase chce dvoje hodiny, v této časové ose se našly jen jedny: `portal`, `elmor` (nově 3 stránky), `oko`, epilog 2; do `mezihra_vzpominka` dvoje malé a různé hodiny podle autora: zlaté kapesní a přesýpací (`revize/astra_hodiny.json`).
+- `tarkan` přesunutý za Hniláka (nově 4 stránky, první s čističem kanálů), `windfall` navazuje setkáním s Tarkanem. Sethův vzkaz v `hlas`. Hrdlořez: řečeno, kam hrdina jde.
+- Texty: `revize/texty_autor5.json`, `texty_autor6.json`; pět rozporů po změnách našel ChatGPT, všechny opravené.
+
+## [2026-12-30] story | Baalova pečeť je moc silná
+- Podle autora: `prosba`, `hlas`, `tarkan`, `zrada` (`revize/texty_autor7.json`). Slib „zlomit pečeť“ a výmluva se zámkem jsou pryč.
+
+## [2026-12-30] ui | Oživená bojiště kampaně
+- `BattlefieldFx.kt` + data `assets/bojiste_fx.json` (co se kde hýbe, souřadnice 1200×400); místa v 29 malbách změřil ChatGPT, déšť, část blesků a trávu jsme doplnili sami.
+- Náhled bez telefonu: `tools/bojiste_fx.py` (kontrola, body, snimky, video) počítá stejné vzorce. Měřeno na S23 (perf, Goblin Král, `thodos_tabor` = nejdražší scéna, klid bez zahrané karty, 10× 9 s): ~120 snímků/s, 0 zaseknutých, medián 13 ms, 99. percentil 15 ms, GPU 6 ms. Tablet neměřený.
+
+## [2026-12-30] ui | Ladicí přehrávač cutscén
+- `CutsceneDebug.kt`, Profil → Debug → „Projít všechny cutscény“: číslo stránky, zdroj a jméno obrazu, skok o 10, pamatuje si místo.
+- Uživatel odkazuje číslem; dohledání: `python -X utf8 tools/cutscena.py <číslo>…` (stejné pořadí jako `allCutscenes`).
+- Desky s textem před bojem a po výhře mají číslo předchozího obrazu a písmeno (8a, 8b); `CampaignIntro` a `CampaignResultScreen` mají pro ně parametr `preview`, který nic nezapisuje.
+
+## [2026-12-30] art | Opravy cutscén podle čísel (2, 5, 6, 8, 10, 14)
+- 2: přirozeně ležící ruka hráče. 5 a 14: dlaň se znamením zvednutá, aby ji nezakryl text. 8: goblin přistižený ve stejném záběru jako 7, bez hráče. 10: stejný goblin jako na 9. 6: „zlatou rituální mísu“.
+- Zadání `tools/art_batches/revize/{ruka_goblini,dlan_knez,dlan_znameni,jejda,scout_bota}.json`, text `texty_autor8.json`.
+- 16 a 17: před jeskyní zůstal jediný táborák (`bash_ohne.json`).
+- Znamení v dlani = runa raidó (cesta) podle `pribeh_znameni`, na 5 a 14 stejná; kreslí ji `tools/runa_dlan.py` do čisté dlaně (`dlan_runa.json`). Žádná hvězda.
+- 20: Domobrana má normálně dlouhé paže a ukazuje na hráče (`domobrana_ruce.json`).
+- Druhá dávka připomínek (27–61): goblini Lapka a Hlídač; „tma“ jako síla v dlani = „temnota“; přidaná strana 4a s runou před Knězem (`ADDED` v `CutsceneDebug.kt`, `PRIDANE` v `tools/cutscena.py`); Imp pálí pro radost, ne za peníze; Damien: spálená zem místo lávy; Nightmare sídlí v katakombách pod Měsíční studnou; Kukudráp s dlouhým á, menší hlava a staré ruce.
+- Král zombií bez vtipu s čelistmi a bez jmen Shinta a Zage (karta B02 zůstala); Draga posunutá nad text; Strážce má malý modrý orb na podstavci; Lich chrání zmrzlý stromek; Okultistka bez visaček; dopis od Dragy je zapečetěný, pečeť zlomí až král Erwin; Mrazivý démon 59 a 60 ve stejném záběru jako 58.
+- Cesta k Prorokovi: žije v ruinách pod městem, vchod se zavalil, havíři se k nim prokopali z dolu.
+- Dominor (64–80): Obsidián drží oba kabáty, havíři jsou v obou obrazech stejní dva muži a krumpáč je o něj opřený; Vůdce orků nový (šedý, holohlavý, bílý otisk dlaně, slepé oko) i na portrétu, důl bez zlatých cihel; Lycosa nemluví; Prorok má fialové roucho s kápí (73, 222); dvojník na 77 a 78 ukazuje dlaň s runou.
+- Evelyn byla mocná čarodějka, její moc po smrti přešla na Sinistera a Baal si ho proto vybral (80, 167a).
+- Draunn: pod městem byli zavření netvoři, ne démoni (83, 87b, 93a, 207b, 244).
+- Draunn (84–93): Vlkodlak je lovec v podzemí bez jablek (nové obrazy i portrét), Zkažený → **Pečetník** bez vtipu s obědem a se správnými proporcemi, Hellscream → **Skalořev** (kamenná maska, jeho řev otevřel puklinu), Rahovarthův otisk má drápy (88, 207b, 244), Demor je netvor.
+- Exatram (94–102): pavučiny v domě, Tarkan nejdřív nevěří a ověří si to na svých hodinách (nová strana 96a), Banshee má opravený obličej, Doomguard je zlý lovec přeživších bez vtipu a Azazel jeho střelec.
+- Drakhar (108–125): zavřená brána, kostěné prsty učně, srozumitelná hodina u Spektrála, stejné dveře u Temného Strážce, nový Stín zla; přes den cvičili oba bratři, v noci Sinister sám.
+- Všech 25 obrazů bez textu má text; `tools/cutscena.py` bez textu hlásí chybějící.
+- Vlastní kontrola 126–260: židle zůstala i na 127, Hollow bez mizejícího štítu (176), stejná zeď s tvářemi (217), aréna Agarese stejná na 232 i 233, svíčky u Dagona (239); texty 122, 130, 165, 167 a 175a už neopakují nebo nepopírají, co je vidět.
+
+## [2026-12-30] balance | Lehčí kampaň
+- Soupeři kampaně zlehčeni (74 ze 76, beze změny Goblin Lapka a Shadowbeast): první půlka laděná proti balíčku Začátečník, druhá proti průměru šablon. Začátečník předtím po Thodosu skoro nevyhrával. Čísla a postup v [[systems/campaign]], nové měření `ENGINE_SIM_STARTER` a `campaignEase`.
+
+## [2026-12-30] balance | Nový Začátečník, tematické balíčky soupeřů, dřívější růst obtížnosti
+- `StarterDeck.kt`: −2 Průzkumník, −1 Rychlý útok, −1 Bojová taktika, +2 Strážní oheň, +2 Otrávený šíp. Uložený balíček shodný se starým složením se při načtení nahradí novým (`OLD_STARTER_DECK`), upravený zůstane.
+- Chyba z předchozího zlehčení: společná výplň dávala soupeřům Hlavu hydry, gobliny a ogry. Nově má každý soupeř vlastní výplň (`tools/kampan_motivy.json`), hlídá to `CampaignDataTest`.
+- Obtížnost roste od Draunnu (začátek druhé třetiny). Čísla v [[systems/campaign]].
+
+## [2026-12-30] feature | Přechod do další lokace
+- `CampaignTravel.kt`: `NextLocationButton` (výsledek po posledním soupeři i vyčištěná lokace) a `LocationTravelScreen` (propálení starého obrazu, číslo kapitoly, název, Vstoupit). Pořadí: mezihra staré lokace → přechod → úvod nové. Po Rahovarthovi se nenabízí, tam je epilog.
+
+## [2026-12-30] design | Návrhy obrazovky prohry
+- Tři náhledy v `design/prohra/` (A vítěz, B rozbitá brána, C po bitvě); A a C podle návrhu ChatGPT. Čeká na výběr autora, ve hře nic.
+
+## [2026-12-30] feature | Nová obrazovka prohry
+- Autor vybral návrh C: `CampaignDefeat.kt` – bojiště dané bitvy přes trosky vlastního hradu (`prohra_trosky.webp`, výřez `tools/prohra_trosky.py`), medailon a hláška soupeře, jeho hrad ve skutečném stupni poškození. Platí i pro remízu; `CampaignResultScreen` je teď jen výhra.
+
+## [2026-12-30] release | Verze 0.12.3
+- `versionCode` 53, CHANGELOG uzavřen pod 0.12.3. `PROTOCOL_VERSION` beze změny.
+
+## [2026-12-30] design | Návrhy nového písma místo Cinzelu
+- 12 variant ve skutečném menu (`design/pismo/claude.jpg`, `astra.jpg`), čeká na výběr autora. Vyřazeno kvůli chybějící češtině: Almendra, Almendra SC, Skranji.
+
+## [2026-12-30] fix | Znamení vždy v levé dlani
+- Kontrola všech 257 obrazů kampaně. Přemalováno: `uvod_thodos_4` (podle `mezihra_misa`), `uvod_les_2` (i ruka nejstaršího druida), `mezihra_druidi_dlan`, `mezihra_stiny`. Zrcadlově převráceno 8 obrazů, kde znamení bylo v pravé: `sc_v_kapi_1`, `sc_u_dwf_hooded_2/3`, `mezihra_tarkan_2/_dlan/_hodiny`, `mezihra_vrata`, `mezihra_hlas` (runa a ciferníky vráceny). Pravidlo v [[systems/story-canon]].
+
+## [2026-12-30] design | Druhé kolo písem, s texturou
+- Autor první kolo odmítl. 12 nových variant s materiálem uvnitř písmen: `design/pismo/claude2.jpg`, `astra2.jpg`, materiály `tools/art_batches/pismo_materialy.json`. Čeká na výběr.
+
+## [2026-12-30] tooling | Simulace kampaně s Mistrem
+- `ENGINE_SIM_MISTR=1`: za hráče hraje Mistr ze stejného balíku jako v telefonu (`tools/ai/mistr_radky.js`), soupeř zůstává na běžné AI. Autor chce takhle měřit vždy.
+
+## [2026-12-30] design | Návrh mapy kampaně s body a mlhou
+- Jen návrh v `design/mapa/` (Thodos na začátku, rozehraný a odkrytý, světová mapa); ve hře nic. Malby z ComfyUI: `tools/art_batches/mapa_navrh.json`.
+
+## [2026-12-30] feature | Malované mapy kampaně
+- Mapa světa a 13 map lokací místo dlaždic a řady karet soupeřů (`CampaignFogMap.kt`, `CampaignMapLayouts.kt`, `mapa_*.webp`, asi 1,8 MB). Mlha jen na mapě světa, v lokacích otazníky; přepínač v ladicím menu pro srovnání. Tři truhly se zlatem.
+- Malby z ComfyUI (`tools/art_batches/mapy_a–c.json`, širokoúhlé, `"aspect": "21:9 (Ultrawide)"`, pak 4x-UltraSharp). Pozor: bez `aspect` se maluje čtverec a okraje se oříznou. Kritika od Astry: fajfka místo přeškrtnutí, body vedle míst, ne přes ně.
+- Smazáno: karta soupeře a dlaždice lokace, 6 nepoužitých textů.
+
+## [2026-12-30] story | Proč démoni chtějí peklo z celého světa
+- Podle autora: viděli tolik zla, že už nepoznají čistou duši, a chtějí vyhladit všechno zlo. Změněno: mezihra `peklo` (3. obraz), Laciel před i po boji, Baal před bojem; doplněno Prorokovo varování hrdinovi.
+
+## [2026-12-30] art | Závěr kampaně: proměna a Sinisterovo tělo
+- `pribeh_promena` byl čtverec 496×496 roztažený přes celou šířku (jediný takový mezi celoobrazovkovými). Nový 1344×768 na pláži z předchozího obrazu, znamení jen v levé dlani.
+- `pribeh_synove` rozšířen nahoru (text zakrýval tělo), text nahoře na dva kroky: `campaignEpilogue4` a `4b`.
+- `CampaignStoryScreen`: strany se stejným obrazem za sebou = obraz stojí a mění se jen text. V přehledu cutscén mají písmeno (254, 254a), čísla se neposunula. `StoryPage.low` = výřez níž.
+
+## [2026-12-30] decision | Mapy lokací odloženy, karty soupeřů zpět
+- Autor: mapy lokací jsou proti příběhu velmi nepřesné, nejsou priorita. V lokacích jsou zase karty soupeřů, vlastní mapu má jen Jiná dimenze. Mapa světa s mlhou zůstává, ale i ona se bude opravovat.
+- Malby, rozvržení a kód s truhlami: `design/mapa/lokace/`. Smazány truhly a ladicí přepínač mlhy.
+
+## [2026-12-30] art | Široká mapa světa podle připomínek autora
+- Tři díly z ComfyUI (`tools/art_batches/svet_siroky.json`), spoje a vrak přes Qwen (`revize/svet_svy.json`, `svet_vrak.json`, `svet_ostrov.json`), dohromady `mapa_svet_1–3.webp` (asi 575 kB). Stará mapa v `design/mapa/stare/`.
+- `FogMap`: víc dílů malby, posun do stran, jména měst bez bodu, okno na opačné straně než bod, mlha jen přes viditelnou část.
+- Zeměpis zapsán v `systems/campaign.md`, sekce Maps.
+
+## [2026-12-30] ui | Mlha na mapě světa jen před hráčem
+- `FogLayer`: svět vlevo od nejdál došlého místa je celý čistý od shora dolů, dřív jen kroužky kolem bodů a cesty. Po dobytí všeho včetně Jiné dimenze (nebo s odemčenou kampaní) mlha zmizí úplně.
+
+## [2026-12-31] art | Skutečné cesty na mapě světa (úpravy od Astry)
+- Cesta lesem a přes pustinu, pozvolný sestup k Dominoru místo srázu, skalní hradba k moři mezi Ydrai a Dominorem (můj doplněk, jinak by šlo obejít pustinu), vesnička Elmor, menší portál, cesta ke Komnatám zla, dva visuté mosty přes propast u Gehenny, souvislá cesta až k poslednímu portálu. Useknutá loď u Thodosu pryč.
+- Zlatá čára zrušena: namalovaná cesta se jen rozsvítí, body trasy ji přesně sledují.
+
+## [2026-12-31] build | Testovací verze i pro Android 7
+- Build `perf` má minSdk 24 (`androidComponents.beforeVariants`), release zůstává na 26. `Haptics`: pod Androidem 8 starší vibrace podle vzoru bez síly, šimrání se vynechá.
+- `SoundManager`: pod Androidem 8 starší žádost o zvuk (`requestAudioFocus` s posluchačem), jinak hra na Androidu 7 spadla hned při startu. Adaptivní ikony přesunuty do `mipmap-anydpi-v26`.
+
+## [2026-12-31] art | Mapa světa: místa z příběhu
+- Podle autora domalováno (Astra, úpravy výřezů): Thodos kostelík, studna, jeskyně, stany goblinů; Temný les spáleniště, Měsíční studna, katakomby, chaloupka Kukudráp, hřbitov; Mrazivá pustina stan, ledový oltář, hrobka, ruina a srub, trochu sněhu na cestě; Dominor důl s obsidiánem, orčí tábor, jeskyně Lycosy; Draunn puklina; Gehenna tábor odboje, vchod do sopky, dům Rahovartha (rohy, jabloň – náš nápad); vstup do pekla má čtyři stejně velké drápy.
+- Exatram už nestojí na silnici: hřbitov má plot a bránu, portál je schovaný vzadu u moře. Síň smrti = vrata ve skále jako v mezihře `oko`, kostel zrušen.
+- Kroužky Thodos, Draunn a Exatram posunuty, aby nezakrývaly svá místa.
+
+## [2026-12-31] fix | Paměť na starém Androidu (pád na S8)
+- Všechny obrázky přesunuty z `res/drawable` do `res/drawable-nodpi` (zůstala jen `app_icon` a vektory). Do Androidu 8.1 systém obrázky bez kvalifikátoru zvětšoval podle displeje (na S8 3×, tedy 9× víc paměti: jedno pozadí 40–57 MB) a špatně řezal rohy rámů. Od Androidu 9 se nemění nic. Nástroje v `tools/` mají cesty opravené; nové obrázky patří vždy do `drawable-nodpi`.
+- `largeHeap` jen pod Androidem 8 (`@bool/velka_pamet`).
+
+## [2026-12-31] balance | Základní karty a Začátečník
+- Otrávený šíp (196) a Strážní oheň (160) jsou základní karty (`isBasic`).
+- Začátečník: −2 Mobilizace, +2 Zoufalý žold. Neupravené starší balíčky (`OLD_STARTER_DECKS`) se vymění samy. Začátek kampaně je třeba s novým balíčkem přeměřit.
+
+## [2026-12-31] story | Pekelná brána je stavba s krystalem
+- `brana` má dvě strany: nový `mezihra_brana_stavba` (stavba s krystalem a čtyřmi drápy jako na mapě) a předělaný `mezihra_brana_lava` (studna plná lávy uvnitř, mříž ve stěně u hladiny). Skok do lávy zůstal, je z předlohy.
+- `uvod_thodos_4`: znamení ukazuje hrdina na levé ruce (dřív vyrůstala levá dlaň z pravého ramene).
+
+## [2026-12-31] balance | Méně kradení magie na začátku
+- Goblin Lapka: Goblin 2 → 1, +1 Rabování (má jen 16 karet, dva goblini se točili stále dokola). Goblin Hlídač: Goblin 3 → 2, +1 Rabování, 2× Chaotický výměník → 2× Bojová taktika. Goblin Král beze změny (2 ze 30).
+
+## [2026-12-31] ui | Živá mapa světa
+- `MapFx.kt` + `assets/mapa_fx.json` (souřadnice v pixelech malby 5840×800): točící se mlýny (`mapa_lopatky.webp`, v malbě jsou mlýny bez lopatek), plyn nad Kerningem, tekoucí láva, odlesky na moři, ohně, fialová a rudá okna, maják, krystal, portál, mraky. Vzorce sdílí s bojišti (`BattlefieldFx.kt`, nové druhy `flow`, `gas`, `shine`, `beam`, `swirl`, `cloud`). Kreslí se jen viditelná část; při omezených animacích se mlýny netočí a zbytek zmizí.
+- Mapa: Síň smrti má menší vrata vytesaná ve skále a schody k cestě, u sopky stojí výheň místo gotického portálu, spáleniště v Temném lese žhne. Kroužek Thodosu je nad ostrovem, Temný les níž v lese.
+- Karta lokace „Za pekelnou bránou“ (`gehenna.webp`) = stavba s krystalem a čtyřmi drápy.
+
+## [2026-12-31] ui | Mapa světa: hýbe se malba, ptáci, Dominor
+- Světelné tečky na lávě, kulaté obláčky plynu a čárkové odlesky zrušeny. Nově `MapMotion.kt` + `tools/mapa_pohyb.py` → `assets/mapa_pohyb.bin`: malba se kreslí po trojúhelnících s posunutou texturou (tok ve dvou prolínaných kopiích, vítr s poryvy, vlajky, lodě). Od Androidu 10.
+- Láva překreslená Astrou, schody k Síni smrti užší, Dominor s popraškem sněhu a balistou jako na obrázku lokace.
+- Nové obrázky `mapa_racek`, `mapa_havran` (8 fází mávnutí), `mapa_dym`, `mapa_vlnka`; kouř z 32 komínů, racci u Draunnu, Windfallu, Ydrai a Thodosu, havrani u Komnat zla, hřbitova, Kerningu a v horách.
+
+## [2026-12-31] ui | Mapa světa: přiblížení, plynulí ptáci, nové obrázky lokací
+- `MapZoom.kt`: dva prsty přiblíží mapu až 2×, jeden prst ji pak posouvá všemi směry. Přiblížená mapa si načte viditelné díly ve dvojnásobném rozlišení (`mapa_svet_ostra_1..3`, jen silnější telefony); body se zvětšují jen o odmocninu.
+- Ptáci mají 32 fází mávnutí místo 8 (`tools/ptaci_faze.py`, mezifáze z optického toku; původních 8 je v `design/mapa/ptaci/`). Praporky vlají poloviční rychlostí.
+- Malba: menší balista na Dominoru, mezi mořem u Guardshiru a propastí skalní hřbet.
+- Obrázky lokací v kroužcích (`lokace_*`, nově i `lokace_portal`) přemalované podle mapy; `gehenna.webp` zůstal.
+
+## [2026-12-31] art | Mapa: Vševidoucí oko, trny v Gehenně, portál do Exatramu; bojiště v hlubinách pekla
+- Malba světa: v Gehenně velké zahnuté čedičové trny a na konci spodní cesty Vševidoucí oko (nízký zubatý kamenný prstenec s žhnoucí koulí, stejné jako v `mezihra_oko`). Portál na hřbitově u Elmoru je vyšší a zarostlý popínavou rostlinou. Podle toho i obrázky `lokace_gehenna` a `lokace_exatram`.
+- Oprava zdeformovaných domků: města se po dlaždicích 300×136 překreslují Astrou a do ostrých dílů mapy jdou ve skutečném dvojnásobném rozlišení.
+- Bojiště „Za pekelnou bránou“: `castle_background_gehenna` = jeskyně s lávopády, `castle_background_trun` (Sinister) = zelená jeskyně s trůnem na schodech. Obě jsou v podzemí, dřív ukazovaly nebe a blesky. Původní obrazy v `design/bojiste_puvodni/`.
+
+## [2026-12-31] story | Kontrola scén 131–260 obraz + text
+- Čtyři nezávislé kontroly prošly archy obraz + text. Opraveno 24 stran textu. Hlavní: Sinister leží **před vchodem do pekla** (stavba s krystalem), ne před bránou, ta je ve studni nad lávou; Rahovarth volá **shora**, ne od brány; duchové Deathhanda a Blackhanda nevstávají dvakrát; Hnilák bourá díru ven, zelené světlo teče stokou dál; Shadowbeastův náhrdelník bere hráč a vrátí se s ním k Tarkanovi; deska po Rahovarthovi je v minulém čase, protože ji předchází jeho zánik na obraze.
+- Chyba v angličtině: u sedmi soupeřů (Vůdce orků, Učeň, Spektrál, Efrít, Lucifer, Blackhand, Rahovarth) byly věty všech obrázků slepené na prvním a další byly prázdné. Opraveno.
+
+## [2026-12-31] balance | Kampaň: boss je v každé lokaci nejtěžší
+- Měřeno Mistrem na straně hráče. Měnily se jen hrady, hradby a jeden důl, balíčky ne. Slabší: Azazel (bez dolu útoku navíc, 44/17), Smrtonoš 38/12, Stín zla 29/11, Viper 34/11, Laciel 30/8, Lucifer 35/14, Jeskynní střelec 30/13, Sabatha 39/16, Nybras 37/14, Dagon 39/16, Sitri 52/26. Silnější bossové: Mrazivý démon 34/12, Vyvolávač 32/12, Stínový Lord 38/16, Flamewaker 42/17, Astaroth 35/12, Rahovarth 61/31.
+- Nová tabulka obtížnosti v `systems/campaign.md`.
+## [2026-12-31] ai | Mistr má novou síť `hry754`
+- Proti `hry454` 52,9 / 50,9 / 50,9 % (stejný balíček / super náhodný / nová karta), viz `systems/ai-training.md`.
+
+## [2026-12-31] art | Mapa: domky ve všech městech, opravy 33 obrazů příběhu
+- Dokončeno všech 41 dlaždic (Ydrai, Thodos, Draunn, Elmor, Guardshire, Kerning, Windfall): vchody, okna, střechy, hradby a mola mají čistý tvar, nic se neposunulo. Pohyb malby (`mapa_pohyb.bin`) přepočítán.
+- Astra opravila 32 obrazů scén podle kontroly 131–260 a přibyl `sc_kan_cistic_otisk` (otisk Rahovarthovy dlaně ve zdi, mezihra `tarkan`). Hlavní: stejná aréna u Zagana a u zrady, stejná hora v úvodu Gehenny i na oslavě, smrt Blackhanda u brány, Shadowbeast má meč, Tarkan malé hodiny, hrdina všude hladký plášť. Původní obrazy v `design/sceny_puvodni/`.
+
+## [2026-12-31] ai | Mistr má síť `hry935`
+- Trénink do 10:57 (kroky 761–958). Proti `hry754` 50,8 ± 0,2 / 49,9 ± 0,4 / 50,5 ± 0,2 % (stejný balíček / super náhodný / nová karta), v žádném režimu není prokazatelně horší. Kritik `kritik935`.

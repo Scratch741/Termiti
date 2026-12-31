@@ -39,11 +39,11 @@ Kdo to zpívá falešně?! | Who is singing out of tune?!
 Sinister se dívá… vidíš to světlo? | Sinister is watching… do you see the light?
 * 107 | A teď refrén! Všichni! | And now the chorus! Everyone!
 @swp_imp
-Za tebe mi dají víc než za dub! | They pay more for you than for an oak!
-Hoří! Hoří! Tohle mě baví! | It burns! It burns! I love this job!
-Tohle v ceníku nebylo! | That wasn't in the price list!
-Nech mě! Dám ti půlku měšce! | Let me go! I'll give you half the purse!
-* 127 | Tenhle oheň je zdarma! | This fire's on the house!
+Hoříš líp než dub? To hned zjistíme! | Do you burn better than an oak? Let's find out!
+Hoří! Hoří! Tohle mě baví! | It burns! It burns! I love this!
+Au! Nesahej na můj oheň! | Ow! Hands off my fire!
+Nefoukej na mě! Zhasnu! | Don't blow on me! I'll go out!
+* 127 | Ještě jeden ohýnek! Jen malý! | One more fire! Just a small one!
 @swp_necromancer
 Hahahahaaaa! Vstávat! | Hahahahaaaa! Get up!
 Vidíte? Takhle se to dělá! | See? That is how it's done!
@@ -71,19 +71,19 @@ Přivolej číšníka! Ne, toho jsem snědla. | Call the waiter! No, I ate him.
 @swp_hrdlorez
 Áááh… přišel můj další oběšenec. | Aaah… another neck for my hook.
 Teď tě to bude šíleně bolet! | Now this is going to hurt like mad!
-Osud nezvrátíš! | You can't turn fate around!
+Osud nezvrátíš! | You can't change your fate!
 Švec… řekni to a máme to za sebou… | Go on… say it and let's get it over with…
 * 100 | Sinister ti tu hlavu odsekne! | Sinister will chop that head off!
 @swp_zombieking
 Vytrhnu ti srdce z těla! | I will rip your heart out!
 Na kolena! Kdo je ještě má. | Kneel! Those who still have knees.
-Shinto! Zage! Nekývejte a bojujte! | Shinta! Zage! Stop nodding and fight!
-Čelist… kam mi spadla čelist? | My jaw… where did my jaw go?
-* B02 | Shinto! Zage! Oba naráz! | Shinta! Zage! Both at once!
+Mrtvého přece nezabiješ! | You cannot kill the dead!
+Já nechci… zpátky do hrobu… | I don't want… to go back to the grave…
+* B02 | Moji strážci! Oba naráz! | My guards! Both at once!
 @mra_guardian
 Neprojdeš! | You shall not pass!
-Hřeje! Nikdo mi to nevěří! | It's warm! Nobody ever believes me!
-Ruce pryč! Ty moje k němu přimrzly. | Hands off! Mine are frozen to it.
+Kolem mě nikdo neprojde! | Nobody gets past me!
+Ruce pryč od orbu! | Hands off the orb!
 Tento orb… nezískáš! | You will not… get this orb!
 * 163 | Zamrzni jako já! | Freeze like I did!
 @mra_duo
@@ -99,7 +99,7 @@ Pozor na ten stromek! | Mind the tree!
 Bratře? Trochu mi zhasíná hlava. | Brother? My head is going out a little.
 * 175 | Můj portrét! Ještě s vlasy. | My portrait! Back when I had hair.
 @mra_occultist
-Stůj hezky. Cedulku už máš. | Stand nicely. Your label is ready.
+Stůj hezky. Za chvilku zmrzneš. | Stand still. You will freeze in a moment.
 Ani se nehni. Myslím to vážně. | Don't move. I mean it.
 Pozor, tamten ještě není promrzlý! | Careful, that one isn't frozen through yet!
 Kape mi rukáv. Mně nikdy nic nekape! | My sleeve is dripping. Nothing of mine ever drips!
@@ -123,11 +123,11 @@ Ne ten stůl! Zrovna se přestal viklat! | Not the table! It only just stopped w
 Vem si zlato! Stejně nechutná! | Take the gold! It tastes bad anyway!
 * 017 | Sekery! Všechny sekery! | Axes! All the axes!
 @dwf_lycosa
-Tak co to bude? Život, nebo končetina? | So what will it be? Life or limb?
-Jen sebou házej. Moje síť vydrží. | Struggle all you like. My web will hold.
-To byla moje oblíbená noha! | That was my favourite leg!
-Ještě mi zbývá šest nohou… to stačí! | I still have six legs left… that is enough!
-* 198 | Dovol, abych ti představila dceru. | Allow me to introduce my daughter.
+Ksssss! | Hsssss!
+Cvak! Cvak! | Click! Click!
+Kssss!! | Hssss!!
+Ks… sss… | Hs… sss…
+* 198 | Cvak-cvak-cvak! | Click-click-click!
 @dwf_ironclad
 Pst! Medituju! | Hush! I am meditating!
 Nádech. Výdech. A rána! | Breathe in. Breathe out. And punch!
@@ -141,23 +141,23 @@ Au! Přesně takhle to bolelo i tehdy! | Ow! It hurt just like this back then!
 Vzpomeň si… na ten oheň… | Remember… the fire…
 * C41 | Tak co, poznáváš se? | Well, do you recognise yourself?
 @dra_werewolf
-Vrrr! Ta jablka jsou moje! | Grrr! Those apples are mine!
+Vrrrrr! | Grrrrr!
 Rawrrr! | Rawrrr!
 Kňuk! | Yelp!
-Ještě jedno jablko… poslední… | One more apple… just one…
-* C49 | Úplněk! Konečně! | Full moon! At last!
+Auuu… uuu… | Awooo… ooo…
+* C49 | AUUUUUU! | AWOOOOO!
 @dra_tainted
-Neseš mi ten oběd? | Did you bring my lunch?
+Stůj! Heslo! | Halt! Password!
 Krrwrrr! Špatné heslo! | Krrwrrr! Wrong password!
-Něco mi upadlo. Nech to ležet. | Something fell off. Leave it.
-Ten oběd… už nenoste… | That lunch… don't bother now…
+Rozkaz zní: nikdo neprojde! | My orders are clear: nobody passes!
+Moje hlídka… končí… | My watch… is ending…
 * 191 | Tuhle bránu už nikdo neotevře! | Nobody will open this gate again!
 @dra_hellscream
-HALÓÓÓ?! JE TAM NĚKDO?! | HELLOOO?! ANYBODY THERE?!
-NEŘVU! TAKHLE MLUVÍM! | I'M NOT SHOUTING! THIS IS HOW I TALK!
-COŽE?! | WHAT?!
-Ještě mluv… prosím… AŤ TĚ SLYŠÍM! | Keep talking… please… SO I CAN HEAR YOU!
-* 147 | TOHLE BUDE NAHLAS! | THIS ONE WILL BE LOUD!
+GRRRÁÁÁÁÁ! | GRRRAAAAA!
+Skály pukají! Ty taky! | Rocks crack! So will you!
+GRRR! | GRRR!
+Dochází mi… dech… | Running out… of breath…
+* 147 | UŽ MĚ NIKDO NEUMLČÍ! | NOBODY WILL SILENCE ME AGAIN!
 @dra_demor
 Tiše. Vlci mají hlad. | Quiet. The wolves are hungry.
 To máš za to buzení! | That's for waking me up!
@@ -173,8 +173,8 @@ Už je pozdě. Slyšíš to ticho? | It is late. Can you hear the silence?
 @exa_doomguard
 Peklo je nepřemožitelné, hahahaha! | Hell is invincible, hahahaha!
 Usmažíš se v pekle! Hahaha! | You'll fry in hell! Hahaha!
-Haha… ha? | Haha… ha?
-Počkej… ještě jsem neřekl pointu! | Wait… I haven't told the punchline!
+Za to mi zaplatíš! | You will pay for that!
+Rozkaz… není… splněný… | My orders… are not… finished…
 * B05 | Nikam neutečeš! Zkoušeli to všichni! | There is no escape! They all tried!
 @exa_azazel
 Nemůžeš zastavit pekelnou armádu! | You can't stop the army of hell!
@@ -267,7 +267,7 @@ Princ dával větší rány! A to cvičným mečem! | The prince hit harder! And
 Pán se hned vrátí… slíbil to… | Master will be right back… he promised…
 * 188 | Nezlobím se na tebe. Jen tu hlídám. | I'm not angry with you. I'm just on guard here.
 @drg_infernal
-Za Pekelníky a Sinistera! | For the Hellspawn and Sinister!
+Za pekelníky a Sinistera! | For the Hellspawn and Sinister!
 Usmažím tě! | I'll fry you!
 Kdo to tam tleská?! | Who is that clapping?!
 Most… drží… já ne! | The bridge… holds… I don't!
@@ -347,7 +347,7 @@ Ty dopisy… jsem si ani nepřečetl. | The letters… I never got to read them.
 @geh_sinister
 Za všechno, co mi kdo vzal! | For everything they took from me!
 Proč bojuješ za mého otce? | Why are you fighting for my father?
-Ta tma v tobě… tu znám! | That darkness in you… I know it!
+Ta temnota v tobě… tu znám! | That darkness in you… I know it!
 Proč je mi… najednou zima? | Why am I… suddenly cold?
 * B12 | Povstaňte, bratři! Ještě jednou! | Rise, brothers! Once more!
 @kan_shooter

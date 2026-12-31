@@ -4,7 +4,7 @@ bojiště (~625×190 dp na S23 na šířku), hrad 110×165 dp + hradba 42×58 dp
 import os, sys, glob, json
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GEN = os.path.expanduser('~/Pictures/Generated/karty'); DRAW = os.path.join(ROOT, 'app/src/main/res/drawable')
+GEN = os.path.expanduser('~/Pictures/Generated/karty'); DRAW = os.path.join(ROOT, 'app/src/main/res/drawable-nodpi')
 K = 2  # px na dp
 FW, FH = 625 * K, 190 * K
 SKINS = {'castle_background': ('castle_player', 'wall_player2'), 'castle_background_citadela': ('castle_citadela', 'wall_citadela'),

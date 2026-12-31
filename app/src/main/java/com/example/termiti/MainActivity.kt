@@ -362,6 +362,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onBack = { screen = Screen.CAMPAIGN_MAP },
+                                    onNextLocation = { campaignLocationId = it.id },
                                     onDebugWin = debugWin
                                 )
                             }
@@ -395,7 +396,12 @@ class MainActivity : ComponentActivity() {
                                     val idx = list.indexOf(opp)
                                     if (idx in 0 until list.size - 1) list[idx + 1] else null
                                 }
+                                // Stav hry se při další bitvě přepíše, proto se konec té dohrané zapamatuje
+                                val end = remember(opp.id) {
+                                    viewModel.gameOver.value?.takeIf { campaignReview }?.let { BattleEnd(it, viewModel.gameState.value) }
+                                }
                                 androidx.compose.runtime.key(opp.id) { CampaignResultScreen(
+                                    battleEnd       = end,
                                     opponent        = opp,
                                     playerWon       = campaignPlayerWon,
                                     onRetry         = {
@@ -406,6 +412,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onBackToLocation = { screen = Screen.CAMPAIGN_LOCATION },
                                     onBackToMap      = { screen = Screen.CAMPAIGN_MAP },
+                                    onNextLocation   = { campaignLocationId = it.id; screen = Screen.CAMPAIGN_LOCATION },
                                     rewardClaimed    = campaignRewardClaimed,
                                     onReviewGame     = if (campaignReview) ({ screen = Screen.CAMPAIGN_REVIEW }) else null,
                                     onDebugWinNext   = nextOpp?.let { n -> { debugWin(n) } },

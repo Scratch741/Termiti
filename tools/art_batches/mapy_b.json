@@ -1,0 +1,77 @@
+[
+ {
+  "art": "mapa_exatram",
+  "title": "Mapa Exatram",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A dead abandoned town in another world under a sickly yellow green sky. At the left a tall stone portal ring with violet light. Then two huge burial mounds with wooden stakes. In the middle an empty town square with a dry fountain and dark houses with broken windows. To the right a tall narrow house with an open window tower. At the far right a black garden with rows of dark withered plants and bones growing from the soil. Pale green, grey, ochre and black. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_drakhar",
+  "title": "Mapa Drakhar",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A vast gloomy gothic school of magic, a castle complex with several separate towers, courtyards and wings, under a purple night sky. At the left a small tower with a violet glowing portal in its open doorway. Then a wing with tall classroom windows glowing green. Then a grey office building with a clock without numbers. At the bottom middle a heavy iron cellar door in the rock below the castle. Then a long dark covered cloister corridor. Then a burning library tower with flames in its windows. Then a wide paved school yard. At the far right the highest tower with a balcony. Purple, grey stone, black, small colored lights. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_komnaty",
+  "title": "Mapa Komnaty zla",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. An underground complex of secret chambers seen from above with the ceilings removed, like a cutaway dungeon in black rock. From the left to the right: a sewing workshop with rolls of cloth and wooden dummies, a small classroom with one school desk and a blackboard, a hall with big empty iron cages, a round chamber with three stone pedestals and a snake mosaic, and at the far right a long dark hall with a red carpet and one empty throne. The chambers are connected by one stone corridor. Dark violet, black, cold green lamp light. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_gehenna",
+  "title": "Mapa Gehenna",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. The surface of hell: a wide burnt land with rivers of lava and a red mountain. At the left a long stone bridge over a lava river. Then a black rock table shaped like an altar in a field of tombstones. Then a golden ruined arena with dragon bones. In the middle a flat field of grey ash with burnt tree stumps. Then a black forge with chains, molds and red glow. Then a lonely merchant cart with a lantern on a crossroads. At the far right a deep fiery crater with an iron barred gate. Red, orange, black, ash grey. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_brana",
+  "title": "Mapa Za pekelnou branou",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A colossal black demon fortress seen from above behind a huge gate, with a chain of courtyards and halls leading to the throne. At the left the giant open gate with skull ornaments and a guard house. Then a yard with hollow golden statues. Then a workshop yard with hanging puppets and cloth. Then a high stone post on a heap of old armor. Then a tower with one lit window and burning papers. Then a pair of massive bronze doors. At the far right a giant throne hall with a high black throne and green fire. Black, dark red, bronze, green light at the end. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ }
+]

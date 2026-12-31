@@ -41,6 +41,8 @@ object Haptics {
 
     private fun play(times: LongArray, amps: IntArray) {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        // Android 7 (jen testovací build perf) nezná VibrationEffect
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) { @Suppress("DEPRECATION") runCatching { v.vibrate(times, -1) }; return }
         val effect = if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(times, amps, -1)
                      else VibrationEffect.createWaveform(times, -1)
         runCatching { v.vibrate(effect) }
@@ -105,6 +107,7 @@ object Haptics {
         if (now - last < 160 || now - lastTickle < 45) return
         lastTickle = now
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val g = gain
         val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK))
             VibrationEffect.startComposition().addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, (0.3f * g.toFloat()).coerceIn(0.02f, 1f)).compose()

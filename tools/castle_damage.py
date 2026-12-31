@@ -13,7 +13,7 @@ import skin_batch as sb
 from PIL import Image, ImageDraw
 
 G = os.path.expanduser('~/Pictures/Generated/ui/hrad_dmg').replace(os.sep, '/')
-D = 'app/src/main/res/drawable'
+D = 'app/src/main/res/drawable-nodpi'
 ND = 'app/src/main/res/drawable-nodpi'
 
 # id → (čím je stavba, materiál, sutiny, záře v ruinách)

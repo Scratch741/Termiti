@@ -1,0 +1,17 @@
+{
+"sc_vudce_orku_1": [[], "Skřet má tři ruce. Jednou zvedá korbel, druhou se opírá o stůl, třetí vpravo drží sekeru. Odstraň třetí ruku i s předloktím. Sekera zůstane na stejném místě, jen opřená o hromadu zlata za ním."],
+"sc_kral_misa_zlato": [["sc_kral_1"], "Goblinímu králi chybí obě ruce a jedna noha. Domaluj mu obě zelené ruce položené na koncích područek trůnu a vlevo dole pod červeným rouchem bosou zelenou nohu stojící na zemi za mísou, stejně jako na druhém obraze. Velká černá bota na druhé noze, mísa, kouř a řetěz zůstanou."],
+"mezihra_zona": [["mezihra_tarkan_1"], "Mág stojící vpravo má mít na holi místo modrého krystalu svítící tyrkysovou kouli obtočenou větvemi, stejnou jako na druhém obraze, a na hrudi malý růžový drahokam. Zelené plameny kolem klečící postavy zůstanou."],
+"mezihra_prosba": [["mezihra_tarkan_1"], "Mág vlevo má mít na holi místo modrého krystalu svítící tyrkysovou kouli obtočenou větvemi, stejnou jako na druhém obraze. Nic jiného neměň."],
+"mezihra_vrata": [["mezihra_tarkan_1"], "Koule na holi mága svítí sytě modře. Má svítit tyrkysově, přesně jako koule na druhém obraze, i s odleskem na větvích kolem. Nic jiného neměň."],
+"mezihra_draga_2": [[], "Tentýž rohatý démon je v obraze dvakrát. Velký démon vlevo za klečící postavou zůstane. Odstraň malou vzdálenou rohatou postavu, která stojí na kopci vpravo od zeleného obelisku, a domaluj tam oblohu a kopec."],
+"sc_u_exa_azazel_2": [["sc_u_exa_azazel_1"], "Kostlivec už šíp vystřelil, ale tětiva visí přetržená a luk je zlomený. Namaluj celý luk jako na druhém obraze, s rovně napnutou tětivou mezi oběma konci. Ruka zůstane u tváře prázdná, šíp letí dál."],
+"sc_u_exa_summoner_3": [["sc_u_exa_summoner_2"], "Kovová konev v ruce postavy nemá hubici a vypadá jako kbelík. Domaluj jí dlouhou hubici s kropítkem jako na druhém obraze. Nic jiného neměň."],
+"sc_u_dwf_obsidian_1": [[], "Kamenný obr má v ramenou dva krumpáče. Odstraň krumpáč v rameni vlevo z pohledu diváka a nech tam jen kabát a kámen s mechem. Krumpáč vpravo zůstane."],
+"sc_draunn_stopy": [[], "Žhnoucí otisky tlap vedou špatným směrem, do hloubky chodby. Otoč všechny otisky tak, aby prsty a drápy mířily dolů k divákovi, jako by zvíře přišlo z chodby sem. Počet, velikost a záře otisků zůstanou."],
+"sc_u_kom_yavimaya_2": [["sc_u_kom_yavimaya_1"], "Kostra má mít na pažích stejné modré brnění se zlatým lemem jako na druhém obraze: ramenní pláty, plechy na pažích i předloktích. Místo malých schůdků na zemi leží převržený dřevěný stolek ze druhého obrazu a vedle něj rozbitá tabulka."],
+"mezihra_misa": [["mezihra_vrata"], "Postava v kápi vlevo natahuje přes stůl k měšci otevřenou dlaň a v dlani jí jemně fialově svítí znamení, stejným světlem jako dlaň na druhém obraze. Kněz, mísa, svíčka i měšec zůstanou."],
+"sc_u_sin_zagan_2": [[], "Odstraň malou rohatou přilbu, která leží na písku vpravo, a domaluj tam jen písek. Nic jiného neměň."],
+"mezihra_ymir": [["sc_u_mra_demon_3"], "Postava v černém plášti drží v pravé ruce u boku malou modrou ledovou kouli, která slabě svítí, stejnou jako na druhém obraze. Nic jiného neměň."],
+"mezihra_denik": [["thodos_bash"], "Vedle štítu leží jen prázdný červený plášť. Má pod ním ležet mrtvý válečník ze druhého obrazu: velké tělo přikryté červeným pláštěm s kápí přes tvář, z pod pláště vyčnívá jedna silná ruka omotaná koženými řemínky. Důstojně, bez krve. Čtenář deníku, oheň, štít i lidé venku zůstanou."]
+}

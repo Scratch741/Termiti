@@ -23,7 +23,7 @@ def compose(im, pts, b):
 
 
 def main(skin='banner_red', grid=''):
-    b = Image.open(f'app/src/main/res/drawable/arena_{skin}.webp').convert('RGBA')
+    b = Image.open(f'app/src/main/res/drawable-nodpi/arena_{skin}.webp').convert('RGBA')
     F = ImageFont.truetype('arial.ttf', 22)
     os.makedirs('design/hrad_prapory', exist_ok=True)
     ids = list(A); per = 4 if grid else 8; N = 640 if grid else 384

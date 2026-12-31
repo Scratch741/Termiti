@@ -1,0 +1,25 @@
+[
+ {
+  "art": "ork_scena1",
+  "title": "ork scena 1",
+  "size": [
+   1344,
+   768
+  ],
+  "styles": [
+   "darkmage"
+  ],
+  "count": 4,
+  "prompt": "Wide shot, the figure in the middle of the picture, seen whole. a brutal orc chieftain with ash-grey rough skin, completely bald scarred head, a long scar across a blind milky white left eye, the left tusk broken off, a crude red war paint handprint across his face, heavy black iron collar and rough black iron shoulder plates with grey wolf fur, thick bare grey arms with white scars, sits on a wooden crate at a small crooked wooden table with an oil lantern and curiously bites into one small gold nugget held in his hand, puzzled face, a huge black battle axe leans beside him. Inside a dark rough gold mine tunnel: bare dark rock walls with a few thin glittering gold veins, wooden support beams, rails, one mine cart half filled with dull raw ore, a pickaxe leaning on the wall. No gold bars, no coins, no piles of treasure. Palette: warm lantern light, cold dark blue-grey rock, no green. No text."
+ },
+ {
+  "art": "ork_portret",
+  "title": "ork portret",
+  "styles": [
+   "darkmage",
+   "card"
+  ],
+  "count": 4,
+  "prompt": "Close-up portrait of a brutal orc chieftain with ash-grey rough skin, completely bald scarred head, a long scar across a blind milky white left eye, the left tusk broken off, a crude red war paint handprint across his face, heavy black iron collar and rough black iron shoulder plates with grey wolf fur, thick bare grey arms with white scars. He snarls straight at the viewer, a big black battle axe over his shoulder. Dark mine rock with one thin gold vein behind him, warm rim light on the character, readable silhouette. Palette: ash grey, black iron, red paint, warm lantern light, no green. No text."
+ }
+]

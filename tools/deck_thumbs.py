@@ -12,7 +12,7 @@ fit(fx, fy, s) spočítá hodnoty pro střed výřezu (fx, fy = 0–1 v artu) a 
 import json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 PRES = 'app/src/main/java/com/example/termiti/CardPresentation.kt'
-RES = ['app/src/main/res/drawable-nodpi', 'app/src/main/res/drawable']
+RES = ['app/src/main/res/drawable-nodpi', 'app/src/main/res/drawable-nodpi']
 SCALE, BX, BY, W, H = 1.1, 0.0, 0.25, 72, 28
 
 def load():

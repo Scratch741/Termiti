@@ -214,7 +214,9 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
     var profile by remember { mutableStateOf(PlayerProfileManager.profile) }
     var tab     by remember { mutableStateOf(if (QuestManager.quests.any { it.canClaim }) ProfileTab.QUESTS else ProfileTab.OVERVIEW) }
     var zoomedLook by remember { mutableStateOf<Pair<LookTab, String>?>(null) }   // vzhled zvětšený podržením
+    var cutscenes by remember { mutableStateOf(false) }   // ladicí přehrávač přes celou obrazovku
     val s = LocalStrings.current
+    if (cutscenes) { CutsceneDebugScreen { cutscenes = false }; return }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val W = maxWidth
@@ -269,7 +271,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                                 ProfileTab.OVERVIEW  -> OverviewTab(p)
                                 ProfileTab.LOOK      -> LookTabContent(p, onZoom = { t, id -> zoomedLook = t to id }) { profile = it }
                                 ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
-                                ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial) { profile = PlayerProfileManager.profile }
+                                ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial, { cutscenes = true }) { profile = PlayerProfileManager.profile }
                             }
                         }
                     }
@@ -787,7 +789,7 @@ private fun AbilityRow(ability: PassiveAbility, profile: PlayerProfile, onChange
 // ── Záložka DEBUG ─────────────────────────────────────────────────────────────
 
 @Composable
-private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onProfileChanged: () -> Unit) {
+private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onCutscenes: () -> Unit, onProfileChanged: () -> Unit) {
     val s = LocalStrings.current
     Column(
         modifier            = Modifier.fillMaxSize().run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
@@ -835,6 +837,7 @@ private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onProf
             CampaignManager.setAllUnlocked(!campaignUnlocked)
             campaignUnlocked = CampaignManager.allUnlocked
         }
+        ObsButton(s.campaignDebugScenes, Modifier.fillMaxWidth().height(32.dp), fontSize = 11.sp, onClick = onCutscenes)
         // Kampaň od začátku i se všemi scénami; maže až druhé klepnutí
         var forget by remember { mutableStateOf(0) }
         ObsButton(

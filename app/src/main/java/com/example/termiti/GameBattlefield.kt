@@ -34,7 +34,9 @@ import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
@@ -1002,17 +1004,21 @@ private fun hpToVisualFrac(hp: Int, maxHp: Float, minFrac: Float = 0.15f): Float
 // pozadí (ContentScale.Crop).
 
 /** Kreslicí pomůcky pro jednu scénu – souřadnice a velikosti v pixelech obrázku 1200×400. */
-private class AmbienceScope(
+internal class AmbienceScope(
     private val draw: DrawScope,
     private val bg: ImageBitmap,
     val time: Float,
     /** Slabé zařízení → tráva po větších dlaždicích, viz [isLowEndDevice]. */
-    private val coarse: Boolean = false
+    private val coarse: Boolean = false,
+    /** Kde na plátně leží celý obrázek; null = ořez jako u pozadí bojiště. */
+    frame: androidx.compose.ui.geometry.Rect? = null,
+    /** Šířka obrázku, ve které jsou zapsané souřadnice. */
+    unit: Float = 1200f
 ) {
-    private val imgW = if (draw.size.width / draw.size.height >= 3f) draw.size.width else draw.size.height * 3f
-    private val k    = imgW / 1200f
-    private val offX = (draw.size.width - imgW) / 2f
-    private val offY = (draw.size.height - imgW / 3f) / 2f
+    private val imgW = frame?.width ?: if (draw.size.width / draw.size.height >= 3f) draw.size.width else draw.size.height * 3f
+    private val k    = imgW / unit
+    private val offX = frame?.left ?: ((draw.size.width - imgW) / 2f)
+    private val offY = frame?.top ?: ((draw.size.height - imgW / 3f) / 2f)
     private fun at(x: Float, y: Float) = Offset(offX + x * k, offY + y * k)
 
     /** Měkká kruhová záře / obláček. */
@@ -1024,6 +1030,28 @@ private class AmbienceScope(
             radius = radius * k,
             center = c
         )
+    }
+
+    /** Záře přičtená k obrazu: rozsvítí ho a nezašedne, na rozdíl od [glow]. */
+    fun light(x: Float, y: Float, radius: Float, color: Color, alpha: Float) {
+        if (alpha <= 0.005f || radius <= 0f) return
+        val c = at(x, y)
+        draw.drawCircle(Brush.radialGradient(listOf(color.copy(alpha = alpha.coerceAtMost(1f)), Color.Transparent), c, radius * k), radius * k, c, blendMode = BlendMode.Plus)
+    }
+
+    /** Vodorovně protažený obláček (mlha, záblesk na obloze). */
+    fun haze(x: Float, y: Float, rx: Float, ry: Float, color: Color, alpha: Float) {
+        if (alpha <= 0.005f || rx <= 0f) return
+        val c = at(x, y)
+        draw.scale(1f, ry / rx, c) {
+            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = alpha.coerceAtMost(1f)), Color.Transparent), c, rx * k), rx * k, c)
+        }
+    }
+
+    /** Čárka (kapka deště, odlesk, úsek blesku). */
+    fun streak(x0: Float, y0: Float, x1: Float, y1: Float, width: Float, color: Color, alpha: Float) {
+        if (alpha <= 0.005f) return
+        draw.drawLine(color.copy(alpha = alpha.coerceAtMost(1f)), at(x0, y0), at(x1, y1), width * k, StrokeCap.Round)
     }
 
     /** Plná tečka (vločka, zrnko) – levnější než [glow], pro desítky drobných částic. */
@@ -1129,6 +1157,10 @@ private fun BattlefieldAmbience(@DrawableRes backgroundResId: Int, modifier: Mod
         R.drawable.castle_background_vulcan -> BackgroundAmbience(backgroundResId, modifier) { volcanoScene() }
         R.drawable.castle_background_citadela -> BackgroundAmbience(backgroundResId, modifier) { citadelScene() }
         R.drawable.castle_background        -> BackgroundAmbience(backgroundResId, modifier) { wastelandScene() }
+        else -> {   // bojiště kampaně podle assets/bojiste_fx.json
+            val fx = rememberBattlefieldFx(backgroundResId)
+            if (fx.isNotEmpty()) BackgroundAmbience(backgroundResId, modifier) { battlefieldFx(fx) }
+        }
     }
 }
 

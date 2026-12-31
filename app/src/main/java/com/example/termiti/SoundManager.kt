@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
+import android.os.Build
+import androidx.annotation.RequiresApi
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -218,15 +220,17 @@ object SoundManager {
     private var foreground = false
 
     /** Krátké oznámení (navigace, zpráva) hudbu jen ztiší – to dělá systém sám, sem nedorazí. */
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_GAIN -> { focused = true; if (foreground) resumeBackgroundMusic() }
+            AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { focused = false; pausePlayer() }
+        }
+    }
+    @delegate:RequiresApi(26)
     private val focusRequest by lazy {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(MUSIC_ATTRS)
-            .setOnAudioFocusChangeListener { change ->
-                when (change) {
-                    AudioManager.AUDIOFOCUS_GAIN -> { focused = true; if (foreground) resumeBackgroundMusic() }
-                    AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { focused = false; pausePlayer() }
-                }
-            }
+            .setOnAudioFocusChangeListener(focusListener)
             .build()
     }
 
@@ -234,6 +238,12 @@ object SoundManager {
     private fun acquireFocus(): Boolean {
         if (focused) return true
         val am = audioManager ?: return true
+        if (Build.VERSION.SDK_INT < 26) {   // Android 7 (jen testovací build) neumí rozlišit, kdo hraje
+            if (am.isMusicActive) return false
+            @Suppress("DEPRECATION")
+            focused = am.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            return focused
+        }
         if (am.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA }) return false
         focused = am.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         return focused
@@ -241,7 +251,8 @@ object SoundManager {
 
     private fun abandonFocus() {
         focused = false
-        audioManager?.abandonAudioFocusRequest(focusRequest)
+        if (Build.VERSION.SDK_INT >= 26) audioManager?.abandonAudioFocusRequest(focusRequest)
+        else @Suppress("DEPRECATION") audioManager?.abandonAudioFocus(focusListener)
     }
 
     // ── Hudba na pozadí ──────────────────────────────────────────────────────

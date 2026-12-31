@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'tools', 'menu_buttons_src')
-RES = os.path.join(ROOT, 'app', 'src', 'main', 'res', 'drawable')
+RES = os.path.join(ROOT, 'app', 'src', 'main', 'res', 'drawable-nodpi')
 OUT = sys.argv[1] if len(sys.argv) > 1 else RES
 
 W, H = 662, 107

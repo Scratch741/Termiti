@@ -1,0 +1,30 @@
+{
+ "skala_1": {
+  "ref": [
+   "draunn_hellscream"
+  ],
+  "n": 3,
+  "p": "Create a wide landscape scene with the same monster as in this portrait: dark stone-like skin, several horns, pointed torn ears, a skull-like nose, orange eyes, stone plates with carved runes on his forehead and cheek. Whole figure: a huge broad-shouldered beast kneels in a big dark cave, thick chains on his wrists fixed to the rock on both sides. A heavy stone mask with carved runes covers the lower half of his face and his mouth completely; the mask is cracked and orange light shines through the cracks. Dust falls from the ceiling. Same dark oil painting style, violet and orange light. No text."
+ },
+ "skala_2": {
+  "ref": [
+   "draunn_hellscream"
+  ],
+  "n": 3,
+  "p": "Create a wide landscape scene with the same monster as in this portrait: dark stone-like skin, several horns, pointed torn ears, a skull-like nose, orange eyes, stone plates with carved runes on his forehead and cheek. Whole figure: a huge broad-shouldered beast stands in a big dark cave with torn chains on his wrists, arms spread wide, and roars with his mouth wide open; the pieces of a broken stone mask fly away from his face, the rock walls crack and stones fall from the ceiling. Same dark oil painting style, violet and orange light. No text."
+ },
+ "pecet_1": {
+  "ref": [
+   "sc_u_dra_tainted_1"
+  ],
+  "n": 3,
+  "p": "Edit this painting. Keep the cave, the broken round stone seal, the light beam and the cobwebs. Repaint only the hooded skeleton guard on the right with correct natural proportions of a tall adult warrior: small head in proportion to the body, broad shoulders, long legs, both arms the same length and the same thickness. One hand rests on the hilt of a long old sword standing on the ground, the other hand hangs along his body holding a small glowing violet stone. Same torn dark blue hood, half golden half grey skull, dark old armor."
+ },
+ "otisk_1": {
+  "ref": [
+   "sc_pecet_otisk"
+  ],
+  "n": 3,
+  "p": "Edit this painting. Keep the cracked round stone seal and the person in the black cloak on the right seen from behind. Remove the person's hand and sleeve from the stone, the person only looks. The burned handprint in the stone is demonic: a big palm with four very long thin bony fingers and a thumb, each ending with a long sharp claw mark scratched into the stone, black burned inside, edges glowing orange."
+ }
+}

@@ -202,11 +202,16 @@ class AppStrings(
     // ── Campaign result screen ───────────────────────────────────────────────
     val campaignVictory: String by values
     val campaignDefeat: String by values
+    val campaignYourCastle: String by values
+    val campaignEnemyCastle: String by values
     val campaignRewardFirstKill: String by values
     val campaignRewardAlreadyClaimed: String by values
     val campaignRetry: String by values
     val campaignBackToLocation: String by values
     val campaignNextOpponent: String by values
+    val campaignNextLocation: String by values
+    val campaignChapterN: String by values
+    val campaignEnter: String by values
 
     // ── Deck builder ─────────────────────────────────────────────────────────
     val deckBuilder: String by values
@@ -529,6 +534,10 @@ class AppStrings(
     val questSwapOnce: String by values
     val questDebugFinish: String by values
     val questDebugNew: String by values
+    val campaignDebugScenes: String by values
+    val campaignOppLocked: String by values
+    val campaignVoiceName: String by values
+    val campaignVoiceDesc: String by values
     val campaignDebugForget: String by values
     val campaignDebugForgetSure: String by values
     val campaignDebugForgetDone: String by values
@@ -762,13 +771,7 @@ class AppStrings(
     val resultYourCastleDestroyed: String by values
     val resultEnemyCastleBuilt: String by values
     val resultDrawEqual: String by values
-    val campaignPickHint: String by values
-    val campaignCleared: String by values
-    val campaignLocked: String by values
     val campaignDefeated: String by values
-    val campaignOppLocked: String by values
-    val campaignVoiceName: String by values
-    val campaignVoiceDesc: String by values
     val campaignFight: String by values
     val storyBuildWin: String by values
     val storyNoBuildWin: String by values
@@ -780,6 +783,7 @@ class AppStrings(
     val campaignEpilogue2: String by values
     val campaignEpilogue3: String by values
     val campaignEpilogue4: String by values
+    val campaignEpilogue4b: String by values
     val campaignEpilogue5: String by values
     val campaignAccept: String by values
     val campaignScene: String by values

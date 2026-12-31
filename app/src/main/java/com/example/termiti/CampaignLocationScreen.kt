@@ -45,6 +45,7 @@ fun CampaignLocationScreen(
     location: CampaignLocation,
     onOpponentSelected: (CampaignOpponent) -> Unit,
     onBack: () -> Unit,
+    onNextLocation: (CampaignLocation) -> Unit,
     onDebugWin: (CampaignOpponent) -> Unit
 ) {
     var intro by remember(location.id) { mutableStateOf<CampaignOpponent?>(null) }   // otevřený úvod s příběhem
@@ -71,11 +72,19 @@ fun CampaignLocationScreen(
         StoryReplay(chapters.map { it.title() to it.pages() }) { story = false }
         return
     }
+    val nextLocation = CampaignManager.nextLocation(location)
+    var traveling by remember(location.id) { mutableStateOf(false) }
+    if (traveling && nextLocation != null) {
+        LocationTravelScreen(location, nextLocation) { onNextLocation(nextLocation) }
+        return
+    }
     Box(modifier = Modifier.fillMaxSize()) {
-        LocationBackdrop(location.id)
+        if (location.id == "loc_portal") PortalMap(location, nextLocation, onTravel = { traveling = true }) { if (it.storyBefore != null) intro = it else onOpponentSelected(it) }
+        else LocationBackdrop(location.id)
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val H        = maxHeight
+            if (location.id != "loc_portal") {
             val gap      = 10.dp
             val scale    = H * 0.62f / OPP_CARD_H
             val shown    = location.opponents
@@ -100,12 +109,13 @@ fun CampaignLocationScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                Row(Modifier.padding(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.padding(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         location.displayDescription, style = campaignNote(12.sp, ObsText),
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
                     )
                     Text("$defeated / $total", style = campaignNote(12.sp, if (defeated == total) BronzeLight else BronzeText))
+                    if (nextLocation != null) NextLocationButton(nextLocation, Modifier.padding(start = 14.dp).height(38.dp)) { traveling = true }
                 }
 
                 Row(
@@ -135,6 +145,7 @@ fun CampaignLocationScreen(
                     }
                 }
             }
+            }
 
             MenuBack(H, onBack = onBack)
             if (chapters.isNotEmpty()) ObsButton(
@@ -143,6 +154,38 @@ fun CampaignLocationScreen(
             ) { story = true }
         }
         intro?.let { o -> CampaignIntro(o, onFight = { intro = null; onOpponentSelected(o) }, onDismiss = { intro = null }, onDebugWin = { intro = null; onDebugWin(o) }) }
+    }
+}
+
+/** Jiná dimenze má jako jediná lokace vlastní mapu: Shadowbeast čeká u portálu. Mapy ostatních lokací jsou odložené (design/mapa/lokace). */
+@Composable
+private fun PortalMap(location: CampaignLocation, nextLocation: CampaignLocation?, onTravel: () -> Unit, onPick: (CampaignOpponent) -> Unit) {
+    val shown = location.opponents
+    val step  = shown.indexOfFirst { !CampaignManager.isDefeated(it.id) }.let { if (it < 0) shown.size else it }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        FogMap(
+            location.id, listOf(R.drawable.mapa_portal), PORTAL_MAP, step = step, allOpen = CampaignManager.allUnlocked, fog = false,
+            points = shown.map {
+                MapPoint(it.id, it.shortName, avatarDrawableRes(it.cardArt ?: it.avatar), top = true,
+                    open = CampaignManager.isUnlocked(location, it), done = CampaignManager.isDefeated(it.id), boss = it.isBoss)
+            },
+            idle = { if (nextLocation != null) NextLocationButton(nextLocation, Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 24.dp).height(50.dp)) { onTravel() } }
+        ) { i ->
+            val o = shown[i]
+            MapPanel(o.displayName, o.displayDescription, LocalStrings.current.campaignFight, onClick = {
+                SoundManager.playMenuTap()
+                onPick(o)
+            }) {
+                // Odměna je jen za první poražení; stejné pořadí a barvy jako na obrazovce výsledku
+                if (CampaignManager.isRewarded(o.id)) Text(LocalStrings.current.campaignDefeated.uppercase(), style = obsLabelStyle(10.sp, BronzeText))
+                else {
+                    RewardChip(R.drawable.star_icon, "${o.rewardXp}", ClXp, big = true)
+                    RewardChip(R.drawable.goldcoin_icon, "${o.rewardGold}", ClGold, big = true)
+                    if (o.rewardGems > 0) RewardChip(R.drawable.diamond_icon, "${o.rewardGems}", ClGem, big = true)
+                }
+            }
+        }
+        MapHeader(location.displayName, "${shown.count { CampaignManager.isDefeated(it.id) }} / ${shown.size}", maxHeight)
     }
 }
 
@@ -255,24 +298,6 @@ private fun OpponentCard(
             Text(orderLabel, color = fillColor, modifier = Modifier.fillMaxWidth(), style = orderStyle)
         }
 
-        // ── Vrstva 2.7: BOSS štítek vpravo nahoře (nezabírá místo v textu) ────
-        if (opponent.isBoss) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = (-4).dp, y = 4.dp),
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Image(
-                    painterResource(R.drawable.rarity_legendary),
-                    contentDescription = null,
-                    modifier           = Modifier.height(9.dp).width(20.dp)
-                )
-                Text("BOSS", color = ClGold, fontFamily = ObsNum, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            }
-        }
-
         // ── Vrstva 3: jméno – zakřivený text na stejném místě jako u karet ────
         // Stejné umístění jako u panelu lokace: 220 dp / 12 sp → baseline 135,0 dp.
         ArcCardName(
@@ -378,13 +403,13 @@ private fun CardLayer(res: Int) {
 
 /** Ikona + hodnota jedné odměny v textovém pruhu karty soupeře. */
 @Composable
-private fun RewardChip(iconRes: Int, value: String, color: Color) {
+private fun RewardChip(iconRes: Int, value: String, color: Color, big: Boolean = false) {
     Row(
         verticalAlignment     = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Image(painterResource(iconRes), null, Modifier.size(10.dp))
-        Text(value, style = obsLabelStyle(9.sp, color))
+        Image(painterResource(iconRes), null, Modifier.size(if (big) 13.dp else 10.dp))
+        Text(value, style = obsLabelStyle(if (big) 12.sp else 9.sp, color))
     }
 }
 

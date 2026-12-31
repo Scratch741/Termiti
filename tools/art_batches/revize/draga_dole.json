@@ -1,0 +1,23 @@
+{
+ "draga_dole": {
+  "ref": [
+   "C:/Users/Scratch/AppData/Local/Temp/claude/ea80e39437178693/7e8d2c2c-c21f-4d7d-bd9a-3bfb49449285/scratchpad/ruka2/draga_dal_v1_dole.png"
+  ],
+  "n": 2,
+  "p": "The painting is incomplete: it is surrounded by flat grey areas on the left, right, top and bottom. Fill the grey areas so that it becomes one seamless painting seen from farther away: a wide dark stormy evening sky with heavy clouds fills the whole upper half, the dark tower and its green light continue upward into the sky, the battlefield with torn banners continues to the left and right, dark trampled grass at the bottom. Do not change the existing painted part: the hooded prince kneeling and the red-haired woman in armor lying on the ground stay the same, the same size and at the same place."
+ },
+ "draga_dole_2": {
+  "ref": [
+   "C:/Users/Scratch/AppData/Local/Temp/claude/ea80e39437178693/7e8d2c2c-c21f-4d7d-bd9a-3bfb49449285/scratchpad/ruka2/draga_dal_2_v1_dole.png"
+  ],
+  "n": 2,
+  "p": "The painting is incomplete: it is surrounded by flat grey areas on the left, right, top and bottom. Fill the grey areas so that it becomes one seamless painting seen from farther away: a wide dark stormy evening sky with heavy clouds fills the whole upper half, the dark tower and its green light continue upward into the sky, the battlefield with torn banners continues to the left and right, dark trampled grass at the bottom. Do not change the existing painted part: the horned demon, the hooded prince kneeling and the red-haired woman in armor lying on the ground stay the same, the same size and at the same place."
+ },
+ "orbk_3": {
+  "ref": [
+   "sc_u_mra_guardian_2"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep everything exactly the same. Change only the blue crystal ball on the stone pedestal: it is only half as big, the size of an apple, perfectly round, deep cobalt blue, softly glowing, lying on the top of the pedestal."
+ }
+}

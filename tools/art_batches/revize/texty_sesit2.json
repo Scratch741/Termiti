@@ -1,0 +1,22 @@
+{
+ "o": {},
+ "m": {
+  "prosba": {
+   "scene": [
+    [
+     "U kráteru tě dohoní Tarkan. Povíš mu o Baalově pečeti. „Takže to písmo v sešitě bylo Baalovo? A bratr za nic nemůže?“ „Baal lže. Ta pečeť je jen zámek od trůnního sálu,“ řekne Rahovarth. „I tak mi slib, že ji zlomíš,“ žádá ho Tarkan. „Slibuju,“ řekne Rahovarth a podá mu svou velkou ruku. Tobě dá Tarkan lávový orb od bratra. „Ukaž mu ho, ať si na mě vzpomene. A jestli to půjde, přiveď bratra domů živého.“",
+     "Tarkan catches up with you at the crater. You tell him about Baal's seal. \"So that was Baal's handwriting in the notebook? And none of it is my brother's fault?\" \"Baal is lying. That seal is just a lock on the throne room,\" says Rahovarth. \"Promise me you'll break it anyway,\" Tarkan asks him. \"I promise,\" says Rahovarth and gives him his big hand. Tarkan hands you his brother's lava orb. \"Show it to him, so he remembers me. And if you can, bring him home alive.\""
+    ]
+   ]
+  },
+  "chlapci": {
+   "scene": [
+    [
+     "Klíčem odemkneš klece. Princovi kamarádi v nich ale sedí dál a čekají, až jim to on dovolí. Na zdi visí obraz dvou chlapců. Jeden z obličejů je rozškrábaný. Vzadu je dětským písmem: TARKAN A JÁ. A pod tím pořád dokola: TO NEJSEM JÁ. Totéž křičel Sinister, když ho mágové zavřeli. Cizí písmo v sešitě, zelené oči v noci… Někdo ho musel ovládat už jako dítě!",
+     "You unlock the cages with the key. But the prince's friends stay inside, waiting for him to allow it. On the wall hangs a painting of two boys. One of the faces is scratched out. On the back, in a child's hand: TARKAN AND ME. And below, over and over: IT IS NOT ME. Sinister shouted the same thing when the mages locked him up. The strange handwriting in the notebook, the green eyes at night… Someone must have controlled him even as a child!"
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

@@ -79,7 +79,7 @@ if arg:
     KX, KY, R = 1035, 400, 385; kk = np.array(kolo.rotate(-20, Image.BICUBIC).resize((2 * R, 2 * R), Image.LANCZOS)).astype('float32')
     y0 = max(0, KY - R); c[y0:KY + R, KX - R:KX + R] += kk[y0 - KY + R:] * .8
     c = Image.fromarray(c.clip(0, 255).astype('uint8')); c.paste(mag, (460, 190), mag)
-    at = Image.open('app/src/main/res/drawable/menu_bg_crystals.webp').convert('RGBA')
+    at = Image.open('app/src/main/res/drawable-nodpi/menu_bg_crystals.webp').convert('RGBA')
     old = [(582,105,35,90),(558,195,26,65),(557,303,33,89),(577,424,24,55),(1100,86,35,68),(1140,185,27,74),(1145,302,40,97),(1149,419,26,61)]
     new = [(618,60),(548,150),(640,268),(498,292),(1402,66),(1478,150),(1398,276),(1530,292)]
     for (x, y, w, h), n in zip(old, new):

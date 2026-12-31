@@ -1,7 +1,7 @@
 """Vrstvy pro jemné animace profilovek (AvatarFx.kt): drak bez kouře (42), svítící místa (avatar_N_zar) a masky odlesků (avatar_N_lesk). Spouštět z kořene repa."""
 import cv2, numpy as np
 from PIL import Image
-R = 'app/src/main/res/drawable/player_icon_%d.webp'; D = 'app/src/main/res/drawable-nodpi/'
+R = 'app/src/main/res/drawable-nodpi/player_icon_%d.webp'; D = 'app/src/main/res/drawable-nodpi/'
 src = lambda n: np.array(Image.open(R % n).convert('RGB')).astype('float32')
 def poly(pts, feather):
     m = np.zeros((400, 400), 'uint8'); cv2.fillPoly(m, [np.array(pts, 'int32')], 255); return cv2.GaussianBlur(m, (0, 0), feather).astype('float32') / 255

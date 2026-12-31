@@ -1,0 +1,85 @@
+{
+ "o": {
+  "swp_hrdlorez": {
+   "before": [
+    "Hledáš cestu do katakomb, za králem, který budí nebožtíky. Stačí ale jednou špatně odbočit a stojíš v tmavé chodbě plné háků a oprátek. „Useknu ti hlavu dřív, než řekneš švec!“ těší se Hrdlořez.",
+    "You are looking for the way to the catacombs and the king who wakes the dead. But one wrong turn and you are standing in a dark passage full of hooks and nooses. \"I'll have your head off before you can say Jack Robinson!\" beams the Cutthroat."
+   ]
+  }
+ },
+ "m": {
+  "tarkan": {
+   "scene": [
+    [
+     "„Počkej, málem bych zapomněl!“ zavolá za tebou čistič kanálů a ukáže dírou ve zdi ven. „Támhle ve skalách bydlí nějaký mág. Každé ráno se mě ptá, jestli nedorazili dva pocestní.“ To je Tarkan. Čeká na tebe a na svého bratra.",
+     "\"Wait, I almost forgot!\" the sewer cleaner calls after you and points out through the hole in the wall. \"A mage lives up there in the cliffs. Every morning he asks me if two travellers have arrived.\" That is Tarkan. He is waiting for you and his brother."
+    ],
+    [
+     "Na stole v jeskyni jsou tři talíře. Jeden pro Tarkana, jeden pro tebe a jeden pro jeho bratra. Tarkan se podívá za tebe, jestli jde i bratr. Nikdo další nejde. Položíš před něj vyhaslý lávový orb a Dragin dopis. „Kdo ho zabil?“ zeptá se. Ukážeš mu svoje ruce.",
+     "There are three plates on the table in the cave. One for Tarkan, one for you and one for his brother. Tarkan looks behind you to see if his brother is there. Nobody else is coming. You put the lava orb, gone cold now, and Draga's letter in front of him. \"Who killed him?\" he asks. You show him your hands."
+    ],
+    [
+     "„Kde je?“ zeptá se Tarkan. „Před bránou, pod pláštěm,“ odpovíš. „Řekl něco?“ – „Ptal se, jestli sis ten orb nechal. A otci vzkazuje, že ho to všechno mrzí.“ Tarkan drží orb v dlaních, jako by se dal zahřát. Schováš ruce pod stůl. „Odpustit ti to dneska neumím,“ řekne nakonec a přisune k tobě talíř. „Ale najez se.“",
+     "\"Where is he?\" asks Tarkan. \"Outside the gate of hell, under a cloak,\" you answer. \"Did he say anything?\" – \"He asked if you had kept the orb. And he wants your father to know he is sorry for everything.\" Tarkan holds the orb in his palms, as if it could be warmed. You hide your hands under the table. \"I cannot forgive you today,\" he says at last and pushes a plate towards you. \"But eat.\""
+    ],
+    [
+     "U ohně mu povíš i o Baalovi a temném hlasu. „Bratr křičel, že to není on. A já mu nevěřil,“ řekne Tarkan. „Ovládala ho ta pečeť. Rahovarth myslel, že je to jen zámek. Kde je vlastně Rahovarth?“ Od pekelné brány ho nikdo neviděl. „Pak ho má ten hlas taky,“ rozhodne Tarkan a vezme si hůl. „Ty jdi dál po stopě ve stoce. Já se zeptám v přístavech, jestli o tom hlasu někdo něco neví. O nikoho dalšího už nepřijdeme. A pak půjdu pro bratra. S otcem.“",
+     "By the fire you also tell him about Baal and the voice. \"My brother screamed that it was not him. And I didn't believe him,\" says Tarkan. \"That seal controlled him. Rahovarth thought it was just a lock. Where is Rahovarth, anyway?\" Nobody has seen him since the gate of hell. \"Then the voice has him too,\" says Tarkan and takes his staff. \"You follow the trail in the sewer. I will ask in the harbours if anyone knows about that voice. We are not losing anyone else. And then I will go for my brother. With Father.\""
+    ]
+   ]
+  },
+  "windfall": {
+   "scene": [
+    [
+     "Ve Windfallu se ptáš na Síň smrti. „Kde je, to nevím. Já jen posílám účty,“ řekne přístavní. „Celou si ji pronajal jeden pán. Slušný člověk, platí včas. Posledně si odnesl bednu jablek.“ Pak ukáže ke skalám. „Zrovna se mě na něj ptal i nějaký mág s holí. Šel támhle.“ Je to Tarkan. Už ví, co by vám mohlo cestu do Síně smrti ukázat.",
+     "In Windfall you ask about the Hall of Death. \"Where it is, I don't know. I only send the bills,\" says the harbour master. \"One gentleman has rented the whole place. A decent man, pays on time. Last time he took a crate of apples.\" Then he points to the cliffs. \"A mage with a staff was just asking me about him, too. He went that way.\" It is Tarkan. He already knows what might show you the way to the Hall of Death."
+    ]
+   ]
+  },
+  "elmor": {
+   "scene": [
+    [
+     "„Za hřbitovem svítí portál a lezou z něj příšery,“ varuje tě stařena v Elmoru, poslední vesnici před Drakharem. Pak ukáže na prázdný dům, kde v okně visí sušená jablka. „Tady bydlel slušný člověk. Jednou v noci ho někdo odvedl. Ráno byla tráva u vrátek spálená.“",
+     "\"There is a portal behind the graveyard, and monsters crawl out of it,\" warns an old woman in Elmor, the last village before Drakhar. Then she points to an empty house with dried apples hanging in the window. \"A decent man lived here. One night somebody took him away. In the morning the grass by the gate was burnt.\""
+    ],
+    [
+     "U portálu stojí mág s holí. „Jsem Tarkan,“ řekne. Ten hlas znáš, ve vzpomínce na tebe volal z mola. „Chtěl jsem se spojit s jiným světem, a tak jsem otevřel portál do Exatramu. Prošla jím tma a s ní mor. Celé tamní město umřelo kvůli mně.“ Pak uvidí tvou dlaň. „To je moje očarování! Nasává temnou sílu a zároveň tě před ní chrání. Jenže já ho ještě nikomu nedal… Takže jsi z budoucnosti! Na cestu zpátky v čase jsou potřeba dvoje kouzelné hodiny a já zatím našel jen jedny. A vzpomínky ti vzala ta cesta.“",
+     "A mage with a staff stands by the portal. \"I am Tarkan,\" he says. You know that voice from the pier in your memory. \"I wanted to reach another world, so I opened a portal to Exatram. Darkness came through it, and a plague with it. That whole town died because of me.\" Then he sees your palm. \"That is my enchantment! It soaks up dark power and protects you from it. But I haven't given it to anyone yet… So you are from the future! It takes two magic clocks to go back in time, and so far I have found only one. The journey took your memories.\""
+    ]
+   ]
+  },
+  "oko": {
+   "scene": [
+    [
+     "„Tohle je Vševidoucí oko. Kdo do něj vejde, uvidí budoucnost,“ řekne Tarkan. „Třeba ti ukáže, kde ta Síň smrti je.“ Sám radši zůstane venku. Uvidíš obrovská vrata. Někdo za nimi pomalu tleská. Pak uvidíš černý trůn. Je prázdný a čeká na nového pána. Kdo to bude, to ti Oko neukáže.",
+     "\"This is the All-Seeing Eye. Whoever walks into it sees the future,\" says Tarkan. \"Maybe it will show you where the Hall of Death is.\" He prefers to stay outside. You see enormous doors. Behind them, someone is slowly clapping. Then you see a black throne. It is empty, waiting for a new master. Who that will be, the Eye does not show you."
+    ],
+    [
+     "Popíšeš Tarkanovi vrata. „Ta znám, stojí kousek od Windfallu!“ řekne. „Takže tohle je Síň smrti. Postavili ji na hrobě všech zlých lidí, které peklo vyhladilo.“ Cestou se tě zeptá na jméno. Musíš dlouho přemýšlet. Čím víc tmy v sobě máš, tím hůř si ho pamatuješ. U vrat Tarkan vytáhne svoje hodiny. „Tentokrát tě zpátky v čase poslat nemůžu. Druhé hodiny jsem pořád nenašel. Tak se mi vrať. Počkám tady.“",
+     "You describe the doors to Tarkan. \"I know them, they are close to Windfall!\" he says. \"So that is the Hall of Death. It was built on the grave of all the wicked people hell wiped out.\" On the way he asks your name. You have to think for a long time. The more darkness you carry, the harder it is to remember. At the doors Tarkan takes out his clock. \"This time I cannot send you back in time. I still haven't found the second clock. So come back to me. I'll wait here.\""
+    ]
+   ]
+  },
+  "hlas": {
+   "scene": [
+    [
+     "Baalova pečeť praskne jako sklo a zelené světlo v Sinisterových očích zhasne. Kouzlo, které ho celý život ovládalo, je pryč. Na trůnu už nesedí Temný pán. Sedí tam zraněný princ a poprvé po letech se rozhlíží vlastníma očima. „Kdo to…“ zašeptá. „Kdo je tu ještě s námi?“",
+     "Baal's seal cracks like glass and the green light in Sinister's eyes goes out. The spell that controlled him all his life is gone. It is no longer the Dark Lord on the throne. It is a wounded prince, and for the first time in years he looks around with his own eyes. \"Who is…\" he whispers. \"Who else is here with us?\""
+    ],
+    [
+     "Ze tmy se ozve temný hlas. „Celou dobu mu tajně vysávám sílu. Na to, abych ho zabil, jsem ale byl slabý. Děkuji ti za pomoc.“ Pak promluví k princi. „Zklamal jsi, Sinistře. Tvou moc teď převezme někdo lepší. Někdo, kdo si s ní podmaní celý svět.“",
+     "A dark voice speaks from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" Then it speaks to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\""
+    ],
+    [
+     "Sinister umírá a mluví už jen k tobě. „Prosím… vyřiď mému otci Erwinovi, že mě to všechno mrzí. Jako malého mě proklel démon Baal. Svou pečetí ze mě udělal loutku. Jen jednou jsem ji prolomil, když umírala Draga. Baal ji ale hned opravil.“ Pak uvidí v tvé ruce lávový orb. „Ten jsem dal Tarkanovi. On si ho nechal?“ Přikývneš a vyřídíš mu i Sethův vzkaz: „Od tvého křesla se ani nehnul.“ Princ se slabě usměje. „Už to nebolí,“ zašeptá a zavře oči.",
+     "Sinister is dying, and he speaks only to you now. \"Please… tell my father Erwin that I am sorry for everything. The demon Baal cursed me when I was small. His seal made me a puppet. I broke it only once, when Draga was dying. But Baal repaired it at once.\" Then he sees the lava orb in your hand. \"I gave that to Tarkan. He kept it?\" You nod and pass on Seth's message, too: \"He never moved from your chair.\" The prince smiles faintly. \"It doesn't hurt anymore,\" he whispers and closes his eyes."
+    ],
+    [
+     "„Jak dojemné,“ zasměje se hlas. „Myslím, že se ještě setkáme.“ Princova moc odletí za ním. Už podruhé tě někdo využil k vraždě. Poprvé vesničané z Thodosu, teď ten hlas. Lávový orb ti v dlani zhasne. Dočteš princi Dragin dopis až do konce: „Přijdu pro tebe.“ Už tě neslyší. Vyneseš ho před bránu a přikryješ svým černým pláštěm. Rahovarth tu měl čekat, ale není tu.",
+     "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him outside the gate and cover him with your black cloak. Rahovarth was supposed to wait here, but he is gone."
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

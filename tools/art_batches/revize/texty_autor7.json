@@ -1,0 +1,70 @@
+{
+ "o": {},
+ "m": {
+  "prosba": {
+   "scene": [
+    [
+     "U kráteru tě dohoní Tarkan. Povíš mu o Baalově pečeti. „Takže to písmo v sešitě bylo Baalovo? A bratr za nic nemůže? Musíme tu pečeť zlomit!“ „I kdyby Baal nelhal, taková pečeť je moc silná. Nikdo z nás ji nezlomí,“ řekne Rahovarth. „Tak mi aspoň slib, že bratra zkusíte zachránit,“ žádá ho Tarkan. „Slibuju,“ řekne Rahovarth a podá mu svou velkou ruku. Tobě dá Tarkan lávový orb od bratra. „Ukaž mu ho, ať si na mě vzpomene. A jestli to půjde, přiveď bratra domů živého.“",
+     "Tarkan catches up with you at the crater. You tell him about Baal's seal. \"So that was Baal's handwriting in the notebook? And none of it is my brother's fault? We must break that seal!\" \"Even if Baal is telling the truth, a seal like that is too strong. None of us can break it,\" says Rahovarth. \"Then at least promise me you will try to save him,\" Tarkan asks. \"I promise,\" says Rahovarth and shakes his hand. Tarkan hands you his brother's lava orb. \"Show it to him, so he remembers me. And if you can, bring him home alive.\""
+    ]
+   ]
+  },
+  "hlas": {
+   "scene": [
+    [
+     "Sinisterovi dojde síla a s ní praskne i Baalova pečeť. Zelené světlo v jeho očích zhasne. Kouzlo, které ho celý život ovládalo, je pryč. Na trůnu už nesedí Temný pán. Sedí tam zraněný princ a poprvé po letech se rozhlíží vlastníma očima. „Kdo to…“ zašeptá. „Kdo je tu ještě s námi?“",
+     "Sinister's power runs out, and Baal's seal cracks with it. The green light in his eyes goes out. The spell that controlled him all his life is gone. It is no longer the Dark Lord on the throne. It is a wounded prince, and for the first time in years he looks around with his own eyes. \"Who is…\" he whispers. \"Who else is here with us?\""
+    ],
+    [
+     "Ze tmy se ozve temný hlas. „Celou dobu mu tajně vysávám sílu. Na to, abych ho zabil, jsem ale byl slabý. Děkuji ti za pomoc.“ Pak promluví k princi. „Zklamal jsi, Sinistře. Tvou moc teď převezme někdo lepší. Někdo, kdo si s ní podmaní celý svět.“",
+     "A dark voice speaks from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" Then it speaks to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\""
+    ],
+    [
+     "Sinister umírá a mluví už jen k tobě. „Prosím… vyřiď mému otci Erwinovi, že mě to všechno mrzí. Jako malého mě proklel démon Baal. Svou pečetí ze mě udělal loutku. Jen jednou jsem ji prolomil, když umírala Draga. Baal ji ale hned opravil.“ Pak uvidí v tvé ruce lávový orb. „Ten jsem dal Tarkanovi. On si ho nechal?“ Přikývneš. „A Seth ti vzkazuje, že se od tvého křesla ani nehnul.“ Princ se slabě usměje. „Už to nebolí,“ zašeptá a zavře oči.",
+     "Sinister is dying, and he speaks only to you now. \"Please… tell my father Erwin that I am sorry for everything. The demon Baal cursed me when I was small. His seal made me a puppet. I broke it only once, when Draga was dying. But Baal repaired it at once.\" Then he sees the lava orb in your hand. \"I gave that to Tarkan. He kept it?\" You nod. \"And Seth wants you to know he never moved from your chair.\" The prince smiles faintly. \"It doesn't hurt anymore,\" he whispers and closes his eyes."
+    ],
+    [
+     "„Jak dojemné,“ zasměje se hlas. „Myslím, že se ještě setkáme.“ Princova moc odletí za ním. Už podruhé tě někdo využil k vraždě. Poprvé vesničané z Thodosu, teď ten hlas. Lávový orb ti v dlani zhasne. Dočteš princi Dragin dopis až do konce: „Přijdu pro tebe.“ Už tě neslyší. Vyneseš ho před bránu a přikryješ svým černým pláštěm. Rahovarth tu měl čekat, ale není tu.",
+     "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him outside the gate and cover him with your black cloak. Rahovarth was supposed to wait here, but he is gone."
+    ]
+   ]
+  },
+  "zrada": {
+   "scene": [
+    [
+     "„Vítám tě,“ řekne temný hlas a sedne si naproti tobě jako tehdy u ohně. Je to Rahovarth! „Vševidoucí oko mi ukázalo, že přijdeš,“ usměje se. „Posílal jsem ti do cesty démony, aby ti přibývala síla. Jinak by tě princ zabil. A já ho potřeboval mrtvého.“",
+     "\"Welcome,\" says the dark voice and sits down across from you, just like back at the campfire. It is Rahovarth! \"The All-Seeing Eye showed me you were coming,\" he smiles. \"I sent demons your way to make you stronger. Otherwise the prince would have killed you. And I needed him dead.\""
+    ],
+    [
+     "Jeho tvář se rozplyne a zbude lebka se zlatou korunou. „Takhle teď vypadám doopravdy. Sinister mi dal kousek své moci a mně se zalíbila. Tak jsem mu začal tajně brát další. Po jeho smrti jsem ji chtěl všechnu a bylo mi jedno, co to udělá se světem. Jenže celá se do mě nevešla.“ Ukáže na znamení ve tvé dlani. „Do tebe se ale vejde. Ty ji poneseš a já ti budu poroučet.“",
+     "His face melts away and leaves a skull with a golden crown. \"This is what I really look like now. Sinister gave me a piece of his power and I liked it. So I began to steal more in secret. When he died, I wanted all of it, and I didn't care what that would do to the world. But it did not all fit in me.\" He points at the mark in your palm. \"It will fit in you, though. You will carry it and I will give the orders.\""
+    ],
+    [
+     "Opře se o zeď a vypálí do ní otisk dlaně. Přesně takový byl na pečeti v Draunnu i ve stoce. „Ano, ty démony jsem na tebe pustil já. A Tarkanovi jsem lhal. Nikdy jsem prince zachránit nechtěl. Věděl jsem, že ho Baal ovládá pečetí. Kdyby ale princ přežil, jeho moc bych nedostal. Mě ale žádný démon neovládá. Já tu moc prostě chci.“",
+     "He leans on the wall and burns a handprint into it. The same print was on the seal in Draunn and in the sewer. \"Yes, I set those demons on you. And I lied to Tarkan. I never meant to save the prince. I knew Baal controlled him with that seal. But if the prince had lived, I would never have got his power. But no demon controls me. I simply want that power.\""
+    ]
+   ]
+  },
+  "tarkan": {
+   "scene": [
+    [
+     "„Počkej, málem bych zapomněl!“ zavolá za tebou čistič kanálů a ukáže dírou ve zdi ven. „Támhle ve skalách bydlí nějaký mág. Každé ráno se mě ptá, jestli nedorazili dva pocestní.“ To je Tarkan. Čeká na tebe a na svého bratra.",
+     "\"Wait, I almost forgot!\" the sewer cleaner calls after you and points out through the hole in the wall. \"A mage lives up there in the cliffs. Every morning he asks me if two travellers have arrived.\" That is Tarkan. He is waiting for you and his brother."
+    ],
+    [
+     "Na stole v jeskyni jsou tři talíře. Jeden pro Tarkana, jeden pro tebe a jeden pro jeho bratra. Tarkan se podívá za tebe, jestli jde i bratr. Nikdo další nejde. Položíš před něj vyhaslý lávový orb a Dragin dopis. „Kdo ho zabil?“ zeptá se. Ukážeš mu svoje ruce.",
+     "There are three plates on the table in the cave. One for Tarkan, one for you and one for his brother. Tarkan looks behind you to see if his brother is there. Nobody else is coming. You put the lava orb, gone cold now, and Draga's letter in front of him. \"Who killed him?\" he asks. You show him your hands."
+    ],
+    [
+     "„Kde je?“ zeptá se Tarkan. „Před bránou, pod pláštěm,“ odpovíš. „Řekl něco?“ – „Ptal se, jestli sis ten orb nechal. A otci vzkazuje, že ho to všechno mrzí.“ Tarkan drží orb v dlaních, jako by se dal zahřát. Schováš ruce pod stůl. „Odpustit ti to dneska neumím,“ řekne nakonec a přisune k tobě talíř. „Ale najez se.“",
+     "\"Where is he?\" asks Tarkan. \"Outside the gate of hell, under a cloak,\" you answer. \"Did he say anything?\" – \"He asked if you had kept the orb. And he wants your father to know he is sorry for everything.\" Tarkan holds the orb in his palms, as if it could be warmed. You hide your hands under the table. \"I cannot forgive you today,\" he says at last and pushes a plate towards you. \"But eat.\""
+    ],
+    [
+     "U ohně mu povíš i o Baalovi a temném hlasu. „Bratr křičel, že to není on. A já mu nevěřil,“ řekne Tarkan. „Ovládala ho ta pečeť a my ji neuměli zlomit. Kde je vlastně Rahovarth?“ Od pekelné brány ho nikdo neviděl. „Pak ho má ten hlas taky,“ rozhodne Tarkan a vezme si hůl. „Ty jdi dál po stopě ve stoce. Já se zeptám v přístavech, jestli o tom hlasu někdo něco neví. O nikoho dalšího už nepřijdeme. A pak půjdu pro bratra. S otcem.“",
+     "By the fire you also tell him about Baal and the voice. \"My brother screamed that it was not him. And I didn't believe him,\" says Tarkan. \"That seal controlled him, and we could not break it. Where is Rahovarth, anyway?\" Nobody has seen him since the gate of hell. \"Then the voice has him too,\" says Tarkan and takes his staff. \"You follow the trail in the sewer. I will ask in the harbours if anyone knows about that voice. We are not losing anyone else. And then I will go for my brother. With Father.\""
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

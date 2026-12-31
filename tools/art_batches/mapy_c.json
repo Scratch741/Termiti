@@ -1,0 +1,62 @@
+[
+ {
+  "art": "mapa_kerning",
+  "title": "Mapa Kerning",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. The underground of a big city in cutaway view: city roofs with lit windows only along the upper edge, below them sewers and caves with a stream of glowing green liquid flowing from the left to the right. From the left: a buried old mine with broken beams, a small cave with an old bed, a cave with a circle of many candles, a brick chamber with a cracked wall, a half built brick wall with a hole, a wooden market stall with glowing green bottles, a big round sewer basin, a cave wall covered with white masks, and at the far right a wide cave hall with horse tracks and burning torches. Dark brown brick, black, toxic green light. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_sin",
+  "title": "Mapa Sin smrti",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. The inside of a huge old dark church turned into an arena, seen from above in cutaway view with the roof removed. From the left: big entrance doors and a hall full of golden trophies cups, then a corridor made of skulls, then a round sand arena in the middle with wooden stands, then a row of empty iron cages, then a tall wall with thin spider webs, then a wide staircase, then a heavy round gate with violet light, at the far right a high balcony with a dark throne and a red apple tree in a pot. Cold stone, dried blood red, gold, violet light. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_portal",
+  "title": "Mapa Jina dimenze",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A black rocky plain in front of a dark castle on a hill at night. At the left the dark castle on the hill with violet lit windows. In the middle a winding path. At the right a gigantic round cracked portal ring standing on a rock, full of swirling violet and blue light, lightning around it, floating broken stones. Black, violet, cold blue. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_svet",
+  "title": "Mapa sveta",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. World map of a fantasy land. At the far lower left one small rocky island in a dark sea. At the left coast a huge dark dead forest. Above it at the upper left a frozen white snow desert. In the upper middle a mountain with a stone city carved into the rock. Below it at the lower middle a small harbor with apple orchards next to a jagged chasm. In the middle a tall lonely stone portal ring on a hill. To the right a gloomy gothic castle with many towers under a purple cloud. At the lower right a big walled city with many roofs. At the far right a red volcanic land with lava rivers and a huge black gate. Dusk light, muted dark colors. The landmarks are small, clearly separated and spread over the whole map. No people, no text, no letters, no compass, no frame."
+ }
+]

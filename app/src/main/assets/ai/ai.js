@@ -4418,8 +4418,8 @@ function popis(g,s,m,ja){const d=new Float32Array(MD),p=g.state[s];d[MD-1]=ja?1:
 /** Stejná karta = stejný tah. */
 const klic=(g,s,m)=>{const k=m[0]==='R'?null:g.state[s].hand.find(x=>x.id===m[1]);return m[0]+(k?(k.baseId||k.id)+'/'+(k.costModifier||0):m[1])};
 /** Možné tahy bez stejných karet; tah AI ze hry je vždy mezi nimi. */
-function moznosti(g,side,muj){const kl=m=>m.join();let c=moves(g,side);if(!g.pendingDecision)c.push(['E']);if(!c.some(m=>kl(m)===kl(muj)))c.push(muj);const vid=new Set();
- return c.filter(m=>{const j=klic(g,side,m);if(vid.has(j)&&kl(m)!==kl(muj))return false;vid.add(j);return true})}
+function moznosti(g,side,muj){const kl=m=>m.join();let c=moves(g,side);if(!g.pendingDecision)c.push(['E']);if(!c.some(m=>kl(m)===kl(muj)))c.push(muj);const vid=new Set(),mj=klic(g,side,muj);
+ return c.filter(m=>{const j=klic(g,side,m);if(j===mj)return kl(m)===kl(muj);if(vid.has(j))return false;vid.add(j);return true})}
 function nacti(file){const j=typeof file==='string'?JSON.parse(fs.readFileSync(file,'utf8')):file,f=k=>j[k]instanceof Float32Array?j[k]:new Float32Array(Uint8Array.from(Buffer.from(j[k],'base64')).buffer);if(j.F!==F+EX||j.SLOT!==SLOT||j.MD!==MD)throw new Error('rada je pro jiné vstupy');
  const H=j.H1,L=j.H2,W1=f('W1'),b1=f('b1'),ES=f('ES'),EM=f('EM'),W2=f('W2'),b2=f('b2'),W3=f('W3'),x=new Float32Array(F+EX),h=new Float32Array(H),k=new Float32Array(L);
  /** Všechny tahy s hodnotou sítě: {c, z, p (popisy), i (který je tah AI ze hry), x (vstup stavu, přepisuje se)}. */

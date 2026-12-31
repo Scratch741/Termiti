@@ -11,4 +11,4 @@ x = (0, .22, .5, .78, 1); g = np.stack([np.interp(q, x, c) for c in ((38, 104, 1
 e = np.asarray(im.getchannel('A').point(lambda v: 255*(v > 200)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(.8))).astype(float)[..., None]/255
 a[..., :3] = g*e+np.array((34, 18, 8))*(1-e)   # tmavý obrys místo světlého lemu
 im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')).filter(ImageFilter.UnsharpMask(1.5, 60, 2))
-o = Image.new('RGBA', (256, 256)); o.paste(im, ((256-im.width)//2, (256-im.height)//2)); o.save('app/src/main/res/drawable/trophy_icon.webp', lossless=True); print(im.size)
+o = Image.new('RGBA', (256, 256)); o.paste(im, ((256-im.width)//2, (256-im.height)//2)); o.save('app/src/main/res/drawable-nodpi/trophy_icon.webp', lossless=True); print(im.size)

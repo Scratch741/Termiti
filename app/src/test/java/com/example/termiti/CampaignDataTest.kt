@@ -10,6 +10,10 @@ import java.io.File
 /** Hlídá, že kampaň drží pohromadě: obrazy, texty v obou jazycích, karty v balíčcích a mezihry. */
 class CampaignDataTest {
     private val all = CampaignData.locations.flatMap { it.opponents }
+    private val allCards: List<Card> by lazy {
+        val f = listOf("src/main/assets/cards.json", "app/src/main/assets/cards.json").map(::File).first { it.exists() }
+        CardRepository.parseCardsJson(f.readText())
+    }
     private fun lang(code: String) = JSONObject(File("src/main/assets/lang/$code.json").readText())
 
     @Test fun `souperi s jedinecnym id`() {
@@ -17,6 +21,18 @@ class CampaignDataTest {
         // Za posledním bossem příběhu je už jen výzva navíc
         assertEquals(listOf(CampaignData.FINAL_BOSS, "vyz_shadowbeast"), all.takeLast(2).map { it.id })
         assertTrue(all.any { it.id == CampaignData.HIDDEN_AFTER })
+    }
+
+    /** Věty pod obrázky: žádná prázdná a žádné dvě slepené do jedné (v angličtině to tak bylo u sedmi soupeřů). */
+    @Test
+    fun sceneTextsAreNotGluedTogether() {
+        for (code in listOf("cs", "en")) for (part in listOf("campaignOpponents", "campaignInterludes")) {
+            val o = lang(code).getJSONObject(part)
+            for (id in o.keys()) {
+                val s = o.getJSONObject(id).optJSONArray("scene") ?: continue
+                for (i in 0 until s.length()) assertTrue("$code $id ${i + 1}: ${s.getString(i)}", s.getString(i).isNotBlank() && "\"\"" !in s.getString(i) && "“„" !in s.getString(i))
+            }
+        }
     }
 
     @Test fun `kazdy souper ma portret a texty`() {
@@ -57,5 +73,36 @@ class CampaignDataTest {
     @Test fun everyOpponentHasTwoIntroPictures() {
         for (o in CampaignData.locations.flatMap { it.opponents })
             assertTrue("úvodní scénka ${o.id}", (CAMPAIGN_SCENES[o.id]?.art?.size ?: 0) >= 2)
+    }
+
+    /** Karty, které vznikají jen během hry (Hlava hydry, bomby…), soupeř v balíčku mít nesmí; výjimka jsou vlastní karty bossů B... */
+    @Test
+    fun opponentsHaveOnlyCollectibleCards() {
+        val byId = allCards.associateBy { it.id }
+        for (o in CampaignData.locations.flatMap { it.opponents }) for (id in o.deckCardCounts.keys)
+            assertTrue("${o.name}: $id", id.startsWith("B") || !byId.getValue(id).isPlaceholder)
+    }
+
+    /** Lidé z Thodosu proti hráči neposílají gobliny ani ogry. */
+    @Test
+    fun villagersOfThodosHaveNoGoblins() {
+        for (o in CampaignData.locations.first().opponents.filter { it.id == "gob_guard" || it.id == "gob_priest" })
+            assertTrue(o.name, o.deckCardCounts.keys.none { it in setOf("046", "047", "113") })
+    }
+
+    /** Startovní balíček: 30 karet, nejvýš 4 stejné, nic, co by nový hráč nemohl vlastnit. */
+    @Test
+    fun starterDeckIsValid() {
+        assertEquals(30, STARTER_DECK.values.sum())
+        assertTrue(STARTER_DECK.all { (id, n) -> n in 1..4 && !allCards.first { it.id == id }.isPlaceholder })
+    }
+
+    /** Mapa světa má pro každou lokaci právě jeden bod uvnitř malby; Jiná dimenze jeden na soupeře. */
+    @Test
+    fun mapsHaveAPointForEachStop() {
+        assertEquals(CampaignData.locations.size, WORLD_MAP.points.size)
+        assertEquals(CampaignData.locations.first { it.id == "loc_portal" }.opponents.size, PORTAL_MAP.points.size)
+        // Od kraje aspoň desetina výšky mapy, ať se vejde kroužek i jméno
+        for ((m, ratio) in listOf(WORLD_MAP to WORLD_TILE * 3, PORTAL_MAP to 2.2f)) for (p in m.points) assertTrue("$p", p.x * ratio > .1f && (1 - p.x) * ratio > .1f && p.y in .2f..0.85f)
     }
 }

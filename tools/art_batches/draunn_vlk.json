@@ -1,0 +1,25 @@
+[
+ {
+  "art": "vlk_scena",
+  "title": "vlkodlak",
+  "size": [
+   1344,
+   768
+  ],
+  "styles": [
+   "darkmage"
+  ],
+  "count": 4,
+  "prompt": "Wide shot. a huge terrifying werewolf, massive muscular body, dark grey matted fur, long wolf snout with bared fangs, burning yellow eyes, long clawed arms, a broken iron collar with a torn chain on his neck, crouches ready to jump in an old underground mine tunnel with mossy stone walls and wooden beams, orange light of glowing cracks from the depth behind him, bones on the ground, cold mist. The whole figure in the middle, looking at the viewer. Palette: dark grey, cold green moss, orange glow. No text."
+ },
+ {
+  "art": "vlk_portret",
+  "title": "vlk portret",
+  "styles": [
+   "darkmage",
+   "card"
+  ],
+  "count": 4,
+  "prompt": "Close-up portrait of a huge terrifying werewolf, massive muscular body, dark grey matted fur, long wolf snout with bared fangs, burning yellow eyes, long clawed arms, a broken iron collar with a torn chain on his neck, snarling, turned three quarters to the viewer, dark underground tunnel with orange glowing cracks behind him, warm rim light on the fur, readable silhouette. Palette: dark grey, orange glow, yellow eyes. No text."
+ }
+]

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -33,19 +34,21 @@ import kotlin.math.floor
 import kotlin.math.sin
 
 /** Stránka příběhu: obraz přes celou obrazovku a text; [art] null = živé pozadí menu (Temný mág na trůnu). */
-/** [button] = vlastní nápis místo „Pokračovat“. [top] = hlavní věc obrazu je nahoře: ořízne se spodek, ať ji nezakryje nadpis. [textTop] = text nahoře, protože hlavní věc je dole. */
-internal class StoryPage(@param:DrawableRes val art: Int?, val text: String, val top: Boolean = false, val button: String? = null, val textTop: Boolean = false)
+/** [button] = vlastní nápis místo „Pokračovat“. [top] = hlavní věc obrazu je nahoře: ořízne se spodek, ať ji nezakryje nadpis. [textTop] = text nahoře, protože hlavní věc je dole. [low] = výřez obrazu níž, ať se dole nic neuřízne. */
+internal class StoryPage(@param:DrawableRes val art: Int?, val text: String, val top: Boolean = false, val button: String? = null, val textTop: Boolean = false, val low: Boolean = false)
 
 internal fun epiloguePages(s: AppStrings) = listOf(
     StoryPage(R.drawable.pribeh_boure, s.campaignEpilogue1),
     StoryPage(R.drawable.pribeh_hodiny, s.campaignEpilogue2),
     StoryPage(R.drawable.pribeh_promena, s.campaignEpilogue3, top = true, button = s.campaignAccept),
-    StoryPage(R.drawable.pribeh_synove, s.campaignEpilogue4, top = true),
+    StoryPage(R.drawable.pribeh_synove, s.campaignEpilogue4, textTop = true, low = true),
+    StoryPage(R.drawable.pribeh_synove, s.campaignEpilogue4b, textTop = true, low = true),
     StoryPage(null, s.campaignEpilogue5)
 )
 
 /**
  * Prolog, mezihry a epilog kampaně: obraz se pomalu přibližuje, stoupají jiskry. Text je dole vedle tlačítek, nebo nahoře vedle nadpisu ([StoryPage.textTop]); ztmaví se jen pruh pod ním. Klepnutí = další strana.
+ * Dlouhý text jde rozdělit na víc stran se stejným obrazem za sebou: obraz zůstane stát a vymění se jen text.
  * [comic] = scénka soupeře: bez nadpisu, jisker a přibližování, rychlé prolnutí. [onClose] = tlačítko Zpět.
  */
 @Composable
@@ -64,8 +67,11 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
         Modifier.fillMaxSize().background(Color.Black)
             .clickable(remember { MutableInteractionSource() }, null) { if (!last || comic) next() }
     ) {
-        Crossfade(page, animationSpec = tween(fade), label = "story") { i ->
-            val p = pages[i]
+        val run = generateSequence(page) { i -> (i - 1).takeIf { it >= 0 && pages[it].art == pages[i].art } }.last()   // první strana s tímhle obrazem
+        Crossfade(run, animationSpec = tween(fade), label = "story") { first ->
+            val p = pages[first]
+            var shown by remember { mutableIntStateOf(page) }
+            if (first == run) shown = page
             val t = remember { mutableFloatStateOf(0f) }
             LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
             Box(Modifier.fillMaxSize()) {
@@ -73,7 +79,7 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
                 else Image(rememberNativePainter(p.art), null, Modifier.fillMaxSize().graphicsLayer {
                     val z = if (comic || GameSettings.reduceMotion) 1f else 1.02f + .1f * (1f - 1f / (1f + t.floatValue / 9f)); scaleX = z; scaleY = z
                     if (p.top) transformOrigin = TransformOrigin(.5f, 0f)
-                }, alignment = if (p.top) Alignment.TopCenter else Alignment.Center, contentScale = ContentScale.Crop)
+                }, alignment = if (p.top) Alignment.TopCenter else if (p.low) BiasAlignment(0f, .6f) else Alignment.Center, contentScale = ContentScale.Crop)
                 Box(Modifier.fillMaxSize().drawBehind {
                     if (!comic) drawRect(Brush.verticalGradient(0f to Color(0x99000000), .18f to Color.Transparent))
                     drawRect(Brush.verticalGradient(.8f to Color.Transparent, 1f to Color(0x80050308)))
@@ -87,7 +93,11 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
                     }
                 })
                 val dark = Color(0xE6050308)
-                if (p.text.isNotBlank()) Box(
+                Crossfade(shown, animationSpec = tween(320), label = "text") { i ->
+                val p = pages[i]
+                val t = remember { mutableFloatStateOf(0f) }
+                LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (t.floatValue < 3f) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
+                Box(Modifier.fillMaxSize()) { if (p.text.isNotBlank()) Box(
                     Modifier.align(if (p.textTop) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth()
                         .background(if (p.textTop) Brush.verticalGradient(0f to dark, .55f to Color(0xB3050308), 1f to Color.Transparent) else Brush.verticalGradient(0f to Color.Transparent, .4f to Color(0xC0050308), 1f to dark))
                         .padding(
@@ -103,6 +113,7 @@ internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: 
                         modifier = Modifier.widthIn(max = 640.dp)
                             .graphicsLayer { val a = ((t.floatValue - if (comic) .1f else .45f) / if (comic) .3f else .8f).coerceIn(0f, 1f); alpha = a; translationY = (1f - a) * 10.dp.toPx() }
                     )
+                } }
                 }
             }
         }

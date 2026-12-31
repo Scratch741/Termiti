@@ -571,7 +571,7 @@ object CardPresentation {
             artScale = 0.80f, soundResId = R.raw.mor),
         "160" to CardPres("Hrad +4.\n**Aura (2):** hrad +3.",
             R.drawable.art_strazni_ohen, "Stavba",
-            artScale = 0.80f, listBiasY = -0.74f, soundResId = R.raw.strazni_ohen),
+            artScale = 0.80f, listBiasY = -0.74f, isBasic = true, soundResId = R.raw.strazni_ohen),
         "161" to CardPres("**Aura (3):** útok +3.",
             R.drawable.art_kovarna, "Útok",
             artScale = 0.80f, soundResId = R.raw.kovarna),
@@ -688,7 +688,7 @@ object CardPresentation {
         // Běžné kletby (2026-12-23); arty tools/art_batches/kletby_2312.json, zvuky tools/zvuk_karty_kletby.py
         "196" to CardPres("Zaútočí za 3. **Kletba (2):** hrad −2.",
             R.drawable.art_otraveny_sip, "Útok",
-            artScale = 0.80f, soundResId = R.raw.otraveny_sip),
+            artScale = 0.80f, isBasic = true, soundResId = R.raw.otraveny_sip),
         "197" to CardPres("Hradby +6. **Kletba (2):** poškození −2.",
             R.drawable.art_rozbahnena_cesta, "Stavba",
             artScale = 0.80f, soundResId = R.raw.rozbahnena_cesta),

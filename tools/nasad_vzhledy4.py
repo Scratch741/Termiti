@@ -4,7 +4,7 @@ import os, sys, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skin_batch as sb, cutout_white as cw
 from PIL import Image
-S = sb.OUT.replace(os.sep, '/'); D = 'app/src/main/res/drawable'; O = 'design/hrad_poskozeni/puvodni_2026-12-22'; os.makedirs(O, exist_ok=True)
+S = sb.OUT.replace(os.sep, '/'); D = 'app/src/main/res/drawable-nodpi'; O = 'design/hrad_poskozeni/puvodni_2026-12-22'; os.makedirs(O, exist_ok=True)
 SETS = {'elf': (1, 2, 'castle_player_21', 'wall_player14'), 'alchymie': (1, 1, 'castle_player_24', 'wall_player17'), 'templ': (1, 2, 'castle_player_31', 'wall_player24'),
         'krak': (1, 1, 'castle_player_32', 'wall_player25'), 'vlk': (1, 1, 'castle_player_33', 'wall_player26'), 'havran': (2, 1, 'castle_player_34', 'wall_player27')}
 BAN = {'phoenix': 2, 'skull': 2, 'bear': 3, 'moon': 3, 'griffin': 2, 'tower': 2}

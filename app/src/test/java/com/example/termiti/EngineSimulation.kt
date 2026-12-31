@@ -207,6 +207,35 @@ class EngineSimulation {
     private val weakSide = ThreadLocal<PlayerState?>()
     @Volatile private var weakP = 0.0
 
+    // ── Mistr za hráče (ENGINE_SIM_MISTR=1) ───────────────────────────────────
+    /** Strana, za kterou v tomto vlákně hraje Mistr; druhá strana má běžnou AI jako soupeři kampaně ve hře. */
+    private val masterSide = ThreadLocal<PlayerState?>()
+    private val masterProcs = java.util.concurrent.ConcurrentLinkedQueue<Process>()
+    private val masterProc = ThreadLocal.withInitial {
+        val dir = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "tools/ai").isDirectory }
+        ProcessBuilder("node", "tools/ai/mistr_radky.js").directory(dir).redirectError(ProcessBuilder.Redirect.INHERIT).start().also { masterProcs += it }
+    }
+    private val masterMoves = java.util.concurrent.atomic.AtomicInteger()
+    private val masterFails = java.util.concurrent.atomic.AtomicInteger()
+    private val masterError = java.util.concurrent.atomic.AtomicReference<String?>()
+
+    /** Tah Mistra ze stejného balíku jako v telefonu; null = nepovedlo se, zahraje běžná AI. */
+    private fun masterChoice(me: PlayerState, opp: PlayerState, gs: GameState, canDiscard: Boolean, oppWaited: Boolean): AiAction? {
+        val g = if (me === gs.aiState) gs else gs.copy(playerWinTarget = gs.aiWinTarget, aiWinTarget = gs.playerWinTarget)
+        val p = masterProc.get()
+        p.outputStream.run { write((AiSearchCodec.position(me, opp, g, allCards, false, canDiscard, false, oppWaited, 0).toString() + "\n").toByteArray()); flush() }
+        val line = StringBuilder()
+        while (true) { val b = p.inputStream.read(); if (b < 0) error("Mistr skončil"); if (b == 10) break; line.append(b.toChar()) }
+        val o = org.json.JSONObject(line.toString()); val id = o.optString("id")
+        masterMoves.incrementAndGet()
+        return when (o.optString("t")) {
+            "E" -> AiAction.Wait
+            "P" -> me.hand.firstOrNull { it.id == id && (it.isXCost || (me.resources[it.costType] ?: 0) >= it.effectiveCost) }?.let { AiAction.Play(it) }
+            "D" -> if (canDiscard) me.hand.firstOrNull { it.id == id }?.let { AiAction.Discard(it) } else null
+            else -> null
+        }.also { if (it == null) { masterFails.incrementAndGet(); masterError.compareAndSet(null, line.toString()) } }
+    }
+
     /** Odběr pozic před každou volbou AI (viz [aiPositions]). */
     private var positionDump: ((PlayerState, PlayerState, GameState, Boolean) -> Unit)? = null
 
@@ -239,6 +268,7 @@ class EngineSimulation {
         // Cíle stavby se v kampani liší: první = můj, druhý = soupeřův
         val (mine, his) = if (me === gs.aiState) gs.aiWinTarget to gs.playerWinTarget else gs.playerWinTarget to gs.aiWinTarget
         positionDump?.invoke(me, opp, gs, canDiscard)
+        if (masterSide.get() === me) masterChoice(me, opp, gs, canDiscard, oppWaited)?.let { return it }
         val c = aiChooseAction(me, opp, mine, his, canDiscard = canDiscard, playerWaited = oppWaited)
         if (c !is AiAction.Play || weakSide.get() !== me || Random.nextDouble() >= weakP) return c
         val playable = me.hand.filter { !it.isPlaceholder && (it.isXCost || (me.resources[it.costType] ?: 0) >= it.effectiveCost) }
@@ -1508,7 +1538,8 @@ class EngineSimulation {
             it.nextPhase = o.phase2
             it.deck.addAll(cards(o.deckCardCounts)); it.drawCards(o.aiStartHandSize.coerceIn(1, 10))
         }
-        return playStates(player, ai, o.winTarget, o.aiWinTarget, onPlay)
+        if (System.getenv("ENGINE_SIM_MISTR") != null) masterSide.set(player)
+        return try { playStates(player, ai, o.winTarget, o.aiWinTarget, onPlay) } finally { masterSide.set(null) }
     }
 
     /**
@@ -1516,7 +1547,8 @@ class EngineSimulation {
      * čísla jsou pro POROVNÁNÍ soupeřů mezi sebou). Vypíše výhry hráče (průměr, 3 nejlepší šablony,
      * nejhorší), délku hry a jak hry končí.
      *   ENGINE_SIM_CAMPAIGN="loc_citadel" (začátek id lokace nebo soupeře, "all" = vše, víc přes čárku),
-     *   ENGINE_SIM_GAMES (her na šablonu, výchozí 200), ENGINE_SIM_CARDS=1 = i využití karet soupeře.
+     *   ENGINE_SIM_GAMES (her na šablonu, výchozí 200), ENGINE_SIM_CARDS=1 = i využití karet soupeře,
+     *   ENGINE_SIM_MISTR=1 = za hráče hraje Mistr (od 2026-12-30 výchozí způsob měření), soupeř má běžnou AI jako ve hře.
      * Výsledek: app/build/engine-campaign.txt
      */
     @Test
@@ -1526,9 +1558,10 @@ class EngineSimulation {
         val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 200
         val keys = want!!.split(',').map { it.trim() }
         val showCards = System.getenv("ENGINE_SIM_CARDS") != null
-        val decks = presetDecks
+        // ENGINE_SIM_STARTER=1 = hráč má jen startovní balíček (8 stejných dílů kvůli vláknům)
+        val decks = if (System.getenv("ENGINE_SIM_STARTER") != null) List(8) { "x Začátečník" to STARTER_DECK } else presetDecks
         val out = StringBuilder()
-        out.appendLine("Kampaň – výhry hráče (hraje AI) proti soupeři, ${decks.size} šablon × $n her")
+        out.appendLine("Kampaň – výhry hráče (hraje ${if (System.getenv("ENGINE_SIM_MISTR") != null) "Mistr" else "běžná AI"}) proti soupeři, ${decks.size} šablon × $n her")
         out.appendLine(String.format("%-22s %6s %6s %6s %5s | %6s %6s | %6s %6s %6s", "soupeř", "průměr", "top 3", "nejhor", "kola", "H boří", "H staví", "S boří", "S staví", "hrad"))
         val threads = Runtime.getRuntime().availableProcessors()
         val pool = Executors.newFixedThreadPool(threads)
@@ -1574,9 +1607,65 @@ class EngineSimulation {
                     })
                 }
             }
-        } finally { pool.shutdown() }
+        } finally { pool.shutdown()
+            masterProcs.forEach { it.destroy() } }
+        if (masterMoves.get() > 0) out.appendLine("Mistr: ${masterMoves.get()} tahů, ${masterFails.get()} nepovedených ${masterError.get() ?: ""}")
         println(out)
         File("build").takeIf { it.isDirectory }?.let { File(it, "engine-campaign.txt").writeText(out.toString()) }
+    }
+
+    /** Čím se soupeř oslabuje a které karty mu zůstanou (tools/kampan_motivy.json) – karty musí sedět k postavě. */
+    private val motifs by lazy { org.json.JSONObject(File("../tools/kampan_motivy.json").readText()) }
+
+    /**
+     * Zlehčený soupeř. Stupeň [lv] = desítky: kolik dolů navíc ztratí (9 = všechny), jednotky 0–5: o kolik má míň
+     * hradu a hradeb (po 9 %) a kolik nejsilnějších karet vymění za slabší ze svého motivu. 0 = beze změny.
+     */
+    private fun eased(o: CampaignOpponent, lv: Int): CampaignOpponent {
+        if (lv == 0) return o
+        val step = lv % 10; val fewerMines = lv / 10
+        val m = motifs.optJSONObject(o.id) ?: return o   // bez motivu = nezlehčuje se
+        fun ids(k: String) = m.getJSONArray(k).let { a -> List(a.length()) { a.getString(it) } }
+        val filler = ids("vypln"); val keep = ids("nech").toSet() + listOfNotNull(BOSS_CARDS[o.id])
+        val deck = LinkedHashMap(o.deckCardCounts)
+        repeat(step * 5 / 2) {
+            val worst = deck.filter { (id, k) -> k > 0 && id !in filler && byId.getValue(id).rarity != Rarity.COMMON && !(id in keep && k == 1) }.keys
+                .maxByOrNull { id -> byId.getValue(id).let { it.rarity.ordinal * 100 + it.cost * 10 + deck.getValue(id) } } ?: return@repeat
+            val type = byId.getValue(worst).costType
+            val f = filler.filter { (deck[it] ?: 0) < 4 }.minByOrNull { (deck[it] ?: 0) * 10 + (if (byId.getValue(it).costType == type) 0 else 15) } ?: return@repeat
+            deck[worst] = deck.getValue(worst) - 1
+            deck[f] = (deck[f] ?: 0) + 1
+        }
+        val k = 1 - 0.09 * step
+        val mines = o.aiExtraMines.flatMap { (t, n) -> List(n) { t } }.let { it.drop(minOf(fewerMines, it.size)) }.groupingBy { it }.eachCount()
+        return o.copy(aiCastle = maxOf(20, (o.aiCastle * k).toInt()), aiWall = (o.aiWall * k).toInt(),
+            aiStartMagic = if (step >= 2) 0 else o.aiStartMagic, aiStartAttack = if (step >= 2) 0 else o.aiStartAttack,
+            aiExtraMines = mines, deckCardCounts = deck.filterValues { it > 0 })
+    }
+
+    /**
+     * Ladění obtížnosti: soupeři z ENGINE_SIM_CAMPAIGN ve stupních ENGINE_SIM_LEVELS („0,2,4“) proti šablonám,
+     * s ENGINE_SIM_STARTER=1 proti Začátečníkovi.
+     * Řádek „id:stupeň:výhry %:kola:hrad:hradby:doly:balíček“, výsledek app/build/engine-ease.txt.
+     */
+    @Test
+    fun campaignEase() {
+        val levels = System.getenv("ENGINE_SIM_LEVELS")
+        assumeTrue("Spouští se jen s ENGINE_SIM_LEVELS", levels != null)
+        val n = System.getenv("ENGINE_SIM_GAMES")?.toIntOrNull() ?: 160
+        val starter = System.getenv("ENGINE_SIM_STARTER") != null   // jinak se střídají všechny šablony
+        val keys = System.getenv("ENGINE_SIM_CAMPAIGN")!!.split(',')
+        val pool = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors())
+        try {
+            val jobs = CampaignData.locations.flatMap { l -> l.opponents.filter { o -> keys.any { l.id.startsWith(it) || o.id.startsWith(it) } } }
+                .flatMap { o -> levels!!.split(',').map { it.trim().toInt() }.map { lv ->
+                    pool.submit<String> {
+                        val e = eased(o, lv); var w = 0.0; var r = 0
+                        repeat(n) { val g = campaignGame(if (starter) STARTER_DECK else presetDecks[it % presetDecks.size].second, e); r += g.rounds; if (isWinA(g.result)) w += 1.0 else if (!isWinB(g.result)) w += 0.5 }
+                        "${o.id}:$lv:${(100 * w / n).toInt()}:${r / n}:${e.aiCastle}:${e.aiWall}:${e.aiExtraMines.entries.joinToString("+") { "${it.key}=${it.value}" }}:${e.deckCardCounts.entries.joinToString(",") { "${it.key}=${it.value}" }}"
+                    } } }
+            File("build/engine-ease.txt").writeText(jobs.joinToString("\n") { it.get() })
+        } finally { pool.shutdown() }
     }
 
     // ── Roguelike: celé runy proti generovaným soupeřům ─────────────────────────

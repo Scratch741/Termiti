@@ -18,7 +18,7 @@ Postup (podrobně ve wiki/systems/art-pipeline.md, sekce „Batch script"):
 
   3) python tools/art_batch.py apply tools/art_batches/dnes.json art_rekrut=2 art_drak=3
        → reflektor na vybranou variantu (bez něj: --no-light),
-         res/drawable/<art>.webp 512×512, server/art/<art>.webp 80×112,
+         res/drawable-nodpi/<art>.webp 512×512, server/art/<art>.webp 80×112,
          CardPresentation.kt: artScale = 0.80f bez starých posunů ořezu,
          přegeneruje card_data.json a připíše záznam do wiki/log.md.
 
@@ -222,10 +222,10 @@ def cmd_apply(batch, picks, use_light):
             light(src, final)
         im = Image.open(final).convert('RGB').resize((512, 512), Image.LANCZOS)
         for ext in ('.jpg', '.jpeg', '.png'):                # stejný název s jinou příponou = Duplicate resources
-            old = os.path.join(ROOT, f'app/src/main/res/drawable/{art}{ext}')
+            old = os.path.join(ROOT, f'app/src/main/res/drawable-nodpi/{art}{ext}')
             if os.path.exists(old):
                 os.remove(old); print(f'  smazán starý {art}{ext}')
-        im.save(os.path.join(ROOT, f'app/src/main/res/drawable/{art}.webp'), quality=90, method=6, use_sharp_yuv=True)
+        im.save(os.path.join(ROOT, f'app/src/main/res/drawable-nodpi/{art}.webp'), quality=90, method=6, use_sharp_yuv=True)
         w = round(512 * 80 / 112); x = (512 - w) // 2
         im.crop((x, 0, x + w, 512)).resize((80, 112), Image.LANCZOS) \
           .save(os.path.join(ROOT, f'server/art/{art}.webp'), 'WEBP', quality=85)
@@ -238,7 +238,7 @@ def cmd_apply(batch, picks, use_light):
     today = datetime.date.today().isoformat()
     with open(os.path.join(ROOT, 'wiki/log.md'), 'a', encoding='utf-8', newline='') as f:
         f.write(f'\n## [{today}] art | dávka {tag} (tools/art_batch.py)\n\n' + '\n'.join(log) +
-                '\n- 512×512 do `res/drawable`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.\n')
+                '\n- 512×512 do `res/drawable-nodpi`, miniatury `server/art/*.webp` 80×112, `artScale = 0.80f` bez posunů ořezu.\n')
     print('Hotovo. Zkontroluj ve hře, pak commit.')
 
 

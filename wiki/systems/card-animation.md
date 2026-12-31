@@ -32,7 +32,7 @@ Installed through ComfyUI-Manager's API (`POST /api/manager/queue/install_model`
 python tools/animate_card.py art_drak "The dragon powerfully flaps its huge wings up and down, its long neck and tail sway, it breathes a roaring stream of fire that billows over the battlements, sparks fly, storm clouds churn"
 ```
 
-- Input: drawable name (`res/drawable/<art>.png`) or a path. Scaled/cropped to 512×512.
+- Input: drawable name (`res/drawable-nodpi/<art>.png`) or a path. Scaled/cropped to 512×512.
 - Output: animated WebP to `~/Pictures/Generated/animace/<art>/<art>_s<seed>.webp`, 16 fps.
 - `--frames` 4n+1 (default 33 ≈ 2 s; 17 ≈ 1 s, 49 ≈ 3 s), `--seed`, `--count`, `--size`, `--mode`, `--slow`.
 - `--mode pingpong` (default): one `WanImageToVideo` run, played forward and back with a cosine ease at both turns (`pingpong()`, 33 → 2×25 frames). Seamless (wrap 0.4), consistent colours; motion reverses.

@@ -7,14 +7,14 @@
   python tools/castle_skin.py final <skin> <pruhledny.png>
       → výsledek po comfy_remove_bg ořízne přesně na původní rámování skinu
         (stejný poměr i okraje jako původní PNG, jen ve vyšším rozlišení) a uloží
-        do app/src/main/res/drawable/<skin>.webp.
+        do app/src/main/res/drawable-nodpi/<skin>.webp.
 
 Spouštět z kořene repa. Postup a prompty: wiki/systems/art-pipeline.md (sekce Castle skins).
 """
 import os, sys
 from PIL import Image
 
-D = 'app/src/main/res/drawable'
+D = 'app/src/main/res/drawable-nodpi'
 CANVAS, TARGET_H, BOTTOM = 512, 460, 20
 
 

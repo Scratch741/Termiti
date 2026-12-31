@@ -12,7 +12,7 @@ P = ('Show only this creature, removed from the tower, as a complete full body g
      'and the red glowing cracks inside. Same painterly dark fantasy oil painting style. No tower, no stones, no text, nothing else.')
 if sys.argv[1] == 'gen':
     os.makedirs(G, exist_ok=True); src = G + '/karta.png'
-    Image.open('app/src/main/res/drawable/art_pijavice.webp').convert('RGB').resize((1024, 1024), Image.LANCZOS).save(src)
+    Image.open('app/src/main/res/drawable-nodpi/art_pijavice.webp').convert('RGB').resize((1024, 1024), Image.LANCZOS).save(src)
     for v in range(1, 5):
         g = json.load(open('tools/comfy/qwen_edit_api.json', encoding='utf-8'))
         g['mcp_img1']['inputs']['image'] = ab.upload(src); g['459:474']['inputs']['prompt'] = P; g['459:458']['inputs']['seed'] = random.randrange(2 ** 40)

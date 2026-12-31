@@ -40,8 +40,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val CmMuted = Color(0xFF7A6E5F)
-
 @Composable
 fun CampaignMapScreen(
     onLocationSelected: (CampaignLocation) -> Unit,
@@ -59,49 +57,37 @@ fun CampaignMapScreen(
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val W = maxWidth; val H = maxHeight
-        MenuBackground()
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
-
-        DialogTitle(strings.campaign, Modifier.align(Alignment.TopCenter).padding(top = H * 0.03f))
+        val H = maxHeight
+        val locations = CampaignData.visibleLocations
+        val step = locations.indexOfFirst { !CampaignManager.isLocationCleared(it) }.let { if (it < 0) locations.size else it }
+        FogMap(
+            "svet", listOf(R.drawable.mapa_svet_1, R.drawable.mapa_svet_2, R.drawable.mapa_svet_3), WORLD_MAP, step = step, allOpen = CampaignManager.allUnlocked, fog = true, tile = WORLD_TILE, towns = WORLD_TOWNS, life = true, sharp = WORLD_SHARP,
+            points = locations.map { MapPoint(it.id, it.displayName, locationArtRes(it.id), top = false, open = CampaignManager.isLocationUnlocked(it), done = CampaignManager.isLocationCleared(it), boss = false) }
+        ) { i ->
+            val loc = locations[i]
+            MapPanel(loc.displayName, loc.displayDescription, strings.campaignEnter, onClick = { SoundManager.playMenuTap(); onLocationSelected(loc) }) {
+                val done = loc.opponents.count { CampaignManager.isDefeated(it.id) }
+                Box(Modifier.width(96.dp).height(6.dp).forgedGauge(if (done == loc.opponents.size) Color(0xFFE0A93C) else Color(0xFFB4743A)) { done.toFloat() / loc.opponents.size })
+                Text("$done / ${loc.opponents.size}", style = obsLabelStyle(12.sp, BronzeLight))
+            }
+        }
+        MapHeader(strings.campaign, "${locations.count { CampaignManager.isLocationCleared(it) }} / ${locations.size}", H)
         MenuBack(H, onBack = onBack)
         ObsButton(
             strings.campaignStoryBtn, Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = H * 0.045f).width(96.dp).height(34.dp),
             fontSize = 12.sp
         ) { story = true }
-
-        val locations = CampaignData.visibleLocations
-        val next  = locations.firstOrNull { CampaignManager.isLocationUnlocked(it) && !CampaignManager.isLocationCleared(it) }
-        val tileH = H * 0.66f
-        val tileW = tileH * 1.12f
-        // Řada začíná u rozehrané lokace, jinak u té, která je na řadě; předchozí zůstane vidět vlevo
-        val start = remember {
-            val last = locations.firstOrNull { it.id == lastOpened }
-            (locations.indexOf(last?.takeIf { !CampaignManager.isLocationCleared(it) } ?: next ?: last) - 1).coerceAtLeast(0)
-        }
-        val list = rememberLazyListState(start)
-        Column(
-            Modifier.fillMaxSize().padding(top = 52.dp + H * 0.03f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
-        ) {
-            Text(strings.campaignPickHint, style = campaignNote(12.sp, ObsText), maxLines = 1)
-            LazyRow(
-                state = list,
-                modifier = Modifier.fillMaxWidth().moreArrows(list),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(horizontal = 40.dp, vertical = 10.dp)   // svisle místo pro žár dlaždice
-            ) {
-                itemsIndexed(locations, key = { _, loc -> loc.id }) { i, loc ->
-                    LocationTile(loc, i + 1, current = loc == next, tileW, tileH) { lastOpened = loc.id; onLocationSelected(loc) }
-                }
-            }
-        }
     }
 }
 
-/** Naposledy otevřená lokace – po návratu z ní řada zůstane u ní. */
-private var lastOpened: String? = null
+/** Nadpis mapy a postup pod ním, bez desky – ať je z malby vidět co nejvíc. */
+@Composable
+internal fun BoxScope.MapHeader(title: String, progress: String, h: Dp) {
+    Column(Modifier.align(Alignment.TopCenter).padding(top = h * 0.025f), horizontalAlignment = Alignment.CenterHorizontally) {
+        CampaignTitle(title, fontSize = 23.sp)
+        Text(progress, style = campaignNote(13.sp, ObsText))
+    }
+}
 
 /** Řádek textu přímo na obrazu pozadí. */
 internal fun campaignNote(size: TextUnit, color: Color) =
@@ -188,69 +174,6 @@ internal fun campaignInsetX(width: Dp): Dp       = width  * 0.045f + 10.dp
 internal fun campaignInsetTop(height: Dp): Dp    = height * 0.06f  + 8.dp
 internal fun campaignInsetBottom(height: Dp): Dp = height * 0.075f + 8.dp
 
-/** Lokace jako široká dlaždice: obraz přes celou plochu, dole do tmy s názvem, popisem a postupem. Ta na řadě ([current]) žhne, zamčená je vyhaslá. */
-@Composable
-private fun LocationTile(location: CampaignLocation, order: Int, current: Boolean, w: Dp, h: Dp, onClick: () -> Unit) {
-    val s        = LocalStrings.current
-    val unlocked = CampaignManager.isLocationUnlocked(location)
-    val cleared  = CampaignManager.isLocationCleared(location)
-    val shown    = location.opponents
-    val defeated = shown.count { CampaignManager.isDefeated(it.id) }
-
-    SceneTile(
-        w, h, if (current) Modifier.forgedGlow(Color(0xFFFF7A28).copy(alpha = 0.7f), 10.dp) else Modifier,
-        light = if (current) ForgedWarm else null, onClick = if (unlocked) onClick else null
-    ) {
-        val art = locationArtRes(location.id)
-        if (unlocked) LivingArt(art, Modifier.fillMaxSize(), top = true, decode = w)
-        else rememberCardBitmap(art, w, w)?.let {
-            Image(it, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, colorFilter = DimmedArt, modifier = Modifier.fillMaxSize())
-        }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0f to Color.Black.copy(alpha = 0.35f), 0.2f to Color.Transparent, 0.45f to Color.Transparent, 0.68f to Color(0xD00A0706), 1f to Color(0xF50A0706)
-        )))
-        Text(
-            "$order", color = if (unlocked) Color(0xFFFFE2A0) else ObsTextMuted, fontFamily = ObsNum, fontWeight = FontWeight.Bold, fontSize = 20.sp,
-            style = TextStyle(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)), modifier = Modifier.padding(start = 12.dp, top = 7.dp)
-        )
-
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 11.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                location.displayName, Modifier.shrinkToWidth(), maxLines = 1, softWrap = false,
-                style = TextStyle(
-                    fontFamily = CinzelBold, fontWeight = FontWeight.Bold, fontSize = 20.sp,
-                    brush = Brush.verticalGradient(if (unlocked) TitleGold else listOf(Color(0xFFA0927A), Color(0xFF6E624E)))
-                )
-            )
-            BronzeDivider(Modifier.fillMaxWidth(0.8f).padding(vertical = 3.dp), alpha = if (unlocked) 1f else 0.5f)
-            // Vždy dva řádky, ať názvy a linky vedle sebe lícují
-            Text(
-                location.displayDescription, color = if (unlocked) TextPrimary.copy(alpha = 0.92f) else CmMuted,
-                fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
-            Row(Modifier.padding(top = 5.dp).height(18.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painterResource(if (cleared) R.drawable.check_icon else if (unlocked) R.drawable.castle_icon else R.drawable.lock_icon),
-                    contentDescription = null, modifier = Modifier.size(13.dp)
-                )
-                Text(
-                    if (cleared) s.campaignCleared.uppercase() else if (unlocked) "$defeated / ${shown.size}" else s.campaignLocked.uppercase(),
-                    style = campaignNote(11.sp, if (cleared) BronzeLight else if (unlocked) ObsText else ObsTextMuted), maxLines = 1
-                )
-            }
-            Box(Modifier.padding(top = 2.dp).fillMaxWidth(0.75f).height(5.dp).forgedGauge(if (cleared) Color(0xFFE0A93C) else Color(0xFFB4743A)) {
-                defeated.toFloat() / shown.size
-            })
-        }
-    }
-}
-
-/** Zamčená lokace: skoro bez barev a tmavá. */
-private val DimmedArt = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.2f); timesAssign(ColorMatrix().apply { setToScale(0.42f, 0.42f, 0.42f, 1f) }) })
-
 // ── Mapování lokace → textury ─────────────────────────────────────────────────
 
 @DrawableRes
@@ -266,6 +189,9 @@ internal fun locationFrameRes(id: String): Int = when (id) {
     else          -> R.drawable.card_frame_magic
 }
 
+/** Díly mapy světa ve dvojnásobném rozlišení, viz [rememberSharpTiles]. */
+private val WORLD_SHARP = listOf(R.drawable.mapa_svet_ostra_1, R.drawable.mapa_svet_ostra_2, R.drawable.mapa_svet_ostra_3)
+
 @DrawableRes
 private fun locationArtRes(id: String): Int = when (id) {
     "loc_goblins" -> R.drawable.lokace_thodos
@@ -280,13 +206,13 @@ private fun locationArtRes(id: String): Int = when (id) {
     "loc_kerning"   -> R.drawable.lokace_kerning
     "loc_exatram" -> R.drawable.lokace_exatram
     "loc_sin"   -> R.drawable.lokace_sin
-    "loc_portal" -> R.drawable.mezihra_portal
+    "loc_portal" -> R.drawable.lokace_portal
     else          -> R.drawable.art_magie
 }
 
 /** Bojiště lokace: to, kde se bojuje s většinou jejích soupeřů. */
 @DrawableRes
-private fun locationSceneRes(id: String): Int = when (id) {
+internal fun locationSceneRes(id: String): Int = when (id) {
     "loc_kerning" -> R.drawable.castle_background_kanaly
     "loc_pustina" -> R.drawable.castle_background_permafrost
     else -> CampaignData.locations.firstOrNull { it.id == id }?.let { campaignBattlefield(it.opponents.first().id) } ?: R.drawable.castle_background

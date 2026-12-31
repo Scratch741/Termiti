@@ -2,7 +2,7 @@
 drahokamy (z kamene a útoku). Spouštět z kořene repa: python tools/ramy_lokaci.py"""
 import numpy as np
 from PIL import Image
-D = 'app/src/main/res/drawable/card_frame_%s.webp'
+D = 'app/src/main/res/drawable-nodpi/card_frame_%s.webp'
 m = Image.open(D % 'magic').convert('RGBA'); h = np.asarray(m.convert('RGB').convert('HSV')).astype(float).copy()
 h[..., 0] = np.where(h[..., 1] > 40, (h[..., 0] + 44) % 256, h[..., 0]); h[..., 1] *= .82; h[..., 2] *= .80
 g = Image.fromarray(np.clip(h, 0, 255).astype('uint8'), 'HSV').convert('RGB'); g.putalpha(m.getchannel('A')); g.save(D % 'gehenna', lossless=True)

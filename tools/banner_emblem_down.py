@@ -9,7 +9,7 @@ TOP, GAP, ROD = 95, 13, 20
 B = dict(eye=(57,152,248), raven=(55,163,205), lion=(51,177,232), stag=(56,190,230), serpent=(53,191,230),
          kraken=(52,185,230), rose=(53,161,223), sun=(53,161,219), wolf=(81,172,208))
 for n, (t, b, v) in B.items():
-    p = f'app/src/main/res/drawable/arena_banner_{n}.webp'
+    p = f'app/src/main/res/drawable-nodpi/arena_banner_{n}.webp'
     im = Image.open(io.BytesIO(subprocess.check_output(['git', 'show', f'{REV}:{p}']))).convert('RGBA')
     a = np.asarray(im).astype(float); h = a.shape[0]; s = h / 360
     d = TOP - t; v2 = max(v, b + d + GAP)

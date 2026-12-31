@@ -1,0 +1,44 @@
+{
+ "o": {
+  "kom_orochi": {
+   "after": [
+    "Hlavy se rozkutálí každá do jiného kouta. „Ve dne si s námi princ hrál,“ řekne první. „V noci nás ale nepoznával,“ řekne druhá. „A oči mu svítily zeleně,“ dodá třetí. Poprvé se na něčem shodly.",
+    "The heads roll off, each into a different corner. \"By day the prince played with us,\" says the first. \"But at night he did not know us,\" says the second. \"And his eyes glowed green,\" adds the third. It is the first thing they ever agreed on."
+   ]
+  }
+ },
+ "m": {
+  "sesit": {
+   "title": [
+    "Bratrův sešit",
+    "The Brother's Notebook"
+   ],
+   "scene": [
+    [
+     "Dveře do staré cvičebny jsou pootevřené. V lavici s písmeny T a S sedí Tarkan. Kápi má staženou přes obličej, aby ho tu nikdo nepoznal. „Tady jsem sedával s bratrem,“ řekne. „Pak se ho celá škola začala bát. I já.“ Podáš mu Sinisterův sešit. Otočí pár stránek a zarazí se.",
+     "The door to the old training room is ajar. Tarkan is sitting at the desk with the letters T and S. His hood is pulled low so that nobody here recognises him. \"I used to sit here with my brother,\" he says. \"Then the whole school grew afraid of him. So did I.\" You hand him Sinister's notebook. He turns a few pages and stops."
+    ],
+    [
+     "„Tohle není bratrovo písmo!“ Úkoly jsou napsané úhledně. Kouzla MALÉ DVEŘE a VELKÉ DVEŘE ale někdo naškrábal velkými křivými písmeny. Pod ně Sinister drobně připsal: „Tohle si nepamatuju.“ Tarkan dlouho mlčí. „Křičel, že to není on. Co když mluvil pravdu?“ Vrátí ti sešit. „Nikomu ho nedávej. A já zjistím, kdo mu vedl ruku.“",
+     "\"This is not my brother's handwriting!\" The homework is neat. But someone scrawled the spells SMALL DOOR and BIG DOOR in large crooked letters. Below them Sinister wrote in tiny script: \"I don't remember this.\" Tarkan is silent for a long time. \"He screamed that it was not him. What if he was telling the truth?\" He gives the notebook back. \"Don't give it to anyone. And I will find out who was guiding his hand.\""
+    ]
+   ]
+  },
+  "chlapci": {
+   "scene": [
+    [
+     "Klíčem odemkneš klece. Princovi kamarádi v nich ale zůstanou sedět. Čekají, až jim to dovolí on. Na zdi visí obraz dvou chlapců. Jeden z obličejů je rozškrábaný. Vzadu je dětským písmem: TARKAN A JÁ. A pod tím pořád dokola: TO NEJSEM JÁ. Totéž křičel Sinister, když ho mágové zavřeli. Cizí písmo v sešitě, zelené oči v noci… Někdo ho musel ovládat už jako dítě!",
+     "You unlock the cages with the key. But the prince's friends stay sitting inside. They are waiting for him to allow it. On the wall hangs a painting of two boys. One of the faces is scratched out. On the back, in a child's hand: TARKAN AND ME. And below, over and over: IT IS NOT ME. Sinister shouted the same thing when the mages locked him up. The strange handwriting in the notebook, the green eyes at night… Someone must have controlled him even as a child!"
+    ]
+   ]
+  },
+  "prosba": {
+   "scene": [
+    [
+     "U kráteru tě dohoní Tarkan. Povíš mu, co říkal Baal. „Takže to písmo v sešitě bylo jeho? A bratr za nic nemůže?“ zeptá se. „Baal lže. Ta pečeť je jen zámek od trůnního sálu,“ řekne Rahovarth. „I tak mi slib, že ji zlomíš,“ žádá ho Tarkan. „Slibuju,“ řekne Rahovarth a podá mu svou velkou ruku. Tobě dá Tarkan lávový orb. „Mám ho od bratra. Ukaž mu ten orb, ať si na mě vzpomene. A jestli to půjde, přiveď bratra domů živého.“",
+     "Tarkan catches up with you at the crater. You tell him what Baal said. \"So that was his handwriting in the notebook? And none of it is my brother's fault?\" he asks. \"Baal is lying. That seal is just a lock on the throne room,\" says Rahovarth. \"Promise me you'll break it anyway,\" Tarkan asks him. \"I promise,\" says Rahovarth and gives him his big hand. Tarkan hands you a lava orb. \"My brother gave it to me. Show it to him, so he remembers me. And if you can, bring him home alive.\""
+    ]
+   ]
+  }
+ }
+}

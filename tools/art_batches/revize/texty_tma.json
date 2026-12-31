@@ -1,0 +1,62 @@
+{
+ "o": {},
+ "m": {
+  "peklo": {
+   "scene": [
+    [
+     "Cestou z Kerningu na tebe u silnice čeká Prorok. „Věděl jsem, že tudy půjdeš,“ řekne. „Než vejdeš do Síně smrti, musíš vědět, jak vzniklo peklo. Možná to zní zvláštně, ale nebylo vždycky špatné.“",
+     "On the road out of Kerning the Prophet is waiting for you. \"I knew you would pass this way,\" he says. \"Before you enter the Hall of Death, you must know how hell was born. It may sound strange, but it was not always bad.\""
+    ],
+    [
+     "„Tenhle svět se kdysi jmenoval Mitgard. Lidé v něm chtěli jen peníze, slávu a války.\nBylo v nich tolik zla, že z něj vzniklo peklo, Gehenna. V něm se zrodil Laciel a stvořil další démony. I Baala.“",
+     "\"This world was once called Mitgard. All its people wanted was money, glory and war.\nThere was so much evil in them that hell was made from it: Gehenna. Laciel was born there, and he made more demons. Baal, too.\""
+    ],
+    [
+     "„Démoni měli za úkol zabít nebo uvěznit každého, kdo měl zlou duši. A povedlo se jim to. Jenže těch lidí bylo moc. Jejich zlo zůstalo v démonech a démonům z něj přeskočilo. Teď chtějí udělat peklo z celého světa.“\nProrok se podívá na tvou dlaň. „Ty taky bereš temnou sílu od jiných. Dej pozor, ať tě neovládne jako tehdy je.“",
+     "\"The demons' task was to kill or imprison everyone with an evil soul. And they did it. But there were too many of those people. Their evil stayed inside the demons and drove them mad. Now they want to turn the whole world into hell.\"\nThe Prophet looks at your palm. \"You take dark power from others, too. Be careful it does not take control of you like it did of them.\""
+    ]
+   ]
+  },
+  "draga": {
+   "scene": [
+    [
+     "Druidi ti ukážou staré bojiště. „Sinister býval princ. Pak ovládl peklo a přitáhl s démony na Ydrai. Zastavila ho jeho sestra Draga. Zahnala ho zpátky do pekla, ale sama při tom zemřela.\nSinister si k ní klekl a řekl, že ho to mrzí. Zelené oči mu na chvíli pohasly, jako by to byl zase ten starý princ. Pak mu démon položil ruku na záda a něco mu udělal. Princ vykřikl a oči se znovu rozsvítily.“",
+     "The druids show you the old battlefield. \"Sinister used to be a prince. Then he became the ruler of hell and marched on Ydrai with his demons. His own sister Draga stopped him. She drove him back to hell, but she died doing it.\nSinister knelt beside her and said he was sorry. For a moment his green eyes went dark, as if he were the old prince again. Then a demon put a hand on his back and did something to him. The prince cried out and his eyes lit up again.\""
+    ],
+    [
+     "Druidi si dlouho prohlížejí tvoji dlaň. „Tohle znamení neznáme,“ přiznají. „Vidíme jen, že když někoho porazíš, jeho temná síla přejde do tebe. Zeptej se Proroka v Dominoru. Vidí do budoucnosti a třeba v ní uvidí i tebe.“\nCesta do Dominoru vede přes Mrazivou pustinu.",
+     "The druids study your palm for a long time. \"We do not know this mark,\" they admit. \"We only see that when you defeat someone, their dark power passes into you. Ask the Prophet in Dominor. He sees the future, and perhaps he will see you in it.\"\nThe road to Dominor leads through the Frozen Wastes."
+    ]
+   ]
+  },
+  "uvod_gehenna": {
+   "scene": [
+    [
+     "Král Guardshire dodrží slovo a pošle tě do Gehenny. Tak se jmenuje peklo, kde vládne Sinister. Pod rudou horou tu táboří Therrorkar a jeho lidé. Bojují s démony přímo u nich doma.\n„Démoni chtějí, aby takhle vypadal celý svět,“ ukáže Therrorkar na spálenou zemi. „Možná tomu nebudeš věřit, ale máme spojence i mezi nimi. Čeká na tebe u ohně.“",
+     "The king of Guardshire keeps his word and sends you to Gehenna. That is the name of the hell where Sinister rules. Therrorkar and his people camp here below the red mountain. They fight the demons on their own ground.\n\"The demons want the whole world to look like this,\" says Therrorkar, pointing at the scorched land. \"You may not believe it, but we have an ally even among them. He is waiting for you by the fire.\""
+    ],
+    [
+     "„Jsem Rahovarth. A proč bych ti měl věřit? Co když patříš k pekelníkům?“ zeptá se rohatý muž přísně. Pak se rozesměje a podá ti jablko.\n„Býval jsem člověk a žil jsem v Elmoru. Jednou v noci si pro mě Sinister poslal a udělal ze mě démona. Až padne, budu zase člověkem. Proto ti pomůžu.“",
+     "\"I am Rahovarth. And why should I trust you? What if you are one of the hellspawn?\" the horned man asks sternly. Then he bursts out laughing and hands you an apple.\n\"I used to be human and I lived in Elmor. One night Sinister sent for me and turned me into a demon. When he falls, I will be human again. That is why I'll help you.\""
+    ],
+    [
+     "Ukážeš mu znamení v dlani, které nasává temnou sílu poražených.\n„To je ono!“ řekne Rahovarth. „Sinister bere sílu ze svých démonů. S každým démonem, kterého porazíš, on zeslábne a ty zesílíš. Nejvíc síly dal Flamewakerovi, ten je nahoře v kráteru. Bez ní se Sinisterovi neubráníš.“\nPak ti ukáže cestu. „Půjdu s tebou. Kousek za tebou.“",
+     "You show him the mark in your palm that soaks up the dark power of those you defeat.\n\"That's it!\" says Rahovarth. \"Sinister takes his strength from his demons. With each demon you beat, he gets weaker and you get stronger. He gave the most strength to Flamewaker, up in the crater. Without it you can't stand up to Sinister.\"\nThen he shows you the way. \"I'm coming with you. A little way behind you.\""
+    ]
+   ]
+  },
+  "elmor": {
+   "scene": [
+    [
+     "„Za hřbitovem svítí portál a lezou z něj příšery,“ varuje tě stařena v Elmoru, poslední vesnici před Drakharem. Pak ukáže na prázdný dům, kde v okně visí sušená jablka.\n„Tady bydlel slušný člověk. Jednou v noci ho někdo odvedl. Ráno byla tráva u vrátek spálená.“",
+     "\"There is a portal behind the graveyard, and monsters crawl out of it,\" warns an old woman in Elmor, the last village before Drakhar. Then she points to an empty house with dried apples hanging in the window.\n\"A decent man lived here. One night somebody took him away. In the morning the grass by the gate was burnt.\""
+    ],
+    [
+     "U portálu stojí mág s holí. „Jsem Tarkan,“ řekne. Ten hlas znáš, ve vzpomínce na tebe volal z mola. „Chtěl jsem se spojit s jiným světem, a tak jsem otevřel portál do Exatramu. Prošla jím tma a s ní mor. Celé město umřelo kvůli mně.“\nPak uvidí tvou dlaň. „To je moje očarování! Nasává temnou sílu a zároveň tě před ní chrání. Jenže já ho ještě nikomu nedal… Takže jsi z budoucnosti! Moje hodiny umí poslat člověka zpátky v čase, jen mu vezmou vzpomínky.“",
+     "A mage with a staff stands by the portal. \"I am Tarkan,\" he says. You know that voice, it called to you from the pier in your memory. \"I wanted to reach another world, so I opened a portal to Exatram. Darkness came through it, and a plague with it. The whole town died because of me.\"\nThen he sees your palm. \"That is my enchantment! It soaks up dark power and protects you from it. But I haven't given it to anyone yet… So you are from the future! My clock can send people back in time, but it takes their memories.\""
+    ]
+   ]
+  }
+ },
+ "l": {}
+}

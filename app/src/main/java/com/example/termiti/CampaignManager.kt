@@ -48,6 +48,11 @@ object CampaignManager {
     internal fun pendingInterlude(opponentId: String): Interlude? =
         CAMPAIGN_INTERLUDES.firstOrNull { it.after == opponentId && !isSeen("mz_${it.id}") }
 
+    /** Lokace, do které se jde po vyčištění [location]; null = ještě zbývá soupeř nebo tady příběh končí. */
+    fun nextLocation(location: CampaignLocation): CampaignLocation? =
+        if (!isLocationCleared(location) || location.boss.id == CampaignData.FINAL_BOSS) null
+        else CampaignData.locations.getOrNull(CampaignData.locations.indexOf(location) + 1)
+
     /**
      * DEBUG: true pokud je aktivní přepínač "vše odemčeno".
      * Obchází POUZE zámky ([isUnlocked], [isLocationUnlocked]); [isDefeated] ani

@@ -54,7 +54,7 @@ Feedback from players: the new arts look great, but in the game they are hard to
    - where it looks better (e.g. Silný úder): `comfy_edit` relight first – *"Relight the scene: add a warm rim light along the edges of the <character> and a soft warm key light on <face, hands, …>, so the figure clearly stands out from the darker background. Keep the background dark and moody and keep the original color palette (dark teal and charcoal tones…). Keep the exact composition, characters, poses, painting style and brushwork unchanged."* (`enhance` false, `output_size` 512x512), then `comfy_art_light` with `blend_image` = that result (`blend` 0.8).
    - Do not use `blend_image` to tone down a *local* edit (e.g. weaker glowing eyes): the Qwen output is not pixel-aligned with the original and the mix looks blurry/doubled (Náhlá smrt). Ask Qwen for the milder effect instead („soft, subtle glow, not too bright"). Quantities: „add a few more, about ten" – „many more" overdoes it.
    - Without the palette sentence Qwen tends to repaint skies orange. img2img re-generation (krea, denoise 0.35) does not help (tested). A mask-only brightening („D2") looks cut-out – rejected.
-4. Save as `app/src/main/res/drawable/art_<name>.webp` (512×512, quality 90; game graphics are WebP, never PNG – after a tool that saves PNG run `python tools/png_webp.py`) and a server thumbnail `server/art/art_<name>.webp` 80×112 (centre crop of the square, same processing).
+4. Save as `app/src/main/res/drawable-nodpi/art_<name>.webp` (512×512, quality 90; game graphics are WebP, never PNG – after a tool that saves PNG run `python tools/png_webp.py`) and a server thumbnail `server/art/art_<name>.webp` 80×112 (centre crop of the square, same processing).
 5. `CardPresentation.kt`: square arts use `artScale = 0.80f` and no `artBiasY`.
 6. Log the card in `wiki/log.md` (what it shows, chosen variant, what was fixed).
 
@@ -73,7 +73,7 @@ Runs the same pipeline straight against the ComfyUI API (`tools/comfy/krea_api.j
 - GPU is shared with Ollama (12 GB): do not run a local LLM during a batch; ComfyUI keeps the model loaded between images.
 
 ### Castle and wall skins (2026-11-21)
-Battlefield skins (`castle_*`, `wall_*` in `res/drawable`) are repainted, not regenerated – the shape must stay so the code (`NewCastleStructure` in `GameBattlefield.kt`) needs no change.
+Battlefield skins (`castle_*`, `wall_*` in `res/drawable-nodpi`) are repainted, not regenerated – the shape must stay so the code (`NewCastleStructure` in `GameBattlefield.kt`) needs no change.
 1. `python tools/castle_skin.py prep <dir> castle_x wall_y …` → skin scaled to 460 px height on a grey 512×512 canvas.
 2. `comfy_edit` (`enhance` false, `output_size` 512x512): "Repaint this exact castle with higher quality while keeping its exact shape, silhouette, proportions, camera angle, size, position and its original colour scheme: richer hand-painted stone…, warm candle light in windows, subtle warm rim light, deeper shadows… Keep the plain grey background."
 3. `comfy_remove_bg`, then `python tools/castle_skin.py final <skin> <alpha.png>` → cropped to the original framing, saved to the drawable.
@@ -104,7 +104,7 @@ gamma 0.80 → S-curve around 0.45 (×1.18) → saturation ×1.15 → elliptical
 
 ## Castle sets and damage stages
 A castle and its wall form one set (`CastleSets.kt`). Every building has five stages on the same square canvas (intact, cracked, broken, ruin, rubble).
-1. Put the intact building to `res/drawable/<id>.webp` (460 px high; castle gate towards the right, wall nearer end on the left) and add the pair to `SETS` in `tools/castle_damage.py`.
+1. Put the intact building to `res/drawable-nodpi/<id>.webp` (460 px high; castle gate towards the right, wall nearer end on the left) and add the pair to `SETS` in `tools/castle_damage.py`.
 2. `python tools/castle_damage.py gen <id>` (two variants per stage, about 15 s each), then `sheet` and pick variants in `tools/art_batches/castle_damage_pick.json` (default 1). Run one process at a time; background removal alternating with generation swaps big models and is slow.
 3. `python tools/castle_damage.py build` writes `drawable-nodpi/<id>_dmg0-4.webp` and `CastleDamageData.kt` (do not edit by hand).
 4. Add the set to `CastleSets.kt`, texts and the server whitelists.
@@ -122,3 +122,12 @@ New banners on buildings: points in `tools/castle_banners.json` (castles and wal
 Castles stand on the battlefield as real buildings (feet at two thirds of the picture height, near both edges), so a background is a landscape, never a room: open flat ground from the upper third down, also at the sides, seen slightly from above; buildings only tiny and far away; no candles, chairs, tables or walls close to the viewer. Good models: `castle_background_winter`, `castle_background_gehenna`, `castle_background_peklo`.
 
 Before installing, compose every candidate with castles and look at it: `python tools/bojiste_kampan.py <out.jpg> <id or id=file>…`. It also prints the ground colour for `sceneLook` in `CastleSeat.kt`.
+
+## Úpravy hotových obrazů přes ChatGPT (od 2026-12-30)
+- **Pravidlo: nové obrazy = ComfyUI, úpravy hotových = ChatGPT (Astra).** Nové obrazy dál jen v ComfyUI: ChatGPT maluje hruběji než náš styl. **Úpravy** hotových obrazů ale zvládá dobře a drží kompozici.
+- `tools/chatgpt.py <zadání> <odpověď> --obr <náš obraz> [vzor]`; v zadání napsat, že jde o úpravu, co změnit a že zbytek zůstává. Výsledek je v `~/.codex/generated_images`.
+- Do hry vlepit jen změněné místo: `tools/vlepit.py <originál> <úprava> <výstup> x0 y0 x1 y1`. Zbytek tak zůstane přesně náš.
+- Víc úprav najednou: `tools/astra_upravy.py <zadání.json> <složka>` (4 souběžně, hotové přeskočí), zadání např. `tools/art_batches/revize/astra_upravy.json`.
+
+## Oživení bojišť kampaně
+Nové nebo přemalované pozadí `castle_background_<id>` má mít záznam v `app/src/main/assets/bojiste_fx.json`: seznam efektů `fire, light, pulse, smoke, mist, snow, rain, embers, motes, bolt, water, falls, grass, birds, lava` v pixelech obrázku 1200×400 (kreslí `BattlefieldFx.kt`). Kontrola polohy: `python -X utf8 tools/bojiste_fx.py body <výstup.jpg> <id>`, pohyb: `… video <složka> <id>`. Bez záznamu pozadí stojí. Po přemalování pozadí polohy znovu zkontrolovat.

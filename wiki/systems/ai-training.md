@@ -240,3 +240,52 @@ Nové hry na PC Doom a Server. Krok 303 = nejlepší síť po běhu do kroku 314
 Mistr = `dohra|sims=64|z=1|k=4|kol=1|rozh=1` s příslušnou radou a kritikem, dohromady 2612 her, asi 51,2 ± 1,9 %. Zlepšení samotné sítě se s prohledáváním neprokázalo.
 
 **Nasazeno do aplikace 2026-12-29** na přání uživatele: `nets/hry303.json` + `nets/kritik303.json` (výchozí v `telefon.js`). Do té doby byl v aplikaci zabalený `hry150` + `kritik150` se staršími pravidly bez karty 200, ne `hry150n`. Kontrola: 7383 pozic bez rozdílu mezi Kotlinem a pravidly serveru, 200 tahů ze zabalené AI bez chyby.
+
+## Srovnání po 12hodinovém běhu do kroku 500 (2026-12-30)
+
+Nové hry na PC Doom a Server, samotné sítě bez prohledávání.
+
+| Souboj | stejný balíček | super náhodný | nová karta |
+|---|---|---|---|
+| Noční nejlepší síť (8:35) proti `hry303` | 51,5 ± 0,3 % | 51,6 ± 0,4 % | 51,2 ± 0,2 % |
+| Krok 500 proti `hry303` | 51,6 ± 0,3 % | 52,1 ± 0,4 % | 51,1 ± 0,3 % |
+| Noční nejlepší síť proti AI ze hry | 70,4 ± 0,3 % | 77,1 ± 0,5 % | 63,0 ± 0,3 % |
+
+Zlepšení je malé (1 až 2 body za 12 hodin), ale prokázané ve všech třech módech.
+
+**Zabaleno do aplikace 2026-12-30** na přání uživatele: `nets/hry454.json` + `nets/kritik454.json` (výchozí v `telefon.js`).
+
+Celý Mistr (454) proti Mistrovi (303): stejný balíček 51,1 ± 3,2 % (836 her), super náhodný 55,9 ± 4,9 % (340), nová karta 53,2 ± 3,2 % (540); dohromady asi 52,7 % z 1716 her.
+
+## Nezávislá kontrola tréninku (2026-12-30, ChatGPT Astra 6.3)
+Zásadní chybu ve výpočtu nenašla. Ověřeno v kódu:
+- Zdvojené tahy (opraveno). Údaj „her“ v `kroky.txt` počítá každého hráče zvlášť, skutečných her je méně.
+- Učení nehraje nikdy oba stejné balíčky, a karty „jen jednou“ má jen asi v desetině balíčků; měření přitom váží všechny tři režimy stejně.
+- Průzkum je malý (náhodnost 0,25). Po kroku 454 už síť proti nejlepší skoro neroste (krok 504: 50,4 / 49,8 / 50,3).
+- Návrhy na pokusy, vždy proti stejně dlouhé kontrole: víc her v měřených režimech, `ENT` 0,005, `LR` 6e-5. Vítěze potvrdit druhým měřením na nových hrách.
+
+## Srovnání po 11,6hodinovém běhu, krok 754 (2026-12-31)
+
+Nejlepší síť z běhu proti `hry454` z telefonu, nové hry na PC Doom a Server.
+
+| Souboj | stejný balíček | super náhodný | nová karta |
+|---|---|---|---|
+| Síť 754 proti `hry454` | 52,9 ± 0,2 % | 50,9 ± 0,4 % | 50,9 ± 0,2 % |
+| Poslední krok 761 proti `hry454` | 52,8 ± 0,3 % | 51,0 ± 0,5 % | 50,9 ± 0,3 % |
+| Celý Mistr 754 proti Mistrovi 454 | 53,0 ± 3,7 % | 47,8 ± 5,7 % | 49,2 ± 3,3 % |
+
+Samotná síť je prokazatelně lepší ve všech režimech, u celého Mistra je rozdíl v mezích chyby (her je málo). Uložena jako `nets/hry754.json` + `nets/kritik754.json`. Učení pokračuje 31. 12. od 2:36 do 10:57 (Doom, Server) s `ENT` 0,005 a `LR` 4e-5.
+
+**Pozor:** učení sítě (`train_hry.py`) běží na hlavním PC jen na procesoru a s nejnižší prioritou. Vedle simulace soupeřů trval krok 32 minut místo 100 sekund. Simulace a trénink nepouštět současně, nebo učení po tu dobu zvednout prioritu na BelowNormal.
+
+## Srovnání po tréninku 31. 12. dopoledne, síť 935
+
+Kroky 761–958 (2:36–10:57, Server a Doom). Ve hře je `nets/hry935.json` + `nets/kritik935.json`.
+
+| Proti síti 754 | Stejný balíček | Super náhodný | Nová karta |
+|---|---|---|---|
+| Síť 935 | 50,8 ± 0,2 % | 49,9 ± 0,4 % | 50,5 ± 0,2 % |
+| Poslední krok 958 | 51,1 ± 0,3 % | 50,4 ± 0,5 % | 50,2 ± 0,3 % |
+| Celý Mistr 935 | 52,9 ± 3,3 % | 48,4 ± 5,2 % | 49,5 ± 3,5 % |
+
+Zlepšení je malé, učení se zpomaluje.

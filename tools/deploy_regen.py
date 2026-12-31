@@ -3,7 +3,7 @@ nový soubor 496×496 PNG). Použití: python tools/deploy_regen.py"""
 import os, glob
 from PIL import Image
 GEN = os.path.expanduser('~/Pictures/Generated/karty')
-DRAW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app/src/main/res/drawable')
+DRAW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app/src/main/res/drawable-nodpi')
 
 def v(batch, n): return lambda art: f'{art}_{batch}_v{n}.png'
 G, GB = 'kampan_goblini', 'kampan_goblini_b'

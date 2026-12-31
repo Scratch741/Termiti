@@ -8,7 +8,7 @@ os.makedirs(O, exist_ok=True); F = ImageFont.truetype('arial.ttf', 44)
 
 
 def puvodni(i):
-    return next(p for p in (f'app/src/main/res/drawable/{i}.webp', f'design/hrady_pozadi/puvodni_plane/{i}.png') if os.path.exists(p))
+    return next(p for p in (f'app/src/main/res/drawable-nodpi/{i}.webp', f'design/hrady_pozadi/puvodni_plane/{i}.png') if os.path.exists(p))
 
 
 def spr(n, h, flip):

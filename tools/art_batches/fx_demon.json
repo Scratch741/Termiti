@@ -3,7 +3,7 @@
  "polozky": [
   {
    "name": "fx_demon_a",
-   "image": "app/src/main/res/drawable/art_demon.png",
+   "image": "app/src/main/res/drawable-nodpi/art_demon.png",
    "size": "1024x1024",
    "seed": 954648744003,
    "vybrano": "v1",

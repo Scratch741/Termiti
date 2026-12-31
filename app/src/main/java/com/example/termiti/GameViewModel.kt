@@ -402,33 +402,19 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     else null
                 }.toMap()
             } else emptyMap()
-            decks[i] = deck.copy(name = name, cardCounts = cardCounts)
+            // Neupravený startovní balíček dostane nové složení
+            decks[i] = deck.copy(name = name, cardCounts = if (cardCounts in OLD_STARTER_DECKS) STARTER_DECK else cardCounts)
         }
         activeDeckIndex.value = prefs.getInt("active_deck", 0)
     }
 
     /** Nastaví balíček 0 jako předpřipravený startovní balíček pro nováčka. */
     fun grantStarterDeck() {
-        val starterCounts = mapOf(
-            "012" to 2,  // Mobilizace
-            "065" to 1,  // Zloděj
-            "003" to 2,  // Ohnivá koule
-            "D01" to 2,  // Průzkumník
-            "013" to 2,  // Magický pramen
-            "038" to 2,  // Vojenský rozkaz
-            "015" to 2,  // Výcvikový tábor
-            "D04" to 3,  // Bojová taktika
-            "001" to 3,  // Rychlý útok
-            "056" to 2,  // Nájezdník
-            "047" to 3,  // Ogr
-            "007" to 3,  // Silný úder
-            "010" to 3,  // Palisáda
-        )
         val deckName = "Začátečník"
-        decks[0] = decks[0].copy(name = deckName, cardCounts = starterCounts)
+        decks[0] = decks[0].copy(name = deckName, cardCounts = STARTER_DECK)
         prefs.edit()
             .putString("deck_name_0", deckName)
-            .putString("deck_0", starterCounts.entries.joinToString(";") { "${it.key}:${it.value}" })
+            .putString("deck_0", STARTER_DECK.entries.joinToString(";") { "${it.key}:${it.value}" })
             .apply()
     }
 

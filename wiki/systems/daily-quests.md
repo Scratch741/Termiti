@@ -21,7 +21,7 @@
 Not counted: effects that land later (aura ticks, effects after a Rozhodnutí choice) and, online, combo given by another card (the client only sees the card's own combo).
 
 ### Adding a type
-1. `QuestType` (group, painting from `res/drawable`), templates in `QUEST_POOL`, `label()`.
+1. `QuestType` (group, painting from `res/drawable-nodpi`), templates in `QUEST_POOL`, `label()`.
 2. Text in `cs.json`, `en.json`, `LanguagePack.kt`, `AppStrings.kt`; number forms separated by `|` (`pluralText`: Czech 1 / 2–4 / 5+, English 1 / other).
 3. Hook in `QuestManager`. Enum names are stored on the device: do not rename them.
 

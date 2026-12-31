@@ -8,9 +8,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,9 +28,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 private val CiText = Color(0xFFEDE0C4)
@@ -57,12 +60,20 @@ internal fun campaignRules(o: CampaignOpponent, s: AppStrings): List<String> = b
     if (parts.isNotEmpty()) add(s.storyHandicap.format(parts.joinToString(", ")))
 }
 
-/** Úvod před bojem s příběhem ([CampaignOpponent.storyBefore]); klepnutí vedle nebo Zpět zavře. */
+/** Text příběhu v dialogu před bojem a po něm: neposouvá se, písmo se zmenší, dokud se nevejde celý. Rodič musí omezit výšku. */
 @Composable
-internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDismiss: () -> Unit, onDebugWin: (() -> Unit)? = null) {
+internal fun StoryText(text: String, modifier: Modifier = Modifier) = BasicText(
+    text, modifier,
+    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 14.sp, stepSize = 0.25.sp),
+    style = LocalTextStyle.current.merge(TextStyle(color = CiText, lineHeight = 1.32.em))
+)
+
+/** Úvod před bojem s příběhem ([CampaignOpponent.storyBefore]); klepnutí vedle nebo Zpět zavře. [preview] = jen text pro [CutsceneDebugScreen], bez scénky a zápisu postupu. */
+@Composable
+internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDismiss: () -> Unit, onDebugWin: (() -> Unit)? = null, preview: Boolean = false) {
     val s = LocalStrings.current
     // Scénka před bojem se sama ukáže jednou, pak na tlačítko. Obrazy po výhře ukazuje jen CampaignResultScreen, před bojem by prozradily konec
-    val scene = CAMPAIGN_SCENES[opponent.id]
+    val scene = CAMPAIGN_SCENES[opponent.id].takeIf { !preview }
     var play by remember(opponent.id) { mutableStateOf(scene != null && !CampaignManager.isSeen(opponent.id)) }
     if (scene != null && play) {
         CampaignSceneScreen(opponent, scene) { CampaignManager.markSeen(opponent.id); play = false }
@@ -81,7 +92,7 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
         val artH = (maxHeight - 190.dp).coerceIn(120.dp, 230.dp)
         DialogPanel(
             modifier = Modifier
-                .widthIn(max = 620.dp).fillMaxWidth(0.86f)
+                .widthIn(max = 700.dp).fillMaxWidth(0.88f)
                 .graphicsLayer { val k = 0.96f + 0.04f * inT.value; scaleX = k; scaleY = k }
                 .clickable(remember { MutableInteractionSource() }, null) {},
             horizontalPadding = 30.dp, bottomPadding = 20.dp
@@ -102,9 +113,9 @@ internal fun CampaignIntro(opponent: CampaignOpponent, onFight: () -> Unit, onDi
                             drawRect(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xB0000000)))
                         }
                 )
-                Column(Modifier.weight(1f).heightIn(max = artH + 6.dp).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) }, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(Modifier.weight(1f).heightIn(max = artH + 6.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(opponent.displayTitle, color = CiGold, fontSize = 13.sp, fontStyle = FontStyle.Italic)
-                    Text(opponent.storyBefore.orEmpty(), color = CiText, fontSize = 14.sp, lineHeight = 19.sp)
+                    StoryText(opponent.storyBefore.orEmpty(), Modifier.weight(1f, fill = false))
                     campaignRules(opponent, s).forEachIndexed { i, r ->
                         Text(r, color = if (i == 0) DialogTextMuted else CiRed, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
                     }

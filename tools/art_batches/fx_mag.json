@@ -4,7 +4,7 @@
   {
    "name": "fx_mag_g0",
    "images": [
-    "C:/Users/Scratch/AndroidStudioProjects/Termiti/app/src/main/res/drawable/art_darkmage.png"
+    "C:/Users/Scratch/AndroidStudioProjects/Termiti/app/src/main/res/drawable-nodpi/art_darkmage.png"
    ],
    "size": "1024x1280",
    "seed": 7101,

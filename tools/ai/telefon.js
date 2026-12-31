@@ -1,7 +1,7 @@
 // Složí hráče „dohra“ (pravidla ze serveru + dvě sítě) do souborů pro aplikaci: app/src/main/assets/ai/{ai.js,site.js,index.html}.
 // node tools/ai/telefon.js [rada.json] [kritik.json]      Spustit po každé změně server/game/cards.js, engine.js, GameSession.js, PresetDecks.kt nebo sítí.
 const fs=require('fs'),path=require('path'),K=path.join(__dirname,'../..'),OUT=path.join(K,'app/src/main/assets/ai');
-const [,,RADA='hry303.json',KRITIK='kritik303.json']=process.argv;
+const [,,RADA='hry935.json',KRITIK='kritik935.json']=process.argv;
 const M={cards:'server/game/cards.js',engine:'server/game/engine.js',GameSession:'server/game/GameSession.js'};for(const m of['known','sim','decks','deep','hra','features','rada','kritik','dohra','most_app'])M[m]='tools/ai/'+m+'.js';
 const src=fs.readFileSync(path.join(K,'app/src/main/java/com/example/termiti/PresetDecks.kt'),'utf8'),bal=[...src.matchAll(/^\s*"([^"]+)" to mapOf\(([\s\S]*?)^\s*\)/gm)].map(m=>m[0]).join('\n');
 let js=`'use strict';(()=>{const DEF={},MOD={},TICHO=new Proxy(function(){},{get:(t,k)=>k==='prototype'?{}:()=>{},construct:()=>new Proxy({},{get:()=>()=>{}})});

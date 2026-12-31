@@ -16,8 +16,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,6 +38,9 @@ private val CrGold  = Color(0xFFD4A843)
 private val CrText  = Color(0xFFEDE0C4)
 private val CrTeal  = Color(0xFF3DBFAD)
 
+/** Jak dohraná bitva skončila: výsledek a stav hry na jejím konci. */
+class BattleEnd(val result: GameResult, val state: GameState)
+
 @Composable
 fun CampaignResultScreen(
     opponent        : CampaignOpponent,
@@ -54,8 +55,19 @@ fun CampaignResultScreen(
     rewardClaimed   : Boolean = false,
     /** Náhled právě dohrané bitvy; null = tlačítko se nezobrazí. */
     onReviewGame    : (() -> Unit)? = null,
-    onDebugWinNext  : (() -> Unit)? = null
+    onDebugWinNext  : (() -> Unit)? = null,
+    /** Konec bitvy pro obrazovku prohry ([CampaignDefeatScreen]); null = bez hradu soupeře a souhrnu. */
+    battleEnd       : BattleEnd? = null,
+    /** Vstup do lokace, která se právě otevřela (po posledním soupeři té dosavadní). */
+    onNextLocation  : ((CampaignLocation) -> Unit)? = null,
+    /** Jen text pro [CutsceneDebugScreen]: bez scénky, mezihry a zápisu postupu. */
+    preview         : Boolean = false
 ) {
+    if (!playerWon) {
+        androidx.activity.compose.BackHandler(onBack = onBackToLocation)
+        CampaignDefeatScreen(opponent, battleEnd, onRetry, onBackToLocation, onReviewGame)
+        return
+    }
     val s = LocalStrings.current
     var showIntro by remember { mutableStateOf(false) }
     // Poražen poslední boss → místo dalšího soupeře závěr příběhu
@@ -65,7 +77,7 @@ fun CampaignResultScreen(
         return
     }
     // První výhra: obrazy po výhře hned, mezihra až při odchodu z výsledku
-    val scene = CAMPAIGN_SCENES[opponent.id]?.takeIf { playerWon && it.end.isNotEmpty() }
+    val scene = CAMPAIGN_SCENES[opponent.id]?.takeIf { !preview && it.end.isNotEmpty() }
     val sceneKey = "${opponent.id}_konec"
     var play by remember { mutableStateOf(scene != null && !CampaignManager.isSeen(sceneKey)) }
     if (play && scene != null) {
@@ -82,25 +94,32 @@ fun CampaignResultScreen(
         return
     }
     fun leave(go: () -> Unit) {
-        val i = if (playerWon) CampaignManager.pendingInterlude(opponent.id) else null
+        val i = if (!preview) CampaignManager.pendingInterlude(opponent.id) else null
         if (i == null) go() else { leaving = go; interlude = i }
+    }
+    val here = CampaignData.locations.first { l -> l.opponents.any { it.id == opponent.id } }
+    val nextLocation = if (onNextLocation != null && opponent.id == here.boss.id) CampaignManager.nextLocation(here) else null
+    var traveling by remember { mutableStateOf(false) }
+    if (traveling && nextLocation != null && onNextLocation != null) {
+        LocationTravelScreen(here, nextLocation) { onNextLocation(nextLocation) }
+        return
     }
     androidx.activity.compose.BackHandler { leave(onBackToLocation) }   // systémové Zpět nesmí mezihru přeskočit
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        LocationBackdrop(CampaignData.locations.first { l -> l.opponents.any { it.id == opponent.id } }.id)
+        LocationBackdrop(here.id)
 
         val screenHeight = maxHeight
         Column(
             modifier = Modifier
-                .fillMaxSize()   // deska stojí; posouvá se jen dlouhý text uvnitř
+                .fillMaxSize()   // nic se neposouvá: dlouhému textu se zmenší písmo (StoryText)
                 // odsazení od kamenného rámu jako na ostatních obrazovkách kampaně + rezerva,
                 // aby nadpis ani tlačítka nelícovaly s rámem
                 .padding(
                     start  = campaignInsetX(maxWidth),
                     end    = campaignInsetX(maxWidth),
-                    top    = campaignInsetTop(maxHeight) + 8.dp,
-                    bottom = campaignInsetBottom(maxHeight) + 8.dp
+                    top    = campaignInsetTop(maxHeight) + 4.dp,
+                    bottom = campaignInsetBottom(maxHeight) + 4.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -108,56 +127,43 @@ fun CampaignResultScreen(
           // Stejná deska jako úvod před bojem (CampaignIntro), jen zrcadlově: text vlevo, portrét
           // vpravo. Poražený soupeř zešedne a přes portrét se vypálí ohnivý šrám.
           // Portrét se vejde do místa mezi rámem obrazovky, nadpisem a tlačítky
-          val artH = (screenHeight - campaignInsetTop(screenHeight) - campaignInsetBottom(screenHeight) - 16.dp - DialogTitleTop - 134.dp - 6.dp).coerceIn(96.dp, 230.dp)
-          DialogPanel(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(0.92f), horizontalPadding = 30.dp, bottomPadding = 20.dp) {
+          val artH = (screenHeight - campaignInsetTop(screenHeight) - campaignInsetBottom(screenHeight) - 8.dp - DialogTitleTop - 126.dp - 4.dp).coerceIn(96.dp, 230.dp)
+          DialogPanel(modifier = Modifier.widthIn(max = 700.dp).fillMaxWidth(), horizontalPadding = 30.dp, bottomPadding = 20.dp) {
             DialogTitle(
-                if (playerWon) s.campaignVictory else s.campaignDefeat,
+                s.campaignVictory,
                 fontSize = 26.sp,
-                gradient = if (playerWon) TitleGold else TitleBlood,
+                gradient = TitleGold,
                 modifier = Modifier.widthIn(min = 260.dp)
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(
-                    Modifier.weight(1f).heightIn(max = artH + 6.dp).run { val st = rememberScrollState(); scrollRail(st).verticalScroll(st) },
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Modifier.weight(1f).heightIn(max = artH + 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Column {
-                        CampaignTitle(opponent.displayName, fontSize = 19.sp)
-                        Text(opponent.displayTitle, color = CrGold.copy(alpha = 0.85f), fontSize = 13.sp, fontStyle = FontStyle.Italic)
+                    // Jméno i odměna jsou na jednom řádku, ať zbude co nejvíc výšky na text
+                    Row(Modifier.shrinkToWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CampaignTitle(opponent.displayName, fontSize = 17.sp)
+                        Text(opponent.displayTitle, color = CrGold.copy(alpha = 0.85f), fontSize = 13.sp, fontStyle = FontStyle.Italic, maxLines = 1)
                     }
-                    opponent.storyAfter.takeIf { playerWon }?.let { Text(it, color = CrText, fontSize = 14.sp, lineHeight = 19.sp) }
-                    if (playerWon) {
-                        BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
-                        if (rewardClaimed) {
-                            Text(s.campaignRewardFirstKill, style = obsLabelStyle(11.sp, CrGold, letterSpacing = 1.sp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RewardBadge(R.drawable.star_icon,     "+${opponent.rewardXp} XP", Color(0xFF7EE8A2))
-                                RewardBadge(R.drawable.goldcoin_icon, "${opponent.rewardGold}",   CrGold)
-                                if (opponent.rewardGems > 0) RewardBadge(R.drawable.diamond_icon, "${opponent.rewardGems}", CrTeal)
-                            }
-                        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Image(painterResource(R.drawable.check_icon), contentDescription = null, modifier = Modifier.size(14.dp))
-                            Text(s.campaignRewardAlreadyClaimed, color = CrText.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                    opponent.storyAfter?.let { StoryText(it, Modifier.weight(1f, fill = false)) }
+                    BronzeDivider(Modifier.fillMaxWidth(), alpha = 0.6f)
+                    if (rewardClaimed) Row(Modifier.shrinkToWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(s.campaignRewardFirstKill, style = obsLabelStyle(11.sp, CrGold, letterSpacing = 1.sp), maxLines = 1)
+                        RewardBadge(R.drawable.star_icon,     "+${opponent.rewardXp} XP", Color(0xFF7EE8A2))
+                        RewardBadge(R.drawable.goldcoin_icon, "${opponent.rewardGold}",   CrGold)
+                        if (opponent.rewardGems > 0) RewardBadge(R.drawable.diamond_icon, "${opponent.rewardGems}", CrTeal)
+                    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Image(painterResource(R.drawable.check_icon), contentDescription = null, modifier = Modifier.size(14.dp))
+                        Text(s.campaignRewardAlreadyClaimed, color = CrText.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                OpponentPortrait(opponent, defeated = playerWon, height = artH)
+                OpponentPortrait(opponent, height = artH)
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // ── Tlačítka ──────────────────────────────────────────────────────
             Row(Modifier.shrinkToWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!playerWon) {
-                    ObsButton(
-                        text     = s.campaignRetry,
-                        modifier = Modifier.height(40.dp),
-                        primary  = true,
-                        fontSize = 12.sp,
-                        paddingH = 20.dp,
-                        onClick  = onRetry
-                    )
-                }
                 ObsButton(
                     text     = s.campaignBackToLocation,
                     modifier = Modifier.height(40.dp),
@@ -174,17 +180,18 @@ fun CampaignResultScreen(
                         onClick  = onReviewGame
                     )
                 }
-                if (playerWon && opponent.id == CampaignData.FINAL_BOSS) {
+                if (opponent.id == CampaignData.FINAL_BOSS) {
                     ObsButton(
                         text     = s.campaignFinale,
                         modifier = Modifier.height(40.dp),
                         primary  = true,
                         fontSize = 12.sp,
                         paddingH = 20.dp,
-                        onClick  = { finale = true }
+                        onClick  = { if (preview) onBackToMap() else finale = true }
                     )
                 }
-                if (playerWon && onNextOpponent != null) {
+                if (nextLocation != null) NextLocationButton(nextLocation, Modifier.height(40.dp)) { leave { traveling = true } }
+                if (onNextOpponent != null) {
                     ObsButton(
                         text     = s.campaignNextOpponent,
                         modifier = Modifier.height(40.dp),
@@ -209,21 +216,21 @@ private fun RewardBadge(@DrawableRes iconRes: Int, value: String, color: Color) 
         verticalAlignment     = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(24.dp))
-        Text(value, color = color, fontFamily = ObsNum, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(20.dp))
+        Text(value, color = color, fontFamily = ObsNum, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
 /**
- * Velký portrét soupeře ve stejném rámu jako v úvodu před bojem. [defeated] = po chvilce zešedne
- * a přes tvář se vypálí ohnivý šrám; po prohře zůstane barevný v krvavém rámu.
+ * Velký portrét poraženého soupeře ve stejném rámu jako v úvodu před bojem: po chvilce zešedne
+ * a přes tvář se vypálí ohnivý šrám.
  */
 @Composable
-private fun OpponentPortrait(opponent: CampaignOpponent, defeated: Boolean, height: Dp) {
-    val grey = remember(defeated) { Animatable(0f) }
-    var slashed by remember(defeated) { mutableStateOf(false) }
-    if (defeated) LaunchedEffect(Unit) { delay(350); slashed = true; grey.animateTo(1f, tween(450)) }
-    Box(Modifier.size(height * 0.86f, height).forgedClaws(if (defeated) null else Color(0xFF5A1610)).padding(5.dp).clip(RoundedCornerShape(2.dp))) {
+private fun OpponentPortrait(opponent: CampaignOpponent, height: Dp) {
+    val grey = remember { Animatable(0f) }
+    var slashed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(350); slashed = true; grey.animateTo(1f, tween(450)) }
+    Box(Modifier.size(height * 0.86f, height).forgedClaws(null).padding(5.dp).clip(RoundedCornerShape(2.dp))) {
         Image(
             painter            = rememberNativePainter(avatarResId(opponent.portrait) ?: R.drawable.enemy_icon_1),   // zná ikony i portréty kampaně
             contentDescription = null,

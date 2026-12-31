@@ -1,7 +1,7 @@
 {
   "dataset": "darkmage_cards",
   "trigger": "dkmg style",
-  "note": "Dataset of LoRA darkmage_zimage_v1 (2026-11-20). Images = app/src/main/res/drawable/<art>.png (512x512). Captions describe content, framing and light colour, not the painting style. Upload again with lora_dataset (image = absolute path on the PC).",
+  "note": "Dataset of LoRA darkmage_zimage_v1 (2026-11-20). Images = app/src/main/res/drawable-nodpi/<art>.png (512x512). Captions describe content, framing and light colour, not the painting style. Upload again with lora_dataset (image = absolute path on the PC).",
   "excluded": {
     "art_krvavy_uder": "abstract red slash, teaches nothing about the painting",
     "art_primy_zasah": "flat, saturated archery target"

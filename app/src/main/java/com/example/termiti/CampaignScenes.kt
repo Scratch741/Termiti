@@ -120,7 +120,7 @@ internal val CAMPAIGN_INTERLUDES: List<Interlude> = listOf(
     Interlude("misa",   "gob_king",       listOf(R.drawable.mezihra_misa, R.drawable.uvod_thodos_bash)),
     Interlude("denik",  "gob_bash",       listOf(R.drawable.mezihra_denik, R.drawable.mezihra_emerald_dlan)),
     Interlude("studna", "gob_priest",     listOf(R.drawable.mezihra_kapitan_kamen, R.drawable.mezihra_odplouva)),
-    Interlude("draga",  "swp_zombieking", listOf(R.drawable.mezihra_draga, R.drawable.mezihra_druidi_dlan)),
+    Interlude("draga",  "swp_zombieking", listOf(R.drawable.mezihra_draga, R.drawable.mezihra_draga_2, R.drawable.mezihra_druidi_dlan)),
     Interlude("dopis",  "mra_occultist",  listOf(R.drawable.mezihra_dopis)),
     Interlude("ymir",   "mra_demon",      listOf(R.drawable.mezihra_ymir)),
     Interlude("stiny",  "dwf_lycosa",     listOf(R.drawable.mezihra_stiny)),
@@ -129,28 +129,29 @@ internal val CAMPAIGN_INTERLUDES: List<Interlude> = listOf(
     Interlude("erwin",  "dwf_hooded",     listOf(R.drawable.mezihra_erwin, R.drawable.mezihra_erwin_dopis)),
     Interlude("otisk",  "dra_tainted",    listOf(R.drawable.sc_pecet_otisk)),
     Interlude("bratr",  "exa_summoner",   listOf(R.drawable.mezihra_bratr, R.drawable.mezihra_cela_krik)),
+    Interlude("sesit",  "cit_shadow",     listOf(R.drawable.mezihra_sesit_lavice, R.drawable.mezihra_sesit_pismo)),
     Interlude("chlapci", "kom_seth",      listOf(R.drawable.mezihra_klece)),
     Interlude("prosba", "drg_flamewaker", listOf(R.drawable.mezihra_prosba)),
     Interlude("hlas",   "geh_sinister",   listOf(R.drawable.mezihra_pecet, R.drawable.mezihra_hlas, R.drawable.mezihra_pecet, R.drawable.mezihra_hlas)),
+    Interlude("tarkan", "kan_rotter",     listOf(R.drawable.sc_kan_cistic_otisk, R.drawable.mezihra_navrat, R.drawable.mezihra_tarkan_talir, R.drawable.mezihra_tarkan_1)),
     Interlude("darox",  "kan_shadowsoul", listOf(R.drawable.mezihra_darox)),
     Interlude("peklo",  "kan_kasadya",    listOf(R.drawable.mezihra_prorok_cesta, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_peklo)),
     Interlude("windfall", "kan_kasadya",  listOf(R.drawable.mezihra_windfall)),
-    Interlude("tarkan", "kan_kasadya",    listOf(R.drawable.mezihra_navrat, R.drawable.mezihra_tarkan_talir, R.drawable.mezihra_tarkan_1)),
     Interlude("zrada",  "sin_sitri",      listOf(R.drawable.mezihra_zrada, R.drawable.mezihra_zrada_2, R.drawable.mezihra_zrada_3))
 )
 
 /** Úvod lokace: přehraje se při prvním vstupu, pak je pod tlačítkem Příběh v lokaci i na mapě. Klíč = id lokace, texty jako u meziher. */
 internal val LOCATION_INTROS: Map<String, Interlude> = mapOf(
-    "loc_goblins" to Interlude("uvod_thodos", "", listOf(R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.mezihra_hospoda_1, R.drawable.uvod_thodos_4, R.drawable.uvod_thodos_prace)),
+    "loc_goblins" to Interlude("uvod_thodos", "", listOf(R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.mezihra_hospoda_1, R.drawable.pribeh_znameni, R.drawable.uvod_thodos_4, R.drawable.uvod_thodos_prace)),
     "loc_swamp" to Interlude("uvod_les", "", listOf(R.drawable.uvod_les_1, R.drawable.uvod_les_2)),
     "loc_pustina" to Interlude("uvod_pustina", "", listOf(R.drawable.uvod_pustina_1, R.drawable.uvod_pustina_2)),
     "loc_dwarves" to Interlude("uvod_dominor", "", listOf(R.drawable.sc_hornik_1, R.drawable.sc_hornik_2)),
     "loc_draunn" to Interlude("draunn", "", listOf(R.drawable.mezihra_draunn_sadar, R.drawable.uvod_draunn_2)),
-    "loc_exatram" to Interlude("elmor", "", listOf(R.drawable.mezihra_elmor, R.drawable.mezihra_tarkan_2)),
+    "loc_exatram" to Interlude("elmor", "", listOf(R.drawable.mezihra_elmor, R.drawable.mezihra_tarkan_2, R.drawable.mezihra_tarkan_dlan, R.drawable.mezihra_tarkan_hodiny)),
     "loc_citadel" to Interlude("uvod_drakhar", "", listOf(R.drawable.uvod_drakhar_1, R.drawable.uvod_drakhar_2)),
     "loc_komnaty" to Interlude("uvod_komnaty", "", listOf(R.drawable.uvod_komnaty_1, R.drawable.uvod_komnaty_2)),
     "loc_dragon" to Interlude("uvod_gehenna", "", listOf(R.drawable.uvod_gehenna_1, R.drawable.mezihra_ohen, R.drawable.uvod_gehenna_2)),
-    "loc_gehenna" to Interlude("brana", "", listOf(R.drawable.mezihra_brana_lava)),
+    "loc_gehenna" to Interlude("brana", "", listOf(R.drawable.mezihra_brana_stavba, R.drawable.mezihra_brana_lava)),
     "loc_kerning" to Interlude("kanaly", "", listOf(R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly)),
     "loc_sin" to Interlude("oko", "", listOf(R.drawable.mezihra_oko, R.drawable.mezihra_vrata))
 )
@@ -178,15 +179,16 @@ internal fun Interlude.pages(): List<StoryPage> {
 private val TEXT_TOP = setOf(
     R.drawable.uvod_thodos_1, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.uvod_thodos_prace, R.drawable.mezihra_emerald_dlan, R.drawable.mezihra_odplouva,
     R.drawable.uvod_les_1, R.drawable.mezihra_dopis, R.drawable.uvod_draunn_2, R.drawable.mezihra_elmor, R.drawable.mezihra_bratr, R.drawable.uvod_drakhar_1, R.drawable.uvod_drakhar_2,
-    R.drawable.uvod_komnaty_1, R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_windfall, R.drawable.mezihra_navrat
+    R.drawable.uvod_komnaty_1, R.drawable.mezihra_tabor_oslava, R.drawable.mezihra_kanaly, R.drawable.mezihra_mitgard_laciel, R.drawable.mezihra_windfall, R.drawable.mezihra_navrat,
+    R.drawable.mezihra_sesit_lavice, R.drawable.mezihra_sesit_pismo, R.drawable.mezihra_draga, R.drawable.mezihra_draga_2
 )
 /** Obrazy s důležitou věcí u spodního okraje: neořezávat jen zdola. */
-private val ART_LOW = setOf(R.drawable.mezihra_navrat, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.sc_rahovarth_3, R.drawable.sc_abaddon_2, R.drawable.sc_shadowbeast_2)
+private val ART_LOW = setOf(R.drawable.pribeh_znameni, R.drawable.uvod_thodos_4, R.drawable.mezihra_navrat, R.drawable.uvod_thodos_goblini, R.drawable.uvod_thodos_sit, R.drawable.sc_rahovarth_3, R.drawable.sc_abaddon_2, R.drawable.sc_shadowbeast_2)
 /** Scénky s důležitou věcí nahoře (nápis DIE KID, deník nad hlavou): text zůstává dole. */
-private val SCENE_TEXT_LOW = setOf(R.drawable.sc_zombie_kral_1, R.drawable.sc_zombie_kral_2, R.drawable.sc_domobrana_1, R.drawable.sc_domobrana_nedam)
+private val SCENE_TEXT_LOW = setOf(R.drawable.sc_u_dra_werewolf_2, R.drawable.sc_zombie_kral_1, R.drawable.sc_zombie_kral_2, R.drawable.sc_domobrana_1, R.drawable.sc_domobrana_nedam)
 
 /** Stránka scénky: jedna věta nahoře, obraz oříznutý hlavně zdola, ať věta nesedí postavám na hlavách. */
-private fun scenePage(@DrawableRes art: Int, text: String) = StoryPage(art, text, top = art !in ART_LOW, textTop = art !in SCENE_TEXT_LOW)
+internal fun scenePage(@DrawableRes art: Int, text: String) = StoryPage(art, text, top = art !in ART_LOW, textTop = art !in SCENE_TEXT_LOW)
 
 /** Scénka přes celou obrazovku: obrazy se rychle prolnou ve stejném záběru, takže změna působí jako pohyb. */
 @Composable
@@ -279,16 +281,19 @@ internal fun campaignBattlefield(id: String): Int = when (id) {
     "mra_guardian"    -> R.drawable.castle_background_ledovy_dul
     "mra_demon"       -> R.drawable.castle_background_podledem
     "dwf_obsidian"    -> R.drawable.castle_background_ruiny
-    "gob_guard", "gob_priest" -> R.drawable.castle_background_thodos
+    "gob_guard"       -> R.drawable.castle_background_thodos
+    "gob_priest"      -> R.drawable.castle_background_thodos_noc
+    "gob_bash"        -> R.drawable.castle_background_thodos_jeskyne
+    "swp_kukudrap", "swp_hrdlorez" -> R.drawable.castle_background_swamp
+    "dwf_hooded"      -> R.drawable.castle_background_vulcan
     "dwf_orcs"        -> R.drawable.castle_background_orci_tabor
-    "dra_werewolf"    -> R.drawable.castle_background_draunn
     "cit_phantom", "cit_lord" -> R.drawable.castle_background_drakhar_portal
     "geh_sinister"    -> R.drawable.castle_background_trun
     "kan_shooter", "kan_monster", "kan_occultist", "kan_servant" -> R.drawable.castle_background_dul
     "kan_shadowsoul"  -> R.drawable.castle_background_jeskyne
     "kan_kasadya"     -> R.drawable.castle_background_kasadya
     else -> when (id.substringBefore("_")) {
-        "gob" -> R.drawable.castle_background_thodos_pobrezi
+        "gob" -> R.drawable.castle_background_thodos_tabor
         "swp" -> R.drawable.castle_background_temny_les
         "mra" -> R.drawable.castle_background_permafrost
         "dwf" -> R.drawable.castle_background_dominor

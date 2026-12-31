@@ -1,0 +1,82 @@
+{
+ "duo_2": {
+  "ref": [
+   "sc_u_mra_duo_1"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep the ice cave exactly the same, with its closed rock walls, icicles, skulls and rows of bones, and the same two skeleton warriors sitting there. Change only: both skeletons have raised their heads and look with interest at a hooded person in a black cloak who stands in the left foreground, seen from behind, partly cut by the picture edge. The yellow skeleton points at the hooded person. No hole or opening in the wall."
+ },
+ "lich_1": {
+  "ref": [
+   "sc_u_mra_lich_1"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep the ice cave, the golden chests, and the same armored skeleton with the blue flaming skull. Remove the watering can. The little tree in the pot is completely frozen: branches, leaves and pot covered with thick clear ice and icicles. The skeleton kneels beside the pot and gently wipes the frost from a frozen leaf with one hand, sad and caring."
+ },
+ "lich_2": {
+  "ref": [
+   "sc_u_mra_lich_1"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep the ice cave, the golden chests, and the same armored skeleton with the blue flaming skull. Remove the watering can. The little tree in the pot is completely frozen: branches, leaves and pot covered with thick clear ice and icicles. The skeleton stands in front of the little tree protecting it with one arm spread out, the other fist raised, the blue flame on his skull blazes high, he shouts angrily at the viewer."
+ },
+ "okult_1": {
+  "ref": [
+   "sc_mra_okultistka_1"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep everything the same. Remove all paper tags and strings from the ice pillars and from the woman's hand: the pillars are plain ice with dark frozen human silhouettes inside. The pale woman in black points with her empty hand at the empty stone base."
+ },
+ "okult_2": {
+  "ref": [
+   "sc_okultistka_cedulky"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep everything the same. Remove all paper tags and strings from the ice pillars: the pillars are plain ice with dark frozen human silhouettes inside."
+ },
+ "dopis_2": {
+  "ref": [
+   "mezihra_dopis"
+  ],
+  "n": 2,
+  "p": "Edit this painting. Keep everything the same. Remove all paper tags and strings from the ice pillars: plain melting ice. The letter the kneeling soldier hands over is a folded closed letter with a dark red wax seal."
+ },
+ "demon_2": {
+  "ref": [
+   "sc_u_mra_demon_1"
+  ],
+  "n": 3,
+  "p": "Edit this painting. Keep exactly the same place, palms, frozen caravan, sand dune, sky, colors and the same horned demon in the same clothes with the halberd at the same place and size. Change only the demon: he has turned his head straight to the viewer, his eyes blaze with icy blue light, he stretches his free clawed hand toward the viewer and freezing mist flows from his fingers over the sand."
+ },
+ "demon_3": {
+  "ref": [
+   "sc_u_mra_demon_1"
+  ],
+  "n": 3,
+  "p": "Edit this painting. Keep exactly the same place, palms, frozen caravan, sand dune, sky, colors and the same horned demon in the same clothes with the halberd at the same place and size, but he leans back in surprise with wide open eyes and open mouth. In the left foreground stands a hooded person in a black cloak seen from behind, holding up a small deep blue orb, the size of an apple, that glows softly; the frost on the sand stops in an arc in front of this person."
+ },
+ "orbm_1": {
+  "ref": [
+   "sc_u_mra_guardian_1",
+   "mezihra_ymir"
+  ],
+  "n": 1,
+  "p": "Edit the first painting. Keep everything exactly the same. Change only the color of the small ice orb: it is the same small deep cobalt blue orb as the one held by the hooded person in the second painting, softly glowing. Same position, a little smaller, the size of an apple."
+ },
+ "orbm_2": {
+  "ref": [
+   "sc_u_mra_guardian_2",
+   "mezihra_ymir"
+  ],
+  "n": 1,
+  "p": "Edit the first painting. Keep everything exactly the same. Change only the color of the small ice orb: it is the same small deep cobalt blue orb as the one held by the hooded person in the second painting, softly glowing. Same position, a little smaller, the size of an apple."
+ },
+ "orbm_3": {
+  "ref": [
+   "sc_mra_orb",
+   "mezihra_ymir"
+  ],
+  "n": 1,
+  "p": "Edit the first painting. Keep everything exactly the same. Change only the color of the small ice orb: it is the same small deep cobalt blue orb as the one held by the hooded person in the second painting, softly glowing. Same position, a little smaller, the size of an apple."
+ }
+}

@@ -136,11 +136,11 @@ object CampaignData {
             opponents = listOf(
 
                 CampaignOpponent(
-                    id = "gob_looter", name = "Goblin Drancovač", title = "Mistr nepořádku",
+                    id = "gob_looter", name = "Goblin Lapka", title = "Mistr nepořádku",
                     avatar = "player_icon_10", cardArt = "goblin_drancovac", description = "Nejslabší z tlupy. Postav hrad na 45 nebo ho sejmi.",
                     aiCastle = 25, aiWall = 5, aiMaxWall = 5,
                     deckCardCounts = mapOf(
-                        "132" to 4, "046" to 2, "012" to 4, "D04" to 4,
+                        "132" to 4, "046" to 1, "130" to 1, "012" to 4, "D04" to 4,
                         "047" to 2
                     ),
                     winTarget = 45, aiWinTarget = 27,
@@ -148,13 +148,13 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "gob_scout", name = "Goblin Průzkumník", title = "Drzý rváč",
+                    id = "gob_scout", name = "Goblin Hlídač", title = "Drzý rváč",
                     avatar = "player_icon_10", cardArt = "goblin_pruzkumnik", description = "Hlídá doupě. Hlavně před majiteli bot.",
                     aiCastle = 32, aiWall = 8, aiMaxWall = 8,
                     deckCardCounts = mapOf(
-                        "046" to 3, "012" to 2, "056" to 3, "017" to 3,
+                        "046" to 2, "130" to 1, "012" to 2, "056" to 3, "017" to 3,
                         "015" to 2, "050" to 3, "C12" to 1, "037" to 2,
-                        "C31" to 2, "047" to 3
+                        "D04" to 2, "047" to 3
                     ),
                     winTarget = 57, aiWinTarget = 34,
                     rewardGold = 50
@@ -163,11 +163,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "gob_king", name = "Goblin Král", title = "Pán tábora",
                     avatar = "goblin_kral_profil", cardArt = "goblin_kral", description = "Vládne ostrovu. Aspoň té části, kam vesničané nechodí.",
-                    aiCastle = 38, aiWall = 12, aiMaxWall = 14,
+                    aiCastle = 34, aiWall = 10, aiMaxWall = 14,
                     deckCardCounts = mapOf(
                         "104" to 2, "001" to 3, "008" to 3, "004" to 2,
-                        "046" to 2, "022" to 4, "017" to 5, "015" to 2,
-                        "037" to 3, "026" to 2, "038" to 3
+                        "046" to 2, "022" to 4, "017" to 4, "015" to 2,
+                        "037" to 3, "026" to 1, "038" to 3, "047" to 1,
+                        "D04" to 1
                     ),
                     winTarget = 60, aiWinTarget = 46,
                     rewardGold = 100
@@ -177,13 +178,13 @@ object CampaignData {
                     id = "gob_bash", name = "Bash", title = "Netvor z jeskyně",
                     avatar = "player_icon_10", cardArt = "thodos_bash", description = "Ohnivý kruh, štít a špatná pověst.",
                     isBoss = true,
-                    aiCastle = 32, aiWall = 8, aiMaxWall = 10,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("003" to 2, "B01" to 2, 
-                        "104" to 2, "109" to 3, "119" to 2, "001" to 3,
-                        "004" to 3, "046" to 3, "056" to 3, "022" to 3,
-                        "017" to 3, "015" to 1, "050" to 1, "038" to 3,
-                        "054" to 2
+                    aiCastle = 29, aiWall = 7, aiMaxWall = 10,
+                    deckCardCounts = mapOf(
+                        "003" to 2, "B01" to 1, "104" to 2, "007" to 3,
+                        "119" to 1, "001" to 3, "004" to 3, "098" to 3,
+                        "056" to 3, "022" to 3, "017" to 3, "015" to 1,
+                        "050" to 1, "038" to 3, "054" to 2, "010" to 1,
+                        "019" to 1
                     ),
                     winTarget = 58, aiWinTarget = 38,
                     rewardGold = 150, rewardXp = 200
@@ -192,8 +193,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "gob_guard", name = "Domobrana", title = "Bez rozkazu ani krok",
                     avatar = "player_icon_10", cardArt = "thodos_domobrana", description = "Schovává se za palisádou a čeká na rozkaz.",
-                    aiCastle = 40, aiWall = 18, aiMaxWall = 22,
-                    deckCardCounts = mapOf("010" to 4, "028" to 3, "029" to 2, "109" to 3, "104" to 2, "046" to 2, "022" to 3, "017" to 3, "015" to 2, "025" to 2, "098" to 2, "001" to 2),
+                    aiCastle = 25, aiWall = 11, aiMaxWall = 22,
+                    deckCardCounts = mapOf(
+                        "010" to 4, "028" to 3, "029" to 2, "109" to 1,
+                        "D06" to 3, "007" to 3, "015" to 1, "025" to 1,
+                        "098" to 1, "001" to 2, "D04" to 4, "008" to 3,
+                        "160" to 2
+                    ),
                     winTarget = 60, aiWinTarget = 48,
                     rewardGold = 120
                 ),
@@ -201,14 +207,24 @@ object CampaignData {
                 CampaignOpponent(
                     id = "gob_priest", name = "Kněz", title = "Sbormistr u studny",
                     avatar = "player_icon_10", cardArt = "thodos_knez", description = "Kletby zabalené do zpěvu. Celá vesnice zná text.",
-                    aiCastle = 42, aiWall = 14, aiMaxWall = 20, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("001" to 2, "003" to 4, "107" to 2, "163" to 2, "192" to 1, "037" to 3, "011" to 2, "013" to 2, "126" to 2, "113" to 2, "127" to 1, "029" to 2, "059" to 2, "196" to 2),
+                    aiCastle = 30, aiWall = 10, aiMaxWall = 20, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf(
+                        "160" to 3, "003" to 4, "107" to 1, "163" to 2,
+                        "192" to 1, "037" to 3, "011" to 2, "013" to 2,
+                        "182" to 1, "029" to 2, "196" to 2, "171" to 2,
+                        "137" to 1, "004" to 1, "028" to 2
+                    ),
                     winTarget = 64, aiWinTarget = 60,
                     isBoss = true, rewardXp = 200,
                     rewardGold = 180,
                     aiStartHandSize = 5
                 )
-            ).map { it.copy(aiCastleSkin = "castle_player_4", aiWallSkin = "wall_goblin", aiCardBackSkin = "card_back_goblin", aiBannerSkin = "banner_goblins") }
+            ).map { when (it.id) {   // goblinní tábor patří jen goblinům
+                "gob_bash"   -> it.copy(aiCastleSkin = "castle_player_28", aiWallSkin = "wall_player21", aiCardBackSkin = "card_back_fenix", aiBannerSkin = "banner_red")
+                "gob_guard"  -> it.copy(aiCastleSkin = "castle_player_33", aiWallSkin = "wall_player26", aiCardBackSkin = "card_back_sever", aiBannerSkin = "banner_tower")
+                "gob_priest" -> it.copy(aiCastleSkin = "castle_player_31", aiWallSkin = "wall_player24", aiCardBackSkin = "card_back_maska", aiBannerSkin = "banner_chalice")
+                else         -> it.copy(aiCastleSkin = "castle_player_4", aiWallSkin = "wall_goblin", aiCardBackSkin = "card_back_goblin", aiBannerSkin = "banner_goblins")
+            } }
         ),
 
         CampaignLocation(
@@ -217,13 +233,14 @@ object CampaignData {
             opponents = listOf(
 
                 CampaignOpponent(
-                    id = "swp_imp", name = "Imp", title = "Placený od stromu",
+                    id = "swp_imp", name = "Imp", title = "Pálí pro radost",
                     avatar = "player_icon_10", cardArt = "les_imp", description = "Krade, škrtá a utíká.",
-                    aiCastle = 30, aiWall = 8, aiMaxWall = 8, aiStartMagic = 1,
+                    aiCastle = 24, aiWall = 6, aiMaxWall = 8, aiStartMagic = 1,
                     deckCardCounts = mapOf(
-                        "127" to 2, "137" to 2, "004" to 2, "065" to 2,
-                        "003" to 4, "010" to 3, "028" to 2, "049" to 3,
-                        "013" to 2, "084" to 3, "022" to 2
+                        "127" to 1, "137" to 2, "004" to 2, "065" to 2,
+                        "003" to 3, "010" to 3, "028" to 2, "049" to 3,
+                        "013" to 2, "084" to 3, "022" to 2, "019" to 1,
+                        "053" to 1
                     ),
                     winTarget = 60, aiWinTarget = 45,
                     rewardGold = 70
@@ -233,12 +250,12 @@ object CampaignData {
                     id = "swp_necromancer", name = "Nekromancer", title = "Budí, koho nemá",
                     avatar = "player_icon_10", cardArt = "les_nekromancer",
                     description = "Kletby, oheň a nebožtíci, kterým se nechce vstávat.",
-                    aiCastle = 37, aiWall = 10, aiMaxWall = 12,
-                    aiStartMagic = 1,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("166" to 3, 
-                        "107" to 3, "124" to 2, "127" to 3, "037" to 2,
-                        "013" to 1, "003" to 3, "049" to 3, "091" to 3, "059" to 3, "087" to 2, "089" to 2
+                    aiCastle = 33, aiWall = 9, aiMaxWall = 12,
+                    deckCardCounts = mapOf(
+                        "166" to 3, "107" to 3, "124" to 2, "127" to 1,
+                        "037" to 2, "013" to 1, "003" to 3, "049" to 3,
+                        "091" to 3, "059" to 3, "087" to 2, "089" to 2,
+                        "137" to 2
                     ),
                     winTarget = 62, aiWinTarget = 52,
                     rewardGold = 80
@@ -248,14 +265,14 @@ object CampaignData {
                     id = "swp_damien", name = "Damien", title = "Zahradník pekla",
                     avatar = "player_icon_10", cardArt = "les_damien",
                     description = "Zapaluje les i tvoje zásoby.",
-                    aiCastle = 34, aiWall = 11, aiMaxWall = 14,
+                    aiCastle = 28, aiWall = 9, aiMaxWall = 14,
                     aiStartMagic = 2,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1),
                     deckCardCounts = mapOf(
                         "104" to 1, "124" to 3, "129" to 2, "138" to 3,
                         "037" to 2, "040" to 3, "077" to 2, "013" to 2,
-                        "003" to 3, "049" to 2, "029" to 3, "023" to 3,
-                        "021" to 3, "051" to 1
+                        "003" to 3, "049" to 2, "029" to 3, "023" to 1,
+                        "021" to 3, "051" to 1, "019" to 2
                     ),
                     winTarget = 64, aiWinTarget = 46,
                     playerHandicap = PlayerHandicap(extraMagic = -2),
@@ -278,7 +295,7 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "swp_kukudrap", name = "Kukudrap", title = "Kuchařka z jeskyně",
+                    id = "swp_kukudrap", name = "Kukudráp", title = "Kuchařka z jeskyně",
                     avatar = "player_icon_10", cardArt = "bazina_jezibaba",
                     description = "Jed, kletby a domácí strava.",
                     aiCastle = 35, aiWall = 12, aiMaxWall = 15,
@@ -286,7 +303,7 @@ object CampaignData {
                     aiExtraMines = mapOf(ResourceType.ATTACK to 1
                     ),
                     deckCardCounts = mapOf(
-                        "107" to 3, "109" to 7, "037" to 2, "068" to 3,
+                        "107" to 3, "196" to 7, "037" to 2, "068" to 3,
                         "003" to 3, "049" to 3, "065" to 2, "C28" to 2,
                         "029" to 3, "081" to 2, "013" to 1, "069" to 3
                     ),
@@ -297,13 +314,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "swp_hrdlorez", name = "Hrdlořez", title = "Pán volného háku",
                     avatar = "player_icon_10", cardArt = "gehenna_hrdlorez", description = "Bodne, otráví a počká, až vykrvácíš. Důl kamene −1.",
-                    aiCastle = 38, aiWall = 12, aiMaxWall = 16,
-                    aiStartMagic = 1,
-                    deckCardCounts = mapOf("196" to 3, 
-                        "100" to 3, "109" to 2, "122" to 3, "049" to 4,
-                        "057" to 3, "089" to 2, "068" to 3,
-                        "041" to 3, "074" to 3, "023" to 3, "006" to 2,
-                        "D04" to 2
+                    aiCastle = 31, aiWall = 9, aiMaxWall = 16,
+                    deckCardCounts = mapOf(
+                        "196" to 3, "100" to 1, "109" to 2, "122" to 3,
+                        "049" to 4, "057" to 3, "089" to 2, "068" to 3,
+                        "041" to 3, "074" to 3, "006" to 2, "D04" to 3,
+                        "001" to 3, "065" to 1
                     ),
                     winTarget = 66, aiWinTarget = 54,
                     rewardGold = 100
@@ -312,13 +328,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "swp_zombieking", name = "Král zombií", title = "Pán katakomb",
                     avatar = "player_icon_10", cardArt = "les_zombie_kral", description = "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
-                    aiCastle = 42, aiWall = 14,
+                    aiCastle = 34, aiWall = 11,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("B02" to 2, 
-                        "166" to 4, "167" to 3, "168" to 2, "152" to 1,
-                        "099" to 1, "037" to 2,
-                        "013" to 3, "050" to 1, "007" to 2, "104" to 2,
-                        "059" to 3, "029" to 3, "084" to 2
+                    deckCardCounts = mapOf(
+                        "B02" to 1, "166" to 4, "167" to 2, "168" to 1,
+                        "037" to 2, "013" to 3, "050" to 1, "007" to 2,
+                        "104" to 2, "059" to 3, "029" to 3, "084" to 2,
+                        "196" to 2, "197" to 2, "001" to 1
                     ),
                     winTarget = 75, aiWinTarget = 68,
                     rewardGold = 190,
@@ -326,7 +342,11 @@ object CampaignData {
                     rewardGems = 2,
                     rewardXp = 200
                 )
-            ).map { it.copy(aiCastleSkin = "castle_baziny", aiWallSkin = "wall_baziny", aiCardBackSkin = "card_back_baziny", aiBannerSkin = "banner_swamp") }
+            ).map { when (it.id) {
+                "swp_necromancer", "swp_zombieking" -> it.copy(aiCastleSkin = "castle_player_15", aiWallSkin = "wall_player8", aiCardBackSkin = "card_back_kosti", aiBannerSkin = "banner_skull")
+                "swp_hrdlorez" -> it.copy(aiCastleSkin = "castle_baziny", aiWallSkin = "wall_baziny", aiCardBackSkin = "card_back_baziny", aiBannerSkin = "banner_executioner")
+                else -> it.copy(aiCastleSkin = "castle_baziny", aiWallSkin = "wall_baziny", aiCardBackSkin = "card_back_baziny", aiBannerSkin = "banner_swamp")
+            } }
         ),
 
         CampaignLocation(
@@ -336,13 +356,13 @@ object CampaignData {
 
                 CampaignOpponent(
                     id = "mra_guardian", name = "Strážce Ledového orbu", title = "Neprojdeš",
-                    avatar = "player_icon_10", cardArt = "mraz_strazce", description = "Ochromí tě mrazem a svůj poklad nepustí z rukou.",
-                    aiCastle = 38, aiWall = 14,
+                    avatar = "player_icon_10", cardArt = "mraz_strazce", description = "Ochromí tě mrazem a k Ledovému orbu nikoho nepustí.",
+                    aiCastle = 38, aiWall = 13,
                     aiExtraMines = mapOf(ResourceType.MAGIC to 1),
                     deckCardCounts = mapOf(
-                        "163" to 3, "156" to 1, "003" to 4, "037" to 3, "049" to 3,
-                        "013" to 2, "127" to 2, "107" to 2, "091" to 2, "029" to 3,
-                        "059" to 3
+                        "163" to 3, "156" to 1, "003" to 4, "037" to 3,
+                        "049" to 3, "013" to 2, "107" to 2, "091" to 2,
+                        "029" to 3, "059" to 3, "137" to 1, "004" to 1
                     ),
                     winTarget = 70, aiWinTarget = 60,
                     rewardGold = 120
@@ -351,11 +371,11 @@ object CampaignData {
                 CampaignOpponent(
                     id = "mra_duo", name = "Drtikloub a Kosťolam", title = "Dva na jednoho",
                     avatar = "player_icon_10", cardArt = "mraz_dvojice", description = "Jeden drtí, druhý láme. O pořadí se hádají.",
-                    aiCastle = 37, aiWall = 10,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("163" to 1, "084" to 1, 
-                        "136" to 2, "166" to 3, "181" to 1, "007" to 3, "022" to 3,
-                        "050" to 1, "017" to 3, "104" to 2, "012" to 1, "179" to 2,
+                    aiCastle = 35, aiWall = 9,
+                    deckCardCounts = mapOf(
+                        "163" to 1, "084" to 1, "136" to 2, "166" to 3,
+                        "181" to 1, "007" to 3, "022" to 3, "050" to 1,
+                        "017" to 3, "104" to 2, "012" to 1, "179" to 2,
                         "059" to 3, "029" to 4
                     ),
                     winTarget = 75, aiWinTarget = 60,
@@ -365,11 +385,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "mra_lich", name = "Lich", title = "Bratr Mrazivého démona",
                     avatar = "player_icon_10", cardArt = "mraz_lich", description = "Kostlivci přicházejí po jednom, a pak všichni najednou.",
-                    aiCastle = 39, aiWall = 13,
-                    deckCardCounts = mapOf("163" to 1, 
-                        "175" to 2, "166" to 4, "167" to 3, "168" to 1, "152" to 1,
-                        "037" to 3, "013" to 2, "003" to 3, "099" to 1, "059" to 3,
-                        "029" to 3, "084" to 2
+                    aiCastle = 28, aiWall = 9,
+                    deckCardCounts = mapOf(
+                        "163" to 1, "175" to 1, "166" to 4, "167" to 1,
+                        "037" to 3, "013" to 2, "003" to 3, "059" to 2,
+                        "029" to 3, "084" to 2, "137" to 3, "004" to 2,
+                        "197" to 2
                     ),
                     winTarget = 80, aiWinTarget = 68,
                     rewardGold = 140,
@@ -379,12 +400,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "mra_occultist", name = "Ledová okultistka", title = "Pravá ruka mrazu",
                     avatar = "player_icon_10", cardArt = "mraz_okultistka", description = "Ochromí tě, okrade a pak dorazí ledem.",
-                    aiCastle = 42, aiWall = 14,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    aiCastle = 26, aiWall = 8,
                     deckCardCounts = mapOf(
-                        "163" to 3, "176" to 2, "107" to 2, "192" to 1, "127" to 2, "003" to 3,
-                        "022" to 2, "007" to 2, "037" to 3, "013" to 2,
-                        "059" to 3, "029" to 3, "084" to 2
+                        "163" to 1, "176" to 1, "107" to 1, "192" to 1,
+                        "003" to 2, "022" to 2, "007" to 2, "037" to 3,
+                        "013" to 2, "029" to 3, "084" to 2, "137" to 3,
+                        "004" to 3, "028" to 2, "197" to 2
                     ),
                     winTarget = 85, aiWinTarget = 70,
                     rewardGold = 160,
@@ -393,18 +414,18 @@ object CampaignData {
                 CampaignOpponent(
                     id = "mra_demon", name = "Mrazivý démon", title = "Ten, kdo zmrazil poušť",
                     avatar = "player_icon_10", cardArt = "mraz_demon", description = "Led, kletby a rány, po kterých zůstanou praskliny.",
-                    aiCastle = 46, aiWall = 17,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1),
+                    aiCastle = 34, aiWall = 12,
                     deckCardCounts = mapOf(
-                        "003" to 3, "127" to 2, "163" to 4, "143" to 1, "183" to 2,
-                        "099" to 1, "054" to 1, "022" to 3, "007" to 2, "037" to 3,
-                        "013" to 2, "059" to 3, "029" to 3, "084" to 2
+                        "003" to 2, "163" to 2, "143" to 1, "183" to 1,
+                        "022" to 2, "007" to 4, "037" to 3, "013" to 2,
+                        "029" to 3, "084" to 2, "137" to 4, "010" to 3,
+                        "197" to 3
                     ),
                     winTarget = 90, aiWinTarget = 75,
                     isBoss = true, rewardGems = 3, rewardXp = 200,
                     rewardGold = 220
                 )
-            ).map { it.copy(aiCastleSkin = "castle_hory", aiWallSkin = "wall_hory", aiCardBackSkin = "card_back_trpaslik", aiBannerSkin = "banner_dwarves") }
+            ).map { it.copy(aiCastleSkin = "castle_player_20", aiWallSkin = "wall_player13", aiCardBackSkin = "card_back_frame_6", aiBannerSkin = "banner_frost") }
         ),
 
         CampaignLocation(
@@ -415,12 +436,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "dwf_obsidian", name = "Obsidián", title = "Strážce prastarých ruin",
                     avatar = "player_icon_10", cardArt = "dominor_obsidian", description = "Zeď, která chodí. A když dojde, spadne na tebe.",
-                    aiCastle = 36, aiWall = 24, aiMaxWall = 45,
-                    aiExtraMines = mapOf(ResourceType.STONES to 1),
+                    aiCastle = 32, aiWall = 21, aiMaxWall = 22,
                     deckCardCounts = mapOf(
-                        "183" to 3, "018" to 3, "148" to 2, "002" to 4, "151" to 2,
-                        "087" to 2, "030" to 3, "091" to 3, "007" to 2, "022" to 2,
-                        "104" to 1, "014" to 1, "059" to 2
+                        "183" to 3, "018" to 3, "148" to 2, "002" to 4,
+                        "151" to 2, "087" to 2, "030" to 3, "091" to 3,
+                        "007" to 2, "022" to 2, "104" to 1, "014" to 1,
+                        "059" to 2
                     ),
                     winTarget = 88, aiWinTarget = 75,
                     rewardGold = 140
@@ -429,12 +450,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "dwf_orcs", name = "Vůdce orků", title = "Majitel cizího dolu",
                     avatar = "player_icon_10", cardArt = "dominor_vudce_orku", description = "Sekery napřed, otázky potom.",
-                    aiCastle = 30, aiWall = 12, aiMaxWall = 35,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 24, aiWall = 9, aiMaxWall = 35,
                     deckCardCounts = mapOf(
-                        "100" to 2, "104" to 2, "138" to 4, "022" to 2,
-                        "012" to 2, "017" to 5, "053" to 2, "D06" to 2,
-                        "091" to 2, "074" to 2, "015" to 2, "057" to 3
+                        "100" to 1, "104" to 1, "138" to 4, "022" to 2,
+                        "012" to 2, "017" to 2, "053" to 2, "D06" to 2,
+                        "091" to 2, "074" to 2, "015" to 2, "057" to 3,
+                        "047" to 2, "001" to 1, "D04" to 1, "132" to 1
                     ),
                     winTarget = 65,
                     rewardGold = 85
@@ -443,14 +464,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "dwf_lycosa", name = "Lycosa", title = "Královna pavouků",
                     avatar = "player_icon_10", cardArt = "dominor_lycosa", description = "Zamotá tě do sítě. Prokletou kořist kouše víc.",
-                    aiCastle = 40, aiWall = 14,
-                    aiStartAttack = 1,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 27, aiWall = 9,
                     deckCardCounts = mapOf(
-                        "198" to 3, "199" to 3, "176" to 2, "163" to 1,
-                        "196" to 3, "007" to 4, "054" to 2, "100" to 2,
-                        "022" to 2, "104" to 2, "012" to 2, "059" to 3,
-                        "029" to 3, "084" to 2
+                        "198" to 1, "199" to 1, "176" to 1, "163" to 1,
+                        "196" to 3, "007" to 4, "054" to 2, "022" to 2,
+                        "104" to 2, "012" to 2, "059" to 3, "029" to 3,
+                        "084" to 2, "001" to 3, "D04" to 3, "197" to 1
                     ),
                     winTarget = 80, aiWinTarget = 70, aiStartHandSize = 4,
                     rewardGold = 110,
@@ -459,8 +478,7 @@ object CampaignData {
                 CampaignOpponent(
                     id = "dwf_ironclad", name = "Ocelák", title = "Železný nájemník",
                     avatar = "player_icon_10", cardArt = "dominor_ocelak", description = "Samé hradby. Prolomit, nebo zemřít.",
-                    aiCastle = 33, aiWall = 22, aiMaxWall = 40,
-                    aiExtraMines = mapOf(ResourceType.STONES to 1),
+                    aiCastle = 46, aiWall = 29, aiMaxWall = 39,
                     deckCardCounts = mapOf(
                         "139" to 1, "018" to 5, "002" to 5, "030" to 5,
                         "034" to 5, "036" to 5, "009" to 5, "063" to 4
@@ -474,65 +492,68 @@ object CampaignData {
                     avatar = "player_icon_10", cardArt = "pribeh_postava_kapi",
                     description = "Hraje jako ty. Občas i tvými kartami.",
                     isBoss = true,
-                    aiCastle = 36, aiWall = 12, aiMaxWall = 20, aiStartMagic = 1,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    aiCastle = 35, aiWall = 11, aiMaxWall = 20,
                     deckCardCounts = mapOf(
-                        "099" to 2, "C41" to 3, "C42" to 2, "071" to 2,
+                        "099" to 1, "C41" to 3, "C42" to 1, "071" to 2,
                         "069" to 2, "107" to 3, "003" to 4, "127" to 2,
                         "021" to 2, "016" to 2, "037" to 3, "004" to 2,
-                        "059" to 2, "029" to 4
+                        "059" to 2, "029" to 4, "065" to 1, "137" to 1
                     ),
                     winTarget = 70, aiStartHandSize = 4, aiWinTarget = 75,
                     rewardGold = 230, rewardGems = 3, rewardXp = 200,
                 )
-            ).map { it.copy(aiCastleSkin = "castle_hory", aiWallSkin = "wall_hory", aiCardBackSkin = "card_back_trpaslik", aiBannerSkin = "banner_dwarves") }
+            ).map { when (it.id) {
+                "dwf_obsidian" -> it.copy(aiCastleSkin = "castle_player_14", aiWallSkin = "wall_player7", aiCardBackSkin = "card_back_frame_3", aiBannerSkin = "banner_white")
+                "dwf_orcs" -> it.copy(aiCastleSkin = "castle_hory", aiWallSkin = "wall_hory", aiCardBackSkin = "card_back_sever", aiBannerSkin = "banner_axes")
+                "dwf_lycosa" -> it.copy(aiCastleSkin = "castle_hory", aiWallSkin = "wall_hory", aiCardBackSkin = "card_back_trpaslik", aiBannerSkin = "banner_spider")
+                "dwf_ironclad" -> it.copy(aiCastleSkin = "castle_player_16", aiWallSkin = "wall_player9", aiCardBackSkin = "card_back_trpaslik", aiBannerSkin = "banner_orange")
+                else -> it.copy(aiCastleSkin = "castle_hory", aiWallSkin = "wall_hory", aiCardBackSkin = "card_back_trpaslik", aiBannerSkin = "banner_dwarves")
+            } }
         ),
 
         CampaignLocation(
             id = "loc_draunn", name = "Draunn", emoji = "",
-            description = "Lodě, jablka a puklina, ve které někdo křičí.",
+            description = "Lodě, jablka a puklina, ze které je slyšet řev.",
             opponents = listOf(
 
                 CampaignOpponent(
-                    id = "dra_werewolf", name = "Vlkodlak", title = "Postrach jabloní",
+                    id = "dra_werewolf", name = "Vlkodlak", title = "Lovec z podzemí",
                     avatar = "player_icon_10", cardArt = "draunn_vlkodlak", description = "Trhá, kouše a krev zastavit nenechá.",
-                    aiCastle = 39, aiWall = 12,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 35, aiWall = 10,
                     deckCardCounts = mapOf(
                         "179" to 3, "001" to 4, "007" to 4, "056" to 2,
-                        "017" to 3, "144" to 2, "104" to 2, "012" to 2,
-                        "C49" to 2, "047" to 2, "029" to 3, "081" to 2,
-                        "057" to 2
+                        "017" to 3, "144" to 1, "104" to 2, "012" to 2,
+                        "C49" to 1, "D04" to 2, "029" to 3, "081" to 2,
+                        "057" to 2, "132" to 2
                     ),
                     winTarget = 72, aiWinTarget = 68,
                     rewardGold = 115
                 ),
 
                 CampaignOpponent(
-                    id = "dra_tainted", name = "Zkažený", title = "Hlídač staré pečeti",
+                    id = "dra_tainted", name = "Pečetník", title = "Hlídač staré pečeti",
                     avatar = "player_icon_10", cardArt = "draunn_zkazeny", description = "Hlídá, proklíná a hnije. V tomhle pořadí.",
-                    aiCastle = 41, aiWall = 18,
+                    aiCastle = 29, aiWall = 13, aiMaxWall = 22,
                     aiExtraMines = mapOf(ResourceType.STONES to 1),
                     deckCardCounts = mapOf(
-                        "197" to 3, "183" to 2, "191" to 2, "035" to 3,
-                        "086" to 2, "163" to 2, "C50" to 2, "177" to 2,
-                        "037" to 2, "050" to 2, "007" to 3, "148" to 1,
-                        "084" to 2, "002" to 3
+                        "197" to 3, "183" to 1, "191" to 1, "035" to 3,
+                        "163" to 2, "C50" to 1, "177" to 1, "037" to 2,
+                        "050" to 2, "007" to 3, "084" to 2, "002" to 3,
+                        "010" to 4, "028" to 3
                     ),
                     winTarget = 78, aiWinTarget = 72,
                     rewardGold = 120
                 ),
 
                 CampaignOpponent(
-                    id = "dra_hellscream", name = "Hellscream", title = "Už mu dlouho nikdo neodpověděl",
+                    id = "dra_hellscream", name = "Skalořev", title = "Jeho řev drtí skály",
                     avatar = "player_icon_10", cardArt = "draunn_hellscream", description = "Křičí tak, že padá omítka. I ta tvoje.",
-                    aiCastle = 42, aiWall = 13,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    aiCastle = 34, aiWall = 10,
                     deckCardCounts = mapOf(
-                        "003" to 4, "147" to 2, "127" to 2, "C06" to 2,
-                        "C24" to 2, "C26" to 2, "020" to 2, "053" to 2,
-                        "013" to 2, "037" to 3, "012" to 2, "059" to 3,
-                        "029" to 3, "023" to 2
+                        "003" to 4, "147" to 1, "C06" to 1, "C24" to 2,
+                        "C26" to 2, "020" to 2, "053" to 2, "013" to 2,
+                        "037" to 3, "012" to 2, "059" to 3, "029" to 3,
+                        "023" to 1, "098" to 2, "019" to 2, "002" to 1
                     ),
                     winTarget = 76, aiWinTarget = 70,
                     rewardGold = 125
@@ -541,19 +562,21 @@ object CampaignData {
                 CampaignOpponent(
                     id = "dra_demor", name = "Demor", title = "Spáč na zlatě",
                     avatar = "player_icon_10", cardArt = "draunn_demor", description = "Pomalu vstává. Pak už nepřestane.",
-                    aiCastle = 46, aiWall = 16,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 33, aiWall = 11,
                     deckCardCounts = mapOf(
-                        "054" to 3, "079" to 2, "021" to 2, "007" to 4,
-                        "104" to 2, "187" to 1, "158" to 2, "091" to 3,
-                        "009" to 2, "084" to 3, "018" to 2, "163" to 2,
-                        "012" to 2, "037" to 1
+                        "079" to 1, "021" to 1, "007" to 4, "104" to 1,
+                        "187" to 1, "158" to 2, "091" to 3, "009" to 2,
+                        "084" to 3, "018" to 1, "163" to 2, "012" to 2,
+                        "037" to 1, "098" to 3, "010" to 2, "002" to 2
                     ),
                     winTarget = 85, aiWinTarget = 78,
                     isBoss = true, rewardGems = 3, rewardXp = 200,
                     rewardGold = 240
                 )
-            ).map { it.copy(aiCastleSkin = "castle_citadela", aiWallSkin = "wall_citadela", aiCardBackSkin = "card_back_citadela", aiBannerSkin = "banner_citadel") }
+            ).map { when (it.id) {
+                "dra_werewolf" -> it.copy(aiCastleSkin = "castle_player_33", aiWallSkin = "wall_player26", aiCardBackSkin = "card_back_vlk", aiBannerSkin = "banner_wolf")
+                else -> it.copy(aiCastleSkin = "castle_player_3", aiWallSkin = "wall_player2", aiCardBackSkin = "card_back_frame", aiBannerSkin = "banner_eye")
+            } }
         ),
 
         CampaignLocation(
@@ -564,8 +587,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "exa_banshee", name = "Banshee", title = "Poslední hlas města",
                     avatar = "player_icon_10", cardArt = "exatram_banshee", description = "Kletby, krvácení a kostlivci z čerstvých hrobů.",
-                    aiCastle = 43, aiWall = 14, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("163" to 2, "107" to 2, "176" to 2, "179" to 3, "C50" to 2, "121" to 1, "166" to 4, "167" to 2, "013" to 2, "C24" to 2, "C26" to 2, "100" to 2, "023" to 1, "012" to 2, "104" to 2, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 31, aiWall = 10,
+                    deckCardCounts = mapOf(
+                        "163" to 2, "107" to 1, "176" to 1, "179" to 3,
+                        "C50" to 2, "166" to 4, "167" to 1, "013" to 2,
+                        "C24" to 2, "C26" to 2, "012" to 2, "104" to 2,
+                        "059" to 3, "029" to 3, "087" to 2, "196" to 2,
+                        "137" to 3, "197" to 2
+                    ),
                     winTarget = 80, aiWinTarget = 78,
                     rewardGold = 120
                 ),
@@ -573,13 +602,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "exa_doomguard", name = "Doomguard", title = "Smích v prázdném městě",
                     avatar = "player_icon_10", cardArt = "sopka_doomguard", description = "Udeří jednou. Rána pak krvácí ještě dlouho.",
-                    aiCastle = 42, aiWall = 14,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("B05" to 2, 
-                        "179" to 4, "176" to 2, "C50" to 2, "163" to 2,
-                        "100" to 2, "023" to 1, "007" to 1, "017" to 1,
-                        "104" to 2, "013" to 2, "C26" to 2, "085" to 1,
-                        "160" to 3, "084" to 3, "029" to 3
+                    aiCastle = 26, aiWall = 8,
+                    deckCardCounts = mapOf(
+                        "B05" to 1, "179" to 1, "176" to 1, "C50" to 1,
+                        "163" to 2, "007" to 1, "017" to 1, "104" to 2,
+                        "013" to 2, "C26" to 2, "160" to 3, "084" to 3,
+                        "029" to 3, "D04" to 4, "010" to 3, "028" to 3
                     ),
                     winTarget = 80, aiWinTarget = 78,
                     rewardGold = 125
@@ -588,14 +616,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "exa_azazel", name = "Azazel", title = "Lučištník pekelné armády",
                     avatar = "player_icon_10", cardArt = "sopka_azazel", description = "Jeden šíp nestačí. Proto jich posílá celou řadu.",
-                    aiCastle = 48, aiWall = 17,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 44, aiWall = 17,
                     deckCardCounts = mapOf(
-                        "125" to 2, "001" to 3, "008" to 3, "019" to 3,
-                        "020" to 2, "C43" to 1, "123" to 3, "144" to 3,
-                        "012" to 3, "104" to 2, "054" to 3, "C06" to 2,
-                        "051" to 1, "022" to 4, "059" to 2, "029" to 2,
-                        "026" to 3
+                        "125" to 2, "001" to 3, "008" to 4, "019" to 4,
+                        "020" to 2, "C43" to 1, "123" to 1, "144" to 2,
+                        "012" to 3, "104" to 2, "054" to 3, "022" to 4,
+                        "059" to 2, "029" to 2, "026" to 2, "010" to 3,
+                        "004" to 2
                     ),
                     winTarget = 82, aiWinTarget = 78,
                     rewardGold = 130
@@ -604,13 +631,22 @@ object CampaignData {
                 CampaignOpponent(
                     id = "exa_summoner", name = "Summoner", title = "Zahradník mrtvých",
                     avatar = "player_icon_10", cardArt = "exatram_summoner", description = "Co padne, to mu znovu vyroste.",
-                    aiCastle = 47, aiWall = 16, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("084" to 1, "168" to 2, "167" to 3, "181" to 2, "169" to 1, "152" to 1, "175" to 1, "013" to 3, "037" to 2, "016" to 1, "166" to 2, "104" to 2, "007" to 2, "100" to 2, "163" to 3, "176" to 2, "099" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 32, aiWall = 12, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf(
+                        "084" to 1, "168" to 1, "167" to 2, "181" to 1,
+                        "169" to 1, "175" to 1, "013" to 3, "037" to 2,
+                        "166" to 2, "104" to 2, "007" to 2, "163" to 3,
+                        "059" to 3, "029" to 3, "087" to 2, "137" to 4,
+                        "196" to 2, "028" to 2, "010" to 2
+                    ),
                     winTarget = 85, aiWinTarget = 80,
                     rewardGold = 245,
                     isBoss = true, rewardGems = 3, rewardXp = 205
                 )
-            ).map { it.copy(aiCastleSkin = "castle_citadela", aiWallSkin = "wall_citadela", aiCardBackSkin = "card_back_citadela", aiBannerSkin = "banner_citadel") }
+            ).map { when (it.id) {
+                "exa_doomguard", "exa_azazel" -> it.copy(aiCastleSkin = "castle_player_29", aiWallSkin = "wall_player22", aiCardBackSkin = "card_back_gehenna", aiBannerSkin = "banner_gehenna")
+                else -> it.copy(aiCastleSkin = "castle_player_29", aiWallSkin = "wall_player22", aiCardBackSkin = "card_back_hodiny", aiBannerSkin = "banner_hourglass")
+            } }
         ),
 
         CampaignLocation(
@@ -622,7 +658,6 @@ object CampaignData {
                     id = "cit_apprentice", name = "Učeň Drakharu", title = "Propadl z otvírání dveří",
                     avatar = "player_icon_10", cardArt = "drakhar_ucen", description = "Rituály, chaos a nedodělaný úkol.",
                     aiCastle = 42, aiWall = 14,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
                     deckCardCounts = mapOf(
                         "107" to 3, "120" to 2, "003" to 3, "C02" to 2,
                         "C24" to 3, "C26" to 3, "C03" to 1, "C29" to 2,
@@ -638,12 +673,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "cit_spectral", name = "Spektrál", title = "Učí i po smrti",
                     avatar = "player_icon_10", cardArt = "drakhar_spektral", description = "Otráví ti zásoby a známkuje přísně.",
-                    aiCastle = 46, aiWall = 20,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    aiCastle = 41, aiWall = 18,
                     deckCardCounts = mapOf(
-                        "100" to 3, "121" to 2, "049" to 3, "003" to 5,
+                        "100" to 2, "121" to 2, "049" to 3, "003" to 5,
                         "013" to 3, "037" to 3, "069" to 3, "040" to 3,
-                        "078" to 2, "D08" to 3, "061" to 3
+                        "078" to 1, "D08" to 3, "061" to 3, "137" to 1,
+                        "004" to 1
                     ),
                     winTarget = 85, aiWinTarget = 68,
                     playerHandicap = PlayerHandicap(extraCastle = -3),
@@ -653,12 +688,11 @@ object CampaignData {
                 CampaignOpponent(
                     id = "cit_deathbringer", name = "Smrtonoš", title = "Úřední hodiny: pořád",
                     avatar = "player_icon_10", cardArt = "drakhar_smrtonos", description = "Seká, bubnuje a nechá tě krvácet.",
-                    aiCastle = 43, aiWall = 15,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 38, aiWall = 12,
                     deckCardCounts = mapOf(
-                        "104" to 2, "027" to 3, "012" to 3, "047" to 3,
-                        "017" to 4, "007" to 4, "136" to 3, "179" to 3,
-                        "054" to 3, "187" to 2, "138" to 3, "091" to 3
+                        "104" to 2, "027" to 3, "012" to 3, "007" to 7,
+                        "017" to 4, "136" to 3, "179" to 3, "054" to 3,
+                        "187" to 2, "138" to 3, "091" to 3
                     ),
                     winTarget = 999, aiWinTarget = 65,
                     rewardGold = 140
@@ -667,14 +701,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "cit_guardian", name = "Temný Strážce", title = "Strážce dolních dveří",
                     avatar = "🛡️", cardArt = "citadela_strazce", description = "Sedí za hradbami a staví. Má spoustu času. Ty ne.",
-                    aiCastle = 50, aiWall = 25,
-                    aiStartAttack = 1,
-                    aiExtraMines = mapOf(ResourceType.STONES to 1),
+                    aiCastle = 40, aiWall = 18, aiMaxWall = 19,
                     deckCardCounts = mapOf(
                         "183" to 3, "087" to 3, "084" to 3, "059" to 3,
                         "163" to 2, "061" to 3, "014" to 1, "104" to 2,
-                        "007" to 4, "022" to 4, "023" to 3, "148" to 3,
-                        "062" to 2
+                        "007" to 4, "022" to 4, "023" to 3, "148" to 1,
+                        "062" to 2, "010" to 1, "028" to 1
                     ),
                     winTarget = 90, aiWinTarget = 80,
                     rewardGold = 150
@@ -683,14 +715,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "cit_shadow", name = "Stín zla", title = "Nejhorší věšák ve škole",
                     avatar = "player_icon_10", cardArt = "drakhar_stin_zla", description = "Krade karty, pálí je a boří ti doly.",
-                    aiCastle = 45, aiWall = 18,
-                    aiStartMagic = 1,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.CHAOS to 1),
+                    aiCastle = 29, aiWall = 11,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
                     deckCardCounts = mapOf(
-                        "067" to 3, "070" to 2, "068" to 3, "046" to 3,
-                        "071" to 3, "069" to 3, "C13" to 1, "C14" to 1,
-                        "C15" to 1, "C19" to 2, "C46" to 2, "037" to 3,
-                        "003" to 4, "127" to 3, "059" to 3
+                        "067" to 3, "070" to 2, "068" to 3, "065" to 3,
+                        "071" to 3, "069" to 2, "C19" to 2, "C46" to 2,
+                        "037" to 3, "003" to 4, "059" to 3, "137" to 2,
+                        "004" to 1, "066" to 1, "C01" to 3
                     ),
                     winTarget = 999, aiWinTarget = 65,
                     playerStartHandSize = 3,
@@ -701,13 +732,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "cit_efreet", name = "Efrít", title = "Nový knihovník",
                     avatar = "player_icon_10", cardArt = "drakhar_efrit", description = "Oheň na hrad i na hradby. Půjčuje jen jednou.",
-                    aiCastle = 48, aiWall = 18,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 35, aiWall = 13,
                     deckCardCounts = mapOf(
-                        "003" to 4, "127" to 2, "147" to 1, "019" to 3,
-                        "053" to 3, "022" to 3, "051" to 2, "013" to 2,
-                        "037" to 2, "015" to 2, "160" to 2, "031" to 2,
-                        "084" to 3, "029" to 3
+                        "003" to 1, "127" to 1, "147" to 1, "019" to 4,
+                        "053" to 4, "022" to 1, "051" to 1, "013" to 2,
+                        "037" to 2, "015" to 2, "160" to 3, "031" to 2,
+                        "084" to 3, "029" to 3, "008" to 4
                     ),
                     winTarget = 999, aiWinTarget = 80,
                     rewardGold = 170
@@ -716,12 +746,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "cit_phantom", name = "Přízrak", title = "Velitel školního dvora",
                     avatar = "player_icon_10", cardArt = "drakhar_prizrak", description = "Svolá mrtvé a nechá bubny mluvit.",
-                    aiCastle = 48, aiWall = 18,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("B03" to 2, 
-                        "164" to 3, "109" to 2, "119" to 3, "158" to 3,
-                        "027" to 2, "187" to 2, "023" to 3, "054" to 3,
-                        "021" to 2, "104" to 2, "086" to 3,
+                    aiCastle = 46, aiWall = 16,
+                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf(
+                        "B03" to 2, "164" to 3, "109" to 2, "119" to 3,
+                        "158" to 3, "027" to 2, "187" to 2, "023" to 3,
+                        "054" to 3, "021" to 2, "104" to 2, "086" to 3,
                         "062" to 2, "059" to 3
                     ),
                     winTarget = 999, aiWinTarget = 72, aiStartHandSize = 5,
@@ -733,14 +763,14 @@ object CampaignData {
                     id = "cit_lord", name = "Stínový Lord", title = "Ředitel v zastoupení",
                     avatar = "☠️", cardArt = "citadela_pan", description = "Proklíná, krade a nakonec zavolá démona.",
                     isBoss = true,
-                    aiCastle = 48, aiWall = 20,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("B04" to 2, 
-                        "052" to 1, "078" to 1, "184" to 1, "185" to 1,
-                        "177" to 2, "C50" to 1, "179" to 3, "099" to 1,
-                        "100" to 2, "003" to 2, "071" to 2,
-                        "069" to 2, "037" to 2, "104" to 1, "062" to 3,
-                        "087" to 3, "029" to 3, "084" to 2, "013" to 2
+                    aiCastle = 38, aiWall = 16,
+                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "B04" to 1, "052" to 1, "184" to 1, "185" to 1,
+                        "177" to 2, "C50" to 1, "179" to 3, "003" to 2,
+                        "071" to 2, "037" to 2, "104" to 1, "062" to 3,
+                        "087" to 3, "029" to 3, "084" to 2, "013" to 2,
+                        "137" to 2, "004" to 2, "028" to 2, "065" to 1
                     ),
                     winTarget = 999, aiWinTarget = 90,
                     playerHandicap = PlayerHandicap(extraCastle = -3),
@@ -757,12 +787,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kom_silvos", name = "Silvos", title = "První povedený",
                     avatar = "player_icon_10", cardArt = "komnaty_silvos", description = "Pochoduje, bubnuje a neví kdy přestat.",
-                    aiCastle = 47, aiWall = 18,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 38, aiWall = 14,
                     deckCardCounts = mapOf(
-                        "027" to 3, "054" to 3, "189" to 2, "187" to 2, "007" to 3,
-                        "104" to 2, "012" to 3, "017" to 2, "023" to 2, "059" to 3,
-                        "029" to 3, "087" to 2
+                        "027" to 3, "054" to 3, "189" to 2, "187" to 1,
+                        "007" to 3, "104" to 2, "012" to 3, "017" to 2,
+                        "059" to 3, "029" to 3, "001" to 2, "D04" to 2,
+                        "098" to 1
                     ),
                     winTarget = 999, aiWinTarget = 78,
                     rewardGold = 180
@@ -771,12 +801,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kom_yavimaya", name = "Yavimaya", title = "Učí se mluvit",
                     avatar = "player_icon_10", cardArt = "komnaty_yavimaya", description = "Dlouhý meč, tlustá zbroj a krátké věty.",
-                    aiCastle = 50, aiWall = 20,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("054" to 1, 
-                        "164" to 3, "161" to 2, "158" to 2, "144" to 2, "183" to 2,
-                        "022" to 3, "007" to 3, "104" to 2, "119" to 2, "084" to 3,
-                        "059" to 3, "029" to 2
+                    aiCastle = 50, aiWall = 20, aiMaxWall = 24,
+                    deckCardCounts = mapOf(
+                        "054" to 1, "164" to 3, "161" to 2, "158" to 2,
+                        "144" to 2, "183" to 2, "022" to 3, "007" to 3,
+                        "104" to 2, "119" to 2, "084" to 3, "059" to 3,
+                        "029" to 2
                     ),
                     winTarget = 999, aiWinTarget = 80,
                     rewardGold = 190,
@@ -786,12 +816,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kom_viper", name = "Viper", title = "Je to had",
                     avatar = "player_icon_10", cardArt = "komnaty_viper", description = "Syčí, plete sítě a nohy raději schovává.",
-                    aiCastle = 49, aiWall = 18,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 34, aiWall = 11,
                     deckCardCounts = mapOf(
-                        "199" to 3, "196" to 3, "198" to 3, "176" to 1, "163" to 1, "003" to 2,
-                        "022" to 2, "007" to 3, "012" to 2, "104" to 2, "037" to 1,
-                        "059" to 3, "029" to 3, "087" to 2
+                        "199" to 1, "196" to 3, "198" to 1, "176" to 1,
+                        "163" to 1, "003" to 2, "022" to 2, "007" to 3,
+                        "012" to 2, "104" to 2, "037" to 1, "059" to 3,
+                        "029" to 3, "087" to 1, "D04" to 2, "010" to 2,
+                        "028" to 1
                     ),
                     winTarget = 999, aiWinTarget = 80,
                     rewardGold = 195,
@@ -801,12 +832,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kom_orochi", name = "Orochi", title = "Tři hlavy, žádná shoda",
                     avatar = "player_icon_10", cardArt = "komnaty_orochi", description = "Usekneš jednu hlavu a přijdou tři.",
-                    aiCastle = 49, aiWall = 18,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("007" to 1, 
-                        "154" to 3, "155" to 2, "181" to 2, "166" to 3, "167" to 2,
-                        "179" to 2, "109" to 2, "037" to 2, "012" to 2, "104" to 2,
-                        "059" to 3, "029" to 3, "087" to 2
+                    aiCastle = 44, aiWall = 16,
+                    deckCardCounts = mapOf(
+                        "007" to 1, "154" to 1, "166" to 5, "181" to 2,
+                        "167" to 2, "179" to 2, "109" to 2, "037" to 2,
+                        "012" to 2, "104" to 2, "059" to 3, "029" to 3,
+                        "087" to 2, "196" to 1, "001" to 1
                     ),
                     winTarget = 999, aiWinTarget = 80,
                     rewardGold = 200,
@@ -816,17 +847,18 @@ object CampaignData {
                     id = "kom_seth", name = "Seth", title = "Hlídá prázdné křeslo",
                     avatar = "player_icon_10", cardArt = "komnaty_seth", description = "Dlouhý meč, kletby a trpělivost.",
                     aiCastle = 51, aiWall = 22,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.MAGIC to 1),
+                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
                     deckCardCounts = mapOf(
-                        "188" to 2, "184" to 1, "179" to 3, "100" to 2, "163" to 2,
-                        "156" to 1, "023" to 3, "054" to 2, "007" to 2, "104" to 2,
-                        "189" to 1, "059" to 3, "029" to 3, "087" to 3, "062" to 2
+                        "188" to 2, "184" to 1, "179" to 3, "100" to 2,
+                        "163" to 2, "156" to 1, "023" to 3, "054" to 2,
+                        "007" to 2, "104" to 2, "189" to 1, "059" to 3,
+                        "029" to 3, "087" to 3, "062" to 2
                     ),
                     winTarget = 999, aiWinTarget = 90, aiStartHandSize = 5,
                     isBoss = true, rewardGems = 6, rewardXp = 200,
                     rewardGold = 420
                 )
-            ).map { it.copy(aiCastleSkin = "castle_citadela", aiWallSkin = "wall_citadela", aiCardBackSkin = "card_back_citadela", aiBannerSkin = "banner_citadel") }
+            ).map { it.copy(aiCastleSkin = "castle_player_34", aiWallSkin = "wall_player27", aiCardBackSkin = "card_back_citadela", aiBannerSkin = "banner_citadel") }
         ),
 
         CampaignLocation(
@@ -837,13 +869,12 @@ object CampaignData {
                 CampaignOpponent(
                     id = "drg_infernal", name = "Infernal", title = "Hlídač kamenného mostu",
                     avatar = "player_icon_10", cardArt = "sopka_infernal", description = "Silná zeď a za ní těžké údery.",
-                    aiCastle = 48, aiWall = 25,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 43, aiWall = 22,
                     deckCardCounts = mapOf(
                         "183" to 2, "087" to 2, "084" to 3, "029" to 3,
-                        "C02" to 2, "C26" to 2, "C06" to 1, "007" to 4,
-                        "022" to 2, "054" to 3, "079" to 2, "104" to 2,
-                        "148" to 1, "051" to 1
+                        "C02" to 2, "C26" to 2, "007" to 4, "022" to 2,
+                        "054" to 3, "079" to 1, "104" to 2, "148" to 1,
+                        "051" to 1, "098" to 1, "053" to 1
                     ),
                     winTarget = 999, aiWinTarget = 80,
                     rewardGold = 180
@@ -852,8 +883,7 @@ object CampaignData {
                 CampaignOpponent(
                     id = "drg_soulreaper", name = "Soulreaper", title = "Labužník",
                     avatar = "player_icon_10", cardArt = "sopka_soulreaper", description = "Karty ti ukradne nebo zdraží. Duši si nechá k dezertu.",
-                    aiCastle = 44, aiWall = 18,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    aiCastle = 48, aiWall = 19,
                     deckCardCounts = mapOf(
                         "C31" to 3, "C46" to 3, "C09" to 1, "C12" to 1,
                         "C13" to 1, "C14" to 1, "C15" to 1, "121" to 3,
@@ -869,14 +899,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "drg_lucifer", name = "Lucifer", title = "Zlatý a dobře ví, že jo",
                     avatar = "player_icon_10", cardArt = "sopka_lucifer", description = "Posílá draky. Když nestačí, vytáhne sekery.",
-                    aiCastle = 46, aiWall = 20,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 35, aiWall = 14,
                     deckCardCounts = mapOf(
-                        "051" to 2, "078" to 2, "143" to 1, "146" to 2,
-                        "021" to 2, "022" to 1, "007" to 2, "100" to 2,
-                        "056" to 2, "017" to 3, "104" to 2, "076" to 1,
-                        "012" to 2, "091" to 3, "087" to 3, "059" to 3,
-                        "084" to 2, "029" to 2
+                        "051" to 1, "078" to 1, "146" to 2, "021" to 2,
+                        "022" to 1, "007" to 2, "056" to 2, "017" to 3,
+                        "104" to 2, "076" to 1, "012" to 2, "091" to 3,
+                        "087" to 3, "059" to 3, "084" to 2, "029" to 2,
+                        "053" to 2, "019" to 2, "010" to 1
                     ),
                     winTarget = 999, aiWinTarget = 95,
                     rewardGold = 350
@@ -885,14 +914,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "drg_abaddon", name = "Abaddon", title = "Architekt spáleniště",
                     avatar = "player_icon_10", cardArt = "sopka_abaddon", description = "Spálí hradby i doly a teprve pak pošle vojsko.",
-                    aiCastle = 46, aiWall = 22,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    aiCastle = 37, aiWall = 18,
                     deckCardCounts = mapOf(
-                        "021" to 2, "131" to 1, "147" to 1, "053" to 2,
-                        "146" to 2, "C49" to 1, "158" to 2, "054" to 3,
-                        "022" to 2, "007" to 2, "051" to 1, "104" to 2,
-                        "012" to 2, "C26" to 2, "086" to 3, "029" to 3,
-                        "057" to 3, "084" to 2
+                        "021" to 1, "131" to 1, "147" to 1, "053" to 2,
+                        "158" to 2, "054" to 2, "022" to 2, "007" to 2,
+                        "051" to 1, "104" to 2, "012" to 2, "C26" to 2,
+                        "086" to 3, "029" to 3, "057" to 3, "084" to 2,
+                        "019" to 2, "008" to 2, "010" to 1
                     ),
                     winTarget = 999, aiWinTarget = 85,
                     playerHandicap = PlayerHandicap(extraCastle = -3),
@@ -903,14 +931,15 @@ object CampaignData {
                     id = "drg_laciel", name = "Laciel", title = "Otec démonů",
                     avatar = "player_icon_10", cardArt = "sopka_laciel", description = "Čtyři druhy draků a démon navrch.",
                     isBoss = false,
-                    aiCastle = 44, aiWall = 15,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("052" to 1, 
-                        "051" to 2, "078" to 2, "169" to 1, "C10" to 2,
+                    aiCastle = 30, aiWall = 8,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "052" to 1, "051" to 1, "169" to 1, "C10" to 1,
                         "173" to 2, "161" to 2, "171" to 2, "160" to 3,
-                        "174" to 2, "158" to 2, "023" to 1, "022" to 1,
-                        "003" to 2, "007" to 2, "012" to 2, "037" to 2,
-                        "C24" to 2, "087" to 3, "062" to 2, "029" to 3
+                        "158" to 2, "022" to 1, "003" to 2, "007" to 2,
+                        "012" to 2, "037" to 2, "C24" to 2, "087" to 3,
+                        "062" to 2, "029" to 3, "137" to 2, "004" to 2,
+                        "028" to 3
                     ),
                     winTarget = 999, aiWinTarget = 100,
                     rewardGold = 400, rewardGems = 0, rewardXp = 75,
@@ -919,14 +948,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "drg_baal", name = "Baal", title = "Obchodník s krví",
                     avatar = "player_icon_10", cardArt = "sopka_baal", description = "Zkopíruje tvé karty a schová se za neprůraznou magii.",
-                    aiCastle = 58, aiWall = 22,
-                    aiStartMagic = 2,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("B06" to 2, 
-                        "128" to 1, "156" to 2, "120" to 1, "037" to 2,
-                        "016" to 2, "003" to 4, "127" to 3, "C41" to 2, "C42" to 1, "C49" to 2, "C47" to 1,
+                    aiCastle = 52, aiWall = 20,
+                    deckCardCounts = mapOf(
+                        "B06" to 1, "128" to 1, "156" to 2, "120" to 1,
+                        "037" to 2, "016" to 2, "003" to 4, "127" to 3,
+                        "C41" to 2, "C42" to 1, "C49" to 2, "C47" to 1,
                         "C24" to 2, "107" to 3, "163" to 2, "C11" to 3,
-                        "175" to 1, "084" to 3, "029" to 3
+                        "084" to 3, "029" to 3, "065" to 1, "137" to 1
                     ),
                     winTarget = 999, aiWinTarget = 95, aiStartHandSize = 5,
                     playerHandicap = PlayerHandicap(extraCastle = -5, extraWall = -5),
@@ -936,15 +964,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "drg_flamewaker", name = "Flamewaker", title = "Pec se srdcem",
                     avatar = "player_icon_10", cardArt = "gehenna_flamewaker", description = "Oheň na hrad, oheň na hradby, oheň na zbytek.",
-                    aiCastle = 52, aiWall = 20,
-                    aiStartMagic = 1,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("B07" to 2, 
-                        "003" to 6, "127" to 3, "147" to 1, "053" to 1,
-                        "021" to 1, "173" to 1, "160" to 1, "126" to 2,
-                        "037" to 3, "013" to 2, "C05" to 1, "051" to 1,
-                        "054" to 2, "023" to 2, "059" to 3, "029" to 3
-                        ),
+                    aiCastle = 42, aiWall = 17,
+                    deckCardCounts = mapOf(
+                        "B07" to 1, "003" to 6, "127" to 1, "053" to 2,
+                        "021" to 1, "173" to 1, "160" to 2, "126" to 2,
+                        "037" to 3, "013" to 2, "051" to 1, "054" to 2,
+                        "059" to 3, "029" to 3, "019" to 3, "008" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 95, aiStartHandSize = 5,
                     rewardGold = 600,
                     isBoss = true,
@@ -963,13 +989,12 @@ object CampaignData {
                     id = "geh_plaguemaster", name = "Plaguemaster", title = "Vrátný morové brány",
                     avatar = "player_icon_10", cardArt = "gehenna_plaguemaster", description = "Jed, krysy a kletby. Přibal si Očistu.",
                     aiCastle = 46, aiWall = 20,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("B08" to 2, 
-                        "049" to 2, "107" to 2, "C50" to 1, "177" to 3,
-                        "180" to 3, "133" to 1, "176" to 2, "163" to 2,
-                        "185" to 1, "003" to 1, "037" to 2, "C24" to 2,
-                        "013" to 2, "C11" to 3, "059" to 3, "029" to 3,
-                        "031" to 2, "137" to 2
+                    deckCardCounts = mapOf(
+                        "B08" to 2, "049" to 2, "107" to 2, "C50" to 1,
+                        "177" to 3, "180" to 3, "133" to 1, "176" to 2,
+                        "163" to 2, "185" to 1, "003" to 1, "037" to 2,
+                        "C24" to 2, "013" to 2, "C11" to 3, "059" to 3,
+                        "029" to 3, "031" to 2, "137" to 2
                     ),
                     winTarget = 999, aiWinTarget = 100,
                     playerHandicap = PlayerHandicap(extraMines = mapOf(ResourceType.ATTACK to -1)),
@@ -980,13 +1005,12 @@ object CampaignData {
                     id = "geh_hollow", name = "Hollow", title = "Zlatá zbroj bez obsahu",
                     avatar = "player_icon_10", cardArt = "gehenna_hollow", description = "Démoni, draci a uvnitř nic.",
                     aiCastle = 40, aiWall = 12,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("013" to 1, 
-                        "052" to 2, "051" to 1, "078" to 1, "154" to 1,
-                        "C06" to 1, "C47" to 1, "C49" to 1, "007" to 2,
-                        "100" to 2, "C26" to 2, "C24" to 2, "104" to 2,
-                        "012" to 2, "026" to 1, "C11" to 3, "087" to 3,
-                        "062" to 2, "029" to 3, "084" to 2
+                    deckCardCounts = mapOf(
+                        "013" to 1, "052" to 2, "051" to 1, "078" to 1,
+                        "154" to 1, "C06" to 1, "C47" to 1, "C49" to 1,
+                        "007" to 2, "100" to 2, "C26" to 2, "C24" to 2,
+                        "104" to 2, "012" to 2, "026" to 1, "C11" to 3,
+                        "087" to 3, "062" to 2, "029" to 3, "084" to 2
                     ),
                     winTarget = 999, aiWinTarget = 100,
                     rewardGold = 320,
@@ -995,13 +1019,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "geh_corpsemaker", name = "Corpsemaker", title = "Krejčí z mrtvých",
                     avatar = "player_icon_10", cardArt = "gehenna_corpsemaker", description = "Kostlivci chodí v zástupu. Čím déle, tím hůř.",
-                    aiCastle = 42, aiWall = 14,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("B09" to 2, 
-                        "166" to 4, "167" to 2, "168" to 2, "152" to 2,
-                        "181" to 2, "175" to 1, "099" to 2, "037" to 2,
+                    aiCastle = 33, aiWall = 10,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "B09" to 2, "166" to 4, "167" to 2, "168" to 1,
+                        "152" to 1, "181" to 1, "175" to 1, "037" to 2,
                         "013" to 3, "050" to 1, "007" to 1, "104" to 2,
-                        "059" to 3, "029" to 3, "084" to 2
+                        "059" to 3, "029" to 3, "084" to 2, "137" to 2,
+                        "010" to 1, "028" to 1, "D04" to 1
                     ),
                     winTarget = 999, aiWinTarget = 90,
                     rewardGold = 340
@@ -1011,12 +1036,11 @@ object CampaignData {
                     id = "geh_eternal", name = "Eternal", title = "Věčná stráž",
                     avatar = "player_icon_10", cardArt = "gehenna_eternal", description = "Tluče těžce a nechá tě krvácet.",
                     aiCastle = 50, aiWall = 20,
-                    aiStartAttack = 1,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("027" to 1, "021" to 2, "017" to 3, 
-                        "179" to 3, "001" to 3, "100" to 2,
-                        "007" to 3, "022" to 2, "054" to 2, "104" to 2, "012" to 2, "026" to 2, "059" to 2,
-                        "084" to 2, "029" to 3
+                    deckCardCounts = mapOf(
+                        "027" to 1, "021" to 2, "017" to 3, "179" to 3,
+                        "001" to 3, "100" to 1, "007" to 3, "022" to 2,
+                        "054" to 2, "104" to 2, "012" to 2, "026" to 1,
+                        "059" to 2, "084" to 2, "029" to 3, "D06" to 2
                     ),
                     winTarget = 999, aiWinTarget = 85,
                     rewardGold = 360,
@@ -1026,10 +1050,10 @@ object CampaignData {
                     id = "geh_deathhand", name = "Deathhand", title = "Rytíř s cizí rukou",
                     avatar = "🔥", cardArt = "gehenna_deathhand", description = "Sahá ti rovnou na hrad a bere si, co se mu líbí.",
                     aiCastle = 56, aiWall = 22,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1, ResourceType.STONES to 1),
-                    deckCardCounts = mapOf("B10" to 2, 
-                        "C45" to 4, "C44" to 3, "C47" to 2, "C05" to 2,
-                        "048" to 2, "052" to 1, "026" to 2,
+                    aiExtraMines = mapOf(ResourceType.STONES to 1),
+                    deckCardCounts = mapOf(
+                        "B10" to 2, "C45" to 4, "C44" to 3, "C47" to 2,
+                        "C05" to 2, "048" to 2, "052" to 1, "026" to 2,
                         "C24" to 2, "C25" to 2, "C04" to 2, "013" to 2,
                         "C11" to 3, "029" to 3, "087" to 2
                     ),
@@ -1041,13 +1065,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "geh_blackhand", name = "Blackhand", title = "Poslední strážce",
                     avatar = "player_icon_10", cardArt = "gehenna_blackhand", description = "Sahá na hrad. Pozdravy od bratra.",
-                    aiCastle = 40, aiWall = 14,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("059" to 1, "037" to 2, "003" to 2, "100" to 1, "B11" to 2, 
-                        "C45" to 2, "C44" to 3, "C47" to 1, "C05" to 1,
-                        "052" to 1, "026" to 1,
-                        "C24" to 2, "C25" to 2, "C04" to 2, "013" to 2,
-                        "C11" to 3, "029" to 3, "087" to 3
+                    aiCastle = 36, aiWall = 12,
+                    deckCardCounts = mapOf(
+                        "059" to 1, "037" to 2, "003" to 2, "100" to 1,
+                        "B11" to 1, "C45" to 2, "C44" to 3, "C47" to 1,
+                        "C05" to 1, "026" to 1, "C24" to 2, "C25" to 2,
+                        "C04" to 2, "013" to 2, "C11" to 3, "029" to 3,
+                        "087" to 3, "C01" to 1, "028" to 1
                     ),
                     winTarget = 999, aiWinTarget = 90,
                     rewardGold = 380,
@@ -1057,17 +1081,15 @@ object CampaignData {
                     id = "geh_sinister", name = "Sinister", title = "Pán Gehenny",
                     avatar = "🔥", cardArt = "gehenna_sinister", description = "Kletby bez konce a zelené oči pod kápí.",
                     isBoss = true,
-                    aiCastle = 54, aiWall = 22,
-                    aiStartMagic = 1,
-                    aiStartAttack = 1,
-                    aiExtraMines = mapOf(ResourceType.MAGIC to 1, ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("050" to 1, "B12" to 2, 
-                        "184" to 2, "185" to 1, "186" to 1,
-                        "177" to 3, "107" to 2, "C50" to 2, "191" to 1,
-                        "192" to 1, "188" to 1, "163" to 2, "C44" to 3,
-                        "C47" to 2, "C05" to 2, "003" to 2, "C24" to 2,
-                        "037" to 2, "013" to 2, "C11" to 3, "087" to 3,
-                        "062" to 2, "029" to 2
+                    aiCastle = 34, aiWall = 14,
+                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "050" to 1, "B12" to 1, "184" to 1, "177" to 4,
+                        "C50" to 2, "191" to 1, "192" to 1, "163" to 2,
+                        "C44" to 1, "003" to 2, "C24" to 2, "037" to 2,
+                        "013" to 2, "C11" to 3, "087" to 3, "062" to 2,
+                        "029" to 2, "C01" to 4, "137" to 3, "004" to 3,
+                        "028" to 2
                     ),
                     winTarget = 999, aiWinTarget = 110, aiStartHandSize = 5,
                     playerHandicap = PlayerHandicap(extraCastle = -3),
@@ -1085,8 +1107,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_shooter", name = "Jeskynní střelec", title = "Zasypaný zaživa",
                     avatar = "player_icon_10", cardArt = "dul_strelec", description = "Šíp za šípem. Míří líp než dřív.",
-                    aiCastle = 50, aiWall = 24, aiStartAttack = 1, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("007" to 2, "026" to 3, "008" to 1, "019" to 3, "196" to 3, "001" to 3, "022" to 2, "023" to 2, "012" to 3, "054" to 2, "100" to 3, "146" to 2, "144" to 1, "020" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 30, aiWall = 13, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "007" to 2, "026" to 1, "008" to 4, "019" to 4,
+                        "196" to 3, "001" to 3, "022" to 2, "012" to 3,
+                        "054" to 2, "146" to 1, "144" to 1, "020" to 1,
+                        "059" to 3, "029" to 3, "010" to 3, "028" to 3
+                    ),
                     winTarget = 999, aiWinTarget = 90,
                     rewardGold = 330,
                     aiStartHandSize = 5
@@ -1095,8 +1122,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_monster", name = "Jeskynní netvor", title = "Ten, kdo měl klid",
                     avatar = "player_icon_10", cardArt = "dul_netvor", description = "Hora kamení, která nerada vstává.",
-                    aiCastle = 40, aiWall = 16, aiExtraMines = mapOf(ResourceType.STONES to 1, ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("151" to 2, "030" to 3, "062" to 2, "050" to 3, "143" to 1, "021" to 2, "007" to 3, "098" to 3, "100" to 2, "164" to 1, "104" to 2, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 32, aiWall = 13, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "151" to 1, "030" to 3, "062" to 2, "050" to 3,
+                        "143" to 1, "021" to 1, "007" to 3, "098" to 3,
+                        "164" to 1, "104" to 2, "059" to 3, "029" to 3,
+                        "087" to 1, "010" to 3, "002" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 100,
                     rewardGold = 350
                 ),
@@ -1104,15 +1136,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_occultist", name = "Okultistka", title = "Kletby podle knihy",
                     avatar = "player_icon_10", cardArt = "sopka_okultistka", description = "Magii mění v chaos a chaos v plameny.",
-                    aiCastle = 50, aiWall = 20,
-                    aiStartMagic = 1,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    aiCastle = 45, aiWall = 18,
                     deckCardCounts = mapOf(
                         "126" to 2, "C24" to 2, "C27" to 2, "C25" to 2,
                         "037" to 2, "C29" to 1, "013" to 2, "003" to 3,
-                        "C05" to 3, "C44" to 2, "C46" to 2, "C06" to 1,
+                        "C05" to 1, "C44" to 2, "C46" to 2, "C06" to 1,
                         "C51" to 2, "C11" to 3, "C07" to 2, "107" to 3,
-                        "163" to 2
+                        "163" to 2, "C01" to 2
                     ),
                     winTarget = 999, aiWinTarget = 80,
                     playerHandicap = PlayerHandicap(extraCastle = -3),
@@ -1120,10 +1150,16 @@ object CampaignData {
                 ),
 
                 CampaignOpponent(
-                    id = "kan_servant", name = "Služebník temného hlasu", title = "Ten, kdo poslouchá tmu",
+                    id = "kan_servant", name = "Služebník temného hlasu", title = "Ten, kdo poslouchá temnotu",
                     avatar = "player_icon_10", cardArt = "dul_sluzebnik", description = "Jednou útočí, jednou brání. Radí mu někdo jiný.",
-                    aiCastle = 46, aiWall = 18, aiExtraMines = mapOf(ResourceType.CHAOS to 1, ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("104" to 1, "054" to 2, "C05" to 3, "C44" to 2, "C11" to 3, "C47" to 1, "C22" to 2, "007" to 4, "100" to 2, "026" to 2, "188" to 1, "163" to 1, "108" to 1, "062" to 1, "013" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 46, aiWall = 18, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "104" to 1, "054" to 2, "C05" to 3, "C44" to 2,
+                        "C11" to 3, "C47" to 1, "C22" to 2, "007" to 4,
+                        "100" to 2, "026" to 2, "188" to 1, "163" to 1,
+                        "108" to 1, "062" to 1, "013" to 1, "059" to 3,
+                        "029" to 3, "087" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 98,
                     rewardGold = 370,
                     aiStartHandSize = 5,
@@ -1133,8 +1169,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_rotter", name = "Hnilák z kanalizace", title = "Zedník proti své vůli",
                     avatar = "player_icon_10", cardArt = "kanaly_hnilak", description = "Krysy, jed a pěst velká jako vrata.",
-                    aiCastle = 42, aiWall = 15, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("133" to 3, "180" to 2, "C50" to 1, "049" to 3, "007" to 2, "100" to 3, "143" to 1, "104" to 2, "017" to 2, "098" to 2, "C22" to 1, "C11" to 2, "029" to 3, "087" to 2, "059" to 2),
+                    aiCastle = 30, aiWall = 10, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "133" to 1, "180" to 2, "C50" to 1, "049" to 3,
+                        "007" to 2, "143" to 1, "104" to 2, "017" to 2,
+                        "098" to 2, "C11" to 2, "029" to 3, "087" to 1,
+                        "059" to 2, "196" to 2, "197" to 3, "010" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 92,
                     rewardGold = 360
                 ),
@@ -1142,8 +1183,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_sabatha", name = "Sabatha", title = "Prodavačka temné vody",
                     avatar = "player_icon_10", cardArt = "kanaly_sabatha", description = "Kletby v lahvičkách. Vrátit je nejde.",
-                    aiCastle = 52, aiWall = 22, aiStartMagic = 1, aiExtraMines = mapOf(ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("147" to 1, "107" to 3, "163" to 2, "192" to 1, "121" to 1, "003" to 5, "127" to 2, "D08" to 2, "126" to 2, "037" to 3, "013" to 3, "C24" to 2, "C44" to 2, "C05" to 2, "099" to 1, "059" to 3, "029" to 3),
+                    aiCastle = 39, aiWall = 16,
+                    deckCardCounts = mapOf(
+                        "107" to 3, "163" to 2, "192" to 1, "121" to 1,
+                        "003" to 5, "D08" to 2, "126" to 2, "037" to 3,
+                        "013" to 3, "C24" to 2, "C44" to 2, "C05" to 1,
+                        "059" to 3, "029" to 3, "137" to 2, "004" to 1,
+                        "171" to 1, "196" to 1
+                    ),
                     winTarget = 999, aiWinTarget = 95,
                     rewardGold = 380,
                     playerHandicap = PlayerHandicap(extraCastle = -4),
@@ -1153,8 +1200,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_astaroth", name = "Astaroth", title = "Pán kanálů",
                     avatar = "player_icon_10", cardArt = "kanaly_astaroth", description = "Když ho skoro porazíš, teprve se naštve.",
-                    aiCastle = 46, aiWall = 14, aiStartHandSize = 4, aiStartAttack = 0, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("054" to 2, "013" to 1, "050" to 1, "B19" to 2, "007" to 3, "100" to 3, "021" to 2, "133" to 2, "049" to 2, "C05" to 1, "C44" to 1, "026" to 2, "022" to 1, "104" to 1, "188" to 1, "C11" to 3, "087" to 2, "059" to 3, "029" to 3, "062" to 1),
+                    aiCastle = 35, aiWall = 12, aiStartHandSize = 4, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "054" to 2, "013" to 1, "050" to 1, "B19" to 1,
+                        "007" to 3, "021" to 1, "133" to 1, "049" to 2,
+                        "022" to 1, "104" to 1, "188" to 1, "C11" to 3,
+                        "087" to 2, "059" to 3, "029" to 3, "062" to 1,
+                        "019" to 3, "010" to 2, "C01" to 3, "028" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 115,
                     isBoss = true,
                     rewardGems = 10,
@@ -1165,12 +1218,10 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_shadowsoul", name = "Shadowsoul", title = "Sběratel tváří",
                     avatar = "🔥", cardArt = "gehenna_shadowsoul", description = "Krade karty a hraje je proti tobě.",
-                    aiCastle = 44, aiWall = 16,
-                    aiStartMagic = 0,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("B14" to 2, 
-                        "C17" to 2, "C18" to 1, "C40" to 2, "C41" to 2,
-                        "C42" to 1, "C31" to 2, "C05" to 2,
+                    aiCastle = 41, aiWall = 15,
+                    deckCardCounts = mapOf(
+                        "B14" to 2, "C17" to 2, "C18" to 1, "C40" to 2,
+                        "C41" to 2, "C42" to 1, "C31" to 2, "C05" to 2,
                         "003" to 3, "099" to 2, "C24" to 2, "037" to 2,
                         "013" to 2, "C11" to 2, "029" to 3, "059" to 2,
                         "163" to 2
@@ -1183,21 +1234,25 @@ object CampaignData {
                 CampaignOpponent(
                     id = "kan_kasadya", name = "Kasadya", title = "Jezdkyně z pekel",
                     avatar = "🔥", cardArt = "gehenna_kasadya", description = "Bubny, pochod, dva meče. Nezastaví, dokud něco stojí.",
-                    aiCastle = 44, aiWall = 15,
-                    aiStartAttack = 1,
-                    aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("B13" to 2, 
-                        "027" to 3, "054" to 3, "012" to 3, "104" to 2,
-                        "123" to 2, "144" to 2, "023" to 1, "007" to 2,
-                        "017" to 2, "056" to 2, "146" to 2, "C49" to 1,
-                        "189" to 2, "059" to 3, "029" to 3, "087" to 2
+                    aiCastle = 36, aiWall = 12,
+                    deckCardCounts = mapOf(
+                        "B13" to 1, "027" to 3, "054" to 3, "012" to 3,
+                        "104" to 2, "123" to 1, "007" to 2, "017" to 2,
+                        "056" to 2, "146" to 2, "C49" to 1, "189" to 2,
+                        "059" to 3, "029" to 3, "087" to 2, "001" to 2,
+                        "D04" to 2, "132" to 1
                     ),
                     phase2 = BossPhase(castle = 28, wall = 12, mines = mapOf(ResourceType.ATTACK to 1)),
                     winTarget = 999, aiWinTarget = 85, aiStartHandSize = 4,
                     rewardGold = 700,
                     isBoss = true, rewardGems = 8, rewardXp = 250
                 )
-            ).map { it.copy(aiCastleSkin = "castle_baziny", aiWallSkin = "wall_baziny", aiCardBackSkin = "card_back_baziny", aiBannerSkin = "banner_swamp") }
+            ).map { when (it.id) {
+                "kan_rotter", "kan_sabatha", "kan_astaroth" -> it.copy(aiCastleSkin = "castle_player_24", aiWallSkin = "wall_player17", aiCardBackSkin = "card_back_frame_3", aiBannerSkin = "banner_serpent")
+                "kan_shadowsoul" -> it.copy(aiCastleSkin = "castle_player_15", aiWallSkin = "wall_player8", aiCardBackSkin = "card_back_maska", aiBannerSkin = "banner_deathhead")
+                "kan_kasadya" -> it.copy(aiCastleSkin = "castle_gehenna", aiWallSkin = "wall_gehenna", aiCardBackSkin = "card_back_gehenna", aiBannerSkin = "banner_gehenna")
+                else -> it.copy(aiCastleSkin = "castle_player_16", aiWallSkin = "wall_player9", aiCardBackSkin = "card_back_hodiny", aiBannerSkin = "banner_black")
+            } }
         ),
 
         CampaignLocation(
@@ -1208,8 +1263,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_damned", name = "Zatracený", title = "Vítěz, který zůstal",
                     avatar = "player_icon_10", cardArt = "sin_zatraceny", description = "Jed, sítě a pavouci. Čeká, až zeslábneš.",
-                    aiCastle = 50, aiWall = 22, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("179" to 2, "104" to 2, "049" to 3, "198" to 3, "199" to 2, "196" to 3, "054" to 2, "007" to 4, "100" to 3, "144" to 2, "163" to 1, "023" to 2, "012" to 2, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 54, aiWall = 24,
+                    deckCardCounts = mapOf(
+                        "179" to 2, "104" to 2, "049" to 3, "198" to 3,
+                        "199" to 2, "196" to 3, "054" to 2, "007" to 4,
+                        "100" to 3, "144" to 2, "163" to 1, "023" to 2,
+                        "012" to 2, "059" to 3, "029" to 3, "087" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 95,
                     rewardGold = 390,
                     aiStartHandSize = 5
@@ -1218,8 +1278,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_nybras", name = "Nybras", title = "Grrrrrrrrrrrrrrr",
                     avatar = "player_icon_10", cardArt = "sin_nybras", description = "Přivede si krysy. Spoustu krys.",
-                    aiCastle = 40, aiWall = 16, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.CHAOS to 1),
-                    deckCardCounts = mapOf("133" to 2, "180" to 2, "C50" to 1, "007" to 3, "100" to 2, "017" to 2, "056" to 3, "179" to 2, "C05" to 2, "C11" to 2, "049" to 2, "023" to 1, "C22" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 37, aiWall = 14, aiExtraMines = mapOf(ResourceType.CHAOS to 1),
+                    deckCardCounts = mapOf(
+                        "133" to 2, "180" to 2, "C50" to 1, "007" to 3,
+                        "100" to 2, "017" to 2, "056" to 3, "179" to 2,
+                        "C05" to 2, "C11" to 2, "049" to 2, "023" to 1,
+                        "C22" to 1, "059" to 3, "029" to 3, "087" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 92,
                     rewardGold = 390
                 ),
@@ -1227,8 +1292,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_agares", name = "Agares", title = "První zápasník",
                     avatar = "player_icon_10", cardArt = "sin_agares", description = "Dvě šavle a žádný plán. Většinou to stačí.",
-                    aiCastle = 54, aiWall = 24, aiStartAttack = 1, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("020" to 2, "023" to 3, "007" to 3, "100" to 3, "123" to 2, "054" to 2, "012" to 3, "027" to 2, "144" to 2, "104" to 2, "146" to 2, "019" to 2, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 49, aiWall = 21,
+                    deckCardCounts = mapOf(
+                        "020" to 2, "023" to 3, "007" to 3, "100" to 1,
+                        "123" to 2, "054" to 2, "012" to 3, "027" to 2,
+                        "144" to 2, "104" to 2, "146" to 2, "019" to 2,
+                        "059" to 3, "029" to 3, "087" to 2, "001" to 1,
+                        "D04" to 1
+                    ),
                     winTarget = 999, aiWinTarget = 92,
                     rewardGold = 400,
                     aiStartHandSize = 5
@@ -1237,8 +1308,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_zagan", name = "Zagan", title = "Uchazeč do Legie smrti",
                     avatar = "player_icon_10", cardArt = "sin_zagan", description = "Boří hradby hlavou. Přilbu nosí jen pro parádu.",
-                    aiCastle = 52, aiWall = 26, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.STONES to 1),
-                    deckCardCounts = mapOf("100" to 2, "020" to 2, "050" to 3, "146" to 3, "144" to 2, "143" to 2, "021" to 2, "007" to 3, "104" to 2, "148" to 1, "030" to 2, "062" to 1, "012" to 2, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 42, aiWall = 21, aiExtraMines = mapOf(ResourceType.STONES to 1),
+                    deckCardCounts = mapOf(
+                        "020" to 2, "050" to 3, "146" to 3, "143" to 1,
+                        "021" to 2, "007" to 3, "104" to 2, "148" to 1,
+                        "030" to 2, "062" to 1, "012" to 2, "059" to 3,
+                        "029" to 3, "087" to 2, "001" to 2, "053" to 2,
+                        "010" to 1
+                    ),
                     winTarget = 999, aiWinTarget = 95,
                     rewardGold = 410,
                     aiStartHandSize = 5
@@ -1247,8 +1324,13 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_barbas", name = "Barbas", title = "Osm nohou, jeden pán",
                     avatar = "player_icon_10", cardArt = "sin_barbas", description = "Lepí ti karty na ruku a pálí hrad.",
-                    aiCastle = 54, aiWall = 28, aiStartHandSize = 5, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("198" to 3, "199" to 2, "003" to 5, "127" to 2, "163" to 2, "176" to 1, "107" to 2, "013" to 3, "126" to 2, "023" to 2, "196" to 2, "099" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 49, aiWall = 25, aiStartHandSize = 5,
+                    deckCardCounts = mapOf(
+                        "198" to 3, "199" to 2, "003" to 5, "127" to 1,
+                        "163" to 2, "176" to 1, "107" to 2, "013" to 3,
+                        "126" to 2, "023" to 2, "196" to 2, "059" to 3,
+                        "029" to 3, "087" to 2, "137" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 95,
                     rewardGold = 420,
                     aiStartMagic = 1
@@ -1257,8 +1339,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_dagon", name = "Dagon", title = "Ten, který nikdy nezklamal",
                     avatar = "player_icon_10", cardArt = "sin_dagon", description = "Mlčí, staví zeď a pak jednou udeří.",
-                    aiCastle = 50, aiWall = 22, aiStartHandSize = 5, aiExtraMines = mapOf(ResourceType.ATTACK to 1, ResourceType.STONES to 1),
-                    deckCardCounts = mapOf("151" to 2, "030" to 2, "062" to 2, "131" to 1, "143" to 1, "021" to 2, "079" to 2, "007" to 3, "100" to 2, "181" to 1, "188" to 1, "104" to 2, "169" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 39, aiWall = 16, aiStartHandSize = 5, aiExtraMines = mapOf(ResourceType.STONES to 1),
+                    deckCardCounts = mapOf(
+                        "151" to 1, "030" to 2, "062" to 2, "131" to 1,
+                        "143" to 1, "021" to 2, "079" to 1, "007" to 3,
+                        "188" to 1, "104" to 2, "169" to 1, "059" to 3,
+                        "029" to 3, "087" to 2, "010" to 1, "001" to 3,
+                        "002" to 1
+                    ),
                     winTarget = 999, aiWinTarget = 115,
                     rewardGold = 430
                 ),
@@ -1266,8 +1354,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_sitri", name = "Sitri", title = "Host z jiné dimenze",
                     avatar = "player_icon_10", cardArt = "sin_sitri", description = "Bere si karty, které ještě ani nevíš, že máš.",
-                    aiCastle = 58, aiWall = 30, aiStartHandSize = 5, aiExtraMines = mapOf(ResourceType.CHAOS to 1, ResourceType.ATTACK to 1),
-                    deckCardCounts = mapOf("021" to 1, "104" to 2, "B20" to 2, "C17" to 2, "C40" to 2, "C05" to 4, "C47" to 1, "C11" to 3, "C22" to 2, "C44" to 1, "007" to 4, "100" to 3, "054" to 3, "C09" to 1, "059" to 3, "029" to 3, "087" to 2),
+                    aiCastle = 52, aiWall = 26, aiStartHandSize = 5, aiExtraMines = mapOf(ResourceType.ATTACK to 1),
+                    deckCardCounts = mapOf(
+                        "021" to 1, "104" to 2, "B20" to 2, "C17" to 2,
+                        "C40" to 2, "C05" to 4, "C47" to 1, "C11" to 3,
+                        "C22" to 2, "C44" to 1, "007" to 4, "100" to 3,
+                        "054" to 3, "C09" to 1, "059" to 3, "029" to 3,
+                        "087" to 2
+                    ),
                     winTarget = 999, aiWinTarget = 105,
                     isBoss = true, rewardGems = 12, rewardXp = 300,
                     rewardGold = 900,
@@ -1278,15 +1372,14 @@ object CampaignData {
                 CampaignOpponent(
                     id = "sin_rahovarth", name = "Rahovarth", title = "Temný pán",
                     avatar = "🔥", cardArt = "rahovarth_kral", description = "Vezme ti karty, doly i trpělivost. Vždy s úsměvem.",
-                    aiCastle = 60, aiWall = 30,
-                    aiStartMagic = 1,
-                    aiExtraMines = mapOf(ResourceType.CHAOS to 1, ResourceType.MAGIC to 1),
-                    deckCardCounts = mapOf("013" to 1, "062" to 1, "059" to 2, "C22" to 2, "B16" to 1, "B15" to 3, 
-                        "C09" to 1, "121" to 1,
-                        "C40" to 2, "C44" to 2,
-                        "C47" to 1, "188" to 1,
+                    aiCastle = 61, aiWall = 31,
+                    aiExtraMines = mapOf(ResourceType.MAGIC to 1),
+                    deckCardCounts = mapOf(
+                        "013" to 1, "062" to 1, "059" to 2, "C22" to 2,
+                        "B16" to 1, "B15" to 1, "C09" to 1, "121" to 1,
+                        "C40" to 2, "C44" to 2, "C47" to 1, "188" to 1,
                         "003" to 3, "127" to 2, "C24" to 3, "C11" to 3,
-                        "087" to 2, "029" to 4
+                        "087" to 2, "029" to 4, "C01" to 2
                     ),
                     winTarget = 999, aiWinTarget = 100, aiStartHandSize = 5,
                     rewardGold = 1000,
@@ -1295,7 +1388,11 @@ object CampaignData {
                     rewardXp = 400,
                     playerHandicap = PlayerHandicap(extraCastle = -3)
                 )
-            ).map { it.copy(aiCastleSkin = "castle_gehenna", aiWallSkin = "wall_gehenna", aiCardBackSkin = "card_back_gehenna", aiBannerSkin = "banner_gehenna") }
+            ).map { when (it.id) {
+                "sin_sitri" -> it.copy(aiCastleSkin = "castle_player_18", aiWallSkin = "wall_player11", aiCardBackSkin = "card_back_krystal", aiBannerSkin = "banner_purple")
+                "sin_rahovarth" -> it.copy(aiCastleSkin = "castle_gehenna", aiWallSkin = "wall_gehenna", aiCardBackSkin = "card_back_gehenna", aiBannerSkin = "banner_gehenna")
+                else -> it.copy(aiCastleSkin = "castle_player_22", aiWallSkin = "wall_player15", aiCardBackSkin = "card_back_kosti", aiBannerSkin = "banner_deathhead")
+            } }
         ),
 
         // Výzva po dohrání kampaně: na mapě až po výhře nad Rahovarthem (FINAL_BOSS), příběh končí i bez ní
@@ -1322,7 +1419,7 @@ object CampaignData {
                     rewardGems = 25,
                     rewardXp = 600
                 )
-            ).map { it.copy(aiCastleSkin = "castle_gehenna", aiWallSkin = "wall_gehenna", aiCardBackSkin = "card_back_gehenna", aiBannerSkin = "banner_gehenna") }
+            ).map { it.copy(aiCastleSkin = "castle_player_18", aiWallSkin = "wall_player11", aiCardBackSkin = "card_back_krystal", aiBannerSkin = "banner_purple") }
         )
     )
 }

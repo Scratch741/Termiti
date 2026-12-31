@@ -1,0 +1,77 @@
+[
+ {
+  "art": "mapa_thodos",
+  "title": "Mapa Thodos",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. One small rocky island in a dark sea at dusk. At the lower left a beach with a wrecked sailing ship lying on its side. Near it a goblin camp with ragged tents and a small fire. At the upper left a dark cave mouth in a cliff with torches. In the middle a green hill with a round pond, red poppies and a second small cave. To the right a village with a wooden palisade and a gate. At the far right a small stone chapel with a well in front of it. Muted dark green, slate blue and brown, small warm fires. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_les",
+  "title": "Mapa Temny les",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A huge dark dying forest at night. At the left a clearing with burning trees and smoke. Then a small forest graveyard with crooked gravestones. Then a wide patch of black scorched earth with ash and tree stumps. In the middle a round stone moon well glowing pale blue inside a ring of standing stones. To the right a crooked lonely wooden hut with a smoking chimney. Then a dark stone tunnel entrance in a hillside. At the far right the ruined gate of ancient catacombs with skull carvings and a faint green light. Deep green, cold blue and black. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_pustina",
+  "title": "Mapa Mraziva pustina",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A sand desert that froze solid: dunes covered by snow and ice, pale cold light, dark blue sky glow. At the left an old mine entrance with wooden beams in an icy rock. Then a narrow pass between two rocks covered with bones. In the middle a frozen temple ruin with golden treasure chests half buried in snow. To the right a circle of tall ice pillars around one giant crystal. At the far right a frozen oasis with ice covered palm trees and frozen caravan wagons under a dark spiky ice throne. White, ice blue, sand and dark navy. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_dominor",
+  "title": "Mapa Dominor",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. The inside of a gigantic cavern under a mountain with a stone city carved into the rock walls. At the left ancient ruins with broken pillars and miners' scaffolding. Then a gold mine with rails, carts and glittering gold veins. Then a deep crevice covered by enormous white spider webs. To the right a quiet round temple hall with a ring of fire inside. At the far right a high rock terrace with a prophet's stone seat, a big brazier and purple smoke. Warm torch light, brown, bronze and grey stone, deep black shadows. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ },
+ {
+  "art": "mapa_draunn",
+  "title": "Mapa Draunn",
+  "count": 3,
+  "size": [
+   1760,
+   800
+  ],
+  "aspect": "21:9 (Ultrawide)",
+  "mp": 1.5,
+  "styles": [
+   "darkmage"
+  ],
+  "prompt": "Painted fantasy adventure map seen from high above at a slanted bird's eye view. A small harbor village with apple orchards and sailing ships at the left edge, and behind it a huge jagged chasm splitting the earth, running to the right, with caves on its ledges. The path goes down into the chasm: first a cave with glowing lava and broken chains, then a round broken stone seal with carved circles set in the rock, then a cave of shattered rocks and cracked cliffs, at the far right deep down a cave filled with a big hill of gold coins. Evening light above, orange glow in the depth, green, grey and rust colors. The landmarks are clearly separated and spread evenly across the whole width from the left edge to the right edge, small in the landscape, with open ground between them, connected by one winding path from left to right. Calm empty area at the top edge and in the lower right corner. No people, no creatures, no text, no letters, no compass, no frame."
+ }
+]

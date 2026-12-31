@@ -20,9 +20,61 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- Mapa světa: v Gehenně stojí Vševidoucí oko a ze země trčí velké čedičové trny.
+- Mapu světa jde přiblížit dvěma prsty až na dvojnásobek.
+- Nové obrázky lokací, které odpovídají tomu, jak místa vypadají na mapě.
+- Mapa světa žije: hýbe se sama malba – moře, láva, plyn nad Kerningem, mraky, plameny, stromy, obilí, praporky i lodě. K tomu se točí mlýny, kouří komíny a krouží racci a havrani.
+- Dominor na mapě má poprašek sněhu a na nejvyšší věži balistu.
+- Kampaň má širokou malovanou mapu světa, která se posouvá do stran: nedobyté lokace zakrývá mlha a po výhře se cesta dokreslí k další. Vlastní mapu má i Jiná dimenze.
+
+### Změněno
+- Domky ve městech na mapě světa mají rovné vchody, okna i střechy.
+- Přes třicet obrazů příběhu je opravených, aby seděly k textu i k sousedním obrazům.
+- Kampaň: hlavní boss je teď v každé lokaci nejtěžší. Někteří obyčejní soupeři jsou slabší a bossové od Mrazivé pustiny dál silnější.
+- Mistr hraje o něco lépe, má novou síť z dalšího tréninku.
+- Souboje za pekelnou bránou se odehrávají v podzemí: jeskyně s lávopády a Sinisterův trůn v zelené jeskyni.
+- Portál do Exatramu na hřbitově je větší a zarostlý popínavou rostlinou.
+- První goblini v kampani méně kradou magii.
+- Kampaň: do pekla se vchází stavbou se zeleným krystalem a čtyřmi drápy, stejnou jako na mapě. Scéna má nové obrazy i text.
+- Otrávený šíp a Strážní oheň patří mezi základní karty, má je každý hráč hned.
+- Balíček Začátečník: místo dvou Mobilizací dva Zoufalé žoldy.
+- Mapa kampaně: přibyla místa z příběhu (kostelík a jeskyně na Thodosu, Měsíční studna a katakomby v lese, důl a orčí tábor u Dominoru, puklina v Draunnu, tábor odboje v Gehenně a další). Portál do Exatramu je schovaný za hřbitovem a Síň smrti má vrata ve skále.
+- Příběh: démoni chtějí udělat peklo z celého světa, protože už v nikom nepoznají čistou duši a chtějí vyhladit všechno zlo.
+- Závěr kampaně: nový obraz proměny v Temného pána a širší obraz u Sinisterova těla. Text u něj je nahoře a na dva kroky, takže tělo nezakrývá.
+
+### Opraveno
+- Kampaň od Drakharu do konce: texty lépe sedí k obrázkům a k sobě navzájem.
+- Angličtina: sedmi soupeřům v kampani chyběly věty pod obrázky.
+- Mapa světa: domky ve městech mají rovné dveře a okna.
+- Kampaň: znamení má hrdina ve všech obrazech v levé dlani, ruka u Kněze a u druidů je přemalovaná a nejstarší druid pořádně drží hůl.
+
+## [0.12.3] – 2026-12-30
+
+### Přidáno
+- Kampaň je lehčí: první třetina se dá projít i se startovním balíčkem, od Draunnu obtížnost plynule roste.
+- Kampaň: soupeři hrají karty, které k nim patří – vesničané z Thodosu už neposílají gobliny a ogry, kněz má svatyni a kapli, Hlavu hydry nemá nikdo.
+- Balíček Začátečník: místo 2× Průzkumník, 1× Rychlý útok a 1× Bojová taktika má 2× Strážní oheň a 2× Otrávený šíp. Kdo si ho neupravil, dostane nové složení sám.
+- Kampaň: nová obrazovka prohry – výhled přes trosky tvého hradu na bojiště a hrad soupeře v tom stavu, v jakém bitvu skončil.
+- Kampaň: po posledním soupeři lokace svítí tlačítko Další lokace; starý obraz se propálí a pod ním se ukáže nové místo s názvem kapitoly.
+- Kampaň: desítky oprav obrazů a textů od Thodosu po Dominor podle průchodu cutscénami (runa v dlani, Kukudráp, Strážce orbu, Lich, Okultistka, Mrazivý démon).
+- Profil → Debug: tlačítko, které projde všechny cutscény kampaně i texty před bojem a po něm, s číslem a jménem obrazu.
+- Kampaň: všech 29 nových bojišť se hýbe – ohně, kouř, mlha, sníh, déšť, vlny, vodopády, tráva, ptáci a občasné blesky.
+- Příběh: na cestu zpátky v čase jsou potřeba dvoje hodiny a Tarkan má jen jedny; o bratrově smrti se dozví už uprostřed Kerningu; princ před smrtí dostane Sethův vzkaz.
+- Kampaň: opravené chyby v 15 obrazech příběhu (skřet se třemi rukama, Goblin Král bez rukou, dvojitý démon u Dragy, špatná Tarkanova hůl a další) a 28 nejasných míst v textech.
+- Kampaň: přemalovaná Bashova ruka se smaragdem.
+- Kampaň: karta hlavního soupeře v lokaci už nemá štítek BOSS, pozná se podle legendárního rámu.
+- Kampaň: Goblin Král má i na kartě v lokaci trůn z kormidla a jen jednu botu; Lucifer má všude stejnou korunu; menší náhrobky na bojišti rituálu.
+- Příběh: opravené díry a nejasné věty podle další nezávislé kontroly; Mistr už nezvažuje stejnou kartu dvakrát.
+- Příběh kampaně: nová scéna s Tarkanem uprostřed Drakharu a stopa k Sinisterovu tajemství v Komnatách zla.
+- Kampaň: obrazovka po prohře ukazuje hlášku soupeře, čím bitva skončila, v kolikátém kole a jak vysoké byly oba hrady.
+- Kampaň: každý soupeř má hrad, prapor a rub karet podle toho, kdo je a kde se bojuje. V souboji sám se sebou má soupeř tvůj hrad.
+- Kampaň: 14 nových bojišť v měřítku hradů a přes 40 opravených obrazů příběhu, nová scéna s Dragou a démonem.
+- Kampaň: srozumitelnější texty tam, kde nebylo jasné, kdo mluví.
 - Příběh kampaně: všechny lokace, soupeři, epilog i hlášky v boji přepsané srozumitelně, česky i anglicky.
 - Příběh kampaně: je jasné, o co jde démonům, Sinisterovi, Tarkanovi a Rahovarthovi.
 - Kampaň: opravené obrazy Goblin Krále a Domobrany; obraz po výhře se už neukazuje před opakovaným bojem.
+- Kampaň: texty před bojem a po něm se vejdou celé, bez posouvání.
+- Thodos: Bash, Domobrana a Kněz mají vlastní hrady, goblini a Bash nová bojiště; opravené obrazy rukou a odplutí.
 - Kampaň: srozumitelnější příběh na Thodosu, nové popisky všech soupeřů a text scén už nezakrývá obraz.
 - Soupeř Mistr má nově naučenou síť a zná i nejnovější karty.
 - Kampaň: linka se ztraceným jménem hrdiny, Dragin dopis má v příběhu roli, dvě nové stránky meziher (Tarkanův stůl, Erwin čte dopis) a nové texty po dvanácti soubojích.
