@@ -131,3 +131,7 @@ Before installing, compose every candidate with castles and look at it: `python 
 
 ## Oživení bojišť kampaně
 Nové nebo přemalované pozadí `castle_background_<id>` má mít záznam v `app/src/main/assets/bojiste_fx.json`: seznam efektů `fire, light, pulse, smoke, mist, snow, rain, embers, motes, bolt, water, falls, grass, birds, lava` v pixelech obrázku 1200×400 (kreslí `BattlefieldFx.kt`). Kontrola polohy: `python -X utf8 tools/bojiste_fx.py body <výstup.jpg> <id>`, pohyb: `… video <složka> <id>`. Bez záznamu pozadí stojí. Po přemalování pozadí polohy znovu zkontrolovat.
+
+## Znamení v dlani
+
+Runa ᚱ je vždy v **levé** dlani hrdiny, vršek míří **k prstům** a dřík je na straně palce. Nakloní se tedy vždy podle ruky, ne podle obrazu. Generátor ji sám správně neudělá: dokresli ji skriptem `tools/runa_dlan.py` (střed, výška, úhel prstů) a porovnej s `mezihra_misa` a `pribeh_znameni`.

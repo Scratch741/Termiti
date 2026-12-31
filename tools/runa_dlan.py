@@ -1,9 +1,17 @@
 """Znamení v dlani hráče: runa raidó (ᚱ, cesta), všude stejná jako na pribeh_znameni. Namaluje ji do obrazu s čistou dlaní.
-  python -X utf8 tools/runa_dlan.py <obraz> <výstup> <x> <y> <výška> <naklonění ve stupních>   (střed runy v pixelech, kladné = doprava)"""
+  python -X utf8 tools/runa_dlan.py <obraz> <výstup> <x> <y> <výška> <naklonění ve stupních>   (střed runy v pixelech, kladné = doprava)
+  Vršek runy míří vždy k PRSTŮM: prsty nahoru = 0, prsty doprava = 90. Přepínač --smaz na konci nejdřív zamaluje starou svítící runu."""
 import sys, math, random
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 src, out = sys.argv[1:3]; x, y, h, uhel = map(float, sys.argv[3:7]); K = 4
-a = Image.open(src).convert('RGB'); W, H = a.size; rnd = random.Random(7); c, s = math.cos(math.radians(uhel)), math.sin(math.radians(uhel))
+a = Image.open(src).convert('RGB')
+if '--smaz' in sys.argv:
+    import cv2, numpy as np
+    n = np.array(a); r = int(h * .85); X, Y = int(x) - r, int(y) - r; v = n[Y:Y + 2 * r, X:X + 2 * r].copy(); j = v.min(2).astype(int)
+    m = (j - cv2.medianBlur(v, max(3, int(h * .7) | 1)).min(2) > 18) & (v[..., 2].astype(int) > v[..., 0].astype(int) - 5) & (v[..., 2] > 125)
+    m = cv2.dilate(m.astype(np.uint8) * 255, np.ones((3, 3), np.uint8), iterations=max(1, round(h / 16)))
+    n[Y:Y + 2 * r, X:X + 2 * r] = cv2.inpaint(v, m, 3, cv2.INPAINT_TELEA); a = Image.fromarray(n)
+W, H = a.size; rnd = random.Random(7); c, s = math.cos(math.radians(uhel)), math.sin(math.radians(uhel))
 def bod(u, v): u *= h; v *= h; return x + u * c - v * s, y + u * s + v * c
 TAHY = [((-.24, -.5), (-.24, .5)), ((-.24, -.47), (.28, -.22)), ((.28, -.22), (-.24, .06)), ((-.2, .03), (.3, .5))]
 def vrstva(sirka):   # tahy štětcem: nestejně silné, k okrajům užší

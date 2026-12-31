@@ -4031,3 +4031,29 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2026-12-31] ai | Mistr má síť `hry935`
 - Trénink do 10:57 (kroky 761–958). Proti `hry754` 50,8 ± 0,2 / 49,9 ± 0,4 / 50,5 ± 0,2 % (stejný balíček / super náhodný / nová karta), v žádném režimu není prokazatelně horší. Kritik `kritik935`.
+
+## [2026-12-31] story | Scény oslovují hráče
+- Autor: v první scéně na Thodosu nebylo poznat, že na pláži leží hráč. Úvod teď říká „vlna tě smete z paluby“, „ležíš na pláži“, „stahují ti boty“.
+- Prošlo se všech 260 obrazů. U 26 stránek (cs i en), kde je hrdina vidět zvenku nebo něco dělá a text to neříkal, je teď oslovení: Kněz a znamení, mísa Krále, Bash, deník, studna, strážný v Ydrai, poušť, Dingo, Draunn, stopy, otisk, Doomguard, dolní dveře, věšák, Infernal, Plaguemaster, Sinister, temný hlas, čistič kanálů, Agares.
+- Věšák ve scéně Stínu zla stojí podle obrazu za hráčem, text to teď říká.
+- Pravidlo: když je hrdina na obraze zvenku, musí být z textu poznat, že je to hráč („ty“, nebo řeč mířená přímo na něj).
+
+## [2026-12-31] art | Nohy v síti a otočení znamení
+- `uvod_thodos_sit`: Astra přemalovala bosé nohy (chodidla, kotníky, lýtka) ve výřezu, zbytek obrazu je původní.
+- Znamení ᚱ bylo pootočené o 90° v `uvod_thodos_4` a `pribeh_promena` a pokroucené v `pribeh_postava_kapi`. Překresleno skriptem `tools/runa_dlan.py`.
+- Pravidlo: vršek runy míří vždy k prstům, dřík je na straně palce. Zapsáno v `systems/art-pipeline.md`.
+
+## [2026-12-31] art | Nohy Goblin Krále
+- Goblin Král má **3 prsty** na noze (podle `sc_kral_1`). V `sc_kral_misa_zlato` měl 4 a obráceně, noha je teď celá za mísou. V `sc_kral_misa_konec` měl 4 na obou, teď 3 (Astra, jen výřezy).
+- Rituální mísa je na všech obrazech plná tmavého dýmu, doplněno i v `sc_kral_misa_konec`, kde byla prázdná. Kouří, dokud se u studny nerozbije.
+
+## [2026-12-31] art | Příchod k Dominoru podle mapy
+- `mezihra_ymir`: místo pískového hradu uprostřed pouště stojí Dominor podle `lokace_dominor` a mapy (pevnost v úbočí špičaté hory, brána se schody, balista, důl s pavučinami). Z okraje rozmrzlé pouště k němu klesá kamenitá cesta. Ymir zůstal, hrdina má orb na dlani před tělem místo ruky natažené do strany.
+
+## [2026-12-31] art | Obrazy příběhu podle mapy světa
+- Porovnáno 31 venkovních obrazů s mapou. Předělané: `uvod_drakhar_1/2` (světlý hrad s kupolí a fialovými okny), `pribeh_boure` (Síň smrti ve skále u Windfallu místo černého hradu), `mezihra_odplouva` (malý Thodos s vesnicí), `mezihra_draunn_sadar` (bílý maják), `mezihra_prorok_cesta` (Kerning s hradbami a zeleným kouřem).
+- Mapa světa: mezi hřbitovem a pláží u Ydrai stojí obelisk se zeleným světlem a zbytky bojiště (Draga). Pohyb malby přepočítán.
+- `uvod_komnaty` 1: portál do Komnat zla stojí v hradu nad městem, kam ho král hrdinu vezme. Tím sedí cesta na mapě i portál v textu.
+
+## [2026-12-31] release | Verze 0.12.4
+- `versionCode` 54, CHANGELOG uzavřen pod 0.12.4. `PROTOCOL_VERSION` beze změny.

@@ -19,6 +19,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.4] – 2026-12-31
+
 ### Přidáno
 - Mapa světa: v Gehenně stojí Vševidoucí oko a ze země trčí velké čedičové trny.
 - Mapu světa jde přiblížit dvěma prsty až na dvojnásobek.
@@ -28,6 +30,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Kampaň má širokou malovanou mapu světa, která se posouvá do stran: nedobyté lokace zakrývá mlha a po výhře se cesta dokreslí k další. Vlastní mapu má i Jiná dimenze.
 
 ### Změněno
+- Obrazy příběhu odpovídají mapě světa: Dominor, Drakhar, Thodos z lodi, Draunn, Kerning i Síň smrti v závěru. U Ydrai přibyl na mapu obelisk, u kterého padla Draga.
+- Příběh: v úvodu na Thodosu je hned jasné, že na pláži ležíš ty, a i další scény kampaně tě přímo oslovují.
 - Domky ve městech na mapě světa mají rovné vchody, okna i střechy.
 - Přes třicet obrazů příběhu je opravených, aby seděly k textu i k sousedním obrazům.
 - Kampaň: hlavní boss je teď v každé lokaci nejtěžší. Někteří obyčejní soupeři jsou slabší a bossové od Mrazivé pustiny dál silnější.
@@ -43,6 +47,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Závěr kampaně: nový obraz proměny v Temného pána a širší obraz u Sinisterova těla. Text u něj je nahoře a na dva kroky, takže tělo nezakrývá.
 
 ### Opraveno
+- Obrazy příběhu: znamení v dlani je všude stejně otočené a hrdina má v síti Rybáře správné nohy. Goblin Král má na všech obrazech stejnou nohu. Z rituální mísy se kouří na všech obrazech.
 - Kampaň od Drakharu do konce: texty lépe sedí k obrázkům a k sobě navzájem.
 - Angličtina: sedmi soupeřům v kampani chyběly věty pod obrázky.
 - Mapa světa: domky ve městech mají rovné dveře a okna.

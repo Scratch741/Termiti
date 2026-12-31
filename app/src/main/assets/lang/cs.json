@@ -2033,7 +2033,7 @@
       "after": "„Thodos je celý prokletý, pamatuj na má slova,“ řekne Bash. Pak z něj kletba opadne a před tebou leží obyčejný člověk. Je mrtvý. Vedle něj najdeš deník. Část temnoty se ti vsákne do dlaně, zbytek odletí zpátky k vesnici.",
       "scene": [
         "Vesničané ti posvítí na cestu. Dovnitř ale nikdo z nich nejde.",
-        "„Zpropadení uctívači Sinistera!“"
+        "„Zpropadení uctívači Sinistera!“ zabručí Bash, když tě uvidí."
       ],
       "lines": [
         "Neměl sem nikdo chodit. Teď tě budu muset zabít!",
@@ -2071,7 +2071,7 @@
       "scene": [
         "Goblin Král si z kormidla tvé lodi udělal trůn.",
         "Po zlatě goblini šlapou. Té mísy se ale bojí.",
-        "„Jen tu mísu ne!“"
+        "„Jen tu mísu ne!“ křičí Král, když mu ji bereš."
       ],
       "lines": [
         "Klekni! Tohle je trůn, ne kormidlo!",
@@ -2088,7 +2088,7 @@
       "before": "„Touhle mísou jsem proklel Bashe,“ usměje se Kněz. „Goblini se báli, že prokleju i je, a tak ji ukradli. A ty nám ji přineseš zpátky!“ Z mísy začne přetékat temnota. „Teď jsi na řadě ty.“",
       "after": "„Sinister už o tobě ví,“ zašeptá Kněz. Mísa mu vypadne z rukou a rozbije se o zem. Studna zhasne a vesničané přestanou zpívat. Proti celé vesnici nemáš šanci, a tak radši jdeš do přístavu. Střepy mezitím seberou goblini.",
       "scene": [
-        "Kněz zvedne mísu nad studnu a vesnice začne zpívat.",
+        "Vidíš, jak Kněz zvedá mísu nad studnu a vesnice začíná zpívat.",
         "Vesničanům se zeleně rozzáří oči."
       ],
       "lines": [
@@ -2420,7 +2420,7 @@
       "before": "Mágové vlkodlaka zavřeli do podzemí a dali ho na řetěz. Byl tam tři sta let. Když praskla pečeť, řetěz přetrhl. Od té doby loví každého, kdo sleze do pukliny. Teď zavětří, skrčí se a skočí po tobě.",
       "after": "Vlkodlak se zhroutí a jeho smečka uteče hlouběji do podzemí. Lidé z Draunnu se už nemusí bát, že jim v noci vleze do města. Chodba před tebou vede ke staré pečeti.",
       "scene": [
-        "V chodbách pod puklinou jsou stopy obrovských tlap.",
+        "V chodbách pod puklinou najdeš stopy obrovských tlap.",
         "A vlkodlak už tě ucítil."
       ],
       "lines": [
@@ -2554,7 +2554,7 @@
       "scene": [
         "Dolní dveře hlídá Temný Strážce.",
         "Pod dveřmi se občas něco rozsvítí.",
-        "Dveře jsou konečně otevřené."
+        "Dveře jsou konečně otevřené a ty můžeš dovnitř."
       ],
       "lines": [
         "Tuto budovu budu bránit do posledního dechu!",
@@ -2571,8 +2571,8 @@
       "before": "Žádný věšák to není. Za zády se ti zvedne černý přízrak a natáhne po tobě drápy. „Dotknuuu se tě a pocítíš smrt!“ zasyčí Stín zla. Nejde mu ale o tebe. Chce Sinisterův sešit, který ti kouká z pláště.",
       "after": "„Paneee… sešit nemááám,“ zašeptá Stín a rozplyne se. Kdo ho pro ten sešit poslal? Otevřeš sešit. Na první stránce je kouzlo MALÉ DVEŘE. Učeň jím otevřel malý portál do pekla. Na druhé stránce je kouzlo VELKÉ DVEŘE. Tak velkým portálem by prošla celá pekelná armáda.",
       "scene": [
-        "Na konci chodby stojí věšák s kabátem.",
-        "Teď stojí blíž.",
+        "Za tebou na chodbě stojí věšák s kabátem.",
+        "Ujdeš pár kroků a věšák je k tobě blíž.",
         "„Dej mi ten sešit!“"
       ],
       "lines": [
@@ -2737,8 +2737,8 @@
       "before": "„To je Infernal,“ šeptá Rahovarth. „Moc nepřemýšlí, ale rány má pořádné. Kdyby se ptal, já tu nejsem.“ A schová se za kámen. „Za pekelníky a Sinistera!“ zařve Infernal a celý most se zachvěje.",
       "after": "Zpoza kamene se ozve potlesk. „Já bych to nezvládl,“ řekne Rahovarth uznale. Pak se dívá, jak se ti Infernalova temnota vsakuje do dlaně. „Nebolí to?“ zeptá se starostlivě. Nebolí. Cítíš jen, že máš víc síly.",
       "scene": [
-        "Most hlídá jediný démon. Zato pořádný.",
-        "Dupne a most praskne."
+        "Most před tebou hlídá jediný démon. Zato pořádný.",
+        "Dupne a most pod tebou praskne."
       ],
       "lines": [
         "Za pekelníky a Sinistera!",
@@ -2867,7 +2867,7 @@
       "before": "Brána tě pustila, ale za ní stojí vrátný. Plaguemaster si tě změří od hlavy k patě a zvedne sekeru. „Tady mohou být pouze pekelníci!“ Že tě láva nespálila, ho nezajímá.",
       "after": "Plaguemaster klesne na koleno mezi své krysy. Celý život roznáší mor a dneska je poprvé špatně jemu.",
       "scene": [
-        "Vstupní prohlídka.",
+        "Čeká tě vstupní prohlídka.",
         "Krysám nevadíš. Jemu ano.",
         "„Je mi nějak špatně…“"
       ],
@@ -2978,7 +2978,7 @@
       "before": "Držíš Tarkanův lávový orb a nahlas čteš Dragin dopis. „Bratře, vím, že to nejsi ty.“ Zelené oči pohasnou. „Drago?“ zašeptá Sinister. Pak se oči znovu rozsvítí. „Rahovarth mě zradil… Pekelné nestvůry, bojujte za mě!“ Duchové Deathhanda a Blackhanda se pohnou proti tobě.",
       "after": "„To není možné…“ zašeptá Sinister a klesne zpátky na trůn. „Jsem přece všemocný…“",
       "scene": [
-        "Sinister, Temný pán, sedí na svém trůnu.",
+        "Stojíš před Sinisterem, Temným pánem. Sedí na svém trůnu.",
         "„Tak tebe poslal můj otec.“",
         "„Deathhande! Blackhande! Povstaňte!“"
       ],
@@ -3073,7 +3073,7 @@
       "before": "Zelené světlo teče dál stokou, ale v cestě stojí Hnilák. Tři dny si ve zdi boural díru ven. Pak zjistil, že venku je světlo, a začal ji zase zazdívat. Čistič kanálů ti na něj posvítí lampou. Blíž nejde.",
       "after": "Hnilák se rozsype a cesta je volná. Vedle díry je do zdi vypálený otisk dlaně. Má dlouhé prsty s drápy a okraje ještě žhnou. Stejný otisk byl na pečeti v Draunnu, odkud někdo pustil netvory.",
       "scene": [
-        "„Na tohle mi kartáč nestačí.“",
+        "„Na tohle mi kartáč nestačí,“ řekne ti čistič kanálů.",
         "Nejdřív zeď zboural. Teď ji staví znovu.",
         "A nemá rád, když ho někdo ruší."
       ],
@@ -3185,7 +3185,7 @@
       "after": "Doomguard padne. Na dveřích každého domu je mečem vyrytý kříž. Tam všude hledal přeživší. Uvnitř jsou převrácené postele a vylomené podlahy. Nikoho ale nenašel. Mor zabil celé město dřív než on.",
       "scene": [
         "Po moru dostal Doomguard jediný rozkaz:",
-        "najít a zabít každého, kdo přežil."
+        "najít a zabít každého, kdo přežil. A teď si všiml tebe."
       ],
       "lines": [
         "Peklo je nepřemožitelné, hahahaha!",
@@ -3275,8 +3275,8 @@
       "before": "„Vítej na mém oblíbeném místě,“ ozve se z balkonu. Je to ten temný hlas, který si odnesl Sinisterovu moc! „Je tu taková krásná, nasládlá vůně mrtvol… Agaresi, vylez ze své nory, máš tu člověka na hraní!“",
       "after": "„Agares byl slaboch, zasloužil si zemřít,“ řekne temný hlas a v klidu si dolije pohár. „Sluho, otevři další bránu!“ Morous nejdřív odtáhne Agarese za nohu. Pak odemkne další klec.",
       "scene": [
-        "„Máš tu člověka na hraní!“",
-        "Z písku vyleze Agares se dvěma šavlemi."
+        "„Máš tu člověka na hraní!“ zavolá někdo z balkonu. Myslí tebe.",
+        "Z písku před tebou vyleze Agares se dvěma šavlemi."
       ],
       "lines": [
         "Dvě šavle! Plán nemám!",
@@ -3407,19 +3407,19 @@
     "uvod_thodos": {
       "title": "Ztroskotání",
       "scene": [
-        "Bouře žene tvou loď na útes. Nad mořem se zavírá fialová trhlina. Na břeh se z lodi dostaneš jen ty.",
-        "„Hele, ještě dýchá!“ lekne se goblin. „Nevadí, boty si stejně beru!“ řekne druhý.",
-        "Goblini utečou, až když přijde Rybář s lucernou. „Zloději jedni!“ křičí za nimi. Pak tě v síti odtáhne do vesnice. „Na lodi už nikdo jiný nebyl,“ řekne ti. „Posádku si asi vzalo moře.“",
+        "Bouře žene tvou loď na útes. Nad mořem se zavírá fialová trhlina. Vlna tě smete z paluby a vyplaví na pláž.",
+        "Ležíš na pláži a nemůžeš se pohnout. Goblini ti prohledávají kapsy a stahují ti boty. „Hele, ještě dýchá!“ lekne se jeden. „Nevadí, boty si stejně beru!“ řekne druhý.",
+        "Goblini s tvými botami utečou, až když přijde Rybář s lucernou. „Zloději jedni!“ křičí za nimi. Pak tě v síti odtáhne do vesnice. „Na lodi už nikdo jiný nebyl,“ řekne ti. „Posádku si asi vzalo moře.“",
         "V hospodě ti dají najíst a všichni jsou na tebe milí. Na zdi visí obraz postavy v kápi. Místo tváře má jen zelenou záři. „To je náš dobrodinec,“ řekne hostinský. „Dává na nás pozor.“",
         "Na nic si nepamatuješ, ani na vlastní jméno. V dlani ti slabě svítí zvláštní znamení.",
-        "„To nic není,“ řekne Kněz. Usmívá se u toho ale trochu moc dlouho.",
+        "Ukážeš Knězi znamení. „To nic není,“ řekne. Usmívá se u toho ale trochu moc dlouho.",
         "„Goblini nám ukradli zlatou rituální mísu,“ řekne Kněz. „Přines nám ji a dostaneš peníze na cestu na pevninu.“ Zachránili ti život, tak proč jim nepomoct? A goblini mají i tvoje boty."
       ]
     },
     "denik": {
       "title": "Deník",
       "scene": [
-        "„Ten v kápi, co jim visí v hospodě na zdi, je Sinister, Temný pán. Celý ostrov se k němu tajně modlí. Chtěl jsem to říct lidem na pevnině. Thodosané mě za to prokleli a zahnali do jeskyně. Teď všem tvrdí, že jsem netvor.“",
+        "Čteš Bashův deník: „Ten v kápi, co jim visí v hospodě na zdi, je Sinister, Temný pán. Celý ostrov se k němu tajně modlí. Chtěl jsem to říct lidem na pevnině. Thodosané mě za to prokleli a zahnali do jeskyně. Teď všem tvrdí, že jsem netvor.“",
         "Bash drží v dlani zelený smaragd. Na poslední stránce deníku stojí: „Chtěl jsem jím zaplatit cestu na pevninu. Kdo tohle čteš, vezmi si ho a varuj za mě lidi na pevnině.“ Bash nebyl netvor. Vesničané tě jen využili, aby ho umlčeli."
       ]
     },
@@ -3475,13 +3475,13 @@
       "title": "Draunn",
       "scene": [
         "Cesta do Drakharu vede přes Draunn. Je to malý přístav, kde býval vždycky klid. „Vezmi si jablko,“ nabídne ti sadař. „Poslední pocestný si jich odnesl plnou kapsu. Slušný člověk.“",
-        "Před pár dny se ale zatřásla země a za městem se otevřela puklina. Lezou z ní vlci a je z ní slyšet řev. „Staří mágové tam dole kdysi zavřeli netvory,“ říkají lidé v přístavu. „Nějak prolomili pečeť a dostali se ven. Někdo je musí zastavit dřív, než si je Sinister podmaní.“"
+        "Před pár dny se ale zatřásla země a za městem se otevřela puklina. Lezou z ní vlci a je z ní slyšet řev. „Staří mágové tam dole kdysi zavřeli netvory,“ říkají ti lidé v přístavu. „Nějak prolomili pečeť a dostali se ven. Někdo je musí zastavit dřív, než si je Sinister podmaní.“"
       ]
     },
     "otisk": {
       "title": "Otisk ruky",
       "scene": [
-        "Pečetník mluvil pravdu. V kamenné pečeti je vypálený otisk ruky a jeho okraje ještě žhnou. Musel tu být někdo teprve nedávno. Prsty jsou dlouhé a končí ostrými drápy. Tohle neudělal člověk."
+        "Pečetník mluvil pravdu. V kamenné pečeti najdeš vypálený otisk ruky. Jeho okraje ještě žhnou. Musel tu být někdo teprve nedávno. Prsty jsou dlouhé a končí ostrými drápy. Tohle neudělal člověk."
       ]
     },
     "elmor": {
@@ -3523,7 +3523,7 @@
       "title": "Temný hlas",
       "scene": [
         "Sinisterovi dojde síla a s ní praskne i Baalova pečeť. Zelené světlo v jeho očích zhasne. Kouzlo, které ho celý život ovládalo, je pryč. Na trůnu už nesedí Temný pán. Sedí tam zraněný princ a poprvé po letech se rozhlíží vlastníma očima. „Kdo to…“ zašeptá. „Kdo je tu ještě s námi?“",
-        "Ze tmy se ozve temný hlas. „Celou dobu mu tajně vysávám sílu. Na to, abych ho zabil, jsem ale byl slabý. Děkuji ti za pomoc.“ Pak promluví k princi. „Zklamal jsi, Sinistře. Tvou moc teď převezme někdo lepší. Někdo, kdo si s ní podmaní celý svět.“",
+        "Ze tmy k tobě promluví temný hlas. „Celou dobu mu tajně vysávám sílu. Na to, abych ho zabil, jsem ale byl slabý. Děkuji ti za pomoc.“ Pak se obrátí k princi. „Zklamal jsi, Sinistře. Tvou moc teď převezme někdo lepší. Někdo, kdo si s ní podmaní celý svět.“",
         "Sinister umírá a mluví už jen k tobě. „Prosím… vyřiď mému otci Erwinovi, že mě to všechno mrzí. Jako malého mě proklel démon Baal. Svou pečetí ze mě udělal loutku. Jen jednou jsem ji prolomil, když umírala Draga. Baal ji ale hned opravil.“ Pak uvidí v tvé ruce lávový orb. „Ten jsem dal Tarkanovi. On si ho nechal?“ Přikývneš. „A Seth ti vzkazuje, že se od tvého křesla ani nehnul.“ Princ se slabě usměje. „Už to nebolí,“ zašeptá a zavře oči.",
         "„Jak dojemné,“ zasměje se hlas. „Myslím, že se ještě setkáme.“ Princova moc odletí za ním. Už podruhé tě někdo využil k vraždě. Poprvé vesničané z Thodosu, teď ten hlas. Lávový orb ti v dlani zhasne. Dočteš princi Dragin dopis až do konce: „Přijdu pro tebe.“ Už tě neslyší. Vyneseš ho ze studny ven, položíš před vchod do pekla a přikryješ svým černým pláštěm. Rahovarth tu měl čekat, ale není tu."
       ]
@@ -3574,15 +3574,15 @@
     "uvod_les": {
       "title": "Ydrai",
       "scene": [
-        "V přístavu Ydrai si strážný přečte Bashův deník a zbledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské! Deník pošlu veliteli ještě dnes.“ Pak ztiší hlas. „Jen to jméno tu neříkej nahlas. Sinister na nás kdysi přitáhl s démony a jeho temná síla tu po válce zůstala.“",
+        "V přístavu Ydrai dáš strážnému Bashův deník. Strážný si ho přečte a zbledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské! Deník pošlu veliteli ještě dnes.“ Pak ztiší hlas. „Jen to jméno tu neříkej nahlas. Sinister na nás kdysi přitáhl s démony a jeho temná síla tu po válce zůstala.“",
         "Za městem najdeš druidy z Handoo a vyřídíš jim Bashovo varování. Kdysi tu vysadili les, aby v něm léčili nemocné. Po válce se do něj ale nastěhovaly příšery. „Pomoz nám je vyhnat,“ poprosí druidi. „My se ti za to podíváme na to znamení v dlani.“"
       ]
     },
     "uvod_pustina": {
       "title": "Poušť pod sněhem",
       "scene": [
-        "Podle mapy je tady poušť. Palmy i písek tu opravdu jsou. Jenom na nich leží sníh.",
-        "„Jeden démon tu našel Ledový orb a zmrazil s ním celou poušť,“ řekne badatel Dingo. Rukavice nesundá ani k jídlu. „Do Dominoru se dostaneš, jen když ho porazíš. Na koho se ale podívá, ten zmrzne na kost. Před jeho pohledem tě ochrání jedině ten orb. Ve starém dole ho hlídá Strážce, tak mu ho vezmi.“"
+        "Podle mapy jdeš pouští. Palmy i písek tu opravdu jsou. Jenom na nich leží sníh.",
+        "„Jeden démon tu našel Ledový orb a zmrazil s ním celou poušť,“ řekne ti badatel Dingo. Rukavice nesundá ani k jídlu. „Do Dominoru se dostaneš, jen když toho démona porazíš. Na koho se ale podívá, ten zmrzne na kost. Před jeho pohledem tě ochrání jedině ten orb. Ve starém dole ho hlídá Strážce, tak mu ho vezmi.“"
       ]
     },
     "uvod_dominor": {
@@ -3602,7 +3602,7 @@
     "uvod_komnaty": {
       "title": "Portál do komnat",
       "scene": [
-        "Najdeš krále země Guardshire. Portál do Komnat zla nechal postavit pro mladého prince Sinistera. Pomáhal ho otevřít i princův bratr Tarkan. „Komnaty jsou teď plné příšer,“ řekne král. „Zbav mě jich a já ti ukážu cestu do pekla, k Sinisterovi.“",
+        "Král země Guardshire tě vezme do hradu nad městem. „Tenhle portál vede do Komnat zla,“ řekne. „Nechal jsem ho postavit pro mladého prince Sinistera a otevřít ho pomáhal i jeho bratr Tarkan. Komnaty jsou teď plné příšer. Zbav mě jich a já ti ukážu cestu do pekla, k Sinisterovi.“",
         "Princ tu měl mít klid na učení. Jenže tu byl úplně sám. A tak si začal kamarády vyrábět. Z kostí, z hadrů i z pavouků. Princ je dávno pryč, ale jeho kamarádi tu zůstali."
       ]
     },

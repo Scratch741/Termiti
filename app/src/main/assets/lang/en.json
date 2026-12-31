@@ -2033,7 +2033,7 @@
       "after": "\"All of Thodos is cursed, remember my words,\" says Bash. Then the curse leaves him and an ordinary man lies in front of you. He is dead. Beside him you find a diary. Some of the darkness soaks into your palm, the rest flies back to the village.",
       "scene": [
         "The villagers light your way. But none of them will go inside.",
-        "\"Damned Sinister worshippers!\""
+        "\"Damned Sinister worshippers!\" growls Bash when he sees you."
       ],
       "lines": [
         "Nobody should have come here. Now I have to kill you!",
@@ -2071,7 +2071,7 @@
       "scene": [
         "The Goblin King has made himself a throne out of your ship's wheel.",
         "The goblins walk all over the gold. But they are afraid of that bowl.",
-        "\"Just not the bowl!\""
+        "\"Just not the bowl!\" cries the King as you take it from him."
       ],
       "lines": [
         "Kneel! This is a throne, not a ship's wheel!",
@@ -2088,7 +2088,7 @@
       "before": "\"This is the bowl I cursed Bash with,\" the Priest smiles. \"The goblins were afraid I would curse them too, so they stole it. And you brought it right back to us!\" Darkness begins to spill from the bowl. \"Now it is your turn.\"",
       "after": "\"Sinister already knows about you,\" whispers the Priest. The bowl falls from his hands and shatters on the ground. The well goes dark and the villagers stop singing. You cannot fight a whole village, so you head for the harbour. Meanwhile, the goblins pick up the shards.",
       "scene": [
-        "The Priest raises the bowl above the well and the village begins to sing.",
+        "You see the Priest raise the bowl above the well as the village begins to sing.",
         "The villagers' eyes light up green."
       ],
       "lines": [
@@ -2419,7 +2419,7 @@
       "before": "The mages locked the werewolf underground and put him on a chain. He was there for three hundred years. When the seal broke, he tore the chain apart. Since then he has hunted everyone who climbs down into the chasm. Now he sniffs the air, crouches and leaps at you.",
       "after": "The werewolf collapses and his pack flees deeper underground. The people of Draunn no longer have to fear that he will come into town at night. The tunnel ahead leads to the old seal.",
       "scene": [
-        "Huge paw prints run through the tunnels below the chasm.",
+        "In the tunnels below the chasm you find huge paw prints.",
         "And the werewolf has already caught your scent."
       ],
       "lines": [
@@ -2554,7 +2554,7 @@
       "scene": [
         "The Dark Guardian watches the lower door.",
         "Now and then, something glows under the door.",
-        "The door is finally open."
+        "The door is finally open and you can go in."
       ],
       "lines": [
         "I will defend this building to my last breath!",
@@ -2572,8 +2572,8 @@
       "before": "It is not a coat rack at all. A black wraith rises behind your back and reaches for you with its claws. \"I shall touuuch you and you will feel death!\" hisses the Shadow of Evil. But it is not after you. It wants Sinister's notebook, which is sticking out of your cloak.",
       "after": "\"Massster… I don't have the notebook,\" whispers the Shadow and melts away. Who sent it for the notebook? You open it. The first page has a spell called SMALL DOOR. The apprentice used it to open the small portal to hell. The second page has a spell called BIG DOOR. A portal that big would let through the whole army of hell.",
       "scene": [
-        "A coat rack stands at the end of the corridor.",
-        "Now it stands closer.",
+        "Behind you in the corridor stands a coat rack with a coat on it.",
+        "You take a few steps and the coat rack is closer to you.",
         "\"Give me that notebook!\""
       ],
       "lines": [
@@ -2738,8 +2738,8 @@
       "before": "\"That's Infernal,\" whispers Rahovarth. \"Not much of a thinker, but he hits hard. If he asks, I'm not here.\" And he hides behind a rock. \"For the Hellspawn and Sinister!\" roars Infernal, and the whole bridge trembles.",
       "after": "Applause comes from behind the rock. \"I could never have done that,\" says Rahovarth, impressed. Then he watches Infernal's darkness sink into your palm. \"Doesn't it hurt?\" he asks with concern. It doesn't. You only feel that you have grown stronger.",
       "scene": [
-        "Just one demon guards the bridge. But he is a big one.",
-        "He stamps his foot and the bridge cracks."
+        "Just one demon guards the bridge ahead of you. But he is a big one.",
+        "He stamps his foot and the bridge cracks beneath you."
       ],
       "lines": [
         "For the Hellspawn and Sinister!",
@@ -2868,7 +2868,7 @@
       "before": "The gate let you in, but there is a doorman behind it. Plaguemaster looks you up and down and lifts his axe. \"Only hellspawn may be here!\" He doesn't care that the lava didn't burn you.",
       "after": "Plaguemaster sinks to one knee among his rats. All his life he has been spreading the plague, and today, for the first time, he is the one who feels sick.",
       "scene": [
-        "Entrance check.",
+        "Time for your medical check-up.",
         "The rats don't mind you. He does.",
         "\"I don't feel so well…\""
       ],
@@ -2979,7 +2979,7 @@
       "before": "You hold Tarkan's lava orb and read Draga's letter aloud. \"Brother, I know it is not you.\" The green eyes go dark. \"Draga?\" whispers Sinister. Then the eyes light up again. \"Rahovarth has betrayed me… Creatures of hell, fight for me!\" The ghosts of Deathhand and Blackhand move towards you.",
       "after": "\"This cannot be…\" whispers Sinister and sinks back onto his throne. \"But I am all-powerful…\"",
       "scene": [
-        "Sinister, the Dark Lord, sits on his throne.",
+        "You stand before Sinister, the Dark Lord. He sits on his throne.",
         "\"So you are the one my father sent.\"",
         "\"Deathhand! Blackhand! Rise!\""
       ],
@@ -3074,7 +3074,7 @@
       "before": "The green light flows on through the sewer, but the Rotter is in the way. For three days he dug a hole through the wall to get out. Then he found out that it is light outside and started to wall the hole up again. The sewer cleaner shines his lamp at him for you. He won't go any closer.",
       "after": "The Rotter crumbles and the way is clear. Beside the hole, a handprint is burned into the wall. It has long clawed fingers and its edges still glow. The same print was on the seal in Draunn, where someone set the monsters free.",
       "scene": [
-        "\"My brush is no good for this.\"",
+        "\"My brush is no good for this,\" the sewer cleaner tells you.",
         "First he tore the wall down. Now he is rebuilding it.",
         "And he doesn't like to be disturbed."
       ],
@@ -3186,7 +3186,7 @@
       "after": "Doomguard falls. A cross is carved with a sword into the door of every house. He looked for survivors in all of them. Inside, the beds are overturned and the floors torn up. But he found nobody. The plague killed the whole town before he could.",
       "scene": [
         "After the plague, Doomguard was given one order:",
-        "find and kill everyone who survived."
+        "find and kill everyone who survived. And now he has spotted you."
       ],
       "lines": [
         "Hell is invincible, hahahaha!",
@@ -3276,8 +3276,8 @@
       "before": "\"Welcome to my favourite place,\" someone says from the balcony. It is the dark voice that took Sinister's power! \"It has such a lovely, sweet smell of corpses… Agares, crawl out of your hole, you have a human to play with!\"",
       "after": "\"Agares was a weakling, he deserved to die,\" says the dark voice and calmly refills his goblet. \"Servant, open the next gate!\" Morous first drags Agares away by the leg. Then he unlocks the next cage.",
       "scene": [
-        "\"There is a human for you to play with!\"",
-        "Agares climbs out of the sand with two sabres."
+        "\"Here is a human for you to play with!\" someone calls from the balcony. They mean you.",
+        "Agares climbs out of the sand in front of you with two sabres."
       ],
       "lines": [
         "Two sabres! No plan!",
@@ -3408,19 +3408,19 @@
     "uvod_thodos": {
       "title": "Shipwreck",
       "scene": [
-        "A storm drives your ship onto a reef. Above the sea, a violet rift is closing. You are the only one to reach the shore.",
-        "\"Hey, this one's still breathing!\" yelps a goblin. \"Never mind, I'm taking the boots anyway!\" says another.",
-        "The goblins only run when the Fisherman comes with his lantern. \"You thieves!\" he shouts after them. Then he drags you to the village in his net. \"There was nobody else on the ship,\" he tells you. \"I guess the sea took the crew.\"",
+        "A storm drives your ship onto a reef. Above the sea, a violet rift is closing. A wave sweeps you off the deck and washes you up on a beach.",
+        "You lie on the beach, unable to move. Goblins are going through your pockets and pulling off your boots. \"Hey, this one's still breathing!\" yelps one. \"Never mind, I'm taking the boots anyway!\" says another.",
+        "The goblins only run off with your boots when the Fisherman comes with his lantern. \"You thieves!\" he shouts after them. Then he drags you to the village in his net. \"There was nobody else on the ship,\" he tells you. \"I guess the sea took the crew.\"",
         "They feed you at the tavern and everyone is kind to you. On the wall hangs a painting of a hooded figure. Where the face should be, there is only a green glow. \"That is our benefactor,\" says the innkeeper. \"He watches over us.\"",
         "You remember nothing, not even your own name. A strange mark glows faintly in your palm.",
-        "\"That is nothing,\" says the Priest. But he smiles a little too long.",
+        "You show the Priest the mark. \"It is nothing,\" he says. But he smiles a little too long.",
         "\"Goblins stole our golden ritual bowl,\" says the Priest. \"Bring it back and we will give you money for the passage to the mainland.\" They saved your life, so why not help them? And the goblins have your boots, too."
       ]
     },
     "denik": {
       "title": "The Diary",
       "scene": [
-        "\"The hooded one on their tavern wall is Sinister, the Dark Lord. The whole island secretly prays to him. I wanted to tell the people on the mainland. For that, the people of Thodos cursed me and drove me into this cave. Now they tell everyone I am a monster.\"",
+        "You read Bash's diary: \"The hooded one on their tavern wall is Sinister, the Dark Lord. The whole island secretly prays to him. I wanted to tell the people on the mainland. For that, the people of Thodos cursed me and drove me into this cave. Now they tell everyone I am a monster.\"",
         "Bash is holding a green emerald. The last page of the diary says: \"I wanted to pay for my passage to the mainland with it. Whoever reads this, take it and warn the people there for me.\" Bash was no monster. The villagers only used you to silence him."
       ]
     },
@@ -3476,13 +3476,13 @@
       "title": "Draunn",
       "scene": [
         "The road to Drakhar leads through Draunn. It is a small harbour that was always quiet. \"Have an apple,\" the orchard keeper offers. \"The last traveller left with a pocketful. A decent man.\"",
-        "But a few days ago the ground shook and a chasm opened outside the town. Wolves crawl out of it, and you can hear roaring from inside. \"The old mages once locked monsters down there,\" say the people in the harbour. \"Somehow they broke the seal and got out. Someone has to stop them before Sinister makes them his.\""
+        "But a few days ago the ground shook and a chasm opened outside the town. Wolves crawl out of it, and you can hear roaring from inside. \"The old mages once locked monsters down there,\" the people in the harbour tell you. \"Somehow they broke the seal and got out. Someone has to stop them before Sinister makes them his.\""
       ]
     },
     "otisk": {
       "title": "The Handprint",
       "scene": [
-        "The Sealkeeper told the truth. A handprint is burned into the stone seal and its edges still glow. Someone must have been here only recently. The fingers are long and end in sharp claws. No human did this."
+        "The Sealkeeper told the truth. You find a handprint burned into the stone seal. Its edges still glow. Someone must have been here only recently. The fingers are long and end in sharp claws. No human did this."
       ]
     },
     "elmor": {
@@ -3524,7 +3524,7 @@
       "title": "The Dark Voice",
       "scene": [
         "Sinister's power runs out, and Baal's seal cracks with it. The green light in his eyes goes out. The spell that controlled him all his life is gone. It is no longer the Dark Lord on the throne. It is a wounded prince, and for the first time in years he looks around with his own eyes. \"Who is…\" he whispers. \"Who else is here with us?\"",
-        "A dark voice speaks from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" Then it speaks to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\"",
+        "A dark voice speaks to you from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" Then it turns to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\"",
         "Sinister is dying, and he speaks only to you now. \"Please… tell my father Erwin that I am sorry for everything. The demon Baal cursed me when I was small. His seal made me a puppet. I broke it only once, when Draga was dying. But Baal repaired it at once.\" Then he sees the lava orb in your hand. \"I gave that to Tarkan. He kept it?\" You nod. \"And Seth wants you to know he never moved from your chair.\" The prince smiles faintly. \"It doesn't hurt anymore,\" he whispers and closes his eyes.",
         "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him up out of the well, lay him down at the entrance to hell and cover him with your black cloak. Rahovarth was supposed to wait here, but he is gone."
       ]
@@ -3575,15 +3575,15 @@
     "uvod_les": {
       "title": "Ydrai",
       "scene": [
-        "In the harbour of Ydrai the guard reads Bash's diary and turns pale. \"All of Thodos worships Sinister? And they sent you to kill an innocent man? That is inhuman! This diary goes to the commander today.\" Then he lowers his voice. \"Just don't say that name out loud here. Sinister once attacked us with his demons, and his dark power stayed here after the war.\"",
+        "In the harbour of Ydrai you give Bash's diary to a guard. He reads it and turns pale. \"All of Thodos worships Sinister? And they sent you to kill an innocent man? That is inhuman! This diary goes to the commander today.\" Then he lowers his voice. \"Just don't say that name out loud here. Sinister once attacked us with his demons, and his dark power stayed here after the war.\"",
         "Beyond the town you find the druids of Handoo and pass on Bash's warning. They once planted a forest here so they could heal the sick in it. But after the war, monsters moved in. \"Help us drive them out,\" ask the druids. \"In return we will take a look at that mark in your palm.\""
       ]
     },
     "uvod_pustina": {
       "title": "Desert Under Snow",
       "scene": [
-        "The map says this is a desert. The palm trees and the sand really are here. They are just covered in snow.",
-        "\"A demon found the Ice Orb here and froze the whole desert with it,\" says Dingo, a scholar. He won't take his gloves off even to eat. \"You can only reach Dominor if you defeat him. But whoever he looks at freezes to the bone. Only that orb can protect you from his gaze. It is in the old mine and a Guardian watches over it. Take it from him.\""
+        "The map says you are crossing a desert. The palm trees and the sand really are here. They are just covered in snow.",
+        "\"A demon found the Ice Orb here and froze the whole desert with it,\" a scholar named Dingo tells you. He won't take his gloves off even to eat. \"You can only reach Dominor if you defeat that demon. But whoever he looks at freezes to the bone. Only that orb can protect you from his gaze. It is in the old mine and a Guardian watches over it. Take it from him.\""
       ]
     },
     "uvod_dominor": {
@@ -3603,7 +3603,7 @@
     "uvod_komnaty": {
       "title": "The Portal to the Chambers",
       "scene": [
-        "You find the king of Guardshire. He had the portal to the Chambers of Evil built for young Prince Sinister. The prince's brother Tarkan helped open it. \"The Chambers are full of monsters now,\" says the king. \"Rid me of them and I will show you the way to hell, to Sinister.\"",
+        "The king of Guardshire takes you to the castle above the city. \"This portal leads to the Chambers of Evil,\" he says. \"I had it built for young Prince Sinister, and his brother Tarkan helped open it. The Chambers are full of monsters now. Rid me of them and I will show you the way to hell, to Sinister.\"",
         "The prince was supposed to study here in peace. But he was completely alone. So he started making his own friends. Out of bones, rags and even spiders. The prince is long gone, but his friends are still here."
       ]
     },
