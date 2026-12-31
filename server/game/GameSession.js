@@ -238,6 +238,7 @@ class GameSession {
     this.gameId = gameId;
     this.onEnd  = onEnd;
     this.mode   = mode;   // 'normal' | 'super_random'
+    this.friendly = false;   // výzva mezi přáteli: bez ratingu (nastaví server.js)
 
     this.ws        = { A: wsA,       B: wsB       };
     this.name      = { A: nameA,     B: nameB     };
@@ -1933,7 +1934,8 @@ class GameSession {
     else if (winner === 'B') winnerName = this.name.B;
 
     // ── Rating update ────────────────────────────────────────────────────────
-    const ratingResult = ratingSystem.recordResult(
+    // Přátelský zápas (výzva) rating nemění
+    const ratingResult = this.friendly ? null : ratingSystem.recordResult(
       this.deviceId.A, this.name.A,
       this.deviceId.B, this.name.B,
       winner,
@@ -1958,6 +1960,7 @@ class GameSession {
       winnerName,
       mode:      this.mode,
       reason:    this.endReason,
+      friendly:  this.friendly || undefined,
     };
 
     // Přidej rating info pokud existuje (deviceId byl k dispozici)

@@ -84,7 +84,8 @@ internal fun DuelHall(
     found: Boolean,
     onFoundShown: () -> Unit,
     onBack: () -> Unit,
-    onLeaderboard: () -> Unit
+    onLeaderboard: () -> Unit,
+    onFriends: () -> Unit
 ) {
     val s        = LocalStrings.current
     val profile  = PlayerProfileManager.profile
@@ -209,7 +210,9 @@ internal fun DuelHall(
                     if (deck != null) HallText(s.hallCards.format(deck.totalCards), u, 14f, Modifier.place(u, 890f, 365f, 290f, 20f))
                     ObsButton(s.hallChangeDeck, Modifier.place(u, 930f, 390f, 210f, 50f), enabled = canPick, fontSize = (u.value * 14f).sp) { pickingDeck = true }
                 }
-                ObsButton(s.mpLeaderboard, Modifier.place(u, 930f, 452f, 210f, 50f), fontSize = (u.value * 13f).sp, enabled = !searching, onClick = onLeaderboard)
+                val asks = FriendsLink.requests.size
+                ObsButton(if (asks > 0) "${s.frTitle} ($asks)" else s.frTitle, Modifier.place(u, 886f, 452f, 146f, 50f), fontSize = (u.value * 13f).sp, paddingH = 4.dp, enabled = !searching, onClick = onFriends)
+                ObsButton(s.mpLeaderboard, Modifier.place(u, 1038f, 452f, 146f, 50f), fontSize = (u.value * 13f).sp, paddingH = 4.dp, enabled = !searching, onClick = onLeaderboard)
             }
 
             // ── Aréna: runový kruh a místo soupeře ──

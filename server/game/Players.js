@@ -5,7 +5,7 @@
  * Hráče určuje ID účtu, přezdívka je jen zobrazené jméno: smí se měnit a může ji mít víc lidí.
  * Kód dostane účet při prvním připojení, je jedinečný a nemění se. ID účtu se nikomu neukazuje.
  *
- *   data/players.json   = { "<ID účtu>": { code, since } }
+ *   data/players.json   = { "<ID účtu>": { code, since, name, avatar, level, lastSeen } }
  *   data/bad_names.txt  = další zakázaná slova, jedno na řádek (nepovinné, platí hned)
  */
 const fs     = require('fs');
@@ -58,6 +58,23 @@ function ensureCode(id) {
   return code;
 }
 
+/** Jak se hráč naposled ukázal – pro seznam přátel, když není online. */
+const infoOf = id => {
+  const p = Object.hasOwn(data, id) ? data[id] : {};
+  return { name: p.name && nameAllowed(p.name) ? p.name : 'Hráč', avatar: p.avatar || 'player_icon_1', level: p.level || 1, lastSeen: Date.parse(p.lastSeen || p.since) || 0 };
+};
+let saveTimer = null;
+/** Zapíše jméno, obrázek a čas; na disk nejvýš jednou za 5 s, o pár vteřin údajů nejde. */
+function seen(id, { name, avatar, level } = {}) {
+  if (!id || !Object.hasOwn(data, id)) return;
+  const p = data[id];
+  if (name) p.name = name;
+  if (avatar) p.avatar = avatar;
+  if (level) p.level = level;
+  p.lastSeen = new Date().toISOString();
+  if (!saveTimer) { saveTimer = setTimeout(() => { saveTimer = null; save(); }, 5000); saveTimer.unref(); }
+}
+
 /** ID účtu podle „#4821“ nebo „4821“. */
 const idOfCode = text => { const m = /^#?(\d{4,9})$/.exec(String(text ?? '').trim()); return m ? taken.get(+m[1]) ?? null : null; };
 
@@ -89,4 +106,4 @@ function nameAllowed(name) {
   return true;
 }
 
-module.exports = { codeOf, ensureCode, idOfCode, nameAllowed };
+module.exports = { infoOf, seen, codeOf, ensureCode, idOfCode, nameAllowed };

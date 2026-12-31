@@ -154,3 +154,129 @@ test('nevhodné přezdívky neprojdou, slušné ano', async () => {
   for (const n of ['kokooot', 'Čurák', 'x_FUCK_x', 'k u r v a', 'píča', 'negrmaňaaěéćčnňň', 'n1gger', 'Kunda 5', 'big tits', 'držka']) assert.equal(nameAllowed(n), false, n);
   for (const n of ['Scratchzzzzz', 'Týnulína', 'Picard', 'Montenegro', 'Sussex', 'Kurt', 'Peacock', 'xx Drak xx', 'Assassin', 'Kundalini', 'Hloubal', 'Classic', 'Tynulina 1']) assert.equal(nameAllowed(n), true, n);
 });
+
+// ── Přátelé ──────────────────────────────────────────────────────────────────
+
+/** Spojení se seznamem přátel; next(typ) čeká na zprávu, list(podmínka) na seznam, který jí vyhoví. */
+async function link(who, extra = {}) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/lobby`);
+  sockets.push(ws);
+  await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; });
+  const inbox = [];
+  ws.onmessage = e => inbox.push(JSON.parse(e.data));
+  const c = { ws, inbox, send: m => ws.send(JSON.stringify(m)) };
+  c.next = async (type, ok = () => true) => {
+    for (const end = Date.now() + 4000; Date.now() < end; await sleep(10)) {
+      const i = inbox.findIndex(m => m.type === type && ok(m));
+      if (i !== -1) return inbox.splice(i, 1)[0];
+    }
+    throw new Error(`${who}: nepřišlo ${type}, čeká ${JSON.stringify(inbox).slice(0, 400)}`);
+  };
+  c.act = async (action, code) => { c.send({ type: 'FRIEND', action, code }); return (await c.next('FRIEND_NOTE')).note; };
+  c.send({ type: 'FRIENDS_JOIN', name: who, avatar: 'player_icon_3', level: 4, deviceId: 'tel-' + who, authCode: `kod-${who}-${Math.random()}`, ...extra });
+  c.pass = (await c.next('FRIENDS_OK')).auth;
+  c.code = (await c.next('FRIENDS')).code;
+  return c;
+}
+/** Dva přátelé připojení k serveru. */
+async function pair(x, y) {
+  const a = await link(x), b = await link(y);
+  assert.equal(await a.act('add', '#' + b.code), 'SENT');
+  assert.equal(await b.act('accept', a.code), 'ADDED');
+  await a.next('FRIENDS', m => m.friends.some(f => f.code === b.code));
+  return [a, b];
+}
+
+test('přátelé: žádost, přijetí, stav online a odebrání; ID účtu ven nejde', async () => {
+  const a = await link('Pavla'), b = await link('Quido');
+  assert.equal(await a.act('add', '9'), 'NOT_FOUND');
+  assert.equal(await a.act('add', a.code), 'SELF');
+  assert.equal(await a.act('add', '#' + b.code), 'SENT');
+  const req = await b.next('FRIENDS', m => m.requests.length === 1);
+  assert.deepEqual([req.requests[0].name, req.requests[0].code, req.friends.length], ['Pavla', a.code, 0]);
+  assert.ok(!JSON.stringify(req).includes('g:'));
+  assert.equal(await b.act('accept', a.code), 'ADDED');
+  assert.equal((await a.next('FRIENDS', m => m.friends.length === 1)).friends[0].status, 'online');
+  b.send({ type: 'FRIENDS_STATUS', busy: true });
+  await a.next('FRIENDS', m => m.friends[0]?.status === 'playing');
+  b.ws.close();
+  await a.next('FRIENDS', m => m.friends[0]?.status === 'offline');
+  assert.equal(await a.act('remove', b.code), 'REMOVED');
+  await a.next('FRIENDS', m => m.friends.length === 0);
+});
+
+test('zablokovaný hráč se to nedozví a žádost nedorazí', async () => {
+  const a = await link('Radek'), b = await link('Sona');
+  assert.equal(await b.act('block', a.code), 'BLOCKED');
+  assert.equal(await a.act('add', b.code), 'SENT');
+  await sleep(400);
+  assert.ok(!b.inbox.some(m => m.type === 'FRIENDS' && m.requests.length));
+  a.send({ type: 'INVITE', code: b.code });
+  assert.equal((await a.next('INVITE_END')).reason, 'OFFLINE');
+});
+
+test('výzva: přijetí spustí zápas bez ratingu, cizí do místnosti nesmí', async () => {
+  const [a, b] = await pair('Tom', 'Uma');
+  a.send({ type: 'INVITE', code: b.code, mode: 'super_random' });
+  const inv = await b.next('INVITE');
+  assert.deepEqual([inv.from.name, inv.mode], ['Tom', 'super_random']);
+  b.send({ type: 'INVITE_ANSWER', id: inv.id, accept: true });
+  const { room } = await a.next('ROOM_READY');
+  await b.next('ROOM_READY');
+  const enter = async (who, c) => {
+    const { ws } = await join(who, { authPass: c.pass }, true);
+    const box = []; ws.onmessage = e => box.push(JSON.parse(e.data));
+    ws.send(JSON.stringify({ type: 'QUEUE_JOIN', room }));
+    return { ws, get: async type => { for (let i = 0; i < 400; i++) { const m = box.find(x => x.type === type); if (m) return m; await sleep(10); } throw new Error('nepřišlo ' + type + JSON.stringify(box).slice(0, 300)); } };
+  };
+  const stranger = await link('Vetrelec');
+  assert.equal((await (await enter('Vetrelec', stranger)).get('ERROR')).code, 'ROOM_GONE');
+  const ga = await enter('Tom', a), gb = await enter('Uma', b);
+  const found = await ga.get('MATCH_FOUND');
+  assert.deepEqual([found.friendly, found.mode, found.opponentCode], [true, 'super_random', b.code]);
+  await a.next('FRIENDS', m => m.friends[0].status === 'playing');
+  gb.ws.send(JSON.stringify({ type: 'GAME_ACTION', gameId: found.gameId, action: 'FORFEIT' }));
+  const over = await ga.get('GAME_OVER');
+  assert.deepEqual([over.youWin, over.friendly, over.ratingChange], [true, true, null]);
+  assert.deepEqual((await join('Tom', { authPass: a.pass })).ratings, {});
+});
+
+test('výzvu jde odmítnout i zrušit a hrajícího přítele vyzvat nejde', async () => {
+  const [a, b] = await pair('Xena', 'Yvo');
+  a.send({ type: 'INVITE', code: b.code });
+  b.send({ type: 'INVITE_ANSWER', id: (await b.next('INVITE')).id, accept: false });
+  assert.equal((await a.next('INVITE_END')).reason, 'DECLINED');
+  await b.next('INVITE_END'); await b.next('FRIENDS');
+  await a.next('INVITE_SENT');
+  a.send({ type: 'INVITE', code: b.code });
+  a.send({ type: 'INVITE_CANCEL', id: (await a.next('INVITE_SENT')).id });
+  assert.equal((await b.next('INVITE_END')).reason, 'CANCELLED');
+  await a.next('INVITE_END');
+  b.send({ type: 'FRIENDS_STATUS', busy: true }); await sleep(50);
+  a.send({ type: 'INVITE', code: b.code });
+  assert.equal((await a.next('INVITE_END')).reason, 'BUSY');
+});
+
+test('kdo se z místnosti odpojí, druhý se dozví, že soupeř nepřišel', async () => {
+  const [a, b] = await pair('Zora', 'Adam');
+  a.send({ type: 'INVITE', code: b.code, mode: 'super_random' });
+  b.send({ type: 'INVITE_ANSWER', id: (await b.next('INVITE')).id, accept: true });
+  const { room } = await a.next('ROOM_READY');
+  const { ws } = await join('Zora', { authPass: a.pass }, true);
+  ws.send(JSON.stringify({ type: 'QUEUE_JOIN', room }));
+  await sleep(100);
+  ws.send(JSON.stringify({ type: 'QUEUE_LEAVE' }));
+  await sleep(100);
+  const late = await join('Adam', { authPass: b.pass }, true);
+  const got = new Promise(r => { late.ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'ERROR') r(m.code); }; });
+  late.ws.send(JSON.stringify({ type: 'QUEUE_JOIN', room }));
+  assert.equal(await got, 'ROOM_GONE');
+});
+
+test('za šifrovací bránou se limity počítají na adresu hráče, ne na bránu', async () => {
+  const get = ip => fetch(`http://127.0.0.1:${port}/leaderboard?mode=normal`, { headers: { 'X-Forwarded-For': ip } }).then(r => r.status);
+  let status = 200;
+  for (let i = 0; i < 200 && status === 200; i++) status = await get('podvrh, 203.0.113.5');
+  assert.equal(status, 429);
+  assert.equal(await get('203.0.113.6'), 200);
+});

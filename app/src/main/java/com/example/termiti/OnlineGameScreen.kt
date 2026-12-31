@@ -146,7 +146,7 @@ fun OnlineGameScreen(
             r.youWin -> SoundManager.playWin()
             else     -> SoundManager.playLose()
         }
-        PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw, gameId = r.gameId)
+        PlayerProfileManager.recordGameResult(win = r.youWin, online = !(r.friendly || vm.matchInfo.value?.friendly == true), draw = draw, gameId = r.gameId)
         vm.ackResult(r.gameId)   // až po uložení odměny: do té doby server výsledek drží
     }
 
@@ -749,8 +749,21 @@ private fun OnlineGameOverOverlay(
             }
 
             Spacer(Modifier.height(4.dp))
-            ObsButton(
-                text     = LocalStrings.current.resultPlayAgain.uppercase(),
+            val s      = LocalStrings.current
+            val code   = vm.matchInfo.value?.opponentCode ?: 0
+            val friend = FriendsLink.friends.firstOrNull { it.code == code }
+            if (vm.matchInfo.value?.friendly == true) {
+                Text(s.frUnrated, color = ObsText.copy(alpha = 0.85f), fontSize = 12.sp, textAlign = TextAlign.Center)
+                ObsButton(
+                    text     = s.frRematch.uppercase(),
+                    modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
+                    primary  = true,
+                    enabled  = friend?.status == FriendStatus.ONLINE,
+                    fontSize = 14.sp,
+                    onClick  = { friend?.let { FriendsLink.invite(it, wasSuperRandom) } }
+                )
+            } else ObsButton(
+                text     = s.resultPlayAgain.uppercase(),
                 modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
                 primary  = true,
                 fontSize = 14.sp,
@@ -759,6 +772,16 @@ private fun OnlineGameOverOverlay(
                     vm.joinQueue(superRandom = wasSuperRandom)
                 }
             )
+            if (code > 0 && friend == null && FriendsLink.connected) {
+                var asked by remember { mutableStateOf(false) }
+                ObsButton(
+                    text     = (if (asked) s.frRequestSent else s.frAdd).uppercase(),
+                    modifier = Modifier.fillMaxWidth(0.85f).height(38.dp),
+                    enabled  = !asked,
+                    fontSize = 13.sp,
+                    onClick  = { asked = true; FriendsLink.act("add", code) }
+                )
+            }
             Spacer(Modifier.height(2.dp))
             ObsButton(
                 text     = LocalStrings.current.onlineBackToLobby.uppercase(),

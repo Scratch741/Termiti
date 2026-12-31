@@ -468,6 +468,56 @@ class AppStrings(
     val profileRename: String by values
     val mpReplaced: String by values
     val mpNameNotAllowed: String by values
+    val frTitle: String by values
+    val frList: String by values
+    val frCount: String by values
+    val frMyCode: String by values
+    val frCopy: String by values
+    val frCopied: String by values
+    val frAdd: String by values
+    val frAddShort: String by values
+    val frCodeHint: String by values
+    val frRequests: String by values
+    val frNoRequests: String by values
+    val frBlocked: String by values
+    val frAccept: String by values
+    val frDecline: String by values
+    val frCancel: String by values
+    val frRemove: String by values
+    val frBlock: String by values
+    val frUnblock: String by values
+    val frMenuMsg: String by values
+    val frInvite: String by values
+    val frInviteTitle: String by values
+    val frUnrated: String by values
+    val frChallenges: String by values
+    val frWaiting: String by values
+    val frExpires: String by values
+    val frOnline: String by values
+    val frPlaying: String by values
+    val frOfflineState: String by values
+    val frSeenToday: String by values
+    val frSeenYesterday: String by values
+    val frSeenDays: String by values
+    val frSeenLong: String by values
+    val frConnecting: String by values
+    val frEmpty: String by values
+    val frOffline: String by values
+    val frSent: String by values
+    val frAdded: String by values
+    val frAlready: String by values
+    val frNotFound: String by values
+    val frSelf: String by values
+    val frFull: String by values
+    val frSlow: String by values
+    val frDeclined: String by values
+    val frExpired: String by values
+    val frBusy: String by values
+    val frGone: String by values
+    val frMaintenance: String by values
+    val frRoomGone: String by values
+    val frRematch: String by values
+    val frRequestSent: String by values
     val profileLevel: String by values             // %d
     val profileGold: String by values
     val profileGems: String by values

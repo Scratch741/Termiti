@@ -81,6 +81,7 @@ fun MenuScreen(
     onMultiplayer: () -> Unit,
     onProfile: () -> Unit,
     onShop: () -> Unit,
+    onFriends: () -> Unit,
     onSettings: () -> Unit
 ) {
     val s = LocalStrings.current
@@ -146,7 +147,19 @@ fun MenuScreen(
             IconMenuButton(imageRes = R.drawable.button_3, label = s.shop, size = iconSize,
                 overlay = { MedallionLayer(R.drawable.menu_icon_chest_open, alpha = { chestOpen() }) }, onClick = onShop)
         }
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = H * 0.04f, bottom = H * 0.03f)) {
+        // Přátelé vlevo od nastavení, v jedné lince; červený odznak = čekající žádosti
+        Row(
+            Modifier.align(Alignment.BottomEnd).padding(end = H * 0.04f, bottom = H * 0.03f),
+            horizontalArrangement = Arrangement.spacedBy(H * 0.035f), verticalAlignment = Alignment.Bottom
+        ) {
+            Box {
+                IconMenuButton(imageRes = R.drawable.button_9, label = s.frTitle, size = iconSize, onClick = onFriends)
+                val asks = FriendsLink.requests.size
+                if (asks > 0) Box(
+                    Modifier.align(Alignment.TopEnd).size(iconSize * 0.36f).background(Color(0xFFB3261E), CircleShape).border(1.dp, Color(0xFFE2BC76), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Text("$asks", color = Color.White, fontFamily = ObsNum, fontSize = (iconSize.value * 0.2f).sp, fontWeight = FontWeight.Bold) }
+            }
             IconMenuButton(imageRes = R.drawable.button_5, label = s.settings, size = iconSize,
                 overlay = { MedallionLayer(R.drawable.menu_icon_gear_disk, alpha = { if (gearTurn() in 0.001f..0.999f) 1f else 0f }, rotation = { gearTurn() * 360f }, pivotTexX = 74f, pivotTexY = 52.5f) },
                 onClick = onSettings)

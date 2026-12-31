@@ -5,31 +5,9 @@
  * Akce se posílají formuláři POST na /admin/action (viz server.js); destruktivní vyžadují potvrzení.
  */
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+const { esc, page, slab, ranking } = require('./Web');
+
 const fmt = ms => ms ? new Date(ms).toLocaleString('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-
-const STYLE = `
-  body{background:#0d0a0e;color:#ede0c4;font-family:sans-serif;padding:24px;max-width:1100px;margin:0 auto}
-  h1{color:#d4a843;letter-spacing:3px}h2{color:#3dbfad;margin-top:34px;letter-spacing:1px;font-size:16px;border-bottom:1px solid #2a2330;padding-bottom:6px}
-  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
-  th{background:#1a1320;color:#7a6e5f;font-size:11px;letter-spacing:1px;padding:6px 8px;text-align:left}
-  td{padding:6px 8px;border-bottom:1px solid #1e1a2a;vertical-align:middle}
-  tr:hover td{background:#13101a}
-  .muted{color:#7a6e5f;font-size:11px}.ok{background:#1e3a22;border:1px solid #3c7a44;padding:8px 12px;border-radius:6px}
-  .err{background:#3a1e1e;border:1px solid #7a3c3c;padding:8px 12px;border-radius:6px}
-  .on{color:#6fdc8c;font-weight:bold}.ban{color:#e06060;font-weight:bold}
-  input,button{background:#1a1320;color:#ede0c4;border:1px solid #3a3040;border-radius:5px;padding:5px 8px;font-size:12px}
-  button{cursor:pointer;border-color:#d4a84366;color:#d4a843}button.danger{border-color:#e0606066;color:#e06060}
-  form.inline{display:inline-flex;gap:4px;align-items:center;margin:0}
-  a{color:#3dbfad}.box{background:#15111a;border:1px solid #2a2330;border-radius:8px;padding:12px 14px;margin-top:10px}
-`;
-
-function page(title, body) {
-  return `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><style>${STYLE}</style></head><body>${body}</body></html>`;
-}
 
 const modeCell = m => m ? `<b>${m.rating}</b> <span class="muted">${m.wins}/${m.losses}/${m.draws} · ${m.games} her</span>` : '<span class="muted">—</span>';
 
@@ -56,7 +34,7 @@ function buildAdminHtml(d) {
       <td>
         ${ban ? '' : `<form class="inline" method="post" action="/admin/action">
           <input type="hidden" name="action" value="ban"><input type="hidden" name="deviceId" value="${esc(p.deviceId)}"><input type="hidden" name="name" value="${esc(p.name)}">
-          <input name="reason" placeholder="důvod" size="12"><input name="days" placeholder="dní (prázdné = trvale)" size="14">
+          <input name="reason" placeholder="důvod" aria-label="Důvod" size="14"><input name="days" placeholder="dní / trvale" aria-label="Počet dní, prázdné = trvale" size="10">
           <button>Ban</button></form>`}
         ${p.onlyOnline ? '' : `<form class="inline" method="post" action="/admin/action" onsubmit="return confirm('Opravdu smazat hráče ${esc(String(p.name).replace(/['"\\]/g, ''))} ze žebříčku? Jde to vrátit jen ze zálohy.')">
           <input type="hidden" name="action" value="delete"><input type="hidden" name="deviceId" value="${esc(p.deviceId)}">
@@ -69,54 +47,47 @@ function buildAdminHtml(d) {
     <td><form class="inline" method="post" action="/admin/action"><input type="hidden" name="action" value="unban"><input type="hidden" name="id" value="${esc(b.id)}"><button>Zrušit ban</button></form></td></tr>`).join('');
 
   const maint = d.maintenance
-    ? `<div class="box">Naplánovaná údržba: <b>${esc(fmt(d.maintenance.at))}</b>${d.maintenance.msg ? ' – ' + esc(d.maintenance.msg) : ''}<br>
-       Fronta se zavře: ${esc(fmt(d.closeAt))} ${d.queueClosed ? '<span class="ban">(už zavřená)</span>' : ''}
-       <form class="inline" method="post" action="/admin/action" style="margin-left:10px"><input type="hidden" name="action" value="maintcancel"><button class="danger">Zrušit údržbu</button></form></div>`
-    : '<div class="box muted">Žádná údržba naplánovaná.</div>';
+    ? `<p>Naplánovaná údržba: <b>${esc(fmt(d.maintenance.at))}</b>${d.maintenance.msg ? ' – ' + esc(d.maintenance.msg) : ''}<br>
+       Fronta se zavře: ${esc(fmt(d.closeAt))} ${d.queueClosed ? '<span class="ban">(už zavřená)</span>' : ''}</p>
+       <form class="row" method="post" action="/admin/action"><input type="hidden" name="action" value="maintcancel"><button class="danger">Zrušit údržbu</button></form>`
+    : '<p class="muted">Žádná údržba není naplánovaná.</p>';
 
-  const seasonLinks = d.seasons.map(n => `<a href="/season?n=${n}">Sezóna ${n}</a>`).join(' · ') || '<span class="muted">zatím žádná uzavřená</span>';
+  const seasonLinks = d.seasons.map(n => `<a href="/season?n=${n}">Sezóna ${n}</a>`).join(', ') || '<span class="muted">zatím žádná uzavřená</span>';
 
-  return page('Termiti – správa', `
-<h1>⚙️ Správa serveru</h1>
-<p class="muted"><a href="/">Žebříček</a> · <a href="/replays">Záznamy her</a> · <a href="/crash-logs">Pády aplikace</a> · <a href="/admin/maintenance">Údržba (JSON)</a></p>
-${d.ok ? `<p class="ok">${esc(d.ok)}</p>` : ''}${d.err ? `<p class="err">${esc(d.err)}</p>` : ''}
-
-<h2>🔧 Údržba</h2>${maint}
-<form class="inline box" method="post" action="/admin/action"><input type="hidden" name="action" value="maint">
-  Za <input name="in" size="4" value="60"> min, zpráva <input name="msg" size="40" placeholder="např. Nová verze 0.10.12"><button>Naplánovat</button>
-  <span class="muted">Fronta se zavře ${d.closeMin} min před začátkem, rozehrané hry doběhnou.</span></form>
-
-<h2>🏆 Sezóna</h2>
-<div class="box">Aktuální sezóna: <b>${d.season.current}</b>${d.season.startedAt ? ` (od ${esc(fmt(Date.parse(d.season.startedAt)))})` : ''}<br>Archiv: ${seasonLinks}</div>
-<form class="box" method="post" action="/admin/action" onsubmit="return confirm('Uzavřít sezónu ${d.season.current} a vynulovat všechny ratingy?')">
-  <input type="hidden" name="action" value="season">
-  Uzavřít sezónu ${d.season.current}: konečný žebříček se archivuje, všem hráčům se vynuluje rating a statistiky (jména zůstanou, záloha se uloží).<br>
-  Pro potvrzení napiš <b>NOVÁ SEZÓNA</b>: <input name="confirm" size="14"> <button class="danger">Začít sezónu ${d.season.current + 1}</button></form>
-
-<h2>🚫 Bany (${d.bans.length})</h2>
-${d.bans.length ? `<table><tr><th>Hráč</th><th>Důvod</th><th>Od</th><th>Do</th><th></th></tr>${banRows}</table>` : '<div class="box muted">Nikdo není zabanovaný.</div>'}
-<form class="inline box" method="post" action="/admin/action"><input type="hidden" name="action" value="ban">
-  Ban podle kódu: <input name="name" size="14" placeholder="#4821"> <input name="reason" size="16" placeholder="důvod"> <input name="days" size="8" placeholder="dní"><button>Ban</button></form>
-
-<h2>👥 Hráči (${d.players.length} v žebříčku, ${onlineList.length} online)</h2>
-<form method="get" action="/admin" class="inline"><input name="q" value="${esc(d.q || '')}" placeholder="hledat jméno, #kód nebo ID" size="30"><button>Hledat</button></form>
-<table><tr><th>Hráč</th><th>Constructed</th><th>Super náhodný</th><th>Naposledy</th><th>Akce</th></tr>${playerRows}</table>
-${rows.length > shown.length ? `<p class="muted">Zobrazeno ${shown.length} z ${rows.length} – zúž hledání.</p>` : ''}
-`);
+  return page({ title: 'správa', here: '/admin', admin: true, wide: true, body: `
+<h1>Správa serveru</h1>
+${d.ok ? `<p class="note ok">${esc(d.ok)}</p>` : ''}${d.err ? `<p class="note err">${esc(d.err)}</p>` : ''}
+${slab(`Hráči (${d.players.length} v žebříčku, ${onlineList.length} online)`, `
+  <form class="row" method="get" action="/admin"><input name="q" value="${esc(d.q || '')}" placeholder="jméno, #kód nebo ID" aria-label="Hledat hráče" size="28"><button>Hledat</button></form>
+  <div class="scroll"><table><thead><tr><th>Hráč</th><th>Constructed</th><th>Super náhodný</th><th>Naposledy</th><th>Akce</th></tr></thead><tbody>${playerRows}</tbody></table></div>
+  ${rows.length > shown.length ? `<p class="muted">Zobrazeno ${shown.length} z ${rows.length} – zúž hledání.</p>` : ''}`)}
+${slab(`Bany (${d.bans.length})`, `
+  ${d.bans.length ? `<div class="scroll"><table><thead><tr><th>Hráč</th><th>Důvod</th><th>Od</th><th>Do</th><th></th></tr></thead><tbody>${banRows}</tbody></table></div>` : '<p class="muted">Nikdo není zabanovaný.</p>'}
+  <form class="row" method="post" action="/admin/action"><input type="hidden" name="action" value="ban">
+    Ban podle kódu: <input name="name" size="8" placeholder="#4821" aria-label="Kód hráče"> <input name="reason" size="18" placeholder="důvod" aria-label="Důvod"> <input name="days" size="16" placeholder="dní / trvale" aria-label="Počet dní, prázdné = trvale"><button class="danger">Zabanovat</button></form>`)}
+<div class="cols">
+${slab('Údržba', `${maint}
+  <form class="row" method="post" action="/admin/action"><input type="hidden" name="action" value="maint">
+    Za <input name="in" size="4" value="60" aria-label="Za kolik minut"> min <input name="msg" size="26" placeholder="zpráva hráčům" aria-label="Zpráva hráčům"><button>Naplánovat</button></form>
+  <p class="muted">Fronta se zavře ${d.closeMin} min před začátkem, rozehrané hry doběhnou.</p>`)}
+${slab(`Sezóna ${d.season.current}`, `
+  <p>${d.season.startedAt ? `Běží od ${esc(fmt(Date.parse(d.season.startedAt)))}. ` : ''}Archiv: ${seasonLinks}</p>
+  <p class="muted">Uzavřením se konečný žebříček uloží do archivu a všem hráčům se vynuluje rating a statistiky. Jména zůstanou a uloží se záloha.</p>
+  <form class="row" method="post" action="/admin/action" onsubmit="return confirm('Uzavřít sezónu ${d.season.current} a vynulovat všechny ratingy?')">
+    <input type="hidden" name="action" value="season">
+    Napiš NOVÁ SEZÓNA: <input name="confirm" size="14" aria-label="Potvrzení"> <button class="danger">Začít sezónu ${d.season.current + 1}</button></form>`)}
+</div>` });
 }
 
 /** Veřejný archiv sezóny. */
-function buildSeasonHtml(s, seasons) {
-  const labels = { normal: 'Constructed', super_random: 'Super Náhodný' };
-  const links = seasons.map(n => `<a href="/season?n=${n}">Sezóna ${n}</a>`).join(' · ');
-  if (!s) return page('Termiti – sezóny', `<h1>🏆 Archiv sezón</h1><p>${links || 'Zatím žádná uzavřená sezóna.'}</p><p><a href="/">← Aktuální žebříček</a></p>`);
-  let body = `<h1>🏆 Sezóna ${s.season}</h1><p class="muted">${s.startedAt ? esc(fmt(Date.parse(s.startedAt))) + ' – ' : 'do '}${esc(fmt(Date.parse(s.endedAt)))}</p><p>${links} · <a href="/">Aktuální žebříček</a></p>`;
-  for (const [mode, list] of Object.entries(s.leaderboards || {})) {
-    if (!list.length) continue;
-    body += `<h2>${esc(labels[mode] || mode)}</h2><table><tr><th>#</th><th>Hráč</th><th>Rating</th><th>W</th><th>L</th><th>Her</th></tr>` +
-      list.slice(0, 100).map(p => `<tr><td>${p.rank}</td><td>${esc(p.name)}${p.code ? ` <span class="muted">#${p.code}</span>` : ''}</td><td><b>${p.rating}</b></td><td>${p.wins}</td><td>${p.losses}</td><td>${p.games}</td></tr>`).join('') + '</table>';
-  }
-  return page(`Termiti – sezóna ${s.season}`, body);
+function buildSeasonHtml(s, seasons, admin, avatarOf) {
+  const labels = { normal: 'Constructed', super_random: 'Super náhodný' };
+  const links = seasons.map(n => (s && n === s.season ? `<b>Sezóna ${n}</b>` : `<a href="/season?n=${n}">Sezóna ${n}</a>`)).join(' &nbsp; ');
+  if (!s) return page({ title: 'sezóny', here: '/season', admin, body: `<h1>Archiv sezón</h1>${slab('', `<p style="text-align:center">${links || 'Zatím neskončila žádná sezóna.'}</p>`)}` });
+  const lists = Object.entries(s.leaderboards || {}).filter(([, list]) => list.length);
+  return page({ title: `sezóna ${s.season}`, here: '/season', admin, body: `<h1>Sezóna ${s.season}</h1>
+<p class="status">${s.startedAt ? esc(fmt(Date.parse(s.startedAt))) + ' – ' : 'do '}${esc(fmt(Date.parse(s.endedAt)))}<br>${links}</p>
+<div class="cols">${lists.map(([mode, list]) => ranking(esc(labels[mode] || mode), list.slice(0, 100), avatarOf)).join('')}</div>` });
 }
 
 module.exports = { buildAdminHtml, buildSeasonHtml };

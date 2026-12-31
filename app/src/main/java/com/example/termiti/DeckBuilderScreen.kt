@@ -1198,7 +1198,7 @@ internal fun DeckPickerOverlay(
 
 /** Nový název balíčku nebo přezdívka hráče. Okno sedí nahoře, aby ho v poloze na šířku nezakryla klávesnice. */
 @Composable
-internal fun RenameOverlay(title: String, name: String, onSave: (String) -> Unit, onDismiss: () -> Unit, maxLength: Int = 20, valid: (String) -> Boolean = { true }) {
+internal fun RenameOverlay(title: String, name: String, onSave: (String) -> Unit, onDismiss: () -> Unit, maxLength: Int = 20, digits: Boolean = false, saveLabel: String? = null, hint: String = "", valid: (String) -> Boolean = { true }) {
     val s = LocalStrings.current
     var input by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(name, androidx.compose.ui.text.TextRange(0, name.length))) }
     val focus = remember { FocusRequester() }
@@ -1222,16 +1222,16 @@ internal fun RenameOverlay(title: String, name: String, onSave: (String) -> Unit
                     onValueChange   = { if (it.text.length <= maxLength) input = it },
                     singleLine      = true,
                     textStyle       = TextStyle(color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = if (digits) androidx.compose.ui.text.input.KeyboardType.Number else androidx.compose.ui.text.input.KeyboardType.Text),
                     keyboardActions = KeyboardActions(onDone = { if (valid(input.text)) onSave(input.text) }),
                     cursorBrush     = SolidColor(Gold),
                     modifier        = Modifier.width(230.dp).height(36.dp).focusRequester(focus),
                     decorationBox   = { inner ->
-                        Box(Modifier.fillMaxSize().forgedField().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) { inner() }
+                        Box(Modifier.fillMaxSize().forgedField().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) { if (input.text.isEmpty() && hint.isNotEmpty()) Text(hint, color = ObsTextMuted, fontSize = 12.sp, maxLines = 1); inner() }
                     }
                 )
                 ObsButton(
-                    text     = s.dbRenameSave,
+                    text     = saveLabel ?: s.dbRenameSave,
                     enabled  = valid(input.text),
                     modifier = Modifier.width(110.dp).height(36.dp),
                     primary  = true,

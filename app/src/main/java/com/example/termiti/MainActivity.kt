@@ -40,11 +40,11 @@ private enum class Screen {
     PROFILE_SETUP,
     MENU, PLAY_MENU, MODE_CONSTRUCTED, MODE_SUPER, MODE_ROGUELIKE, GAME, DECK_BUILDER, ROGUELIKE, ONLINE_MP, SETTINGS, PROFILE,
     CAMPAIGN_MAP, CAMPAIGN_LOCATION, CAMPAIGN_GAME, CAMPAIGN_RESULT, CAMPAIGN_REVIEW,
-    SHOP, LEADERBOARD;
+    SHOP, LEADERBOARD, FRIENDS;
 
     /** Stránka menu (bez běžící hry): při přechodu může chvíli zůstat vykreslená pod novou. */
     val isPage: Boolean get() = when (this) {
-        MENU, PLAY_MENU, DECK_BUILDER, ONLINE_MP, SETTINGS, PROFILE, SHOP, LEADERBOARD, CAMPAIGN_MAP, CAMPAIGN_LOCATION -> true
+        MENU, PLAY_MENU, DECK_BUILDER, ONLINE_MP, SETTINGS, PROFILE, SHOP, LEADERBOARD, FRIENDS, CAMPAIGN_MAP, CAMPAIGN_LOCATION -> true
         else -> false
     }
 }
@@ -107,6 +107,8 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch { AiSearch.bench(applicationContext, bench) }
 
         val cloudDemo = if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getIntExtra("cloudDemo", 0) else 0
+        if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getStringExtra("server")?.let { lobbyWsUrl = it }
+        val friendsDemo = if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getIntExtra("friendsDemo", 0) else 0
 
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         enableEdgeToEdge()
@@ -244,6 +246,7 @@ class MainActivity : ComponentActivity() {
                             onMultiplayer = { screen = Screen.ONLINE_MP },
                             onProfile     = { screen = Screen.PROFILE },
                             onShop        = { screen = Screen.SHOP },
+                            onFriends     = { screen = Screen.FRIENDS },
                             onSettings    = { screen = Screen.SETTINGS }
                         )
 
@@ -339,6 +342,9 @@ class MainActivity : ComponentActivity() {
                             activeDeckIndex = viewModel.activeDeckIndex.value,
                             onBack        = { screen = Screen.MENU }
                         )
+
+                        Screen.FRIENDS -> if (CloudSave.onlineAllowed) FriendsScreen(onBack = { screen = Screen.MENU })
+                                          else SignInPanel(onBack = { screen = Screen.MENU })
 
                         Screen.LEADERBOARD -> LeaderboardScreen(
                             onBack = { screen = Screen.ONLINE_MP }
@@ -503,6 +509,18 @@ class MainActivity : ComponentActivity() {
                             )
                         )
                     }
+                    // Přátelé: spojení drží, dokud je hra na obrazovce; výzva se ukáže kdekoli mimo zápas
+                    LaunchedEffect(screen, CloudSave.playerName) {
+                        if (friendsDemo > 0) return@LaunchedEffect
+                        FriendsLink.setBusy(screen == Screen.GAME || screen == Screen.CAMPAIGN_GAME || screen == Screen.ROGUELIKE)
+                        FriendsLink.refresh()
+                    }
+                    LaunchedEffect(FriendsLink.room) { if (FriendsLink.room != null) screen = Screen.ONLINE_MP }
+                    if (friendsDemo > 0) {
+                        remember { FriendsLink.demo(withInvite = friendsDemo == 2); true }
+                        FriendsScreen {}
+                    }
+                    FriendsOverlay()
                     // Toast overlay – musí být poslední, aby byl nad vším ostatním
                     RewardToastOverlay()
                   } // konec DesignFrame
@@ -519,6 +537,8 @@ class MainActivity : ComponentActivity() {
         if (now - lastMenuSync > 60_000L) { lastMenuSync = now; CloudSave.sync(this) }
     }
 
+    override fun onStart()   { super.onStart();   FriendsLink.setVisible(this, true) }
+    override fun onStop()    { super.onStop();    FriendsLink.setVisible(this, false) }
     override fun onResume()  { super.onResume();  SoundManager.resumeBackgroundMusic(); CloudSave.sync(this) }
     override fun onPause()   { super.onPause();   viewModel.snapshotOnPause(); SoundManager.pauseBackgroundMusic(); CloudSave.sync(this) }
     override fun onDestroy() { super.onDestroy(); SoundManager.stopBackgroundMusic(); SoundManager.releaseSounds() }

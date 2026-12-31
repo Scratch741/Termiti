@@ -13,7 +13,8 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 // ─── Adresa lobby serveru ─────────────────────────────────────────────────────
-private const val LOBBY_WS_URL = "ws://138.2.136.49:8765/lobby"
+/** Adresa herního serveru; testovací sestavení ji umí přepnout na server v PC (--es server ws://…). */
+internal var lobbyWsUrl = "ws://138.2.136.49:8765/lobby"
 
 private fun Throwable.czMessage(): String {
     val s = LanguageManager.currentStrings
@@ -105,7 +106,11 @@ data class OnlineMatchInfo(
     val side                  : String,  // "A" nebo "B"
     val mode                  : String   = "normal",
     val myStats               : OnlineModeStats? = null,   // skóre v daném módu (VS intro)
-    val opponentStats         : OnlineModeStats? = null
+    val opponentStats         : OnlineModeStats? = null,
+    /** Kód soupeře pro přidání do přátel; 0 = server ho neposlal. */
+    val opponentCode          : Int      = 0,
+    /** Výzva mezi přáteli: bez ratingu, odměna jako za hru proti AI. */
+    val friendly              : Boolean  = false
 )
 
 // ─── Odložená surovina přijatá ze serveru ────────────────────────────────────
@@ -220,7 +225,8 @@ data class OnlineGameResult(
     /** Poražený se po výpadku spojení nevrátil. */
     val away      : Boolean = false,
     /** Číslo hry; starší server ho neposílá (null) – pak se výsledek nepotvrzuje. */
-    val gameId    : String? = null
+    val gameId    : String? = null,
+    val friendly  : Boolean = false
 )
 
 // ─── ViewModel ────────────────────────────────────────────────────────────────
@@ -442,17 +448,19 @@ class OnlineLobbyViewModel(
         dial()
     }
 
-    /** Propustka od serveru po ověření účtu (WELCOME) – pro návrat po výpadku, kód od Googlu platí jen jednou. */
-    @Volatile private var authPass: String? = null
-    @Volatile private var authCode: String? = null
+    /** Prokázání účtu pro právě otevírané spojení (viz [ServerAuth]). */
+    @Volatile private var auth: Map<String, String> = emptyMap()
+    /** Místnost z přijaté výzvy, do které čekáme na přítele; null = běžná fronta. */
+    private var friendRoom: String? = null
 
     /** Otevře spojení; bez propustky si nejdřív řekne Googlu o kód. */
     private fun dial() {
         val gen = connectionGeneration
         viewModelScope.launch {
-            authCode = if (CloudSave.enabled && authPass == null) CloudSave.serverCode() else null
+            val fields = ServerAuth.fields()
             if (gen != connectionGeneration) return@launch
-            ws = httpClient.newWebSocket(Request.Builder().url(LOBBY_WS_URL).build(), GameListener(gen))
+            auth = fields
+            ws = httpClient.newWebSocket(Request.Builder().url(lobbyWsUrl).build(), GameListener(gen))
         }
     }
 
@@ -468,13 +476,21 @@ class OnlineLobbyViewModel(
     /** Brána zvolená v síni soubojů (true = Super náhodný); drží se i po zápase. */
     val lobbySuperRandom = mutableStateOf(false)
 
-    fun joinQueue(superRandom: Boolean = false) {
+    /** Vejde do zápasu z přijaté výzvy; soupeř tam přijde stejně. */
+    fun joinRoom(room: FriendRoom) {
+        lobbySuperRandom.value = room.superRandom
+        joinQueue(room.superRandom, room.id)
+    }
+
+    fun joinQueue(superRandom: Boolean = false, room: String? = null) {
         errorMsg.value = ""
+        friendRoom = room
         if (superRandom) {
             // Super náhodný mód: žádný vlastní balíček, speciální fronta
             val json = JSONObject().apply {
                 put("type", "QUEUE_JOIN")
                 put("mode", "super_random")
+                room?.let { put("room", it) }
             }
             ws?.send(json.toString())
             isSuperRandom.value = true
@@ -492,6 +508,7 @@ class OnlineLobbyViewModel(
         }
         val json = JSONObject().apply {
             put("type", "QUEUE_JOIN")
+            room?.let { put("room", it) }
             if (deckIds != null) {
                 val arr = JSONArray()
                 deckIds.forEach { arr.put(it) }
@@ -537,7 +554,6 @@ class OnlineLobbyViewModel(
 
     fun disconnect() {
         closeSocket()
-        authPass = null   // příště se ověří znovu – hráč mohl změnit účet
         lobbyRetry = false; requeue = null; lostInGame = false
         ws = null
         // Zruš i naplánovaný reconnect – jinak by se appka z menu sama připojila zpátky
@@ -849,8 +865,7 @@ class OnlineLobbyViewModel(
                 put("level",            PlayerProfileManager.profile?.level  ?: 1)
                 put("activeAbilities",  abilitiesArr)
                 put("deviceId",         deviceId)
-                authPass?.let { put("authPass", it) }
-                authCode?.let { put("authCode", it) }
+                auth.forEach { (k, v) -> put(k, v) }
             }.toString())
         }
 
@@ -897,7 +912,7 @@ class OnlineLobbyViewModel(
                 scheduleReconnect()
             }
             OnlinePhase.LOBBY, OnlinePhase.QUEUING -> {
-                requeue = if (phase.value == OnlinePhase.QUEUING) isSuperRandom.value else null
+                requeue = if (phase.value == OnlinePhase.QUEUING && friendRoom == null) isSuperRandom.value else null
                 reconnectUntil = now + LOBBY_RETRY_MS
                 reopenLobby(300L)
             }
@@ -1057,7 +1072,7 @@ class OnlineLobbyViewModel(
             when (json.optString("type")) {
 
                 "WELCOME" -> {
-                    json.optString("auth").takeIf { it.isNotEmpty() }?.let { authPass = it }
+                    ServerAuth.remember(json)
                     val code = json.optInt("code", 0)
                     PlayerProfileManager.profile?.let { if (code > 0 && it.code != code) PlayerProfileManager.save(it.copy(code = code)) }
                     maintenanceAt.value = 0L   // platný plán server pošle hned po WELCOME (MAINTENANCE)
@@ -1178,7 +1193,9 @@ class OnlineLobbyViewModel(
                         side                 = json.optString("side", "A"),
                         mode                 = json.optString("mode", "normal"),
                         myStats              = json.parseModeStats("myStats"),
-                        opponentStats        = json.parseModeStats("opponentStats")
+                        opponentStats        = json.parseModeStats("opponentStats"),
+                        opponentCode         = json.optInt("opponentCode"),
+                        friendly             = json.optBoolean("friendly")
                     )
                     // Log nového zápasu začíná pasivními schopnostmi obou stran – stejně jako
                     // offline (GameViewModel.logStartAbilities): ikona, název a popis každé z nich.
@@ -1552,7 +1569,8 @@ class OnlineLobbyViewModel(
                         winnerName = json.optString("winnerName").takeIf { it.isNotEmpty() },
                         youWin     = json.optBoolean("youWin", false),
                         away       = json.optString("reason") == "AWAY",
-                        gameId     = json.optString("gameId").takeIf { it.isNotEmpty() }
+                        gameId     = json.optString("gameId").takeIf { it.isNotEmpty() },
+                        friendly   = json.optBoolean("friendly")
                     )
                     // Rating změna: server posílá ratingChange (+25/-15/0) a newRating
                     if (!json.isNull("ratingChange")) ratingChange.value = json.optInt("ratingChange", 0)
@@ -1773,8 +1791,9 @@ class OnlineLobbyViewModel(
                         return@launch
                     }
                     val msg = if (json.optString("code") == "NAME_NOT_ALLOWED") LanguageManager.currentStrings.mpNameNotAllowed
+                              else if (json.optString("code") == "ROOM_GONE") LanguageManager.currentStrings.frRoomGone
                               else json.optString("msg", "Chyba serveru")
-                    if (json.optString("code").startsWith("AUTH_")) authPass = null   // „Zkusit znovu“ si řekne o nový kód
+                    if (json.optString("code").startsWith("AUTH_")) ServerAuth.forget()   // „Zkusit znovu“ si řekne o nový kód
                     errorMsg.value = msg
                     lobbyRetry = false; requeue = null
                     if (isReconnecting.value) {
@@ -1789,9 +1808,7 @@ class OnlineLobbyViewModel(
                         // Server odmítl vstup do fronty (např. neplatný balíček) → zpět do lobby s důvodem
                         OnlinePhase.QUEUING -> {
                             isSuperRandom.value = false
-                            phase.value     = OnlinePhase.LOBBY
-                            statusMsg.value = msg
-                            errorMsg.value  = ""
+                            phase.value     = OnlinePhase.LOBBY   // důvod ukáže lobby (errorMsg)
                         }
                         OnlinePhase.GAME_MULLIGAN,
                         OnlinePhase.GAME_PLAYING -> {
@@ -2118,13 +2135,7 @@ class OnlineLobbyViewModel(
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            val prefs    = context.getSharedPreferences("termiti_prefs", android.content.Context.MODE_PRIVATE)
-            val deviceId = prefs.getString("device_id", null) ?: run {
-                val newId = java.util.UUID.randomUUID().toString()
-                prefs.edit().putString("device_id", newId).apply()
-                newId
-            }
-            return OnlineLobbyViewModel(allCards, deviceId) as T
+            return OnlineLobbyViewModel(allCards, onlineDeviceId(context)) as T
         }
     }
 }

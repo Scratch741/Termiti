@@ -11,6 +11,14 @@
  *   { type:"QUEUE_JOIN" }
  *   { type:"QUEUE_LEAVE" }
  *   { type:"PING" }
+ *   { type:"QUEUE_JOIN", room:"..." }  – vstup do zápasu z přijaté výzvy
+ *
+ * ── Přátelé (druhé spojení, viz „Přátelé a výzvy“) ──────────────────────────
+ *   → FRIENDS_JOIN {name, avatar, level, deviceId, authCode?|authPass?}, FRIENDS_STATUS {busy},
+ *     FRIEND {action:"add"|"accept"|"decline"|"remove"|"block"|"unblock", code}, INVITE {code, mode},
+ *     INVITE_CANCEL {id}, INVITE_ANSWER {id, accept}
+ *   ← FRIENDS_OK {auth}, FRIENDS {code, friends, requests, blocked}, FRIEND_NOTE {note}, INVITE_SENT, INVITE,
+ *     INVITE_END {id?, reason}, ROOM_READY {room, mode}
  *
  * Server → Klient:
  *   { type:"WELCOME",           online:N, queue:N, ratings:{...}, season:N, auth?:"...", code?:N (pevný kód hráče) }
@@ -53,15 +61,24 @@ const { GameSession } = require('./game/GameSession');
 const { validateDeckIds } = require('./game/cards');
 const { ratingSystem } = require('./game/RatingSystem');
 const { cleanupOldLogs } = require('./game/GameLogger');
-const { parseReplay, listReplays, buildListHtml, buildViewerHtml, isFinished, publicReplay } = require('./game/ReplayViewer');
+const { parseReplay, listReplays, replayTable, buildListHtml, buildViewerHtml, isFinished, publicReplay } = require('./game/ReplayViewer');
 const adminStore = require('./game/AdminStore');
 const googleAuth = require('./game/GoogleAuth');
 const playerBook = require('./game/Players');
+const friends = require('./game/Friends');
 const { buildAdminHtml, buildSeasonHtml } = require('./game/AdminPage');
+const { esc, page, slab, ranking } = require('./game/Web');
 
 // Smaž staré logy při startu + jednou denně
 cleanupOldLogs();
 setInterval(cleanupOldLogs, 24 * 60 * 60 * 1000);
+
+/** Adresa hráče. Šifrovaná spojení předává Caddy z tohoto stroje (tls.sh) a adresu píše do hlavičky; jinému ji nevěříme. */
+function clientIp(req) {
+  const ip = req.socket.remoteAddress || '?';
+  if (!/^(::ffff:)?127\.|^::1$/.test(ip)) return ip;
+  return String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || ip;
+}
 
 const PORT = Number(process.env.PORT) || 8765;   // PORT nastavuje jen zátěžový test (loadtest.js)
 const PATH = '/lobby';
@@ -174,7 +191,7 @@ function handleHttp(req, res) {
     // Ochrana: klient může být upravený, takže limit musí držet server – nejvýš
     // LB_PER_IP dotazů za minutu z jedné adresy, a hotová odpověď se 5 s drží v paměti
     // (řazení všech hráčů se tak nedělá při každém dotazu).
-    const ip = req.socket.remoteAddress || '?';
+    const ip = clientIp(req);
     if (!leaderboardAllowed(ip)) {
       res.writeHead(429, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end('{"error":"too many requests"}');
@@ -218,6 +235,17 @@ function handleHttp(req, res) {
       maintenanceAt: maintenance ? maintenance.at : 0,
       queueClosed:  queueClosed(),
     }));
+    return;
+  }
+
+  // ── GET /web/<soubor> → obrázky a písmo stránek serveru ─────────────────
+  if (path.startsWith('/web/')) {
+    const name = nodePath.basename(path);
+    const full = nodePath.join(__dirname, 'web', name);
+    if (!/^\w+\.(webp|ttf)$/.test(name) || !fs.existsSync(full)) { res.writeHead(404); res.end('not found'); return; }
+    res.setHeader('Content-Type', name.endsWith('.ttf') ? 'font/ttf' : 'image/webp');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    fs.createReadStream(full).pipe(res);
     return;
   }
 
@@ -268,7 +296,7 @@ function handleHttp(req, res) {
   if (path === '/season') {
     const n = parseInt(url.searchParams.get('n') || '', 10);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(buildSeasonHtml(Number.isInteger(n) ? adminStore.readSeason(n) : null, adminStore.listSeasons()));
+    res.end(buildSeasonHtml(Number.isInteger(n) ? adminStore.readSeason(n) : null, adminStore.listSeasons(), isAdmin(req, url), avatarOfCode));
     return;
   }
 
@@ -340,7 +368,7 @@ function handleHttp(req, res) {
   if (path === '/crash-report' && req.method === 'POST') {
     // Endpoint je veřejný a bez přihlášení → omez, kolik toho jedna adresa smí poslat,
     // a kolik hlášení se celkem drží na disku (jinak jím šel zaplnit disk).
-    const ip = req.socket.remoteAddress || '?';
+    const ip = clientIp(req);
     if (!crashReportAllowed(ip)) {
       res.writeHead(429);
       res.end('{"error":"too many reports"}');
@@ -387,42 +415,14 @@ function handleHttp(req, res) {
     const rows = files.map(f => {
       let info = {};
       try { info = JSON.parse(fs.readFileSync(nodePath.join(CRASH_LOG_DIR, f), 'utf8')); } catch (_) {}
-      const isCrash = f.startsWith('crash_');
-      const color   = isCrash ? '#bf2d2d' : '#d4a843';
-      const badge   = isCrash ? '💥 CRASH' : '⚠️ warn';
-      return `<tr>
-        <td style="color:${color};font-weight:bold">${badge}</td>
-        <td>${esc(info.timestamp || f)}</td>
-        <td>${esc(info.version || '?')}</td>
-        <td>${esc(info.device || '?')}</td>
-        <td>${esc(info.screen || '?')}</td>
-        <td>${esc(info.lastAction || '?')}</td>
-        <td><a href="/crash-log?id=${encodeURIComponent(f)}" style="color:#3dbfad">detail</a></td>
-      </tr>`;
+      return `<tr><td class="${f.startsWith('crash_') ? 'ban">Pád' : 'muted">Varování'}</td><td>${esc(info.timestamp || f)}</td><td>${esc(info.version || '?')}</td>
+        <td>${esc(info.device || '?')}</td><td>${esc(info.screen || '?')}</td><td>${esc(info.lastAction || '?')}</td>
+        <td><a href="/crash-log?id=${encodeURIComponent(f)}">Podrobnosti</a></td></tr>`;
     }).join('');
-    const html = `<!DOCTYPE html><html lang="cs"><head>
-      <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-      <title>Termiti – Crash Logy</title>
-      <style>
-        body{background:#0d0a0e;color:#ede0c4;font-family:monospace;padding:24px;max-width:1100px;margin:0 auto}
-        h1{color:#d4a843;letter-spacing:3px}
-        table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
-        th{background:#1a1320;color:#7a6e5f;padding:6px 10px;text-align:left;letter-spacing:1px}
-        td{padding:6px 10px;border-bottom:1px solid #1e1a2a;vertical-align:top}
-        tr:hover td{background:#13101a}
-        a{color:#3dbfad}
-        .empty{color:#7a6e5f;margin-top:32px}
-      </style></head><body>
-      <h1>🪲 TERMITI – CRASH LOGY</h1>
-      <p style="color:#7a6e5f">${files.length} záznam(ů) | <a href="/">← Žebříček</a></p>
-      ${files.length === 0 ? '<p class="empty">Žádné crash logy.</p>' : `
-      <table>
-        <tr><th>Typ</th><th>Čas</th><th>Verze</th><th>Zařízení</th><th>Obrazovka</th><th>Poslední akce</th><th></th></tr>
-        ${rows}
-      </table>`}
-      </body></html>`;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(html);
+    res.end(page({ title: 'pády aplikace', here: '/crash-logs', admin: true, wide: true, body: `<h1>Pády aplikace</h1>${slab('', files.length
+      ? `<div class="scroll"><table><thead><tr><th>Typ</th><th>Čas</th><th>Verze</th><th>Zařízení</th><th>Obrazovka</th><th>Poslední akce</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : '<p class="muted">Žádné hlášení.</p>')}` }));
     return;
   }
 
@@ -437,34 +437,12 @@ function handleHttp(req, res) {
     }
     let report = {};
     try { report = JSON.parse(fs.readFileSync(filepath, 'utf8')); } catch (_) {}
-    const stack = esc(report.stacktrace || '(žádný stacktrace)').replace(/\n/g, '<br>').replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
-    const html = `<!DOCTYPE html><html lang="cs"><head>
-      <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-      <title>Crash – ${esc(filename)}</title>
-      <style>
-        body{background:#0d0a0e;color:#ede0c4;font-family:monospace;padding:24px;max-width:900px;margin:0 auto}
-        h1{color:#bf2d2d;letter-spacing:2px}
-        .meta{background:#1a1320;border:1px solid #2a2030;border-radius:8px;padding:16px;margin:16px 0}
-        .meta b{color:#d4a843}
-        .stack{background:#0a080d;border:1px solid #2a2030;border-radius:8px;padding:16px;font-size:12px;line-height:1.6;overflow-x:auto;color:#ede0c4}
-        a{color:#3dbfad}
-      </style></head><body>
-      <h1>🪲 ${report.type === 'non_fatal' ? '⚠️ NON-FATAL' : '💥 CRASH'}</h1>
-      <p><a href="/crash-logs">← Zpět na seznam</a></p>
-      <div class="meta">
-        <b>Čas:</b> ${esc(report.timestamp || '?')}<br>
-        <b>Verze:</b> ${esc(report.version || '?')} (build ${esc(String(report.versionCode || '?'))})<br>
-        <b>Zařízení:</b> ${esc(report.device || '?')}<br>
-        <b>Android:</b> ${esc(report.android || '?')}<br>
-        <b>Vlákno:</b> ${esc(report.thread || '?')}<br>
-        <b>Obrazovka:</b> ${esc(report.screen || '?')}<br>
-        <b>Poslední akce:</b> ${esc(report.lastAction || '?')}
-        ${report.tag ? `<br><b>Tag:</b> ${esc(report.tag)} — ${esc(report.message || '')}` : ''}
-      </div>
-      <div class="stack">${stack}</div>
-      </body></html>`;
+    const facts = [['Čas', report.timestamp], ['Verze', `${report.version || '?'} (${report.versionCode || '?'})`], ['Zařízení', report.device], ['Android', report.android],
+      ['Vlákno', report.thread], ['Obrazovka', report.screen], ['Poslední akce', report.lastAction], ...(report.tag ? [['Kde', `${report.tag}: ${report.message || ''}`]] : [])];
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(html);
+    res.end(page({ title: 'hlášení', here: '/crash-logs', admin: true, body: `<h1>${report.type === 'non_fatal' ? 'Varování' : 'Pád aplikace'}</h1>
+      ${slab('', `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || '?')}</dd>`).join('')}</dl>`)}
+      ${slab('Výpis chyby', `<pre>${esc(report.stacktrace || '(bez výpisu)')}</pre>`)}<p><a href="/crash-logs">Zpět na seznam</a></p>` }));
     return;
   }
 
@@ -472,88 +450,15 @@ function handleHttp(req, res) {
   if (path === '/' || path === '/stats') {
     const admin  = isAdmin(req, url);
     if (admin) rememberAdmin(res, url);   // /?key=<klíč> je přihlašovací odkaz ze setup.sh
-    const modes  = ['normal', 'super_random'];
-    const labels = { normal: 'Constructed', super_random: 'Super Náhodný' };
-    let rows = '';
-    for (const mode of modes) {
-      const players = ratingSystem.getLeaderboard(mode, 50);
-      if (players.length === 0) continue;
-      rows += `<h2>${labels[mode] || mode}</h2><table>
-        <tr><th>#</th><th>Hráč</th><th>⭐ Rating</th><th>W</th><th>L</th><th>%</th></tr>`;
-      for (const p of players) {
-        const wr = p.games > 0 ? Math.round((p.wins / p.games) * 100) : 0;
-        rows += `<tr><td>${p.rank}</td><td>${esc(p.name)}${p.code ? ` <span class="ts">#${p.code}</span>` : ''}</td>
-          <td><b>${p.rating}</b></td><td>${p.wins}</td><td>${p.losses}</td><td>${wr}%</td></tr>`;
-      }
-      rows += '</table>';
-    }
     // Poslední hry (a tím jejich ID) vidí jen správce; žebříček je veřejný
-    const recentReplays = admin ? listReplays().slice(0, 5) : [];
-    const replayRows = recentReplays.map(r => {
-      const winnerStr = r.winner === 'A' ? '🏆 ' + esc(r.nameA)
-                      : r.winner === 'B' ? '🏆 ' + esc(r.nameB)
-                      : r.winner === 'DRAW' ? '🤝 Remíza' : '—';
-      const dur = r.durationSec
-        ? Math.floor(r.durationSec/60) + ':' + String(r.durationSec%60).padStart(2,'0') : '?';
-      return `<tr>
-        <td class="ts">${esc(r.date)}</td>
-        <td><b>${esc(r.nameA)}</b> <span style="color:#7a6e5f">vs</span> <b>${esc(r.nameB)}</b></td>
-        <td>${winnerStr}</td>
-        <td class="ts">${dur}</td>
-        <td><a class="rlink" href="/replay?id=${esc(r.gameId)}">▶ Přehrát</a></td>
-      </tr>`;
-    }).join('');
-
-    const html = `<!DOCTYPE html><html lang="cs"><head>
-      <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-      <title>Termiti – Žebříček</title>
-      <style>
-        body{background:#0d0a0e;color:#ede0c4;font-family:sans-serif;padding:24px;max-width:900px;margin:0 auto}
-        h1{color:#d4a843;letter-spacing:3px}h2{color:#3dbfad;margin-top:32px;letter-spacing:1px;font-size:15px}
-        table{width:100%;border-collapse:collapse;margin-top:8px}
-        th{background:#1a1320;color:#7a6e5f;font-size:11px;letter-spacing:1px;padding:6px 10px;text-align:left}
-        td{padding:6px 10px;border-bottom:1px solid #1e1a2a}
-        tr:hover td{background:#13101a}
-        td:nth-child(3){color:#d4a843;font-weight:bold}
-        .badge{background:#3dbfad22;border:1px solid #3dbfad55;color:#3dbfad;padding:2px 8px;border-radius:4px;font-size:12px}
-        .ts{color:#7a6e5f;font-size:11px}
-        .nav{display:flex;gap:8px;margin:14px 0 24px}
-        .btn{display:inline-block;padding:7px 16px;border-radius:6px;font-size:13px;text-decoration:none;
-             border:1px solid;transition:background .15s;cursor:pointer}
-        .btn-teal{background:#3dbfad22;border-color:#3dbfad55;color:#3dbfad}
-        .btn-teal:hover{background:#3dbfad44}
-        .btn-gold{background:#d4a84322;border-color:#d4a84355;color:#d4a843}
-        .btn-gold:hover{background:#d4a84344}
-        .btn-muted{background:#1a1320;border-color:#2a2430;color:#7a6e5f}
-        .btn-muted:hover{background:#2a2430;color:#ede0c4}
-        .rlink{color:#3dbfad;text-decoration:none;font-size:12px}
-        .rlink:hover{text-decoration:underline}
-        .more{display:inline-block;margin-top:8px;font-size:12px;color:#3dbfad;text-decoration:none}
-        .more:hover{text-decoration:underline}
-      </style></head><body>
-      <h1>🏆 TERMITI</h1>
-      <div class="nav">
-        <a class="btn btn-gold" href="/">🏆 Žebříček</a>
-        <a class="btn btn-teal" href="/replays">🎬 Replaye</a>
-        <a class="btn btn-muted" href="/crash-logs">🐛 Crash logy</a>
-        <a class="btn btn-teal" href="/season">📜 Sezóny</a>
-        ${admin ? '<a class="btn btn-gold" href="/admin">⚙️ Správa</a>' : ''}
-      </div>
-      <p><span class="badge">🟢 ${players ? players.size : 0} online</span></p>
-      ${replayRows ? `
-        <h2>🎬 Poslední hry</h2>
-        <table>
-          <tr><th>Datum</th><th>Hráči</th><th>Výsledek</th><th>Délka</th><th></th></tr>
-          ${replayRows}
-        </table>
-        <a class="more" href="/replays">Zobrazit všechny replaye →</a>
-      ` : ''}
-      <h2>📊 Žebříček</h2>
-      ${rows || '<p>Žádná data.</p>'}
-      <p class="ts" style="margin-top:16px">Aktualizováno: ${new Date().toLocaleString('cs-CZ', { timeZone: 'Europe/Prague' })}</p>
-      </body></html>`;
+    const recent = admin ? listReplays().slice(0, 5) : [];
+    const online = new Set([...players.values()].map(p => p.deviceId || p.id)).size;
+    const word = online === 1 ? 'hráč' : online >= 2 && online <= 4 ? 'hráči' : 'hráčů';
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(html);
+    res.end(page({ title: 'žebříček', here: '/', admin, body: `<h1>Žebříček sezóny ${adminStore.currentSeason().current}</h1>
+      <p class="status"><span class="${online ? 'on' : 'muted'}">Online ${online} ${word}</span></p>
+      <div class="cols">${ranking('Constructed', ratingSystem.getLeaderboard('normal', 50), avatarOfCode)}${ranking('Super náhodný', ratingSystem.getLeaderboard('super_random', 50), avatarOfCode)}</div>
+      ${recent.length ? slab('Poslední hry', replayTable(recent) + '<p><a href="/replays">Všechny záznamy</a></p>') : ''}` }));
     return;
   }
 
@@ -561,9 +466,8 @@ function handleHttp(req, res) {
   res.end('Not found');
 }
 
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+/** Obrázek hráče pro žebříček na webu. */
+const avatarOfCode = code => { const id = code && playerBook.idOfCode(code); return id ? playerBook.infoOf(id).avatar : ''; };
 
 // ── Správcovské stránky (seznam her, crash logy) ──────────────────────────────
 // Klíč: ADMIN_KEY z prostředí, jinak data/admin_key.txt – při prvním startu se vygeneruje
@@ -618,11 +522,11 @@ const wss = new WebSocket.Server({ server: httpServer, path: PATH, maxPayload: 1
 // ── Limity proti přetížení a botům (hodnoty jdou přepsat proměnnými prostředí) ──
 // MAX_PLAYERS: zátěžový test na serveru (2 vCPU, 1 GB, bez swapu) zvládl 1000 hráčů,
 // 500 nechává rezervu na paměť a na omezený trvalý výkon malého cloudového stroje.
-const MAX_PLAYERS          = Number(process.env.MAX_PLAYERS)          || 500;
+const MAX_PLAYERS          = Number(process.env.MAX_PLAYERS)          || 1000;   // spojení; hráč má až dvě
 // Limity na IP jsou volnější, než by stačilo jednomu hráči: mobilní operátoři schovávají
 // mnoho zákazníků za jednu veřejnou adresu (CGNAT), takže z jedné IP můžou hrát i cizí lidé.
-const MAX_CONN_PER_IP      = Number(process.env.MAX_CONN_PER_IP)      || 10;  // současně z jedné IP
-const MAX_NEW_CONN_PER_MIN = Number(process.env.MAX_NEW_CONN_PER_MIN) || 30;  // nových za minutu z jedné IP
+const MAX_CONN_PER_IP      = Number(process.env.MAX_CONN_PER_IP)      || 20;  // současně z jedné IP (hráč má dvě: lobby a přátele)
+const MAX_NEW_CONN_PER_MIN = Number(process.env.MAX_NEW_CONN_PER_MIN) || 60;  // nových za minutu z jedné IP
 const JOIN_TIMEOUT_MS      = Number(process.env.JOIN_TIMEOUT_MS)      || 10_000; // spojení bez JOIN se zavře
 
 const connsPerIp   = new Map();   // ip → počet otevřených spojení
@@ -728,6 +632,7 @@ function adminAction(f) {
       if (p.inQueue) removeFromQueue(ws);
       if (!p.gameId) send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(ban) });
     }
+    for (const [id, w] of watchers) if (adminStore.findBan(id, '') === ban) { send(w, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(ban) }); w.close(1000); }
     broadcastCount();
     log('ADMIN', `Ban: ${ban.name || '-'} / ${ban.deviceId || '-'} (${ban.until ? 'do ' + new Date(ban.until).toISOString() : 'trvale'}) ${ban.reason}`);
     return `Hráč ${ban.name || ban.deviceId} zabanován.`;
@@ -835,11 +740,172 @@ function removeFromQueue(ws) {
   if (si !== -1) superQueue.splice(si, 1);
   const p = players.get(ws);
   if (p) p.inQueue = false;
+  if (p?.room) leaveRoom(p);
 }
 
 function log(tag, msg) {
   const ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
   console.log(`[${ts}] [${tag}] ${msg}`);
+}
+
+// ── Přátelé a výzvy ───────────────────────────────────────────────────────────
+// Seznam přátel má vlastní spojení (FRIENDS_JOIN), otevřené po celou dobu, co je hra na obrazovce –
+// výzva tak dojde i do menu. Zápas samotný běží v běžném lobby spojení: po přijetí výzvy dostanou oba
+// ROOM_READY s číslem místnosti a vstoupí do ní zprávou QUEUE_JOIN { room }.
+
+const watchers = new Map();   // ID účtu → spojení se seznamem přátel (ws.busy = hraje offline)
+const invites  = new Map();   // id výzvy → { from, to, mode, timer }
+const rooms    = new Map();   // id místnosti → { ids: [A, B], mode, waiting: Map<ID, ws>, timer }
+const INVITE_MS = 30_000, ROOM_MS = 45_000;
+
+const lobbyOf = id => { for (const p of players.values()) if (p.deviceId === id) return p; return null; };
+function statusOf(id) {
+  const p = lobbyOf(id), w = watchers.get(id);
+  if (p?.gameId || disconnectedPlayers.has(id)) return 'playing';
+  if (w) return w.busy ? 'playing' : 'online';
+  return p ? 'online' : 'offline';
+}
+const sendList = id => { const w = watchers.get(id); if (w) send(w, { type: 'FRIENDS', code: playerBook.codeOf(id), ...friends.listFor(id, statusOf) }); };
+
+// Změny se sbírají: při startu zápasu se jich sejde několik naráz
+const dirty = new Set();
+let dirtyTimer = null;
+function refreshList(id) {
+  if (!id || !watchers.has(id)) return;
+  dirty.add(id);
+  if (!dirtyTimer) dirtyTimer = setTimeout(() => { dirtyTimer = null; const ids = [...dirty]; dirty.clear(); ids.forEach(sendList); }, 250);
+}
+function statusChanged(id) { if (id) for (const f of friends.friendsOf(id)) refreshList(f); }
+
+function endInvite(id, reason) {
+  const i = invites.get(id);
+  if (!i) return;
+  clearTimeout(i.timer);
+  invites.delete(id);
+  for (const who of [i.from, i.to]) { const w = watchers.get(who); if (w) send(w, { type: 'INVITE_END', id, reason }); }
+}
+/** Hráč odešel, začal hrát nebo přestal být přítelem: jeho výzvy neplatí. */
+function dropInvites(id, reason) { for (const [k, i] of [...invites]) if (i.from === id || i.to === id) endInvite(k, reason); }
+
+function closeRoom(id, tell) {
+  const r = rooms.get(id);
+  if (!r) return;
+  clearTimeout(r.timer);
+  rooms.delete(id);
+  for (const ws of r.waiting.values()) {
+    const p = players.get(ws);
+    if (p) { p.inQueue = false; p.room = null; }
+    if (tell) send(ws, { type: 'ERROR', code: 'ROOM_GONE', msg: 'Soupeř do zápasu nepřišel.' });
+  }
+}
+function leaveRoom(p) {
+  const id = p.room;
+  p.room = null;
+  const r = rooms.get(id);
+  if (r) { r.waiting.delete(p.deviceId); closeRoom(id, true); }
+}
+function enterRoom(ws, player, id) {
+  const r = rooms.get(id);
+  if (!r || !r.ids.includes(player.deviceId)) { send(ws, { type: 'ERROR', code: 'ROOM_GONE', msg: 'Výzva už neplatí.' }); return; }
+  player.inQueue = true;
+  player.room = id;
+  r.waiting.set(player.deviceId, ws);
+  send(ws, { type: 'QUEUE_OK' });
+  if (r.waiting.size < 2) return;
+  const pair = [...r.waiting.values()];
+  if (Math.random() < 0.5) pair.reverse();   // strana A začíná
+  closeRoom(id, false);
+  startMatch(pair[0], pair[1], r.mode, true);
+}
+
+function friendsLeft(ws) {
+  if (watchers.get(ws.friendId) !== ws) return;
+  watchers.delete(ws.friendId);
+  playerBook.seen(ws.friendId);
+  dropInvites(ws.friendId, 'OFFLINE');
+  statusChanged(ws.friendId);
+}
+
+/** Zprávy ze spojení přátel. */
+function friendsMessage(ws, msg) {
+  const me = ws.friendId;
+  switch (msg.type) {
+    case 'PING': send(ws, { type: 'PONG' }); return;
+    case 'FRIENDS_STATUS':
+      if (ws.busy === (msg.busy === true)) return;
+      ws.busy = msg.busy === true;
+      if (ws.busy) dropInvites(me, 'BUSY');
+      statusChanged(me);
+      return;
+    case 'FRIEND': {
+      // Hádání cizích kódů a zahlcování žádostmi
+      const now = Date.now();
+      ws.friendActs = (ws.friendActs || []).filter(t => now - t < 60_000);
+      if (ws.friendActs.length >= 20) { send(ws, { type: 'FRIEND_NOTE', note: 'SLOW' }); return; }
+      ws.friendActs.push(now);
+      const code = String(msg.code ?? '');
+      const { note, touched } = friends.act(me, String(msg.action), code);
+      if (note === 'REMOVED' || note === 'BLOCKED') {
+        const other = playerBook.idOfCode(code);
+        for (const [k, i] of [...invites]) if ([i.from, i.to].includes(me) && [i.from, i.to].includes(other)) endInvite(k, 'CANCELLED');
+      }
+      send(ws, { type: 'FRIEND_NOTE', note, action: String(msg.action) });
+      touched.forEach(refreshList);
+      return;
+    }
+    case 'INVITE': {
+      const to = playerBook.idOfCode(msg.code);
+      const no = reason => send(ws, { type: 'INVITE_END', reason });
+      if (!to || !friends.areFriends(me, to)) return no('OFFLINE');
+      if (queueClosed()) return no('MAINTENANCE');
+      if (statusOf(me) !== 'online' || lobbyOf(me)?.inQueue) return no('BUSY');
+      const w = watchers.get(to), there = statusOf(to);
+      if (!w || there === 'offline') return no('OFFLINE');
+      if (there !== 'online' || lobbyOf(to)?.inQueue || [...invites.values()].some(i => i.to === to || i.from === to)) return no('BUSY');
+      for (const [k, i] of [...invites]) if (i.from === me) endInvite(k, 'CANCELLED');
+      const id = uuidv4(), mode = msg.mode === 'super_random' ? 'super_random' : 'normal';
+      invites.set(id, { from: me, to, mode, timer: setTimeout(() => endInvite(id, 'EXPIRED'), INVITE_MS) });
+      const card = x => ({ code: playerBook.codeOf(x), ...playerBook.infoOf(x), lastSeen: undefined });
+      send(ws, { type: 'INVITE_SENT', id, to: card(to), mode, ttlMs: INVITE_MS });
+      send(w,  { type: 'INVITE', id, from: card(me), mode, ttlMs: INVITE_MS });
+      return;
+    }
+    case 'INVITE_CANCEL': { const i = invites.get(msg.id); if (i?.from === me) endInvite(msg.id, 'CANCELLED'); return; }
+    case 'INVITE_ANSWER': {
+      const i = invites.get(msg.id);
+      if (!i || i.to !== me) { send(ws, { type: 'INVITE_END', id: msg.id, reason: 'EXPIRED' }); return; }
+      if (msg.accept !== true) { endInvite(msg.id, 'DECLINED'); return; }
+      if (statusOf(i.from) !== 'online' || statusOf(me) !== 'online') { endInvite(msg.id, 'BUSY'); return; }
+      clearTimeout(i.timer);
+      invites.delete(msg.id);
+      const room = uuidv4();
+      rooms.set(room, { ids: [i.from, i.to], mode: i.mode, waiting: new Map(), timer: setTimeout(() => closeRoom(room, true), ROOM_MS) });
+      for (const x of [i.from, i.to]) { const w = watchers.get(x); if (w) send(w, { type: 'ROOM_READY', id: msg.id, room, mode: i.mode }); }
+      log('INVITE', `Výzva přijata, místnost ${room} [${i.mode}]`);
+      return;
+    }
+  }
+}
+
+/** Ověřený účet otevřel spojení přátel. */
+function friendsJoin(ws, id, msg) {
+  const ban = adminStore.findBan(id, '');
+  if (ban) { send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(ban) }); return; }
+  const name = [...String(msg.name ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim()].slice(0, 20).join('');
+  playerBook.ensureCode(id);
+  playerBook.seen(id, {
+    name: name.length >= 2 && playerBook.nameAllowed(name) ? name : null,
+    avatar: /^player_icon_\d{1,2}$/.test(msg.avatar) ? msg.avatar : null,
+    level: Math.max(1, Math.min(9999, parseInt(msg.level) || 1)),
+  });
+  const old = watchers.get(id);
+  ws.friendId = id;
+  ws.busy = msg.busy === true;
+  watchers.set(id, ws);
+  if (old && old !== ws) old.close(1000);   // jiný telefon se stejným účtem, nebo mrtvé spojení
+  send(ws, { type: 'FRIENDS_OK', auth: googleAuth.issuePass(id) ?? undefined });
+  sendList(id);
+  statusChanged(id);
 }
 
 // ── Matchmaking ───────────────────────────────────────────────────────────────
@@ -880,75 +946,85 @@ function tryMatchFromQueue(q, mode) {
     if (!aOk) { q.unshift(wsB); if (pB) pB.inQueue = true; continue; }
     if (!bOk) { q.unshift(wsA); if (pA) pA.inQueue = true; continue; }
 
-    pA.inQueue = false;
-    pB.inQueue = false;
-
-    const gameId = uuidv4();
-    log('MATCH', `${pA.name} vs ${pB.name} | game ${gameId} [${mode}]`);
-
-    pA.gameId = gameId; pB.gameId = gameId;
-    pA.side   = 'A';    pB.side   = 'B';
-
-    const ratingA = pA.deviceId ? ratingSystem.getRating(pA.deviceId, mode) : null;
-    const ratingB = pB.deviceId ? ratingSystem.getRating(pB.deviceId, mode) : null;
-
-    // Skóre v daném módu (výhry/prohry/remízy) – pro VS intro tabulku
-    const packStats = (deviceId) => {
-      const m = deviceId ? (ratingSystem.getStats(deviceId)?.modes?.[mode] ?? null) : null;
-      return m ? { wins: m.wins || 0, losses: m.losses || 0, draws: m.draws || 0, games: m.games || 0 } : null;
-    };
-    const statsA = packStats(pA.deviceId);
-    const statsB = packStats(pB.deviceId);
-
-    // Pozadí bojiště – vybráno jednou serverem, posláno oběma, aby ho měli stejné.
-    const background = pickBattleBackground();
-
-    const foundA = { type: 'MATCH_FOUND', gameId, opponentName: pB.name, opponentAvatar: pB.avatar ?? '👺', opponentCardBackSkin: pB.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pB.castleSkin ?? 'castle_player', opponentWallSkin: pB.wallSkin ?? 'wall_player', opponentBannerSkin: pB.bannerSkin ?? null, opponentLevel: pB.level ?? 1, opponentRating: ratingB, myRating: ratingA, myStats: statsA, opponentStats: statsB, opponentActiveAbilities: pB.activeAbilities ?? [], side: 'A', mode, background };
-    const foundB = { type: 'MATCH_FOUND', gameId, opponentName: pA.name, opponentAvatar: pA.avatar ?? '👺', opponentCardBackSkin: pA.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pA.castleSkin ?? 'castle_player', opponentWallSkin: pA.wallSkin ?? 'wall_player', opponentBannerSkin: pA.bannerSkin ?? null, opponentLevel: pA.level ?? 1, opponentRating: ratingA, myRating: ratingB, myStats: statsB, opponentStats: statsA, opponentActiveAbilities: pA.activeAbilities ?? [], side: 'B', mode, background };
-    send(wsA, foundA);
-    send(wsB, foundB);
-
-    const onGameEnd = (gid) => {
-      // Konec hry, který odpojenému hráči nedošel → schovat do jeho návratu
-      const ended = games.get(gid);
-      for (const s of ['A', 'B'])
-        if (ended && ended.deviceId[s] && ended.leftSide !== s && ended.finalMsgs)
-          pendingResults.set(ended.deviceId[s], { gameId: gid, match: ended.matchInfo?.[s], msgs: ended.finalMsgs[s], undelivered: ended.undelivered[s], at: Date.now() });
-      // Vyčisti přes přímou WS referenci (standard)
-      if (players.get(wsA)) { players.get(wsA).gameId = null; players.get(wsA).side = null; }
-      if (players.get(wsB)) { players.get(wsB).gameId = null; players.get(wsB).side = null; }
-      // Záchrana: pokud hráč reconnectoval s novou WS, stará reference je mrtvá →
-      // projdeme všechny hráče a vymažeme gameId pro ty, kteří patřili do téhle hry.
-      for (const [, p] of players) {
-        if (p.gameId === gid) { p.gameId = null; p.side = null; }
-      }
-      games.delete(gid);
-      for (const [n, d] of disconnectedPlayers) if (d.gameId === gid) disconnectedPlayers.delete(n);
-      log('GAME', `Session ${gid} ukončena a uvolněna`);
-      broadcastCount();
-    };
-
-    const session = new GameSession(gameId, wsA, pA.name, wsB, pB.name, pA.deckIds, pB.deckIds, onGameEnd, mode,
-      pA.activeAbilities || [], pB.activeAbilities || [], pA.deviceId || null, pB.deviceId || null,
-      pA.castleSkin || 'castle_player', pA.wallSkin || 'wall_player',
-      pB.castleSkin || 'castle_player', pB.wallSkin || 'wall_player', background);
-    session.bannerSkin = { A: pA.bannerSkin ?? null, B: pB.bannerSkin ?? null };   // prapory do GAME_STATE (obnova po restartu appky)
-    session.matchInfo = { A: foundA, B: foundB };   // pro návrat do hry (i po restartu appky), viz resumeGame
-    games.set(gameId, session);
-    try {
-      session.start();
-    } catch (err) {
-      log('ERR', `session.start() selhalo pro game ${gameId}: ${err.message}`);
-      log('ERR', err.stack);
-      send(wsA, { type: 'GAME_ERROR', msg: 'Chyba při spouštění hry. Zkus to znovu.' });
-      send(wsB, { type: 'GAME_ERROR', msg: 'Chyba při spouštění hry. Zkus to znovu.' });
-      games.delete(gameId);
-      pA.gameId = null; pA.side = null;
-      pB.gameId = null; pB.side = null;
-    }
-
-    broadcastCount();
+    startMatch(wsA, wsB, mode);
   }
+}
+
+/** Začne zápas dvou připojených hráčů; [friendly] = výzva mezi přáteli, bez ratingu. */
+function startMatch(wsA, wsB, mode, friendly = false) {
+  const pA = players.get(wsA);
+  const pB = players.get(wsB);
+  pA.inQueue = false;
+  pB.inQueue = false;
+
+  const gameId = uuidv4();
+  log('MATCH', `${pA.name} vs ${pB.name} | game ${gameId} [${mode}]`);
+
+  pA.gameId = gameId; pB.gameId = gameId;
+  pA.side   = 'A';    pB.side   = 'B';
+
+  const ratingA = pA.deviceId ? ratingSystem.getRating(pA.deviceId, mode) : null;
+  const ratingB = pB.deviceId ? ratingSystem.getRating(pB.deviceId, mode) : null;
+
+  // Skóre v daném módu (výhry/prohry/remízy) – pro VS intro tabulku
+  const packStats = (deviceId) => {
+    const m = deviceId ? (ratingSystem.getStats(deviceId)?.modes?.[mode] ?? null) : null;
+    return m ? { wins: m.wins || 0, losses: m.losses || 0, draws: m.draws || 0, games: m.games || 0 } : null;
+  };
+  const statsA = packStats(pA.deviceId);
+  const statsB = packStats(pB.deviceId);
+
+  // Pozadí bojiště – vybráno jednou serverem, posláno oběma, aby ho měli stejné.
+  const background = pickBattleBackground();
+
+  const foundA = { type: 'MATCH_FOUND', gameId, opponentName: pB.name, opponentAvatar: pB.avatar ?? '👺', opponentCardBackSkin: pB.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pB.castleSkin ?? 'castle_player', opponentWallSkin: pB.wallSkin ?? 'wall_player', opponentBannerSkin: pB.bannerSkin ?? null, opponentLevel: pB.level ?? 1, opponentRating: ratingB, myRating: ratingA, myStats: statsA, opponentStats: statsB, opponentActiveAbilities: pB.activeAbilities ?? [], side: 'A', mode, background, friendly: friendly || undefined, opponentCode: playerBook.codeOf(pB.deviceId) ?? undefined };
+  const foundB = { type: 'MATCH_FOUND', gameId, opponentName: pA.name, opponentAvatar: pA.avatar ?? '👺', opponentCardBackSkin: pA.cardBackSkin ?? 'card_back_frame', opponentCastleSkin: pA.castleSkin ?? 'castle_player', opponentWallSkin: pA.wallSkin ?? 'wall_player', opponentBannerSkin: pA.bannerSkin ?? null, opponentLevel: pA.level ?? 1, opponentRating: ratingA, myRating: ratingB, myStats: statsB, opponentStats: statsA, opponentActiveAbilities: pA.activeAbilities ?? [], side: 'B', mode, background, friendly: friendly || undefined, opponentCode: playerBook.codeOf(pA.deviceId) ?? undefined };
+  send(wsA, foundA);
+  send(wsB, foundB);
+
+  const onGameEnd = (gid) => {
+    // Konec hry, který odpojenému hráči nedošel → schovat do jeho návratu
+    const ended = games.get(gid);
+    for (const s of ['A', 'B'])
+      if (ended && ended.deviceId[s] && ended.leftSide !== s && ended.finalMsgs)
+        pendingResults.set(ended.deviceId[s], { gameId: gid, match: ended.matchInfo?.[s], msgs: ended.finalMsgs[s], undelivered: ended.undelivered[s], at: Date.now() });
+    // Vyčisti přes přímou WS referenci (standard)
+    if (players.get(wsA)) { players.get(wsA).gameId = null; players.get(wsA).side = null; }
+    if (players.get(wsB)) { players.get(wsB).gameId = null; players.get(wsB).side = null; }
+    // Záchrana: pokud hráč reconnectoval s novou WS, stará reference je mrtvá →
+    // projdeme všechny hráče a vymažeme gameId pro ty, kteří patřili do téhle hry.
+    for (const [, p] of players) {
+      if (p.gameId === gid) { p.gameId = null; p.side = null; }
+    }
+    if (ended) for (const s of ['A', 'B']) statusChanged(ended.deviceId[s]);
+    games.delete(gid);
+    for (const [n, d] of disconnectedPlayers) if (d.gameId === gid) disconnectedPlayers.delete(n);
+    log('GAME', `Session ${gid} ukončena a uvolněna`);
+    broadcastCount();
+  };
+
+  const session = new GameSession(gameId, wsA, pA.name, wsB, pB.name, pA.deckIds, pB.deckIds, onGameEnd, mode,
+    pA.activeAbilities || [], pB.activeAbilities || [], pA.deviceId || null, pB.deviceId || null,
+    pA.castleSkin || 'castle_player', pA.wallSkin || 'wall_player',
+    pB.castleSkin || 'castle_player', pB.wallSkin || 'wall_player', background);
+  session.bannerSkin = { A: pA.bannerSkin ?? null, B: pB.bannerSkin ?? null };   // prapory do GAME_STATE (obnova po restartu appky)
+  session.matchInfo = { A: foundA, B: foundB };   // pro návrat do hry (i po restartu appky), viz resumeGame
+  session.friendly = friendly;
+  games.set(gameId, session);
+  for (const p of [pA, pB]) { dropInvites(p.deviceId, 'BUSY'); statusChanged(p.deviceId); }
+  try {
+    session.start();
+  } catch (err) {
+    log('ERR', `session.start() selhalo pro game ${gameId}: ${err.message}`);
+    log('ERR', err.stack);
+    send(wsA, { type: 'GAME_ERROR', msg: 'Chyba při spouštění hry. Zkus to znovu.' });
+    send(wsB, { type: 'GAME_ERROR', msg: 'Chyba při spouštění hry. Zkus to znovu.' });
+    games.delete(gameId);
+    pA.gameId = null; pA.side = null;
+    pB.gameId = null; pB.side = null;
+  }
+
+  broadcastCount();
 }
 
 /** Ratingy a sezona do WELCOME – i při návratu rovnou do hry, jinak by po ní v lobby chyběly. */
@@ -992,7 +1068,7 @@ wss.on('connection', (ws, req) => {
     return;
   }
 
-  const ip = req.socket.remoteAddress;
+  const ip = clientIp(req);
 
   // ── Limity připojení ─────────────────────────────────────────────────────
   // wss.clients už obsahuje i toto nové spojení
@@ -1023,7 +1099,7 @@ wss.on('connection', (ws, req) => {
   });
   // Spojení, které se do JOIN_TIMEOUT_MS nepřihlásí (JOIN), jen drží místo → zavřít
   const joinTimer = setTimeout(() => {
-    if (!players.has(ws)) { log('LIMIT', `Spojení z ${ip} bez JOIN – zavírám`); ws.terminate(); }
+    if (!players.has(ws) && !ws.friendId) { log('LIMIT', `Spojení z ${ip} bez JOIN – zavírám`); ws.terminate(); }
   }, JOIN_TIMEOUT_MS);
   ws.on('close', () => clearTimeout(joinTimer));
 
@@ -1038,7 +1114,32 @@ wss.on('connection', (ws, req) => {
   const MSG_LIMIT  = 30;   // max zpráv za okno
   const MSG_WINDOW = 1000; // ms
 
+  /** true = účet už známe. Jinak ho ověří u Googlu a zprávu pak pošle znovu. */
+  let raw0 = null;
+  function withAccount(msg) {
+    if (ws.account) return true;
+    if (ws.identifying) return false;
+    ws.authTries = (ws.authTries || 0) + 1;
+    if (ws.authTries > 5) { ws.terminate(); return false; }   // každý pokus je dotaz na Google
+    const raw = raw0;
+    const sent = String(msg.deviceId ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 64);
+    ws.identifying = true;
+    googleAuth.identify(msg, googleAuth.isAccount(sent) ? '' : sent).then(who => {
+      ws.identifying = false;
+      if (ws.readyState !== WebSocket.OPEN) return;
+      if (!who.id) {
+        log('JOIN', `Odmítnut (${who.code})`);
+        send(ws, { type: 'ERROR', code: who.code, msg: who.msg });
+        return;
+      }
+      ws.account = who.id;
+      ws.emit('message', raw, false);
+    }).catch(e => { ws.identifying = false; log('ERR', `Ověření účtu: ${e.message}`); });
+    return false;
+  }
+
   ws.on('message', (raw) => {
+    raw0 = raw;
     // Zkontroluj velikost zprávy
     if (raw.length > 8192) {
       log('RATELIMIT', `Příliš velká zpráva (${raw.length} B) od ${ip}`);
@@ -1066,9 +1167,19 @@ wss.on('connection', (ws, req) => {
     // výjimku a bez záchytu shodilo celý server.
     if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return;
 
+    if (ws.friendId) { friendsMessage(ws, msg); return; }
     const player = players.get(ws);
 
     switch (msg.type) {
+      // ── Spojení pro seznam přátel (vedle lobby) ──────────────────────────────
+      case 'FRIENDS_JOIN': {
+        if (player) return;
+        if (!googleAuth.enabled) { send(ws, { type: 'ERROR', code: 'FRIENDS_OFF', msg: 'Přátelé potřebují ověřené účty.' }); return; }
+        if (!withAccount(msg)) return;
+        friendsJoin(ws, ws.account, msg);
+        break;
+      }
+
 
       // ── Registrace hráče ─────────────────────────────────────────────────────
       case 'JOIN': {
@@ -1094,24 +1205,7 @@ wss.on('connection', (ws, req) => {
         const sentId   = String(msg.deviceId ?? '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 64);
         const phoneId  = googleAuth.isAccount(sentId) ? '' : sentId;   // za účet se zařízení vydávat nesmí
         // Kdo to je, řekne Google. Ověření chvíli trvá; pak se tahle zpráva zpracuje znovu už s účtem.
-        if (googleAuth.enabled && !ws.account) {
-          if (ws.identifying) return;
-          ws.authTries = (ws.authTries || 0) + 1;
-          if (ws.authTries > 5) { ws.terminate(); return; }   // každý pokus je dotaz na Google
-          ws.identifying = true;
-          googleAuth.identify(msg, phoneId).then(who => {
-            ws.identifying = false;
-            if (ws.readyState !== WebSocket.OPEN) return;
-            if (!who.id) {
-              log('JOIN', `Odmítnut (${who.code})`);
-              send(ws, { type: 'ERROR', code: who.code, msg: who.msg });
-              return;
-            }
-            ws.account = who.id;
-            ws.emit('message', raw, false);
-          }).catch(e => { ws.identifying = false; log('ERR', `Ověření účtu: ${e.message}`); });
-          return;
-        }
+        if (googleAuth.enabled && !withAccount(msg)) return;
         const deviceId = ws.account || phoneId;   // klíč hráče: ověřený účet, bez ověřování zařízení
         if (!name) {
           send(ws, { type: 'ERROR', msg: 'Přezdívka nesmí být prázdná' });
@@ -1237,6 +1331,7 @@ wss.on('connection', (ws, req) => {
         if (googleAuth.isAccount(deviceId)) ratingSystem.moveToAccount(phoneId, deviceId);   // hodnocení z doby před účty
         if (googleAuth.enabled) playerBook.ensureCode(deviceId);
         ratingSystem.rename(deviceId, name);
+        playerBook.seen(deviceId, { name, avatar: /^player_icon_/.test(avatar) ? avatar : null, level });
         players.set(ws, { id: uuidv4(), name, avatar, cardBackSkin, castleSkin, wallSkin, bannerSkin, level, deviceId, activeAbilities, inQueue: false, gameId: null, side: null });
         log('JOIN', `${name} (online: ${players.size})`);
 
@@ -1262,9 +1357,16 @@ wss.on('connection', (ws, req) => {
         const qBan = adminStore.findBan(player.deviceId, player.name);
         if (qBan) { send(ws, { type: 'ERROR', code: 'BANNED', msg: adminStore.banText(qBan) }); return; }
 
-        const mode = msg.mode === 'super_random' ? 'super_random' : 'normal';
+        // Výzva: režim určuje místnost, ne zpráva
+        const room = msg.room ? rooms.get(String(msg.room)) : null;
+        if (msg.room && !room) { send(ws, { type: 'ERROR', code: 'ROOM_GONE', msg: 'Výzva už neplatí.' }); return; }
+        const mode = (room ? room.mode : msg.mode) === 'super_random' ? 'super_random' : 'normal';
 
-        if (mode === 'super_random') {
+        if (room && mode === 'super_random') {
+          player.deckIds = null;
+          enterRoom(ws, player, String(msg.room));
+          return;
+        } else if (mode === 'super_random') {
           // Super náhodný: ignoruj vlastní balíček, speciální fronta
           player.deckIds = null;
           player.inQueue = true;
@@ -1283,6 +1385,7 @@ wss.on('connection', (ws, req) => {
             return;
           }
           player.deckIds = deckIds;
+          if (room) { enterRoom(ws, player, String(msg.room)); return; }
           player.inQueue = true;
           queue.push(ws);
           log('QUEUE', `${player.name} čeká (${queue.length} ve frontě)${player.deckIds ? ' [vlastní balíček]' : ''}`);
@@ -1364,6 +1467,7 @@ wss.on('connection', (ws, req) => {
   });
 
   ws.on('close', (code) => {
+    if (ws.friendId) friendsLeft(ws);
     const player = players.get(ws);
     if (player) {
       removeFromQueue(ws);
@@ -1398,6 +1502,8 @@ wss.on('connection', (ws, req) => {
       }
 
       players.delete(ws);
+      playerBook.seen(player.deviceId);
+      statusChanged(player.deviceId);
       log('-', `${player.name} odpojen (kód ${code}) | online: ${players.size}`);
       broadcastCount();
     }

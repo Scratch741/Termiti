@@ -4110,3 +4110,23 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 - Old improper names show as "Hráč" in the leaderboard. 5 new server tests (63 in total). See [[systems/online-accounts]].
 - The filter also uses whole words from `server/game/bad_words.txt` (LDNOOBW cs + en, CC BY 4.0, about 390 entries after leaving out common words).
 - Proposal only, not in the game: friends list and match invitation (`design/pratele/navrh.html`). Decided with the user: friends by code, chat later and only after an encrypted connection.
+
+## [2026-12-31] feature | Friends list and unrated match invitations (0.12.8)
+- Server: `game/Friends.js` (`data/friends.json`), last seen name/avatar/level in `data/players.json`, second WebSocket per player for presence and invitations, rooms for accepted invitations, `friendly` matches without rating. 5 new tests (68 in total). See [[systems/friends]].
+- App: `Friends.kt` (`FriendsLink`, `ServerAuth`), `FriendsScreen.kt`, buttons in the duel hall and on the result panel, invitation dialog over any screen outside a match.
+- Own decision: a friendly match pays the offline reward, so friends cannot farm the online one.
+- Whole path checked on the tablet against a local copy of the server with a robot friend: request, decline, add by code, invitation, friendly match, reward, rematch. Test build can use another server: `--es server ws://127.0.0.1:8799/lobby` with `adb reverse`.
+
+## [2026-12-31] infra | Encrypted connection prepared
+- Address `darkmage-game.duckdns.org` (DuckDNS, points to the game server). `server/tls.sh <domain>` installs Caddy (automatic certificate) in front of port 8765, which stays open for older app versions.
+- Server takes the player address from `X-Forwarded-For` only for connections from its own machine, otherwise the per-address limits would count everybody behind Caddy as one. Limit of connections raised to 1000 (two per player). 1 new test (69 in total).
+- Next: open ports 80 and 443 at the hosting, run the script, then switch the four addresses in the app to `https`/`wss` and forbid cleartext.
+
+## [2026-12-31] feature | Friends button in the main menu, Goblin Lapka picture
+- Medallion `button_9` (handshake, made by Astra from the gear button) left of Settings, badge with the number of waiting requests; opens `Screen.FRIENDS` (sign-in panel when the player is not signed in).
+- `sc_u_gob_looter_2`: hands with five fingers, two whole spoons instead of the merged ones (Astra + one spoon turned by hand).
+- Test builds (`.debug`) have no Google sign-in button: Play Games works only for the package from Google Play.
+
+## [2026-12-31] ui | Web pages of the server, Militia faces
+- New shared look `server/game/Web.js` (`page`, `slab`, `ranking`); textures, avatars and font in `server/web/`, served at `/web/<file>`, copied by `setup.sh`. Used by the leaderboard, seasons, admin, replay list and crash reports; the replay viewer uses the same colours and icons. No emoji.
+- `sc_domobrana_1`, `sc_domobrana_nedam`: the man now looks like his portrait (Astra edit); texts `gob_guard` before + scene 1 adjusted to the stern face.

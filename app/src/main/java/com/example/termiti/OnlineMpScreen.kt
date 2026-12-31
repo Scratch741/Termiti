@@ -61,6 +61,7 @@ fun OnlineMpScreen(
     val phase by vm.phase
     // Žebříček se kreslí uvnitř lobby – spojení se serverem při jeho prohlížení zůstává.
     var showLeaderboard by rememberSaveable { mutableStateOf(false) }
+    var showFriends     by rememberSaveable { mutableStateOf(false) }
 
     // Odpojit WS vždy, když OnlineMpScreen opustí composici (navigace do menu,
     // sleep/wake s jiným screenem atd.). Bez toho by ViewModel
@@ -92,15 +93,29 @@ fun OnlineMpScreen(
         }
     }
 
+    // Přijatá výzva: jakmile jsme v lobby (s vybraným balíčkem – viz výš), rovnou do místnosti
+    val room = FriendsLink.room
+    LaunchedEffect(room, phase) {
+        if (room == null) return@LaunchedEffect
+        showFriends = false; showLeaderboard = false
+        when (phase) {
+            OnlinePhase.LOBBY     -> { FriendsLink.roomTaken(); vm.joinRoom(room) }
+            OnlinePhase.GAME_OVER -> vm.returnToLobby()
+            OnlinePhase.ERROR     -> FriendsLink.roomTaken()
+            else                  -> {}
+        }
+    }
+
     // Síň soubojů: lobby, hledání a nalezení soupeře jsou jedna scéna. Server pošle mulligan hned po
     // nalezení, proto se scéna „nalezen“ dohraje ještě přes něj a teprve pak naváže úvod „versus“.
     var hall by remember { mutableStateOf(false) }
     SideEffect { if (phase == OnlinePhase.QUEUING) hall = true else if (phase == OnlinePhase.LOBBY || phase == OnlinePhase.GAME_OVER) hall = false }
     val foundScene = hall && phase == OnlinePhase.GAME_MULLIGAN
-    if (!showLeaderboard && (phase == OnlinePhase.LOBBY || phase == OnlinePhase.QUEUING || foundScene)) {
+    if (!showLeaderboard && !showFriends && (phase == OnlinePhase.LOBBY || phase == OnlinePhase.QUEUING || foundScene)) {
         DuelHall(
             vm, decks, allCards, queuing = phase == OnlinePhase.QUEUING, found = foundScene,
-            onFoundShown = { hall = false }, onBack = { vm.disconnect(); onBack() }, onLeaderboard = { showLeaderboard = true }
+            onFoundShown = { hall = false }, onBack = { vm.disconnect(); onBack() }, onLeaderboard = { showLeaderboard = true },
+            onFriends = { showFriends = true }
         )
         return
     }
@@ -110,6 +125,11 @@ fun OnlineMpScreen(
         phase == OnlinePhase.GAME_PLAYING  ||
         phase == OnlinePhase.GAME_OVER) {
         OnlineGameScreen(vm = vm, onBack = { vm.disconnect(); onBack() })
+        return
+    }
+
+    if (showFriends && phase == OnlinePhase.LOBBY) {
+        FriendsScreen(onBack = { showFriends = false })
         return
     }
 

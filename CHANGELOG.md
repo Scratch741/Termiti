@@ -19,6 +19,21 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.8] – 2026-12-31
+
+### Přidáno
+- **Přátelé.** Tlačítko v síni soubojů otevře seznam přátel: kdo je online, kdo právě hraje a kdy tu byl kdo naposledy. Přítele přidáš jeho kódem, nebo po zápase tlačítkem na výsledku; druhý hráč to musí potvrdit. Přítele jde odebrat nebo zablokovat.
+- **Výzvy.** Přítele, který je online, můžeš vyzvat na zápas (Constructed i Super náhodný). Výzva mu dojde i do hlavního menu a platí 30 sekund. Přátelský zápas nemění rating a odměna je stejná jako za hru proti AI. Po zápase jde soupeře vyzvat znovu.
+- Server: `server/game/Friends.js` a druhé spojení pro seznam přátel (zprávy `FRIENDS_JOIN`, `FRIEND`, `INVITE`…). Vyžaduje nasazení serveru.
+- Hlavní menu: tlačítko **Přátelé** vlevo od Nastavení, červený odznak ukazuje počet žádostí.
+- Kampaň, vylekaný Goblin Lapka: opravené ruce (pět prstů) a lžíce ve vzduchu.
+- Kampaň, Domobrana: klidnější uvěřitelný obličej v obou obrazech, stejný jako na portrétu, a k němu upravené věty.
+- Stránky serveru (žebříček, sezóny, správa, záznamy her, pády) mají vzhled hry: rámy, písmo a obrázky hráčů. Fungují i na mobilu.
+- Server: `server/tls.sh` zapne šifrované připojení (Caddy, adresa `darkmage-game.duckdns.org`). Hra zatím používá starou adresu.
+
+### Opraveno
+- Když server odmítne vstup do fronty (třeba kvůli balíčku), síň soubojů ukáže důvod.
+
 ## [0.12.7] – 2026-12-31
 
 ### Přidáno
