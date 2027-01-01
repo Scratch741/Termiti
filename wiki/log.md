@@ -4154,3 +4154,7 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 - Folder `/opt/darkmage-server`, service `darkmage-lobby`, temporary folder `/tmp/darkmage`. `setup.sh` moves the old `/opt/termiti-server` (data, keys, logs) and removes the old service by itself; it refuses to run when both folders exist.
 - Unchanged: GitHub repository name, local project folder, Kotlin namespace, admin cookie.
 - `setup.sh` no longer prints the admin key, only the command that shows it.
+
+## [2027-01-01] fix | ws 8.23.4, backups running
+- `ws` raised to ^8.23.4 (four remote DoS advisories up to 8.23.3). `setup.sh` installs it because the old version no longer matches `package.json`.
+- Both servers renamed; the backup server copies data and watches the main one, ntfy messages arrive. Real failover not rehearsed yet.

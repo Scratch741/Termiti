@@ -22,6 +22,9 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ### Změněno
 - Server: složka `/opt/darkmage-server` a služba `darkmage-lobby` místo starého názvu Termiti; `setup.sh` data přesune sám.
 
+### Opraveno
+- Server: knihovna `ws` 8.23.4 opravuje chyby, přes které šel server na dálku shodit.
+
 ## [0.12.9] – 2027-01-01
 
 ### Přidáno
