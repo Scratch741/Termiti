@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
         CardRepository.init(this)
         PlayerProfileManager.init(this)
         CampaignManager.init(this)
+        PlayerProfileManager.dropLockedLooks()
         QuestManager.init(this)
         LanguageManager.init(this)
         RogueSaveManager.init(this)
@@ -108,6 +109,8 @@ class MainActivity : ComponentActivity() {
 
         val cloudDemo = if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getIntExtra("cloudDemo", 0) else 0
         if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getStringExtra("server")?.let { lobbyWsUrl = it }
+        // adb shell am start -n …/.MainActivity --ez zaklad true
+        if (BuildConfig.APPLICATION_ID.endsWith(".debug") && intent.getBooleanExtra("zaklad", false)) viewModel.addStarterDeck()
         val friendsDemo = if (BuildConfig.APPLICATION_ID.endsWith(".debug")) intent.getIntExtra("friendsDemo", 0) else 0
 
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -521,10 +524,18 @@ class MainActivity : ComponentActivity() {
                     }
                     LaunchedEffect(FriendsLink.room) { if (FriendsLink.room != null) screen = Screen.ONLINE_MP }
                     if (friendsDemo > 0) {
-                        remember { FriendsLink.demo(withInvite = friendsDemo == 2); true }
-                        if (friendsDemo < 3) FriendsScreen {}   // 3 = jen odznaky v menu
+                        remember { FriendsLink.demo(withInvite = friendsDemo == 2, withBubbles = friendsDemo == 4); true }
+                        if (friendsDemo < 3) FriendsScreen {}   // 3 = jen odznaky v menu, 4 = bubliny se zprávami
                     }
-                    FriendsOverlay()
+                    // Balíček jde změnit přímo ve výzvě; v Multiplayeru platí ten, který je vybraný v síni
+                    val decks = viewModel.decks
+                    val inHall = screen == Screen.ONLINE_MP && onlineLobbyVm.selectedDeckIndex.value >= 0
+                    val deckIdx = (if (inHall) onlineLobbyVm.selectedDeckIndex.value else viewModel.activeDeckIndex.value)
+                        .takeIf { decks.getOrNull(it)?.isValid == true } ?: decks.indexOfFirst { it.isValid }
+                    FriendsOverlay(DeckChoice(decks, deckIdx) { i ->
+                        viewModel.setActiveDeck(i)
+                        if (inHall) onlineLobbyVm.setDeckChoice(i, decks[i].cardIdList())
+                    })
                     // Toast overlay – musí být poslední, aby byl nad vším ostatním
                     RewardToastOverlay()
                   } // konec DesignFrame

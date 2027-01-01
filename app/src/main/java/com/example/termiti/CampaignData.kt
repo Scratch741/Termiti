@@ -75,8 +75,8 @@ data class CampaignOpponent(
     /** Nástup před bojem ([BossIntro]): bossové lokací a všichni v Gehenně. */
     val hasIntro: Boolean get() = isBoss || id.startsWith("geh_") || id.startsWith("sin_")
     /** Příběh před bojem a po výhře; null = soupeř příběh nemá (soupeř roguelike). */
-    val storyBefore: String? get() = LanguageManager.campaignStory(id)?.before?.ifBlank { null }
-    val storyAfter: String? get() = LanguageManager.campaignStory(id)?.after?.ifBlank { null }
+    val storyBefore: String? get() = LanguageManager.campaignStory(id)?.before?.ifBlank { null }?.withPlayerName()
+    val storyAfter: String? get() = LanguageManager.campaignStory(id)?.after?.ifBlank { null }?.withPlayerName()
     /**
      * Portrét soupeře do hry (horní lišta, log, záznam hry). [avatar] bývá jen emoji nebo
      * sdílená ikona (player_icon_10), skutečný obrázek soupeře je [cardArt]. Výjimka: samostatný
@@ -574,7 +574,7 @@ object CampaignData {
                     rewardGold = 240
                 )
             ).map { when (it.id) {
-                "dra_werewolf" -> it.copy(aiCastleSkin = "castle_player_33", aiWallSkin = "wall_player26", aiCardBackSkin = "card_back_vlk", aiBannerSkin = "banner_wolf")
+                "dra_werewolf" -> it.copy(aiCastleSkin = "castle_player_33", aiWallSkin = "wall_player26", aiCardBackSkin = "card_back_mesic", aiBannerSkin = "banner_wolf")
                 else -> it.copy(aiCastleSkin = "castle_player_3", aiWallSkin = "wall_player2", aiCardBackSkin = "card_back_frame", aiBannerSkin = "banner_eye")
             } }
         ),

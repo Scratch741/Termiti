@@ -64,10 +64,14 @@ internal fun CutsceneDebugScreen(onClose: () -> Unit) {
     val go = { n: Int -> i = Math.floorMod(n, shots.size); prefs.edit().putString("shot", shots[i].label).apply() }
     val shot = shots[i]
     Box(Modifier.fillMaxSize()) {
-        key(i) {
+        // Stránky se stejným obrazem za sebou jsou jedna scéna: mění se jen text, přiblížení běží dál
+        val same = { a: Int, b: Int -> shots[a].page?.art != null && shots[a].page?.art == shots[b].page?.art && shots[a].title == shots[b].title && shots[a].comic == shots[b].comic }
+        val first = generateSequence(i) { n -> (n - 1).takeIf { it >= 0 && same(it, n) } }.last()
+        val end = generateSequence(i) { n -> (n + 1).takeIf { it < shots.size && same(it, n) } }.last()
+        key(first) {
             val next = { go(i + 1) }
             val card = shot.card
-            if (shot.page != null) CampaignStoryScreen(shot.title, listOf(shot.page), comic = shot.comic, onClose = onClose, onDone = next)
+            if (shot.page != null) CampaignStoryScreen(shot.title, shots.subList(first, end + 1).mapNotNull { it.page }, comic = shot.comic, onClose = onClose, at = i - first, onDone = next)
             else if (card != null && shot.won) CampaignResultScreen(card, playerWon = true, onRetry = next, onBackToLocation = next, onBackToMap = next, preview = true)
             else if (card != null) {
                 LocationBackdrop(CampaignData.locations.first { l -> l.opponents.any { it.id == card.id } }.id)

@@ -19,6 +19,35 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.12] – 2027-01-01
+
+### Přidáno
+- Výběr balíčku: balíček jde smazat košem na jeho dlaždici (hra se nejdřív zeptá).
+- **Zamčené vzhledy:** ikony, ruby karet a prapory se odemykají. Od začátku má hráč tři ikony, jeden rub a tři prapory. Zbytek je odměna za soupeře v kampani, nebo se kupuje za zlato a krystaly. Po klepnutí na zamčený vzhled je vidět cena, nebo kde ho získat.
+- Nové zprávy od přátel se ukazují jako bubliny vlevo dole, nejvýš tři pod sebou. Klepnutí otevře rozhovor na jakékoli obrazovce mimo zápas.
+- Výzva příteli: balíček jde změnit přímo v okně výzvy, před odesláním i před přijetím.
+
+### Změněno
+- Hrady: poškozené podoby 29 hradů překreslené podle hradů s novými okny.
+- Kampaň: srozumitelnější texty při odjezdu z Thodosu a v Ydrai; u druidů má hrdina v levé dlani znamení ᚱ místo plamene.
+- Kampaň: příběh používá tvoje jméno z profilu: ve vzpomínce v Dominoru, cestou k Síni smrti, v závěru a po výhře nad Shadowbeastem.
+- Únava platí ve všech módech: online, v kampani, v Super náhodném i v Roguelike. Přeskočení tahu s prázdnými balíčky už hru neukončí.
+- Hrady: 29 staveb má nová okna – méně, v patrech a bez svíček na parapetech.
+- Výběr módu: Constructed má nový obraz (kovárna karet, létají jiskry a hoří výheň), Roguelike ožil (hořící věž, vlající plášť, mlha, oči). Stejné živé obrazy jsou i na stránkách módů, u Super náhodného se na pozadí točí vír.
+- Výběr módu: na dlaždici Kampaň hoří zelený oheň a svíčky.
+- Výběr módu: dlaždice Super náhodný má nový živý vír, který se pomalu stáčí dovnitř a šlehají v něm blesky.
+- Základní balíček má nově dvakrát Rekruta (místo jednoho Ogra a jednoho Magického pramene) a po jedné kartě Kamenná zeď a Pevnostní hrad (místo dvou Palisád). Rekruta má od začátku každý hráč.
+- Výchozí ikona hráče je postava v kápi s runou.
+- Schopnosti se odemykají postupně od úrovně 2 do úrovně 20. Koupené zůstávají.
+- Nové ikony Sitri, Baal, Deathhand, Flamewaker, Efrít a Stínový bojovník a nové ruby Duše v dlaních, Brána, Dračí vejce, Lucerna a Smrtihlav. Rub Vlk je odstraněný.
+- Pět základních hradů má nové obrázky a přibyl Záplatovaný hrad. Hrady se odemykají stejně jako ostatní vzhledy.
+
+### Opraveno
+- Přehrávač všech cutscén: když se mění jen text, obraz se nezačne přibližovat znovu.
+- Nadpisy oken sedí na desce svisle uprostřed, i když mají háčky a čárky.
+- Profil, Obchod, Nastavení a Online se za otevřeným oknem už nezmenší a neukáže se systémová lišta Androidu.
+- Ruby karet se v profilu neroztahují do šířky.
+
 ## [0.12.11] – 2027-01-01
 
 ### Přidáno
@@ -115,6 +144,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Na mapě světa přibyl Infernalův most přes lávu a Baalův stánek.
 
 ### Odstraněno
+- Tlačítko Pravidla na stránkách módů Constructed, Super náhodný a Roguelike.
 - Lucifer z Gehenny.
 
 ### Opraveno

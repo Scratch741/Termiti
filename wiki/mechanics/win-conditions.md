@@ -59,12 +59,13 @@ A skip counts as *passive* only when the player did nothing that turn. The clien
 
 **Button label:** „Ukončení hry" appears only when passing really ends the game. Online the server says so in `GAME_STATE.passEndsGame` (opponent already skipped and I have not acted, or it is the last turn of the round limit); offline `GameViewModel.waitEndsGame`. Since 2026-12-23 the offline game also ends when the AI skips first and the player right after it.
 
-## Fatigue (Únava) – offline Constructed only, trial since 2026-12-26
+## Fatigue (Únava) – all modes since 2027-01-01 (trial)
 
 Every draw from an empty deck costs castle height: 2, then 4, 6… (`FATIGUE_STEP`; `PlayerState.fatigue` = last damage, never resets). It counts the turn draw and draws from cards and ignores walls and Neprůrazná magie.
 
-- **Switch:** `PlayerState.fatigueOn`, set for both players in `GameViewModel.createInitialState` when the game is constructed. Saved with the match (`fatigue` in `RogueBattleCodec`); a match saved before the change keeps the old rule.
+- **Switch:** `PlayerState.fatigueOn`, set for both players wherever `GameViewModel` creates a battle (constructed, super random, campaign, roguelike); the server sets it in `createPlayerState` (engine.js). Saved with the match (`fatigue` in `RogueBattleCodec`); a match saved before the change keeps the old rule.
 - **Rule:** `PlayerState.drawCards` returns each fatigue draw in `DrawResult.traps` as a card from `fatigueCard(n)` (`FatigueCard.kt`). The card exists only in code: not in `cards.json`, the catalogue, the hand or the discard pile.
+- **Online:** the server sends only `fatigue` (last damage) and `fatigueOn` with each state. `OnlineLobbyViewModel.playFatigue` shows every new step one by one; until then the board adds the missing damage back (`fatigueShown`, `fatigueOwed`). TURN_READY and the result wait for it. Older servers send neither field and play without Fatigue; older apps on a new server only see the castle drop.
 - **End of game:** two passive skips and two empty hands no longer end the game. The 60-round limit stays as a safety net.
 - **AI:** drawing beyond the deck is a cost (2 points per castle point), lethal draws are never chosen; making the opponent draw from an empty deck is a gain. The ENDGAME "just wait" branch is off.
 - **UI:** `FatigueOverlay` flies the card from the empty deck and turns it over; the card dissolves into black smoke (`cardSoot`), which gathers above the castle and forms a black sword that stabs it (`fatigueSword` in `BattleFxFatigue.kt`; size, cracks, stones and smoke grow with the damage). Castle drops at the stab (`fatigueHitMs`; shorter when several come at once; without card effects right as the card dissolves). The empty deck shows a miniature with a bone outline (`FatigueMiniFrame`) and the next damage (`fatigueNext`). Preview: `tools/fx_nahled.sh <dir> unava2,unava14 0.1 0 -1`.
@@ -75,6 +76,7 @@ Every draw from an empty deck costs castle height: 2, then 4, 6… (`FATIGUE_STE
 - [[systems/online]] — online resolution
 
 ## Changelog
+- 2027-01-01: Fatigue in all modes.
 - 2026-12-26: Fatigue in offline Constructed (trial).
 - 2026-12-22: Limit 99 -> 60 rounds (`ROUND_LIMIT` in GameState.kt and GameSession.js); the server now also plays the last round out. Sim: 0 % of constructed and 0.02 % of super-random games last longer.
 - 2026-12-07: Wall cap of the random modes corrected to 40 (the table still said 50). Sim of super-random with constructed values (50/100/40): games decided on castle height 25 % -> 56 %, kept 30/70.

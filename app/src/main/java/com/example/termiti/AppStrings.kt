@@ -72,7 +72,6 @@ class AppStrings(
     val modeOpponent: String by values
     val modeOpponentNormal: String by values
     val modeOpponentMaster: String by values
-    val modeRules: String by values
     val campaign: String by values
 
     // ── Game HUD ─────────────────────────────────────────────────────────────
@@ -289,9 +288,6 @@ class AppStrings(
     val cloudKeepPhone: String by values
     val cloudStartNew: String by values
     val rulesTitle: String by values
-    val rulesConstructed: String by values
-    val rulesSuperRandom: String by values
-    val rulesRoguelike: String by values
     val dbCode: String by values
     val dbCodeMsg: String by values
     val dbFilters: String by values
@@ -302,6 +298,9 @@ class AppStrings(
     val dbFilterClear: String by values
     val dbRename: String by values
     val dbRenameSave: String by values
+    val dbDeleteTitle: String by values
+    val dbDeleteMsg: String by values
+    val dbDeleteYes: String by values
     val dbCodeCopy: String by values
     val dbCodePaste: String by values
     val dbCodeCopied: String by values
@@ -384,6 +383,15 @@ class AppStrings(
     val profileLookCastle: String by values
     val profileLookCardBack: String by values
     val profileLookBanner: String by values
+    val lookBuy: String by values
+    /** Názvy ikon a některých rubů: id=název|id=název… */
+    val lookNames: String by values
+    val lookReward: String by values
+    val lookRewardFoe: String by values
+    val lookRewardPlace: String by values
+    val lookRewardLater: String by values
+    val lookNew: String by values
+    val lookNewNote: String by values
     val bannerBlue: String by values
     val bannerRed: String by values
     val bannerGreen: String by values
@@ -394,10 +402,10 @@ class AppStrings(
     val bannerOrange: String by values
     val bannerWolf: String by values
     val skinObsidian: String by values
-    val setMage: String by values
+    val setChapel: String by values
     val setBorder: String by values
     val setFortress: String by values
-    val setRoyal: String by values
+    val setTower: String by values
     val setDesert: String by values
     val setFrozen: String by values
     val setElven: String by values
@@ -414,6 +422,7 @@ class AppStrings(
     val setDepths: String by values
     val setWolf: String by values
     val setRaven: String by values
+    val setPatched: String by values
     val bannerPhoenix: String by values
     val bannerSkull: String by values
     val bannerBear: String by values
@@ -434,7 +443,6 @@ class AppStrings(
     val bannerSwords: String by values
     val bannerRedsword: String by values
     val bannerDeathhead: String by values
-    val cardBackWolf: String by values
     val cardBackMoon: String by values
     val cardBackDragonEye: String by values
     val cardBackCrystal: String by values
@@ -596,9 +604,6 @@ class AppStrings(
     val castleClassic: String by values
     val wallClassic: String by values
     val cardBackBasic: String by values
-    val cardBackStyle2: String by values
-    val cardBackStyle3: String by values
-    val cardBackStyle: String by values
     val cardBackGoblin: String by values
     val cardBackSwamp: String by values
     val cardBackDwarf: String by values

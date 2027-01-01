@@ -33,70 +33,8 @@ private val PrGreen  = Color(0xFF3DBFAD)
 private val PrDust   = Color(0xFFB39DDB)
 private val PrDebug  = Color(0xFFCC6655)
 
-/** Hráčské ikony — všechny odemčeny na levelu 1. */
-private val AVATARS = listOf(
-    "player_icon_1"  to 1,
-    "player_icon_2"  to 1,
-    "player_icon_3"  to 1,
-    "player_icon_4"  to 1,
-    "player_icon_5"  to 1,
-    "player_icon_6"  to 1,
-    "player_icon_7"  to 1,
-    "player_icon_8"  to 1,
-    "player_icon_9"  to 1,
-    "player_icon_10" to 1,
-    "player_icon_11" to 1,
-    "player_icon_12" to 1,
-    "player_icon_13" to 1,
-    "player_icon_14" to 1,
-    "player_icon_15" to 1,
-    "player_icon_16" to 1,
-    "player_icon_17" to 1,
-    "player_icon_18" to 1,
-    "player_icon_19" to 1,
-    "player_icon_20" to 1,
-    "player_icon_21" to 1,
-    "player_icon_22" to 1,
-    "player_icon_23" to 1,
-    "player_icon_24" to 1,
-    "player_icon_25" to 1,
-    "player_icon_26" to 1,
-    "player_icon_27" to 1,
-    "player_icon_28" to 1,
-    "player_icon_29" to 1,
-    "player_icon_30" to 1,
-    "player_icon_31" to 1,
-    "player_icon_32" to 1,
-    "player_icon_33" to 1,
-    "player_icon_34" to 1,
-    "player_icon_35" to 1,
-    "player_icon_36" to 1,
-    "player_icon_37" to 1,
-    "player_icon_38" to 1,
-    "player_icon_39" to 1,
-    "player_icon_40" to 1,
-    "player_icon_41" to 1,
-    "player_icon_42" to 1,
-    "player_icon_43" to 1,
-    "player_icon_44" to 1,
-    "player_icon_45" to 1,
-    "player_icon_46" to 1,
-    "player_icon_47" to 1,
-    "player_icon_48" to 1,
-    "player_icon_49" to 1,
-    "player_icon_50" to 1,
-    "player_icon_51" to 1,
-    "player_icon_52" to 1,
-    // bossové Gehenny
-    "player_icon_53" to 1,
-    "player_icon_54" to 1,
-    "player_icon_55" to 1,
-    "player_icon_56" to 1,
-    "player_icon_57" to 1,
-    "player_icon_58" to 1,
-    "player_icon_59" to 1,
-    "player_icon_60" to 1
-)
+/** Hráčské ikony; zámky a ceny v LOOK_LOCKS. */
+internal val AVATARS = (listOf(19, 1, 7) + (1..61)).distinct().map { "player_icon_$it" }
 
 private val ENEMY_AVATARS = listOf("enemy_icon_1", "enemy_icon_2", "enemy_icon_3")
 
@@ -165,6 +103,7 @@ fun avatarResId(avatar: String): Int? = when (avatar) {
     "player_icon_58" -> R.drawable.player_icon_58
     "player_icon_59" -> R.drawable.player_icon_59
     "player_icon_60" -> R.drawable.player_icon_60
+    "player_icon_61" -> R.drawable.player_icon_61
     "enemy_icon_1"   -> R.drawable.enemy_icon_1
     "enemy_icon_2"   -> R.drawable.enemy_icon_2
     "enemy_icon_3"   -> R.drawable.enemy_icon_3
@@ -205,7 +144,7 @@ fun AvatarDisplay(avatar: String, sizeDp: Float, modifier: Modifier = Modifier) 
 //   DEBUG       – testovací tlačítka
 
 private enum class ProfileTab { OVERVIEW, QUESTS, LOOK, ABILITIES, DEBUG }
-private enum class LookTab { AVATAR, CASTLE, CARD_BACK, BANNER }
+internal enum class LookTab { AVATAR, CASTLE, CARD_BACK, BANNER }
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
@@ -231,7 +170,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
             val centerW  = minOf(W * 0.53f, H * 1.25f)
 
             Box(
-                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(vertical = H * 0.02f),
+                Modifier.fillMaxSize().padding(vertical = H * 0.02f),
                 contentAlignment = Alignment.Center
             ) {
                 // ── Střed – záložky a obsah ───────────────────────────────────
@@ -309,25 +248,35 @@ private fun LookZoom(tab: LookTab, id: String, onDismiss: () -> Unit) {
             Modifier.weight(1f).graphicsLayer { val z = 0.8f + 0.2f * grow.value; scaleX = z; scaleY = z; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
             verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            when (tab) {
-                LookTab.AVATAR -> BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(1f)) {
-                    AvatarDisplay(id, sizeDp = maxHeight.value, modifier = Modifier.clip(RoundedCornerShape(8.dp)))
-                }
-                LookTab.CASTLE -> {
-                    val set = castleSetOf(id)
-                    Image(painterResource(set.castleRes), contentDescription = null, modifier = Modifier.fillMaxHeight(), contentScale = ContentScale.FillHeight)
-                    Image(painterResource(set.wallRes), contentDescription = null, modifier = Modifier.fillMaxHeight(0.5f), contentScale = ContentScale.FillHeight)
-                }
-                LookTab.CARD_BACK -> CardBackArt(cardBackSkinDrawable(id), Modifier.fillMaxHeight().aspectRatio(1f / 1.4f), wait = false)
-                LookTab.BANNER    -> WavingBanner(bannerSkinDrawable(id), phase = 0f, Modifier.fillMaxHeight().aspectRatio(1f / 1.6f))
-            }
+            LookArt(tab, id, Modifier.fillMaxHeight())
         }
-        when (tab) {
-            LookTab.AVATAR    -> null
-            LookTab.CASTLE    -> castleSetLabel(id)
-            LookTab.CARD_BACK -> cardBackLabel(id)
-            LookTab.BANNER    -> bannerLabel(id)
-        }?.let { CampaignTitle(it, fontSize = 20.sp) }
+        CampaignTitle(lookLabel(tab, id), fontSize = 20.sp)
+    }
+}
+
+/** Název vzhledu. */
+@Composable
+private fun lookLabel(tab: LookTab, id: String): String = when (tab) {
+    LookTab.AVATAR    -> lookName(LocalStrings.current.lookNames, id)
+    LookTab.CASTLE    -> castleSetLabel(id)
+    LookTab.CARD_BACK -> cardBackLabel(id)
+    LookTab.BANNER    -> bannerLabel(id)
+}
+
+/** Velký obrázek vzhledu; výšku určuje [height]. Hrad kreslí i hradbu vedle sebe (volat v řádku). */
+@Composable
+internal fun LookArt(tab: LookTab, id: String, height: Modifier) {
+    when (tab) {
+        LookTab.AVATAR -> BoxWithConstraints(height.aspectRatio(1f)) {
+            AvatarDisplay(id, sizeDp = maxHeight.value, modifier = Modifier.clip(RoundedCornerShape(8.dp)))
+        }
+        LookTab.CASTLE -> {
+            val set = castleSetOf(id)
+            Image(painterResource(set.castleRes), contentDescription = null, modifier = height, contentScale = ContentScale.FillHeight)
+            Image(painterResource(set.wallRes), contentDescription = null, modifier = Modifier.fillMaxHeight(0.5f), contentScale = ContentScale.FillHeight)
+        }
+        LookTab.CARD_BACK -> CardBackArt(cardBackSkinDrawable(id), height.aspectRatio(CARD_BACK_RATIO), wait = false)
+        LookTab.BANNER    -> WavingBanner(bannerSkinDrawable(id), phase = 0f, height.aspectRatio(1f / 1.6f))
     }
 }
 
@@ -445,28 +394,17 @@ internal fun StatTile(@DrawableRes iconRes: Int, value: String, label: String, m
 
 // ── Záložka VZHLED ────────────────────────────────────────────────────────────
 
-private val CARD_BACK_SKINS = listOf(
+internal val CARD_BACK_SKINS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3",
     "card_back_frame_4", "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
     "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak", "card_back_gehenna",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
     "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
-    "card_back_vlk", "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska"
+    "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska", "card_back_duch", "card_back_brana", "card_back_drak_vejce", "card_back_lucerna", "card_back_mura"
 )
 
-/**
- * Ruby určené jako odměna za poražení bosse lokace v kampani (rub → id lokace).
- * ZATÍM se nevynucuje – všechny ruby jsou odemčené všem. Až se zamknou, stačí v mřížce
- * vzhledu povolit jen ty, jejichž boss je poražen (CampaignManager), a přidat sem případné další.
- */
-internal val CARD_BACK_BOSS_REWARDS = mapOf(
-    "card_back_goblin"   to "loc_goblins",
-    "card_back_baziny"   to "loc_swamp",
-    "card_back_trpaslik" to "loc_dwarves",
-    "card_back_citadela" to "loc_citadel",
-    "card_back_drak"     to "loc_dragon",
-    "card_back_gehenna"  to "loc_gehenna"
-)
+/** Poměr stran obrázku rubu (512 × 832); jiný by ho roztáhl. */
+internal const val CARD_BACK_RATIO = 512f / 832f
 
 /** Kolik dlaždic se vejde na řádek mřížky vzhledu. */
 private const val LOOK_COLUMNS = 5
@@ -476,11 +414,34 @@ private const val SET_COLUMNS = 4
 @Composable
 private fun LookTabContent(profile: PlayerProfile, onZoom: (LookTab, String) -> Unit, onChanged: (PlayerProfile) -> Unit) {
     var look by remember { mutableStateOf(LookTab.AVATAR) }
+    var locked by remember { mutableStateOf<Pair<LookTab, String>?>(null) }   // otevřené okno zamčeného vzhledu
     val s = LocalStrings.current
 
     fun save(updated: PlayerProfile) {
         PlayerProfileManager.save(updated)
         onChanged(updated)
+    }
+    /** Nasadí vzhled, nebo u zamčeného ukáže, jak ho získat. */
+    fun pick(t: LookTab, id: String, p: PlayerProfile = profile) {
+        if (!lookOwned(id, p)) { locked = t to id; return }
+        save(when (t) {
+            LookTab.AVATAR    -> p.copy(avatar = id)
+            LookTab.CASTLE    -> p.copy(castleSkin = id, wallSkin = castleSetOf(id).wall)
+            LookTab.CARD_BACK -> p.copy(cardBackSkin = id)
+            LookTab.BANNER    -> p.copy(bannerSkin = id)
+        })
+    }
+    // Odemčené napřed; pořadí se mění až při příštím otevření, ať koupený vzhled neuskočí pod prstem
+    val avatars = remember { AVATARS.sortedBy { !lookOwned(it, profile) } }
+    val castles = remember { CASTLE_SETS.map { it.castle }.sortedBy { !lookOwned(it, profile) } }
+    val backs   = remember { CARD_BACK_SKINS.sortedBy { !lookOwned(it, profile) } }
+    val banners = remember { BANNER_SKINS.sortedBy { !lookOwned(it, profile) } }
+
+    locked?.let { (t, id) ->
+        LookLockDialog(t, id, lookLabel(t, id), profile, onDismiss = { locked = null }) {
+            if (PlayerProfileManager.buyLook(id)) pick(t, id, PlayerProfileManager.profile!!)
+            locked = null
+        }
     }
 
     // Druhy vzhledu stojí svisle vlevo a ukazují, co má hráč právě nasazené – vodorovné záložky
@@ -503,33 +464,36 @@ private fun LookTabContent(profile: PlayerProfile, onZoom: (LookTab, String) -> 
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 when (look) {
-                    LookTab.AVATAR -> LookGrid(AVATARS.map { it.first }, profile.avatar, tileW, tileW, gap,
-                        onPick = { save(profile.copy(avatar = it)) }, onLong = { onZoom(look, it) }
+                    LookTab.AVATAR -> {
+                        LookGrid(avatars, profile.avatar, tileW, tileW, gap,
+                        locked = { !lookOwned(it, profile) }, onPick = { pick(look, it) }, onLong = { onZoom(look, it) }
                     ) { id -> AvatarDisplay(id, sizeDp = (tileW - 12.dp).value, modifier = Modifier.clip(RoundedCornerShape(4.dp))) }
+                        SelectedLabel(lookLabel(look, profile.avatar))
+                    }
 
                     LookTab.CASTLE -> {
                         // Hrad a hradba patří k sobě – vybírá se celý set
                         val set = playerCastleSet()
-                        LookGrid(CASTLE_SETS.map { it.castle }, set.castle, setW, setW * 1.02f, gap, columns = SET_COLUMNS,
-                            onPick = { save(profile.copy(castleSkin = it, wallSkin = castleSetOf(it).wall)) },
+                        LookGrid(castles, set.castle, setW, setW * 1.02f, gap, columns = SET_COLUMNS,
+                            locked = { !lookOwned(it, profile) }, onPick = { pick(look, it) },
                             onLong = { onZoom(look, it) }
                         ) { id -> CastleSetImage(castleSetOf(id)) }
                         SelectedLabel(castleSetLabel(set.castle))
                     }
 
                     LookTab.CARD_BACK -> {
-                        LookGrid(CARD_BACK_SKINS, profile.cardBackSkin, tileW, tileW * 1.4f, gap,
-                            onPick = { save(profile.copy(cardBackSkin = it)) }, onLong = { onZoom(look, it) }
+                        LookGrid(backs, profile.cardBackSkin, tileW, tileW * 1.4f, gap,
+                            locked = { !lookOwned(it, profile) }, onPick = { pick(look, it) }, onLong = { onZoom(look, it) }
                         ) { id ->
-                            CardBackArt(cardBackSkinDrawable(id), Modifier.fillMaxSize().padding(7.dp), wait = false)
+                            CardBackArt(cardBackSkinDrawable(id), Modifier.fillMaxHeight().padding(vertical = 6.dp).aspectRatio(CARD_BACK_RATIO, matchHeightConstraintsFirst = true), wait = false)
                         }
                         SelectedLabel(cardBackLabel(profile.cardBackSkin))
                     }
 
                     LookTab.BANNER -> {
                         val banner = profile.bannerSkin.takeIf { it in BANNER_SKINS } ?: BANNER_SKINS.first()
-                        LookGrid(BANNER_SKINS, banner, tileW, tileW * 1.6f, gap,
-                            onPick = { save(profile.copy(bannerSkin = it)) }, onLong = { onZoom(look, it) }
+                        LookGrid(banners, banner, tileW, tileW * 1.6f, gap,
+                            locked = { !lookOwned(it, profile) }, onPick = { pick(look, it) }, onLong = { onZoom(look, it) }
                         ) { id -> WavingBanner(bannerSkinDrawable(id), phase = (BANNER_SKINS.indexOf(id) * 1.7f) % 6f, Modifier.fillMaxSize().padding(7.dp)) }
                         SelectedLabel(bannerLabel(banner))
                     }
@@ -590,6 +554,7 @@ private fun LookGrid(
     tileH: Dp,
     gap: Dp,
     columns: Int = LOOK_COLUMNS,
+    locked: (String) -> Boolean,
     onPick: (String) -> Unit,
     /** Podržení dlaždice (i té vybrané). */
     onLong: (String) -> Unit,
@@ -610,6 +575,10 @@ private fun LookGrid(
                     selected = selected
                 ) {
                     preview(id)
+                    // Zamčené ztmavené se zámkem jako karta, kterou hráč nemá – jen o něco míň, ať je vidět, oč jde
+                    if (locked(id)) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.36f)), contentAlignment = Alignment.BottomEnd) {
+                        Image(painterResource(R.drawable.lock_icon), contentDescription = null, modifier = Modifier.padding(4.dp).size(20.dp))
+                    }
                     if (selected) Image(
                         painter            = painterResource(R.drawable.check_icon),
                         contentDescription = null,
@@ -623,7 +592,7 @@ private fun LookGrid(
 
 /** Náhled setu: hrad a vpravo dole jeho hradba, jako stojí na bojišti. */
 @Composable
-private fun BoxScope.CastleSetImage(set: CastleSet) {
+internal fun BoxScope.CastleSetImage(set: CastleSet) {
     Image(
         painter = painterResource(set.castleRes), contentDescription = null,
         modifier = Modifier.align(Alignment.BottomStart).fillMaxHeight().fillMaxWidth(0.72f).padding(start = 6.dp, top = 7.dp, bottom = 8.dp),
@@ -696,8 +665,6 @@ private fun cardBackLabel(id: String): String {
     val s = LocalStrings.current
     return when (id) {
         "card_back_frame"    -> s.cardBackBasic
-        "card_back_frame_2"  -> s.cardBackStyle2
-        "card_back_frame_3"  -> s.cardBackStyle3
         "card_back_goblin"   -> s.cardBackGoblin
         "card_back_baziny"   -> s.cardBackSwamp
         "card_back_trpaslik" -> s.cardBackDwarf
@@ -714,13 +681,12 @@ private fun cardBackLabel(id: String): String {
         "card_back_fenix"    -> s.cardBackPhoenix
         "card_back_sever"    -> s.cardBackShield
         "card_back_had"      -> s.cardBackSerpent
-        "card_back_vlk" -> s.cardBackWolf
         "card_back_mesic" -> s.cardBackMoon
         "card_back_draci_oko" -> s.cardBackDragonEye
         "card_back_krystal" -> s.cardBackCrystal
         "card_back_strom" -> s.cardBackTree
         "card_back_maska" -> s.cardBackMask
-        else                 -> s.cardBackStyle.format(id.substringAfterLast('_').toIntOrNull() ?: 0)
+        else                 -> lookName(s.lookNames, id)
     }
 }
 
@@ -742,7 +708,7 @@ private fun AbilitiesTab(profile: PlayerProfile, onChanged: (PlayerProfile) -> U
             modifier            = Modifier.fillMaxWidth().weight(1f).scrollRail(scroll).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            PassiveAbility.entries.forEach { ability ->
+            PassiveAbility.entries.sortedBy { it.unlockLevel }.forEach { ability ->
                 AbilityRow(ability, profile, onChanged)
             }
         }
@@ -753,7 +719,7 @@ private fun AbilitiesTab(profile: PlayerProfile, onChanged: (PlayerProfile) -> U
 private fun AbilityRow(ability: PassiveAbility, profile: PlayerProfile, onChanged: (PlayerProfile) -> Unit) {
     val isUnlocked = ability.id in profile.unlockedAbilities
     val isActive   = ability.id in profile.activeAbilities
-    val canUnlock  = profile.level >= ability.unlockLevel
+    val canUnlock  = isUnlocked || profile.level >= ability.unlockLevel   // koupená zůstává i po posunu úrovní
     val slotsLeft  = profile.activeAbilities.size < PassiveAbility.MAX_ACTIVE
     val btn        = Modifier.width(72.dp).height(28.dp)
 

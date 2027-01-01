@@ -1,6 +1,5 @@
 package com.example.termiti
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -66,7 +65,7 @@ internal fun ConstructedModeScreen(
     val stepNow by rememberUpdatedState(step)
 
     ModePage(
-        s.ownDeck, s.modeConstructedInfo, s.rulesConstructed, R.drawable.art_rada_hradby,
+        s.ownDeck, s.modeConstructedInfo, { ForgeArt(Modifier.fillMaxSize(), decode = it, wide = true) },
         castle = CONSTRUCTED_START_CASTLE, goal = CONSTRUCTED_WIN_TARGET, onPlay = onPlay, onBack = onBack,
         overlay = {
             if (picker) DeckPickerOverlay(
@@ -126,7 +125,7 @@ internal fun ConstructedModeScreen(
 internal fun SuperRandomModeScreen(onPlay: () -> Unit, onBack: () -> Unit) {
     val s = LocalStrings.current
     ModePage(
-        s.modeSuperRandom, s.modeSuperRandomInfo, s.rulesSuperRandom, R.drawable.art_nestabilni_vir,
+        s.modeSuperRandom, s.modeSuperRandomInfo, { VortexArt(Modifier.fillMaxSize(), it, R.drawable.mod_vir_scena_s, cx = .73f, cy = .42f, rad = .80f) },
         castle = 30, goal = 70, onPlay = onPlay, onBack = onBack
     ) { w, h ->
         val back = playerCardBackResId()
@@ -159,7 +158,7 @@ internal fun RogueModeScreen(viewModel: GameViewModel, onContinue: () -> Unit, o
     val now = run
 
     ModePage(
-        "Roguelike", s.modeRoguelikeInfo, s.rulesRoguelike, R.drawable.art_nahla_smrt,
+        "Roguelike", s.modeRoguelikeInfo, { ReaperArt(Modifier.fillMaxSize(), decode = it) },
         castle = now?.maxCastle ?: RogueConfig.START_MAX_CASTLE, wall = now?.wall ?: RogueConfig.START_WALL, hp = now?.hp,
         goal = RogueEnemyGen.winTarget(now?.maxCastle ?: RogueConfig.START_MAX_CASTLE), passives = false,
         playLabel = if (now != null) s.matchResumeYes else s.rogueNewRun,
@@ -174,7 +173,7 @@ internal fun RogueModeScreen(viewModel: GameViewModel, onContinue: () -> Unit, o
             }
         }
     ) { _, h ->
-        Spacer(Modifier.height(h * 0.10f))   // pod tlačítko Pravidla
+        Spacer(Modifier.height(h * 0.06f))
         val scroll = rememberScrollState()
         Column(
             Modifier.fillMaxWidth().weight(1f, fill = false).forgedPanel(alpha = 0.86f).padding(horizontal = 18.dp, vertical = 14.dp)
@@ -203,20 +202,19 @@ internal fun RogueModeScreen(viewModel: GameViewModel, onContinue: () -> Unit, o
 }
 
 /**
- * Společný základ: obraz módu ztmavený doleva, Zpět a Pravidla v rozích, vlevo údaje a hlavní tlačítko, vpravo [deck]
+ * Společný základ: živý obraz módu [scene] ztmavený doleva, Zpět v rohu, vlevo údaje a hlavní tlačítko, vpravo [deck]
  * (dostane šířku a výšku sloupce). [hp] = současný stav hradu, když se liší od [castle]; [passives] = hodnoty zvyšují
  * pasivní schopnosti hráče; [abovePlay] = co stojí nad hlavním tlačítkem.
  */
 @Composable
 private fun ModePage(
-    title: String, info: String, rules: String, @DrawableRes art: Int, castle: Int, goal: Int,
+    title: String, info: String, scene: @Composable (Dp) -> Unit, castle: Int, goal: Int,
     onPlay: () -> Unit, onBack: () -> Unit, overlay: @Composable () -> Unit = {},
     wall: Int = 15, hp: Int? = null, passives: Boolean = true, playLabel: String = LocalStrings.current.play,
     abovePlay: @Composable ColumnScope.() -> Unit = { OpponentChoice() },
     deck: @Composable ColumnScope.(Dp, Dp) -> Unit
 ) {
     val s = LocalStrings.current
-    var showRules by remember { mutableStateOf(false) }
     // Startovní hodnoty i s pasivními schopnostmi hráče, stejně jako GameViewModel.createInitialState
     val abilities = PlayerProfileManager.profile?.activeAbilities?.takeIf { passives }?.mapNotNull { PassiveAbility.fromId(it) } ?: emptyList()
     val castleUp = if (PassiveAbility.EXTRA_CASTLE in abilities) 5 else 0
@@ -224,7 +222,7 @@ private fun ModePage(
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF080605))) {
         val W = maxWidth; val H = maxHeight
-        rememberCardBitmap(art, W, W)?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        scene(W)
         Box(Modifier.fillMaxSize()
             .background(Color.Black.copy(alpha = 0.38f))
             .background(Brush.horizontalGradient(0f to Color(0xEE080605), 0.38f to Color(0xB0080605), 0.62f to Color(0x40080605), 1f to Color(0xA0080605)))
@@ -255,18 +253,9 @@ private fun ModePage(
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) { deck(deckW, deckH) }
 
-        // Až po balíčku: vějíř sahá do rohu a klepnutí na Pravidla by jinak otevřelo výběr balíčku
         MenuBack(H, onBack = onBack)
-        ObsButton(
-            s.modeRules, Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = H * 0.045f).width(96.dp).height(34.dp),
-            fontSize = 12.sp, onClick = { SoundManager.playMenuTap(); showRules = true }
-        )
 
         overlay()
-        if (showRules) {
-            BackHandler { showRules = false }
-            RulesOverlay(s.rulesTitle.format(title), rules, s.close) { showRules = false }
-        }
     }
 }
 

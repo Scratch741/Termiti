@@ -1,0 +1,92 @@
+[
+ {
+  "id": "vir2_modra",
+  "prompt": "Dark fantasy oil painting of a magic vortex, a swirling maelstrom of deep sapphire blue, violet and a little molten gold smoke. Seen exactly from the front, perfectly circular and centered, the whole vortex visible with empty margin around it. Long curved brush strokes of glowing smoke spiral inward to a small deep black hole in the middle, wispy ragged outer edge dissolving into darkness. Thick visible oil brushwork, rich depth, dark gaps between the spiral arms. No lightning, no rocks, no objects, no text, no frame. On a plain pure black background.",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 4,
+  "cut": false
+ },
+ {
+  "id": "vir2_fialova",
+  "prompt": "Dark fantasy oil painting of a chaos magic vortex, a swirling maelstrom of dark purple, magenta and teal smoke with glowing embers of amber light deep between the arms. Seen exactly from the front, perfectly circular and centered, the whole vortex visible with empty margin around it. Long curved brush strokes of glowing smoke spiral inward to a small deep black hole in the middle, wispy ragged outer edge dissolving into darkness. Thick visible oil brushwork, rich depth, dark gaps between the spiral arms. No lightning, no rocks, no objects, no text, no frame. On a plain pure black background.",
+  "size": [
+   1024,
+   1024
+  ],
+  "count": 4,
+  "cut": false
+ },
+ {
+  "id": "vir2_sin",
+  "prompt": "The top of a ruined mage tower at night open to a stormy black sky, broken stone pillars on the left and right edges, cracked ritual platform with worn carved stone rings at the bottom, shattered blocks. Dark fantasy oil painting, gritty, thick visible brushwork, tall vertical composition. The large center and upper middle of the picture is an empty dark open space with only faint haze. Cold deep blue and violet light falls from the center onto the stones. No vortex, no portal, no circle, no people, no text.",
+  "size": [
+   832,
+   1280
+  ],
+  "count": 3,
+  "cut": false
+ },
+ {
+  "id": "vir2_rokle",
+  "prompt": "A deep rocky gorge at night, jagged black cliffs rising on the left and right edges, broken ancient stone stairs at the bottom leading up to the edge of an abyss. Dark fantasy oil painting, gritty, thick visible brushwork, tall vertical composition. The large center and upper middle of the picture is an empty dark open space with only faint haze. Cold deep blue and violet light falls from the center onto the stones. No vortex, no portal, no circle, no people, no text.",
+  "size": [
+   832,
+   1280
+  ],
+  "count": 3,
+  "cut": false
+ },
+ {
+  "id": "con_kovadlina",
+  "prompt": "Close-up of a massive black iron anvil in a dark forge, a single ornate playing card made of dark metal with a bronze frame lies on the anvil and glows red hot at the edges, a blacksmith's hammer resting beside it, orange sparks flying, a small stack of finished bronze framed cards next to the anvil, embers of the forge behind. Dark fantasy oil painting, gritty, thick visible brushwork, strong chiaroscuro, tall vertical composition, the main subject in the upper half, the lower third sinks into darkness. No text, no letters, no numbers, no people's faces.",
+  "size": [
+   832,
+   1280
+  ],
+  "count": 3,
+  "cut": false
+ },
+ {
+  "id": "con_truhla",
+  "prompt": "An opened old iron bound wooden chest on a dark stone table, seven ornate cards with dark leather backs and bronze frames rise out of it and float in the air in a neat fan, lit from inside the chest by warm golden light, dust in the light, two candles at the side. Dark fantasy oil painting, gritty, thick visible brushwork, strong chiaroscuro, tall vertical composition, the main subject in the upper half, the lower third sinks into darkness. No text, no letters, no numbers, no people's faces.",
+  "size": [
+   832,
+   1280
+  ],
+  "count": 3,
+  "cut": false
+ },
+ {
+  "id": "con_stul",
+  "prompt": "View over a dark wooden table in candle light, a gloved hand of a mage in a dark navy sleeve places one glowing golden framed card into a fan of ornate dark cards laid on the table, each card shows a small painted picture of a castle, a sword or a flame, a neat stack of cards beside, candle and bronze coins. Dark fantasy oil painting, gritty, thick visible brushwork, strong chiaroscuro, tall vertical composition, the main subject in the upper half, the lower third sinks into darkness. No text, no letters, no numbers, no people's faces.",
+  "size": [
+   832,
+   1280
+  ],
+  "count": 3,
+  "cut": false
+ },
+ {
+  "id": "vir2_siroka",
+  "prompt": "The top of a ruined mage tower at night open to a stormy black sky, broken stone pillars on the far left and far right edges, cracked ritual platform with worn carved stone rings at the bottom, shattered blocks. Dark fantasy oil painting, gritty, thick visible brushwork, wide horizontal composition. The large center of the picture is an empty dark stormy sky with only faint haze. Cold deep blue and violet light falls onto the stones. No vortex, no portal, no circle in the sky, no people, no text.",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 2,
+  "cut": false
+ },
+ {
+  "id": "con_siroka",
+  "prompt": "Close-up of a massive black iron anvil in the right half of a wide dark forge, a single ornate playing card made of dark metal with a bronze frame lies on the anvil and glows red hot at the edges, a blacksmith's hammer resting beside it, orange sparks flying, a neat stack of finished bronze framed cards next to the anvil, glowing embers of the forge behind. The left half of the picture is a dark empty stone wall with hanging tongs. Dark fantasy oil painting, gritty, thick visible brushwork, strong chiaroscuro, wide horizontal composition. No text, no letters, no people.",
+  "size": [
+   1344,
+   768
+  ],
+  "count": 3,
+  "cut": false
+ }
+]

@@ -712,7 +712,7 @@ object CardPresentation {
             artScale = 0.80f, listBiasY = -0.58f, soundResId = R.raw.likvidace),
         "109" to CardPres("**Rozhodnutí:** Vyber si 1 kartu **ÚTOK** ze hry. Zlevni ji o 2. [Combo]",
             R.drawable.art_rekrut, "Útok",
-            artScale = 0.80f, listBiasY = -0.91f, listBiasX = 0.97f, listScale = 1.045f, soundResId = R.raw.rekrut),   // čtvercový art 512×512 (2026-11-19)
+            artScale = 0.80f, listBiasY = -0.91f, listBiasX = 0.97f, listScale = 1.045f, isBasic = true, soundResId = R.raw.rekrut),   // čtvercový art 512×512 (2026-11-19)
         "112" to CardPres("**Rozhodnutí:** Vyber si 1 kartu **STAVBA** ze hry. Zlevni ji o 2. [Combo]",
             R.drawable.art_stavitel, "Stavba",
             artScale = 0.80f, listBiasY = -0.99f, listBiasX = -1.0f, listScale = 1.091f, soundResId = R.raw.stavitel),

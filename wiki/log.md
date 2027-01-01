@@ -4187,3 +4187,44 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2027-01-01] feature | Chat between friends
 - `server/game/Chat.js`, client `ChatScreen.kt`. See [[systems/friends]], section Messages between friends. Needs a server deploy; until then the app hides the button (`FRIENDS_OK.chat`).
+
+## [2027-01-01] analysis | Fatigue in the campaign
+- Simulated on two PCs for 5 hours, results and recommendation (leave it off) in [[systems/campaign]]. The rule was not changed.
+
+## [2027-01-01] feature | Locked looks and ability levels
+- Icons, card backs and banners are locked: three icons, one card back and three banners are free, the rest is a campaign reward or bought for gold and gems (`Looks.kt`, [[systems/looks]]). Default icon is now 19 (hooded man with the rune).
+- Passive abilities unlock one by one from level 2 to 20.
+- Batch `tools/art_batches/hrady_obyc.json`: candidates for five new ordinary castles; nothing installed yet.
+- New icons 54 Sitri, 55 Baal, 57 Deathhand, 58 Flamewaker, 60 Efrít, 61 Stínový bojovník (reward for Shadowbeast) and card back `card_back_duch` (batch `vzhledy8.json`, `tools/nasad_vzhledy8.py`). The server whitelist has the new back, so the server needs an update. Every look has a name (`lookNames`).
+- Fix: opening a dialog showed the Android system bars and the Profile/Shop/Settings/Online window behind it shrank. `GameDialog` now hides the bars in its own window and those screens no longer pad for the bars (same as the menu).
+- Four more card backs: `brana` (reward for Summoner), `drak_vejce`, `lucerna`, `mura` (batch `ruby9.json`). The wolf card back is gone; the werewolf now uses and gives `card_back_mesic`. A profile with a removed card back falls back to the default one.
+- Six ordinary castles (batches `hrady_obyc`, `hrady_obyc2`, `hradby_obyc`, `tools/nasad_hrady_obyc.py`): the first five sets keep their ids with new pictures, `castle_player_35` + `wall_player28` is new. Castles now have locks (3 free, 12 rewards, 12 bought). Server whitelist extended.
+- Fix: card backs in the profile were stretched (now 512:832, `CARD_BACK_RATIO`).
+- Looks: the lock dialog names the opponent and place only once the player has reached that location; portraits of story characters hide their name until then (Sinister in Gehenna was visible from the start).
+- Friends: message bubbles at the bottom left, max 3, tap opens the conversation over any screen.
+- Damage stages for the six ordinary castles and their walls (walls: stages 2 and 3 with a ruined corner tower), banners on the new walls. `castle_damage.py build` takes ids; `hrady_usazeni.py export` no longer drops the hand-made campaign scenes.
+- Starter deck: 2× Rekrut (109, now a basic card every player owns) instead of 1× Ogr and 1× Magický pramen, 1× Kamenná zeď and 1× Pevnostní hrad instead of 2× Palisáda; an unedited older starter deck is replaced (`StarterDeck.kt`).
+- Friend invitation: the deck can be changed in the invitation window, before sending and before accepting.
+- Mode selection: new living vortex on the Super random tile (`VortexArt.kt`): two painted vortices (`mod_vir_a/b`) are warped over a mesh (the centre turns faster than the rim, matter is pulled inward) and cross-fade, so there is no seam; lightning and sparks are drawn live and a strike lights up the scene. Art: `tools/art_batches/mod_vir.json`, `tools/mod_vir.py`. Stands still with reduced motion.
+- Mode selection: the Campaign tile burns (`ThroneArt.kt`): green fire (the menu fire simulation, tinted), a living flame on each of 17 candles and their light on the stone. Painted flames removed from `kampan_trun.webp` by `tools/kampan_trun.py`.
+- Mode tiles and mode pages share living pictures: `ModeArts.kt` (Constructed = card forge `mod_kovarna*`, Roguelike = `ReaperArt` over `art_nahla_smrt`), `ThroneArt.kt`, `VortexArt.kt` (the Super random page has the vortex behind the card fan). The Rules button on the three mode pages and its texts removed; the online hall keeps its own.
+- Castles: windows redone on 29 buildings (fewer, aligned in floors). Astra edits the whole picture (`tools/okna_hradu.py`), `tools/okna_vloz.py` pastes only the changed places into the original, so outline and stone stay. Old pictures in `design/hrady_stara_okna`. Damage stages regenerated from the new pictures.
+
+## [2027-01-01] feature | Fatigue in all modes
+- Author: turn it on everywhere, for testing. App: all battles; server: `createPlayerState`, SKIP_TURN no longer ends the game, state carries `fatigue`. New server test; online match checked on the tablet against a local server.
+- Simulations (`sim.js`, `gen.js`) use Fatigue by default, `unava:false` turns it off. Rules in the online hall mention it. Both servers need an update after push.
+
+## [2027-01-01] feature | Delete a deck in the deck picker
+- Bin on each filled tile with a confirmation (`GameViewModel.deleteDeck`, also roguelike decks). Deleting the active deck activates the first other complete one. Test builds: `--ez zaklad true` adds the starter deck to the first free slot.
+
+## [2027-01-01] feature | Player name in the Dominor memory, dialog titles centred
+- Author's idea: the voice on the pier calls the player by the profile name. At his request also at the doors of Síň smrti (`oko`), in the epilogue (told to Tarkan, then called and no longer recognised) and after Shadowbeast. `{name}` (`withPlayerName`) works in interludes, openings, the epilogue and the opponents' before/after texts, not in their scenes and battle lines.
+- `DialogTitle` moves the text by `titleShift`, so titles with Czech accents sit in the middle of the plaque.
+
+## [2027-01-01] release | 0.12.12 (versionCode 62)
+- Damage stages of the 29 castles with new windows regenerated, picks in `castle_damage_pick.json`.
+- `uvod_les_2` (#27): left hand with the rune (Astra edit + `runa_dlan.py`), before it was a right hand with a flame. Author's wording in `studna` and `uvod_les`.
+- Cutscene player in DEBUG: consecutive pages with the same picture are one scene, the slow zoom does not restart (`CampaignStoryScreen(at=)`).
+
+## [2027-01-01] feature | Encrypted daily server backup to Google Drive
+- `darkmage-zaloha disk` / `nahraj` / `obnov` in `server/zaloha.sh`; `setup.sh` now also updates the installed `darkmage-zaloha`. Tested with a stub instead of rclone, the real upload is to be tried on the backup server. See [[systems/server-backup]].

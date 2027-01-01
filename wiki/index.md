@@ -37,6 +37,7 @@
 | Page | Description | Updated |
 |------|-------------|---------|
 | [[systems/ai]] | AiEngine scoring, penalties, lethal lookahead, Decision AI | 2026-05-29 |
+| [[systems/looks]] | Locked icons, card backs and banners, prices and campaign rewards, ability levels | 2027-01-01 |
 | [[systems/ai-training]] | Učená AI pro simulace (`tools/ai`): síť, plánování, mulligan, výsledky a meze | 2026-12-27 |
 | [[systems/story-canon]] | Kánon příběhu: časová osa, co hráč kdy ví, pevný vzhled postav, co není v předloze | 2026-12-29 |
 | [[systems/online]] | Online multiplayer, GameSession.js, protocol handshake, timebank, server hosting & capacity (load test) | 2026-10-21 |

@@ -1781,6 +1781,9 @@ class GameSession {
     const self = this.state[side];
     const opp  = this.state[side === 'A' ? 'B' : 'A'];
 
+    // S Únavou hra přeskočením nekončí, prázdný balíček ubírá hrad
+    if (self.fatigueOn) { this._advanceTurn(); return; }
+
     // Both decks empty → zaznamenej, že tento hráč přeskočil
     // Hra skončí teprve až OBA hráči přeskočí tah s prázdnými balíčky
     if (self.deck.length === 0 && opp.deck.length === 0) {
@@ -2111,7 +2114,9 @@ class GameSession {
       auras:           (opp.auras || []).map(a => ({ ...a })),
       auraTickSeq:     opp.auraTickSeq || 0,
       lastAuraTick:    opp.lastAuraTick || [],
-      cardAttackBoost: { ...(opp.cardAttackBoost || {}) }
+      cardAttackBoost: { ...(opp.cardAttackBoost || {}) },
+      fatigueOn:       !!opp.fatigueOn,
+      fatigue:         opp.fatigue || 0
     };
 
     // Při konci hry přidej skutečné karty soupeře – klient je zobrazí v review módu
@@ -2151,7 +2156,9 @@ class GameSession {
         // Momentum: náhled poškození v popisu karty (útočné karty v tomto tahu, bonus/malus poškození)
         attackCardsThisTurn: my.attackCardsThisTurn || 0,
         damageBonus:     (my.attackBonusTurn || 0) - (my.damageMalusTurn || 0),
-        cardAttackBoost: { ...(my.cardAttackBoost || {}) }
+        cardAttackBoost: { ...(my.cardAttackBoost || {}) },
+        fatigueOn:       !!my.fatigueOn,
+        fatigue:         my.fatigue || 0
       },
       oppState:     oppStatePayload,
       myWinTarget:  this.winTarget[mySide],

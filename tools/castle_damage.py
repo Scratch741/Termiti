@@ -42,6 +42,7 @@ SETS = [
     ('castle_player_32', 'wall_player25', ('dark teal basalt with coral', 'teal rocks and broken coral', 'turquoise magical')),
     ('castle_player_33', 'wall_player26', ('dark granite and pine logs', 'granite stones and splintered logs', 'orange fire')),
     ('castle_player_34', 'wall_player27', ('black slate', 'black slate blocks and broken roof tiles', 'orange fire')),
+    ('castle_player_35', 'wall_player28', ('patched stone and wooden planks', 'stone blocks and splintered planks', 'orange fire')),
     ('castle_player_4', 'wall_goblin', ('wood', 'splintered planks and logs', 'orange fire')),
     ('castle_baziny', 'wall_baziny', ('mossy stone and twisted roots', 'mossy stones and broken roots', 'green magical')),
     ('castle_hory', 'wall_hory', ST), ('castle_citadela', 'wall_citadela', ('dark gothic stone', 'dark stone blocks', 'orange fire')),
@@ -206,14 +207,15 @@ def lights(im):
     return [t[1:] for t in sorted(out, reverse=True)[:10]]
 
 
-def build():
+def build(only=()):
+    """S vyjmenovanými id přepíše jen je, bez nich všechny."""
     os.makedirs(ND, exist_ok=True)
     rows = []
     # stavby bez podkladů na tomhle PC: obrázky i řádek zůstanou, jak jsou
     KT = 'app/src/main/java/com/example/termiti/CastleDamageData.kt'
     old = {l.split('R.drawable.')[1].split(' ')[0]: l.rstrip() for l in open(KT, encoding='utf-8') if l.startswith('    R.drawable.')}
     for i, wall, (m, d, glow) in ids():
-        if not all(os.path.exists(f'{G}/{i}/s{k}_v{PICK.get(i, [1, 1, 1, 1])[k - 1]}.png') for k in range(1, 5)):
+        if (only and i not in only) or not all(os.path.exists(f'{G}/{i}/s{k}_v{PICK.get(i, [1, 1, 1, 1])[k - 1]}.png') for k in range(1, 5)):
             print('beze změny', i); rows.append(old[i]); continue
         im0, s = canvas(f'{D}/{i}.webp')
         ims = [im0]
@@ -265,4 +267,4 @@ def build():
 
 
 if __name__ == '__main__':
-    {'base': base, 'tower': lambda: tower(sys.argv[2:]), 'gen': lambda: gen(sys.argv[2:]), 'sheet': sheet, 'build': build}[sys.argv[1]]()
+    {'base': base, 'tower': lambda: tower(sys.argv[2:]), 'gen': lambda: gen(sys.argv[2:]), 'sheet': sheet, 'build': lambda: build(sys.argv[2:])}[sys.argv[1]]()

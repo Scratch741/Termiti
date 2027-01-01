@@ -100,7 +100,9 @@ private fun OnlinePlayerState.toPlayerState(oppHandSize: Int = -1): PlayerState 
         attackCardsThisTurn = attackCardsThisTurn,
         attackBonusTurn  = damageBonus.coerceAtLeast(0),
         damageMalusTurn  = (-damageBonus).coerceAtLeast(0),
-        uniqueDeckHint   = uniqueDeck
+        uniqueDeckHint   = uniqueDeck,
+        fatigueOn        = fatigueOn,
+        fatigue          = fatigue
     )
 }
 
@@ -288,7 +290,9 @@ private fun OnlineGameplay(
     val lastCardAction by vm.lastPlayedAction
     // Bomby, které ještě nevybuchly na obrazovce, zatím hrad neubírají
     val bombs by vm.bombShown
-    val myPs  = gs.myState.toPlayerState().also { it.castleHP += bombs.first * vm.bombDamage }
+    // … a stejně tak Únava, která ještě nedopadla
+    val tired by vm.fatigueShown
+    val myPs  = gs.myState.toPlayerState().also { it.castleHP += bombs.first * vm.bombDamage + fatigueOwed(tired.first, gs.myState.fatigue); it.fatigue = minOf(it.fatigue, tired.first) }
     CardPreview.resources = myPs.resources; CardPreview.discard = gs.myState.discardSize; CardPreview.wall = myPs.wallHP
     CardPreview.attacks = myPs.attackCardsThisTurn; CardPreview.dmgBonus = myPs.attackBonus - myPs.damageMalus
     CardPreview.boost = myPs.attackBoosts()
@@ -296,7 +300,7 @@ private fun OnlineGameplay(
     val myCardIds = remember(matchInfo?.gameId) { HashSet<String>() }
     gs.myState.hand.forEach { myCardIds.add(it.id) }
     CardPreview.boostIds = myCardIds
-    val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize).also { it.castleHP += bombs.second * vm.bombDamage }
+    val oppPs = gs.oppState.toPlayerState(oppHandSize = gs.oppState.handSize).also { it.castleHP += bombs.second * vm.bombDamage + fatigueOwed(tired.second, gs.oppState.fatigue); it.fatigue = minOf(it.fatigue, tired.second) }
     // Soupeřovy karty, které jsem viděl (zahraná karta, záznamy v logu): jeho Lich posiluje jeho
     // Kostlivce – dřív jsem je u něj (slot, odhazovací balíček, log) viděl s útokem za 4.
     val oppCardIds = remember(matchInfo?.gameId) { HashSet<String>() }
@@ -532,6 +536,7 @@ private fun OnlineGameplay(
 
         // Letící karta (hráčova) – nad vším ostatním v Boxu
         FlightOverlayBox(flight)
+        FatigueOverlay(vm.fatigueDraw.value, flight, cardBackSkinDrawable(matchInfo?.opponentCardBackSkin ?: "card_back_frame"))
     }
 
     // ── Menu dialog ───────────────────────────────────────────────────────────

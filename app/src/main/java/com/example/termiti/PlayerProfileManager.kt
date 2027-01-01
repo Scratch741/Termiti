@@ -184,6 +184,21 @@ object PlayerProfileManager {
         save(p.copy(seenCards = p.seenCards + ids))
     }
 
+    // ── Vzhledy ──────────────────────────────────────────────────────────────
+
+    /** Koupí vzhled za zlato / krystaly; false = nejde koupit nebo chybí peníze. */
+    fun buyLook(id: String): Boolean {
+        save(boughtLook(id, _profile ?: return false) ?: return false)
+        return true
+    }
+
+    /** Po spuštění (až je načtená i kampaň): sundá vzhledy, které hráč nemá odemčené. */
+    fun dropLockedLooks() {
+        val p = _profile ?: return
+        val fixed = withoutLockedLooks(p)
+        if (fixed != p) save(fixed)
+    }
+
     // ── Pasivní schopnosti ───────────────────────────────────────────────────
 
     /**

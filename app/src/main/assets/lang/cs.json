@@ -36,7 +36,6 @@
     "modeOpponent": "Soupeř",
     "modeOpponentNormal": "Běžný",
     "modeOpponentMaster": "Mistr",
-    "modeRules": "Pravidla",
     "modeSuperRandomHint": "Oba dostanete stejné náhodné karty",
     "modeRoguelikeHint": "12 bitev, jeden hrad, žádná druhá šance",
     "yourTurn": "TVŮJ TAH",
@@ -240,9 +239,6 @@
     "cloudKeepPhone": "Nechat telefon",
     "cloudStartNew": "Začít znovu",
     "rulesTitle": "Pravidla: %s",
-    "rulesConstructed": "Hraješ s vlastním balíčkem 30 karet proti AI, která dostane některou ze šablon.\n\n• Start: hrad 50, hradby 15 (nejvýš 40).\n• Výhra: postav hrad na 100, nebo znič soupeřův hrad.\n• Balíček musí mít přesně 30 karet z tvé kolekce.\n• Platí tvé pasivní schopnosti z profilu.\n• Když ti dojde balíček, každé další lízání ti přinese Únavu: hrad −2, pak −4, −6… Hradby ani Neprůrazná magie ji nezastaví.\n• Po 60. kole vyhrává vyšší hrad.",
-    "rulesSuperRandom": "Oba hráči dostanou stejný náhodný balíček 50 karet (15 magie, 15 útok, 15 kámen, 5 chaos), jen jinak zamíchaný.\n\n• Start: hrad 30, hradby 15 (nejvýš 40).\n• Výhra: postav hrad na 70, nebo znič soupeřův hrad.\n• Tvoje kolekce ani balíček tu nehrají roli.\n• Když oběma dojde balíček a oba ukončí tah bez zahrání karty, vyhrává vyšší hrad. Stejně rozhodne konec 60. kola.",
-    "rulesRoguelike": "Sestav si balíček 20 karet ze své kolekce v rozpočtu 20 bodů (legendární 4, epická 2, vzácná 1, běžná 0), zvol obtížnost a probojuj se 12 bitvami – 3 akty po 4, každá čtvrtá je boss.\n\n• Start: hrad 30, hradby 15. Pasivní schopnosti je tu nezvyšují.\n• Stav hradu se přenáší mezi bitvami; hradby začínají každou bitvu znovu.\n• Bitvu vyhraješ zničením soupeřova hradu, nebo postavením hradu na 100.\n• Oprava hradu po výhře: Učeň +10, Rytíř +8, Vojevůdce +5, Noční můra +2, nejvýš do maxima hradu.\n• Po výhře si povinně vezmeš 2 nové karty, po bossovi 3.\n• Boss k tomu přidá jeden bonus: maximum hradu +6, hradby +6, oprava hradu +15, nebo nový důl.\n• Nová nabídka karet za celý run: Učeň 5×, Rytíř 3×, Vojevůdce 2×, Noční můra 1×.\n• Vojevůdce se odemkne dokončením Rytíře, Noční můra dokončením Vojevůdce.\n• Přestávku si dopřej u výběru odměny tlačítkem Menu, run tam počká. Odchod uprostřed bitvy ho ukončí stejně jako prohra.\n• Když oběma dojde balíček a oba ukončí tah bez zahrání karty, vyhrává vyšší hrad. Stejně rozhodne konec 60. kola.",
     "dbCode": "Kód balíčku",
     "dbFilters": "Filtry",
     "dbFilterResource": "Surovina",
@@ -252,6 +248,9 @@
     "dbFilterClear": "Zrušit filtry",
     "dbRename": "Název balíčku",
     "dbRenameSave": "Uložit",
+    "dbDeleteTitle": "Smazat balíček?",
+    "dbDeleteMsg": "Balíček „%s“ se vyprázdní a místo zůstane volné. Karty ve sbírce ti zůstanou.",
+    "dbDeleteYes": "Smazat",
     "dbCodeMsg": "Zkopíruj balíček „%s“ jako krátký text a pošli ho komukoli. Kód od někoho jiného zkopíruj a tady ho vlož.",
     "dbCodeCopy": "Zkopírovat",
     "dbCodePaste": "Vložit",
@@ -328,6 +327,14 @@
     "profileLookCastle": "Hrad",
     "profileLookCardBack": "Rub karet",
     "profileLookBanner": "Prapor",
+    "lookBuy": "Koupit",
+    "lookNames": "player_icon_1=Zkřížené meče|player_icon_2=Koruna a svíčka|player_icon_3=Kouřící lebka|player_icon_4=Rohatá lebka|player_icon_5=Hrad v noci|player_icon_6=Hrad za soumraku|player_icon_7=Runový mág|player_icon_8=Muž bez tváře|player_icon_9=Ledový mág|player_icon_10=Goblin v kápi|player_icon_11=Goblin karbaník|player_icon_12=Bledý rytíř|player_icon_13=Popraskaná lebka|player_icon_14=Ohnivý mnich|player_icon_15=Zabiják|player_icon_16=Rohatý válečník|player_icon_17=Lebka v dýmu|player_icon_18=Beraní lebka|player_icon_19=Nositel runy|player_icon_20=Goblin hráč|player_icon_21=Stínový vlk|player_icon_22=Černý drak|player_icon_23=Temná královna|player_icon_24=Morový doktor|player_icon_25=Čarodějnice|player_icon_26=Trpaslík|player_icon_27=Havran|player_icon_28=Lesní duch|player_icon_29=Upír|player_icon_30=Modrý rytíř|player_icon_31=Medúza|player_icon_32=Kamenný golem|player_icon_33=Mořská víla|player_icon_34=Fénix|player_icon_35=Kat|player_icon_36=Ptačí maska|player_icon_37=Šedý vlk|player_icon_38=Slepý věštec|player_icon_39=Minotaur|player_icon_40=Černý rytíř|player_icon_41=Lesní dívka|player_icon_42=Rudý drak|player_icon_43=Pirátský duch|player_icon_44=Černá kočka|player_icon_45=Žabí král|player_icon_46=Šašek|player_icon_47=Růžový krystal|player_icon_48=Ledový král|player_icon_49=Pavouk|player_icon_50=Strašák|player_icon_51=Zloděj|player_icon_52=Rudý démon|player_icon_53=Sinister|player_icon_54=Sitri|player_icon_55=Baal|player_icon_56=Shadowsoul|player_icon_57=Deathhand|player_icon_58=Flamewaker|player_icon_59=Kasadya|player_icon_60=Efrít|player_icon_61=Stínový bojovník|card_back_frame_2=Kompas|card_back_frame_3=Smaragdový amulet|card_back_frame_4=Modrá hvězda|card_back_frame_5=Fialová koule|card_back_frame_6=Ledový krystal|card_back_frame_7=Smaragdový list|card_back_frame_8=Stříbrné vejce|card_back_duch=Duše v dlaních|card_back_brana=Brána|card_back_drak_vejce=Dračí vejce|card_back_lucerna=Lucerna|card_back_mura=Smrtihlav",
+    "lookReward": "Odměna z kampaně",
+    "lookRewardFoe": "Poraz soupeře: %s",
+    "lookRewardPlace": "Místo: %s",
+    "lookRewardLater": "Získáš ji v pozdější části příběhu.",
+    "lookNew": "Nový vzhled!",
+    "lookNewNote": "Najdeš ho v Profilu v záložce Vzhled.",
     "bannerBlue": "Modrý",
     "bannerRed": "Rudý",
     "bannerGreen": "Dub",
@@ -348,10 +355,10 @@
     "cardBackShield": "Severský štít",
     "cardBackSerpent": "Had",
     "skinObsidian": "Obsidián",
-    "setMage": "Mágova věž",
+    "setChapel": "Věž s kaplí",
     "setBorder": "Pohraniční hrad",
     "setFortress": "Tvrz",
-    "setRoyal": "Královský hrad",
+    "setTower": "Hlásná věž",
     "setDesert": "Pouštní",
     "setFrozen": "Ledový",
     "setElven": "Elfí",
@@ -368,8 +375,9 @@
     "setDepths": "Hlubinný",
     "setWolf": "Vlčí klan",
     "setRaven": "Havraní",
+    "setPatched": "Záplatovaný hrad",
     "bannerPhoenix": "Fénix",
-    "bannerSkull": "Lebka",
+    "bannerSkull": "Býčí lebka",
     "bannerBear": "Medvěd",
     "bannerMoon": "Měsíc",
     "bannerGriffin": "Gryf",
@@ -388,7 +396,6 @@
     "bannerSwords": "Tři meče",
     "bannerRedsword": "Krvavý meč",
     "bannerDeathhead": "Umrlčí hlava",
-    "cardBackWolf": "Vlk",
     "cardBackMoon": "Měsíc",
     "cardBackDragonEye": "Dračí oko",
     "cardBackCrystal": "Krystal",
@@ -550,9 +557,6 @@
     "castleClassic": "Klasický",
     "wallClassic": "Klasická",
     "cardBackBasic": "Základní",
-    "cardBackStyle2": "Styl 2",
-    "cardBackStyle3": "Styl 3",
-    "cardBackStyle": "Styl %d",
     "cardBackGoblin": "Goblin",
     "cardBackSwamp": "Bažiny",
     "cardBackDwarf": "Trpaslík",
@@ -764,8 +768,8 @@
     "statWinShort": "V",
     "statLossShort": "P",
     "mpStats": "STATISTIKY",
-    "rulesOnlineSuperRandom": "Oba hráči dostanou stejně složený náhodný balíček, každý jinak zamíchaný. Výsledek mění tvé hodnocení v Super náhodném módu.\n\n• Start: hrad 30, hradby 15 (nejvýš 40).\n• Výhra: postav hrad na 70, nebo znič soupeřův hrad.\n• Tvoje kolekce ani balíček tu nehrají roli.\n• Tah je časově omezený.\n• Po 60. kole vyhrává vyšší hrad.",
-    "rulesOnlineConstructed": "Hraješ s vlastním balíčkem proti jinému hráči. Výsledek mění tvé hodnocení v módu Constructed.\n\n• Start: hrad 50, hradby 15 (nejvýš 40).\n• Výhra: postav hrad na 100, nebo znič soupeřův hrad.\n• Hraje se s balíčkem zvoleným v lobby (přesně 30 karet).\n• Platí pasivní schopnosti obou hráčů.\n• Tah je časově omezený.\n• Po 60. kole vyhrává vyšší hrad.",
+    "rulesOnlineSuperRandom": "Oba hráči dostanou stejně složený náhodný balíček, každý jinak zamíchaný. Výsledek mění tvé hodnocení v Super náhodném módu.\n\n• Start: hrad 30, hradby 15 (nejvýš 40).\n• Výhra: postav hrad na 70, nebo znič soupeřův hrad.\n• Tvoje kolekce ani balíček tu nehrají roli.\n• Tah je časově omezený.\n• Když ti dojde balíček, líže se Únava: ubere hradu 2, příště 4, pak 6…\n• Po 60. kole vyhrává vyšší hrad.",
+    "rulesOnlineConstructed": "Hraješ s vlastním balíčkem proti jinému hráči. Výsledek mění tvé hodnocení v módu Constructed.\n\n• Start: hrad 50, hradby 15 (nejvýš 40).\n• Výhra: postav hrad na 100, nebo znič soupeřův hrad.\n• Hraje se s balíčkem zvoleným v lobby (přesně 30 karet).\n• Platí pasivní schopnosti obou hráčů.\n• Tah je časově omezený.\n• Když ti dojde balíček, líže se Únava: ubere hradu 2, příště 4, pak 6…\n• Po 60. kole vyhrává vyšší hrad.",
     "lbRefresh": "Obnovit",
     "mpOnline": "Online",
     "mpDeckRandom": "NÁHODNÝ",
@@ -903,7 +907,7 @@
     "campaignEpilogueTitle": "Temný pán",
     "campaignEpilogue1": "Rahovarth je mrtvý a všechna Sinisterova moc je teď volná. Trhá oblohu, láme hory a zapaluje vesnice, ze kterých utíkají lidé. || Tohle už znáš, protože přesně takhle skončil svět, ze kterého tě Tarkan poslal zpátky v čase. I tehdy Sinister padl, ale jeho moc nikdo neunesl, a tak všechno shořelo.",
     "campaignEpilogue2": "„Musím to aspoň zkusit!“ řekne Tarkan a natáhne hodiny. Nad mořem se otevře fialová trhlina, ale hned se zase zavírá. „Jedny hodiny nestačí,“ hlesne. „Druhé jsem hledal všude, ale nenašel jsem je. Zpátky v čase už tě poslat nemůžu.“ || Za vámi hoří vesnice a lidé volají o pomoc. „Takovou moc nejde zničit,“ řekne tiše Tarkan. „Musí ji převzít někdo, kdo ji unese. Kdysi jsem to psal bratrovi.“ Podívá se na znamení ve tvé dlani. „A uneseš ji jenom ty.“",
-    "campaignEpilogue3": "„Tu temnotu uneseš jen díky mému očarování v dlani,“ řekne Tarkan. „Tolik temnoty ti ale vezme všechny vzpomínky, i tvoje jméno.“ Řekneš mu ho a poprosíš: „Pamatuj si ho za mě.“ Tarkan to slíbí. || Otevřeš náruč a všechna temnota světa se vžene do tebe. Obloha se uklidní a požáry zhasnou. Nějaký mág tě drží za rukáv a volá něčí jméno, ale ty už nevíš čí.",
+    "campaignEpilogue3": "„Tu temnotu uneseš jen díky mému očarování v dlani,“ řekne Tarkan. „Tolik temnoty ti ale vezme všechny vzpomínky, i tvoje jméno.“ „{name},“ řekneš mu. „Pamatuj si to za mě.“ Tarkan to slíbí. || Otevřeš náruč a všechna temnota světa se vžene do tebe. Obloha se uklidní a požáry zhasnou. Nějaký mág tě drží za rukáv a volá: „{name}!“ Ty už ale nevíš, koho tím myslí.",
     "campaignEpilogue4": "Před vchodem do pekla leží Sinister pod černým pláštěm. Král Erwin klečí u něj a vedle krále klečí Tarkan, jeho nejstarší syn. Král si celé roky myslel, že je mrtvý. „Celý život ho ovládal Baal,“ řekne Tarkan. „Sinister ti vzkázal, že ho to všechno mrzí.“",
     "campaignEpilogue4b": "„Draga to věděla, ale já jí nevěřil. Zbytečně jsem k němu choval zášť,“ pláče král. „Budiž mu země lehká.“ Vezme si od Tarkana Dražin dopis a vloží ho Sinisterovi do rukou. Pak prince spolu odnesou domů.",
     "campaignEpilogue5": "Pekelné brány se zavřou a na černém trůnu teď sedíš ty, nový Temný pán. To je ten obraz, který ti Prorok nechtěl ukázat. Máš moc zničit celý svět, ale místo toho ho hlídáš, aby ho nezničil nikdo jiný. || Lidé se Temného pána bojí a netuší, že je chrání. Děti si to pletou a říkají ti Temný mág, a ty je necháš. || U brány leží malý lávový orb. Každou zimu ho přijde nějaký mág zahřát, aby ti nebyla zima. Nevíš, kdo to je, ale hřeje to.",
@@ -3476,7 +3480,7 @@
       "title": "Temná bytost z jiné dimenze",
       "desc": "Obrovská zrůda z jiné dimenze. Jen tak neumře.",
       "before": "Tarkan držel portál zavřený holí, dokud mu stačily síly. „Ty už si mě nepamatuješ, ale já tebe ano,“ řekl ti, protože jako jediný se tě nebojí. „Otevřel jsem, co jsem neměl, a sám to nezastavím. Zbývá jediné… to monstrum zabít.“ A tak teď stojíš na druhé straně portálu, přímo před ním.",
-      "after": "„Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, silnější a zuřivější!“ Zbude po něm jen náhrdelník, se kterým se vrátíš k Tarkanovi, a portál konečně zhasne. „Snad ho využiješ k dobrému,“ řekne Tarkan. Pak vysloví jméno, které ti nic neříká. „Je tvoje,“ řekne se smutným úsměvem. „Pamatuju si ho za tebe, jak jsem ti slíbil.“",
+      "after": "„Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, silnější a zuřivější!“ Zbude po něm jen náhrdelník, se kterým se vrátíš k Tarkanovi, a portál konečně zhasne. „Snad ho využiješ k dobrému,“ řekne Tarkan. Pak se na tebe podívá. „{name}.“ To jméno ti nic neříká. „Je tvoje,“ řekne se smutným úsměvem. „Pamatuju si ho za tebe, jak jsem ti slíbil.“",
       "scene": [
         "Tarkan hledal bratrovu duši. Omylem ale otevřel portál do jiné dimenze.",
         "Vstup je zdarma. O výstupu se nikdo nezmínil.",
@@ -3517,8 +3521,8 @@
     "studna": {
       "title": "Odjezd z ostrova",
       "scene": [
-        "V přístavu zrovna kotví cizí loď. Dáš kapitánovi všechno zlato, které máš, a k tomu i Bashův smaragd. „Za tolik peněz?“ řekne bez váhání. „Naskoč si, plujeme do Ydrai!“",
-        "Loď vypluje a ty se naposledy ohlédneš. Na útesu stojí goblini a házejí do moře střepy zlaté mísy, aby už nikoho neproklela. || Podle mapy v Bashově deníku leží kousek za přístavem Ydrai les druidů. Právě je chtěl Bash varovat před Sinisterem, a tak to teď uděláš za něj. Druidi ti třeba také řeknou, co je to znamení v tvé dlani."
+        "V přístavu zrovna kotví cizí loď. Dáš kapitánovi všechno zlato, které máš, a k tomu i Bashův smaragd. „Za tolik peněz? Naskoč si, plujeme do Ydrai!“ řekne bez váhání.",
+        "Loď vypluje a ty se naposledy ohlédneš. Na útesu stojí goblini a házejí do moře střepy zlaté mísy, aby už nikoho neproklela. || V Bashově deníku najdeš mapu. Druidi žijí v lese kousek za přístavem Ydrai a Bash je chtěl varovat před Sinisterem. Teď to uděláš za něj. Třeba ti druidi řeknou i to, co máš v dlani za znamení."
       ]
     },
     "draga": {
@@ -3552,7 +3556,7 @@
     "portal": {
       "title": "Vzpomínka",
       "scene": [
-        "Stojíš u kormidla a na lodi kromě tebe nikdo není. Pobřeží za tebou hoří. „Vždyť už je po něm! Tak proč to pořád hoří?“ křičí někdo z přístavu. || Na molu někdo drží dvoje svítící hodiny a volá tvoje jméno. Konečně víš, jak se jmenuješ! Pak se před lodí otevře fialová trhlina. || „Takhle skončil tvůj svět,“ řekne Prorok. „Někdo tě poslal zpátky v čase, aby se to nestalo znovu.“"
+        "Stojíš u kormidla a na lodi kromě tebe nikdo není. Pobřeží za tebou hoří. „Vždyť už je po něm! Tak proč to pořád hoří?“ křičí někdo z přístavu. || Na molu někdo drží dvoje svítící hodiny a volá: „{name}!“ Konečně víš, jak se jmenuješ! Pak se před lodí otevře fialová trhlina. || „Takhle skončil tvůj svět,“ řekne Prorok. „Někdo tě poslal zpátky v čase, aby se to nestalo znovu.“"
       ]
     },
     "erwin": {
@@ -3652,7 +3656,7 @@
       "title": "Vševidoucí oko",
       "scene": [
         "„Tohle je Vševidoucí oko. Kdo do něj vejde, uvidí budoucnost,“ řekne Tarkan. „Třeba ti ukáže, kde ta Síň smrti je.“ Sám ale radši zůstane venku. || Uvidíš obrovská vrata, za kterými někdo pomalu tleská. Potom spatříš černý trůn, který je prázdný a čeká na nového pána. Kdo jím bude, to ti Oko neukáže.",
-        "Popíšeš Tarkanovi vrata. „Ta znám, stojí kousek od Windfallu!“ řekne. „Takže tohle je Síň smrti. Postavili ji na hrobě všech zlých lidí, které peklo vyhladilo.“ || Cestou se tě zeptá na jméno a ty musíš dlouho přemýšlet. Čím víc temnoty v sobě máš, tím hůř si ho pamatuješ. || U vrat Tarkan vytáhne svoje hodiny. „Tentokrát tě zpátky v čase poslat nemůžu, protože druhé hodiny jsem pořád nenašel. Tak se mi vrať. Počkám tady.“"
+        "Popíšeš Tarkanovi vrata. „Ta znám, stojí kousek od Windfallu!“ řekne. „Takže tohle je Síň smrti. Postavili ji na hrobě všech zlých lidí, které peklo vyhladilo.“ || Cestou se tě zeptá na jméno a ty musíš dlouho přemýšlet. „{name},“ řekneš nakonec. Čím víc temnoty v sobě máš, tím hůř si ho pamatuješ. || U vrat Tarkan vytáhne svoje hodiny. „Tentokrát tě zpátky v čase poslat nemůžu, protože druhé hodiny jsem pořád nenašel. Tak se mi vrať. Počkám tady.“"
       ]
     },
     "zrada": {
@@ -3666,7 +3670,7 @@
     "uvod_les": {
       "title": "Ydrai",
       "scene": [
-        "V přístavu Ydrai dáš Bashův deník strážnému, který si ho přečte a zbledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské! Deník pošlu veliteli ještě dnes.“ || Pak ztiší hlas: „Jen to jméno tu neříkej nahlas. Sinister na nás kdysi přitáhl s démony a jeho temná síla tu po válce zůstala.“",
+        "V přístavu Ydrai dáš Bashův deník strážnému, který si ho přečte a zbledne. „Celý Thodos uctívá Sinistera? A tebe poslali zabít nevinného? To je nelidské! Deník pošlu veliteli ještě dnes.“ || Pak ztiší hlas: „Jen to jméno tu neříkej nahlas. Sinister na nás kdysi zaútočil s démony a jeho temná síla tu po válce zůstala.“",
         "Za městem najdeš druidy z Handoo a vyřídíš jim Bashovo varování. Kdysi tu vysadili les, aby v něm léčili nemocné, ale po válce se do něj nastěhovaly příšery. || „Pomoz nám je vyhnat,“ poprosí tě druidi, „a my se ti za to podíváme na to znamení v dlani.“"
       ]
     },

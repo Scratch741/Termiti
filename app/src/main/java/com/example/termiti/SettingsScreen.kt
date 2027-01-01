@@ -8,8 +8,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -46,7 +44,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         val centerW = minOf(W * 0.46f, H * 1.0f)
 
         Box(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(vertical = H * 0.02f),
+            Modifier.fillMaxSize().padding(vertical = H * 0.02f),
             contentAlignment = Alignment.Center
         ) {
             // ── Střed – nastavení ─────────────────────────────────────────────

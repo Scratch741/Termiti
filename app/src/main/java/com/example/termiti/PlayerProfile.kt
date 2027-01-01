@@ -13,7 +13,7 @@ data class PlayerProfile(
     val code: Int = 0,
 
     // ── Avatar ────────────────────────────────────────────────────────────────
-    val avatar: String = "player_icon_1",
+    val avatar: String = "player_icon_19",
 
     // ── Skin hradu ────────────────────────────────────────────────────────────
     val castleSkin: String = "castle_player",      // ID drawablu hradu hráče
@@ -26,6 +26,9 @@ data class PlayerProfile(
 
     // ── Prapor (Aréna: visí za portrétem) ─────────────────────────────────────
     val bannerSkin: String = "banner_blue",        // ID z BANNER_SKINS
+
+    /** Koupené vzhledy (ikony, ruby, prapory); ceny a odměny jsou v LOOK_LOCKS. */
+    val ownedLooks: Set<String> = emptySet(),
 
     // ── Progress ─────────────────────────────────────────────────────────────
     val level: Int = 1,

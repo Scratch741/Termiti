@@ -36,7 +36,6 @@
     "modeOpponent": "Opponent",
     "modeOpponentNormal": "Normal",
     "modeOpponentMaster": "Master",
-    "modeRules": "Rules",
     "modeSuperRandomHint": "Both players get the same random cards",
     "modeRoguelikeHint": "12 battles, one castle, no second chance",
     "yourTurn": "YOUR TURN",
@@ -240,9 +239,6 @@
     "cloudKeepPhone": "Keep phone",
     "cloudStartNew": "Start over",
     "rulesTitle": "Rules: %s",
-    "rulesConstructed": "You play your own 30-card deck against an AI that gets one of the preset decks.\n\n• Start: castle 50, wall 15 (max 40).\n• Win: build your castle to 100, or destroy the enemy castle.\n• The deck must have exactly 30 cards from your collection.\n• Your passive abilities from the profile apply.\n• When your deck runs out, every further draw brings Fatigue: castle −2, then −4, −6… Neither walls nor Impenetrable Magic stop it.\n• After round 60 the higher castle wins.",
-    "rulesSuperRandom": "Both players get the same random 50-card deck (15 magic, 15 attack, 15 stone, 5 chaos), only shuffled differently.\n\n• Start: castle 30, wall 15 (max 40).\n• Win: build your castle to 70, or destroy the enemy castle.\n• Your collection and deck do not matter here.\n• If both decks run out and both players end their turn without playing a card, the higher castle wins. The end of round 60 is decided the same way.",
-    "rulesRoguelike": "Build a deck of 20 cards from your collection within a budget of 20 points (legendary 4, epic 2, rare 1, common 0), choose a difficulty and fight through 12 battles – 3 acts of 4, every fourth is a boss.\n\n• Start: castle 30, wall 15. Passive abilities do not raise them here.\n• Your castle carries over between battles; the wall starts fresh each battle.\n• You win a battle by destroying the enemy castle, or by building your castle to 100.\n• Castle repair after a win: Apprentice +10, Knight +8, Commander +5, Nightmare +2, up to your castle maximum.\n• After a win you must take 2 new cards, after a boss 3.\n• A boss also gives one bonus: castle maximum +6, wall +6, castle repair +15, or a new mine.\n• New card offers per run: Apprentice 5×, Knight 3×, Commander 2×, Nightmare 1×.\n• Commander is unlocked by completing Knight, Nightmare by completing Commander.\n• To take a break, use the Menu button when choosing a reward; the run will wait there. Leaving in the middle of a battle ends it just like a loss.\n• If both decks run out and both players end their turn without playing a card, the higher castle wins. The end of round 60 is decided the same way.",
     "dbCode": "Deck code",
     "dbFilters": "Filters",
     "dbFilterResource": "Resource",
@@ -252,6 +248,9 @@
     "dbFilterClear": "Clear filters",
     "dbRename": "Deck name",
     "dbRenameSave": "Save",
+    "dbDeleteTitle": "Delete this deck?",
+    "dbDeleteMsg": "The deck “%s” will be emptied and its slot freed. You keep the cards in your collection.",
+    "dbDeleteYes": "Delete",
     "dbCodeMsg": "Copy the deck “%s” as a short text and send it to anyone. To use someone else’s code, copy it and paste it here.",
     "dbCodeCopy": "Copy",
     "dbCodePaste": "Paste",
@@ -328,6 +327,14 @@
     "profileLookCastle": "Castle",
     "profileLookCardBack": "Card back",
     "profileLookBanner": "Banner",
+    "lookBuy": "Buy",
+    "lookNames": "player_icon_1=Crossed Swords|player_icon_2=Crown and Candle|player_icon_3=Smoking Skull|player_icon_4=Horned Skull|player_icon_5=Castle at Night|player_icon_6=Castle at Dusk|player_icon_7=Rune Mage|player_icon_8=Faceless Man|player_icon_9=Ice Mage|player_icon_10=Hooded Goblin|player_icon_11=Goblin Gambler|player_icon_12=Pale Knight|player_icon_13=Cracked Skull|player_icon_14=Fire Monk|player_icon_15=Assassin|player_icon_16=Horned Warrior|player_icon_17=Skull in Smoke|player_icon_18=Ram Skull|player_icon_19=Rune Bearer|player_icon_20=Goblin Player|player_icon_21=Shadow Wolf|player_icon_22=Black Dragon|player_icon_23=Dark Queen|player_icon_24=Plague Doctor|player_icon_25=Witch|player_icon_26=Dwarf|player_icon_27=Raven|player_icon_28=Forest Spirit|player_icon_29=Vampire|player_icon_30=Blue Knight|player_icon_31=Medusa|player_icon_32=Stone Golem|player_icon_33=Mermaid|player_icon_34=Phoenix|player_icon_35=Executioner|player_icon_36=Bird Mask|player_icon_37=Grey Wolf|player_icon_38=Blind Seer|player_icon_39=Minotaur|player_icon_40=Black Knight|player_icon_41=Forest Maiden|player_icon_42=Red Dragon|player_icon_43=Ghost Pirate|player_icon_44=Black Cat|player_icon_45=Frog King|player_icon_46=Jester|player_icon_47=Pink Crystal|player_icon_48=Ice King|player_icon_49=Spider|player_icon_50=Scarecrow|player_icon_51=Thief|player_icon_52=Red Demon|player_icon_53=Sinister|player_icon_54=Sitri|player_icon_55=Baal|player_icon_56=Shadowsoul|player_icon_57=Deathhand|player_icon_58=Flamewaker|player_icon_59=Kasadya|player_icon_60=Efreet|player_icon_61=Shadow Warrior|card_back_frame_2=Compass|card_back_frame_3=Emerald Amulet|card_back_frame_4=Blue Star|card_back_frame_5=Violet Orb|card_back_frame_6=Ice Crystal|card_back_frame_7=Emerald Leaf|card_back_frame_8=Silver Egg|card_back_duch=Soul in Hands|card_back_brana=Gate|card_back_drak_vejce=Dragon Egg|card_back_lucerna=Lantern|card_back_mura=Death's-Head Moth",
+    "lookReward": "Campaign reward",
+    "lookRewardFoe": "Defeat: %s",
+    "lookRewardPlace": "Location: %s",
+    "lookRewardLater": "You will earn it in a later part of the story.",
+    "lookNew": "New look!",
+    "lookNewNote": "Find it in your Profile under Look.",
     "bannerBlue": "Blue",
     "bannerRed": "Crimson",
     "bannerGreen": "Oak",
@@ -348,10 +355,10 @@
     "cardBackShield": "Northern Shield",
     "cardBackSerpent": "Serpent",
     "skinObsidian": "Obsidian",
-    "setMage": "Mage Tower",
+    "setChapel": "Chapel Keep",
     "setBorder": "Border Castle",
     "setFortress": "Fortress",
-    "setRoyal": "Royal Castle",
+    "setTower": "Watchtower",
     "setDesert": "Desert",
     "setFrozen": "Frozen",
     "setElven": "Elven",
@@ -368,8 +375,9 @@
     "setDepths": "Drowned",
     "setWolf": "Wolf Clan",
     "setRaven": "Raven",
+    "setPatched": "Patched Castle",
     "bannerPhoenix": "Phoenix",
-    "bannerSkull": "Skull",
+    "bannerSkull": "Ox Skull",
     "bannerBear": "Bear",
     "bannerMoon": "Moon",
     "bannerGriffin": "Griffin",
@@ -388,7 +396,6 @@
     "bannerSwords": "Three Swords",
     "bannerRedsword": "Bloody Sword",
     "bannerDeathhead": "Death's Head",
-    "cardBackWolf": "Wolf",
     "cardBackMoon": "Moon",
     "cardBackDragonEye": "Dragon Eye",
     "cardBackCrystal": "Crystal",
@@ -550,9 +557,6 @@
     "castleClassic": "Classic",
     "wallClassic": "Classic",
     "cardBackBasic": "Basic",
-    "cardBackStyle2": "Style 2",
-    "cardBackStyle3": "Style 3",
-    "cardBackStyle": "Style %d",
     "cardBackGoblin": "Goblin",
     "cardBackSwamp": "Swamp",
     "cardBackDwarf": "Dwarf",
@@ -764,8 +768,8 @@
     "statWinShort": "W",
     "statLossShort": "L",
     "mpStats": "STATISTICS",
-    "rulesOnlineSuperRandom": "Both players get a random deck of the same composition, each shuffled differently. The result changes your Super Random rating.\n\n• Start: castle 30, wall 15 (max 40).\n• Win: build your castle to 70, or destroy the enemy castle.\n• Your collection and deck do not matter here.\n• Turns are timed.\n• After round 60 the higher castle wins.",
-    "rulesOnlineConstructed": "You play your own deck against another player. The result changes your Constructed rating.\n\n• Start: castle 50, wall 15 (max 40).\n• Win: build your castle to 100, or destroy the enemy castle.\n• You play the deck chosen in the lobby (exactly 30 cards).\n• Passive abilities of both players apply.\n• Turns are timed.\n• After round 60 the higher castle wins.",
+    "rulesOnlineSuperRandom": "Both players get a random deck of the same composition, each shuffled differently. The result changes your Super Random rating.\n\n• Start: castle 30, wall 15 (max 40).\n• Win: build your castle to 70, or destroy the enemy castle.\n• Your collection and deck do not matter here.\n• Turns are timed.\n• When your deck runs out you draw Fatigue: it takes 2 off your castle, then 4, then 6…\n• After round 60 the higher castle wins.",
+    "rulesOnlineConstructed": "You play your own deck against another player. The result changes your Constructed rating.\n\n• Start: castle 50, wall 15 (max 40).\n• Win: build your castle to 100, or destroy the enemy castle.\n• You play the deck chosen in the lobby (exactly 30 cards).\n• Passive abilities of both players apply.\n• Turns are timed.\n• When your deck runs out you draw Fatigue: it takes 2 off your castle, then 4, then 6…\n• After round 60 the higher castle wins.",
     "lbRefresh": "Refresh",
     "mpOnline": "Online",
     "mpDeckRandom": "RANDOM",
@@ -903,7 +907,7 @@
     "campaignEpilogueTitle": "The Dark Lord",
     "campaignEpilogue1": "Rahovarth is dead and all of Sinister's power is loose now. It rips the sky, breaks mountains and sets villages on fire. People flee their homes. || You have seen this before. This is exactly how your world ended, the one Tarkan sent you back from. Sinister fell back then, too. But nobody could bear his power, and so everything burned.",
     "campaignEpilogue2": "\"I have to try, at least!\" says Tarkan and winds up his clock. A violet rift opens above the sea, but it starts to close at once. \"One clock is not enough,\" he says weakly. \"I looked everywhere for the second one. I cannot send you back in time any more.\" || Behind you, villages are burning and people are calling for help. \"Such power cannot be destroyed,\" he says quietly. \"Someone who can bear it has to take it. I once wrote that to my brother.\" He looks at the mark in your palm. \"And only you can bear it.\"",
-    "campaignEpilogue3": "\"You can bear this darkness only because of my enchantment in your palm,\" says Tarkan. \"But this much darkness will take every memory. Even your name.\" You tell it to him. \"Remember it for me.\" Tarkan promises. || You open your arms and all the world's darkness rushes into you. The sky calms and the fires die. Some mage is holding your sleeve and calling a name. You don't know whose.",
+    "campaignEpilogue3": "\"You can bear this darkness only because of my enchantment in your palm,\" says Tarkan. \"But this much darkness will take every memory. Even your name.\" \"{name},\" you tell him. \"Remember it for me.\" Tarkan promises. || You open your arms and all the world's darkness rushes into you. The sky calms and the fires die. Some mage is holding your sleeve and calling: \"{name}!\" But you no longer know who that is.",
     "campaignEpilogue4": "At the entrance to hell lies Sinister under a black cloak. King Erwin kneels beside him, and next to the king kneels Tarkan, his eldest son. For years the king believed him dead. \"Baal controlled him all his life,\" says Tarkan. \"Sinister wanted you to know he was sorry for everything.\"",
     "campaignEpilogue4b": "\"Draga knew, and I did not believe her. I hated him for nothing,\" weeps the king. \"May he rest in peace.\" He takes Draga's letter from Tarkan and lays it in Sinister's hands. Then together they carry the prince home.",
     "campaignEpilogue5": "The gates of hell close. On the black throne now sits the new Dark Lord: you. This is the picture the Prophet would not show you. You have the power to destroy the world. Instead you guard it from anyone who would. || People fear the Dark Lord and have no idea who protects them. Children mix it up and call you Darkmage. You let them. || A small lava orb lies by the gate. Every winter some mage comes to warm it, so you won't be cold. You don't know who he is. But it is warm.",
@@ -3477,7 +3481,7 @@
       "title": "Dark being from another dimension",
       "desc": "A huge monster from another dimension. It won't die easily.",
       "before": "Tarkan held the portal shut with his staff for as long as he could. \"You have forgotten me, but I remember you,\" he told you. He is the only one who is not afraid of you. \"I opened something I shouldn't have, and I can't stop it alone. One thing remains… to kill that monster.\" And so now you stand on the other side of the portal, right in front of it.",
-      "after": "\"Shadowbeast cannot die! I will return from the land of the dead, stronger and more furious!\" Only a necklace is left of him. You take it and go back through the portal to Tarkan. The portal goes dark at last. \"I hope you will do some good with that necklace,\" says Tarkan. Then he says a name. It means nothing to you. \"It is yours,\" he smiles sadly. \"I remember it for you, just as I promised.\"",
+      "after": "\"Shadowbeast cannot die! I will return from the land of the dead, stronger and more furious!\" Only a necklace is left of him. You take it and go back through the portal to Tarkan. The portal goes dark at last. \"I hope you will do some good with that necklace,\" says Tarkan. Then he looks at you. \"{name}.\" The name means nothing to you. \"It is yours,\" he smiles sadly. \"I remember it for you, just as I promised.\"",
       "scene": [
         "Tarkan was looking for his brother's soul. By mistake, he opened a portal to another dimension.",
         "Entry is free. Nobody mentioned the way out.",
@@ -3518,8 +3522,8 @@
     "studna": {
       "title": "Leaving the Island",
       "scene": [
-        "A foreign ship happens to be moored in the harbour. You give the captain all your gold, and Bash's emerald as well. \"For that much money?\" he says without hesitation. \"Hop aboard, we sail for Ydrai!\"",
-        "The ship sets sail. The goblins stand on the cliff and throw the shards of the golden bowl into the sea, so that it can never curse anyone again. || According to the map in Bash's diary, the druids' forest lies just beyond the port of Ydrai. Bash wanted to warn them about Sinister. Now you will. And perhaps they can tell you what the mark in your palm means."
+        "A foreign ship happens to be moored in the harbour. You give the captain all your gold, and Bash's emerald as well. \"For that much money? Hop aboard, we sail for Ydrai!\" he says without hesitation.",
+        "The ship sets sail. The goblins stand on the cliff and throw the shards of the golden bowl into the sea, so that it can never curse anyone again. || You find a map in Bash's diary. The druids live in a forest just beyond the port of Ydrai, and Bash wanted to warn them about Sinister. Now you will do it for him. Perhaps the druids can tell you what the mark in your palm means."
       ]
     },
     "draga": {
@@ -3553,7 +3557,7 @@
     "portal": {
       "title": "The Memory",
       "scene": [
-        "You stand at the helm, and there is nobody else on the ship. The coast behind you is burning. \"But he is dead already! So why is it still burning?\" someone shouts from the harbour. || On the pier somebody holds two glowing clocks and calls your name. At last you know what you are called! A violet rift opens ahead of the ship. || \"This is how your world ended,\" says the Prophet. \"Someone sent you back in time so that it would not happen again.\""
+        "You stand at the helm, and there is nobody else on the ship. The coast behind you is burning. \"But he is dead already! So why is it still burning?\" someone shouts from the harbour. || On the pier somebody holds two glowing clocks and calls out: \"{name}!\" At last you know what you are called! A violet rift opens ahead of the ship. || \"This is how your world ended,\" says the Prophet. \"Someone sent you back in time so that it would not happen again.\""
       ]
     },
     "erwin": {
@@ -3653,7 +3657,7 @@
       "title": "The All-Seeing Eye",
       "scene": [
         "\"This is the All-Seeing Eye. Whoever walks into it sees the future,\" says Tarkan. \"Maybe it will show you where the Hall of Death is.\" He prefers to stay outside. || You see enormous doors. Behind them, someone is slowly clapping. Then you see a black throne. It is empty, waiting for a new master. Who that will be, the Eye does not show you.",
-        "You describe the doors to Tarkan. \"I know them, they are close to Windfall!\" he says. \"So that is the Hall of Death. It was built on the grave of all the wicked people hell wiped out.\" || On the way he asks your name. You have to think for a long time. The more darkness you carry, the harder it is to remember. || At the doors Tarkan takes out his clock. \"This time I cannot send you back in time. I still haven't found the second clock. So come back to me. I'll wait here.\""
+        "You describe the doors to Tarkan. \"I know them, they are close to Windfall!\" he says. \"So that is the Hall of Death. It was built on the grave of all the wicked people hell wiped out.\" || On the way he asks your name. You have to think for a long time. \"{name},\" you say at last. The more darkness you carry, the harder it is to remember. || At the doors Tarkan takes out his clock. \"This time I cannot send you back in time. I still haven't found the second clock. So come back to me. I'll wait here.\""
       ]
     },
     "zrada": {

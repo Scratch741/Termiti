@@ -68,6 +68,9 @@ private const val FATIGUE_PREFIX = "FATIGUE"
 internal const val FATIGUE_STEP = 2
 
 /** Únava za [amount] hradu – chová se jako past ([CardEffect.TrapOnDraw]), jen nejde do odhozených. */
+/** Kolik hradu vzaly Únavy mezi poslední ukázanou ránou [shown] a tou ve stavu [now] (2, 4, 6…). */
+internal fun fatigueOwed(shown: Int, now: Int): Int = (shown + FATIGUE_STEP..now step FATIGUE_STEP).sum()
+
 internal fun fatigueCard(amount: Int) = Card(
     id = "${FATIGUE_PREFIX}_$amount", name = "Únava", description = "", cost = 0,
     effects = listOf(CardEffect.TrapOnDraw(CardEffect.AttackCastle(amount))),

@@ -43,7 +43,7 @@ enum class PassiveAbility(
         title       = "Bojový výcvik",
         description = "+1 útok na začátku hry.",
         icon        = "⚔️",
-        unlockLevel = 4,
+        unlockLevel = 5,
         goldCost    = 120
     ),
     EXTRA_STONES(
@@ -51,7 +51,7 @@ enum class PassiveAbility(
         title       = "Kamenný základ",
         description = "+1 kameny na začátku hry.",
         icon        = "🪨",
-        unlockLevel = 5,
+        unlockLevel = 6,
         goldCost    = 120
     ),
     EXTRA_CHAOS(
@@ -59,7 +59,7 @@ enum class PassiveAbility(
         title       = "Chaotická mysl",
         description = "+1 chaos na začátku hry.",
         icon        = "🌀",
-        unlockLevel = 6,
+        unlockLevel = 7,
         goldCost    = 150
     ),
 
@@ -69,7 +69,7 @@ enum class PassiveAbility(
         title       = "Velká ruka",
         description = "Maximální velikost ruky vzroste na 8 (místo 7).",
         icon        = "🃏",
-        unlockLevel = 5,
+        unlockLevel = 8,
         goldCost    = 140
     ),
 
@@ -79,7 +79,7 @@ enum class PassiveAbility(
         title       = "Nedobytná pevnost",
         description = "Soupeř potřebuje k výhře výstavbou o 5 bodů hradu víc.",
         icon        = "🛡️",
-        unlockLevel = 7,
+        unlockLevel = 10,
         goldCost    = 160
     ),
 
@@ -89,7 +89,7 @@ enum class PassiveAbility(
         title       = "Rychlý tah",
         description = "Na začátku prvního kola lízneš 1 kartu navíc.",
         icon        = "🤌",
-        unlockLevel = 8,
+        unlockLevel = 11,
         goldCost    = 130
     ),
 
@@ -99,7 +99,7 @@ enum class PassiveAbility(
         title       = "Útočná posila",
         description = "Do balíčku se přidají 2 náhodné útočné karty.",
         icon        = "⚔️",
-        unlockLevel = 8,
+        unlockLevel = 14,
         goldCost    = 160
     ),
     BOOST_BUILD(
@@ -107,7 +107,7 @@ enum class PassiveAbility(
         title       = "Stavební posila",
         description = "Do balíčku se přidají 2 náhodné stavební karty.",
         icon        = "🏗️",
-        unlockLevel = 8,
+        unlockLevel = 16,
         goldCost    = 160
     ),
     BOOST_MAGIC(
@@ -115,7 +115,7 @@ enum class PassiveAbility(
         title       = "Magická posila",
         description = "Do balíčku se přidají 2 náhodné magické karty.",
         icon        = "✨",
-        unlockLevel = 8,
+        unlockLevel = 18,
         goldCost    = 160
     ),
     BOOST_CHAOS(
@@ -123,7 +123,7 @@ enum class PassiveAbility(
         title       = "Chaotická posila",
         description = "Do balíčku se přidají 2 náhodné chaos karty.",
         icon        = "🌀",
-        unlockLevel = 9,
+        unlockLevel = 20,
         goldCost    = 180
     ),
     BOOST_RANDOM(
@@ -131,7 +131,7 @@ enum class PassiveAbility(
         title       = "Náhodná posila",
         description = "Do balíčku se přidají 3 náhodné karty libovolného typu.",
         icon        = "🎲",
-        unlockLevel = 8,
+        unlockLevel = 13,
         goldCost    = 150
     );
 

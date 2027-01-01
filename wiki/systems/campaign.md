@@ -88,6 +88,30 @@ Player win %, player = **Mistr**, opponent = ordinary AI (measured 2026-12-31, 4
 ## Running the simulation
 Environment variables for `EngineSimulation.campaignCurve`: `ENGINE_SIM_CAMPAIGN` (location or opponent id prefix, comma separated, or `all`), `ENGINE_SIM_GAMES` (default 200), `ENGINE_SIM_CARDS=1` (card usage), `ENGINE_SIM_STARTER=1` (the player has the starter deck). `EngineSimulation.campaignEase` tries easier variants of the opponents (`ENGINE_SIM_LEVELS="0,2,4"`, output `app/build/engine-ease.txt`). Gradle does not notice changed variables, so run `cleanTestDebugUnitTest` first. Run `./gradlew testDebugUnitTest --tests "*EngineSimulation.campaignCurve"`; output: `app/build/engine-campaign.txt`.
 
+## Fatigue in the campaign (enabled 2027-01-01 for testing)
+The author turned it on everywhere to try it. The table was measured with the older starter deck. `EngineSimulation` (Kotlin) still plays without Fatigue; use `tools/ai/kampan.js`.
+
+Second measurement 2027-01-01 (Mistr against the ordinary AI, 60–64 games per cell, error about ±12), player wins without → with Fatigue, in brackets the share of games where the player fell to Fatigue:
+- current starter deck: Ocelák 94 → 17 % (80 %), Pečetník 96 → 46 % (54 %), Obsidián 97 → 76 % (24 %)
+- templates: Baal 67 → 45 %, Sitri 52 → 32 %, Kasadya 44 → 27 %, Astaroth 48 → 32 %, Plaguemaster 57 → 41 %, Stínový Lord 51 → 42 %
+
+These opponents are not retuned yet.
+
+About 51 800 games in Node (`node tools/ai/arena.js kampan …`, rules of the server, no passive abilities), player = Mistr, all 75 opponents, about 100–140 games per cell (error about ±4.5).
+
+| Player's deck, opponent's AI | without | with Fatigue |
+|---|---|---|
+| templates, ordinary AI | 71.7 % | 67.9 % |
+| templates, Mistr | 73.3 % | 67.7 % |
+| starter (to Exatram), ordinary AI | 81.0 % | 75.1 % |
+| starter (to Exatram), Mistr | 71.7 % | 66.7 % |
+
+- Fights do not get shorter (18.2 rounds in both cases with templates).
+- It hits only long fights, and the player there: opponents have up to 44 cards against 30 and a higher castle. Starter deck: Ocelák 96 → 0 %, Pečetník 75 → 14 %, Obsidián 85 → 53 %. Templates: Kasadya 46 → 25 %, Soulreaper 68 → 43 %. Strážce Ledového orbu is the exception (28 cards, 93 → 96 %).
+- By location (ordinary AI): up to Exatram almost no change with templates; Gehenna 63 → 50 %, Kerning 57 → 45 %, Za pekelnou bránou 54 → 48 %.
+- **Recommendation: leave it off.** Turning it on would need new tuning of about a dozen opponents. Long fights are better shortened by castle, walls and target.
+- Mistr as the opponent is stronger with the starter-deck locations, but weaker than the ordinary AI for many late bosses (player wins against Sitri 44 % → 78 %): the net did not learn their decks and second phases.
+
 ## Shadowbeast (optional challenge)
 Location `loc_portal` is last in `CampaignData.locations` and appears on the map only after `FINAL_BOSS` (Rahovarth) is defeated; the epilogue still belongs to Rahovarth. Source: the server quest "Temná bytost z jiné dimenze" (Denerik, unknown wizard, portal). Castle 44/20, second phase 28/15 with +1 attack and +1 chaos mine. Not done yet: the three souls that make him immune.
 

@@ -177,7 +177,7 @@ internal fun MenuFrame(
         val centerW  = minOf(W * 0.46f, H * 1.0f)
 
         Box(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(vertical = H * 0.02f),
+            Modifier.fillMaxSize().padding(vertical = H * 0.02f),
             contentAlignment = Alignment.Center
         ) {
             Column(

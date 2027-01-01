@@ -32,8 +32,8 @@ class BossPhaseTest {
         val two = CampaignData.locations.flatMap { it.opponents }.filter { it.phase2 != null }.map { it.id }.toSet()
         assertEquals(BOSS_RISES.keys, two)
         for (f in listOf("cs", "en")) for (id in two) {
-            val o = java.io.File("src/main/assets/lang/$f.json").readText().substringAfter("\"campaignOpponents\"").substringAfter("\"$id\"").substringBefore("}")
-            assertTrue("$f $id", o.contains("\"scene\""))
+            val o = org.json.JSONObject(java.io.File("src/main/assets/lang/$f.json").readText()).getJSONObject("campaignOpponents").getJSONObject(id)
+            assertTrue("$f $id", o.getJSONArray("scene").optString(riseTextIndex(id)).isNotBlank())
         }
     }
 }

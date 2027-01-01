@@ -732,7 +732,9 @@ function createPlayerState(deckCards, startCastle = 30, maxWall = MAX_WALL) {
     /** true = příští karta se chová jako combo (neukončí tah). Spotřebuje se po zahraní příští karty. */
     nextCardIsCombo: false,
     /** Trvající efekty (aury): [{ kind:'WARD', turnsLeft }], max MAX_AURAS. */
-    auras: []
+    auras: [],
+    fatigueOn: true,
+    fatigue: 0
   };
 }
 
@@ -968,8 +970,8 @@ function generateResources(state) {
  *   burned – karty zahozené kvůli plné ruce
  *   traps  – karty, které explodovaly jako pasti
  */
-/** Únava (jen offline Constructed, PlayerState.fatigueOn): každé líznutí z prázdného balíčku ubere hradu o tolik víc.
- *  Online je vypnutá; příznak state.fatigueOn zapíná jen učení AI (tools/ai). */
+/** Únava (všechny módy, PlayerState.fatigueOn): každé líznutí z prázdného balíčku ubere hradu o tolik víc.
+ *  state.fatigue = poslední rána; klient z ní pozná, kolik Únav přibylo. Vypíná ji jen měření (tools/ai). */
 const FATIGUE_STEP = 2;
 function drawCards(state, count, maxHand = 7) {
   const burned = [];
@@ -3483,6 +3485,9 @@ class GameSession {
     const self = this.state[side];
     const opp  = this.state[side === 'A' ? 'B' : 'A'];
 
+    // S Únavou hra přeskočením nekončí, prázdný balíček ubírá hrad
+    if (self.fatigueOn) { this._advanceTurn(); return; }
+
     // Both decks empty → zaznamenej, že tento hráč přeskočil
     // Hra skončí teprve až OBA hráči přeskočí tah s prázdnými balíčky
     if (self.deck.length === 0 && opp.deck.length === 0) {
@@ -3813,7 +3818,9 @@ class GameSession {
       auras:           (opp.auras || []).map(a => ({ ...a })),
       auraTickSeq:     opp.auraTickSeq || 0,
       lastAuraTick:    opp.lastAuraTick || [],
-      cardAttackBoost: { ...(opp.cardAttackBoost || {}) }
+      cardAttackBoost: { ...(opp.cardAttackBoost || {}) },
+      fatigueOn:       !!opp.fatigueOn,
+      fatigue:         opp.fatigue || 0
     };
 
     // Při konci hry přidej skutečné karty soupeře – klient je zobrazí v review módu
@@ -3853,7 +3860,9 @@ class GameSession {
         // Momentum: náhled poškození v popisu karty (útočné karty v tomto tahu, bonus/malus poškození)
         attackCardsThisTurn: my.attackCardsThisTurn || 0,
         damageBonus:     (my.attackBonusTurn || 0) - (my.damageMalusTurn || 0),
-        cardAttackBoost: { ...(my.cardAttackBoost || {}) }
+        cardAttackBoost: { ...(my.cardAttackBoost || {}) },
+        fatigueOn:       !!my.fatigueOn,
+        fatigue:         my.fatigue || 0
       },
       oppState:     oppStatePayload,
       myWinTarget:  this.winTarget[mySide],
@@ -4161,7 +4170,7 @@ function greedy(g,side){let b=[base(clone(g),side)-(.5),['E']];if(g.pendingDecis
 /** start: {castle, wall, target, unava} – jiné začátky (roguelike, zkoušky pravidel) */
 function newGame(deckA,deckB,mode='normal',abA=[],abB=[],start=null,mull={}){
  const g=new Sim('x',null,'A',null,'B',mode==='super_random'?null:deckA,mode==='super_random'?null:deckB,null,mode,abA,abB);g.start();
- g.unava=!!(start&&start.unava);g.state.A.fatigueOn=g.state.B.fatigueOn=g.unava;   // Únava platí v offline Constructed, online ne
+ g.unava=!(start&&start.unava===false);g.state.A.fatigueOn=g.state.B.fatigueOn=g.unava;   // Únava platí všude; unava:false ji vypne
  g.returned={A:[],B:[]};if(start)for(const s of ['A','B']){const p=g.state[s];if(start.castle){const d=start.castle-(mode==='super_random'?30:50);p.castleHP+=d;p.startCastle+=d}if(start.wall!=null){p.wallHP+=start.wall-15;p.startWall+=start.wall-15}if(start.target)g.winTarget[s]+=start.target-(mode==='super_random'?70:100)}
  for(const s of ['A','B']){const r=mull[s]?mull[s](g,s):g.state[s].hand.filter(c=>(c.cost||0)>=5);g.returned[s]=r.slice();g.handleMulligan(s,r.map(c=>c.id))}
  return g}

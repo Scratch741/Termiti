@@ -50,10 +50,12 @@ private fun spot(x: Float, y: Float, size: Float, last: Int = 1) = Torch(x, y, s
 
 /** Kde na hradech hoří oheň. Hrad, který tu není, má jen mihotavá okna. */
 private val CASTLE_TORCHES: Map<Int, TorchSet> = mapOf(
-    R.drawable.castle_player_3  to gate(.512f, .612f, .715f),
-    R.drawable.castle_player_10 to gate(.590f, .682f, .715f),
-    R.drawable.castle_player_12 to gate(.590f, .712f, .715f),
-    R.drawable.castle_player_13 to painted(spot(.612f, .785f, .035f, 2), spot(.737f, .785f, .035f, 2)),
+    R.drawable.castle_player    to gate(.580f, .757f, .690f, size = .042f),
+    R.drawable.castle_player_35 to gate(.603f, .757f, .740f, size = .042f),
+    R.drawable.castle_player_3  to gate(.672f, .790f, .760f, size = .042f),
+    R.drawable.castle_player_10 to gate(.645f, .768f, .790f, size = .042f),
+    R.drawable.castle_player_12 to gate(.643f, .762f, .700f, size = .042f),
+    R.drawable.castle_player_13 to gate(.648f, .776f, .740f, size = .042f),
     R.drawable.castle_player_15 to painted(
         spot(.434f, .095f, .022f, 0), spot(.464f, .150f, .018f, 0), spot(.392f, .172f, .018f, 0), spot(.364f, .236f, .018f, 0), spot(.544f, .222f, .022f, 0),
         spot(.568f, .290f, .018f, 0), spot(.354f, .350f, .018f), spot(.620f, .443f, .022f), spot(.650f, .564f, .018f)),
@@ -85,14 +87,14 @@ private val CASTLE_TORCHES: Map<Int, TorchSet> = mapOf(
 )
 
 /** Přebarvení ohně podle jasu: bílé jádro zůstane, okraj dostane barvu hradu. */
-private fun flame(r: Float, g: Float, b: Float): ColorFilter {
+internal fun flameTint(r: Float, g: Float, b: Float): ColorFilter {
     val k = floatArrayOf(.42f, .48f, .30f)
     fun row(c: Float) = FloatArray(5) { if (it < 3) k[it] * c else 0f }
     return ColorFilter.colorMatrix(ColorMatrix(row(r) + row(g) + row(b) + floatArrayOf(0f, 0f, 0f, 1f, 0f)))
 }
 private val FLAMES: Map<FlameTint, ColorFilter?> = mapOf(
-    FlameTint.WARM to null, FlameTint.BLUE to flame(.62f, .95f, 1.45f), FlameTint.GREEN to flame(.72f, 1.4f, .42f),
-    FlameTint.TEAL to flame(.40f, 1.35f, 1.15f), FlameTint.VIOLET to flame(1.0f, .55f, 1.5f), FlameTint.RED to flame(1.5f, .42f, .34f))
+    FlameTint.WARM to null, FlameTint.BLUE to flameTint(.62f, .95f, 1.45f), FlameTint.GREEN to flameTint(.72f, 1.4f, .42f),
+    FlameTint.TEAL to flameTint(.40f, 1.35f, 1.15f), FlameTint.VIOLET to flameTint(1.0f, .55f, 1.5f), FlameTint.RED to flameTint(1.5f, .42f, .34f))
 private fun light(t: FlameTint) = when (t) {
     FlameTint.WARM -> Color(0xFFFF8A34); FlameTint.BLUE -> Color(0xFF5AA8FF); FlameTint.GREEN -> Color(0xFF8CFF3C)
     FlameTint.TEAL -> Color(0xFF2FE0C0); FlameTint.VIOLET -> Color(0xFFA050FF); FlameTint.RED -> Color(0xFFFF3A28)

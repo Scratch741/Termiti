@@ -105,14 +105,15 @@ gamma 0.80 → S-curve around 0.45 (×1.18) → saturation ×1.15 → elliptical
 ## Castle sets and damage stages
 A castle and its wall form one set (`CastleSets.kt`). Every building has five stages on the same square canvas (intact, cracked, broken, ruin, rubble).
 1. Put the intact building to `res/drawable-nodpi/<id>.webp` (460 px high; castle gate towards the right, wall nearer end on the left) and add the pair to `SETS` in `tools/castle_damage.py`.
+   - Windows look random? `tools/okna_hradu.py uprava <folder> <id>` (Astra), then `tools/okna_vloz.py <folder> <out> <id>` pastes only the changed places into the original. Do this before the damage stages.
 2. `python tools/castle_damage.py gen <id>` (two variants per stage, about 15 s each), then `sheet` and pick variants in `tools/art_batches/castle_damage_pick.json` (default 1). Run one process at a time; background removal alternating with generation swaps big models and is slow.
-3. `python tools/castle_damage.py build` writes `drawable-nodpi/<id>_dmg0-4.webp` and `CastleDamageData.kt` (do not edit by hand).
+3. `python tools/castle_damage.py build` writes `drawable-nodpi/<id>_dmg0-4.webp` and `CastleDamageData.kt` (do not edit by hand). With ids (`build <id> …`) it rewrites only those; without ids it re-saves every set.
 4. Add the set to `CastleSets.kt`, texts and the server whitelists.
 
 ## Battlefield backgrounds and seated buildings
 1. `python tools/bojiste_usazeni_gen.py scena` repaints the six scenes (same composition – ambience effects use fixed positions).
 2. `python tools/bojiste_nasad.py <seed> [id…]` removes the fine grid Qwen leaves in dark areas, upscales and writes `drawable-nodpi/castle_background*.webp` (2688×896). Upscaling without the smoothing step makes the grid visible.
-3. `python tools/hrady_usazeni.py export` rebuilds `seat_*.webp` and the `SceneLook` lines in `CastleSeat.kt`. Preview first: `nove <out.jpg>`, `zblizka <out.jpg>`.
+3. `python tools/hrady_usazeni.py export` rebuilds `seat_*.webp` and the `SceneLook` lines in `CastleSeat.kt`. Needed only after a background change, not for a new castle. Campaign scenes added by hand and `top` are kept. Preview first: `nove <out.jpg>`, `zblizka <out.jpg>`.
 4. Per-scene look (`LOOK`): growth, shadow, tint; `ramp` colours growth directly from the scene (savanna).
 5. Ground contour (`contour()` in `CastleSeat.kt`, same rule in the tool): a jump in the lower outline of a **castle** is an overhang (eaves, pipe), not its base; walls keep their steps. Growth is placed per damage stage.
 

@@ -119,16 +119,18 @@ private val AVATAR_FX = mapOf(
     "player_icon_46" to AvatarFx(glintMask = R.drawable.avatar_46_lesk, glint = Glint(.02f, .75f, .95f, .25f, .10f, Color(0xFFFFF0C0))),
     "player_icon_51" to AvatarFx(glintMask = R.drawable.avatar_51_lesk, glint = Glint(.05f, .90f, .95f, .20f, .07f, Color(0xFFB9A2FF), .6f)),
     "player_icon_52" to AvatarFx(R.drawable.avatar_52_zar, lo = 0f, hi = .8f, period = 4.4f, glintMask = R.drawable.avatar_52_lesk, glint = Glint(.50f, .95f, .92f, .08f, .07f, Color(0xFFFFD0DC))),
-    // bossové Gehenny: Sinister, Sitri, Lycosa, Shadowsoul, Deathhand, Flamewaker, Kasadya, Král zombií
+    // soupeři kampaně: Sinister, Sitri, Baal, Shadowsoul, Deathhand, Flamewaker, Kasadya, Efrít, Shadowbeast
     "player_icon_53" to AvatarFx(R.drawable.avatar_53_zar, lo = 0f, hi = .85f, period = 4.4f, embers = Embers(.05f, .95f, .95f, .8f, 10)),
     "player_icon_54" to AvatarFx(R.drawable.avatar_54_zar, lo = 0f, hi = .95f, period = 4.2f),
-    "player_icon_55" to AvatarFx(R.drawable.avatar_55_zar, lo = 0f, hi = .9f, period = 4.6f),
+    "player_icon_55" to AvatarFx(R.drawable.avatar_55_zar, lo = 0f, hi = .9f, period = 5f),
     "player_icon_56" to AvatarFx(R.drawable.avatar_56_zar, lo = 0f, hi = .8f, period = 4.8f,
         smokes = listOf(Smoke(.10f, .60f, -.08f, .40f, .05f, .07f, .22f, .45f, Color(0xFF4A3568)), Smoke(.92f, .58f, .08f, .40f, .05f, .07f, .22f, .45f, Color(0xFF4A3568), seed = 4f))),
-    "player_icon_57" to AvatarFx(R.drawable.avatar_57_zar, Glow.FLICKER, .0f, .5f, embers = Embers(.02f, .48f, .85f, .7f, 10, Color(0xFFFFFFFF), Color(0xFF8FB4CC))),
-    "player_icon_58" to AvatarFx(R.drawable.avatar_58_zar, Glow.FLICKER, .0f, .75f, embers = Embers(.3f, .7f, .15f, .25f, 6)),
+    "player_icon_57" to AvatarFx(smokes = listOf(Smoke(.58f, .26f, .06f, .28f, .05f, .04f, .17f, .4f, Color(0xFF9FB4C4)), Smoke(.72f, .28f, -.04f, .28f, .05f, .04f, .17f, .4f, Color(0xFF9FB4C4), seed = 4f))),
+    "player_icon_58" to AvatarFx(R.drawable.avatar_58_zar, Glow.FLICKER, .0f, .7f, embers = Embers(.2f, .9f, .95f, .7f, 12)),
     "player_icon_59" to AvatarFx(R.drawable.avatar_59_zar, Glow.FLICKER, .0f, .7f, embers = Embers(.1f, .95f, .9f, .7f, 12)),
-    "player_icon_60" to AvatarFx(R.drawable.avatar_60_zar, lo = .05f, hi = .95f, period = 4.4f, smokes = listOf(Smoke(.5f, 1f, .0f, .35f, .12f, .16f, .34f, .28f, Color(0xFF4E7A4A), count = 12)))
+    "player_icon_60" to AvatarFx(R.drawable.avatar_60_zar, Glow.FLICKER, .0f, .28f, waves = listOf(Wave(95f, 0f, 290f, 150f, 6f, 4.5f)), embers = Embers(.3f, .7f, .35f, .35f, 9)),
+    "player_icon_61" to AvatarFx(R.drawable.avatar_61_zar, lo = .1f, hi = .95f, period = 4.8f,
+        smokes = listOf(Smoke(.12f, .68f, -.06f, .42f, .05f, .08f, .24f, .4f, Color(0xFF6E7B7E)), Smoke(.90f, .68f, .06f, .42f, .05f, .08f, .24f, .4f, Color(0xFF6E7B7E), seed = 4f)))
 )
 internal val ANIMATED_AVATARS: Set<String> get() = AVATAR_FX.keys
 

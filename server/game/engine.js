@@ -43,7 +43,9 @@ function createPlayerState(deckCards, startCastle = 30, maxWall = MAX_WALL) {
     /** true = příští karta se chová jako combo (neukončí tah). Spotřebuje se po zahraní příští karty. */
     nextCardIsCombo: false,
     /** Trvající efekty (aury): [{ kind:'WARD', turnsLeft }], max MAX_AURAS. */
-    auras: []
+    auras: [],
+    fatigueOn: true,
+    fatigue: 0
   };
 }
 
@@ -279,8 +281,8 @@ function generateResources(state) {
  *   burned – karty zahozené kvůli plné ruce
  *   traps  – karty, které explodovaly jako pasti
  */
-/** Únava (jen offline Constructed, PlayerState.fatigueOn): každé líznutí z prázdného balíčku ubere hradu o tolik víc.
- *  Online je vypnutá; příznak state.fatigueOn zapíná jen učení AI (tools/ai). */
+/** Únava (všechny módy, PlayerState.fatigueOn): každé líznutí z prázdného balíčku ubere hradu o tolik víc.
+ *  state.fatigue = poslední rána; klient z ní pozná, kolik Únav přibylo. Vypíná ji jen měření (tools/ai). */
 const FATIGUE_STEP = 2;
 function drawCards(state, count, maxHand = 7) {
   const burned = [];

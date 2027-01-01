@@ -46,22 +46,27 @@ internal fun epiloguePages(s: AppStrings) = listOf(
     StoryPage(null, s.campaignEpilogue5)
 ).flatMap { it.split() }
 
+/** {name} v textu příběhu = jméno hráče z profilu. */
+internal fun String.withPlayerName() = replace("{name}", PlayerProfileManager.profile?.name ?: "…")
+
 /** Text rozdělený „||“ pokračuje na další stránce se stejným obrazem; vlastní nápis tlačítka [StoryPage.button] má první z nich. */
 internal fun StoryPage.split(): List<StoryPage> =
-    text.split("||").mapIndexed { i, t -> StoryPage(art, t.trim(), top, button.takeIf { i == 0 }, textTop, low) }
+    text.split("||").mapIndexed { i, t -> StoryPage(art, t.trim().withPlayerName(), top, button.takeIf { i == 0 }, textTop, low) }
 
 /**
  * Prolog, mezihry a epilog kampaně: obraz se pomalu přibližuje, stoupají jiskry. Text je dole vedle tlačítek, nebo nahoře vedle nadpisu ([StoryPage.textTop]); ztmaví se jen pruh pod ním. Klepnutí = další strana.
  * Dlouhý text jde rozdělit na víc stran se stejným obrazem za sebou: obraz zůstane stát a vymění se jen text.
  * [comic] = scénka soupeře: bez nadpisu, jisker a přibližování, rychlé prolnutí. [onClose] = tlačítko Zpět.
+ * [at] = stránku řídí volající (přehrávač všech cutscén), [onDone] pak znamená „další“.
  */
 @Composable
-internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: Boolean = false, onClose: (() -> Unit)? = null, onDone: () -> Unit) {
+internal fun CampaignStoryScreen(title: String?, pages: List<StoryPage>, comic: Boolean = false, onClose: (() -> Unit)? = null, at: Int? = null, onDone: () -> Unit) {
     val s = LocalStrings.current
-    var page by remember { mutableIntStateOf(0) }
-    val last = page == pages.lastIndex
+    var ownPage by remember { mutableIntStateOf(0) }
+    val page = at ?: ownPage
+    val last = at != null || page == pages.lastIndex
     val fade = if (comic) 320 else 900
-    val next = { if (last) onDone() else page++ }
+    val next = { if (last) onDone() else ownPage++ }
     // Text se vejde vedle nadpisu a tlačítek: jejich skutečná šířka, čeština a angličtina se liší
     val density = LocalDensity.current
     var titleW by remember { mutableIntStateOf(0) }

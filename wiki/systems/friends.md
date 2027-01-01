@@ -26,7 +26,7 @@ Approved design: `design/pratele/navrh.html`. Works only with verified accounts 
 - Data: `data/friends.json` (with `.bak`), not in git.
 
 ## Checking the look
-Test build: `adb shell am start -n com.example.termiti.debug/com.example.termiti.MainActivity --ei friendsDemo 1` (list) or `2` (with an invitation).
+Test build: `adb shell am start -n com.example.termiti.debug/com.example.termiti.MainActivity --ei friendsDemo 1` (list) `2` (with an invitation), `3` (menu badges) or `4` (menu with message bubbles).
 
 ## Messages between friends (2027-01-01)
 - Only friends, free text, 200 characters. Opened by the message button in the friends list; the red stone = unread, in the menu it is added to waiting requests.
@@ -34,5 +34,7 @@ Test build: `adb shell am start -n com.example.termiti.debug/com.example.termiti
 - The server refuses a message without rules consent, more than 8 messages in 15 s, and anything between non-friends (so also after blocking). Swear words (same list as nicknames) become asterisks.
 - Storage: `data/chat.json`, last 50 messages, at most 30 days, written within 2 s and on service stop. Reports with a copy of the conversation: `data/reports.json`, 90 days, admin page "Nahlášené rozhovory" (ban or done). Both are in the backup of `zaloha.sh`.
 - Messages are not end-to-end encrypted: whoever runs the server can read the file. The rules shown to the player say they are stored and that a reported conversation is read. **The privacy policy must mention it.**
-- During a match no message pops up; it stays unread.
+- A new message shows as a bubble at the bottom left (rewards use the bottom right): portrait, name, two lines. At most 3, newest at the bottom, each gone after 8 s or by ×. A tap opens the conversation over any screen (`FriendsLink.talkTo`, drawn by `FriendsOverlay`). While a conversation is open, bubbles wait until it is closed.
+- Invitation windows (choosing the mode, waiting, received) have a deck row with arrows (`DeckRow`, only complete decks). It changes the active deck; inside Multiplayer also the deck picked in the hall.
+- During a match no message pops up; it stays unread. Bubbles on screen disappear when a match starts.
 - The panel shrinks above the keyboard (`windowSoftInputMode=adjustResize`, `WindowInsets.ime`).

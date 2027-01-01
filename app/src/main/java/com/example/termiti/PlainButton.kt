@@ -254,8 +254,14 @@ internal fun DialogTitle(
             .padding(horizontal = 36.dp),
         contentAlignment = Alignment.Center
     ) {
-        CampaignTitle(text, fontSize = fontSize, gradient = gradient, modifier = Modifier.padding(top = 2.dp).shrinkToWidth())
+        CampaignTitle(text, fontSize = fontSize, gradient = gradient, modifier = Modifier.offset(y = titleShift(text, fontSize.value).dp).padding(top = 2.dp).shrinkToWidth())
     }
+}
+
+/** Háčky a čárky táhnou nadpis nahoru – posun, po kterém má písmo i s nimi na desce nad sebou a pod sebou stejně místa. */
+private fun titleShift(text: String, size: Float): Float {
+    val accents = java.text.Normalizer.normalize(text.uppercase(), java.text.Normalizer.Form.NFD).any { it in '\u0300'..'\u036F' }
+    return -0.9f - 0.048f * (26f - size) + if (accents) 0.095f * size else 0f
 }
 
 /** Ztlumený text na pergamenu rámu dialogu (TextMuted je tam málo čitelný). */

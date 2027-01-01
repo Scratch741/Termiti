@@ -118,7 +118,11 @@ fun cardBackSkinDrawable(skinId: String): Int = when (skinId) {
     "card_back_fenix"    -> R.drawable.card_back_fenix
     "card_back_sever"    -> R.drawable.card_back_sever
     "card_back_had"      -> R.drawable.card_back_had
-    "card_back_vlk" -> R.drawable.card_back_vlk
+    "card_back_duch" -> R.drawable.card_back_duch
+    "card_back_brana" -> R.drawable.card_back_brana
+    "card_back_drak_vejce" -> R.drawable.card_back_drak_vejce
+    "card_back_lucerna" -> R.drawable.card_back_lucerna
+    "card_back_mura" -> R.drawable.card_back_mura
     "card_back_mesic" -> R.drawable.card_back_mesic
     "card_back_draci_oko" -> R.drawable.card_back_draci_oko
     "card_back_krystal" -> R.drawable.card_back_krystal

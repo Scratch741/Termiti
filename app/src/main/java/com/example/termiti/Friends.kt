@@ -55,6 +55,9 @@ data class Friend(val code: Int, val name: String, val avatar: String, val level
 /** Výzva na zápas bez ratingu; [until] v čase od zapnutí telefonu. */
 data class MatchInvite(val id: String, val friend: Friend, val superRandom: Boolean, val until: Long)
 
+/** Bublina s novou zprávou vlevo dole. */
+data class ChatBubble(val id: Int, val code: Int, val name: String, val avatar: String, val text: String)
+
 data class FriendRoom(val id: String, val superRandom: Boolean)
 
 /**
@@ -88,6 +91,23 @@ object FriendsLink {
     private var chatWith = 0
     /** Při zápase se o nové zprávě neozývá, jen zůstane nepřečtená. */
     var quiet = false
+        set(on) { field = on; if (on) bubbles = emptyList() }
+
+    /** Koho právě vyzývám (výběr režimu a balíčku, kreslí [FriendsOverlay]). */
+    var inviting by mutableStateOf<Friend?>(null)
+
+    /** S kým je otevřený rozhovor (kreslí ho [FriendsOverlay] nad jakoukoli obrazovkou); 0 = s nikým. */
+    var talkTo by mutableStateOf(0); private set
+    fun talk(code: Int) { talkTo = code; bubbles = bubbles.filter { it.code != code } }
+
+    /** Nové zprávy, nejnovější poslední; víc než [BUBBLES] se jich najednou neukáže. */
+    var bubbles by mutableStateOf<List<ChatBubble>>(emptyList()); private set
+    private var bubbleId = 0
+    fun dropBubble(id: Int) { bubbles = bubbles.filter { it.id != id } }
+    private fun bubble(code: Int, text: String) {
+        val f = friends.firstOrNull { it.code == code }
+        bubbles = (bubbles + ChatBubble(++bubbleId, code, f?.name ?: "#$code", f?.avatar ?: "player_icon_1", text)).takeLast(BUBBLES)
+    }
 
     fun openChat(code: Int) { chatWith = code; chat = null; say("CHAT_OPEN", "code" to code) }
     fun closeChat() { chatWith = 0; chat = null }
@@ -99,6 +119,7 @@ object FriendsLink {
     }
 
     private const val TAG = "Friends"
+    private const val BUBBLES = 3
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val http  = OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).connectTimeout(8, TimeUnit.SECONDS).build()
     private var app: Context? = null
@@ -133,6 +154,7 @@ object FriendsLink {
     fun setBusy(on: Boolean) {
         if (busy == on) return
         busy = on
+        if (on) bubbles = emptyList()
         say("FRIENDS_STATUS", "busy" to on)
     }
 
@@ -217,7 +239,7 @@ object FriendsLink {
                     if (!msg.mine) say("CHAT_READ", "code" to code)
                 } else if (!msg.mine && !busy && !quiet) {
                     SoundManager.playMenuTap()
-                    tell((friends.firstOrNull { it.code == code }?.name ?: "#$code") + ": " + if (msg.text.length > 60) msg.text.take(60) + "…" else msg.text)
+                    bubble(code, msg.text)
                 }
             }
             "CHAT_NOTE" -> when (m.optString("note")) {
@@ -256,7 +278,7 @@ object FriendsLink {
                     "MAINTENANCE" -> tell(s.frMaintenance)
                 }
             }
-            "ROOM_READY" -> { incoming = null; outgoing = null; room = FriendRoom(m.optString("room"), m.optString("mode") == "super_random") }
+            "ROOM_READY" -> { talk(0); inviting = null; incoming = null; outgoing = null; room = FriendRoom(m.optString("room"), m.optString("mode") == "super_random") }
             "ERROR" -> {
                 val code = m.optString("code")
                 Log.w(TAG, "Server: $code")
@@ -283,12 +305,16 @@ object FriendsLink {
     private fun JSONObject.message() = ChatMessage(optInt("n"), optBoolean("mine"), optLong("at"), optString("text"))
 
     /** Ukázka pro kontrolu vzhledu v testovacím sestavení (friendsDemo). */
-    internal fun demo(withInvite: Boolean) {
+    internal fun demo(withInvite: Boolean, withBubbles: Boolean = false) {
         fun f(c: Int, n: String, a: Int, l: Int, st: FriendStatus, days: Int) = Friend(c, n, "player_icon_$a", l, st, System.currentTimeMillis() - days * 86_400_000L)
         gen++; connected = true; myCode = 4821
         friends = listOf(f(2194, "Tynulina", 3, 14, FriendStatus.ONLINE, 0), f(6630, "TabScr", 12, 9, FriendStatus.PLAYING, 0), f(9017, "Naha", 5, 3, FriendStatus.OFFLINE, 2),
             f(3358, "Temný mág Dominoru", 9, 31, FriendStatus.OFFLINE, 5), f(5542, "S8", 2, 1, FriendStatus.OFFLINE, 40), f(7711, "Klo", 7, 1, FriendStatus.OFFLINE, 60))
         requests = listOf(f(7305, "Šestnáctiznakové", 7, 2, FriendStatus.OFFLINE, 0))
+        if (withBubbles) {
+            bubble(2194, "Ahoj, dáme večer partii?"); bubble(3358, "Konečně jsem porazil Ocelového strážce, ale stálo mě to skoro celý balíček a dvě hodiny života.")
+            bubble(2194, "Jsem tu do deseti.")
+        }
         if (withInvite) incoming = MatchInvite("x", friends[0], false, SystemClock.elapsedRealtime() + 30_000)
     }
 }

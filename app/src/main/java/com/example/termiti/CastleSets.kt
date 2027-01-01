@@ -37,7 +37,8 @@ val CASTLE_SETS = listOf(
     CastleSet("castle_player_31", R.drawable.castle_player_31, "wall_player24", R.drawable.wall_player24),
     CastleSet("castle_player_32", R.drawable.castle_player_32, "wall_player25", R.drawable.wall_player25),
     CastleSet("castle_player_33", R.drawable.castle_player_33, "wall_player26", R.drawable.wall_player26),
-    CastleSet("castle_player_34", R.drawable.castle_player_34, "wall_player27", R.drawable.wall_player27)
+    CastleSet("castle_player_34", R.drawable.castle_player_34, "wall_player27", R.drawable.wall_player27),
+    CastleSet("castle_player_35", R.drawable.castle_player_35, "wall_player28", R.drawable.wall_player28)
 )
 
 /** Sety lokací kampaně (hráč si je nevybírá). */
@@ -80,10 +81,10 @@ fun wallSkinDrawable(skinId: String): Int = (SETS_BY_WALL[skinId] ?: CASTLE_SETS
 internal fun castleSetLabel(id: String): String {
     val s = LocalStrings.current
     return when (id) {
-        "castle_player_3"  -> s.setMage
+        "castle_player_3"  -> s.setChapel
         "castle_player_10" -> s.setBorder
         "castle_player_12" -> s.setFortress
-        "castle_player_13" -> s.setRoyal
+        "castle_player_13" -> s.setTower
         "castle_player_14" -> s.skinObsidian
         "castle_player_15" -> s.skinBone
         "castle_player_16" -> s.skinDwarven
@@ -105,6 +106,7 @@ internal fun castleSetLabel(id: String): String {
         "castle_player_32" -> s.setDepths
         "castle_player_33" -> s.setWolf
         "castle_player_34" -> s.setRaven
+        "castle_player_35" -> s.setPatched
         else               -> s.castleClassic
     }
 }

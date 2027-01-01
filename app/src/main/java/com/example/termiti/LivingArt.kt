@@ -105,10 +105,10 @@ private fun hash(n: Float): Float { val v = sin(n * 127.1f + 3.7f) * 43758.547f;
 /**
  * Obrázek přes celou plochu (ořez na střed), který žije. [shift] = posun dolů v podílu výšky s přiblížením,
  * aby na druhé straně nevznikl prázdný pruh; [top] = zarovnat k hornímu okraji; [live] = false → nehybný obrázek;
- * [decode] = na jakou stranu stačí obrázek načíst.
+ * [decode] = na jakou stranu stačí obrázek načíst; [sparks] = stoupají z něj jiskry.
  */
 @Composable
-internal fun LivingArt(@DrawableRes res: Int, modifier: Modifier = Modifier, shift: Float = 0f, top: Boolean = false, live: Boolean = true, decode: Dp = 160.dp) {
+internal fun LivingArt(@DrawableRes res: Int, modifier: Modifier = Modifier, shift: Float = 0f, top: Boolean = false, live: Boolean = true, decode: Dp = 160.dp, sparks: Boolean = true) {
     // Zmenšené a na pozadí: imageResource obrázek zvětšil podle hustoty displeje a otevření kampaně se seklo
     val art = rememberCardBitmap(res, decode, decode)
     val move = live && !GameSettings.reduceMotion
@@ -135,7 +135,7 @@ internal fun LivingArt(@DrawableRes res: Int, modifier: Modifier = Modifier, shi
         val a = if (m.warm) .36f + .10f * sin(t * 1.7f) + .05f * sin(t * 2.9f + 1f) else .34f + .20f * sin(t * 1.2f)
         drawImage(m.image, dstOffset = at, dstSize = dst, alpha = a.coerceIn(0f, 1f), blendMode = BlendMode.Plus, filterQuality = FilterQuality.Low)
         val u = size.height / 140f
-        m.spots.forEachIndexed { i, s ->
+        if (sparks) m.spots.forEachIndexed { i, s ->
             val z = t / (2.6f + 1.8f * hash(i + .3f)) + hash(i * 5f); val q = z - floor(z)
             val o = Offset(x + s.x * w + sin(q * 5f + i) * 5f * u, y + s.y * hh - q * 46f * u)
             val e = sin(q * 3.1416f)

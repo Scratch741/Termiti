@@ -143,7 +143,7 @@ private val BANNER_CAMPAIGN = listOf(
 
 /**
  * Prapory volitelné v Profilu → Vzhled → Prapor. V Aréně visí za portrétem. Prapory lokací
- * jsou zatím odemčené všem (jako ruby lokací – viz CARD_BACK_BOSS_REWARDS).
+ * jsou odměna z kampaně (LOOK_LOCKS v Looks.kt).
  */
 val BANNER_SKINS = BANNER_BASE + BANNER_CAMPAIGN
 

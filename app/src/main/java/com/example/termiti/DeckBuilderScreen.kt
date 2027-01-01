@@ -50,6 +50,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -511,7 +513,8 @@ fun DeckBuilderScreen(viewModel: GameViewModel, onBack: () -> Unit, rogue: Boole
                 },
                 onDismiss  = { showDeckPicker = false },
                 onCode     = { showDeckPicker = false; showDeckCode = true },
-                onRename   = { idx, name -> if (rogue) viewModel.renameRoguePreset(idx, name) else viewModel.renameDeck(idx, name) }
+                onRename   = { idx, name -> if (rogue) viewModel.renameRoguePreset(idx, name) else viewModel.renameDeck(idx, name) },
+                onDelete   = { idx -> editingIdx = viewModel.deleteDeck(idx, rogue, editingIdx) }
             )
         }
         if (showDeckCode) {
@@ -1126,10 +1129,13 @@ internal fun DeckPickerOverlay(
     /** Kód upravovaného balíčku (kopírovat / vložit); null = tlačítko se neukáže (online lobby). */
     onCode: (() -> Unit)? = null,
     /** Přejmenování balíčku tužkou u jména; null = tužka se neukáže (online lobby). */
-    onRename: ((Int, String) -> Unit)? = null
+    onRename: ((Int, String) -> Unit)? = null,
+    /** Smazání balíčku košem na dlaždici (nejdřív se zeptá); null = koš se neukáže. */
+    onDelete: ((Int) -> Unit)? = null
 ) {
     val s = LocalStrings.current
     var renaming by remember { mutableStateOf<Int?>(null) }
+    var deleting by remember { mutableStateOf<Int?>(null) }
     // Systémové Zpět zavře jen výběr, ne celou tvorbu balíčku
     androidx.activity.compose.BackHandler(onBack = onDismiss)
     Box(
@@ -1162,6 +1168,7 @@ internal fun DeckPickerOverlay(
                             active    = i == activeIdx,
                             enabled   = !onlyValid || deck.isValid,
                             onRename  = if (onRename != null) ({ renaming = i }) else null,
+                            onDelete  = if (onDelete != null) ({ deleting = i }) else null,
                             onClick   = { SoundManager.playMenuTap(); onPick(i) }
                         )
                     }
@@ -1192,6 +1199,18 @@ internal fun DeckPickerOverlay(
             // Beze změny se neukládá – vestavěný název by se přestal překládat
             onSave    = { if (it.trim() != deckTitle(decks[i].name)) onRename?.invoke(i, it); renaming = null },
             onDismiss = { renaming = null }
+        )
+    }
+    deleting?.let { i ->
+        androidx.activity.compose.BackHandler { deleting = null }
+        ChoiceOverlay(
+            title     = s.dbDeleteTitle,
+            message   = s.dbDeleteMsg.format(deckTitle(decks[i].name)),
+            onDismiss = { deleting = null },
+            choices   = listOf(
+                Choice(s.cancel) { deleting = null },
+                Choice(s.dbDeleteYes, HpRed) { onDelete?.invoke(i); deleting = null }
+            )
         )
     }
 }
@@ -1252,6 +1271,26 @@ internal fun RenamePencil(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier.size(30.dp).clickable(remember { MutableInteractionSource() }, null) { SoundManager.playMenuTap(); onClick() },
         contentAlignment = Alignment.Center
     ) { ForgedText("✎", obsLabelStyle(15.sp, Color.Unspecified, 0.sp), ForgedGold) }
+}
+
+/** Koš na dlaždici balíčku, stejně velký a zlatý jako tužka. */
+@Composable
+private fun DeleteBin(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = LocalStrings.current.dbDeleteYes
+    Box(
+        modifier.size(30.dp).semantics { contentDescription = label }
+            .clickable(remember { MutableInteractionSource() }, null) { SoundManager.playMenuTap(); onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(width = 11.dp, height = 13.dp)) {
+            val w = size.width; val h = size.height; val t = 1.2.dp.toPx()
+            fun line(x0: Float, y0: Float, x1: Float, y1: Float) = drawLine(ForgedGold, Offset(w * x0, h * y0), Offset(w * x1, h * y1), t, StrokeCap.Round)
+            line(.34f, .05f, .66f, .05f)                       // ucho víka
+            line(.05f, .2f, .95f, .2f)                         // víko
+            line(.15f, .34f, .23f, .95f); line(.85f, .34f, .77f, .95f); line(.23f, .95f, .77f, .95f)
+            line(.4f, .42f, .42f, .8f); line(.6f, .42f, .58f, .8f)
+        }
+    }
 }
 
 /** Kód balíčku: zkopírovat do schránky, nebo ze schránky vložit (před přepsáním se zeptá a řekne, co chybí). */
@@ -1330,6 +1369,7 @@ private fun DeckSlotTile(
     active: Boolean,
     enabled: Boolean = true,
     onRename: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val s       = LocalStrings.current
@@ -1371,6 +1411,8 @@ private fun DeckSlotTile(
     ) {
         // Tužka v rohu dlaždice hned za jménem
         if (onRename != null) RenamePencil(onRename, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp))
+        // Koš pod tužkou, nad pruhem složení
+        if (onDelete != null && !empty) DeleteBin(onDelete, Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = (-5).dp))
         if (empty) {
             // Prázdný slot: tlumený název a velké „+“ uprostřed – pozvánka k sestavení
             Text(
@@ -1447,7 +1489,7 @@ internal class Choice(val label: String, val color: Color? = null, val primary: 
 /** Překryv s nadpisem, větou a řadou tlačítek (potvrzení šablony, odchod s rozdělaným balíčkem,
  *  hláška o neúplném balíčku před hrou – MainActivity). */
 @Composable
-internal fun ChoiceOverlay(title: String, message: String, onDismiss: () -> Unit, choices: List<Choice>) {
+internal fun ChoiceOverlay(title: String, message: String, onDismiss: () -> Unit, extra: @Composable () -> Unit = {}, choices: List<Choice>) {
     Box(
         Modifier
             .fillMaxSize()
@@ -1470,6 +1512,7 @@ internal fun ChoiceOverlay(title: String, message: String, onDismiss: () -> Unit
                 color = TextPrimary, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 380.dp)
             )
+            extra()
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 choices.forEach { c ->
                     ObsButton(

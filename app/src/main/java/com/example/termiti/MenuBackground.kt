@@ -257,7 +257,7 @@ fun MenuBackground(modifier: Modifier = Modifier) {
         }
 
         // ── Mlha u podlahy za mágem ──────────────────────────────────────────
-        fog(fog, t * 9f, ox, oy + 935f * s, 1300f, 290f, s, 0.85f)
+        fogBand(fog, t * 9f, ox, oy + 935f * s, 1300f, 290f, s, 0.85f)
 
         // ── Mág s trůnem přes kolo ───────────────────────────────────────────
         val mp = px(MAGE_AT.x, MAGE_AT.y)
@@ -321,12 +321,12 @@ fun MenuBackground(modifier: Modifier = Modifier) {
         }
 
         // ── Mlha u podlahy vepředu: plyne proti zadní vrstvě ─────────────────
-        fog(fog, -t * 15f - 700f, ox, oy + 975f * s, 1500f, 250f, s, 0.75f)
+        fogBand(fog, -t * 15f - 700f, ox, oy + 975f * s, 1500f, 250f, s, 0.75f)
     }
 }
 
 /** Pás mlhy se spodním okrajem [bottom]; textura [w] × [h] px scény se opakuje a posouvá o [shift] px scény. */
-private fun DrawScope.fog(img: ImageBitmap, shift: Float, ox: Float, bottom: Float, w: Float, h: Float, s: Float, alpha: Float) {
+internal fun DrawScope.fogBand(img: ImageBitmap, shift: Float, ox: Float, bottom: Float, w: Float, h: Float, s: Float, alpha: Float) {
     val tw = (w * s).roundToInt(); val th = (h * s).roundToInt()
     var x = (ox + shift.mod(w) * s).roundToInt()
     while (x > 0) x -= tw

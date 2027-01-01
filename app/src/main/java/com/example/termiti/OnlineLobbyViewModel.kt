@@ -143,7 +143,9 @@ data class OnlinePlayerState(
     val cardAttackBoost  : Map<String, Int>          = emptyMap(),     // Lich: trvalé posílení útoku karet (baseId → +N)
     val attackCardsThisTurn: Int                     = 0,             // jen myState: útočné karty v tomto tahu (Momentum)
     val uniqueDeck       : Boolean                   = false,         // jen myState: v lízacím balíčku nejsou dvojice
-    val damageBonus      : Int                       = 0              // jen myState: bonus − malus poškození (Krvavý měsíc, Ochromení)
+    val damageBonus      : Int                       = 0,             // jen myState: bonus − malus poškození (Krvavý měsíc, Ochromení)
+    val fatigueOn        : Boolean                   = false,         // server hraje s Únavou (starší ji neposílá)
+    val fatigue          : Int                       = 0              // poslední rána Únavy
 )
 
 /** Kde soupeř drží kartu: povytažená v ruce, u odhazovací hromádky (chce ji zahrát), vedle ruky (chce ji zahodit). */
@@ -339,6 +341,48 @@ class OnlineLobbyViewModel(
         val (m, o) = bombShown.value; val (qm, qo) = bombQueued
         if (mine) { if (m > 0) bombShown.value = m - 1 to o else bombQueued = (qm - 1).coerceAtLeast(0) to qo }
         else      { if (o > 0) bombShown.value = m to o - 1 else bombQueued = qm to (qo - 1).coerceAtLeast(0) }
+    }
+    /**
+     * Únava: server pošle jen poslední ránu (2, 4, 6…), každá nová se tu ukáže zvlášť. [fatigueShown] = poslední
+     * ukázaná (já, soupeř); dokud zbývají další, bojiště jejich životy k hradu přičítá ([fatigueOwed]).
+     */
+    val fatigueShown = mutableStateOf(0 to 0)
+    val fatigueDraw  = mutableStateOf<FatigueDraw?>(null)
+    private var fatigueJob: Job? = null
+    /** Do kdy je přes bojiště nápis „Tvůj tah“ – další Únava počká, i když už běží. */
+    private var bannerUntil = 0L
+
+    /** Volá se po každém novém stavu; [turnStart] = právě začal můj tah (nejdřív nápis „Tvůj tah“). */
+    private fun playFatigue(turnStart: Boolean) {
+        fun owed(): Pair<Int, Int> { val g = gameState.value; val (m, o) = fatigueShown.value; return fatigueOwed(m, g.myState.fatigue) to fatigueOwed(o, g.oppState.fatigue) }
+        if (turnStart) bannerUntil = System.currentTimeMillis() + TURN_BANNER_MS + 150L
+        if (owed() == 0 to 0 || fatigueJob?.isActive == true) return
+        fatigueJob = viewModelScope.launch {
+            delay(150L)
+            BattleFxClock.awaitIdle(9_000L)
+            while (true) {
+                (bannerUntil - System.currentTimeMillis()).let { if (it > 0) delay(it) }
+                val (m, o) = owed()
+                if (m == 0 && o == 0) break
+                val mine = m > 0
+                val g = gameState.value
+                val last = if (mine) fatigueShown.value.first else fatigueShown.value.second
+                val amount = last + FATIGUE_STEP
+                val castle = if (mine) g.myState.castleHP + m else g.oppState.castleHP + o
+                val fast = (if (mine) m else o) > amount
+                fun hit() { fatigueShown.value = if (mine) amount to fatigueShown.value.second else fatigueShown.value.first to amount }
+                if (castle <= 0) { hit(); continue }   // hrad už padl, další karta by jen zdržovala
+                fatigueDraw.value = FatigueDraw(amount, mine, (fatigueDraw.value?.id ?: 0L) + 1L, fast)
+                SoundManager.playCardDraw()
+                delay(fatigueHitMs(fast))
+                BattleFxClock.awaitFatigue()
+                hit()
+                val ls = LanguageManager.currentStrings
+                val who = if (mine) playerName.value else matchInfo.value?.opponentName ?: ls.opponentDefault
+                gameLog.value = (gameLog.value + LogEntry.SystemEvent("$who: ${ls.fatigueName}! ${ls.logTrapCastle} −$amount")).takeLast(50)
+                delay(fatigueAfterMs(fast))
+            }
+        }
     }
     var opponentHandLoss = mutableStateOf<List<CardHistoryEntry>>(emptyList()); private set
     var lastPlayedCard   = mutableStateOf<Card?>(null); private set
@@ -1051,7 +1095,7 @@ class OnlineLobbyViewModel(
             waitAnimations()
             // Mezitím mohl přijít TURN_TIMER a stav nahradit kopií s rozběhnutým časem – vezmi ten aktuální.
             // (Porovnání s původním objektem tu nechalo hráče bez karet a odpočtu do konce tahu.)
-            handover?.let { full -> handover = null; gameState.value = applyLateTimer(full); maybeSendReady() }
+            handover?.let { full -> handover = null; gameState.value = applyLateTimer(full); maybeSendReady(); playFatigue(turnStart = true) }
             holdForOpp = false
         }
     }
@@ -1304,6 +1348,9 @@ class OnlineLobbyViewModel(
                     val parsed = parseGameState(json)
                     // Stav před zahranou kartou – kolik ubrala nebo postavila (denní úkoly). Po restartu appky ho neznáme.
                     val questBefore = if (matchInfo.value != null) gameState.value else null
+                    val wasMyTurn = gameState.value.isMyTurn
+                    // První stav hry nebo návrat do ní: dřívější Únava se znovu nepřehrává
+                    if (gameState.value.receivedAt == 0L) fatigueShown.value = parsed.myState.fatigue to parsed.oppState.fatigue
                     if (!parsed.isMyTurn) clearEndTurnSent()
                     if (json.optBoolean("_hold")) {
                         // Soupeř kartou ukončil tah: nejdřív ať doběhne její animace – bez mého tahu a nově líznutých karet
@@ -1318,11 +1365,14 @@ class OnlineLobbyViewModel(
                         gameState.value = parsed.copy(
                             isMyTurn = false,
                             myState = parsed.myState.copy(hand = rest, deckSize = if (rest.size < parsed.myState.hand.size) before.deckSize else parsed.myState.deckSize,
-                                auraTickSeq = before.auraTickSeq, lastAuraTick = before.lastAuraTick),
+                                auraTickSeq = before.auraTickSeq, lastAuraTick = before.lastAuraTick,
+                                // moje Únava z líznutí na začátku tahu taky až s ním
+                                fatigue = before.fatigue, castleHP = parsed.myState.castleHP + fatigueOwed(before.fatigue, parsed.myState.fatigue)),
                             turnRemainingMs = prevLeft,   // rezervy už má parsed po odečtení ze serveru
                             turnPaused = true, readySupported = false
                         )
                     } else { handover = null; gameState.value = parsed; if (!json.optBoolean("_late")) maybeSendReady() }
+                    playFatigue(turnStart = gameState.value.isMyTurn && !wasMyTurn)
                     // Nepřepisuj fázi pokud hra právě končí nebo skončila –
                     // zabrání zaseknutí způsobenému GAME_STATE dorazivším po GAME_OVER
                     if (!gameEndPending.value && gameResult.value == null && !json.optBoolean("_late")) {
@@ -1654,6 +1704,7 @@ class OnlineLobbyViewModel(
                     viewModelScope.launch {
                         kotlinx.coroutines.delay(1750L)
                         BattleFxClock.awaitEnd()   // výsledek až po dopadu poslední karty
+                        fatigueJob?.join()
                         if (!gameEndPending.value) return@launch   // mezitím výpadek a návrat: výsledek už ukázala _late zpráva
                         gameResult.value = result
                         phase.value = OnlinePhase.GAME_OVER
@@ -2033,6 +2084,8 @@ class OnlineLobbyViewModel(
             attackCardsThisTurn = obj.optInt("attackCardsThisTurn", 0),
             damageBonus      = obj.optInt("damageBonus", 0),
             uniqueDeck       = obj.optBoolean("uniqueDeck", false),
+            fatigueOn        = obj.optBoolean("fatigueOn", false),
+            fatigue          = obj.optInt("fatigue", 0),
             hand             = hand,
             handSize         = if (isMe) hand.size else obj.optInt("handSize", 0),
             deckSize         = obj.optInt("deckSize",    0),
@@ -2112,6 +2165,7 @@ class OnlineLobbyViewModel(
             BattleFxClock.awaitIdle(9_000L)
             val left = TURN_BANNER_MS + 150L - (System.currentTimeMillis() - start)
             if (left > 0) delay(left)
+            fatigueJob?.join()
             if (gameState.value.turnNumber == turn) sendAction("TURN_READY", JSONObject().put("turn", turn))
         }
     }
@@ -2146,6 +2200,7 @@ class OnlineLobbyViewModel(
         oppFocus.value             = null; focusSent = null to "look"
         deckBurns.value            = emptyList()
         bombShown.value            = 0 to 0
+        fatigueJob?.cancel(); fatigueShown.value = 0 to 0; fatigueDraw.value = null; BattleFxClock.fatigueFlying = false
         bombQueued                 = 0 to 0
         lastPlayedCard.value       = null
         lastPlayedByMe.value       = false

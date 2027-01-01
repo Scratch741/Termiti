@@ -19,10 +19,10 @@ function hra(o,balicek,unava,souper){const g=nova(o,balicek,unava),t=performance
  const w=S.playOut(g,P),a=g.state.A,b=g.state.B,cil=g.winTarget,r=Array(13).fill(0);r[0]=1;r[1]=w==='A'?1:w==='B'?0:.5;r[2]=g.turnNumber;
  r[w==='A'&&b.castleHP<=0?3:w==='A'&&a.castleHP>=cil.A?4:w==='B'&&a.castleHP<=0?5:w==='B'&&b.castleHP>=cil.B?6:7]=1;r[8]=prazdno.A;r[9]=prazdno.B;
  const ztrata=p=>{const f=p.fatigue||0;return f/2*(f/2+1)},unavou=p=>p.castleHP<=0&&p.castleHP+ztrata(p)>0?1:0;r[10]=unavou(a);r[11]=unavou(b);r[12]=performance.now()-t;return r}
-/** filtr: {id:[…začátky id nebo lokace], souper:['H','M'], unava:[0,1], starter:[…začátky lokací se startovním balíčkem]} jako JSON v base64 */
+/** filtr: {id:[…začátky id nebo lokace], souper:['H','M'], unava:[0,1], starter:[…začátky lokací se startovním balíčkem], jenZaklad:true = bez šablon} jako JSON v base64 */
 function beh(sekund,out,filtr){const f=filtr?JSON.parse(Buffer.from(filtr,'base64').toString()):{},R={},konec=Date.now()+sekund*1000,chyby={};
  const sou=DATA.souperi.filter(o=>!f.id||f.id.some(x=>o.id.startsWith(x)||o.lokace.startsWith(x))),bunky=[];
- for(const o of sou)for(const s of f.souper||['H','M'])for(const u of f.unava||[0,1]){bunky.push([o,s,u,'sablony']);if((f.starter||[]).some(x=>o.lokace.startsWith(x)))bunky.push([o,s,u,'zaklad'])}
+ for(const o of sou)for(const s of f.souper||['H','M'])for(const u of f.unava||[0,1]){if(!f.jenZaklad)bunky.push([o,s,u,'sablony']);if((f.starter||[]).some(x=>o.lokace.startsWith(x)))bunky.push([o,s,u,'zaklad'])}
  let fronta=[];while(Date.now()<konec){if(!fronta.length)fronta=C.shuffle(bunky.slice());const[o,s,u,b]=fronta.pop();
   try{const r=hra(o,b==='zaklad'?DATA.starter:pocty(PRESET[SABLONY[Math.random()*SABLONY.length|0]]),!!u,s),k=[o.id,s,u,b].join('|'),q=R[k]=R[k]||Array(13).fill(0);r.forEach((x,i)=>q[i]+=x)}catch(e){const m=String(e.stack).slice(0,300);chyby[m]=(chyby[m]||0)+1}}
  fs.writeFileSync(out,JSON.stringify({R,chyby}))}

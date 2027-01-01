@@ -35,3 +35,17 @@ Running games are lost, results are at most 5 minutes old. App versions before 0
 3. Backup: `sudo darkmage-zaloha zpet`.
 
 A planned swap starts with `predej` on the main server and continues as in an outage. `sudo darkmage-zaloha stav` shows the age of the copy.
+
+## Daily copy on Google Drive
+
+The backup server uploads one encrypted archive a day (`darkmage-disk.timer`, command `nahraj`): `darkmage-YYYY-MM-DD-HHMM.tgz.gpg` in the folder `darkmage-zaloha`, kept for 30 days. It contains the same files as the other copies, so never the server keys. It is encrypted with GPG (AES-256) before it leaves the server. A failed upload, or a copy older than 2 hours, sends an ntfy message. Nothing is uploaded while the backup server runs the game after a takeover.
+
+Setup (once, on the backup server):
+
+1. Google Cloud, with the account whose Drive will hold the copies: new project, enable **Google Drive API**, consent screen External, **Publish app** (in Testing the sign-in expires after 7 days), OAuth client of type **Desktop app**. The own client is required, the shared one in rclone is being retired ([rclone docs](https://rclone.org/drive/)).
+2. Backup server: install rclone (`sudo -v ; curl https://rclone.org/install.sh | sudo bash`), the Ubuntu package is too old.
+3. Connect with the tunnel `ssh -L 53682:localhost:53682 …` and run `sudo darkmage-zaloha disk`. It asks for the client ID and secret, prints a sign-in link for the browser on the PC, and then shows the archive password once: keep it in a password manager, without it the copies cannot be opened.
+
+The scope is `drive.file`: the server sees only the files it uploaded itself. Restore: download the file, `sudo darkmage-zaloha obnov <file>` unpacks it into a new folder and checks it (without the server: `gpg -d`). It does not touch the running game.
+
+The privacy policy must mention these copies (30 days, encrypted, Google Drive).

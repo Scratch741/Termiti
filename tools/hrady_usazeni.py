@@ -228,4 +228,9 @@ if __name__ == '__main__' and sys.argv[1] == 'export':        # porost do hry (s
         dark = ', dark = 0x' + ''.join(f'{int(v * 255):02X}' for v in L['dark']) if 'dark' in L else ''
         lines.append(f"    {'else' if sc == 'castle_background' else 'R.drawable.' + sc} -> SceneLook(R.drawable.seat_{suf}, 0x{int(g[0]):02X}{int(g[1]):02X}{int(g[2]):02X}, floatArrayOf({t}), {L['sat']}f, {L['sh']}f, {L['size']}f, {L['dens']}f{flat}{dark})")
     lines.append(lines.pop(0)); f = ROOT + '/app/src/main/java/com/example/termiti/CastleSeat.kt'; s = open(f, encoding='utf-8', newline='').read(); nl = '\r\n' if '\r\n' in s else '\n'; s = s.replace('\r\n', '\n')
-    a = s.index('SceneLook = when (bg) {\n') + len('SceneLook = when (bg) {\n'); b = s.index('\n}', a); s = s[:a] + '\n'.join(lines) + s[b:]; open(f, 'w', encoding='utf-8', newline='').write(s.replace('\n', nl)); print('\n'.join(lines))
+    a = s.index('SceneLook = when (bg) {\n') + len('SceneLook = when (bg) {\n'); b = s.index('\n}', a)
+    # ručně přidané scény (bojiště kampaně) a ruční „top“ zůstanou
+    key = lambda l: l.split(' -> ')[0].strip(); mine = {key(l) for l in lines}; was = {key(l): l for l in s[a:b].split('\n') if ' -> ' in l}
+    lines = [l[:-1] + ', top' + was[key(l)].split(', top')[1] if ', top' in was.get(key(l), '') else l for l in lines]
+    lines[-1:-1] = [l for k, l in was.items() if k not in mine]
+    s = s[:a] + '\n'.join(lines) + s[b:]; open(f, 'w', encoding='utf-8', newline='').write(s.replace('\n', nl)); print('\n'.join(lines))

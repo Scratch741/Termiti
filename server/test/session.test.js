@@ -209,8 +209,30 @@ test('limit kol: 60. kolo se ještě dohraje, pak vyhraje vyšší hrad', () => 
   assert.equal(winner, 'A');
 });
 
-test('předání tahu ukončí hru, jen když soupeř přeskočil, nebo v posledním tahu', () => {
+test('Únava: líznutí z prázdného balíčku ubírá hrad, přeskočení hru neukončí', () => {
+  for (const mode of ['normal', 'super_random']) {
+    const { g, a } = startGame({ mode });
+    g.state.A.deck = []; g.state.B.deck = [];
+    const hrad = { A: g.state.A.castleHP, B: g.state.B.castleHP };
+    for (const side of ['A', 'B', 'A', 'B']) {
+      assert.equal(g._buildStateFor(side).passEndsGame, false);
+      g.handleAction(side, 'SKIP_TURN', {});
+      assert.equal(g.phase, 'playing');
+    }
+    assert.equal(g.state.B.castleHP, hrad.B - 2 - 4);
+    assert.equal(g.state.A.castleHP, hrad.A - 2 - 4);
+    const st = a.sent.filter(m => m.type === 'GAME_STATE').at(-1);
+    assert.deepEqual([st.myState.fatigueOn, st.myState.fatigue, st.oppState.fatigue], [true, 4, 4]);
+    g.state.B.castleHP = 6;                       // třetí Únava bere 6
+    g.handleAction('A', 'SKIP_TURN', {});
+    assert.equal(g.phase, 'ended');
+    assert.equal(g._winner, 'A');
+  }
+});
+
+test('bez Únavy předání tahu ukončí hru, jen když soupeř přeskočil, nebo v posledním tahu', () => {
   const { g } = startGame();
+  g.state.A.fatigueOn = g.state.B.fatigueOn = false;
   const flag = side => g._buildStateFor(side).passEndsGame;
   g.activeSide = 'A';
   assert.equal(flag('A'), false, 'plné balíčky');

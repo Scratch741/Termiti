@@ -111,8 +111,13 @@ object CampaignManager {
 
     /** Označí soupeře jako poraženého. */
     fun markDefeated(opponentId: String) {
-        _defeated.add(opponentId)
+        val first = _defeated.add(opponentId)
         save()
+        // Vzhled za první výhru: bublina, ať hráč ví, že ho má
+        val look = if (first) looksFor(opponentId).firstOrNull() else null
+        if (look != null) LanguageManager.currentStrings.let {
+            RewardNotifier.emit(RewardNotifier.RewardEvent(source = it.lookNew, note = it.lookNewNote, iconRes = R.drawable.star_icon))
+        }
     }
 
     /**

@@ -3,6 +3,12 @@ package com.example.termiti
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,8 +46,7 @@ internal fun FriendsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var adding by remember { mutableStateOf(false) }
     var menuOf by remember { mutableStateOf<Friend?>(null) }
-    var invite by remember { mutableStateOf<Friend?>(null) }
-    var chatWith by remember { mutableIntStateOf(0) }
+    DisposableEffect(Unit) { onDispose { link.talk(0); link.inviting = null } }   // odchod ze seznamu (třeba do nalezeného zápasu) zavře i rozhovor
 
     androidx.activity.compose.BackHandler(onBack = onBack)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -67,7 +72,7 @@ internal fun FriendsScreen(onBack: () -> Unit) {
                                 Modifier.weight(1f).fillMaxWidth().scrollRail(state), state = state,
                                 verticalArrangement = Arrangement.spacedBy(u * 10)
                             ) {
-                                items(link.friends, key = { it.code }) { f -> FriendRow(f, u, onInvite = { invite = f }, onMenu = { menuOf = f }, onChat = { chatWith = f.code }) }
+                                items(link.friends, key = { it.code }) { f -> FriendRow(f, u, onInvite = { link.inviting = f }, onMenu = { menuOf = f }, onChat = { link.talk(f.code) }) }
                             }
                         }
                     }
@@ -120,11 +125,6 @@ internal fun FriendsScreen(onBack: () -> Unit) {
         valid = { it.count(Char::isDigit) >= 4 },
         onSave = { link.act("add", it.filter(Char::isDigit)); adding = false }, onDismiss = { adding = false }
     )
-    if (chatWith != 0) {
-        val f = link.friends.firstOrNull { it.code == chatWith }
-        if (f != null) ChatScreen(f, onInvite = { invite = f }, onBack = { chatWith = 0 })
-        else if (link.connected) LaunchedEffect(Unit) { chatWith = 0 }   // mezitím mě odebral
-    }
     menuOf?.let { f ->
         ChoiceOverlay("${f.name} #${f.code}", s.frMenuMsg, onDismiss = { menuOf = null }, choices = listOf(
             Choice(s.close) { menuOf = null },
@@ -132,12 +132,37 @@ internal fun FriendsScreen(onBack: () -> Unit) {
             Choice(s.frBlock, color = Color(0xFFE08A7A)) { link.act("block", f.code); menuOf = null }
         ))
     }
-    invite?.let { f ->
-        ChoiceOverlay(s.frInviteTitle, "${f.name} #${f.code}\n${s.frUnrated}", onDismiss = { invite = null }, choices = listOf(
-            Choice("Constructed", primary = true) { link.invite(f, false); invite = null },
-            Choice(s.lbModeSuperRandom, primary = true) { link.invite(f, true); invite = null }
-        ))
+}
+
+/** Balíček pro zápas s přítelem: [idx] = vybraný, -1 = žádný hotový (hraje se s náhodným). */
+internal class DeckChoice(val decks: List<Deck>, val idx: Int, val onPick: (Int) -> Unit)
+
+/** Řádek s balíčkem a šipkami; nabízí jen hotové balíčky. */
+@Composable
+private fun DeckRow(c: DeckChoice) {
+    val s = LocalStrings.current
+    val ready = c.decks.indices.filter { c.decks[it].isValid }
+    val step = { d: Int -> SoundManager.playMenuTap(); c.onPick(ready[(ready.indexOf(c.idx) + d).mod(ready.size)]) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Label(s.mpDeckLabel, 1.dp, 11.5f, ObsTextMuted)
+        Row(Modifier.width(300.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (ready.size > 1) ObsButton("‹", Modifier.size(42.dp, 36.dp), fontSize = 18.sp, paddingH = 0.dp) { step(-1) }
+            Box(Modifier.weight(1f).height(36.dp).forgedField().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                Text(c.decks.getOrNull(c.idx)?.let { deckTitle(it.name) } ?: s.mpDeckRandom, maxLines = 1, softWrap = false, modifier = Modifier.shrinkToWidth(), style = obsLabelStyle(14.sp, Gold))
+            }
+            if (ready.size > 1) ObsButton("›", Modifier.size(42.dp, 36.dp), fontSize = 18.sp, paddingH = 0.dp) { step(1) }
+        }
     }
+}
+
+/** Výběr režimu a balíčku, než výzva odejde. */
+@Composable
+private fun InviteChoice(f: Friend, deck: DeckChoice, onDone: () -> Unit) {
+    val s = LocalStrings.current
+    ChoiceOverlay(s.frInviteTitle, "${f.name} #${f.code}\n${s.frUnrated}", onDismiss = onDone, extra = { DeckRow(deck) }, choices = listOf(
+        Choice("Constructed", primary = true) { FriendsLink.invite(f, false); onDone() },
+        Choice(s.lbModeSuperRandom, primary = true) { FriendsLink.invite(f, true); onDone() }
+    ))
 }
 
 @Composable
@@ -234,11 +259,17 @@ internal fun lastSeenText(s: AppStrings, at: Long, now: Long, zone: java.util.Ti
 
 // ─── Výzva (nad jakoukoli obrazovkou) ─────────────────────────────────────────
 
-/** Přijatá nebo odeslaná výzva a krátké zprávy; kreslí se nad celou hrou. */
+/** Rozhovor, bubliny s novými zprávami, výzvy a krátká oznámení; kreslí se nad celou hrou. */
 @Composable
-internal fun FriendsOverlay() {
+internal fun FriendsOverlay(deck: DeckChoice) {
     val link = FriendsLink
-    link.incoming?.let { InviteDialog(it, mine = false) } ?: link.outgoing?.let { InviteDialog(it, mine = true) }
+    if (link.talkTo != 0) {
+        val f = link.friends.firstOrNull { it.code == link.talkTo }
+        if (f != null) key(f.code) { ChatScreen(f, onInvite = { link.inviting = f }, onBack = { link.talk(0) }) }
+        else if (link.connected) LaunchedEffect(Unit) { link.talk(0) }   // mezitím mě odebral
+    } else ChatBubbles()   // při psaní počkají, až hráč rozhovor zavře
+    link.inviting?.let { f -> InviteChoice(f, deck) { link.inviting = null } }
+    link.incoming?.let { InviteDialog(it, deck, mine = false) } ?: link.outgoing?.let { InviteDialog(it, deck, mine = true) }
     if (link.note.isNotEmpty()) Box(Modifier.fillMaxSize().padding(top = 12.dp), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.forgedTag(Gold).padding(horizontal = 18.dp, vertical = 8.dp)) {
             Text(link.note, style = obsLabelStyle(14.sp, ObsText).copy(textAlign = TextAlign.Center))
@@ -246,8 +277,31 @@ internal fun FriendsOverlay() {
     }
 }
 
+/** Nové zprávy pod sebou vlevo dole (vpravo dole jsou odměny). Ťuknutí otevře rozhovor, jinak samy zmizí. */
 @Composable
-private fun InviteDialog(inv: MatchInvite, mine: Boolean) {
+private fun ChatBubbles() = Column(Modifier.fillMaxSize().padding(start = 12.dp, bottom = 84.dp), verticalArrangement = Arrangement.Bottom) {   // v menu je pod nimi Obchod
+    FriendsLink.bubbles.forEach { b -> key(b.id) {
+        val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+        LaunchedEffect(Unit) { delay(8000); shown.targetState = false; delay(400); FriendsLink.dropBubble(b.id) }
+        AnimatedVisibility(shown, enter = slideInHorizontally { -it / 2 } + fadeIn(), exit = fadeOut() + shrinkVertically()) {
+            Row(
+                Modifier.padding(top = 6.dp).width(290.dp).dialogFrame(22.dp).clickable { SoundManager.playMenuTap(); FriendsLink.talk(b.code) }
+                    .padding(start = 16.dp, end = 8.dp, top = 9.dp, bottom = 9.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                AvatarPlateSmall(b.avatar, 34.dp, false)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Label(b.name, 1.dp, 12f, Color(0xFFFFE2A6))
+                    Text(b.text, maxLines = 2, overflow = TextOverflow.Ellipsis, color = ObsText, fontSize = 12.5.sp, lineHeight = 15.5.sp)
+                }
+                Box(Modifier.size(34.dp).clickable { FriendsLink.dropBubble(b.id) }, contentAlignment = Alignment.Center) { Label("×", 1.dp, 18f, ObsTextMuted) }
+            }
+        }
+    } }
+}
+
+@Composable
+private fun InviteDialog(inv: MatchInvite, deck: DeckChoice, mine: Boolean) {
     val s = LocalStrings.current
     val left by produceState(30, inv.id) {
         while (true) { value = ((inv.until - SystemClock.elapsedRealtime() + 999) / 1000).toInt().coerceAtLeast(0); delay(250) }
@@ -265,6 +319,7 @@ private fun InviteDialog(inv: MatchInvite, mine: Boolean) {
             val mode = if (inv.superRandom) s.lbModeSuperRandom else "Constructed"
             Text((if (mine) s.frWaiting else s.frChallenges).format(mode), style = obsLabelStyle(14.sp, ObsText).copy(textAlign = TextAlign.Center))
             Label(s.frUnrated, 1.dp, 11.5f, ObsTextMuted)
+            if (!inv.superRandom) DeckRow(deck)
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (mine) ObsButton(s.frCancel, Modifier.width(150.dp).height(38.dp), fontSize = 13.sp) { FriendsLink.cancelInvite() }
                 else {

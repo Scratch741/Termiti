@@ -58,10 +58,10 @@ fun PlayMenuScreen(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            ModeTile(s.campaign, s.modeCampaignHint, R.drawable.kampan_trun, tileW, tileH, onCampaign)
-            ModeTile(s.ownDeck, s.modeConstructedHint, R.drawable.art_rada_hradby, tileW, tileH, onOwnDeck)
-            ModeTile(s.modeSuperRandom, s.modeSuperRandomHint, R.drawable.art_nestabilni_vir, tileW, tileH, onSuperRandom)
-            ModeTile("ROGUELIKE", s.modeRoguelikeHint, R.drawable.art_nahla_smrt, tileW, tileH, onRoguelike)
+            ModeTile(s.campaign, s.modeCampaignHint, R.drawable.kampan_trun, tileW, tileH, onCampaign) { ThroneArt(Modifier.fillMaxSize(), decode = tileH) }
+            ModeTile(s.ownDeck, s.modeConstructedHint, R.drawable.art_rada_hradby, tileW, tileH, onOwnDeck) { ForgeArt(Modifier.fillMaxSize(), decode = tileH) }
+            ModeTile(s.modeSuperRandom, s.modeSuperRandomHint, R.drawable.art_nestabilni_vir, tileW, tileH, onSuperRandom) { VortexArt(Modifier.fillMaxSize(), decode = tileH) }
+            ModeTile("ROGUELIKE", s.modeRoguelikeHint, R.drawable.art_nahla_smrt, tileW, tileH, onRoguelike) { ReaperArt(Modifier.fillMaxSize(), decode = tileH) }
         }
     }
 }
@@ -84,12 +84,12 @@ internal fun SceneTile(w: Dp, h: Dp, modifier: Modifier = Modifier, light: Color
     )
 }
 
-/** Dlaždice módu: obraz přes celou plochu, dole do tmy s názvem, linkou a krátkým popisem. */
+/** Dlaždice módu: obraz (nebo vlastní [scene]) přes celou plochu, dole do tmy s názvem, linkou a krátkým popisem. */
 @Composable
-private fun ModeTile(title: String, hint: String, @DrawableRes art: Int, w: Dp, h: Dp, onClick: () -> Unit) {
+private fun ModeTile(title: String, hint: String, @DrawableRes art: Int, w: Dp, h: Dp, onClick: () -> Unit, scene: (@Composable () -> Unit)? = null) {
     SceneTile(w, h, onClick = onClick) {
         // Obrazy jsou čtvercové nebo široké a dlaždice vysoká: stačí dekódovat na její výšku
-        LivingArt(art, Modifier.fillMaxSize(), decode = h)
+        if (scene != null) scene() else LivingArt(art, Modifier.fillMaxSize(), decode = h)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0f to Color.Black.copy(alpha = 0.15f), 0.45f to Color.Transparent, 0.68f to Color(0xD90A0706), 1f to Color(0xF50A0706)
         )))

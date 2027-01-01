@@ -1545,7 +1545,7 @@ private val RANDOM_OPPONENT_CARD_BACK_SKIN_IDS = listOf(
     "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak", "card_back_gehenna",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
     "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
-    "card_back_vlk", "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska"
+    "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska", "card_back_duch", "card_back_brana", "card_back_drak_vejce", "card_back_lucerna", "card_back_mura"
 )
 
 /** Náhodně vybere rub karet soupeře mimo kampaň. Volat JEDNOU na začátku hry a uložit. */

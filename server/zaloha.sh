@@ -5,11 +5,13 @@
 #   priprav <hlavni|zaloha> <IP druhého serveru>   první nastavení, spustit na obou serverech (vypíše veřejný klíč)
 #   pust "<veřejný klíč druhého serveru>"          dovolí druhému serveru číst data (nic jiného)
 #   zapni                 na záložním: kopie každých 5 minut a hlídání každou minutu
+#   disk                  na záložním: nastaví denní šifrovanou kopii na Google Drive
+#   obnov <soubor.gpg>    rozšifruje zálohu staženou z Google Drive
 #   stav                  stáří zálohy, počty hráčů, co běží
 #   prevezmi              tenhle server se stane hlavním: vezme nejnovější data a spustí s nimi hru
 #   predej                zastaví hru, ať druhý server převezme poslední data
 #   zpet                  tenhle server je zase jen záložní
-#   stahni, hlidej, posli spouští časovače a druhý server
+#   stahni, hlidej, posli, nahraj spouští časovače a druhý server
 set -euo pipefail
 
 DOMENA=darkmage-game.duckdns.org
@@ -23,6 +25,8 @@ UZIVATEL="${UZIVATEL:-zaloha}"
 # Jen data hráčů. Klíče (google_secret, pass_key, admin_key) server nikdy neopustí.
 SOUBORY=(ratings.json ratings.json.bak players.json players.json.bak friends.json friends.json.bak chat.json chat.json.bak reports.json reports.json.bak bans.json season.json seasons test_devices.txt)
 DNI=14          # kolik denních záloh zůstane
+DNI_DISK=30     # a kolik dní zůstanou na Google Drive
+DISK="${DISK:-disk:darkmage-zaloha}"
 STARA=86400     # starší data se převzít nenechají (s)
 
 konec() { echo "CHYBA: $*" >&2; exit 1; }
@@ -108,6 +112,75 @@ hlidej() {
   fi
 }
 
+disk() { rclone --config "$DOMOV/rclone.conf" --contimeout 20s --timeout 60s --retries 3 "$@"; }
+
+# Denní kopie na Google Drive. Archiv se zašifruje tady, Google vidí jen nečitelný soubor.
+nahraj() {
+  nacti
+  [ -s "$DOMOV/rclone.conf" ] && [ -s "$DOMOV/heslo_disk" ] || konec "nejdřív spusť: disk"
+  # Po převzetí provozu se zálohy nestahují, proto se kopíruje jen čerstvá kopie ze záložního serveru
+  [ "$ROLE" = zaloha ] || { echo "Tenhle server teď není záložní, nic se nekopíruje."; return 0; }
+  local jmeno soubor="$DOMOV/disk.gpg" chyba=""
+  jmeno="darkmage-$(date +%F-%H%M).tgz.gpg"
+  if [ "$(stari)" -gt 7200 ]; then chyba="poslední záloha ze serveru je starší než 2 hodiny"
+  elif ! zabal "$DOMOV/aktualni" | gpg --batch --yes --pinentry-mode loopback --passphrase-file "$DOMOV/heslo_disk" --symmetric --cipher-algo AES256 -o "$soubor"; then chyba="zašifrování se nepovedlo"
+  # copyto samo ověří otisk nahraného souboru
+  elif ! disk copyto "$soubor" "$DISK/$jmeno"; then chyba="nahrání se nepovedlo"; fi
+  rm -f "$soubor"
+  if [ -n "$chyba" ]; then
+    zprava "Kopie na Google Drive se nepovedla: $chyba."; touch "$DOMOV/disk_chyba"; return 1
+  fi
+  date +%s > "$DOMOV/cas_disk"
+  # Staré kopie se mažou, až když je nová nahraná
+  disk delete --drive-use-trash=false --min-age "${DNI_DISK}d" --include 'darkmage-*.tgz.gpg' "$DISK" || echo "Staré kopie se nepodařilo smazat." >&2
+  if [ -f "$DOMOV/disk_chyba" ]; then rm -f "$DOMOV/disk_chyba"; zprava "Kopie na Google Drive zase funguje."; fi
+  echo "Nahráno: $jmeno"
+}
+
+disk_nastav() {
+  spravce; nacti
+  [ "$ROLE" = zaloha ] || konec "tohle patří jen na záložní server"
+  command -v gpg >/dev/null || konec "chybí gpg: sudo apt-get install -y gnupg"
+  command -v rclone >/dev/null || konec "chybí rclone, nainstaluj ho podle wiki/systems/server-backup.md"
+  local id tajne token vlastni="$DOMOV/rclone.conf"
+  if [ ! -s "$vlastni" ]; then
+    echo "Údaje z Google Cloud (klient typu Desktop app). Zůstanou jen na tomhle serveru."
+    read -r -p "Client ID: " id
+    [[ "$id" =~ ^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$ ]] || konec "tohle není Client ID"
+    read -r -s -p "Client secret (při psaní není vidět): " tajne; echo
+    [[ "$tajne" =~ ^[A-Za-z0-9_-]+$ ]] || konec "tohle není Client secret"
+    # drive.file: program vidí jen soubory, které sám vytvořil, nic jiného na disku
+    ( umask 077; printf '[disk]\ntype = drive\nclient_id = %s\nclient_secret = %s\nscope = drive.file\n' "$id" "$tajne" > "$vlastni.nove" )
+    echo; echo "Teď se otevře přihlášení. Odkaz, který se vypíše, otevři v prohlížeči na svém PC (přes připojení s -L 53682:localhost:53682)."
+    if ! rclone --config "$vlastni.nove" config reconnect disk: --auto-confirm || ! rclone --config "$vlastni.nove" mkdir "$DISK"; then rm -f "$vlastni.nove"; konec "přihlášení ke Google Drive se nepovedlo, nic se nenastavilo"; fi
+    mv "$vlastni.nove" "$vlastni"
+  fi
+  if [ ! -s "$DOMOV/heslo_disk" ]; then
+    ( umask 077; node -p 'require("crypto").randomBytes(24).toString("base64url")' > "$DOMOV/heslo_disk" )
+    echo; echo "HESLO K ZÁLOHÁM: $(cat "$DOMOV/heslo_disk")"
+    echo "Ulož si ho do správce hesel. Bez něj zálohu z Google Drive nikdo neotevře, ani ty. Nikomu ho neposílej."
+    ano "Máš heslo uložené?"
+  fi
+  chown "$UZIVATEL:" "$vlastni" "$DOMOV/heslo_disk"; chmod 600 "$vlastni" "$DOMOV/heslo_disk"
+  casovac darkmage-disk nahraj 10min 24h
+  systemctl daemon-reload
+  systemctl start darkmage-disk.service || konec "první kopie se nepovedla, podrobnosti: journalctl -u darkmage-disk -n 20"
+  systemctl enable --now darkmage-disk.timer
+  echo "Hotovo. Kopie se bude nahrávat jednou za den, na disku zůstane $DNI_DISK dní."
+  stav
+}
+
+# Rozšifruje zálohu z Google Drive do nové složky; do hry ji nevkládá
+obnov() {
+  [ -f "${1:-}" ] || konec "použití: obnov <soubor.tgz.gpg>"
+  local kam; kam="$(pwd)/obnoveno-$(date +%Y%m%d-%H%M%S)"
+  ( umask 077; mkdir "$kam" )
+  if [ -r "$DOMOV/heslo_disk" ]; then gpg --batch --pinentry-mode loopback --passphrase-file "$DOMOV/heslo_disk" -d "$1" > "$kam/data.tgz" || konec "soubor se nepodařilo rozšifrovat"
+  else gpg -d "$1" > "$kam/data.tgz" || konec "soubor se nepodařilo rozšifrovat"; fi
+  tar -xzf "$kam/data.tgz" -C "$kam" --no-same-owner; rm -f "$kam/data.tgz"
+  echo "V pořádku: $(zkontroluj "$kam") účtů, data jsou v $kam"
+}
+
 priprav() {
   spravce
   [[ "${1:-}" =~ ^(hlavni|zaloha)$ && "${2:-}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || konec "použití: priprav <hlavni|zaloha> <IP druhého serveru>"
@@ -159,6 +232,7 @@ stav() {
   echo "Hra:     $(systemctl is-active $SLUZBA || true)"
   echo "Kopie:   $(systemctl is-active darkmage-zaloha.timer || true), hlídání: $(systemctl is-active darkmage-hlidac.timer || true)"
   if [ -d "$DOMOV/aktualni" ]; then echo "Záloha:  $(zkontroluj "$DOMOV/aktualni") účtů, stará $(( $(stari) / 60 )) min, denních záloh: $(ls -1 "$DOMOV/denni" | wc -l)"; else echo "Záloha:  žádná"; fi
+  if [ -f "$DOMOV/cas_disk" ]; then echo "Google Drive: poslední kopie před $(( ($(date +%s) - $(cat "$DOMOV/cas_disk")) / 3600 )) h"; fi
 }
 
 prevezmi() {
@@ -229,6 +303,7 @@ zpet() {
 }
 
 case "${1:-}" in
-  priprav|pust|zapni|stav|prevezmi|predej|zpet|stahni|hlidej|posli) P="$1"; shift; "$P" "$@" ;;
-  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  priprav|pust|zapni|stav|prevezmi|predej|zpet|stahni|hlidej|posli|nahraj|obnov) P="$1"; shift; "$P" "$@" ;;
+  disk) disk_nastav ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

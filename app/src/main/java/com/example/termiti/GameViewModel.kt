@@ -418,6 +418,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
     }
 
+    /** Zkušební build: startovní balíček do prvního volného místa (nic nepřepíše) a zvolit ho. */
+    fun addStarterDeck() {
+        val have = decks.indexOfFirst { it.cardCounts == STARTER_DECK }
+        val i = if (have >= 0) have else decks.indexOfFirst { it.cardCounts.isEmpty() }
+        if (i < 0) return
+        if (have < 0) { decks[i] = decks[i].copy(cardCounts = STARTER_DECK); saveDeck(i); renameDeck(i, "Začátečník") }
+        activeDeckIndex.value = i
+        prefs.edit().putInt("active_deck", i).apply()
+    }
+
     fun renameDeck(index: Int, name: String) {
         val trimmed = name.trim().take(20).ifEmpty { "Balíček ${index + 1}" }
         decks[index] = decks[index].copy(name = trimmed)
@@ -427,6 +437,25 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun setActiveDeck(index: Int) {
         activeDeckIndex.value = index
         prefs.edit().putInt("active_deck", index).apply()
+    }
+
+    /**
+     * Smaže balíček: místo zůstane prázdné s původním názvem. Vrací místo, které se má dál upravovat –
+     * když zmizel aktivní balíček, stane se aktivním první jiný hotový.
+     */
+    fun deleteDeck(index: Int, rogue: Boolean, editing: Int): Int {
+        val name = "Balíček ${index + 1}"
+        if (rogue) {
+            roguePresets[index] = RoguePreset(name)
+            prefs.edit().remove("rogue_preset_$index").remove("rogue_preset_name_$index").apply()
+            if (index == rogueSlot.value) syncRogueDraft()
+        } else {
+            decks[index] = decks[index].copy(name = name, cardCounts = emptyMap())
+            prefs.edit().remove("deck_$index").remove("deck_name_$index").apply()
+            if (index == activeDeckIndex.value) decks.indexOfFirst { it.isValid }.takeIf { it >= 0 }?.let { setActiveDeck(it) }
+        }
+        if (index != editing) return editing
+        return if (rogue) roguePresets.indexOfFirst { it.cardCounts.isNotEmpty() }.coerceAtLeast(0) else activeDeckIndex.value
     }
 
     fun setCardCount(deckIndex: Int, cardId: String, count: Int) {
@@ -1221,7 +1250,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (extraAttack > 0) it.resources[ResourceType.ATTACK] = extraAttack
             if (extraStones > 0) it.resources[ResourceType.STONES] = extraStones
             if (extraChaos  > 0) it.resources[ResourceType.CHAOS]  = extraChaos
-            it.fatigueOn = constructed
+            it.fatigueOn = true
             it.deck.addAll(playerCards + playerBoostCards)
             it.deck.shuffle()   // 1. míchání – provede se na MutableList přímo
             it.drawCards(4)
@@ -1236,7 +1265,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (aiExtraAttack > 0) it.resources[ResourceType.ATTACK] = aiExtraAttack
             if (aiExtraStones > 0) it.resources[ResourceType.STONES] = aiExtraStones
             if (aiExtraChaos  > 0) it.resources[ResourceType.CHAOS]  = aiExtraChaos
-            it.fatigueOn = constructed
+            it.fatigueOn = true
             val aiBaseCards = when {
                 superRandom  -> sharedSuperDeck!!.withUniqueIds()
                 // Constructed: soupeř má vždy šablonu, i když hráčův balíček není hotový
@@ -2967,6 +2996,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (finalAttack > 0) it.resources[ResourceType.ATTACK] = finalAttack
             if (finalStones > 0) it.resources[ResourceType.STONES] = finalStones
             if (extraChaos  > 0) it.resources[ResourceType.CHAOS]  = extraChaos
+            it.fatigueOn = true
             // Hráčovy extra/malus doly z handicapu
             // ?: 0, ne ?: 1 – mines mapa NEobsahuje CHAOS (nikdo s chaosovým dolem
             // nezačíná), takže fallback 1 by z "CHAOS to 1" udělal dva doly.
@@ -3026,6 +3056,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (opponent.aiStartAttack > 0) it.resources[ResourceType.ATTACK] = opponent.aiStartAttack
             if (opponent.aiStartStones > 0) it.resources[ResourceType.STONES] = opponent.aiStartStones
             it.nextPhase = opponent.phase2
+            it.fatigueOn = true
             it.deck.addAll(aiCards)
             it.drawCards(opponent.aiStartHandSize.coerceIn(1, 10))
         }
@@ -3444,6 +3475,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             wallHP   = run.wall.coerceAtLeast(0)     // hradby = run stat (reset každou bitvu)
         ).also {
             for ((t, d) in run.bonusMines) it.mines[t] = ((it.mines[t] ?: 0) + d).coerceAtLeast(0)
+            it.fatigueOn = true
             it.deck.addAll(playerCards)
             it.drawCards(4)
         }
@@ -3454,6 +3486,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }.withUniqueIds().shuffled()
 
         val aiState = PlayerState(castleHP = enemy.aiCastle, wallHP = enemy.aiWall).also {
+            it.fatigueOn = true
             for ((t, b) in enemy.aiExtraMines) it.mines[t] = ((it.mines[t] ?: 0) + b).coerceAtLeast(0)
             if (enemy.aiStartMagic  > 0) it.resources[ResourceType.MAGIC]  = enemy.aiStartMagic
             if (enemy.aiStartAttack > 0) it.resources[ResourceType.ATTACK] = enemy.aiStartAttack

@@ -88,6 +88,12 @@ fi
 mkdir -p "$APP_DIR/web"
 cp "$SRC/web/"* "$APP_DIR/web/" 2>/dev/null || true
 
+# Zálohování: kde už je nastavené, dostane novou verzi programu
+if [ -f /usr/local/bin/darkmage-zaloha ] && [ -f "$SRC/zaloha.sh" ]; then
+  install -m 755 "$SRC/zaloha.sh" /usr/local/bin/darkmage-zaloha
+  echo "      darkmage-zaloha aktualizováno."
+fi
+
 # Oprávnění pro data/ a logs/ – nobody musí moci zapisovat
 chown -R nobody:nogroup "$APP_DIR/data"
 chmod 755 "$APP_DIR/data"

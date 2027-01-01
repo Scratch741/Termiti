@@ -103,7 +103,7 @@ function greedy(g,side){let b=[base(clone(g),side)-(.5),['E']];if(g.pendingDecis
 /** start: {castle, wall, target, unava} – jiné začátky (roguelike, zkoušky pravidel) */
 function newGame(deckA,deckB,mode='normal',abA=[],abB=[],start=null,mull={}){
  const g=new Sim('x',null,'A',null,'B',mode==='super_random'?null:deckA,mode==='super_random'?null:deckB,null,mode,abA,abB);g.start();
- g.unava=!!(start&&start.unava);g.state.A.fatigueOn=g.state.B.fatigueOn=g.unava;   // Únava platí v offline Constructed, online ne
+ g.unava=!(start&&start.unava===false);g.state.A.fatigueOn=g.state.B.fatigueOn=g.unava;   // Únava platí všude; unava:false ji vypne
  g.returned={A:[],B:[]};if(start)for(const s of ['A','B']){const p=g.state[s];if(start.castle){const d=start.castle-(mode==='super_random'?30:50);p.castleHP+=d;p.startCastle+=d}if(start.wall!=null){p.wallHP+=start.wall-15;p.startWall+=start.wall-15}if(start.target)g.winTarget[s]+=start.target-(mode==='super_random'?70:100)}
  for(const s of ['A','B']){const r=mull[s]?mull[s](g,s):g.state[s].hand.filter(c=>(c.cost||0)>=5);g.returned[s]=r.slice();g.handleMulligan(s,r.map(c=>c.id))}
  return g}

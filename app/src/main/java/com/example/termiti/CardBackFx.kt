@@ -85,7 +85,11 @@ private val BACK_FX: Map<Int, BackFx> = mapOf(
     R.drawable.card_back_slunce to BackFx(R.drawable.rub_slunce_zar, hi = .5f, period = 5f),
     R.drawable.card_back_strom to BackFx(R.drawable.rub_strom_zar, hi = .5f, period = 5f, sparks = Sparks(9, 130f, 382f, 480f, 330f, Color(0xFFF4FFC8), Color(0xFF9BE05A))),
     R.drawable.card_back_trpaslik to BackFx(R.drawable.rub_trpaslik_zar, hi = .8f),
-    R.drawable.card_back_vlk to BackFx(R.drawable.rub_vlk_zar, hi = 1f)
+    R.drawable.card_back_duch to BackFx(R.drawable.rub_duch_zar, hi = .45f, flicker = true, warp = WarpZone(Warp.FLAME, 170f, 90f, 345f, 450f)),
+    R.drawable.card_back_brana to BackFx(R.drawable.rub_brana_zar, hi = .5f, period = 5f, warp = WarpZone(Warp.WATER, 186f, 206f, 322f, 541f)),
+    R.drawable.card_back_drak_vejce to BackFx(R.drawable.rub_drak_vejce_zar, hi = .55f, period = 5f),
+    R.drawable.card_back_lucerna to BackFx(R.drawable.rub_lucerna_zar, hi = .6f, flicker = true, warp = WarpZone(Warp.FLAME, 228f, 345f, 290f, 452f)),
+    R.drawable.card_back_mura to BackFx(R.drawable.rub_mura_zar, hi = .5f, period = 5f, warp = WarpZone(Warp.WINGS, 36f, 290f, 470f, 550f))
 )
 
 // ── Obrázky ───────────────────────────────────────────────────────────────────
