@@ -210,7 +210,7 @@ internal fun convertGain(self: PlayerState, exclude: Card? = null): Int {
 internal fun CardEffect.hurtsOpponent(): Boolean = this is CardEffect.AttackPlayer || this is CardEffect.AttackCastle ||
     this is CardEffect.AttackWall || this is CardEffect.StealCastle || this is CardEffect.XScaledAttackPlayer ||
     this is CardEffect.XScaledAttackCastle || this is CardEffect.MomentumAttack || this is CardEffect.WallStrike ||
-    this is CardEffect.AttackPerDiscard
+    this is CardEffect.AttackPerDiscard || this is CardEffect.ExplodeCards
 
 /** Dynamický útok (Živá hradba, Nekromant) převedený na obyčejný útok podle stavu hrajícího – pro odhady AI. */
 internal fun CardEffect.asPlainAttack(self: PlayerState): CardEffect = when (this) {
@@ -275,17 +275,22 @@ internal fun decisionOptions(
     is CardEffect.PeekAndStealHand      -> opponent.hand.filter { !it.isPileJunk }
     is CardEffect.DecisionChooseResource -> fx.options.map { opt -> resourceCard(opt.type, if (fx.drain) -opt.amount else opt.amount) }
     is CardEffect.DecisionDiscardCopies  -> self.discardPile.filter { it.id != excludeId && !it.isPileJunk }.distinctBy { it.baseId }.shuffled().take(fx.picks)
-    is CardEffect.DecisionChooseEffect   -> effectOptionCards(fx, allCards, LanguageManager.currentStrings)
+    is CardEffect.DecisionChooseEffect   -> effectOptionCards(fx, allCards, LanguageManager.currentStrings) { it.count(opponent) }
     else -> emptyList()
 }
 
-/** Text jedné volby Válečné rady („Zaútočí za 6.“, „Hradby +8.“, „Útok +5.“). */
-fun effectOptionText(effs: List<CardEffect>, ls: AppStrings): String = effs.joinToString(" ") { e ->
+/**
+ * Text jedné volby rozhodnutí („Zaútočí za 6.“, „Hradby +8.“, „Útok +5.“, „Vybuchnou 3 krysy: hrad −12, hradby −12.“).
+ * [explodes] = kolik karet výbuch právě zasáhne.
+ */
+fun effectOptionText(effs: List<CardEffect>, ls: AppStrings, explodes: (CardEffect.ExplodeCards) -> Int = { 0 }): String = effs.joinToString(" ") { e ->
     when (e) {
         is CardEffect.AttackPlayer -> ls.effAttack.format(e.amount)
         is CardEffect.BuildWall    -> ls.effWall.format(e.amount)
         is CardEffect.BuildCastle  -> ls.effCastle.format(e.amount)
         is CardEffect.AddResource  -> "${resName(e.type, ls)} +${e.amount}."
+        is CardEffect.ExplodeCards -> explodes(e).let { ls.effExplode.format(it, it * e.castle, it * e.wall) }
+        is CardEffect.AddToOpponentDeck -> ls.effShuffle.format(e.count)
         else -> ""
     }
 }
@@ -297,12 +302,18 @@ private fun resName(t: ResourceType, ls: AppStrings) = when (t) {
 /** Arty voleb Válečné rady "164" v pořadí voleb: útok, hradby, surovina útok. */
 private val WAR_COUNCIL_ARTS = listOf(R.drawable.art_rada_utok, R.drawable.art_rada_hradby, R.drawable.art_rada_zbrane)
 
+/** Arty voleb Krysaře "201": výbuch, zamíchání. */
+private val PIPER_ARTS = listOf(R.drawable.art_krysar_vybuch, R.drawable.art_krysar_zamichat)
+
+/** Nadpis nabídky: Válečná rada má vlastní, ostatní karty své jméno. */
+internal fun effectOptionTitle(src: Card?, ls: AppStrings): String = if (src == null || src.baseId == "164") ls.decisionWarTitle else src.displayName.uppercase()
+
 /**
  * Válečná rada: volby jako karty (id `__eff_N`) s vlastními arty ([WAR_COUNCIL_ARTS]). Jiná karta se stejným
  * efektem: art podle efektu – útok = Silný úder, hradby = Kamenný val, surovina = obrázek suroviny, jinak art
  * karty, která rozhodnutí vyvolala. Sdílí offline i online nabídka.
  */
-fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>, ls: AppStrings): List<Card> {
+fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>, ls: AppStrings, explodes: (CardEffect.ExplodeCards) -> Int = { 0 }): List<Card> {
     val src = allCards.firstOrNull { fx in it.effects }
     return fx.options.mapIndexedNotNull { i, effs ->
         val first = effs.firstOrNull()
@@ -311,10 +322,10 @@ fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>,
             is CardEffect.BuildWall    -> allCards.find { it.id == "030" }
             else -> null
         } ?: src ?: return@mapIndexedNotNull null
-        val text = effectOptionText(effs, ls)
+        val text = effectOptionText(effs, ls, explodes)
         val res = first as? CardEffect.AddResource
-        val own = if (src?.baseId == "164") WAR_COUNCIL_ARTS.getOrNull(i) else null
-        tmpl.copy(id = "__eff_$i", name = text.removeSuffix("."), description = text, localizationId = "__eff_$i",
+        val own = when (src?.baseId) { "164" -> WAR_COUNCIL_ARTS.getOrNull(i); "201" -> PIPER_ARTS.getOrNull(i); else -> null }
+        tmpl.copy(id = "__eff_$i", name = when (first) { is CardEffect.ExplodeCards -> ls.effExplodeName; is CardEffect.AddToOpponentDeck -> ls.effShuffleName; else -> text.removeSuffix(".") }, description = text, localizationId = "__eff_$i",
             cost = 0, costModifier = 0, isCombo = false, effects = effs, discardEffects = emptyList(), isPlaceholder = true,
             costType = res?.type ?: tmpl.costType,
             artResId = own ?: when (res?.type) {
@@ -329,7 +340,7 @@ fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>,
     }
 }
 
-/** Válečná rada (AI): index nejlepší volby – smrtící útok, hradby když jsou nízko, surovina když chybí. */
+/** Rozhodnutí mezi efekty (AI): smrtící útok nebo výbuch, hradby když jsou nízko, surovina když chybí, krysy podle počtu. */
 internal fun bestEffectOption(fx: CardEffect.DecisionChooseEffect, self: PlayerState, opponent: PlayerState): Int =
     fx.options.indices.maxByOrNull { i -> fx.options[i].sumOf { e ->
         when (e) {
@@ -338,6 +349,9 @@ internal fun bestEffectOption(fx: CardEffect.DecisionChooseEffect, self: PlayerS
             is CardEffect.BuildWall    -> e.amount * (if (self.wallHP < 10) 0.95 else 0.55)
             is CardEffect.BuildCastle  -> e.amount * 1.1
             is CardEffect.AddResource  -> e.amount * (if ((self.resources[e.type] ?: 0) < 6) 0.9 else 0.5)
+            is CardEffect.ExplodeCards -> { val n = e.count(opponent)
+                if (opponent.warded) 0.0 else if (n * e.castle >= opponent.castleHP) 1000.0 else n * 7.0 }
+            is CardEffect.AddToOpponentDeck -> e.count * 5.0
             else -> 0.0
         }
     } } ?: 0

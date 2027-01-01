@@ -719,7 +719,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "C05" to hp { chaosBurst() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { horseRaid() }, "C44" to hp { chaosTax() }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
     "065" to res { steal(listOf(1 to 4), .12, "thief") }, "066" to res { steal(listOf(2 to 4), .14, "path") }, "069" to res { steal(listOf(0 to 3, 1 to 3), .1, "agent") }, "071" to res { steal(listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), .2, "spy") },
     "C04" to res { steal(listOf(3 to 3), .16, "net") }, "C28" to res { steal(listOf(1 to 2), .2, "chain") }, "135" to res { coin() }, "C12" to res { anarchy() },
-    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C09" to res { chaosCrisis() }, "C16" to res { greatSabotage() },
+    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "201" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C09" to res { chaosCrisis() }, "C16" to res { greatSabotage() },
     // lízání
     "D01" to res { scout() }, "D02" to res { oracle() }, "D03" to res { tome(3, 0xFFD28C, false) }, "D07" to res { tome(2, 0x64B4FF, true) }, "D08" to res { vision() }, "D09" to res { muse() }, "115" to res { well() },
     // rozhodnutí
@@ -739,6 +739,9 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]
 /** Efekt zahození, který nemíří na stavby (jinak se zahození bez zásahu nepřehrává). */
 internal val DISCARD_FX: Map<String, CardFx> = mapOf("173" to res { eternalEmber() })
+/** Krysař (201): krysy vyběhnou hned při zahrání; když hráč zvolí výbuch, vybuchnou až teď. */
+internal val PIPER_BOOM_FX: CardFx = hp { chaosBurst() }
+
 /**
  * Válečná rada (164): efekt až po výběru možnosti (BattleFxHost.checkWar) – zaútočí za 6 / hradby +8 / útok +5.
  * Pořadí odpovídá možnostem karty.

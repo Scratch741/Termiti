@@ -50,7 +50,7 @@ internal object ServerAuth {
 
 enum class FriendStatus { ONLINE, PLAYING, OFFLINE }
 
-data class Friend(val code: Int, val name: String, val avatar: String, val level: Int, val status: FriendStatus, val lastSeen: Long)
+data class Friend(val code: Int, val name: String, val avatar: String, val level: Int, val status: FriendStatus, val lastSeen: Long, val unread: Int = 0)
 
 /** Výzva na zápas bez ratingu; [until] v čase od zapnutí telefonu. */
 data class MatchInvite(val id: String, val friend: Friend, val superRandom: Boolean, val until: Long)
@@ -74,6 +74,29 @@ object FriendsLink {
     var room      by mutableStateOf<FriendRoom?>(null); private set
     /** Krátká zpráva pro hráče (už přeložená). */
     var note      by mutableStateOf(""); private set
+
+    // ── Zprávy ──
+    /** Server umí zprávy / hráč souhlasil s pravidly. */
+    var chatOn    by mutableStateOf(false); private set
+    var chatRules by mutableStateOf(false); private set
+    /** Otevřený rozhovor; null = ještě se načítá. */
+    var chat      by mutableStateOf<List<ChatMessage>?>(null); private set
+    /** Kolik mých zpráv server přijal a text poslední odeslané (okno podle toho smaže psaný text). */
+    var chatAccepted by mutableStateOf(0); private set
+    var chatSending = ""; private set
+    val unread get() = if (chatOn) friends.sumOf { it.unread } else 0
+    private var chatWith = 0
+    /** Při zápase se o nové zprávě neozývá, jen zůstane nepřečtená. */
+    var quiet = false
+
+    fun openChat(code: Int) { chatWith = code; chat = null; say("CHAT_OPEN", "code" to code) }
+    fun closeChat() { chatWith = 0; chat = null }
+    fun agreeChatRules() { say("CHAT_RULES") }
+    fun reportChat() { say("CHAT_REPORT", "code" to chatWith) }
+    fun sendChat(text: String) {
+        chatSending = text
+        if (!say("CHAT_SEND", "code" to chatWith, "text" to text)) tell(LanguageManager.currentStrings.frOffline)
+    }
 
     private const val TAG = "Friends"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -178,7 +201,32 @@ object FriendsLink {
     private fun receive(m: JSONObject) {
         val s = LanguageManager.currentStrings
         when (m.optString("type")) {
-            "FRIENDS_OK" -> { ServerAuth.remember(m); connected = true; wait = 0 }
+            "FRIENDS_OK" -> {
+                ServerAuth.remember(m); connected = true; wait = 0
+                chatOn = m.optBoolean("chat"); chatRules = m.optBoolean("chatRules")
+                if (chatWith != 0) say("CHAT_OPEN", "code" to chatWith)   // po výpadku spojení
+            }
+            "CHAT_RULES_OK" -> chatRules = true
+            "CHAT" -> if (m.optInt("code") == chatWith) chat = m.optJSONArray("messages")?.let { a -> List(a.length()) { a.getJSONObject(it).message() } }.orEmpty()
+            "CHAT_MSG" -> {
+                val code = m.optInt("code")
+                val msg = m.optJSONObject("message")?.message() ?: return
+                if (msg.mine) chatAccepted++
+                if (code == chatWith) {
+                    chat = (chat.orEmpty().filter { it.n != msg.n } + msg).sortedBy { it.n }
+                    if (!msg.mine) say("CHAT_READ", "code" to code)
+                } else if (!msg.mine && !busy && !quiet) {
+                    SoundManager.playMenuTap()
+                    tell((friends.firstOrNull { it.code == code }?.name ?: "#$code") + ": " + if (msg.text.length > 60) msg.text.take(60) + "…" else msg.text)
+                }
+            }
+            "CHAT_NOTE" -> when (m.optString("note")) {
+                "RULES"       -> chatRules = false
+                "SLOW"        -> tell(s.chatSlow)
+                "REPORTED"    -> tell(s.chatReported)
+                "NOTHING"     -> tell(s.chatNothing)
+                "NOT_FRIENDS" -> tell(s.chatGone)
+            }
             "FRIENDS" -> {
                 myCode   = m.optInt("code")
                 friends  = m.people("friends"); requests = m.people("requests"); blocked = m.people("blocked")
@@ -229,8 +277,10 @@ object FriendsLink {
     private fun JSONObject.person() = Friend(
         code = optInt("code"), name = optString("name"), avatar = optString("avatar", "player_icon_1"), level = optInt("level", 1),
         status = when (optString("status")) { "online" -> FriendStatus.ONLINE; "playing" -> FriendStatus.PLAYING; else -> FriendStatus.OFFLINE },
-        lastSeen = optLong("lastSeen")
+        lastSeen = optLong("lastSeen"), unread = optInt("unread")
     )
+
+    private fun JSONObject.message() = ChatMessage(optInt("n"), optBoolean("mine"), optLong("at"), optString("text"))
 
     /** Ukázka pro kontrolu vzhledu v testovacím sestavení (friendsDemo). */
     internal fun demo(withInvite: Boolean) {

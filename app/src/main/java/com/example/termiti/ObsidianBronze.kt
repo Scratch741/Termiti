@@ -215,13 +215,18 @@ internal fun obsLabelStyle(fontSize: TextUnit, color: Color, letterSpacing: Text
 @Composable
 internal fun CostGem(label: String, @androidx.annotation.DrawableRes frameResId: Int, size: Dp = 22.dp) {
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val gem = remember(frameResId) { costBadgeBitmap(context, frameResId) }
+    GemNumber(label, remember(frameResId) { costBadgeBitmap(context, frameResId) }, size)
+}
+
+/** Číslo na kameni [gem] v kovovém prstenci (cena karty, počty u Přátel v menu). */
+@Composable
+internal fun GemNumber(label: String, gem: androidx.compose.ui.graphics.ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
     val style = TextStyle(
         fontFamily = ObsNum, fontSize = (size.value * 0.55f).sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
     )
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
         if (gem != null) Image(
             gem, contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,

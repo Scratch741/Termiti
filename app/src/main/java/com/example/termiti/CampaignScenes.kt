@@ -169,9 +169,10 @@ internal fun StoryReplay(chapters: List<Pair<String, List<StoryPage>>>, onDone: 
 }
 
 internal fun Interlude.title(): String = LanguageManager.campaignInterlude(id)?.title.orEmpty()
+/** Text obrazu rozdělený „||“ pokračuje na další stránce se stejným obrazem. */
 internal fun Interlude.pages(): List<StoryPage> {
     val t = LanguageManager.campaignInterlude(id)?.scene.orEmpty()
-    return art.mapIndexed { i, a -> StoryPage(a, t.getOrElse(i) { "" }, top = a !in ART_LOW, textTop = a in TEXT_TOP) }
+    return art.flatMapIndexed { i, a -> StoryPage(a, t.getOrElse(i) { "" }, top = a !in ART_LOW, textTop = a in TEXT_TOP).split() }
 }
 
 /** Mezihry s hlavní věcí dole a prázdným nebem nebo stropem nahoře: text patří nahoru. U ostatních jsou nahoře obličeje. */

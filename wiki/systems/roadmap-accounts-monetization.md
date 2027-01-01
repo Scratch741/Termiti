@@ -71,3 +71,5 @@ From the review on 2026-10-06 (see [[log]]), not fixed yet:
 
 ## Friends and chat (proposal 2026-12-31)
 Order: nicknames and codes (0.12.7) → friends and unrated invitations → domain and TLS → chat between friends (with blocking, reporting, rules and moderation required by Google Play).
+
+**Decision (author, 2027-01-01): chat only between friends.** No public chat. In an online match only preset phrases ("gg" etc.) with mute and a spam cooldown, checked by the server. Implemented 2027-01-01 ([[systems/friends]]), still needed: privacy policy and content rating with messages. Design: conversation opened from the friends list, unread counts, last ~50 messages kept at most 30 days, delivered when the other player connects; block, report to the admin page, rules consent, word filter, rate limit.

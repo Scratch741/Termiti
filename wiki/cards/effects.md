@@ -23,6 +23,7 @@
 | `StealCard` | count=1 | Steals random cards from opponent's hand |
 | `BurnCard` | count=1 | Destroys random cards from opponent's hand |
 | `AddCardsToDeck` | cardId, count | Adds copies of a card to own deck (shuffled in) |
+| `ExplodeCards` | cardId, castle, wall | Every copy of the card in the opponent's hand and deck disappears and costs them castle and walls (card 201) |
 | `AddToOpponentDeck` | cardId, count | Shuffles copies of a card into the **opponent's** deck |
 | `DrawCard` | count=1 | Draws cards from own deck to hand |
 | `DrawBoth` | count=1 | Both players draw cards |

@@ -137,7 +137,9 @@ internal fun CampaignTitle(
     text: String,
     fontSize: TextUnit = 30.sp,
     gradient: List<Color> = TitleGold,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    letterSpacing: TextUnit = 3.sp,
+    softWrap: Boolean = true
 ) {
     val upper   = text.uppercase()
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -148,7 +150,7 @@ internal fun CampaignTitle(
         fontFamily    = CinzelBold,
         fontWeight    = FontWeight.Bold,
         fontSize      = fontSize,
-        letterSpacing = 3.sp,
+        letterSpacing = letterSpacing,
         // Dlouhý nadpis se zalomí – i druhý řádek musí být na střed, ne zarovnaný doleva
         textAlign     = androidx.compose.ui.text.style.TextAlign.Center,
         shadow        = shadow,
@@ -156,14 +158,14 @@ internal fun CampaignTitle(
     ).let { if (brush != null) it.copy(brush = brush) else it.copy(color = color) }
     // letterSpacing přidává mezeru i ZA poslední písmeno → padding(start) o stejnou
     // hodnotu vrací glyfy přesně na osu.
-    Box(modifier.padding(start = 3.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.padding(start = letterSpacing.value.dp), contentAlignment = Alignment.Center) {
         // 1) měkký tmavý závoj (rozmazaný stín plné tmavé vrstvy)
-        Text(upper, style = style(null, Color(0xE6000000), Shadow(Color.Black, Offset(0f, 2f), halo), null))
+        Text(upper, softWrap = softWrap, style = style(null, Color(0xE6000000), Shadow(Color.Black, Offset(0f, 2f), halo), null))
         // 2) tenký tmavý obrys (tah je napůl uvnitř písmen, zlatá vrstva vnitřní půlku zakryje)
-        Text(upper, style = style(null, Color(0xFF140B04), null,
+        Text(upper, softWrap = softWrap, style = style(null, Color(0xFF140B04), null,
             androidx.compose.ui.graphics.drawscope.Stroke(width = outline * 2f, join = androidx.compose.ui.graphics.StrokeJoin.Round)))
         // 3) zlatý přechod
-        Text(upper, style = style(Brush.verticalGradient(gradient), Color.Unspecified, null, null))
+        Text(upper, softWrap = softWrap, style = style(Brush.verticalGradient(gradient), Color.Unspecified, null, null))
     }
 }
 

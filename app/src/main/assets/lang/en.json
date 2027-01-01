@@ -136,7 +136,10 @@
     "effAttack": "Attack for %d.",
     "effWall": "Walls +%d.",
     "effCastle": "Castle +%d.",
-    "logWar": "War council: %s",
+    "effExplode": "Rats explode: %d. Castle −%d, walls −%d.",
+    "effExplodeName": "Explosion",
+    "effShuffle": "Shuffle %d× Infested Rat into the opponent's deck.",
+    "effShuffleName": "New rats",
     "logAiWar": "AI chose: %s",
     "decisionChronicle": "Pick a card from your discard pile – **%d copies** are shuffled into your deck",
     "logChronicle": "Chronicler: %d× %s into the deck",
@@ -204,6 +207,15 @@
     "mpSignInFailed": "Sign-in failed. Check your internet connection and make sure you have a gamer profile in the Play Store, on the You tab.",
     "gateSignIn": "Sign in with your Google account",
     "gateWhy": "You only need to do it once, then you can play offline too. Your progress will be backed up, so you can continue on a new phone.",
+    "emoteButton": "Messages to opponent",
+    "emoteHello": "Hello!",
+    "emoteLuck": "Good luck!",
+    "emoteNice": "Nice move!",
+    "emoteThanks": "Thanks!",
+    "emoteThinking": "Thinking…",
+    "emoteGg": "GG",
+    "emoteMute": "Mute opponent",
+    "emoteUnmute": "Unmute opponent",
     "cloudTitle": "Google account backup",
     "cloudSignIn": "Sign in",
     "cloudSaveNow": "Back up now",
@@ -445,7 +457,7 @@
     "frMenuMsg": "A removed player can send you a new request, a blocked one can't.",
     "frInvite": "Challenge",
     "frInviteTitle": "Challenge",
-    "frUnrated": "Friendly match, rating does not change.",
+    "frUnrated": "Friendly match: no rating, no rewards.",
     "frChallenges": "challenges you to a match: %s",
     "frWaiting": "Waiting for an answer: %s",
     "frExpires": "Expires in %d s",
@@ -466,6 +478,18 @@
     "frSelf": "That is your own code.",
     "frFull": "The friends list is full.",
     "frSlow": "Too fast. Try again in a minute.",
+    "chatRulesTitle": "Message rules",
+    "chatRulesText": "Be polite. Insults, threats and harassment are not allowed, and players who break the rules can be banned. Do not send passwords or personal details. Messages are kept on the server for 30 days at most. If someone reports a conversation, the administrator will read it.",
+    "chatAgree": "I agree",
+    "chatHint": "Write a message…",
+    "chatSend": "Send",
+    "chatEmpty": "Nothing here yet. Write the first message.",
+    "chatReport": "Report",
+    "chatReportMsg": "Reporting sends this conversation to the administrator. Blocking removes the player from your friends and they can no longer write to you.",
+    "chatReported": "The conversation has been reported. Thank you.",
+    "chatNothing": "This player has not written to you yet.",
+    "chatSlow": "You are writing too fast. Wait a moment.",
+    "chatGone": "This player is no longer your friend.",
     "frDeclined": "Your challenge was declined.",
     "frExpired": "The challenge expired.",
     "frBusy": "The player can't play right now.",
@@ -877,12 +901,12 @@
     "presetCurses": "Curses",
     "presetAttacker2": "Attacker 2",
     "campaignEpilogueTitle": "The Dark Lord",
-    "campaignEpilogue1": "Rahovarth is dead and all of Sinister's power is loose now. It rips the sky, breaks mountains and sets villages on fire. People flee their homes. You have seen this before. This is exactly how your world ended, the one Tarkan sent you back from. Sinister fell back then, too. But nobody could bear his power, and so everything burned.",
-    "campaignEpilogue2": "\"I have to try, at least!\" says Tarkan and winds up his clock. A violet rift opens above the sea, but it starts to close at once. \"One clock is not enough,\" he says weakly. \"I looked everywhere for the second one. I cannot send you back in time any more.\" Behind you, villages are burning and people are calling for help. \"Such power cannot be destroyed,\" he says quietly. \"Someone who can bear it has to take it. I once wrote that to my brother.\" He looks at the mark in your palm. \"And only you can bear it.\"",
-    "campaignEpilogue3": "\"You can bear this darkness only because of my enchantment in your palm,\" says Tarkan. \"But this much darkness will take every memory. Even your name.\" You tell it to him. \"Remember it for me.\" Tarkan promises. You open your arms and all the world's darkness rushes into you. The sky calms and the fires die. Some mage is holding your sleeve and calling a name. You don't know whose.",
+    "campaignEpilogue1": "Rahovarth is dead and all of Sinister's power is loose now. It rips the sky, breaks mountains and sets villages on fire. People flee their homes. || You have seen this before. This is exactly how your world ended, the one Tarkan sent you back from. Sinister fell back then, too. But nobody could bear his power, and so everything burned.",
+    "campaignEpilogue2": "\"I have to try, at least!\" says Tarkan and winds up his clock. A violet rift opens above the sea, but it starts to close at once. \"One clock is not enough,\" he says weakly. \"I looked everywhere for the second one. I cannot send you back in time any more.\" || Behind you, villages are burning and people are calling for help. \"Such power cannot be destroyed,\" he says quietly. \"Someone who can bear it has to take it. I once wrote that to my brother.\" He looks at the mark in your palm. \"And only you can bear it.\"",
+    "campaignEpilogue3": "\"You can bear this darkness only because of my enchantment in your palm,\" says Tarkan. \"But this much darkness will take every memory. Even your name.\" You tell it to him. \"Remember it for me.\" Tarkan promises. || You open your arms and all the world's darkness rushes into you. The sky calms and the fires die. Some mage is holding your sleeve and calling a name. You don't know whose.",
     "campaignEpilogue4": "At the entrance to hell lies Sinister under a black cloak. King Erwin kneels beside him, and next to the king kneels Tarkan, his eldest son. For years the king believed him dead. \"Baal controlled him all his life,\" says Tarkan. \"Sinister wanted you to know he was sorry for everything.\"",
     "campaignEpilogue4b": "\"Draga knew, and I did not believe her. I hated him for nothing,\" weeps the king. \"May he rest in peace.\" He takes Draga's letter from Tarkan and lays it in Sinister's hands. Then together they carry the prince home.",
-    "campaignEpilogue5": "The gates of hell close. On the black throne now sits the new Dark Lord: you. This is the picture the Prophet would not show you. You have the power to destroy the world. Instead you guard it from anyone who would. People fear the Dark Lord and have no idea who protects them. Children mix it up and call you Darkmage. You let them. A small lava orb lies by the gate. Every winter some mage comes to warm it, so you won't be cold. You don't know who he is. But it is warm.",
+    "campaignEpilogue5": "The gates of hell close. On the black throne now sits the new Dark Lord: you. This is the picture the Prophet would not show you. You have the power to destroy the world. Instead you guard it from anyone who would. || People fear the Dark Lord and have no idea who protects them. Children mix it up and call you Darkmage. You let them. || A small lava orb lies by the gate. Every winter some mage comes to warm it, so you won't be cold. You don't know who he is. But it is warm.",
     "campaignAccept": "Accept",
     "campaignScene": "Scene",
     "campaignContinue": "Continue",
@@ -1933,6 +1957,10 @@
     "200": {
       "name": "Last of Its Kind",
       "desc": "If your deck has no duplicates, set your castle and wall to their starting values."
+    },
+    "201": {
+      "name": "Pied Piper",
+      "desc": "**Decision:** blow up the Infested Rats in the opponent's hand and deck (each: castle −4, walls −4), or shuffle in 5 more."
     },
     "B01": { "name": "Ring of Fire", "desc": "Wall +9.\n**Aura (2):** attack for 3." },
     "B02": { "name": "Shinta and Zage", "desc": "Attack for 6. Attack for 6.\n**Curse (2):** castle −2." },
@@ -3472,108 +3500,108 @@
       "title": "Shipwreck",
       "scene": [
         "A storm drives your ship onto a reef. Above the sea, a violet rift is closing. A wave sweeps you off the deck and washes you up on a beach.",
-        "You lie on the beach, unable to move. Goblins are going through your pockets and pulling off your boots. \"Hey, this one's still breathing!\" yelps one. \"Never mind, I'm taking the boots anyway!\" says another.",
-        "The goblins only run off with your boots when the Fisherman comes with his lantern. \"You thieves!\" he shouts after them. Then he drags you to the village in his net. \"There was nobody else on the ship,\" he tells you. \"I guess the sea took the crew.\"",
-        "They feed you at the tavern and everyone is kind to you. On the wall hangs a painting of a hooded figure. Where the face should be, there is only a green glow. \"That is our benefactor,\" says the innkeeper. \"He watches over us.\"",
+        "You lie on the beach, unable to move. Goblins are going through your pockets and pulling off your boots. || \"Hey, this one's still breathing!\" yelps one. \"Never mind, I'm taking the boots anyway!\" says another.",
+        "The goblins only run off with your boots when the Fisherman comes with his lantern. \"You thieves!\" he shouts after them. Then he drags you to the village in his net. || \"There was nobody else on the ship,\" he tells you. \"I guess the sea took the crew.\"",
+        "They feed you at the tavern and everyone is kind to you. || On the wall hangs a painting of a hooded figure. Where the face should be, there is only a green glow. \"That is our benefactor,\" says the innkeeper. \"He watches over us.\"",
         "You remember nothing, not even your own name. A strange mark glows faintly in your palm.",
         "You show the Priest the mark. \"It is nothing,\" he says. But he smiles a little too long.",
-        "\"Goblins stole our golden ritual bowl,\" says the Priest. \"Bring it back and we will give you money for the passage to the mainland.\" They saved your life, so why not help them? And the goblins have your boots, too."
+        "\"Goblins stole our golden ritual bowl,\" says the Priest. \"Bring it back and we will give you money for the passage to the mainland.\" || They saved your life, so why not help them? And the goblins have your boots, too."
       ]
     },
     "denik": {
       "title": "The Diary",
       "scene": [
         "You read Bash's diary: \"The hooded one on their tavern wall is Sinister, the Dark Lord. The whole island secretly prays to him. I wanted to tell the people on the mainland. For that, the people of Thodos cursed me and drove me into this cave. Now they tell everyone I am a monster.\"",
-        "Bash is holding a green emerald. The last page of the diary says: \"I wanted to pay for my passage to the mainland with it. Whoever reads this, take it and warn the people there for me.\" Bash was no monster. The villagers only used you to silence him."
+        "Bash is holding a green emerald. The last page of the diary says: \"I wanted to pay for my passage to the mainland with it. Whoever reads this, take it and warn the people there for me.\" || Bash was no monster. The villagers only used you to silence him."
       ]
     },
     "studna": {
       "title": "Leaving the Island",
       "scene": [
         "A foreign ship happens to be moored in the harbour. You give the captain all your gold, and Bash's emerald as well. \"For that much money?\" he says without hesitation. \"Hop aboard, we sail for Ydrai!\"",
-        "The ship sets sail. The goblins stand on the cliff and throw the shards of the golden bowl into the sea, so that it can never curse anyone again. According to the map in Bash's diary, the druids' forest lies just beyond the port of Ydrai. Bash wanted to warn them about Sinister. Now you will. And perhaps they can tell you what the mark in your palm means."
+        "The ship sets sail. The goblins stand on the cliff and throw the shards of the golden bowl into the sea, so that it can never curse anyone again. || According to the map in Bash's diary, the druids' forest lies just beyond the port of Ydrai. Bash wanted to warn them about Sinister. Now you will. And perhaps they can tell you what the mark in your palm means."
       ]
     },
     "draga": {
       "title": "Draga",
       "scene": [
-        "The druids show you the old battlefield. \"Sinister used to be a prince. Then he became the ruler of hell and marched on Ydrai with his demons. His own sister Draga stopped him, but she died doing it. Sinister knelt beside her and said he was sorry. For a moment his green eyes went dark, as if he were the old prince again.\"",
+        "The druids show you the old battlefield. \"Sinister used to be a prince. Then he became the ruler of hell and marched on Ydrai with his demons. His own sister Draga stopped him, but she died doing it.\" || \"Sinister knelt beside her and said he was sorry. For a moment his green eyes went dark, as if he were the old prince again.\"",
         "\"Then a demon came up behind him and put a hand on his back. It did something to him. The prince cried out in pain and his green eyes lit up again. He stood up and went back to hell with the demons.\"",
-        "The druids study your palm for a long time. \"We do not know this mark,\" they admit. \"We only see that when you defeat someone, their dark power passes into you. Ask the Prophet in Dominor. He sees the future, and perhaps he will see you in it.\" The road to Dominor leads through the Frozen Wastes."
+        "The druids study your palm for a long time. \"We do not know this mark,\" they admit. \"We only see that when you defeat someone, their dark power passes into you.\" || \"Ask the Prophet in Dominor. He sees the future, and perhaps he will see you in it.\" The road to Dominor leads through the Frozen Wastes."
       ]
     },
     "ymir": {
       "title": "The Road to Dominor",
       "scene": [
-        "Ymir the guide leads you across the thawed desert. \"That is Dominor, where I come from,\" he says, pointing, and unbuttons his fur coat for the first time in years. \"Thanks to you, people can get there again. The Prophet lives in the old ruins under the city. Their entrance has caved in, but they say the miners dug through to them from the mine.\" Then he nods at the Ice Orb. \"Keep it. It warms you in the frost and cools you in fire. You may need it one day.\""
+        "Ymir the guide leads you across the thawed desert. \"That is Dominor, where I come from,\" he says, pointing, and unbuttons his fur coat for the first time in years. \"Thanks to you, people can get there again.\" || \"The Prophet lives in the old ruins under the city. Their entrance has caved in, but they say the miners dug through to them from the mine.\" || Then he nods at the Ice Orb. \"Keep it. It warms you in the frost and cools you in fire. You may need it one day.\""
       ]
     },
     "stiny": {
       "title": "Shadows Beneath Dominor",
       "scene": [
-        "You hear footsteps behind you on the stairs. The ghosts of Dominor's fallen soldiers are following you. Even in death they still stand guard. You raise the palm with the mark and the ghosts vanish one by one. They are at peace at last. The last soldier salutes you. \"Thanks for taking over!\""
+        "You hear footsteps behind you on the stairs. The ghosts of Dominor's fallen soldiers are following you. Even in death they still stand guard. || You raise the palm with the mark and the ghosts vanish one by one. They are at peace at last. The last soldier salutes you. \"Thanks for taking over!\""
       ]
     },
     "prorok": {
       "title": "The Prophet",
       "scene": [
         "\"I knew you would come,\" says the Prophet. \"I can see the future, and I will look at yours too. But first you must know who Sinister is.\" Violet smoke rises from his palm and draws pictures of what the Prophet is telling you.",
-        "\"Sinister is the son of Erwin, the king of this city. He gave in to dark magic, so four mages locked him in an antimagic zone. Inside it he could not cast spells.\" In the smoke you see Sinister beating on the wall. \"It's not me!\" he screams. Nobody believes him.",
-        "\"Then the demons Baal and Laciel broke through the zone and killed three of the mages. They say the fourth sacrificed himself to send Sinister's soul out of this world. But the soul ended up in hell. The demons gave it a new body there and made Sinister the lord of hell. With his power they want to spread hell across the whole world.\" The Prophet looks at your palm. \"And now let us find out who you are.\""
+        "\"Sinister is the son of Erwin, the king of this city. He gave in to dark magic, so four mages locked him in an antimagic zone. Inside it he could not cast spells.\" || In the smoke you see Sinister beating on the wall. \"It's not me!\" he screams. Nobody believes him.",
+        "\"Then the demons Baal and Laciel broke through the zone and killed three of the mages. They say the fourth sacrificed himself to send Sinister's soul out of this world. But the soul ended up in hell.\" || \"The demons gave it a new body there and made Sinister the lord of hell. With his power they want to spread hell across the whole world.\" || The Prophet looks at your palm. \"And now let us find out who you are.\""
       ]
     },
     "portal": {
       "title": "The Memory",
       "scene": [
-        "You stand at the helm, and there is nobody else on the ship. The coast behind you is burning. \"But he is dead already! So why is it still burning?\" someone shouts from the harbour. On the pier somebody holds two glowing clocks and calls your name. At last you know what you are called! A violet rift opens ahead of the ship. \"This is how your world ended,\" says the Prophet. \"Someone sent you back in time so that it would not happen again.\""
+        "You stand at the helm, and there is nobody else on the ship. The coast behind you is burning. \"But he is dead already! So why is it still burning?\" someone shouts from the harbour. || On the pier somebody holds two glowing clocks and calls your name. At last you know what you are called! A violet rift opens ahead of the ship. || \"This is how your world ended,\" says the Prophet. \"Someone sent you back in time so that it would not happen again.\""
       ]
     },
     "erwin": {
       "title": "King Erwin",
       "scene": [
-        "\"I am Erwin, king of Dominor and Sinister's father. I must have my own son killed. And I am asking you to help me.\" He clutches a portrait of Queen Evelyn. \"She was a powerful sorceress. She died when Sinister was born, and her power passed to him. My eldest son was one of the four mages who guarded Sinister. He never came home.\"",
-        "You give him the letter his daughter Draga wrote to Sinister. The king breaks the seal and reads for a long time. \"She believed there was still some good in him. And she died for it,\" says the king and gives the letter back. \"I will not trust him again. He is in hell. The school of magic in Drakhar knows the way there.\" Then he lowers his voice. \"Just don't let it hurt him.\" You promise."
+        "\"I am Erwin, king of Dominor and Sinister's father. I must have my own son killed. And I am asking you to help me.\" || He clutches a portrait of Queen Evelyn. \"She was a powerful sorceress. She died when Sinister was born, and her power passed to him.\" || \"My eldest son was one of the four mages who guarded Sinister. He never came home.\"",
+        "You give him the letter his daughter Draga wrote to Sinister. The king breaks the seal and reads for a long time. \"She believed there was still some good in him. And she died for it,\" says the king and gives the letter back. \"I will not trust him again.\" || \"He is in hell. The school of magic in Drakhar knows the way there.\" Then he lowers his voice. \"Just don't let it hurt him.\" You promise."
       ]
     },
     "draunn": {
       "title": "Draunn",
       "scene": [
         "The road to Drakhar leads through Draunn. It is a small harbour that was always quiet. \"Have an apple,\" the orchard keeper offers. \"The last traveller left with a pocketful. A decent man.\"",
-        "But a few days ago the ground shook and a chasm opened outside the town. Wolves crawl out of it, and you can hear roaring from inside. \"The old mages once locked monsters down there,\" the people in the harbour tell you. \"Somehow they broke the seal and got out. Someone has to stop them before Sinister makes them his.\""
+        "But a few days ago the ground shook and a chasm opened outside the town. Wolves crawl out of it, and you can hear roaring from inside. || \"The old mages once locked monsters down there,\" the people in the harbour tell you. \"Somehow they broke the seal and got out. Someone has to stop them before Sinister makes them his.\""
       ]
     },
     "otisk": {
       "title": "The Handprint",
       "scene": [
-        "The Sealkeeper told the truth. You find a handprint burned into the stone seal. Its edges still glow. Someone must have been here only recently. The fingers are long and end in sharp claws. No human did this."
+        "The Sealkeeper told the truth. You find a handprint burned into the stone seal. Its edges still glow. Someone must have been here only recently. || The fingers are long and end in sharp claws. No human did this."
       ]
     },
     "elmor": {
       "title": "Elmor",
       "scene": [
-        "\"There is a portal behind the graveyard, and monsters crawl out of it,\" warns an old woman in Elmor, the last village before Drakhar. Then she points to an empty house with old apples and cobwebs hanging in the window. \"A decent man lived here. One night somebody took him away. In the morning the grass by the gate was burnt.\"",
-        "A mage with a staff stands by the portal. \"I am Tarkan,\" he says. You know that voice from the pier in your memory. \"I wanted to reach another world, so I opened a portal to Exatram. Darkness came through it, and a plague with it. That whole town died because of me.\"",
-        "Then Tarkan sees your palm and stops short. \"I invented this enchantment. It soaks up dark power and protects you from it. But I have never used it yet. Who gave it to you?\" You do not know. You tell him that you only remember a burning coast, a pier, and him standing on it with two glowing clocks.",
-        "Tarkan thinks for a long time. Then he takes out a small clock. \"Was it this one?\" You nod. \"With two of them you can go back in time. But I only have one, and I have been looking for the other for years. So one day I will find it and send you here. And the journey took your memories.\" He points at the portal. \"Please help me. Rid that town of monsters.\" You nod and step through to Exatram."
+        "\"There is a portal behind the graveyard, and monsters crawl out of it,\" warns an old woman in Elmor, the last village before Drakhar. || Then she points to an empty house with old apples and cobwebs hanging in the window. \"A decent man lived here. One night somebody took him away. In the morning the grass by the gate was burnt.\"",
+        "A mage with a staff stands by the portal. \"I am Tarkan,\" he says. You know that voice from the pier in your memory. || \"I wanted to reach another world, so I opened a portal to Exatram. Darkness came through it, and a plague with it. That whole town died because of me.\"",
+        "Then Tarkan sees your palm and stops short. \"I invented this enchantment. It soaks up dark power and protects you from it. But I have never used it yet. Who gave it to you?\" || You do not know. You tell him that you only remember a burning coast, a pier, and him standing on it with two glowing clocks.",
+        "Tarkan thinks for a long time. Then he takes out a small clock. \"Was it this one?\" You nod. || \"With two of them you can go back in time. But I only have one, and I have been looking for the other for years. So one day I will find it and send you here. And the journey took your memories.\" || He points at the portal. \"Please help me. Rid that town of monsters.\" You nod and step through to Exatram."
       ]
     },
     "bratr": {
       "title": "Tarkan's Brother",
       "scene": [
-        "You tell Tarkan that King Erwin sent you to kill Sinister. The mage is silent for a long time, holding a small lava orb in his palm. \"Erwin is my father, and Sinister is my brother,\" he says at last. \"My brother gave me this orb. When Sinister fell to dark magic, I helped lock him up. Four of us mages guarded him.\"",
-        "\"He screamed that it was not him, and I did not believe him. Then demons came for him and killed the other three mages. People say I sacrificed myself. It is not true. I sent my brother's soul away and ran. It ended up in hell. Father thinks I am dead. I have been hiding ever since, trying to rid the world of that darkness.\" Tarkan puts the orb away. \"In Drakhar, better not say you know me. They expelled me for that portal when I was still a student.\""
+        "You tell Tarkan that King Erwin sent you to kill Sinister. The mage is silent for a long time, holding a small lava orb in his palm. || \"Erwin is my father, and Sinister is my brother,\" he says at last. \"My brother gave me this orb. When Sinister fell to dark magic, I helped lock him up. Four of us mages guarded him.\"",
+        "\"He screamed that it was not him, and I did not believe him. Then demons came for him and killed the other three mages. People say I sacrificed myself. It is not true.\" || \"I sent my brother's soul away and ran. It ended up in hell. Father thinks I am dead. I have been hiding ever since, trying to rid the world of that darkness.\" || Tarkan puts the orb away. \"In Drakhar, better not say you know me. They expelled me for that portal when I was still a student.\""
       ]
     },
     "chlapci": {
       "title": "Two Boys",
       "scene": [
-        "You unlock the cages with the key. More of the prince's friends sit inside, waiting for him to let them come out. On the wall hangs a painting of two boys. One of the faces is scratched out. You take it down. On the back, in a child's hand, it says: TARKAN AND ME. And below, over and over: IT IS NOT ME. Sinister shouted the same thing when the mages locked him up. The strange handwriting in the notebook, the green eyes at night… What if it really was not him?"
+        "You unlock the cages with the key. More of the prince's friends sit inside, waiting for him to let them come out. || On the wall hangs a painting of two boys. One of the faces is scratched out. You take it down. On the back, in a child's hand, it says: TARKAN AND ME. And below, over and over: IT IS NOT ME. || Sinister shouted the same thing when the mages locked him up. The strange handwriting in the notebook, the green eyes at night… What if it really was not him?"
       ]
     },
     "prosba": {
       "title": "Tarkan's Request",
       "scene": [
-        "Tarkan catches up with you at the volcano. You tell him about Baal's seal. \"So that was Baal's handwriting in the notebook? And none of it is my brother's fault? We must break that seal!\" Tarkan bursts out. Rahovarth shakes his head. \"Even if Baal is telling the truth, a seal like that is too strong. None of us can break it.\" \"Then at least promise me you will try to save him,\" Tarkan asks. \"I promise,\" says Rahovarth and shakes his hand.",
+        "Tarkan catches up with you at the volcano. You tell him about Baal's seal. \"So that was Baal's handwriting in the notebook? And none of it is my brother's fault? We must break that seal!\" Tarkan bursts out. || Rahovarth shakes his head. \"Even if Baal is telling the truth, a seal like that is too strong. None of us can break it.\" || \"Then at least promise me you will try to save him,\" Tarkan asks. \"I promise,\" says Rahovarth and shakes his hand.",
         "Tarkan hands you his brother's lava orb. \"Show it to him, so he remembers me. And if you can, bring him home alive.\""
       ]
     },
@@ -3581,73 +3609,73 @@
       "title": "The Gate of Hell",
       "scene": [
         "Rahovarth leads you to a building with a green crystal. Four huge stone claws rise from the ground around it. \"This is the way down to Sinister,\" he says. \"Inside is a well full of lava, with a gate just above the surface. But it only lets hellspawn through.\"",
-        "\"The gate knows hellspawn by their dark power,\" says Rahovarth. \"You carry so much of it now that you are partly one of us. But to reach it you must cross the lava.\" You grip the Ice Orb from the Frozen Wastes and jump. The lava hardens beneath you, then the orb cracks and goes dark. The gate opens before you. \"I'll wait up here,\" Rahovarth calls. \"If you need help, I'll help you from here.\""
+        "\"The gate knows hellspawn by their dark power,\" says Rahovarth. \"You carry so much of it now that you are partly one of us. But to reach it you must cross the lava.\" || You grip the Ice Orb from the Frozen Wastes and jump. The lava hardens beneath you, then the orb cracks and goes dark. The gate opens before you. || \"I'll wait up here,\" Rahovarth calls. \"If you need help, I'll help you from here.\""
       ]
     },
     "hlas": {
       "title": "The Dark Voice",
       "scene": [
-        "Sinister's power runs out, and Baal's seal cracks with it. The green light in his eyes goes out. The spell that controlled him all his life is gone. It is no longer the Dark Lord on the throne. It is a wounded prince, and for the first time in years he looks around with his own eyes. \"Who is…\" he whispers. \"Who else is here with us?\"",
-        "A dark voice speaks to you from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" Then it turns to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\"",
-        "Sinister is dying, and he speaks only to you now. \"Please… tell my father Erwin that I am sorry for everything. The demon Baal cursed me when I was small. His seal made me a puppet. I broke it only once, when Draga was dying. But Baal repaired it at once.\" Then he sees the lava orb in your hand. \"I gave that to Tarkan. He kept it?\" You nod. \"And Seth wants you to know he never moved from your chair.\" The prince smiles faintly. \"It doesn't hurt anymore,\" he whispers and closes his eyes.",
-        "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him out of hell, lay him down at the entrance of the building with the crystal and cover him with your black cloak. Rahovarth was supposed to wait here, but he is gone."
+        "Sinister's power runs out, and Baal's seal cracks with it. The green light in his eyes goes out. The spell that controlled him all his life is gone. || It is no longer the Dark Lord on the throne. It is a wounded prince, and for the first time in years he looks around with his own eyes. \"Who is…\" he whispers. \"Who else is here with us?\"",
+        "A dark voice speaks to you from the shadows. \"I have been secretly draining his power all along. But I was too weak to kill him. Thank you for your help.\" || Then it turns to the prince. \"You failed, Sinister. Someone better will take your power now. Someone who will use it to conquer the whole world.\"",
+        "Sinister is dying, and he speaks only to you now. \"Please… tell my father Erwin that I am sorry for everything. The demon Baal cursed me when I was small. His seal made me a puppet. I broke it only once, when Draga was dying. But Baal repaired it at once.\" || Then he sees the lava orb in your hand. \"I gave that to Tarkan. He kept it?\" You nod. \"And Seth wants you to know he never moved from your chair.\" || The prince smiles faintly. \"It doesn't hurt anymore,\" he whispers and closes his eyes.",
+        "\"How touching,\" laughs the voice. \"I believe we shall meet again.\" The prince's power flies after it. || Someone has used you to commit a murder for the second time. First the villagers of Thodos, now this voice. The lava orb goes dark in your palm. || You read Draga's letter to the prince, right to the end: \"I am coming to bring you home.\" He can't hear you any more. You carry him out of hell, lay him down at the entrance of the building with the crystal and cover him with your black cloak. || Rahovarth was supposed to wait here, but he is gone."
       ]
     },
     "kanaly": {
       "title": "The Little Bottle",
       "scene": [
-        "Therrorkar's camp celebrates the end of Sinister. \"He is dead already!\" someone shouts. You know those words from your memory. The world was burning then. \"And whose was that dark voice?\" asks Therrorkar. Nobody knows. He gives you a new cloak. \"Black. It's all we have.\" Tarkan left you a note: MY BROTHER IS DEAD. I FELT IT. COME AND SEE ME AT HOME.",
-        "The dark voice could not take all of Sinister's power. The rest scattered over the world, and some of it flowed into the monsters under the city of Kerning. A banned drug was also sold there in little bottles. It made people stronger, but also furious. When the guards began to search for it, everyone quickly poured it down the drains. Together, the drug and Sinister's power turned the monsters into mighty horrors. The voice will want the rest of that power, too. Follow its trail and you will find him."
+        "Therrorkar's camp celebrates the end of Sinister. \"He is dead already!\" someone shouts. You know those words from your memory. The world was burning then. || \"And whose was that dark voice?\" asks Therrorkar. Nobody knows. He gives you a new cloak. \"Black. It's all we have.\" || Tarkan left you a note: MY BROTHER IS DEAD. I FELT IT. COME AND SEE ME AT HOME.",
+        "The dark voice could not take all of Sinister's power. The rest scattered over the world, and some of it flowed into the monsters under the city of Kerning. || A banned drug was also sold there in little bottles. It made people stronger, but also furious. When the guards began to search for it, everyone quickly poured it down the drains. || Together, the drug and Sinister's power turned the monsters into mighty horrors. The voice will want the rest of that power, too. Follow its trail and you will find him."
       ]
     },
     "darox": {
       "title": "Darox",
       "scene": [
-        "Kerning has already locked up the customer in the hood. His name is Darox, he used dark magic to kill someone near the woods, and he will only talk to you. \"Everything is going according to plan. Sinister's death, and even my arrest,\" he laughs. \"My master is that dark voice from hell. He offers you a part of his power. Only Kasadya knows where to find him. But first you must survive her. Hear those hooves?\" Only now do you notice that the door of his cell has been open the whole time."
+        "Kerning has already locked up the customer in the hood. His name is Darox, he used dark magic to kill someone near the woods, and he will only talk to you. || \"Everything is going according to plan. Sinister's death, and even my arrest,\" he laughs. \"My master is that dark voice from hell. He offers you a part of his power. Only Kasadya knows where to find him. But first you must survive her. Hear those hooves?\" || Only now do you notice that the door of his cell has been open the whole time."
       ]
     },
     "windfall": {
       "title": "Windfall",
       "scene": [
-        "In Windfall you ask about the Hall of Death. \"Where it is, I don't know. I only send the bills,\" says the harbour master. \"One gentleman has rented the whole place. A decent man, pays on time. Last time he took a crate of apples.\" Then he points to the cliffs. \"A mage with a staff was just asking me about him, too. He went that way.\" That must be Tarkan. You catch up with him and tell him what Kasadya said, and he knows at once how to find the Hall of Death."
+        "In Windfall you ask about the Hall of Death. \"Where it is, I don't know. I only send the bills,\" says the harbour master. \"One gentleman has rented the whole place. A decent man, pays on time. Last time he took a crate of apples.\" || Then he points to the cliffs. \"A mage with a staff was just asking me about him, too. He went that way.\" || That must be Tarkan. You catch up with him and tell him what Kasadya said, and he knows at once how to find the Hall of Death."
       ]
     },
     "tarkan": {
       "title": "Tarkan",
       "scene": [
         "\"Wait, I almost forgot!\" the sewer cleaner calls after you and points out through the hole in the wall. \"A mage lives up there in the cliffs. Every morning he asks me if you have come yet.\" That is Tarkan. He is waiting for you.",
-        "There are three plates on the table in the cave. Tarkan set the third one for his brother, though he knows he is not coming. \"I felt it when he died,\" says Tarkan. \"His darkness flew all over the world. Every mage can tell. And that seal could not be broken. I knew how it would end.\" You put the lava orb, gone cold now, and Draga's letter in front of him. \"Did he die by your hand?\" he asks. You nod.",
-        "\"Where is he?\" asks Tarkan. \"At the entrance to hell, under a cloak,\" you answer. \"Did he say anything?\" – \"He asked if you had kept the orb. And he wants your father to know he is sorry for everything.\" Tarkan holds the orb in his palms, as if it could be warmed. You hide your hands under the table. \"I cannot forgive you today,\" he says at last and pushes a plate towards you. \"But eat.\"",
-        "By the fire you also tell him about Baal and the voice. \"My brother screamed that it was not him. And I didn't believe him,\" says Tarkan. \"That seal controlled him, and we could not break it. Where is Rahovarth, anyway?\" Nobody has seen him since the gate of hell. \"Then the voice must have captured him,\" says Tarkan and takes his staff. \"You follow the trail in the sewer. I will ask in the harbours if anyone knows about that voice. We are not losing anyone else. And then I will go for my brother. With Father.\""
+        "There are three plates on the table in the cave. Tarkan set the third one for his brother, though he knows he is not coming. || \"I felt it when he died,\" says Tarkan. \"His darkness flew all over the world. Every mage can tell. And that seal could not be broken. I knew how it would end.\" || You put the lava orb, gone cold now, and Draga's letter in front of him. \"Did he die by your hand?\" he asks. You nod.",
+        "\"Where is he?\" asks Tarkan. \"At the entrance to hell, under a cloak,\" you answer. || \"Did he say anything?\" – \"He asked if you had kept the orb. And he wants your father to know he is sorry for everything.\" Tarkan holds the orb in his palms, as if it could be warmed. You hide your hands under the table. || \"I cannot forgive you today,\" he says at last and pushes a plate towards you. \"But eat.\"",
+        "By the fire you also tell him about Baal and the voice. \"My brother screamed that it was not him. And I didn't believe him,\" says Tarkan. \"That seal controlled him, and we could not break it.\" || \"Where is Rahovarth, anyway?\" Nobody has seen him since the gate of hell. \"Then the voice must have captured him,\" says Tarkan and takes his staff. || \"You follow the trail in the sewer. I will ask in the harbours if anyone knows about that voice. We are not losing anyone else. And then I will go for my brother. With Father.\""
       ]
     },
     "oko": {
       "title": "The All-Seeing Eye",
       "scene": [
-        "\"This is the All-Seeing Eye. Whoever walks into it sees the future,\" says Tarkan. \"Maybe it will show you where the Hall of Death is.\" He prefers to stay outside. You see enormous doors. Behind them, someone is slowly clapping. Then you see a black throne. It is empty, waiting for a new master. Who that will be, the Eye does not show you.",
-        "You describe the doors to Tarkan. \"I know them, they are close to Windfall!\" he says. \"So that is the Hall of Death. It was built on the grave of all the wicked people hell wiped out.\" On the way he asks your name. You have to think for a long time. The more darkness you carry, the harder it is to remember. At the doors Tarkan takes out his clock. \"This time I cannot send you back in time. I still haven't found the second clock. So come back to me. I'll wait here.\""
+        "\"This is the All-Seeing Eye. Whoever walks into it sees the future,\" says Tarkan. \"Maybe it will show you where the Hall of Death is.\" He prefers to stay outside. || You see enormous doors. Behind them, someone is slowly clapping. Then you see a black throne. It is empty, waiting for a new master. Who that will be, the Eye does not show you.",
+        "You describe the doors to Tarkan. \"I know them, they are close to Windfall!\" he says. \"So that is the Hall of Death. It was built on the grave of all the wicked people hell wiped out.\" || On the way he asks your name. You have to think for a long time. The more darkness you carry, the harder it is to remember. || At the doors Tarkan takes out his clock. \"This time I cannot send you back in time. I still haven't found the second clock. So come back to me. I'll wait here.\""
       ]
     },
     "zrada": {
       "title": "The Betrayal",
       "scene": [
-        "\"Welcome,\" says the dark voice and sits down across from you, just like back at the campfire. It is Rahovarth! \"The All-Seeing Eye showed me you were coming,\" he smiles. \"I sent demons your way to make you stronger. Otherwise the prince would have killed you. And I needed him dead.\"",
-        "His face melts away and leaves a skull with a golden crown. \"This is what I really look like now. Sinister gave me a piece of his power and I liked it. So I began to steal more in secret. When he died, I wanted all of it, and I didn't care what that would do to the world. But it did not all fit in me.\" He points at the mark in your palm. \"It will fit in you, though. You will carry it and I will give the orders.\"",
-        "He leans on the wall and burns a handprint into it. The same print was on the seal in Draunn and in the sewer. \"Yes, I set those monsters on you. And I lied to Tarkan. I never meant to save the prince. I knew Baal controlled him with that seal. But if the prince had lived, I would never have got his power. But no demon controls me. I simply want that power.\""
+        "\"Welcome,\" says the dark voice and sits down across from you, just like back at the campfire. It is Rahovarth! || \"The All-Seeing Eye showed me you were coming,\" he smiles. \"I sent demons your way to make you stronger. Otherwise the prince would have killed you. And I needed him dead.\"",
+        "His face melts away and leaves a skull with a golden crown. \"This is what I really look like now. Sinister gave me a piece of his power and I liked it. So I began to steal more in secret.\" || \"When he died, I wanted all of it, and I didn't care what that would do to the world. But it did not all fit in me.\" || He points at the mark in your palm. \"It will fit in you, though. You will carry it and I will give the orders.\"",
+        "He leans on the wall and burns a handprint into it. The same print was on the seal in Draunn and in the sewer. \"Yes, I set those monsters on you.\" || \"And I lied to Tarkan. I never meant to save the prince. I knew Baal controlled him with that seal. But if the prince had lived, I would never have got his power.\" || \"But no demon controls me. I simply want that power.\""
       ]
     },
     "uvod_les": {
       "title": "Ydrai",
       "scene": [
-        "In the harbour of Ydrai you give Bash's diary to a guard. He reads it and turns pale. \"All of Thodos worships Sinister? And they sent you to kill an innocent man? That is inhuman! This diary goes to the commander today.\" Then he lowers his voice. \"Just don't say that name out loud here. Sinister once attacked us with his demons, and his dark power stayed here after the war.\"",
-        "Beyond the town you find the druids of Handoo and pass on Bash's warning. They once planted a forest here so they could heal the sick in it. But after the war, monsters moved in. \"Help us drive them out,\" ask the druids. \"In return we will take a look at that mark in your palm.\""
+        "In the harbour of Ydrai you give Bash's diary to a guard. He reads it and turns pale. \"All of Thodos worships Sinister? And they sent you to kill an innocent man? That is inhuman! This diary goes to the commander today.\" || Then he lowers his voice. \"Just don't say that name out loud here. Sinister once attacked us with his demons, and his dark power stayed here after the war.\"",
+        "Beyond the town you find the druids of Handoo and pass on Bash's warning. They once planted a forest here so they could heal the sick in it. But after the war, monsters moved in. || \"Help us drive them out,\" ask the druids. \"In return we will take a look at that mark in your palm.\""
       ]
     },
     "uvod_pustina": {
       "title": "Desert Under Snow",
       "scene": [
         "The map says you are crossing a desert. The palm trees and the sand really are here. They are just covered in snow.",
-        "\"A demon found the Ice Orb here and froze the whole desert with it,\" a scholar named Dingo tells you. He won't take his gloves off even to eat. \"You can only reach Dominor if you defeat that demon. But whoever he looks at freezes to the bone. Only that orb can protect you from his gaze. It is in the old mine and a Guardian watches over it. Take it from him.\""
+        "\"A demon found the Ice Orb here and froze the whole desert with it,\" a scholar named Dingo tells you. He won't take his gloves off even to eat. \"You can only reach Dominor if you defeat that demon.\" || \"But whoever he looks at freezes to the bone. Only that orb can protect you from his gaze. It is in the old mine and a Guardian watches over it. Take it from him.\""
       ]
     },
     "uvod_dominor": {
@@ -3660,23 +3688,23 @@
     "uvod_drakhar": {
       "title": "The School of Drakhar",
       "scene": [
-        "King Erwin said that the school of magic in Drakhar knows a way into hell. At the gate, a guard called Catcher waves at you, clearly drunk. \"Heeey, we have a liiittle *hic* problem! One of the apprentices tried dark magic and opened a portal. A small one. To hell.\"",
-        "\"The mages ran away and now the school is full of monsters.\" Catcher raises his jug. \"I am guarding it. From here.\" Then he lowers his voice. \"The apprentice found the instructions in an old notebook. They say it belonged to a former pupil. Nobody here likes to say the name.\""
+        "King Erwin said that the school of magic in Drakhar knows a way into hell. At the gate, a guard called Catcher waves at you, clearly drunk. || \"Heeey, we have a liiittle *hic* problem! One of the apprentices tried dark magic and opened a portal. A small one. To hell.\"",
+        "\"The mages ran away and now the school is full of monsters.\" Catcher raises his jug. \"I am guarding it. From here.\" || Then he lowers his voice. \"The apprentice found the instructions in an old notebook. They say it belonged to a former pupil. Nobody here likes to say the name.\""
       ]
     },
     "uvod_komnaty": {
       "title": "The Portal to the Chambers",
       "scene": [
-        "The king of Guardshire takes you to the castle above the city. \"This portal leads to the Chambers of Evil,\" he says. \"I had it built for young Prince Sinister, and his brother Tarkan helped open it. The Chambers are full of monsters now. Rid me of them and I will show you the way to hell, to Sinister.\"",
+        "The king of Guardshire takes you to the castle above the city. \"This portal leads to the Chambers of Evil,\" he says. \"I had it built for young Prince Sinister, and his brother Tarkan helped open it.\" || \"The Chambers are full of monsters now. Rid me of them and I will show you the way to hell, to Sinister.\"",
         "The prince was supposed to study here in peace. But he was completely alone. So he started making his own friends. Out of bones, rags and even spiders. The prince is long gone, but his friends are still here."
       ]
     },
     "uvod_gehenna": {
       "title": "The Red Mountain",
       "scene": [
-        "The king of Guardshire keeps his word and sends you to Gehenna. That is the name of the hell where Sinister rules. Therrorkar and his people camp here below the red mountain. They fight the demons on their own ground. \"The demons want the whole world to look like this,\" says Therrorkar, pointing at the scorched land. \"You may not believe it, but we have an ally even among them. He is waiting for you by the fire.\"",
-        "\"I am Rahovarth. Can I even trust you? What if you are one of the hellspawn?\" the horned man asks sternly. Then he bursts out laughing and hands you an apple. \"I used to be human and I lived in Elmor. One night Sinister sent for me and turned me into a demon. When he falls, I will be human again. That is why I'll help you.\"",
-        "You tell him about the mark in your palm that soaks up the dark power of those you defeat. \"That's it!\" says Rahovarth. \"Sinister takes his strength from his demons. With each demon you beat, he gets weaker and you get stronger. He gave the most strength to Flamewaker, who lives inside the volcano. Without it you can't stand up to Sinister.\" Then he shows you the way. \"I'm coming with you. A little way behind you.\""
+        "The king of Guardshire keeps his word and sends you to Gehenna. That is the name of the hell where Sinister rules. || Therrorkar and his people camp here below the red mountain. They fight the demons on their own ground. \"The demons want the whole world to look like this,\" says Therrorkar, pointing at the scorched land. || \"You may not believe it, but we have an ally even among them. He is waiting for you by the fire.\"",
+        "\"I am Rahovarth. Can I even trust you? What if you are one of the hellspawn?\" the horned man asks sternly. Then he bursts out laughing and hands you an apple. || \"I used to be human and I lived in Elmor. One night Sinister sent for me and turned me into a demon. When he falls, I will be human again. That is why I'll help you.\"",
+        "You tell him about the mark in your palm that soaks up the dark power of those you defeat. \"That's it!\" says Rahovarth. \"Sinister takes his strength from his demons. With each demon you beat, he gets weaker and you get stronger.\" || \"He gave the most strength to Flamewaker, who lives inside the volcano. Without it you can't stand up to Sinister.\" Then he shows you the way. \"I'm coming with you. A little way behind you.\""
       ]
     },
     "peklo": {
@@ -3684,27 +3712,27 @@
       "scene": [
         "On the road out of Kerning the Prophet is waiting for you. \"I knew you would pass this way,\" he says. \"Before you enter the Hall of Death, you must know how hell was born. It may sound strange, but it was not always bad.\"",
         "\"This world was once called Mitgard. All its people wanted was money, glory and war. There was so much evil in them that hell was made from it: Gehenna. Laciel was born there, and he made more demons. Baal, too.\"",
-        "\"The demons' task was to kill or imprison everyone with an evil soul. But they saw so much evil that it drove them mad. Today they cannot recognize a pure soul even when it stands in front of them. They think everyone is evil. That is why they want to turn the whole world into hell and wipe out all evil that way.\" The Prophet looks at your palm. \"You take dark power from others, too. Be careful, or one day you will see evil in everyone, as they do.\""
+        "\"The demons' task was to kill or imprison everyone with an evil soul. But they saw so much evil that it drove them mad.\" || \"Today they cannot recognize a pure soul even when it stands in front of them. They think everyone is evil. That is why they want to turn the whole world into hell and wipe out all evil that way.\" || The Prophet looks at your palm. \"You take dark power from others, too. Be careful, or one day you will see evil in everyone, as they do.\""
       ]
     },
     "dopis": {
       "title": "The Undelivered Letter",
       "scene": [
-        "A soldier in old armor falls out of the ice. \"I carry a letter from Draga to her brother Sinister,\" he says, his teeth chattering. \"How long have I been standing here?\" Too long. Draga is dead and nobody has delivered the letter. \"Please deliver it for me,\" says the soldier and hands it to you. The letter is sealed. You do not open it. It is not for you."
+        "A soldier in old armor falls out of the ice. \"I carry a letter from Draga to her brother Sinister,\" he says, his teeth chattering. \"How long have I been standing here?\" || Too long. Draga is dead and nobody has delivered the letter. || \"Please deliver it for me,\" says the soldier and hands it to you. The letter is sealed. You do not open it. It is not for you."
       ]
     },
     "misa": {
       "title": "The Golden Bowl",
       "scene": [
-        "The golden bowl burns your hands a little, and the mark in your palm lights up. Something about this bowl feels strange. The Priest takes it as if it did not burn him at all, and counts out your money. \"This is half of what the passage costs,\" he says.",
+        "The golden bowl burns your hands a little, and the mark in your palm lights up. Something about this bowl feels strange. || The Priest takes it as if it did not burn him at all, and counts out your money. \"This is half of what the passage costs,\" he says.",
         "\"You will get the other half if you rid us of Bash. He is a monster and lives in the cave beyond the beach.\" Half the village comes along to show you the way. But nobody wants to go inside."
       ]
     },
     "sesit": {
       "title": "The Brother's Notebook",
       "scene": [
-        "The door to the old training room is ajar. Tarkan is sitting at the desk with the letters T and S. His hood is pulled low so that nobody here recognises him. \"I used to sit here with my brother,\" he says. \"Then the whole school grew afraid of him. So did I.\" You hand him Sinister's notebook. He turns a few pages and stops.",
-        "\"This is not my brother's handwriting!\" The homework is neat. But someone scrawled the spells SMALL DOOR and BIG DOOR in large crooked letters. Below them Sinister wrote in tiny script: \"I don't remember this.\" Tarkan is silent for a long time. \"I sat next to him every day and never noticed. He screamed that it was not him. What if he was telling the truth?\" He gives the notebook back. \"Don't give it to anyone.\""
+        "The door to the old training room is ajar. Tarkan is sitting at the desk with the letters T and S. His hood is pulled low so that nobody here recognises him. || \"I used to sit here with my brother,\" he says. \"Then the whole school grew afraid of him. So did I.\" You hand him Sinister's notebook. He turns a few pages and stops.",
+        "\"This is not my brother's handwriting!\" The homework is neat. But someone scrawled the spells SMALL DOOR and BIG DOOR in large crooked letters. Below them Sinister wrote in tiny script: \"I don't remember this.\" || Tarkan is silent for a long time. \"I sat next to him every day and never noticed. He screamed that it was not him. What if he was telling the truth?\" He gives the notebook back. \"Don't give it to anyone.\""
       ]
     }
   }

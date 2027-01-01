@@ -44,7 +44,11 @@ internal fun epiloguePages(s: AppStrings) = listOf(
     StoryPage(R.drawable.pribeh_synove, s.campaignEpilogue4, textTop = true, low = true),
     StoryPage(R.drawable.pribeh_synove, s.campaignEpilogue4b, textTop = true, low = true),
     StoryPage(null, s.campaignEpilogue5)
-)
+).flatMap { it.split() }
+
+/** Text rozdělený „||“ pokračuje na další stránce se stejným obrazem; vlastní nápis tlačítka [StoryPage.button] má první z nich. */
+internal fun StoryPage.split(): List<StoryPage> =
+    text.split("||").mapIndexed { i, t -> StoryPage(art, t.trim(), top, button.takeIf { i == 0 }, textTop, low) }
 
 /**
  * Prolog, mezihry a epilog kampaně: obraz se pomalu přibližuje, stoupají jiskry. Text je dole vedle tlačítek, nebo nahoře vedle nadpisu ([StoryPage.textTop]); ztmaví se jen pruh pod ním. Klepnutí = další strana.

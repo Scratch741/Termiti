@@ -241,6 +241,38 @@ test('výzva: přijetí spustí zápas bez ratingu, cizí do místnosti nesmí',
   assert.deepEqual((await join('Tom', { authPass: a.pass })).ratings, {});
 });
 
+test('zprávy: jen mezi přáteli a po souhlasu s pravidly, nepřečtené počkají, sprosté slovo zmizí', async () => {
+  const [a, b] = await pair('Zora', 'Adamek'), c = await link('Cizinec');
+  const note = async who => (await who.next('CHAT_NOTE')).note;
+  a.send({ type: 'CHAT_SEND', code: b.code, text: 'ahoj' });
+  assert.equal(await note(a), 'RULES');
+  for (const x of [a, b, c]) { x.send({ type: 'CHAT_RULES' }); await x.next('CHAT_RULES_OK'); }
+  c.send({ type: 'CHAT_SEND', code: a.code, text: 'ahoj' });
+  assert.equal(await note(c), 'NOT_FRIENDS');
+  a.send({ type: 'CHAT_REPORT', code: b.code });
+  assert.equal(await note(a), 'NOTHING');
+  a.send({ type: 'CHAT_SEND', code: b.code, text: '  Jdeš   hrát,\nkokot? 455 ' });
+  assert.equal((await a.next('CHAT_MSG')).message.mine, true);
+  const got = await b.next('CHAT_MSG');
+  assert.deepEqual([got.code, got.message.mine, got.message.text], [a.code, false, 'Jdeš hrát, *****? 455']);
+  assert.ok(!JSON.stringify(got).includes('g:'));
+  await b.next('FRIENDS', m => m.friends[0]?.unread === 1);
+  b.ws.close();
+  a.send({ type: 'CHAT_SEND', code: b.code, text: 'druhá' });
+  const b2 = await link('Adamek');
+  await b2.next('FRIENDS', () => true).catch(() => {});
+  b2.send({ type: 'CHAT_OPEN', code: a.code });
+  assert.deepEqual((await b2.next('CHAT')).messages.map(m => m.text), ['Jdeš hrát, *****? 455', 'druhá']);
+  await b2.next('FRIENDS', m => m.friends[0]?.unread === 0);
+  b2.send({ type: 'CHAT_REPORT', code: a.code });
+  assert.equal(await note(b2), 'REPORTED');
+  for (let i = 0; i < 7; i++) a.send({ type: 'CHAT_SEND', code: b.code, text: 'x' + i });
+  assert.equal(await note(a), 'SLOW');
+  assert.equal(await b2.act('block', a.code), 'BLOCKED');
+  a.send({ type: 'CHAT_SEND', code: b.code, text: 'ještě' });
+  assert.equal(await note(a), 'NOT_FRIENDS');
+});
+
 test('výzvu jde odmítnout i zrušit a hrajícího přítele vyzvat nejde', async () => {
   const [a, b] = await pair('Xena', 'Yvo');
   a.send({ type: 'INVITE', code: b.code });

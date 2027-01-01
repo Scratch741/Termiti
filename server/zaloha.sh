@@ -21,7 +21,7 @@ UNITY="${UNITY:-/etc/systemd/system}"
 SLUZBA=darkmage-lobby
 UZIVATEL="${UZIVATEL:-zaloha}"
 # Jen data hráčů. Klíče (google_secret, pass_key, admin_key) server nikdy neopustí.
-SOUBORY=(ratings.json ratings.json.bak players.json players.json.bak friends.json friends.json.bak bans.json season.json seasons test_devices.txt)
+SOUBORY=(ratings.json ratings.json.bak players.json players.json.bak friends.json friends.json.bak chat.json chat.json.bak reports.json reports.json.bak bans.json season.json seasons test_devices.txt)
 DNI=14          # kolik denních záloh zůstane
 STARA=86400     # starší data se převzít nenechají (s)
 

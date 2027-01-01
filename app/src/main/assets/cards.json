@@ -6078,6 +6078,41 @@
     "baseId": "200"
   },
   {
+    "id": "201",
+    "name": "Krysař",
+    "cost": 8,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "DecisionChooseEffect",
+        "options": [
+          [
+            {
+              "type": "ExplodeCards",
+              "cardId": "134",
+              "castle": 4,
+              "wall": 4
+            }
+          ],
+          [
+            {
+              "type": "AddToOpponentDeck",
+              "cardId": "134",
+              "count": 5
+            }
+          ]
+        ]
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 1,
+    "isXCost": false,
+    "isPlaceholder": false,
+    "discardEffects": [],
+    "baseId": "201"
+  },
+  {
     "id": "175",
     "name": "Lich",
     "cost": 7,

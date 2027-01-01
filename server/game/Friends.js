@@ -98,13 +98,13 @@ function act(me, action, code) {
   }
 }
 
-/** Seznam pro hráče. [statusOf] vrací 'online' | 'playing' | 'offline'. */
-function listFor(id, statusOf) {
+/** Seznam pro hráče. [statusOf] vrací 'online' | 'playing' | 'offline', [unread](já, přítel) počet nepřečtených zpráv. */
+function listFor(id, statusOf, unread = () => 0) {
   const show = x => ({ code: codeOf(x), ...infoOf(x) });
   const known = list => list.filter(x => codeOf(x));
   const e = get(id), rank = { online: 0, playing: 1, offline: 2 };
   return {
-    friends: known(e.friends).map(x => ({ ...show(x), status: statusOf(x) }))
+    friends: known(e.friends).map(x => ({ ...show(x), status: statusOf(x), unread: unread(id, x) }))
       .sort((a, b) => rank[a.status] - rank[b.status] || b.lastSeen - a.lastSeen),
     requests: known(e.requests).map(show),
     blocked:  known(e.blocked).map(show),

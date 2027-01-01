@@ -703,6 +703,10 @@ object CardPresentation {
             R.drawable.art_posledni_sveho_rodu, "Stavba",
             artScale = 0.80f, soundResId = R.raw.zakladni_kamen),   // stejná animace jako „035“
 
+        "201" to CardPres("**Rozhodnutí:** nech vybuchnout Zamořené krysy v soupeřově ruce a balíčku (každá: hrad −4, hradby −4), nebo mu zamíchej 5 dalších.",
+            R.drawable.art_krysar, "Chaos",
+            artScale = 0.80f, soundResId = R.raw.zamorene_krysy),
+
         "108" to CardPres("**Rozhodnutí:** Nahlédni do soupeřova balíku a zahoď 1 kartu.",
             R.drawable.art_likvidace, "Chaos",
             artScale = 0.80f, listBiasY = -0.58f, soundResId = R.raw.likvidace),

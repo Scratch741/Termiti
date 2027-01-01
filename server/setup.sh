@@ -74,6 +74,7 @@ copy_if_different "$SRC/game/AdminPage.js"    "$APP_DIR/game/AdminPage.js"
 copy_if_different "$SRC/game/GoogleAuth.js"   "$APP_DIR/game/GoogleAuth.js"
 copy_if_different "$SRC/game/Players.js"      "$APP_DIR/game/Players.js"
 copy_if_different "$SRC/game/Friends.js"      "$APP_DIR/game/Friends.js"
+copy_if_different "$SRC/game/Chat.js"         "$APP_DIR/game/Chat.js"
 copy_if_different "$SRC/game/bad_words.txt"   "$APP_DIR/game/bad_words.txt"
 copy_if_different "$SRC/game/card_data.json"  "$APP_DIR/game/card_data.json"
 

@@ -54,12 +54,16 @@ function value(v) {
 // Objekt v ukázce zapisuje klíče map jako {"ATTACK": 1}; klíče polí soupeře bez uvozovek.
 const lit = v => v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => `"${k}": ${lit(x)}`).join(', ') + '}' : JSON.stringify(v);
 
+const sim = [];   // totéž pro simulace v Node (tools/ai/kampan.js)
 const locs = calls(data, 'CampaignLocation').map(l => {
   const f = fields(l.body);
   const skins = /\.map\s*\{\s*it\.copy\(([^)]*)\)/.exec(l.body);
   const common = skins ? fields(skins[1]) : {};
   const opponents = calls(l.body, 'CampaignOpponent').map(o => {
     const x = Object.assign(fields(o.body), common);
+    const s = { lokace: value(f.id) };
+    for (const k of ['id', 'name', 'isBoss', 'aiCastle', 'aiWall', 'aiMaxWall', 'aiStartMagic', 'aiStartAttack', 'aiStartStones', 'aiExtraMines', 'deckCardCounts', 'phase2', 'winTarget', 'aiWinTarget', 'aiStartHandSize', 'playerStartHandSize', 'playerHandicap']) if (x[k] !== undefined) s[k] = value(x[k]);
+    sim.push(s);
     return '      {' + Object.entries(x).map(([k, v]) => `${k}:${lit(value(v))}`).join(',') + '}';
   });
   if (!opponents.length) throw new Error('Lokace bez soupeřů: ' + f.id);
@@ -71,4 +75,6 @@ const a = html.indexOf('const CAMPAIGN_LOCATIONS_RAW = ['); const b = html.index
 if (a < 0 || b < 0) throw new Error('CAMPAIGN_LOCATIONS_RAW v deckbuilder.html nenalezeno');
 const out = html.slice(0, a) + 'const CAMPAIGN_LOCATIONS_RAW = [\n' + locs.join(',\n') + html.slice(b);
 fs.writeFileSync(HTML, crlf ? out.replace(/\n/g, '\r\n') : out);
+const starter = value(/STARTER_DECK = (mapOf\([\s\S]*?\n\))/.exec(fs.readFileSync(DIR + 'StarterDeck.kt', 'utf8').replace(/\r\n/g, '\n').replace(/\/\/.*$/gm, ''))[1]);
+fs.writeFileSync(process.cwd() + '/tools/ai/kampan_data.js', '// Vygenerováno: node tools/regen_deckbuilder_campaign.js\nmodule.exports=' + JSON.stringify({ starter, souperi: sim }) + ';\n');
 console.log(`Lokací ${locs.length}, soupeřů ${calls(data, 'CampaignOpponent').length}`);

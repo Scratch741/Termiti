@@ -176,7 +176,10 @@ class AppStrings(
     val effAttack: String by values
     val effWall: String by values
     val effCastle: String by values
-    val logWar: String by values
+    val effExplode: String by values
+    val effExplodeName: String by values
+    val effShuffle: String by values
+    val effShuffleName: String by values
     val logAiWar: String by values
     val decisionChronicle: String by values
     val logChronicle: String by values
@@ -253,6 +256,15 @@ class AppStrings(
     val mpSignInFailed: String by values
     val gateSignIn: String by values
     val gateWhy: String by values
+    val emoteButton: String by values
+    val emoteHello: String by values
+    val emoteLuck: String by values
+    val emoteNice: String by values
+    val emoteThanks: String by values
+    val emoteThinking: String by values
+    val emoteGg: String by values
+    val emoteMute: String by values
+    val emoteUnmute: String by values
     val cloudTitle: String by values
     val cloudSignIn: String by values
     val cloudSaveNow: String by values
@@ -512,6 +524,18 @@ class AppStrings(
     val frSelf: String by values
     val frFull: String by values
     val frSlow: String by values
+    val chatRulesTitle: String by values
+    val chatRulesText: String by values
+    val chatAgree: String by values
+    val chatHint: String by values
+    val chatSend: String by values
+    val chatEmpty: String by values
+    val chatReport: String by values
+    val chatReportMsg: String by values
+    val chatReported: String by values
+    val chatNothing: String by values
+    val chatSlow: String by values
+    val chatGone: String by values
     val frDeclined: String by values
     val frExpired: String by values
     val frBusy: String by values

@@ -498,6 +498,26 @@ test('dotyk karty v ruce vidí soupeř jako pořadí, ne kartu, a odpočet se ne
   assert.equal(g._turnTimer, timer);
 });
 
+test('zprávy v zápase: jen ze seznamu, s rozestupem a limitem, odpočet se nehne', t => {
+  const { g, a, b } = startGame();
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
+  const timer = g._turnTimer;
+  a.sent.length = b.sent.length = 0;
+  for (const id of [6, -1, 1.5, '1', null, undefined]) g.handleAction('A', 'EMOTE', { id });
+  assert.deepEqual(b.sent, []);
+  g.handleAction('A', 'EMOTE', { id: 0 });
+  g.handleAction('B', 'EMOTE', { id: 5 });                    // limity má každý svoje, jde i mimo tah
+  now += 4_000; g.handleAction('A', 'EMOTE', { id: 1 });      // moc brzy
+  now += 1_000; g.handleAction('A', 'EMOTE', { id: 2 });
+  now += 5_000; g.handleAction('A', 'EMOTE', { id: 3 });
+  now += 5_000; g.handleAction('A', 'EMOTE', { id: 4 });      // čtvrtá za minutu
+  now += 46_000; g.handleAction('A', 'EMOTE', { id: 5 });
+  assert.deepEqual(b.sent, [0, 2, 3, 5].map(id => ({ type: 'OPPONENT_EMOTE', id })));
+  assert.deepEqual(a.sent, [{ type: 'OPPONENT_EMOTE', id: 5 }]);
+  assert.equal(g._turnTimer, timer);
+});
+
 test('vybraná karta při plné ruce skončí v odkládacím balíčku, neztratí se', () => {
   const full = () => Array.from({ length: 8 }, () => card('002'));
   // zdroj nabídky → jak se karta pozná v odkládacím balíčku
@@ -627,4 +647,30 @@ test('Poslední svého rodu nastaví hrad i hradby na začátek, jen když v bal
   assert.deepEqual(play([], 80, 40), [50, 15], 'nastaví i dolů, prázdný balíček vyhoví');
   assert.deepEqual(play([inst(a, 1)], 12, 0, ['extra_castle', 'extra_wall']), [55, 20], 'pasivní schopnosti patří k začátku');
   assert.equal(checkCondition({ type: 'UniqueDeck' }, createPlayerState([inst(a, 1), inst(a, 2)])), false);
+});
+
+test('Krysař: výbuch sebere krysy z ruky i balíčku a ubere za každou 4 + 4, zamíchání přidá 5', () => {
+  const inst = (id, i) => ({ ...ALL_CARDS.find(c => c.id === id), id: `${id}_${i}`, baseId: id });
+  const play = (option, ward) => {
+    const { g, a } = startGame();
+    g.currentTurn = 'A';
+    const me = g.state.A, op = g.state.B;
+    me.hand = [inst('201', 1)]; me.resources.CHAOS = 8;
+    op.hand = [inst('134', 1), inst('001', 2)]; op.deck = [inst('134', 3), inst('134', 4), inst('002', 5)];
+    op.castleHP = 50; op.wallHP = 10;
+    if (ward) op.auras = [{ kind: 'WARD', turnsLeft: 2, amount: 0 }];
+    g.handleAction('A', 'PLAY_CARD', { cardId: '201_1' });
+    const ask = a.sent.filter(m => m.type === 'DECISION_REQUEST').pop();
+    assert.equal(ask.effectType, 'DecisionChooseEffect');
+    assert.equal(ask.options[0].explodes, 3);
+    assert.equal(ask.options[1].explodes, undefined);
+    g._resolveDecision('A', `__eff_${option}`);
+    const rats = [...op.hand, ...op.deck].filter(c => c.baseId === '134').length;
+    return [op.castleHP, op.wallHP, rats];
+  };
+  assert.deepEqual(play(0), [38, 0, 0]);
+  assert.deepEqual(play(0, true), [50, 10, 0], 'Neprůrazná magie');
+  const [castle, wall, rats] = play(1);
+  assert.deepEqual([castle, wall], [50, 10]);
+  assert.ok(rats >= 7, 'zamíchalo se 5 krys');   // jednu krysu si soupeř mohl líznout, zůstane v ruce
 });

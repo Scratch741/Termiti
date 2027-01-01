@@ -764,8 +764,8 @@ private fun ArenaTexturedButton(
 /** Ikona menu: tři bronzové čárky (kreslené, ne znak písma). */
 @Composable
 private fun MenuBarsIcon(color: Color) {
-    Canvas(Modifier.size(width = 20.4.dp, height = 15.3.dp)) {
-        val t = 2.4.dp.toPx()
+    Canvas(Modifier.size(width = 16.3.dp, height = 12.2.dp)) {
+        val t = 1.9.dp.toPx()
         for (i in 0..2) {
             val y = t / 2 + i * (size.height - t) / 2
             drawLine(Color.Black.copy(alpha = 0.6f), Offset(0f, y + 1.dp.toPx()), Offset(size.width, y + 1.dp.toPx()), t, cap = StrokeCap.Round)
@@ -791,15 +791,18 @@ fun ArenaStoneEdge() {
     }
 }
 
-/** Menu a log (vlevo dole; log = otevřená kniha): kulatá kamenná tlačítka v bronzovém prstenci. */
+/** Menu, log a v online hře zprávy soupeři (vlevo dole; log = otevřená kniha): kulatá kamenná tlačítka v bronzovém prstenci. */
 @Composable
-fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) {
+fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier, onChat: (() -> Unit)? = null) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         ArenaTexturedButton(R.drawable.arena_btn_round, onMenu, Modifier.size(50.dp)) {
             MenuBarsIcon(BronzeLight)
         }
         ArenaTexturedButton(R.drawable.arena_btn_round, onLog, Modifier.size(50.dp)) {
             Image(painterResource(R.drawable.fx_kniha), contentDescription = LocalStrings.current.gameLog, modifier = Modifier.width(27.dp), contentScale = ContentScale.FillWidth)
+        }
+        if (onChat != null) ArenaTexturedButton(R.drawable.arena_btn_round, onChat, Modifier.size(50.dp)) {
+            Image(painterResource(R.drawable.fx_chat), contentDescription = LocalStrings.current.emoteButton, modifier = Modifier.width(25.dp), contentScale = ContentScale.FillWidth)
         }
     }
 }

@@ -3,7 +3,7 @@
 > Generováno `node tools/card_catalog.js` ze `server/game/cards.js` + `assets/lang/cs.json`. **Neupravovat ručně** – po změně karet přegenerovat.
 > Před návrhem nové karty nebo změny balancu VŽDY porovnat s kartami stejné suroviny a ceny tady.
 
-Karet: 279 (útok 70, magie 87, kámen 64, chaos 58). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
+Karet: 280 (útok 70, magie 87, kámen 64, chaos 59). Rarita: C obyčejná, R vzácná, E epická, L legendární. ⚡ = combo. „body“ = hrubý součet efektu (viz níže), jen u karet z jednoduchých efektů.
 
 ## Kolik efektu dá 1 surovina (jednoduché karty)
 
@@ -319,6 +319,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (2): soupeřovy doly magie a kamene nevyrábí. |  |
 | C20 | Prázdná mysl | 7 | L | Znič 3 náhodné karty ze soupeřovy ruky. |  |
 | C39 | Velký zmatek | 7 | L | Oba hráči zahodí celou ruku a líznou stejný počet nových karet. |  |
+| 201 | Krysař | 8 | L | Rozhodnutí: nech vybuchnout Zamořené krysy v soupeřově ruce a balíčku (každá: hrad −4, hradby −4), nebo mu zamíchej 5 dalších. |  |
 | C12 | Anarchie | 8 | L | Ukradni 5 od každého zdroje. | 18.0 |
 | C33 | Krádež identity | 8 | L | Prohoď s oponentem celé ruce karet. |  |
 | C47 | Temná trhlina | 9 | E | Zaútočí za 16, ukradni 6 hradu. | 28.0 |

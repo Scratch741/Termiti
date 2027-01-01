@@ -371,6 +371,18 @@ private fun ProgressBar(fraction: Float, color: Color, modifier: Modifier = Modi
     Box(modifier.height(height).forgedGauge(color) { fraction })
 }
 
+/** Jméno vždy na jednom řádku: dlouhé se zmenší tak, aby se vešlo do [width]. */
+@Composable
+private fun PlayerNameTitle(name: String, width: androidx.compose.ui.unit.Dp) {
+    val full = 14.3f
+    val natural = androidx.compose.ui.text.rememberTextMeasurer().measure(
+        name.uppercase(), androidx.compose.ui.text.TextStyle(fontFamily = CinzelBold, fontWeight = FontWeight.Bold, fontSize = full.sp, letterSpacing = 1.sp), softWrap = false
+    ).size.width
+    val room = with(androidx.compose.ui.platform.LocalDensity.current) { (width - 3.dp).toPx() }
+    val k = (room / natural).coerceAtMost(1f) * if (natural > room) 0.98f else 1f
+    CampaignTitle(name, fontSize = (full * k).sp, letterSpacing = k.sp, softWrap = false)
+}
+
 // ── Záložka PŘEHLED ───────────────────────────────────────────────────────────
 
 @Composable
@@ -387,7 +399,7 @@ private fun OverviewTab(profile: PlayerProfile, onRename: () -> Unit) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.weight(1f, fill = false)) { CampaignTitle(profile.name, fontSize = 22.sp) }
+                        BoxWithConstraints(Modifier.weight(1f, fill = false)) { PlayerNameTitle(profile.name, maxWidth) }
                         RenamePencil(onRename)
                     }
                     if (profile.code > 0) Text("#${profile.code}", style = obsLabelStyle(12.sp, ObsTextMuted, letterSpacing = 1.sp).copy(shadow = shadow), maxLines = 1)

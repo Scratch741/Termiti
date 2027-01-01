@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
@@ -147,18 +148,19 @@ fun MenuScreen(
             IconMenuButton(imageRes = R.drawable.button_3, label = s.shop, size = iconSize,
                 overlay = { MedallionLayer(R.drawable.menu_icon_chest_open, alpha = { chestOpen() }) }, onClick = onShop)
         }
-        // Přátelé vlevo od nastavení, v jedné lince; červený odznak = čekající žádosti
+        // Přátelé vlevo od nastavení, v jedné lince; zelený odznak = přátelé online, červený = čekající žádosti
         Row(
             Modifier.align(Alignment.BottomEnd).padding(end = H * 0.04f, bottom = H * 0.03f),
             horizontalArrangement = Arrangement.spacedBy(H * 0.035f), verticalAlignment = Alignment.Bottom
         ) {
             Box {
                 IconMenuButton(imageRes = R.drawable.button_9, label = s.frTitle, size = iconSize, onClick = onFriends)
-                val asks = FriendsLink.requests.size
-                if (asks > 0) Box(
-                    Modifier.align(Alignment.TopEnd).size(iconSize * 0.36f).background(Color(0xFFB3261E), CircleShape).border(1.dp, Color(0xFFE2BC76), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Text("$asks", color = Color.White, fontFamily = ObsNum, fontSize = (iconSize.value * 0.2f).sp, fontWeight = FontWeight.Bold) }
+                // Stejné kameny jako cena na kartách: zelený = přátelé online, červený = čekající žádosti a nepřečtené zprávy
+                val online = FriendsLink.friends.count { it.status != FriendStatus.OFFLINE }
+                val asks   = FriendsLink.requests.size + FriendsLink.unread
+                val ctx    = androidx.compose.ui.platform.LocalContext.current.applicationContext
+                if (online > 0) GemNumber("$online", androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.fx_kamen_zeleny), iconSize * 0.44f, Modifier.align(Alignment.TopStart).offset(x = -iconSize * 0.06f, y = -iconSize * 0.06f))
+                if (asks > 0) GemNumber(if (asks > 9) "9+" else "$asks", remember { costBadgeBitmap(ctx, R.drawable.card_frame_attack) }, iconSize * 0.44f, Modifier.align(Alignment.TopEnd).offset(x = iconSize * 0.06f, y = -iconSize * 0.06f))
             }
             IconMenuButton(imageRes = R.drawable.button_5, label = s.settings, size = iconSize,
                 overlay = { MedallionLayer(R.drawable.menu_icon_gear_disk, alpha = { if (gearTurn() in 0.001f..0.999f) 1f else 0f }, rotation = { gearTurn() * 360f }, pivotTexX = 74f, pivotTexY = 52.5f) },

@@ -146,7 +146,9 @@ fun OnlineGameScreen(
             r.youWin -> SoundManager.playWin()
             else     -> SoundManager.playLose()
         }
-        PlayerProfileManager.recordGameResult(win = r.youWin, online = !(r.friendly || vm.matchInfo.value?.friendly == true), draw = draw, gameId = r.gameId)
+        // Přátelský zápas: žádné odměny, statistiky ani úkoly – dva hráči by si je mohli navzájem nahrávat
+        if (!r.friendly && vm.matchInfo.value?.friendly != true)
+            PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw, gameId = r.gameId)
         vm.ackResult(r.gameId)   // až po uložení odměny: do té doby server výsledek drží
     }
 
@@ -317,6 +319,7 @@ private fun OnlineGameplay(
         (lastCardAction == CardAction.PLAYED || lastCardAction == CardAction.DISCARDED)
 
     var showLog        by remember { mutableStateOf(false) }
+    var showEmotes     by remember { mutableStateOf(false) }
     var showLostCards  by remember { mutableStateOf(false) }
     /** Statistiky hráče z klepnutí na avatar: true = já, false = soupeř, null = zavřeno. */
     var statsForMe     by remember { mutableStateOf<Boolean?>(null) }
@@ -463,6 +466,7 @@ private fun OnlineGameplay(
             onToggleHand = { showOppHand = !showOppHand },
             onMenu = { if (reviewMode) onShowResult() else showMenu = true },
             onLog  = { showLog = !showLog },
+            onChat = if (gs.emotesSupported && !isGameOver) ({ showEmotes = true }) else null,
             onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
             onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) }, onHold = { id, mode -> if (!isGameOver) vm.holdCard(id, mode) },
             onEndTurn = { SoundManager.playMenuTap(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
@@ -569,6 +573,10 @@ private fun OnlineGameplay(
             }
         }
     }
+
+    // ── Zprávy v zápase ───────────────────────────────────────────────────────
+    EmoteBubbles(vm)
+    if (showEmotes && !isGameOver) EmotePanel(vm) { showEmotes = false }
 
     // ── Log overlay ───────────────────────────────────────────────────────────
     if (showLog) {
@@ -817,7 +825,7 @@ private fun OnlineArena(
     playerPassives: List<PassiveAbility>, opponentPassives: List<PassiveAbility>,
     myClock: PlayerClock, oppClock: PlayerClock, oppAway: OppAway?,
     showOppHand: Boolean,
-    onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit,
+    onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit, onChat: (() -> Unit)?,
     onMyStats: () -> Unit, onOppStats: () -> Unit,
     onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onHold: (String?, String) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
     field: @Composable () -> Unit
@@ -904,7 +912,7 @@ private fun OnlineArena(
             }
         }
         if (away != null) AwayPlate(away, Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 94.dp))
-        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp))
+        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp), onChat = onChat)
         if (isGameOver) ArenaEndTurnButton(
             label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, active = true, glow = OgGold,
             onClick = onToggleHand,

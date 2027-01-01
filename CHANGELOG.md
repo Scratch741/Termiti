@@ -19,6 +19,20 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.11] – 2027-01-01
+
+### Přidáno
+- Menu: číslo na zeleném kameni u Přátel ukazuje, kolik přátel je online; čekající žádosti jsou na červeném (kameny jako u ceny karet).
+- Online zápas: šest předem daných zpráv soupeři (tlačítko vedle logu) s limitem proti spamu a možností soupeře ztlumit.
+- Zprávy mezi přáteli: rozhovor ze seznamu přátel, počet nepřečtených, doručení i po odpojení, souhlas s pravidly, filtr sprostých slov, nahlášení správci.
+- Karta Krysař (legendární, 8 chaosu): vyber, jestli vybuchnou všechny Zamořené krysy v soupeřově ruce a balíku (každá -4 hrad a -4 hradby), nebo mu jich 5 zamícháš do balíku.
+
+### Změněno
+- Kampaň: české texty mezi souboji, před nimi a po nich i epilog přepsané do delších a plynulejších vět. Dlouhé texty jsou rozdělené na víc stránek se stejným obrazem, i v angličtině.
+- Výzva mezi přáteli nedává zkušenosti ani zlato a nepočítá se do úkolů a statistik.
+- Profil: jméno je menší a vždy na jednom řádku.
+- Boj: menší tři čárky na tlačítku menu.
+
 ## [0.12.10] – 2027-01-01
 
 ### Přidáno

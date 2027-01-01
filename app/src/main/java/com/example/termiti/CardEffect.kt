@@ -38,6 +38,10 @@ sealed class CardEffect {
     data class AddCardsToDeck(val cardId: String, val count: Int = 1) : CardEffect()
     /** Přidá count kopií karty s daným id do balíčku SOUPEŘE (zamíchá). */
     data class AddToOpponentDeck(val cardId: String, val count: Int = 1) : CardEffect()
+    /** Krysař: každá karta [cardId] v soupeřově ruce a lízacím balíčku zmizí a ubere mu [castle] hradu a [wall] hradeb. */
+    data class ExplodeCards(val cardId: String, val castle: Int, val wall: Int) : CardEffect() {
+        fun count(target: PlayerState): Int = (target.hand + target.deck).count { it.baseId == cardId }
+    }
     /** Přidá count kopií karty s daným id rovnou do vlastní ruky (Vyvolání nemrtvých); co se nevejde, jde do odhazovacího balíčku. */
     data class AddCardsToHand(val cardId: String, val count: Int = 1) : CardEffect()
     /** Očista: zruší všechny kletby na hrajícím (aury seslané soupeřem, [CURSE_AURAS]). */

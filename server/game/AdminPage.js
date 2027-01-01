@@ -46,6 +46,12 @@ function buildAdminHtml(d) {
     <td>${esc(b.reason || '—')}</td><td class="muted">${esc(fmt(b.at))}</td><td>${b.until ? esc(fmt(b.until)) : '<b>trvale</b>'}</td>
     <td><form class="inline" method="post" action="/admin/action"><input type="hidden" name="action" value="unban"><input type="hidden" name="id" value="${esc(b.id)}"><button>Zrušit ban</button></form></td></tr>`).join('');
 
+  const reportRows = d.reports.map(r => `<details><summary><b>${esc(r.who.name)}</b> <span class="muted">#${esc(r.who.code)}</span> – nahlásil hráč ${esc(r.by.name)} <span class="muted">#${esc(r.by.code)}, ${esc(fmt(r.at))}</span></summary>
+    <div class="scroll"><table><tbody>${r.msgs.map(m => `<tr><td class="muted">${esc(fmt(m.at))}</td><td>${m.bad ? `<b>${esc(r.who.name)}</b>` : esc(r.by.name)}</td><td>${esc(m.text)}</td></tr>`).join('')}</tbody></table></div>
+    <form class="inline" method="post" action="/admin/action"><input type="hidden" name="action" value="ban"><input type="hidden" name="deviceId" value="${esc(r.who.id)}"><input type="hidden" name="name" value="${esc(r.who.name)}">
+      <input name="reason" size="18" value="nevhodné zprávy" aria-label="Důvod"> <input name="days" size="12" placeholder="dní / trvale" aria-label="Počet dní, prázdné = trvale"><button class="danger">Zabanovat</button></form>
+    <form class="inline" method="post" action="/admin/action"><input type="hidden" name="action" value="report"><input type="hidden" name="id" value="${esc(r.id)}"><button>Vyřízeno</button></form></details>`).join('');
+
   const maint = d.maintenance
     ? `<p>Naplánovaná údržba: <b>${esc(fmt(d.maintenance.at))}</b>${d.maintenance.msg ? ' – ' + esc(d.maintenance.msg) : ''}<br>
        Fronta se zavře: ${esc(fmt(d.closeAt))} ${d.queueClosed ? '<span class="ban">(už zavřená)</span>' : ''}</p>
@@ -65,6 +71,7 @@ ${slab(`Bany (${d.bans.length})`, `
   ${d.bans.length ? `<div class="scroll"><table><thead><tr><th>Hráč</th><th>Důvod</th><th>Od</th><th>Do</th><th></th></tr></thead><tbody>${banRows}</tbody></table></div>` : '<p class="muted">Nikdo není zabanovaný.</p>'}
   <form class="row" method="post" action="/admin/action"><input type="hidden" name="action" value="ban">
     Ban podle kódu: <input name="name" size="8" placeholder="#4821" aria-label="Kód hráče"> <input name="reason" size="18" placeholder="důvod" aria-label="Důvod"> <input name="days" size="16" placeholder="dní / trvale" aria-label="Počet dní, prázdné = trvale"><button class="danger">Zabanovat</button></form>`)}
+${slab(`Nahlášené rozhovory (${d.reports.length})`, reportRows || '<p class="muted">Nic nahlášeného.</p>')}
 <div class="cols">
 ${slab('Údržba', `${maint}
   <form class="row" method="post" action="/admin/action"><input type="hidden" name="action" value="maint">

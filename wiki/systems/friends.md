@@ -15,7 +15,7 @@ Approved design: `design/pratele/navrh.html`. Works only with verified accounts 
 1. Only an online friend who is not playing or searching can be invited. One outgoing and one incoming invitation per player, valid 30 s.
 2. After acceptance both get `ROOM_READY`, enter the lobby and send `QUEUE_JOIN {room}` with their deck.
 3. The server starts the match when both are in (`startMatch(..., friendly = true)`, random side). After 45 s, or when one leaves, the other gets `ROOM_GONE`.
-4. A friendly match does not change rating. The app pays the offline reward (`recordGameResult(online = false)`).
+4. A friendly match does not change rating. Since 2027-01-01 it also gives no XP, gold, quest progress or statistics, so two players cannot farm each other.
 
 ## Status
 - playing = online match, or offline match (`busy` from the app: game, campaign fight, roguelike); online = game on screen; offline = the rest, with last seen date.
@@ -28,5 +28,11 @@ Approved design: `design/pratele/navrh.html`. Works only with verified accounts 
 ## Checking the look
 Test build: `adb shell am start -n com.example.termiti.debug/com.example.termiti.MainActivity --ei friendsDemo 1` (list) or `2` (with an invitation).
 
-## Later
-Encrypted connection (domain), then chat between friends with reporting and rules consent.
+## Messages between friends (2027-01-01)
+- Only friends, free text, 200 characters. Opened by the message button in the friends list; the red stone = unread, in the menu it is added to waiting requests.
+- To server: `CHAT_RULES` (consent), `CHAT_OPEN`, `CHAT_READ`, `CHAT_REPORT {code}`, `CHAT_SEND {code, text}`. To app: `CHAT_RULES_OK`, `CHAT {code, messages}`, `CHAT_MSG {code, message {n, mine, at, text}}`, `CHAT_NOTE {code, note}` (RULES, SLOW, NOT_FRIENDS, REPORTED, NOTHING). `FRIENDS_OK` has `chat` and `chatRules`, each friend has `unread`.
+- The server refuses a message without rules consent, more than 8 messages in 15 s, and anything between non-friends (so also after blocking). Swear words (same list as nicknames) become asterisks.
+- Storage: `data/chat.json`, last 50 messages, at most 30 days, written within 2 s and on service stop. Reports with a copy of the conversation: `data/reports.json`, 90 days, admin page "Nahlášené rozhovory" (ban or done). Both are in the backup of `zaloha.sh`.
+- Messages are not end-to-end encrypted: whoever runs the server can read the file. The rules shown to the player say they are stored and that a reported conversation is read. **The privacy policy must mention it.**
+- During a match no message pops up; it stays unread.
+- The panel shrinks above the keyboard (`windowSoftInputMode=adjustResize`, `WindowInsets.ime`).

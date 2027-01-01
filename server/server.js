@@ -16,8 +16,9 @@
  * ── Přátelé (druhé spojení, viz „Přátelé a výzvy“) ──────────────────────────
  *   → FRIENDS_JOIN {name, avatar, level, deviceId, authCode?|authPass?}, FRIENDS_STATUS {busy},
  *     FRIEND {action:"add"|"accept"|"decline"|"remove"|"block"|"unblock", code}, INVITE {code, mode},
- *     INVITE_CANCEL {id}, INVITE_ANSWER {id, accept}
- *   ← FRIENDS_OK {auth}, FRIENDS {code, friends, requests, blocked}, FRIEND_NOTE {note}, INVITE_SENT, INVITE,
+ *     INVITE_CANCEL {id}, INVITE_ANSWER {id, accept}, CHAT_RULES, CHAT_OPEN|CHAT_READ|CHAT_REPORT {code}, CHAT_SEND {code, text}
+ *   ← CHAT_RULES_OK, CHAT {code, messages}, CHAT_MSG {code, message}, CHAT_NOTE {code, note}
+ *     FRIENDS_OK {auth, chat, chatRules}, FRIENDS {code, friends, requests, blocked}, FRIEND_NOTE {note}, INVITE_SENT, INVITE,
  *     INVITE_END {id?, reason}, ROOM_READY {room, mode}
  *
  * Server → Klient:
@@ -66,12 +67,13 @@ const adminStore = require('./game/AdminStore');
 const googleAuth = require('./game/GoogleAuth');
 const playerBook = require('./game/Players');
 const friends = require('./game/Friends');
+const chat = require('./game/Chat');
 const { buildAdminHtml, buildSeasonHtml } = require('./game/AdminPage');
 const { esc, page, slab, ranking } = require('./game/Web');
 
 // Smaž staré logy při startu + jednou denně
 cleanupOldLogs();
-setInterval(cleanupOldLogs, 24 * 60 * 60 * 1000);
+setInterval(() => { cleanupOldLogs(); chat.clean(); }, 24 * 60 * 60 * 1000);
 
 /** Adresa hráče. Šifrovaná spojení předává Caddy z tohoto stroje (tls.sh) a adresu píše do hlavičky; jinému ji nevěříme. */
 function clientIp(req) {
@@ -273,6 +275,7 @@ function handleHttp(req, res) {
       players: ratingSystem.listPlayers(), online, bans: adminStore.listBans(), findBan: adminStore.findBan,
       maintenance, closeAt: maintenanceCloseAt(), queueClosed: queueClosed(), closeMin: MAINTENANCE_CLOSE_MIN,
       season: adminStore.currentSeason(), seasons: adminStore.listSeasons(),
+      reports: chat.listReports().map(r => ({ ...r, by: personOf(r.by), who: { ...personOf(r.who), id: r.who }, msgs: r.msgs.map(m => ({ ...m, bad: m.from === r.who })) })).reverse(),
     }));
     return;
   }
@@ -612,6 +615,7 @@ function setMaintenance(m) {
   log('MAINT', m ? `Údržba naplánována na ${new Date(m.at).toISOString()}${m.msg ? ' – ' + m.msg : ''}` : 'Údržba zrušena');
 }
 /** Akce ze stránky /admin. Vrací text potvrzení, chybu hází. */
+const personOf = id => ({ name: playerBook.infoOf(id)?.name ?? '?', code: playerBook.codeOf(id) });
 function adminAction(f) {
   const action = f.get('action');
   if (action === 'maint') {
@@ -641,6 +645,10 @@ function adminAction(f) {
     if (!adminStore.removeBan(String(f.get('id') || ''))) throw new Error('Ban nenalezen.');
     log('ADMIN', 'Ban zrušen ' + f.get('id'));
     return 'Ban zrušen.';
+  }
+  if (action === 'report') {
+    if (!chat.closeReport(String(f.get('id') || ''))) throw new Error('Nahlášení nenalezeno.');
+    return 'Nahlášení vyřízeno.';
   }
   if (action === 'delete') {
     const d = ratingSystem.deletePlayer(String(f.get('deviceId') || ''));
@@ -765,7 +773,7 @@ function statusOf(id) {
   if (w) return w.busy ? 'playing' : 'online';
   return p ? 'online' : 'offline';
 }
-const sendList = id => { const w = watchers.get(id); if (w) send(w, { type: 'FRIENDS', code: playerBook.codeOf(id), ...friends.listFor(id, statusOf) }); };
+const sendList = id => { const w = watchers.get(id); if (w) send(w, { type: 'FRIENDS', code: playerBook.codeOf(id), ...friends.listFor(id, statusOf, chat.unread) }); };
 
 // Změny se sbírají: při startu zápasu se jich sejde několik naráz
 const dirty = new Set();
@@ -853,6 +861,31 @@ function friendsMessage(ws, msg) {
       touched.forEach(refreshList);
       return;
     }
+    // ── Zprávy mezi přáteli ──
+    case 'CHAT_RULES': chat.agree(me); send(ws, { type: 'CHAT_RULES_OK' }); return;
+    case 'CHAT_OPEN': case 'CHAT_READ': case 'CHAT_SEND': case 'CHAT_REPORT': {
+      const other = playerBook.idOfCode(msg.code), code = Number(playerBook.codeOf(other)) || 0;
+      const no = note => send(ws, { type: 'CHAT_NOTE', note, code });
+      if (!other || !friends.areFriends(me, other)) return no('NOT_FRIENDS');
+      if (msg.type === 'CHAT_OPEN') send(ws, { type: 'CHAT', code, messages: chat.list(me, other) });
+      if (msg.type === 'CHAT_OPEN' || msg.type === 'CHAT_READ') { if (chat.markRead(me, other)) refreshList(me); return; }
+      if (msg.type === 'CHAT_REPORT') {
+        if (!chat.report(me, other)) return no('NOTHING');
+        log('CHAT', `Nahlášený rozhovor: #${playerBook.codeOf(me)} → #${code}`);
+        return no('REPORTED');
+      }
+      if (!chat.agreed(me)) return no('RULES');
+      const now = Date.now();
+      ws.chatActs = (ws.chatActs || []).filter(t => now - t < 15_000);
+      if (ws.chatActs.length >= 8) return no('SLOW');
+      const m = chat.add(me, other, msg.text);
+      if (!m) return;
+      ws.chatActs.push(now);
+      send(ws, { type: 'CHAT_MSG', code, message: chat.view(m, me) });
+      const w = watchers.get(other);
+      if (w) { send(w, { type: 'CHAT_MSG', code: Number(playerBook.codeOf(me)), message: chat.view(m, other) }); refreshList(other); }
+      return;
+    }
     case 'INVITE': {
       const to = playerBook.idOfCode(msg.code);
       const no = reason => send(ws, { type: 'INVITE_END', reason });
@@ -903,7 +936,7 @@ function friendsJoin(ws, id, msg) {
   ws.busy = msg.busy === true;
   watchers.set(id, ws);
   if (old && old !== ws) old.close(1000);   // jiný telefon se stejným účtem, nebo mrtvé spojení
-  send(ws, { type: 'FRIENDS_OK', auth: googleAuth.issuePass(id) ?? undefined });
+  send(ws, { type: 'FRIENDS_OK', auth: googleAuth.issuePass(id) ?? undefined, chat: true, chatRules: chat.agreed(id) });
   sendList(id);
   statusChanged(id);
 }
@@ -1054,6 +1087,8 @@ function tryMatch() {
 
 // Poslední záchrana: neošetřená výjimka (i z časovače hry) nesmí ukončit proces –
 // spadly by všechny rozehrané hry. Zaloguj ji a běž dál.
+// Vypnutí a restart služby: dopsat zprávy, které ještě čekají na uložení
+for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => { chat.flush(); process.exit(0); });
 process.on('uncaughtException', (err) => {
   log('ERR', `uncaughtException: ${err && err.stack || err}`);
 });

@@ -41,6 +41,7 @@ internal fun FriendsScreen(onBack: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var menuOf by remember { mutableStateOf<Friend?>(null) }
     var invite by remember { mutableStateOf<Friend?>(null) }
+    var chatWith by remember { mutableIntStateOf(0) }
 
     androidx.activity.compose.BackHandler(onBack = onBack)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -66,7 +67,7 @@ internal fun FriendsScreen(onBack: () -> Unit) {
                                 Modifier.weight(1f).fillMaxWidth().scrollRail(state), state = state,
                                 verticalArrangement = Arrangement.spacedBy(u * 10)
                             ) {
-                                items(link.friends, key = { it.code }) { f -> FriendRow(f, u, onInvite = { invite = f }, onMenu = { menuOf = f }) }
+                                items(link.friends, key = { it.code }) { f -> FriendRow(f, u, onInvite = { invite = f }, onMenu = { menuOf = f }, onChat = { chatWith = f.code }) }
                             }
                         }
                     }
@@ -119,6 +120,11 @@ internal fun FriendsScreen(onBack: () -> Unit) {
         valid = { it.count(Char::isDigit) >= 4 },
         onSave = { link.act("add", it.filter(Char::isDigit)); adding = false }, onDismiss = { adding = false }
     )
+    if (chatWith != 0) {
+        val f = link.friends.firstOrNull { it.code == chatWith }
+        if (f != null) ChatScreen(f, onInvite = { invite = f }, onBack = { chatWith = 0 })
+        else if (link.connected) LaunchedEffect(Unit) { chatWith = 0 }   // mezitím mě odebral
+    }
     menuOf?.let { f ->
         ChoiceOverlay("${f.name} #${f.code}", s.frMenuMsg, onDismiss = { menuOf = null }, choices = listOf(
             Choice(s.close) { menuOf = null },
@@ -155,14 +161,9 @@ private fun ColumnScope.Note(text: String, u: Dp) = Box(Modifier.weight(1f).fill
 }
 
 @Composable
-private fun FriendRow(f: Friend, u: Dp, onInvite: () -> Unit, onMenu: () -> Unit) {
+private fun FriendRow(f: Friend, u: Dp, onInvite: () -> Unit, onMenu: () -> Unit, onChat: () -> Unit) {
     val s = LocalStrings.current
     val off = f.status == FriendStatus.OFFLINE
-    val (color, text) = when (f.status) {
-        FriendStatus.ONLINE  -> FrGreen to s.frOnline
-        FriendStatus.PLAYING -> Gold to s.frPlaying
-        FriendStatus.OFFLINE -> ObsTextMuted to lastSeenText(s, f.lastSeen, System.currentTimeMillis())
-    }
     Row(
         Modifier.fillMaxWidth().height(u * 82).forgedField().padding(horizontal = u * 12),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 12)
@@ -170,13 +171,26 @@ private fun FriendRow(f: Friend, u: Dp, onInvite: () -> Unit, onMenu: () -> Unit
         AvatarPlateSmall(f.avatar, u * 66, off)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u * 4)) {
             NameCode(f, u, 24f, if (off) ObsTextMuted else ObsText)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 8)) {
-                Box(Modifier.size(u * 11).background(color, CircleShape))
-                Label(text, u, 17f, color)
-            }
+            StatusLine(f, u, 17f)
         }
+        if (FriendsLink.chatOn) ChatButton(f.unread, Modifier.size(u * 62, u * 48), onChat)
         if (f.status == FriendStatus.ONLINE) ObsButton(s.frInvite, Modifier.width(u * 134).height(u * 48), primary = true, fontSize = (u.value * 19f).sp, paddingH = 4.dp, onClick = onInvite)
         ObsButton("⋮", Modifier.size(u * 52, u * 48), fontSize = (u.value * 24f).sp, paddingH = 0.dp, onClick = onMenu)
+    }
+}
+
+/** Tečka a stav: online, hraje, nebo kdy tu byl naposledy. */
+@Composable
+internal fun StatusLine(f: Friend, u: Dp, size: Float) {
+    val s = LocalStrings.current
+    val (color, text) = when (f.status) {
+        FriendStatus.ONLINE  -> FrGreen to s.frOnline
+        FriendStatus.PLAYING -> Gold to s.frPlaying
+        FriendStatus.OFFLINE -> ObsTextMuted to lastSeenText(s, f.lastSeen, System.currentTimeMillis())
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * (size * 0.47f))) {
+        Box(Modifier.size(u * (size * 0.65f)).background(color, CircleShape))
+        Label(text, u, size, color)
     }
 }
 
@@ -195,13 +209,13 @@ private fun PersonRow(f: Friend, u: Dp, buttons: @Composable RowScope.() -> Unit
 }
 
 @Composable
-private fun NameCode(f: Friend, u: Dp, size: Float, color: Color) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 8)) {
+internal fun NameCode(f: Friend, u: Dp, size: Float, color: Color) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 8)) {
     Text(f.name, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f, fill = false).shrinkToWidth(), style = obsLabelStyle((u.value * size).sp, color, 0.sp).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 4f)))
     Label("#${f.code}", u, size * 0.75f, ObsTextMuted)
 }
 
 @Composable
-private fun AvatarPlateSmall(avatar: String, size: Dp, dim: Boolean) = Box(Modifier.size(size).portraitFrame().alpha(if (dim) 0.45f else 1f), contentAlignment = Alignment.Center) {
+internal fun AvatarPlateSmall(avatar: String, size: Dp, dim: Boolean) = Box(Modifier.size(size).portraitFrame().alpha(if (dim) 0.45f else 1f), contentAlignment = Alignment.Center) {
     AvatarDisplay(avatar, sizeDp = size.value * 0.9f)
 }
 

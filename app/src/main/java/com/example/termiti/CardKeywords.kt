@@ -103,6 +103,8 @@ private fun CardEffect.spawnIds(): List<String> = when (this) {
     is CardEffect.AddCardsToDeck    -> listOf(cardId)
     is CardEffect.AddCardsToHand    -> listOf(cardId)
     is CardEffect.AddToOpponentDeck -> listOf(cardId)
+    is CardEffect.ExplodeCards      -> listOf(cardId)
+    is CardEffect.DecisionChooseEffect -> options.flatten().flatMap { it.spawnIds() }.distinct()
     is CardEffect.ConditionalEffect -> effect.spawnIds()
     is CardEffect.TrapOnDraw        -> effect.spawnIds()
     else                            -> emptyList()

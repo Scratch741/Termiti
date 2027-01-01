@@ -5,6 +5,9 @@ global.setTimeout=()=>0; global.clearTimeout=()=>{};
 // záznam her na disk se v simulaci vypíná
 const load0=Module._load;const quiet=new Proxy(function(){},{get:(t,k)=>k==='prototype'?{}:()=>{},construct:()=>new Proxy({},{get:()=>()=>{}})});
 Module._load=function(r,p,m){if(r==='./GameLogger')return{GameLogger:quiet,compactState:()=>null};return load0(r,p,m)};
+// Druhá fáze bossů v kampani (PlayerState.rise): místo pádu hradu boss vstane. Musí být před načtením GameSession.
+const ENG=require(GAME+'/engine.js'),win0=ENG.checkWin;
+ENG.checkWin=(a,b,ta,tb)=>{for(const p of[a,b])if(p.nextPhase&&p.castleHP<=0){const f=p.nextPhase;p.nextPhase=null;p.castleHP=f.castle;p.wallHP=Math.min(p.maxWall,Math.max(p.wallHP,f.wall||0));p.mines={...p.mines};for(const t in f.mines||{})p.mines[t]=(p.mines[t]||0)+f.mines[t];p.auras=p.auras.filter(x=>!ENG.CURSE_AURAS.has(x.kind))}return win0(a,b,ta,tb)};
 const G=require(GAME+'/GameSession.js');const GameSession=G.GameSession||G;
 const E=require(GAME+'/engine.js'),C=require(GAME+'/cards.js');const {generateResources}=E,{shuffle}=C;const {hide}=require('./known.js');
 class Sim extends GameSession{

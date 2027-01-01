@@ -35,6 +35,18 @@ class CampaignDataTest {
         }
     }
 
+    /** Každá stránka příběhu („||“ = další stránka se stejným obrazem) má text, který se dá přečíst najednou, a uzavřené uvozovky. */
+    @Test fun storyPagesAreShortAndQuoted() {
+        for (code in listOf("cs", "en")) { val o = lang(code).getJSONObject("campaignInterludes")
+            for (id in o.keys()) { val s = o.getJSONObject(id).getJSONArray("scene")
+                for (i in 0 until s.length()) for (p in s.getString(i).split("||")) {
+                    assertTrue("$code $id: ${p.length} znaků: $p", p.trim().length in 15..420)
+                    if (code == "cs") assertEquals("$id: uvozovky: $p", p.count { it == '„' }, p.count { it == '“' }) else assertEquals("$id: $p", 0, p.count { it == '"' } % 2)
+                }
+            }
+        }
+    }
+
     @Test fun `kazdy souper ma portret a texty`() {
         for (o in all) assertNotNull("${o.id}: portrét ${o.portrait}", avatarDrawableRes(o.portrait))
         for (code in listOf("cs", "en")) {

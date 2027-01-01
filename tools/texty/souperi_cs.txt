@@ -1,0 +1,225 @@
+@gob_scout
+Doupě hlídá goblin, který má na jedné noze tvoji botu a druhou má bosou. „Dál smí jen ten, kdo má boty,“ řekne s úšklebkem, „a ty žádné nemáš!“
+Hlídač zahodí botu i lucernu a uteče. „My nejsme zloději!“ volá za sebou. „My si věci jenom půjčujem! Druhou botu má král. A těm z vesnice radši nevěř!“
+@gob_looter
+Ve vraku tvé lodi sedí goblin a cpe si do pytle všechno, co najde. Na krku mu visí tvůj měšec, už prázdný. „To leželo na pláži, takže je to moje!“ brání se. Pak si všimne tvého pláště a oči se mu rozzáří.
+Lapka zahodí měšec a uteče i s hrncem na hlavě. „Mísu má náš král!“ křičí už z dálky. Na písku po něm zůstane pramínek temnoty, který se ti vsákne do dlaně, přímo do znamení. Vůbec to nebolí.
+@gob_bash
+Kolem Bashe hoří ohnivý kruh. Čekáš, že na tebe netvor zařve, ale on místo toho promluví: „Tak teď poslali tebe. A řekli ti aspoň proč?“
+„Thodos je celý prokletý, pamatuj na má slova,“ řekne Bash. Kletba z něj opadne a před tebou leží obyčejný člověk. Je mrtvý a vedle něj najdeš deník. Část temnoty se ti vsákne do dlaně, ale zbytek odletí zpátky k vesnici.
+@gob_guard
+Domobrana tě zastaví u brány, protože nikdo nečekal, že se z jeskyně vrátíš. „Bashův deník! Okamžitě ho vrať!“ vykřikne, když si všimne, co držíš v ruce. Nevrátíš ho, a tak na tebe zaútočí.
+„My za nic nemůžeme! Rozkazy dává Kněz!“ křičí Domobrana a utíká. Do přístavu se dostaneš jen přes vesnici. Je noc, ale nikdo tam nespí. Všichni stojí kolem studny, která svítí zeleně.
+@gob_king
+Goblin Král má na noze tvoji druhou botu a před ním stojí rituální mísa omotaná řetězy. „Botu ti klidně vrátím,“ zavrčí, „ale mísu ne! Do vesnice se už nesmí dostat!“
+„Vem si botu! Vem si korunu! Jen tu mísu ne!“ křičí král, když ji bereš. Proč mu tolik záleží zrovna na ní? Goblini rychle posbírají zlato a utečou a král běží bosky za nimi.
+@gob_priest
+„Touhle mísou jsem proklel Bashe,“ řekne Kněz s úsměvem. „Goblini se báli, že prokleju i je, a tak ji ukradli. A ty nám ji přineseš zpátky!“ Z mísy začne přetékat temnota. „Teď jsi na řadě ty.“
+„Sinister už o tobě ví,“ zašeptá Kněz. Mísa mu vypadne z rukou a rozbije se, studna zhasne a vesničané přestanou zpívat. Proti celé vesnici nemáš šanci, a tak radši jdeš do přístavu. Střepy mezitím seberou goblini.
+@swp_imp
+Les hoří strom po stromu, protože ho zapaluje Imp. V každé ruce má žhavý uhlík a vesele si píská. Nikdo ho nenutí, jen hrozně rád něco pálí. Člověka ale ještě nikdy nezapálil a právě si všiml tebe.
+Z Impa zbude jen hromádka popela, kterou druidi pečlivě smetou do pytlíku. Prý z ní uvaří lektvar proti démonům. Jak chutná, to ti radši neřeknou.
+@swp_necromancer
+„Hahahahaaaa!“ směje se Nekromancer nad otevřeným hrobem a snaží se probudit už pátého nebožtíka. První čtyři stojí za ním a dělají, že k němu nepatří.
+Nebožtíci si zase lehnou do hrobů. „Konečně klid,“ řekne jeden a přitáhne si hlínu až pod bradu. „Ještě kdyby dal pokoj ten král v katakombách,“ zívne druhý. „Taky nás budí každou noc.“
+@swp_damien
+„Damien byl druid jako my a půlku tohohle lesa zasadil sám,“ řeknou smutně druidi. „Po válce ho ale ovládla Sinisterova síla.“ Stromy, které kdysi zasadil, už Damien spálil. Zbytek lesa chce spálit, hned jak se zbaví tebe.
+Spálená tráva se začne zelenat. „Jak je to možné? Já mám přece moc od samotného Sinistera!“ nechápe Damien. Ta moc ho ale opouští a vsakuje se ti do dlaně. Pak pohladí první stéblo a hlas se mu změní. „Vždyť tenhle les jsem sázel já.“
+@swp_nightmare
+Druidi odjakživa brali sílu z Měsíční studny. S démony ale přišel Nightmare, usadil se v katakombách hned pod ní a tu sílu jim pije. „Měsíc ve studni je každou noc menší,“ řeknou druidi. „Až zmizí úplně, zemře i celý les.“
+„Ty si nepamatuješ ani vlastní jméno!“ zachroptí Nightmare a rozpustí se ve vodě. Měsíc ve studni je zase celý a stromy se zelenají. Druidi ti nabídnou, ať se napiješ, ale voda před tebou ucouvne. Bojí se temnoty, kterou máš v dlani.
+@swp_kukudrap
+Z hospody u lesa odešli dva muži s krásnou neznámou a už se nevrátili. Ta kráska byla ve skutečnosti Kukudráp. Z mužů je teď polévka a na dveřích po nich zůstaly jen klobouky. Kukudráp si tě prohlédne a přiloží pod kotel.
+„Z tebe by stejně byla mizerná polévka,“ hudruje Kukudráp. „Je v tobě samá temnota, kdo to má jíst?“ Oheň pod kotlem zhasne, kouzlo na dveřích povolí a ty můžeš jít dál.
+@swp_hrdlorez
+Hledáš cestu do katakomb za králem, který budí nebožtíky. Stačí ale jednou špatně odbočit a stojíš v tmavé chodbě plné háků a oprátek. „Useknu ti hlavu dřív, než řekneš švec!“ těší se Hrdlořez.
+„Švec!“ ozve se z kouta jeho poslední zajatec, pro jistotu až teď. Lucerna zhasne, ale ty i potmě všechno vidíš. Asi za to může temnota, která se ti po každém souboji vsakuje do dlaně.
+@swp_zombieking
+V katakombách pod lesem vládne Král zombií, který budí mrtvé a posílá je na druidy. Na zdi za ním je krví napsáno DIE KID, tedy „zemři, děcko“. „To platí pro každého, kdo sem vleze,“ zachraptí a vytáhne meč. „Až umřeš, budeš sloužit mně.“
+Král zombií i jeho strážci jsou poražení a druidi mají svůj les zpátky. Temnota poražených se ti vsákne do dlaně, ale kousek jí zase odletí pryč, stejně jako u Bashe. Jako by ji k sobě někdo volal.
+@mra_guardian
+Strážce hlídá Ledový orb tak dlouho, že na něm samotném narostl led. „Nikdo ho odsud neodnese,“ zaduní a postaví se ti do cesty. Řekneš mu, že bez orbu Mrazivého démona neporazíš, ale Strážce jen zavrtí hlavou.
+Vezmeš orb z podstavce. Celý je z ledu, a přesto tě hřeje do dlaně. „Na démona ti stačit nebude,“ zabručí Strážce ze země. „Kus své síly schoval u bratra Licha a kus u Ledové okultistky. Dokud je neporazíš, nemáš šanci.“
+@mra_duo
+Cestu k Lichovi hlídají Drtikloub a Kosťolam. První drtí soupeřům klouby holýma rukama, druhý láme kosti mečem a všechny je počítá. „Sto dvanáct. Nebo sto třináct? No vidíš, kvůli tobě musím začít znovu!“
+Oba se rozsypou na jednu hromadu a nikdo nepozná, která kost je čí. „Jedna,“ začne Kosťolam zase počítat. „Ta je moje!“ ohradí se Drtikloub.
+@mra_lich
+„Kor'tham herz ghar!!“ zařve Lich. Kolem něj stojí truhly plné zlata a jeden zmrzlý stromek v květináči. „To všechno mi dal můj bratr, Mrazivý démon,“ řekne. „Zlato je mi k ničemu a stromek mi tu hned první den zmrzl.“
+„Já tu sílu nikdy nechtěl. Bratr si ji u mě jenom schoval,“ vydechne Lich a modrý plamen na hlavě mu pohasne. Démonova síla se ti vsákne do dlaně. „Až bratra potkáš, neříkej mu, že ten stromek umřel.“
+@mra_occultist
+Pod obřím krystalem stojí kruh ledových sloupů a v každém je zamrzlý člověk. „Každá oběť dá mému pánovi sílu,“ řekne Okultistka a ukáže na prázdné místo v kruhu. Pak zvedne ruku a na botách se ti začne tvořit led.
+„Slíbil mi, že nikdy neroztaju,“ zašeptá Okultistka a dívá se, jak jí taje rukáv. Její kus démonovy síly se ti vsákne do dlaně a ledové sloupy začnou tát. V prvním z nich se někdo nadechne. Ten člověk ještě žije!
+@mra_demon
+„Jako jediný jsem dokázal zmrazit oheň!“ chlubí se Mrazivý démon a ukazuje ti zmrzlou poušť, oázu i karavanu. Pak se na tebe podívá a čeká, až taky zmrzneš. Nic se ale nestane, protože tě před jeho pohledem ochrání Ledový orb.
+Led po celé poušti popraská a vysype se z něj písek. „Bratr žádné zlato nechtěl,“ zabublá smutně Mrazivý démon, zatímco taje. „Měl radost jen z toho stromku a já mu ho zmrazil.“ Zima skončila a cesta do Dominoru je volná.
+@dwf_obsidian
+„Losh'noh lok'tan!“ zaduní pod dolem. Obsidián tu tisíce let hlídá prastaré ruiny. Teď mu do nich havíři prokopali díru a pověsili si na něj kabáty, takže má opravdu špatnou náladu. A první na ráně jsi ty.
+Obsidián se rozpadne na kamenné kvádry, ale do dlaně se ti tentokrát nevsákne nic. Nebyl zlý, jen hlídal svoje ruiny. Havíři si vezmou kabáty a pustí tě dál. „Schody k Prorokovi jsou až za zlatým dolem,“ poradí ti Horník, „jenže ten nám zabrali orkové.“
+@dwf_orcs
+Orkové zabrali Dominoru zlatý důl, ale se zlatem si nevědí rady. „Důl je náš!“ zařve Vůdce orků. Pak si trochu postěžuje: „Jenom nám nikdo neřekl, že je pod zemí taková tma!“
+„Stejně jsme tu být nechtěli, zahnali nás sem démoni,“ zabručí Vůdce a balí tábor. Zlato nechá ležet. „Je moc těžké a nedá se jíst.“ Za dolem vedou k Prorokovi schody, celé od pavučin.
+@dwf_lycosa
+V jeskyni před schody číhá Lycosa, pavouk velký jako vůz. Stačí zavadit o jedinou pavučinu a celá síť se zachvěje. Lycosa vyleze ze tmy a hladově cvakne kusadly.
+Pavučiny popraskají a ze stropu spadnou přilby, štíty a boty dominorské hlídky, kterou Lycosa snědla. Schody k Prorokovi jsou konečně volné. Ty ale radši jdeš nahoru po špičkách. Co kdyby tu měla příbuzné?
+@dwf_ironclad
+Cestou k Prorokovi dojdeš do tiché síně, kam lidé chodili v klidu přemýšlet. Teď tu sedí Ocelák, celý hoří a nikoho jiného sem nepustí. „Prosím, vyžeň ho,“ vzkazuje ti Prorok. „Bez klidu a ticha žádnou vizi neuvidím.“
+Ocelák vychladne a ve skále je konečně ticho. Na schodech už čeká posel. „Prorok ti děkuje a přijme tě. Hned měl vizi, jak k němu přicházíš.“ Posel se zarazí. „Jenom je divné, že tě v ní viděl dvakrát vedle sebe.“
+@dwf_hooded
+Prorok tě uvede do tranzu a ty vidíš celý svět v plamenech. „Takhle to skončí, jestli Sinister vyhraje,“ řekne. Vtom z kouře vyjde někdo ve stejném plášti, jako máš ty, a zaútočí na tebe.
+Pod kápí je tvoje vlastní tvář. „To není vize budoucnosti!“ vyhrkne Prorok a zbledne. „Ten oheň je tvoje vzpomínka!“ V kouři se ukáže další obraz, ale Prorok ho rychle zakryje dlaní. „Tenhle ti zatím ukázat nemůžu.“ Vzadu vstane z lavice starý muž s korunou, který vás celou dobu mlčky poslouchal.
+@dra_werewolf
+Mágové vlkodlaka zavřeli do podzemí a tři sta let ho drželi na řetězu. Když praskla pečeť, řetěz přetrhl a od té doby loví každého, kdo sleze do pukliny. Teď zavětří, skrčí se a skočí po tobě.
+Vlkodlak se zhroutí a jeho smečka uteče hlouběji do podzemí. Lidé z Draunnu se už nemusí bát, že jim v noci vleze do města. Chodba před tebou vede ke staré pečeti.
+@dra_tainted
+Pečetník tu hlídá pečeť už stovky let, protože mu to staří mágové přikázali. Mágové jsou dávno mrtví, on taky a pečeť je rozlomená. Rozkaz mu ale nikdo nezrušil, a tak hlídá dál. „Kdo nezná heslo, zemře,“ zachroptí a namíří na tebe meč.
+„Netvoři tu pečeť nerozlomili,“ zachroptí Pečetník. „Udělal to někdo zvenku. Neměl žádné nářadí a neřekl žádné kouzlo, jenom na ni položil ruku.“
+@dra_hellscream
+Skalořev dokáže řevem drtit skály, a proto mu mágové nasadili kamennou masku se zaklínadly. Když praskla pečeť, praskla i maska. Skalořev zařval, země se zatřásla a za Draunnem se otevřela puklina. Teď se nadechuje znovu.
+Skalořev se zhroutí, země se přestane třást a Draunn je v bezpečí. V podzemí je najednou takové ticho, že zdálky uslyšíš chrápání.
+@dra_demor
+Demor je nejstarší z netvorů pod Draunnem a utéct nikdy nechtěl. Má tu horu zlata, dva vlky a hlavně klid. Jenže před pár dny ho někdo vzbudil, a sotva znovu usne, přijdeš ty.
+„Nech mě spát,“ zabručí Demor a lehne si zpátky na zlato. „Před tebou tu byl ještě někdo, ale bojovat nechtěl. Jenom rozlomil pečeť, pustil nás ven a šel dál.“ V Draunnu je zase klid a ty můžeš pokračovat do Drakharu.
+@cit_apprentice
+Portál do pekla není větší než dveře od skříně, ale vysává z lidí život. Z učně zbyly za jedinou noc jen kosti, a přesto portál odmítá zavřít. „Nejdřív ať mi vrátí aspoň kůži!“
+Portál sáhne i po tobě, ale nic se ti nestane, protože tě chrání Tarkanovo znamení v dlani. „Ze mě vysál všechno, proč z tebe ne?“ diví se učeň. Radši ti dá starý sešit, podle kterého portál otevřel. Na deskách je jediné písmeno: S.
+@cit_spectral
+Spektrál učí i po smrti a třídu má plnou kostlivců. Zeptal se zrovna tebe a ty odpověď neznáš. „Hahaha, teď uvidíš, jak umím vyvolávat!“ zvolá a kostlivci vstanou z lavic.
+Zazvoní a kostlivci jdou na přestávku. Spektrál najde ve třídní knize staré jméno. „Sešit s písmenem S patřil Sinisterovi, mému nejlepšímu žákovi. V noci ale kouzlil, jako by ho ovládal někdo jiný. Ráno si pak přečetl, co napsal, a sám se toho bál.“
+@cit_deathbringer
+„Smrt si dojde pro každého dřív nebo později!“ volá Smrtonoš z kabinetu. Umírání vyřizuje jako na úřadě, pěkně jednoho po druhém. „Další!“ A další jsi ty.
+„Tak tedy později,“ uzná Smrtonoš a přepíše ti datum smrti. Když se ho zeptáš na Sinistera, zalistuje v kartotéce. „Ten už měl být dávno mrtvý, ale nedostavil se. Když tu studoval, chodil v noci dolů za zamčené dveře. Hlídají se dodnes.“
+@cit_guardian
+„Tuto budovu budu bránit do posledního dechu!“ prohlásí Strážce. Stojí před zamčenými dveřmi, za které v noci chodil Sinister. „Nehlídám je proto, aby nikdo nešel dovnitř,“ dodá tišeji, „ale aby nic nevylezlo ven.“
+Strážce ti s úlevou podá klíč. Za dveřmi čekáš příšeru, ale je tam jen začouzená cvičebna a lavice s vyrytými písmeny T a S. „Přes den tu Sinister cvičil kouzla s bratrem Tarkanem,“ řekne Strážce. „V noci sem ale začal chodit sám a od té doby se ho všichni báli.“
+@cit_shadow
+Žádný věšák to není. Za zády se ti zvedne černý přízrak a natáhne po tobě drápy. „Dotknuuu se tě a pocítíš smrt!“ zasyčí Stín zla. Nejde mu ale o tebe, chce Sinisterův sešit, který ti kouká z pláště.
+„Paneee… sešit nemááám,“ zašeptá Stín a rozplyne se. Kdo ho sem asi poslal? Na první stránce sešitu je kouzlo MALÉ DVEŘE, kterým učeň otevřel malý portál do pekla. Na druhé je kouzlo VELKÉ DVEŘE. Takovým portálem by prošla celá pekelná armáda.
+@cit_efreet
+„Trochu ti tu zatopím, hahááá!“ volá Efrít. Přišel portálem z pekla a hraje si tu na knihovníka. Jenže je celý z ohně, takže co si přečte, to shoří.
+Z celé knihovny zbyl jediný list, starý vzkaz od Tarkana pro bratra Sinistera: „Tvoji moc nejde zničit, jde ji jen přelít do někoho, kdo ji unese. Vzal bych si ji místo tebe, bratře, ale já ji neunesu.“ Přes Tarkanův podpis je razítko: VYLOUČEN.
+@cit_phantom
+„Tvá duše poslouží peklu!“ kvílí Přízrak. Na školním dvoře má nastoupenou armádu kostlivců, která se má velkým portálem spojit se zbytkem pekla a zaútočit na Dominor. Jeden kostlivec v řadě ale chybí a Přízrak chce na jeho místo tebe.
+Kostlivci zůstanou bez velitele, a tak se prostě rozejdou. Jeden ti zasalutuje a palcem ukáže zpátky do školy. U učňova portálu tam čeká ten, kdo chce otevřít velký.
+@cit_lord
+„Živým je zde vstup zakázán a porušení tohoto pravidla se trestá smrtí!“ Stínový Lord přišel učňovým portálem z pekla a poslouchají ho všechny stíny, i Stín zla byl jeho sluha. „Dej mi ten sešit! Otevřu velký portál a pustím sem celé peklo.“
+Stínový Lord se rozplyne i se všemi stíny. Učňův portál podle sešitu radši zavřeš, aby jím nechodily příšery, a stránky s oběma kouzly spálíš. „Jinou cestu do pekla znááá král země Guardshire, *škyt*,“ volá venku Catcher a mává džbánem. „Nejdřív ale chce, ať někdo vyčistí Komnaty zla. Tam Sinistera přestěhovali, když se ho tu začali bát.“
+@kom_silvos
+„Sinister brzy vyhladí každého na tomto zatraceném světě!“ salutuje Silvos. Princ Sinister ho sešil z kusů a ušil mu i kabát. Obojí je pěkně křivé, protože šít se princ teprve učil.
+„Nevíš, s čím si vůbec zahráváš!“ vykřikne Silvos a rozpadne se na kusy. V kapse má lístek, který napsal princ: SILVOS. MŮJ PRVNÍ KAMARÁD, CO SE NEROZPADL.
+@kom_yavimaya
+„Ty… zem'rit!“ slabikuje Yavimaya. Princ neměl s kým si povídat, a tak složil kostru a začal ji učit mluvit. Stihl ji ale naučit jen pár slov.
+„Ty… zůs'tat?“ zeptá se Yavimaya, než se rozsype. Tohle slovo ji princ neučil, jen ho od něj často slýchala, protože tu nechtěl být sám.
+@kom_viper
+Na kleci visí obrázek hada, ale uvnitř sedí pavouk velký jako kůň. Princ chtěl za kamaráda hada, žádného ale nesehnal, a tak přišil hadí ocas pavoukovi. Povedlo se mu to až na sedmý pokus. Viper se moc snaží a zasyčí, jak nejlíp umí.
+Viper se naposledy zkusí stočit do klubíčka jako opravdový had. S osmi nohama to sice nejde, ale skoro se mu to povedlo.
+@kom_orochi
+Jeden kamarád princi nestačil, a tak dal Orochimu rovnou tři hlavy. Ty se ale pořád hádají. Teď zrovna o to, která na tebe zaútočí první.
+Hlavy se rozkutálí každá do jiného kouta. „Ve dne si s námi princ hrál,“ řekne první. „V noci nás ale nepoznával,“ řekne druhá. „A oči mu svítily zeleně,“ dodá třetí. Poprvé se na něčem shodly.
+@kom_seth
+Na konci chodby stojí prázdné křeslo, které hlídá Seth. Pod pláštěm má klíč od všech klecí. „Princ Sinister řekl, že se hned vrátí,“ oznámí ti. „Pak ho odvedli čtyři mágové, ale on se vrátí. A do té doby si tu nikdo nesedne!“
+Seth padne a klíč cinkne o dlažbu. Čekal tu celé roky, ale princ se pro něj nikdy nevrátil. „Vyřiď mu,“ zašeptá, „že jsem se ani nehnul.“
+@drg_infernal
+„To je Infernal,“ šeptá Rahovarth. „Moc nepřemýšlí, ale rány má pořádné. Kdyby se ptal, já tu nejsem.“ A schová se za kámen. „Za pekelníky a Sinistera!“ zařve Infernal, až se celý most zachvěje.
+Zpoza kamene se ozve potlesk. „Já bych to nezvládl,“ řekne Rahovarth uznale. Pak se dívá, jak se ti Infernalova temnota vsakuje do dlaně. „Nebolí to?“ zeptá se starostlivě. Nebolí, jen cítíš, že máš víc síly.
+@drg_soulreaper
+Soulreaper dojí poslední duši a otočí se k tobě. „Tvá duše je slabá, pochutnám si na ní!“ Ucítíš, jak ti kousek duše vytáhl z těla. Musíš ho porazit dřív, než ji sní celou.
+Kousek duše se ti vrátí zpátky. „Vždyť v ní chybí skoro všechny vzpomínky! Kdo ti je vzal?“ zachroptí Soulreaper a rozpadne se na prach. Rahovarth utrhne pekelné ovoce a dá ti větší půlku, ale svou ani nedojí. „Mám odjakživa větší oči než žaludek,“ přizná.
+@drg_abaddon
+Abaddon nemá rád překvapení. Celou krajinu před sopkou proto nechal spálit, aby se v ní nikdo neschoval, a tebe tak vidí už z dálky. „Uděláme krátký proces!“ zavolá.
+„Se Sinisterem jsme byli kamarádi už jako kluci,“ řekne tiše Rahovarth, když jdete přes spálenou pláň. „Kradli jsme spolu jablka. On je pak chodil vracet, já ne. Když propadl temné magii, nechal jsem ho v tom samotného.“ Sáhne si na rohy. „On ale na mě nezapomněl. Udělal ze mě démona a myslel, že mi tím dělá radost.“
+@drg_laciel
+Laciel stvořil démony, aby trestali zlé lidi. Dnes už trestají každého a Laciel vyrábí další a další. Kdysi spolu s Baalem osvobodil Sinistera a zabil tři mágy. „Z tebe bude taky pěkný démon,“ řekne a natáhne po tobě všechny čtyři ruce.
+„Nebyli jsme vždycky zlí,“ vydechne Laciel a dívá se na své prázdné ruce. „Trestali jsme jen zlé lidi. Bylo jich ale tolik, že už jsme v nikom neviděli čistou duši.“
+@drg_baal
+„Peníze nechci, stačí mi kapka krve,“ řekne s úsměvem obchodník u cesty, ale jeho stínu narostou rohy. Je to démon Baal! „Sinister zdědil moc po matce, a tak jsem si vybral jeho. Když byl malý, udělal jsem z kapky jeho krve pečeť a tou ho od té doby ovládám. S jeho mocí uděláme peklo z celého světa a zlo zmizí navždy!“
+„Sinister mě oživí a pak si to s tebou vyřídím!“ sípe Baal. „Moje pečeť ho bude ovládat i po mé smrti!“ Ohlédneš se na Rahovartha, jestli je to pravda. „Baal je podvodník, ten ti napovídá cokoli,“ řekne Rahovarth a mávne rukou. „Pojď, Flamewaker čeká.“
+@drg_flamewaker
+Vejdeš do sopky a z lávy se před tebou zvedne Flamewaker. „Ty jsi tak pošetilý plamínek,“ zahřmí. „Mám Sinisterovu sílu, poznáš, co je to bolest a utrpení!“ Sinister mu svěřil velkou část své moci. Když ho porazíš, bude tvoje.
+„Sinistře, pomoz mi!“ volá Flamewaker. „Ty slabochu!“ zahřmí z hlubin Sinisterův hlas. „Dal jsem ti svou sílu a ty si ji necháš vzít?!“ Flamewaker se potopí do lávy a všechna jeho síla ti vteče do dlaně. „Tolik moci, a do tebe se vešla celá!“ žasne Rahovarth. „Teď už máš proti Sinisterovi šanci.“
+@geh_plaguemaster
+Brána tě pustila, ale za ní stojí vrátný. Plaguemaster si tě změří od hlavy k patě a zvedne sekeru. „Tady mohou být pouze pekelníci!“ Že tě láva nespálila, ho nezajímá.
+Plaguemaster klesne na koleno mezi své krysy. Celý život roznáší mor a dneska je poprvé špatně jemu.
+@geh_hollow
+Další stráž je zlatá zbroj, která chodí sama. Hollow se hrdě bije do hrudi, až to duní jako prázdný sud. „Vysaju ti veškerou sílu!“
+Zbroj se rozsype po podlaze. „Vysaju ti veškerou sílu…“ vyhrožuje dál prázdná helma, ale ty ji překročíš a jdeš dál.
+@geh_corpsemaker
+Corpsemaker sešívá z mrtvol obrovské zrůdy. „Hahaha, budeme si hrát!“ zavolá a zrůdy se začnou zvedat. „Trochu ti pomohu! Ash'tor in'ferno!“ křikne shora Rahovarth a půlka zrůd vzplane. „Rahovarthe! Ty kryso! Za tohle zaplatíš!“ zařve Corpsemaker.
+Bez Corpsemakera se zrůdy zastaví, stehy se jim rozpářou a mrtví mají konečně klid. Jejich temnota se ti vsákne do dlaně a je jí tolik, že ti kolem nohou vyroste pár střípků černého krystalu. To se ti ještě nikdy nestalo.
+@geh_eternal
+Eternal stojí na stráži od prvního dne pekla. Kdo ho přišel vystřídat, ten teď leží pod ním. A Eternal si myslí, že ho jdeš vystřídat i ty.
+„Věčnost,“ vydechne Eternal, „jsem si představoval delší.“
+@geh_deathhand
+Rytíř Deathhand chtěl být silnější, a tak si nechal vyměnit pravou ruku za prokletou. Od té doby se každý, koho se jí dotkne, rozpadne na popel, dokonce i jeho vlastní vojáci. „Pojď blíž,“ řekne a natáhne ruku po tobě.
+„Rahovarth je pitomec, přidal se na stranu poražených,“ hlesne Deathhand. „Můj bratr… mě pomstí… Blackhand…“ Prokletá ruka se obrátí proti němu a promění ho v popel. Zůstane po něm jen železná rukavice, kterou si vezmeš s sebou.
+@geh_blackhand
+Blackhand u tebe uvidí železnou rukavici a hned ji pozná. „Ta je mého bratra,“ řekne tiše, vezme ti ji a dlouho ji drží. Pak mu v černé ruce vzplane fialový oheň. „Když tě nezabiju já, tak Sinister!“
+Blackhand padne a ještě jednou sáhne po bratrově rukavici. „Rahovarthe, ty zrádce, věřil jsem ti!“ zahřmí za dveřmi Sinister. „Musíš ho zabít, jinak svět skončí!“ zavolá shora Rahovarth, poprvé bez úsměvu. „A já se nikdy nestanu znovu člověkem.“
+@geh_sinister
+Držíš Tarkanův lávový orb a nahlas čteš Dražin dopis: „Bratře, vím, že to nejsi ty.“ Zelené oči pohasnou. „Drago?“ zašeptá Sinister, ale pak se mu oči znovu rozsvítí. „Rahovarth mě zradil… Pekelné nestvůry, bojujte za mě!“ Duchové Deathhanda a Blackhanda se pohnou proti tobě.
+„To není možné…“ zašeptá Sinister a klesne zpátky na trůn. „Jsem přece všemocný…“
+@kan_shooter
+Část Sinisterovy moci protekla z kanálů až do starého dolu, který kdysi zasypali i se vším, co v něm bylo. Teď tam něco zeleně svítí. „Nyní umím věci, o kterých se mi jen zdálo!“ volá Jeskynní střelec a první šíp pošle do stropu.
+Ze střelce vyteče Sinisterova moc jako zelené světlo. Nastavíš dlaň, ale světlo ji poprvé obteče a spěchá dál do dolu, jako by ho k sobě někdo přitahoval. Jdeš za ním.
+@kan_monster
+Zelené světlo tě dovede k posteli, ve které leží Jeskynní netvor. Po letech konečně usnul, ale tvoje kroky ho vzbudí. „Měli jste nás tu nechat zasypané! Teď zemřeš!“
+„Naší smrtí nic nevyřešíš,“ zachrčí netvor a položí hlavu zpátky na polštář. Zhasneš mu svíčky, ať má klid. Zelené světlo z něj teče dál do dolu, kde v dálce svítí další svíčky. Někdo tam je.
+@kan_occultist
+Svíčky patří Okultistce, která káže lebkám na zemi. „Mám část síly padlého Sinistera, a to jen díky tobě!“ Olízne prst a otočí stránku v knize. „Proklínám tě!“
+„Akorát tím posílíš nového Temného pána,“ procedí Okultistka. „Sbírá všechno, co po Sinisterovi zbylo, a vzadu ve štole k jednomu z nás i mluví.“ Pak ztiší hlas. „A co když zabiješ i jeho? Kam ta moc půjde potom?“ Na to odpověď nemáš.
+@kan_servant
+Tohle je ten, ke kterému nový Temný pán mluví. „Temná energie mi proudí v žilách a ty zažiješ neskutečné utrpení!“ křičí Služebník. Pak se zaposlouchá do zdi a přikývne. „Můj pán se ptá, jestli tě ta temnota v dlani nebolí.“
+„Můj pán má z tebe radost,“ vydechne Služebník. „Prý máš hlavně pořádně jíst.“ Opře se o zeď a ta se pod ním zřítí. Za ní je městská stoka, kam zelené světlo teče dál.
+@kan_rotter
+Zelené světlo teče dál stokou, ale v cestě stojí Hnilák. Tři dny si ve zdi boural díru ven. Pak zjistil, že venku je světlo, a začal ji zase zazdívat. Čistič kanálů ti na něj posvítí lampou, ale blíž nejde.
+Hnilák se rozsype a cesta je volná. Vedle díry je do zdi vypálený otisk dlaně s dlouhými prsty a drápy, jehož okraje ještě žhnou. Stejný otisk byl na pečeti v Draunnu, odkud někdo pustil netvory.
+@kan_sabatha
+Sabatha tu zakázanou drogu prodává dál. Teď ji nabírá přímo ze stoky, kde se smíchala se Sinisterovou mocí. „Síla. Zuřivost. A tahle je bez záruky,“ říká a ukazuje na lahvičky. Tu poslední podá tobě, a když si ji nevezmeš, urazí se.
+Lahvičky popraskají a Sinisterova moc z nich se ti ovine kolem prstů. Chvilku se tě nechce pustit, ale pak uletí do tunelu. „Můj nejlepší zákazník nosí kápi jako ty,“ hlesne Sabatha. „Kupuje celé bedny, prý pro svého pána.“
+@kan_astaroth
+Astaroth pije Sinisterovu moc rovnou ze stoky a pořád nemá dost. „Jsem pánem těchto kanálů! Zemřeš stejně jako každý jiný před tebou a staneš se mou loutkou!“
+„Pil jsem, dokud se do mě vešlo,“ vydechne Astaroth a zbroj na něm praská. „Nový Temný pán ji pije taky. Jestli nesnese víc než já, dopadne stejně.“ Zelené světlo z něj odteče další dírou ve zdi a ty jdeš za ním.
+@kan_shadowsoul
+Zelené světlo tě dovede do jeskyně za městem, kde Shadowsoul bere lidem z Kerningu duše a jejich tváře si věší na zeď. „Ve stínech nacházím sílu!“ zasyčí. Na zdi má ještě místo pro tu tvoji.
+„Tak si tu tvář nech,“ zasípe Shadowsoul a rozplyne se. Zelené světlo zmizí ve skále, kam za ním nemůžeš. U stěny ale stojí prázdné bedny od Sabathy a od nich vedou stopy bot zpátky do města. Zákazník v kápi je v Kerningu.
+@kan_kasadya
+Dusot kopyt tě dovede do jeskyně za městem, kde čeká Kasadya na hořícím koni. „Cítím tu temnou energii všude kolem sebe! Sloužím jedině Temnému pánu!“ zavolá a dívá se na tvou dlaň. Nemyslí tím mrtvého Sinistera, ale toho nového.
+„Můj pán říkal, že to dokážeš,“ řekne Kasadya skoro s úctou. „Tady je ta moc, kterou ti slíbil.“ Temnota z ní se ti vsákne do dlaně. „Čeká na tebe v Síni smrti. Pronajal si ji ve Windfallu, tak se ptej tam.“
+@exa_banshee
+Jsou tu dva velké hroby, do kterých lidé pohřbívali oběti moru, dokud sami neumřeli. Nad nimi krouží Banshee. „Tik, tak. Čas nadešel, smrt už si jde pro tebe!“ volá.
+„Smrt je jen konec tvého utrpení,“ řekne Banshee tiše. Na kostnatém prstě má snubní prsten, protože tu kdysi žila jako všichni ostatní. Teď už nemusí nikoho oplakávat a může odpočívat s nimi.
+@exa_doomguard
+Na náměstí na tebe čeká pekelný voják v rudé ostnaté zbroji. „Tak přece se tu ještě někdo schovává!“ zasměje se Doomguard. „Prohledal jsem každý dům a nikoho živého jsem nenašel. Peklo je nepřemožitelné, hahahaha!“
+Doomguard padne. Na dveřích každého domu, kde hledal přeživší, je mečem vyrytý kříž a uvnitř jsou převrácené postele a vylomené podlahy. Nikoho ale nenašel, protože mor zabil celé město dřív než on.
+@exa_azazel
+Kolem hlavy ti prosviští šíp. „Nemůžeš zastavit pekelnou armádu!“ volá Azazel z okna cizího domu. Armáda ale odtáhla už před lety a nechala tu jen Doomguarda a jeho, aby dokončili pátrání po přeživších.
+„Nechť zhyne každý, kdo se postaví Sinisterovi!“ zašeptá Azazel, když mu dojdou šípy. Zevnitř do dveří vyryl čárku za každý den, co čekal, až se pro něj armáda vrátí. Zapomněli na něj.
+@exa_summoner
+„Jak pošetilé! Nevíš, s kým si zahráváš!“ varuje tě Summoner s konví v ruce. Uprostřed mrtvého města má krásnou zahradu, kterou zalévá temnotou z portálu. Místo zeleniny mu v ní rostou kostlivci.
+Zahrada zvadne, kostlivci se rozpadnou a temnota z ní se ti vsákne do dlaně. Byla to poslední temnota v Exatramu. Projdeš portálem zpátky a ten za tebou zhasne. Žádná příšera už jím nepřileze a mrtvé město má konečně klid.
+@sin_damned
+Za vraty sedí Zatracený, který tu kdysi porazil úplně všechny soupeře. Pohárů má plnou síň, ale slíbenou odměnu mu nikdo nepřinesl. Když tě uvidí, radostně k tobě natáhne ruce, protože si myslí, že mu ji konečně neseš.
+Zatracený padne a za ním se otevřou další vrata, ve kterých stojí hubený sluha s klíčem na krku. „Jmenuji se Morous,“ řekne omluvně. „Pojď dál. Můj pán už na tebe čeká.“
+@sin_nybras
+„Grrrrrrrrrrrrrrr.“ Chodbu z lebek hlídá Nybras a po ramenou mu běhají krysy. Mluvit neumí, jenom vrčí, ale Morous mu rozumí a všechno ti překládá: „Prý vítej. A prý tě teď zabije.“
+Nybras leží a mlčí. „Prý uteč, dokud to jde,“ překládá Morous dál. Chodba končí ve starém kostele, kde je místo lavic písek jako v aréně a kolem stojí klece. Z balkonu se dívají tři postavy a ta prostřední pomalu tleská. Přesně tohle tleskání znáš z Vševidoucího oka.
+@sin_agares
+„Vítej na mém oblíbeném místě,“ ozve se z balkonu. Je to ten temný hlas, který si odnesl Sinisterovu moc! „Je tu taková krásná, nasládlá vůně mrtvol… Agaresi, vylez ze své nory, máš tu člověka na hraní!“
+„Agares byl slaboch, zasloužil si zemřít,“ řekne temný hlas a v klidu si dolije pohár. „Sluho, otevři další bránu!“ Morous nejdřív odtáhne Agarese za nohu a pak odemkne další klec.
+@sin_zagan
+„Zagane, máš šanci vstoupit do mé Legie smrti. Zabij toho člověka!“ poručí temný hlas. Legie smrti je jeho vlastní vojsko a Zagan se do ní chce dostat za každou cenu. Přilbu má ale o dvě čísla větší, takže mu pořád padá do očí.
+„Ubožák. Myslel jsem si, že je v něm něco víc…“ povzdechne si hlas. Morous pověsí Zaganovu přilbu na zeď, kde jich visí už spousta, po každém uchazeči jedna. Zeptáš se ho, kolik lidí do Legie jeho pán vzal. Morous se ohlédne k balkonu. „Zatím nikoho,“ zašeptá.
+@sin_barbas
+Klece už jsou prázdné. „Zkusíme si to trochu okořenit! Barbasi, můj věrný bojovníku!“ zavolá temný hlas. Bojovník vedle něj vysune zpod pláště osm pavoučích nohou a sleze po stěně dolů.
+„To tu nemám jediného schopného bojovníka?!“ rozzlobí se hlas a hodí dolů pohár, který Morous chytí. Zjevně to není poprvé. Pár kapek ti dopadne na rukáv. Čekáš víno nebo krev, ale je to jen jablečný mošt.
+@sin_dagon
+„Dagone, tys mě nikdy nezklamal… ukonči to!“ přikáže temný hlas. Dagon je jeho poslední a nejlepší bojovník. Pomalu schází po schodech a neřekne ani slovo.
+„Tak i Dagon,“ povzdechne si hlas. „Byl jsem obklopen slabochy…“ Nezní to ale smutně, spíš spokojeně. Dagonova temnota se ti vsákne do dlaně a máš jí v sobě už tolik, že se ti písek pod nohama mění v černý krystal. Morous od tebe radši o krok ustoupí.
+@sin_sitri
+„Zábava nekončí! Pozval jsem k nám mocného Sitriho. Vyvolal jsem ho z jiné dimenze, aby mi pomohl ovládnout tento svět,“ zavolá temný hlas. Morous otevře poslední bránu a rychle se za ni schová.
+„Představení je u konce! Musím uznat, že to bylo zábavné. V mé Legii smrti by se pro tebe místo našlo,“ ozve se z balkonu a pán toho hlasu jde dolů za tebou. Morous ti potají odemkne vrata ven a kývne, ať utečeš. Jenže kdo by pak ten temný hlas zastavil? Zůstaneš.
+@sin_rahovarth
+„Chtěl jsem být zase člověkem. Jenže ta moc je lepší. Nabízím ti, co ti nikdo jiný nabídnout nemůže. Absolutní moc! Přidej se ke mně, na stranu vítězů. Rozhodnutí je na tobě, člověče!“ Rahovarth ti podává ruku. Stejně si podal ruku s Tarkanem, když mu lživě sliboval pomoc. Ty mu ruku nepodáš.
+Rahovarth ti chtěl všechnu temnotu vzít. Chytil tě za dlaň a temnota se do něj začala hrnout, jenže jí bylo moc a už tě nedokázal pustit. „Nevejde… se do mě,“ zachroptěl a celý popraskal. Na chvilku z něj byl zase obyčejný člověk, jak si kdysi přál, a pak se rozpadl na popel. Zbylo po něm jen nakousnuté jablko a jeho moc teď letí k obloze.
+@vyz_shadowbeast
+Tarkan držel portál zavřený holí, dokud mu stačily síly. „Ty už si mě nepamatuješ, ale já tebe ano,“ řekl ti, protože jako jediný se tě nebojí. „Otevřel jsem, co jsem neměl, a sám to nezastavím. Zbývá jediné… to monstrum zabít.“ A tak teď stojíš na druhé straně portálu, přímo před ním.
+„Shadowbeast nemůže umřít! Opět se vrátím ze země mrtvých, silnější a zuřivější!“ Zbude po něm jen náhrdelník, se kterým se vrátíš k Tarkanovi, a portál konečně zhasne. „Snad ho využiješ k dobrému,“ řekne Tarkan. Pak vysloví jméno, které ti nic neříká. „Je tvoje,“ řekne se smutným úsměvem. „Pamatuju si ho za tebe, jak jsem ti slíbil.“

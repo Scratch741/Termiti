@@ -374,6 +374,7 @@ fun aiChooseAction(
         // kartu za 20 nikdy nezahrála a v plné ruce ji zahodila jako první.
         is CardEffect.AddCardsToDeck      -> if (fx.cardId in RITUAL_STAGE_IDS) 20 else 4
         is CardEffect.AddToOpponentDeck   -> fx.count * 5  // 3× Bomba = potenciál 15 dmg na hrad
+        is CardEffect.ExplodeCards        -> fx.count(opponent).let { if (it == 0) -8 else it * 7 }
         is CardEffect.TrapOnDraw          -> 0  // pasca se nehraje přímo
         is CardEffect.DrawCard            -> {
             // Líznout kartu má smysl jen pokud je v ruce místo;
@@ -529,6 +530,9 @@ fun aiChooseAction(
                     castleDmg      += fx.amount
                     selfCastleGain += fx.amount
                 }
+                is CardEffect.ExplodeCards        -> castleDmg += fx.count(opponent) * fx.castle
+                is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, opponent))
+                    ?.filterIsInstance<CardEffect.ExplodeCards>()?.forEach { processEffect(it) }
                 is CardEffect.BuildCastle         -> if (fx.amount > 0) selfCastleGain += fx.amount
                 is CardEffect.XScaledBuildCastle  -> selfCastleGain += xVal / fx.divisor
                 is CardEffect.ConditionalEffect   ->

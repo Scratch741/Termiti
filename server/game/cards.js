@@ -24,6 +24,7 @@ const bn = (n=1)    => ({ type:'BurnCard',           count:n });
 const ad = (id,n)   => ({ type:'AddCardsToDeck',     cardId:id, count:n });
 const bca= (id,n)   => ({ type:'BoostCardAttack',    cardId:id, amount:n });
 const aod= (id,n)   => ({ type:'AddToOpponentDeck',  cardId:id, count:n });
+const exc= (id,c,w) => ({ type:'ExplodeCards',       cardId:id, castle:c, wall:w });   // Krysař: každá karta [id] v soupeřově ruce a balíčku zmizí a ubere mu hrad a hradby
 const tod= (e)      => ({ type:'TrapOnDraw',          effect:e });
 const dc = (n=1)    => ({ type:'DrawCard',           count:n });
 const dbb= (n=1)    => ({ type:'DrawBoth',           count:n });
@@ -432,6 +433,7 @@ const RAW = [
   ['198','Obří pavouk',    4,'ATTACK',0,[ap(9), cd(oCu(), ap(7))], 'EPIC', false, undefined, false, [rcc(1,false)]],
   ['199','Pavoučí síť',    2,'ATTACK',0,[ap(4), aura('WEB',2,1,true)], 'EPIC'],
   ['200','Poslední svého rodu', 8,'STONES',0,[cd(uDk(), rcw())], 'LEGENDARY'],
+  ['201','Krysař',         8,'CHAOS', 0,[dce([exc('134',4,4)], [aod('134',5)])], 'LEGENDARY'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
   // Karty jen pro bosse kampaně (isPlaceholder: nejsou ve sbírce, náhodných balíčcích ani nabídkách; v souboji je hráč může ukrást či zkopírovat)
   ['B01','Ohnivý kruh',4,'STONES',0,[bw(9), aura('CAMP',2,3)], 'EPIC', false, 0, true],

@@ -28,6 +28,7 @@ const bn = (n=1)    => ({ type:'BurnCard',           count:n });
 const ad = (id,n)   => ({ type:'AddCardsToDeck',     cardId:id, count:n });
 const bca= (id,n)   => ({ type:'BoostCardAttack',    cardId:id, amount:n });
 const aod= (id,n)   => ({ type:'AddToOpponentDeck',  cardId:id, count:n });
+const exc= (id,c,w) => ({ type:'ExplodeCards',       cardId:id, castle:c, wall:w });   // Krysař: každá karta [id] v soupeřově ruce a balíčku zmizí a ubere mu hrad a hradby
 const tod= (e)      => ({ type:'TrapOnDraw',          effect:e });
 const dc = (n=1)    => ({ type:'DrawCard',           count:n });
 const dbb= (n=1)    => ({ type:'DrawBoth',           count:n });
@@ -436,6 +437,7 @@ const RAW = [
   ['198','Obří pavouk',    4,'ATTACK',0,[ap(9), cd(oCu(), ap(7))], 'EPIC', false, undefined, false, [rcc(1,false)]],
   ['199','Pavoučí síť',    2,'ATTACK',0,[ap(4), aura('WEB',2,1,true)], 'EPIC'],
   ['200','Poslední svého rodu', 8,'STONES',0,[cd(uDk(), rcw())], 'LEGENDARY'],
+  ['201','Krysař',         8,'CHAOS', 0,[dce([exc('134',4,4)], [aod('134',5)])], 'LEGENDARY'],
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
   // Karty jen pro bosse kampaně (isPlaceholder: nejsou ve sbírce, náhodných balíčcích ani nabídkách; v souboji je hráč může ukrást či zkopírovat)
   ['B01','Ohnivý kruh',4,'STONES',0,[bw(9), aura('CAMP',2,3)], 'EPIC', false, 0, true],
@@ -1050,6 +1052,9 @@ function checkCondition(cond, player, opponent) {
   }
 }
 
+/** Krysař: kolik karet [cardId] má hráč v ruce a v lízacím balíčku. */
+function explodeCount(p, cardId) { return [...p.hand, ...p.deck].filter(c => (c.baseId || c.id) === cardId).length; }
+
 // ── applyEffects ──────────────────────────────────────────────────────────────
 
 /**
@@ -1224,6 +1229,17 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
           }
           shuffle(opponent.deck);
         }
+        break;
+      }
+
+      // Krysař: karty [cardId] v soupeřově ruce a lízacím balíčku vybuchnou – zmizí a každá ubere hrad i hradby
+      case 'ExplodeCards': {
+        const n = explodeCount(opponent, fx.cardId);
+        const keep = c => (c.baseId || c.id) !== fx.cardId;
+        opponent.hand = opponent.hand.filter(keep);
+        opponent.deck = opponent.deck.filter(keep);
+        opponent.castleHP -= n * fx.castle;
+        opponent.wallHP = Math.max(0, opponent.wallHP - n * fx.wall);
         break;
       }
 
@@ -1676,7 +1692,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, attackBonus, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  explodeCount, isWarded, addAura, attackBonus, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, isAuraCard, curseCardPool, castChoices, castChosenAura,
   checkCondition, isUniqueDeck, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,
@@ -1697,7 +1713,7 @@ const {
   createPlayerState, generateResources, drawCards, perCardGains, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, addAura, isAuraCard, curseCardPool, castChoices, castChosenAura,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
-  transformShapeShifters, checkCondition, isUniqueDeck, attackBonus
+  transformShapeShifters, checkCondition, isUniqueDeck, attackBonus, explodeCount,
 } = require('./engine');
 
 /** Síla aur podle druhu (kola a hodnota) – pro porovnání před kartou a po ní. */
@@ -1903,6 +1919,9 @@ function takeCard(state, card) {
   (state.hand.length < (state.maxHandSize || 7) ? state.hand : state.discardPile).push(card);
 }
 
+// Zprávy v zápase: počet v seznamu, rozestup a nejvyšší počet za minutu (stejně v OnlineLobbyViewModel.kt)
+const EMOTES = 6, EMOTE_GAP_MS = 5_000, EMOTE_MAX = 3, EMOTE_WINDOW_MS = 60_000;
+
 class GameSession {
 
   /**
@@ -1924,6 +1943,7 @@ class GameSession {
     this.gameId = gameId;
     this.onEnd  = onEnd;
     this.mode   = mode;   // 'normal' | 'super_random'
+    this.friendly = false;   // výzva mezi přáteli: bez ratingu (nastaví server.js)
 
     this.ws        = { A: wsA,       B: wsB       };
     this.name      = { A: nameA,     B: nameB     };
@@ -1974,6 +1994,7 @@ class GameSession {
     this.timebank          = { A: TIMEBANK_SECONDS, B: TIMEBANK_SECONDS };
     this.turnStartedAt     = 0;   // kdy začal aktuální tah (fáze 1)
     this.timebankStartedAt = null; // null = ve fázi tahu; timestamp = ve fázi timebanku
+    this.emotes            = { A: [], B: [] };   // časy poslaných zpráv (limit proti spamu)
     this.handFocus         = { A: { idx: -1 }, B: { idx: -1 } }; // karta v ruce, které se hráč dotýká (pořadí)
     this.turnPaused        = false; // nový tah čeká na TURN_READY (odpočet stojí)
     this._readyTimer       = null;
@@ -2415,6 +2436,7 @@ class GameSession {
         rarity:       c.rarity,
         costModifier: c.costModifier || 0,
         ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {}),
+        ...(c.explodes != null ? { explodes: c.explodes } : {}),
         ...(c.auraAmount != null ? { auraAmount: c.auraAmount } : {})
       })),
       timeoutMs
@@ -2455,6 +2477,8 @@ class GameSession {
       this._setHandFocus(side, this.state[side].hand.findIndex(c => c.id === data.cardId), data.mode);
       return;
     }
+    // Předem daná zpráva soupeři; taky není tah
+    if (action === 'EMOTE') { this._emote(side, data.id); return; }
     this.missedTurns[side] = 0;   // zase hraje
     // Hráč hraje dřív, než nahlásil připravenost → odpočet začíná teď
     if (this.turnPaused && side === this.activeSide) this._turnReady(side);
@@ -2514,6 +2538,15 @@ class GameSession {
     if (cur.idx === idx && (idx < 0 || cur.mode === m)) return;
     this.handFocus[side] = { idx, mode: m };
     this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_FOCUS', idx, mode: m });
+  }
+
+  /** Zpráva z pevného seznamu (jen číslo, text má klient). Častější, než dovolují limity, se zahodí. */
+  _emote(side, id) {
+    if (!Number.isInteger(id) || id < 0 || id >= EMOTES) return;
+    const now = Date.now(), sent = this.emotes[side] = this.emotes[side].filter(t => now - t < EMOTE_WINDOW_MS);
+    if (sent.length >= EMOTE_MAX || now - (sent.at(-1) ?? -Infinity) < EMOTE_GAP_MS) return;
+    sent.push(now);
+    this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_EMOTE', id });
   }
 
   /**
@@ -3002,7 +3035,10 @@ class GameSession {
         // Válečná rada: každá volba = seznam efektů; karta-volba nese id __eff_N (klient si ji vykreslí sám)
         const src = ALL_CARDS.find(c => c.effects.includes(effect)) || CARD_MAP.get(String(playedCardId || '').split('_')[0]);
         if (!src) return [];
-        return (effect.options || []).map((effs, i) => ({ ...src, id: `__eff_${i}`, baseId: src.id, cost: 0, isCombo: false, effects: effs, discardEffects: [] }));
+        return (effect.options || []).map((effs, i) => {
+          const ex = effs.find(e => e.type === 'ExplodeCards');   // Krysař: klient ukáže, kolik krys vybuchne
+          return { ...src, id: `__eff_${i}`, baseId: src.id, cost: 0, isCombo: false, effects: effs, discardEffects: [], ...(ex ? { explodes: explodeCount(opp, ex.cardId) } : {}) };
+        });
       }
       case 'DecisionDiscardCopies': {
         // Kronikář věků: N náhodných (různých) karet z odhazovacího balíčku – bez právě zahrané a bez smetí
@@ -3619,7 +3655,8 @@ class GameSession {
     else if (winner === 'B') winnerName = this.name.B;
 
     // ── Rating update ────────────────────────────────────────────────────────
-    const ratingResult = ratingSystem.recordResult(
+    // Přátelský zápas (výzva) rating nemění
+    const ratingResult = this.friendly ? null : ratingSystem.recordResult(
       this.deviceId.A, this.name.A,
       this.deviceId.B, this.name.B,
       winner,
@@ -3644,6 +3681,7 @@ class GameSession {
       winnerName,
       mode:      this.mode,
       reason:    this.endReason,
+      friendly:  this.friendly || undefined,
     };
 
     // Přidej rating info pokud existuje (deviceId byl k dispozici)
@@ -3789,6 +3827,7 @@ class GameSession {
       mySide:     side,          // klient potřebuje vědět, která strana je jeho
       background: this.background, // stejné pro oba hráče – vybráno serverem při matchmakingu
       handFocus:  true,          // server umí HAND_FOCUS
+      emotes:     true,          // server umí EMOTE
       activeSide: this.activeSide,
       isMyTurn:   this.activeSide === side,
       turnEnding: !!this._turnEnding,   // tah právě skončil zahranou kartou, začátek dalšího přijde vzápětí
@@ -4024,6 +4063,9 @@ global.setTimeout=()=>0; global.clearTimeout=()=>{};
 // záznam her na disk se v simulaci vypíná
 const load0=Module._load;const quiet=new Proxy(function(){},{get:(t,k)=>k==='prototype'?{}:()=>{},construct:()=>new Proxy({},{get:()=>()=>{}})});
 Module._load=function(r,p,m){if(r==='./GameLogger')return{GameLogger:quiet,compactState:()=>null};return load0(r,p,m)};
+// Druhá fáze bossů v kampani (PlayerState.rise): místo pádu hradu boss vstane. Musí být před načtením GameSession.
+const ENG=require(GAME+'/engine.js'),win0=ENG.checkWin;
+ENG.checkWin=(a,b,ta,tb)=>{for(const p of[a,b])if(p.nextPhase&&p.castleHP<=0){const f=p.nextPhase;p.nextPhase=null;p.castleHP=f.castle;p.wallHP=Math.min(p.maxWall,Math.max(p.wallHP,f.wall||0));p.mines={...p.mines};for(const t in f.mines||{})p.mines[t]=(p.mines[t]||0)+f.mines[t];p.auras=p.auras.filter(x=>!ENG.CURSE_AURAS.has(x.kind))}return win0(a,b,ta,tb)};
 const G=require(GAME+'/GameSession.js');const GameSession=G.GameSession||G;
 const E=require(GAME+'/engine.js'),C=require(GAME+'/cards.js');const {generateResources}=E,{shuffle}=C;const {hide}=require('./known.js');
 class Sim extends GameSession{
@@ -4222,14 +4264,15 @@ const maxBy=(a,f)=>{let b=null,v=-Infinity;for(const x of a){const y=f(x);if(b==
 const auras=p=>p.auras||[],has=(p,k)=>auras(p).some(a=>a.kind===k),warded=p=>E.isWarded(p),slot=(p,k)=>auras(p).filter(a=>CURSE.has(a.kind)===CURSE.has(k)).length<3;
 const plain=(f,p)=>f.type==='WallStrike'?{type:'AttackPlayer',amount:p.wallHP}:f.type==='AttackPerDiscard'?{type:'AttackPlayer',amount:perDis(f,p.discardPile.length+1)}:f;
 const perDis=(f,n)=>(f.base||0)+T(n/mx(1,f.every||1))*(f.perCard===undefined?1:f.perCard);
-const HURT=new Set(['AttackPlayer','AttackCastle','AttackWall','StealCastle','XScaledAttackPlayer','XScaledAttackCastle','MomentumAttack','WallStrike','AttackPerDiscard']);
+const HURT=new Set(['AttackPlayer','AttackCastle','AttackWall','StealCastle','XScaledAttackPlayer','XScaledAttackCastle','MomentumAttack','WallStrike','AttackPerDiscard','ExplodeCards']);
 function worth(a){const n=a.amount||0,t=a.turnsLeft;switch(a.kind){case'WARD':return 10;case'MASONS':case'FORGE':case'SHRINE':case'QUARRY':return T(n*t/2);case'CAMP':case'BONFIRE':case'FOREMAN':return n*t;case'BLOOD_MOON':case'DRUMS':case'ZEAL':case'FLOW':case'ALTAR':return 2*n*t;
  case'PLAGUE':case'HEX':case'BLEED':case'POISON':return-n*t;case'OBSERVATORY':case'CURSED_GATE':return 4*t;case'SINKHOLE':case'WATCH':return T(-n*t/2);case'CRIPPLE':case'MUD':case'LEECH':return-2*n*t;case'WEB':return-5*t;case'PRICE':return-6*n;case'LEGION':return(n+2*LEGION)*t;case'LICH':return 4*n;case'CODEX':return 6*n;case'CROWN':return 10}
  return BLOCK[a.kind]?-7*t*BLOCK[a.kind].length:0}
 const have=(p,t)=>p.resources[t]||0,mine=(p,t)=>p.mines[t]||0;
 const bestDrain=(f,q)=>maxBy(f.options,o=>mn(o.amount,have(q,o.resType))*1000-have(q,o.resType));
 function convert(p){const h=p.hand.filter(c=>!c.isPlaceholder),v=r=>sum(h.filter(c=>(r[c.costType]||0)>=eff(c)),c=>eff(c)+1),b0=v(p.resources);let b=null,bv=b0;for(const f of RT){const n=have(p,f);if(n<=0)continue;for(const t of RT){if(t===f)continue;const r={...p.resources};r[f]=0;r[t]=(r[t]||0)+n;const x=v(r);if(x>bv){bv=x;b=[f,t]}}}return{par:b,zisk:bv-b0}}
-const bestEff=(f,p,q)=>maxBy(f.options.map((_,i)=>i),i=>sum(f.options[i],e=>e.type==='AttackPlayer'?(d=>d>=q.castleHP+q.wallHP?1000:d)(mx(0,e.amount+(p.attackBonusTurn||0))):e.type==='BuildWall'?e.amount*(p.wallHP<10?.95:.55):e.type==='BuildCastle'?e.amount*1.1:e.type==='AddResource'?e.amount*(have(p,e.resType)<6?.9:.5):0));
+/* Krysař: kolik krys vybuchne */const vyb=(f,q)=>E.explodeCount(q,f.cardId);
+const bestEff=(f,p,q)=>maxBy(f.options.map((_,i)=>i),i=>sum(f.options[i],e=>e.type==='AttackPlayer'?(d=>d>=q.castleHP+q.wallHP?1000:d)(mx(0,e.amount+(p.attackBonusTurn||0))):e.type==='BuildWall'?e.amount*(p.wallHP<10?.95:.55):e.type==='BuildCastle'?e.amount*1.1:e.type==='AddResource'?e.amount*(have(p,e.resType)<6?.9:.5):e.type==='ExplodeCards'?(n=>warded(q)?0:n*e.castle>=q.castleHP?1000:n*7)(vyb(e,q)):e.type==='AddToOpponentDeck'?e.count*5:0));
 const steal=(p,q)=>{const a=maxBy(E.stealableAuras(q),a=>worth(a)+(slot(p,a.kind)||has(p,a.kind)?100:0));return a};
 function dispel(p,q){const a=maxBy(auras(q),worth),b=minBy(auras(p),worth),r=[];if(a&&worth(a)>0)r.push(['__aura_opp_'+a.kind,a,worth(a)]);if(b&&worth(b)<0)r.push(['__aura_me_'+b.kind,b,-worth(b)]);return maxBy(r,x=>x[2])}
 const curseCards=p=>mn(6,[...p.hand,...p.deck].filter(c=>c.effects.some(f=>f.type==='AddAura'&&f.onOpponent&&CURSE.has(f.kind)||f.type==='RandomCurse'||f.type==='RandomCurseCards'||f.type==='DecisionCastAura'&&f.curse)).length);
@@ -4281,14 +4324,14 @@ function tah(g,s){if(g.pendingDecision)return volba(g,s);
   case'AttackPlayer':{const a=dmg(n);if(n>0&&!a)return-8;return pUrg(oLow?20:oWin?6:8,a)+T(a/4)+(oW>0?0:4)}case'AttackCastle':{const a=dmg(n);if(n>0&&!a)return-8;return pUrg(oLow?22:oWin?8:6,a)+T(a/5)}case'AttackWall':return n>0&&!dmg(n)?-8:oW<=0?-15:n>=30&&oW<n?2+T(oW/3):oW<n?2+T(oW/4):4+T(oW/6);
   case'BuildCastle':return n>=0?(lowHp?20:aWin?12:5)+T(n*2/5):n*2;case'BuildWall':{if(n<0)return T(-(mn(-n,ai.wallHP)+1)/2);const e=mn(n,room);return e===0?-5:lowW?16:e<n?2+T(e/3):2+T(n/4)}case'ResetCastleWall':{const z=ai.startCastle-ai.castleHP;return z<5?-10:(lowHp?20:2)+T(z*2/5)+T((ai.startWall-ai.wallHP)/4)}case'ConvertWallToCastle':return ai.wallHP<=0?-6:(lowHp?20:aWin?12:5)+T(ai.wallHP/4);case'AddMine':return 9;
   case'StealResource':{const v=have(op,f.resType);return v?7+mn(4,v):-5}case'DrainResource':{const v=have(op,f.resType);return v?6+mn(3,v):-5}case'AddResource':return 3+T(n/2);case'AddResourceDelayed':return n*2;case'DestroyMine':{const v=mine(op,f.resType),m=f.resType==='CHAOS'?0:1;return v<=m?-8:8+(v-m)*2}case'StealCard':return slots?8:-4;case'BurnCard':return op.hand.length?6:-8;
-  case'AddCardsToDeck':return f.cardId==='141'||f.cardId==='142'?20:4;case'AddToOpponentDeck':return(f.count||1)*5;case'TrapOnDraw':return 0;case'DrawCard':{const k=f.count||1,d=fat?mn(k,ai.deck.length):k,u=mn(d,slots);return u*5-(d-u)*4-fPen(k)}case'StealCastle':return n+(oLow?8:0)+(lowHp?8:0);case'ConditionalEffect':return cond(f.condition)?sc(f.effect,X):0;
+  case'AddCardsToDeck':return f.cardId==='141'||f.cardId==='142'?20:4;case'AddToOpponentDeck':return(f.count||1)*5;case'ExplodeCards':{const n=vyb(f,op);return n?n*7:-8}case'TrapOnDraw':return 0;case'DrawCard':{const k=f.count||1,d=fat?mn(k,ai.deck.length):k,u=mn(d,slots);return u*5-(d-u)*4-fPen(k)}case'StealCastle':return n+(oLow?8:0)+(lowHp?8:0);case'ConditionalEffect':return cond(f.condition)?sc(f.effect,X):0;
   case'XScaledAttackPlayer':return(oLow?20:oWin?6:8)+dmg(T(X/f.divisor))*2+(oW>0?0:4);case'XScaledAttackCastle':return(oLow?22:oWin?8:7)+dmg(T(X/f.divisor))*2;case'XScaledBuildCastle':return(lowHp?20:aWin?12:5)+T(X/f.divisor)*2;case'XScaledDualResource':return 5+T(X/f.divisor)*2;case'SwapHands':return op.hand.length>hs?10+(op.hand.length-hs)*2:3;
   case'RandomizeHands':return(hs<3&&ai.deck.length?12:op.hand.length>hs?8:2)-fPen(hs-1)+fGain(op.hand.length);case'GiveRandomCard':return 6;case'ModifyHandCost':return f.targetOpponent?op.hand.length*f.delta*2:hs*-f.delta*2;case'DrawPerCardPlayed':{const m=cnt(f.cardType,ow);return m?5+m*4:-2}case'GainResourcePerCardPlayed':case'GainCastlePerCardPlayed':{const m=cnt(f.cardType,ow);return m?4+m*(n+1):-2}
   case'ShapeShift':return 5;case'DecisionBurnOpponent':return 6;case'DecisionChooseType':return 5;case'DecisionFromDiscard':return 4;case'DecisionFromDeck':return 5;case'DecisionDrawFromDeck':return 5+(f.costReduction||0)*2;case'DecisionMine':return 6;case'ConvertMine':return f.from==='MAGIC'&&mine(ai,'MAGIC')>=1?4+mine(ai,'CHAOS'):0;
   case'DrawBoth':{const k=f.count||1,d=fat?mn(k,ai.deck.length):k,o=fat?mn(k,op.deck.length):k,u=mn(d,slots);return u*5-(d-u)*4-o*2-fPen(k)+fGain(k)}case'CloneNextPlayed':return 6;case'SmartJoker':return 8;case'Breakthrough':return op.wallHP<=6?9:0;case'MomentumAttack':return f.base+(ai.attackCardsThisTurn||0)*f.bonusPerAttack;case'PeekAndStealHand':return op.hand.length?8+op.hand.length:2;
   case'DecisionChooseResource':{if(!f.drain)return mx(...f.options.map(o=>o.amount));const b=bestDrain(f,op),v=b?mn(b.amount,have(op,b.resType)):0;return v?5+v:-5}case'Mirror':case'Clone':{const x=f.type==='Mirror'?op.lastPlayedCard:ai.lastPlayedCard;return!x?-100:x.effects.some(e=>e.type==='Mirror'||e.type==='Clone')?2:cl(sum(x.effects,e=>sc(e)),2,f.type==='Mirror'?20:25)}
   case'NextCardIsCombo':return ai.hand.some(c=>c.id!==ow&&!junk(c)&&have(ai,c.costType)>=eff(c))?6:0;case'DiscountRandomCard':return(f.delta||0)*(f.count||1)}nezname.add(f.type);return 0}
- const lethal=(c,X)=>{let w=op.wallHP,d=0,b=0;const wd=warded(op);(function pr(l){for(const f0 of l){const f=plain(f0,ai);if(wd&&f.type!=='BuildCastle'&&f.type!=='ConditionalEffect')continue;switch(f.type){case'AttackPlayer':case'XScaledAttackPlayer':{const a=dmg(f.type==='AttackPlayer'?f.amount:T(X/f.divisor));d+=mx(0,a-w);w=mx(0,w-a);break}case'AttackCastle':d+=dmg(f.amount);break;case'XScaledAttackCastle':d+=dmg(T(X/f.divisor));break;case'StealCastle':d+=f.amount;b+=f.amount;break;case'BuildCastle':if(f.amount>0)b+=f.amount;break;case'XScaledBuildCastle':b+=T(X/f.divisor);break;case'ConditionalEffect':if(cond(f.condition))pr([f.effect])}}})(c.effects);return d>=op.castleHP||ai.castleHP+b>=cilA};
+ const lethal=(c,X)=>{let w=op.wallHP,d=0,b=0;const wd=warded(op);(function pr(l){for(const f0 of l){const f=plain(f0,ai);if(wd&&f.type!=='BuildCastle'&&f.type!=='ConditionalEffect')continue;switch(f.type){case'AttackPlayer':case'XScaledAttackPlayer':{const a=dmg(f.type==='AttackPlayer'?f.amount:T(X/f.divisor));d+=mx(0,a-w);w=mx(0,w-a);break}case'AttackCastle':d+=dmg(f.amount);break;case'XScaledAttackCastle':d+=dmg(T(X/f.divisor));break;case'StealCastle':d+=f.amount;b+=f.amount;break;case'BuildCastle':if(f.amount>0)b+=f.amount;break;case'XScaledBuildCastle':b+=T(X/f.divisor);break;case'ExplodeCards':d+=vyb(f,op)*f.castle;break;case'DecisionChooseEffect':pr(f.options[bestEff(f,ai,op)].filter(e=>e.type==='ExplodeCards'));break;case'ConditionalEffect':if(cond(f.condition))pr([f.effect])}}})(c.effects);return d>=op.castleHP||ai.castleHP+b>=cilA};
  const turns=cl(mn(mx(0,mn(cilA-ai.castleHP,op.castleHP)),mx(0,mn(cilO-op.castleHP,ai.castleHP)))/6,1,12),cq=c=>sum(c.effects,f=>f.type==='AddResource'||f.type==='AddResourceDelayed'?1:f.type==='AddMine'?(turns>=6?sc(f,0,c.id):2):['CloneNextPlayed','Clone','Mirror','AddCardsToDeck'].includes(f.type)?0:mx(0,sc(f,0,c.id))),cv=(c,k)=>Math.round(k*cq(c)*cl(turns/(ai.deck.length+k),0,1));
  const gd=c=>{const X=c.isXCost?have(ai,c.costType):0;const one=f0=>{const f=plain(f0,ai);switch(f.type){case'AttackPlayer':case'AttackCastle':return f.amount>0?dmg(f.amount):0;case'AttackWall':return f.amount>0?mn(dmg(f.amount),oW):0;case'StealCastle':return f.amount;case'XScaledAttackPlayer':case'XScaledAttackCastle':return dmg(T(X/f.divisor));case'MomentumAttack':return dmg(f.base+(ai.attackCardsThisTurn||0)*f.bonusPerAttack);case'ConditionalEffect':return cond(f.condition)?one(f.effect):0}return 0};return sum(E.playEffects(c,ai),one)};
  let gate=auras(op).find(a=>a.kind==='CURSED_GATE'&&a.turnsLeft>0);if(op.gateFired||warded(op))gate=null;let gtd=null;
@@ -4343,7 +4386,7 @@ function stat(c){const v=new Float32Array(NS);const f=(e,w)=>{if(!e)return;const
  case'DestroyMine':v[16]+=(a||w);break;case'ModifyHandCost':v[6]+=-4*(e.delta||0)*w;break;case'DiscountRandomCard':v[6]+=(e.delta||2)*(e.count||1)*w;break;case'DecisionChooseResource':v[6]+=((e.options||[])[0]||{}).amount*w||0;break;
  case'XScaledDualResource':v[6]+=4*w;break;case'GainCastlePerCardPlayed':v[3]+=2*a;break;case'GainResourcePerCardPlayed':v[6]+=2*a;break;case'Ward':v[17]+=w;break;case'CleanseCurses':case'DecisionDispelAura':case'DispelRandomAura':v[17]+=w;break;
  case'DecisionStealAura':v[9]+=w;v[17]+=w;break;case'RandomAura':case'ExtendAuras':v[9]+=w;break;case'DecisionCastAura':v[e.curse?8:9]+=w;break;case'NextCardIsCombo':v[10]+=.7*w;break;case'Breakthrough':v[7]+=.6*w;break;
- case'AddToOpponentDeck':v[1]+=2.5*(e.count||1)*w;break;case'RandomCurse':case'RandomCurseCards':v[8]+=w;break;case'ConditionalEffect':f(e.effect,w*.6);break;case'DecisionChooseEffect':(e.options||[]).forEach(o=>(o.effects||[o.effect||o]).forEach(x=>f(x,w/((e.options||[]).length||1))));break;
+ case'AddToOpponentDeck':v[1]+=2.5*(e.count||1)*w;break;case'ExplodeCards':v[1]+=3*e.castle*w;v[2]+=3*e.wall*w;break;case'RandomCurse':case'RandomCurseCards':v[8]+=w;break;case'ConditionalEffect':f(e.effect,w*.6);break;case'DecisionChooseEffect':(e.options||[]).forEach(o=>(o.effects||[o.effect||o]).forEach(x=>f(x,w/((e.options||[]).length||1))));break;
  case'AddAura':v[E.CURSE_AURAS.has(e.kind)?8:9]+=w;for(const[i,k]of AU[e.kind]||[])v[i]+=(e.amount||1)*Math.min(4,e.turns||1)*k*w;break}};
  (c.effects||[]).forEach(e=>f(e,1));for(const i of[0,1,2,3,4])v[i]/=10;v[6]/=5;if(c.isCombo)v[10]=1;v[11+RES.indexOf(c.costType)]=(c.cost||0)/8;return v}
 const ST=Object.fromEntries(C.ALL_CARDS.map(c=>[c.id,stat(c)]));

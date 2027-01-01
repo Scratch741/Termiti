@@ -4162,3 +4162,28 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2027-01-01] feature | Google sign-in mandatory on first start
 - Author's decision: sign in once per phone, then offline play is fine. See [[systems/cloud-save]].
 - The gate and the profile setup use the current menu lettering (`logo_darkmage_text`); the old `logo_darkmage` left the app.
+
+## [2027-01-01] ui | Online friends count in the menu
+- Green badge (top left of the Friends medallion) = friends online or playing, red one (top right) = waiting requests. Preview `--ei friendsDemo 3`.
+- Idea for later: Play Asset Delivery before dubbing (a player downloads 164 MB on update; base module limit to be verified).
+
+## [2027-01-01] balance | Friendly matches without rewards
+- Author's decision: no XP, gold, quests or statistics for a friendly match. Profile name 35 % smaller (22 → 14.3 sp).
+
+## [2027-01-01] feature | Preset messages in online matches
+- `GAME_ACTION EMOTE {id}` → `OPPONENT_EMOTE {id}`; six messages, only the number travels, texts are in the language files (`emote*`). Order is part of the protocol: add new ones at the end and raise `EMOTES`.
+- Limits on the server (per player): 5 s apart, 3 per minute, extra ones are dropped. Mute is local and lasts for the match. `GAME_STATE.emotes` tells the app that the server supports it; otherwise the button is hidden. Needs a server deploy.
+- UI: `EmotesUi.kt`, icon `fx_chat.webp` (ComfyUI krea + darkmage). Menu counts use the card cost stones (`GemNumber`, `fx_kamen_zeleny.webp` = recoloured attack stone).
+
+## [2027-01-01] feature | Card 201 Krysař (Pied Piper)
+- Legendary, 8 chaos, decision: new effect `ExplodeCards` (every 134 in the opponent's hand and deck explodes, -4 castle and -4 walls each, the cards disappear) or shuffle 5 rats into the opponent's deck. The option shows the current number of rats. Own animation and art for the card and both options.
+- Ordinary AI, one Velká oprava (084) replaced in "Krysy a mor", against all templates: 43.4 % → 45.4 % (±0.8 each, about 13 700 games). Not measured with Mistr.
+- New `tools/ai/nova_karta.js`: extends the nets in place by a new card with the weights of a similar one (201 = 133).
+
+## [2027-01-01] story | Campaign texts rewritten for readability
+- Tester's feedback: direct speech, chopped sentences, several facts in one paragraph. Czech texts live in `tools/texty/` and go into the game with `python -X utf8 tools/texty/vloz.py`. Rules and sources: [[systems/campaign]], section Text rules.
+- ` || ` in an interlude or epilogue text = next page with the same picture. English split at the same places; its sentences were otherwise not rewritten.
+- Language check by ChatGPT (Astra 6.3): about 30 remarks accepted. Kept "zemři, děcko" sign DIE KID as it is painted.
+
+## [2027-01-01] feature | Chat between friends
+- `server/game/Chat.js`, client `ChatScreen.kt`. See [[systems/friends]], section Messages between friends. Needs a server deploy; until then the app hides the button (`FRIENDS_OK.chat`).

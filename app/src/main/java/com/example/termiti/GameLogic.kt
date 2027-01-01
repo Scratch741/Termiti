@@ -164,6 +164,14 @@ fun applyEffects(
             }
         }
 
+        is CardEffect.ExplodeCards -> {
+            val n = effect.count(opponent)
+            opponent.hand.removeAll { it.baseId == effect.cardId }
+            opponent.deck.removeAll { it.baseId == effect.cardId }
+            opponent.castleHP -= n * effect.castle
+            opponent.wallHP = (opponent.wallHP - n * effect.wall).coerceAtLeast(0)
+        }
+
         // Pasca se spustí při líznutí v PlayerState.drawCards — při zahraní karty je to no-op
         is CardEffect.TrapOnDraw -> { }
 

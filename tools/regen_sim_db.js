@@ -37,6 +37,7 @@ const FX = {
   BurnCard:                  e => ({ t: 'BurnC', a: e.count }),
   AddCardsToDeck:            e => ({ t: 'AddD', id: e.cardId, count: e.count }),
   AddToOpponentDeck:         e => ({ t: 'AddOpp', id: e.cardId, count: e.count }),
+  ExplodeCards:              e => ({ t: 'EXC', id: e.cardId, c: e.castle, w: e.wall }),
   TrapOnDraw:                e => ({ t: 'Trap', e: mapFx(e.effect) }),
   ConditionalEffect:         e => ({ t: 'CE', c: COND[e.condition.type](e.condition), e: mapFx(e.effect) }),
   ConvertMine:               e => ({ t: 'CM', from: e.from, to: e.to }),

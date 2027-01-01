@@ -1,5 +1,7 @@
 package com.example.termiti
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -191,7 +193,9 @@ data class OnlineGameState(
     /** Kdy přišel stav dalšího tahu, který ještě čeká ve frontě (0 = tah běží). */
     val clockStopAt      : Long              = 0L,
     /** Server přeposílá dotyk karty v ruce (HAND_FOCUS) – starý server ne. */
-    val focusSupported   : Boolean           = false
+    val focusSupported   : Boolean           = false,
+    /** Server umí zprávy v zápase (EMOTE). */
+    val emotesSupported  : Boolean           = false
 )
 
 // ─── Statistiky pro jeden herní mód ──────────────────────────────────────────
@@ -791,6 +795,38 @@ class OnlineLobbyViewModel(
         )
         phase.value = OnlinePhase.GAME_OVER
         // WebSocket zůstane otevřený → hráč se normálně vrátí do lobby přes overlay
+    }
+
+    // ── Zprávy v zápase (číslo do EMOTES); limity hlídá server, tady jen zašednou tlačítka ──
+    val myEmote  = mutableStateOf<Emote?>(null)
+    val oppEmote = mutableStateOf<Emote?>(null)
+    private var emoteSeq = 0
+    private var emotesSent by mutableStateOf(emptyList<Long>())
+    private var mutedGame by mutableStateOf<String?>(null)
+    /** Ztlumení platí jen pro tenhle zápas; soupeř se o něm nedozví. */
+    val emotesMuted: Boolean get() = mutedGame != null && mutedGame == matchInfo.value?.gameId
+    fun toggleEmotesMuted() { mutedGame = if (emotesMuted) null else matchInfo.value?.gameId; if (emotesMuted) oppEmote.value = null }
+
+    /** Za kolik ms půjde poslat další zpráva (0 = hned). */
+    fun emoteWait(now: Long = android.os.SystemClock.elapsedRealtime()): Long {
+        val recent = emotesSent.filter { now - it < 60_000L }
+        val gap = recent.lastOrNull()?.let { it + 5_000L - now } ?: 0L
+        val cap = if (recent.size >= 3) recent[recent.size - 3] + 60_000L - now else 0L
+        return maxOf(gap, cap, 0L)
+    }
+
+    fun sendEmote(id: Int) {
+        if (emoteWait() > 0L || !gameState.value.emotesSupported || phase.value != OnlinePhase.GAME_PLAYING) return
+        emotesSent = (emotesSent + android.os.SystemClock.elapsedRealtime()).takeLast(3)
+        showEmote(myEmote, id)
+        sendAction("EMOTE", JSONObject().put("id", id))
+    }
+
+    private fun showEmote(target: androidx.compose.runtime.MutableState<Emote?>, id: Int) {
+        if (id !in 0 until EMOTE_COUNT) return   // novější server může znát víc zpráv
+        val e = Emote(id, ++emoteSeq)
+        target.value = e
+        viewModelScope.launch { delay(3500L); if (target.value == e) target.value = null }
     }
 
     /** Karta v ruce soupeře, které se právě dotýká (pořadí v ruce), null = žádná. */
@@ -1401,7 +1437,7 @@ class OnlineLobbyViewModel(
                             // u lastLoggedPlayedCardId) – do logu jde jen jednou.
                             if (card.id != lastLoggedPlayedCardId) {
                                 lastLoggedPlayedCardId = card.id
-                                if (isMe && action == CardAction.PLAYED) {
+                                if (isMe && action == CardAction.PLAYED && matchInfo.value?.friendly != true) {
                                     QuestManager.onCardPlayed(card.type, combo = card.isCombo)
                                     if (questBefore != null) QuestManager.onCardResult(
                                         damage = questBefore.oppState.castleHP - parsed.oppState.castleHP,
@@ -1647,6 +1683,8 @@ class OnlineLobbyViewModel(
 
                 "OPPONENT_DECIDING" -> oppDeciding.value = true
 
+                "OPPONENT_EMOTE" -> if (!emotesMuted) showEmote(oppEmote, json.optInt("id", -1))
+
                 "OPPONENT_FOCUS" -> onOpponentFocus(json.optInt("idx", -1), json.optString("mode"))
 
                 "DECISION_REQUEST" -> {
@@ -1673,7 +1711,7 @@ class OnlineLobbyViewModel(
                         "DecisionDispelAura"     -> ls.decisionDispelTitle to ls.decisionDispel
                         "DecisionStealAura"      -> ls.decisionTitle to ls.decisionSteal
                         "DecisionCastAura"       -> ls.decisionTitle to (if (json.optBoolean("curse", false)) ls.decisionCastCurse else ls.decisionCastAura)
-                        "DecisionChooseEffect"   -> ls.decisionWarTitle to ls.decisionWar
+                        "DecisionChooseEffect"   -> effectOptionTitle(allCards.find { it.id == (optArr?.optJSONObject(0)?.optString("baseId") ?: "") }, ls) to ls.decisionWar
                         "DecisionDiscardCopies"  -> ls.decisionTitle to ls.decisionChronicle.format(json.optInt("copies", 2).takeIf { it > 0 } ?: 2)
                         "DecisionConvertResource" -> if (json.optInt("convertStep", 1) == 2) {
                                                         val from = runCatching { ResourceType.valueOf(json.optString("convertFrom")) }.getOrNull()
@@ -1729,7 +1767,9 @@ class OnlineLobbyViewModel(
                         // Válečná rada: volby (id __eff_N, baseId = karta) – texty a arty si sestavíme sami
                         val baseId = optArr?.optJSONObject(0)?.optString("baseId") ?: ""
                         val fx = allCards.find { it.id == baseId }?.effects?.filterIsInstance<CardEffect.DecisionChooseEffect>()?.firstOrNull()
-                        if (fx != null) effectOptionCards(fx, allCards, ls) else options
+                        if (fx != null) effectOptionCards(fx, allCards, ls) { ex ->
+                            fx.options.indexOfFirst { ex in it }.let { optArr?.optJSONObject(it)?.optInt("explodes", 0) } ?: 0
+                        } else options
                     } else if (effectType == "DecisionDispelAura" || effectType == "DecisionStealAura") {
                         // Očista / Zloděj run: volby = aury (id __aura_me_KIND / __aura_opp_KIND, baseId = karta aury)
                         options.mapIndexed { i, c ->
@@ -2029,7 +2069,8 @@ class OnlineLobbyViewModel(
             receivedAt      = json.optLong("_at", System.currentTimeMillis()),
             turnPaused      = json.optBoolean("turnPaused", false),
             readySupported  = json.has("turnPaused"),
-            focusSupported  = json.optBoolean("handFocus", false)
+            focusSupported  = json.optBoolean("handFocus", false),
+            emotesSupported = json.optBoolean("emotes", false)
         ).let { stopEndedClock(applyLateTimer(it)) }
     }
 

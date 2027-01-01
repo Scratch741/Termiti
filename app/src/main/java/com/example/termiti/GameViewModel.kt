@@ -784,7 +784,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         is CardEffect.DecisionDispelAura     -> DecisionState(ls.decisionDispelTitle, ls.decisionDispel, options)
         is CardEffect.DecisionStealAura      -> DecisionState(ls.decisionTitle, ls.decisionSteal, options)
         is CardEffect.DecisionCastAura       -> DecisionState(ls.decisionTitle, if (fx.curse) ls.decisionCastCurse else ls.decisionCastAura, options)
-        is CardEffect.DecisionChooseEffect   -> DecisionState(ls.decisionWarTitle, ls.decisionWar, options)
+        is CardEffect.DecisionChooseEffect   -> DecisionState(effectOptionTitle(allCards.firstOrNull { fx in it.effects }, ls), ls.decisionWar, options)
         is CardEffect.DecisionDiscardCopies  -> DecisionState(ls.decisionTitle, ls.decisionChronicle.format(fx.copies), options)
         is CardEffect.DecisionChooseResource -> if (fx.drain) DecisionState(ls.decisionDrainTitle, ls.decisionDrainSubtitle, options)
                                                 else DecisionState(ls.decisionAlchemyTitle, ls.decisionAlchemySubtitle, options)
@@ -816,8 +816,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             is CardEffect.DecisionDispelAura -> dispelChosenAura(chosen.id, player, ai)?.let { noteLastPlay(true, ls.logNoteDispel.format(it)) }
             is CardEffect.DecisionStealAura -> stealChosenAura(chosen.id, player, ai)?.let { noteLastPlay(true, ls.logNoteSteal.format(it)) }
             is CardEffect.DecisionChooseEffect -> chosen.id.removePrefix("__eff_").toIntOrNull()?.let { effect.options.getOrNull(it) }?.let { effs ->
+                val text = effectOptionText(effs, ls) { it.count(ai) }
                 applyEffects(effs, player, ai, allCards)
-                log.appendLog(ls.logWar.format(effectOptionText(effs, ls)))
+                log.appendLog("${allCards.firstOrNull { effect in it.effects }?.displayName.orEmpty()}: $text")
             }
             is CardEffect.DecisionCastAura -> {
                 applyEffects(chosen.effects, player, ai, allCards)
@@ -2198,8 +2199,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                     stealChosenAura(id, ai, player)?.let { addAiNote(ls.logNoteSteal.format(it)) }
                                 }
                                 is CardEffect.DecisionChooseEffect -> fx.options.getOrNull(bestEffectOption(fx, ai, player))?.let { effs ->
+                                    val text = effectOptionText(effs, ls) { it.count(player) }
                                     applyEffects(effs, ai, player, allCards)
-                                    log.appendLog(ls.logAiWar.format(effectOptionText(effs, ls)))
+                                    log.appendLog(ls.logAiWar.format(text))
                                 }
                                 is CardEffect.DecisionCastAura -> bestCast(buildDecisionOptions(fx, ai, player))?.let { c ->
                                     applyEffects(c.effects, ai, player, allCards)

@@ -363,6 +363,9 @@ function checkCondition(cond, player, opponent) {
   }
 }
 
+/** Krysař: kolik karet [cardId] má hráč v ruce a v lízacím balíčku. */
+function explodeCount(p, cardId) { return [...p.hand, ...p.deck].filter(c => (c.baseId || c.id) === cardId).length; }
+
 // ── applyEffects ──────────────────────────────────────────────────────────────
 
 /**
@@ -537,6 +540,17 @@ function applyEffects(effects, self, opponent, cardMap, onOpponentLoss, xValue =
           }
           shuffle(opponent.deck);
         }
+        break;
+      }
+
+      // Krysař: karty [cardId] v soupeřově ruce a lízacím balíčku vybuchnou – zmizí a každá ubere hrad i hradby
+      case 'ExplodeCards': {
+        const n = explodeCount(opponent, fx.cardId);
+        const keep = c => (c.baseId || c.id) !== fx.cardId;
+        opponent.hand = opponent.hand.filter(keep);
+        opponent.deck = opponent.deck.filter(keep);
+        opponent.castleHP -= n * fx.castle;
+        opponent.wallHP = Math.max(0, opponent.wallHP - n * fx.wall);
         break;
       }
 
@@ -989,7 +1003,7 @@ module.exports = {
   MAX_CASTLE,
   MAX_RESOURCE,
   createPlayerState, generateResources, drawCards,
-  isWarded, addAura, attackBonus, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
+  explodeCount, isWarded, addAura, attackBonus, perCardGains, cursePower, convertResource, applyAuraTicks, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, isAuraCard, curseCardPool, castChoices, castChosenAura,
   checkCondition, isUniqueDeck, deriveCardType, applyEffects,
   applyPassiveAbilities, checkWin, resolveByHp,

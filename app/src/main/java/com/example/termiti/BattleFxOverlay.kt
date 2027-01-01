@@ -300,7 +300,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private class War(val card: Card, val byPlayer: Boolean, val from: IntArray, val attackBase: Int, val avail: IntArray)
     private var war: War? = null
     private fun watchWar(card: Card, byPlayer: Boolean) {
-        if (card.fxId != "164") return
+        war = null   // nevyužitá nabídka (Krysař zamíchal krysy) nesmí čekat na další kartu
+        if (card.fxId != "164" && card.fxId != "201") return
         val me = if (byPlayer) 0 else 4
         val atk = resPrev[me + 1] - (if (!card.isXCost && card.costType == ResourceType.ATTACK) card.effectiveCost else 0)
         war = War(card, byPlayer, actual.copyOf(), atk, resPrev.copyOfRange(if (byPlayer) 4 else 0, if (byPlayer) 8 else 4))
@@ -309,14 +310,18 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private fun checkWar(res: IntArray) {
         val w = war ?: return
         val me = if (w.byPlayer) 0 else 2; val opp = 2 - me
-        val i = when {
+        val piper = w.card.fxId == "201"
+        val lost = w.from[opp] - actual[opp]
+        if (piper && (lost <= 0 || lost % 4 != 0)) return   // jen výbuch krys (−4 hrad za každou), ne jiná ztráta
+        val i = if (piper) 0 else when {
             w.from[opp] + w.from[opp + 1] > actual[opp] + actual[opp + 1] -> 0
             actual[me + 1] > w.from[me + 1]                                -> 1
             res[(if (w.byPlayer) 0 else 4) + 1] - w.attackBase >= 5        -> 2
             else -> return
         }
         war = null
-        val h = Hold(WAR_COUNCIL_FX[i], w.card, CardAction.PLAYED, w.byPlayer, w.from, w.avail)
+        for (x in holds) if (x.to == null) x.to = w.from.copyOf()   // ztráta patří výběru, ne efektu zahrání (jinak by se počítala dvakrát)
+        val h = Hold(if (piper) PIPER_BOOM_FX else WAR_COUNCIL_FX[i], w.card, CardAction.PLAYED, w.byPlayer, w.from, w.avail)
         holds.add(h); fresh.add(h); seq++
         if (w.byPlayer) enqueue(h.ticket)
         BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)

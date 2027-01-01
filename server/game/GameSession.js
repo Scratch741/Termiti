@@ -11,7 +11,7 @@ const {
   createPlayerState, generateResources, drawCards, perCardGains, convertResource, applyAuraTicks, cursePower, AURA_SOURCE, CURSE_AURAS, mineBlockedTurns, auraExtraDraw, expireAuras, undoTurnBonus,
   stealableAuras, addAura, isAuraCard, curseCardPool, castChoices, castChosenAura,
   applyEffects, playEffects, deriveCardType, applyPassiveAbilities, checkWin, resolveByHp,
-  transformShapeShifters, checkCondition, isUniqueDeck, attackBonus
+  transformShapeShifters, checkCondition, isUniqueDeck, attackBonus, explodeCount,
 } = require('./engine');
 
 /** Síla aur podle druhu (kola a hodnota) – pro porovnání před kartou a po ní. */
@@ -217,6 +217,9 @@ function takeCard(state, card) {
   (state.hand.length < (state.maxHandSize || 7) ? state.hand : state.discardPile).push(card);
 }
 
+// Zprávy v zápase: počet v seznamu, rozestup a nejvyšší počet za minutu (stejně v OnlineLobbyViewModel.kt)
+const EMOTES = 6, EMOTE_GAP_MS = 5_000, EMOTE_MAX = 3, EMOTE_WINDOW_MS = 60_000;
+
 class GameSession {
 
   /**
@@ -289,6 +292,7 @@ class GameSession {
     this.timebank          = { A: TIMEBANK_SECONDS, B: TIMEBANK_SECONDS };
     this.turnStartedAt     = 0;   // kdy začal aktuální tah (fáze 1)
     this.timebankStartedAt = null; // null = ve fázi tahu; timestamp = ve fázi timebanku
+    this.emotes            = { A: [], B: [] };   // časy poslaných zpráv (limit proti spamu)
     this.handFocus         = { A: { idx: -1 }, B: { idx: -1 } }; // karta v ruce, které se hráč dotýká (pořadí)
     this.turnPaused        = false; // nový tah čeká na TURN_READY (odpočet stojí)
     this._readyTimer       = null;
@@ -730,6 +734,7 @@ class GameSession {
         rarity:       c.rarity,
         costModifier: c.costModifier || 0,
         ...(c.auraTurns != null ? { auraTurns: c.auraTurns } : {}),
+        ...(c.explodes != null ? { explodes: c.explodes } : {}),
         ...(c.auraAmount != null ? { auraAmount: c.auraAmount } : {})
       })),
       timeoutMs
@@ -770,6 +775,8 @@ class GameSession {
       this._setHandFocus(side, this.state[side].hand.findIndex(c => c.id === data.cardId), data.mode);
       return;
     }
+    // Předem daná zpráva soupeři; taky není tah
+    if (action === 'EMOTE') { this._emote(side, data.id); return; }
     this.missedTurns[side] = 0;   // zase hraje
     // Hráč hraje dřív, než nahlásil připravenost → odpočet začíná teď
     if (this.turnPaused && side === this.activeSide) this._turnReady(side);
@@ -829,6 +836,15 @@ class GameSession {
     if (cur.idx === idx && (idx < 0 || cur.mode === m)) return;
     this.handFocus[side] = { idx, mode: m };
     this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_FOCUS', idx, mode: m });
+  }
+
+  /** Zpráva z pevného seznamu (jen číslo, text má klient). Častější, než dovolují limity, se zahodí. */
+  _emote(side, id) {
+    if (!Number.isInteger(id) || id < 0 || id >= EMOTES) return;
+    const now = Date.now(), sent = this.emotes[side] = this.emotes[side].filter(t => now - t < EMOTE_WINDOW_MS);
+    if (sent.length >= EMOTE_MAX || now - (sent.at(-1) ?? -Infinity) < EMOTE_GAP_MS) return;
+    sent.push(now);
+    this._send(side === 'A' ? 'B' : 'A', { type: 'OPPONENT_EMOTE', id });
   }
 
   /**
@@ -1317,7 +1333,10 @@ class GameSession {
         // Válečná rada: každá volba = seznam efektů; karta-volba nese id __eff_N (klient si ji vykreslí sám)
         const src = ALL_CARDS.find(c => c.effects.includes(effect)) || CARD_MAP.get(String(playedCardId || '').split('_')[0]);
         if (!src) return [];
-        return (effect.options || []).map((effs, i) => ({ ...src, id: `__eff_${i}`, baseId: src.id, cost: 0, isCombo: false, effects: effs, discardEffects: [] }));
+        return (effect.options || []).map((effs, i) => {
+          const ex = effs.find(e => e.type === 'ExplodeCards');   // Krysař: klient ukáže, kolik krys vybuchne
+          return { ...src, id: `__eff_${i}`, baseId: src.id, cost: 0, isCombo: false, effects: effs, discardEffects: [], ...(ex ? { explodes: explodeCount(opp, ex.cardId) } : {}) };
+        });
       }
       case 'DecisionDiscardCopies': {
         // Kronikář věků: N náhodných (různých) karet z odhazovacího balíčku – bez právě zahrané a bez smetí
@@ -2106,6 +2125,7 @@ class GameSession {
       mySide:     side,          // klient potřebuje vědět, která strana je jeho
       background: this.background, // stejné pro oba hráče – vybráno serverem při matchmakingu
       handFocus:  true,          // server umí HAND_FOCUS
+      emotes:     true,          // server umí EMOTE
       activeSide: this.activeSide,
       isMyTurn:   this.activeSide === side,
       turnEnding: !!this._turnEnding,   // tah právě skončil zahranou kartou, začátek dalšího přijde vzápětí

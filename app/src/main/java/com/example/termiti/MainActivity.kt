@@ -516,12 +516,13 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(screen, CloudSave.playerName) {
                         if (friendsDemo > 0) return@LaunchedEffect
                         FriendsLink.setBusy(screen == Screen.GAME || screen == Screen.CAMPAIGN_GAME || screen == Screen.ROGUELIKE)
+                        FriendsLink.quiet = screen == Screen.ONLINE_MP
                         FriendsLink.refresh()
                     }
                     LaunchedEffect(FriendsLink.room) { if (FriendsLink.room != null) screen = Screen.ONLINE_MP }
                     if (friendsDemo > 0) {
                         remember { FriendsLink.demo(withInvite = friendsDemo == 2); true }
-                        FriendsScreen {}
+                        if (friendsDemo < 3) FriendsScreen {}   // 3 = jen odznaky v menu
                     }
                     FriendsOverlay()
                     // Toast overlay – musí být poslední, aby byl nad vším ostatním
