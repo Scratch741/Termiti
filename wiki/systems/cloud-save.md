@@ -1,6 +1,6 @@
 # Cloud save (Play Games)
 
-> Backup of the player's progress in their Google account; the game stays fully playable offline and without sign-in.
+> Backup of the player's progress in their Google account; the first sign-in on each phone is mandatory, after that the game is fully playable offline.
 
 **Status:** in code since 0.12.5 (2026-12-31) · sign-in, upload and restore after reinstall verified on a phone with the Google Play build
 
@@ -32,3 +32,9 @@ The player also needs a gamer profile (Play Store, You tab).
 - Nickname bound to the account and server verification of the player (needs a "game server" credential and a server deploy).
 - Encrypted connection to the server.
 - DEBUG tab is still visible in the Play build; hide it before the closed test.
+
+## Mandatory first sign-in (2027-01-01)
+- `SignInGate` (OnlineMpScreen.kt) replaces the whole game until `CloudSave.registered`. It closes after the first sync, so a player with a backup is offered it before creating a new profile.
+- The mark is a file in `noBackupFilesDir`: Android backup does not carry it over, so a new phone signs in again. Signing out later does not lock the game.
+- No internet on the very first start = the player cannot continue. Test builds have no gate; preview with `--ei cloudDemo 4`.
+- Play Console: the "App access" form has to say that a Google sign-in is required.

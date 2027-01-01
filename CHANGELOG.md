@@ -19,6 +19,11 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.10] – 2027-01-01
+
+### Přidáno
+- Při prvním spuštění je nutné přihlásit se účtem Google. Stačí jednou, pak jde hrát i bez internetu.
+
 ### Změněno
 - Server: složka `/opt/darkmage-server` a služba `darkmage-lobby` místo starého názvu Termiti; `setup.sh` data přesune sám.
 

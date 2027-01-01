@@ -53,7 +53,7 @@ fun ProfileSetupScreen(onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Image(
-                painter            = painterResource(R.drawable.logo_darkmage),
+                painter            = painterResource(R.drawable.logo_darkmage_text),
                 contentDescription = "DarkMage",
                 modifier           = Modifier
                     .width(220.dp)

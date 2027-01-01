@@ -251,6 +251,8 @@ class AppStrings(
     val mpSigningIn: String by values
     val mpSignInNeeded: String by values
     val mpSignInFailed: String by values
+    val gateSignIn: String by values
+    val gateWhy: String by values
     val cloudTitle: String by values
     val cloudSignIn: String by values
     val cloudSaveNow: String by values

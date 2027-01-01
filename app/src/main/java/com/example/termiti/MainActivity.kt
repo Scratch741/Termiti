@@ -232,7 +232,10 @@ class MainActivity : ComponentActivity() {
                     CrashReporter.lastScreen = screen.name
                     LaunchedEffect(screen) { if (screen == Screen.MENU) syncInMenu() }
 
-                    ScreenFade(screen) { shown -> when (shown) {
+                    // První spuštění v telefonu: nejdřív účet Google (pak jde hrát i offline)
+                    var signInGate by remember { mutableStateOf(!CloudSave.registered || cloudDemo == 4) }
+                    if (signInGate) SignInGate { signInGate = false }
+                    else ScreenFade(screen) { shown -> when (shown) {
 
                         // ── Profil ────────────────────────────────────────────
                         Screen.PROFILE_SETUP -> ProfileSetupScreen(
@@ -497,7 +500,7 @@ class MainActivity : ComponentActivity() {
                     val cloudChoice = CloudSave.choice
                     if (cloudChoice != null && (screen == Screen.MENU || screen == Screen.PROFILE_SETUP)) {
                         CloudChoiceOverlay(cloudChoice, onCloud = { CloudSave.useCloud(this@MainActivity) }, onPhone = { CloudSave.keepPhone(this@MainActivity) })
-                    } else if (offerResume && screen == Screen.MENU) {
+                    } else if (offerResume && screen == Screen.MENU && !signInGate) {
                         val s = LocalStrings.current
                         ChoiceOverlay(
                             title     = s.matchResumeTitle,

@@ -37,7 +37,7 @@ import java.util.zip.GZIPOutputStream
 class TermitiApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        if (CloudSave.enabled) PlayGamesSdk.initialize(this)
+        if (CloudSave.enabled) { PlayGamesSdk.initialize(this); CloudSave.loadRegistered(this) }
     }
 }
 
@@ -139,7 +139,7 @@ class CloudChoice internal constructor(val phone: SaveSummary?, val cloud: SaveS
 
 /**
  * Záloha postupu do účtu Google (uložené hry v Play Games). Hra jede dál i bez přihlášení a bez internetu;
- * záloha se jen přidává. Funguje jen ve verzi z Google Play – testovací sestavení má jiný název balíčku.
+ * záloha se jen přidává. První přihlášení v telefonu je povinné ([registered]). Funguje jen ve verzi z Google Play – testovací sestavení má jiný název balíčku.
  */
 object CloudSave {
     enum class Status { SIGNED_OUT, WORKING, SAVED, OFFLINE, NEEDS_UPDATE, ERROR }
@@ -157,6 +157,19 @@ object CloudSave {
     /** Poslední ruční přihlášení nevyšlo (hráč ho zavřel, nemá profil hráče, není internet…). */
     var signInFailed by mutableStateOf(false)
         private set
+    /** Hráč se v tomhle telefonu už jednou přihlásil; pak může hrát i bez internetu. Testovací sestavení se přihlásit neumí. */
+    var registered by mutableStateOf(!enabled)
+        private set
+
+    // Mimo zálohu Androidu: na novém telefonu se hráč přihlásí znovu a hra mu nabídne jeho postup
+    private fun registeredFile(c: Context) = File(c.noBackupFilesDir, "ucet_prihlasen")
+    internal fun loadRegistered(c: Context) { registered = registeredFile(c).exists() }
+    private fun setRegistered(c: Context) {
+        if (registered) return
+        runCatching { registeredFile(c).createNewFile() }.onFailure { Log.w(TAG, "Značka přihlášení", it) }
+        registered = true
+    }
+
     /** Online hra jen s účtem Google. Testovací sestavení se přihlásit neumí, to pustíme rovnou. */
     val onlineAllowed: Boolean get() = !enabled || playerName != null
     /** Čeká na rozhodnutí hráče; do té doby se nic nenahrává. */
@@ -242,13 +255,13 @@ object CloudSave {
                 val result = withContext(Dispatchers.IO) {
                     if (!Tasks.await(signIn.isAuthenticated, WAIT_S, TimeUnit.SECONDS).isAuthenticated) return@withContext null
                     val me = Tasks.await(players.currentPlayer, WAIT_S, TimeUnit.SECONDS)
-                    withContext(Dispatchers.Main) { playerName = me.displayName; signInFailed = false; status = Status.WORKING }
+                    withContext(Dispatchers.Main) { playerName = me.displayName; signInFailed = false; status = Status.WORKING; setRegistered(app) }
                     syncWith(app, saves, me.playerId, data)
                 }
                 if (result == null) { playerName = null; status = Status.SIGNED_OUT } else status = result
             } catch (e: Exception) {
                 Log.w(TAG, "Záloha se nepovedla", e)
-                if (playerName != null) status = if (online(app)) Status.ERROR else Status.OFFLINE
+                if (playerName != null) status = if (online(app)) Status.ERROR else Status.OFFLINE else signInFailed = true
             } finally {
                 checking = false
                 busy.set(false)

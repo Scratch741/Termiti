@@ -315,6 +315,8 @@ data class LanguagePack(
                 "mpSigningIn" to str("mpSigningIn", "Přihlašuji…"),
                 "mpSignInNeeded" to str("mpSignInNeeded", "Pro online hru se přihlas účtem Google. Offline můžeš hrát i bez něj."),
                 "mpSignInFailed" to str("mpSignInFailed", "Přihlášení se nepovedlo. Zkontroluj internet a jestli máš v Obchodě Play na záložce Vy vytvořený profil hráče."),
+                "gateSignIn" to str("gateSignIn", "Přihlas se účtem Google"),
+                "gateWhy" to str("gateWhy", "Stačí to jednou, pak můžeš hrát i bez internetu. Postup se ti bude zálohovat a na novém telefonu v něm můžeš pokračovat."),
                 "cloudTitle" to str("cloudTitle", "Záloha v účtu Google"),
                 "cloudSignIn" to str("cloudSignIn", "Přihlásit se"),
                 "cloudSaveNow" to str("cloudSaveNow", "Zálohovat teď"),

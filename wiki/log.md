@@ -4158,3 +4158,7 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2027-01-01] fix | ws 8.23.4, backups running
 - `ws` raised to ^8.23.4 (four remote DoS advisories up to 8.23.3). `setup.sh` installs it because the old version no longer matches `package.json`.
 - Both servers renamed; the backup server copies data and watches the main one, ntfy messages arrive. Real failover not rehearsed yet.
+
+## [2027-01-01] feature | Google sign-in mandatory on first start
+- Author's decision: sign in once per phone, then offline play is fine. See [[systems/cloud-save]].
+- The gate and the profile setup use the current menu lettering (`logo_darkmage_text`); the old `logo_darkmage` left the app.

@@ -226,7 +226,7 @@ internal fun Medallion(@DrawableRes imageRes: Int, size: Dp, modifier: Modifier 
 
 /** Medailon, kolem kterého obíhá zlatý oblouk – „pracuji" (připojování, hledání soupeře). */
 @Composable
-private fun BusyMedallion(@DrawableRes imageRes: Int, size: Dp) {
+internal fun BusyMedallion(@DrawableRes imageRes: Int, size: Dp) {
     val angle by rememberInfiniteTransition(label = "busy").animateFloat(
         0f, 360f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "angle"
     )
@@ -448,6 +448,49 @@ internal fun SignInPanel(onBack: () -> Unit) {
                 )
             }
             Spacer(Modifier.weight(1.3f))
+        }
+    }
+}
+
+/**
+ * První spuštění: bez účtu Google hra nepokračuje. Stačí se přihlásit jednou, pak jde hrát i bez internetu.
+ * Zavře se, až je jasné, jestli má hráč v účtu zálohu – dřív by si zakládal nový profil zbytečně.
+ */
+@Composable
+internal fun SignInGate(onDone: () -> Unit) {
+    val s = LocalStrings.current
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    val busy = CloudSave.checking || CloudSave.status == CloudSave.Status.WORKING
+    val done = CloudSave.enabled && CloudSave.registered && !busy && CloudSave.choice == null
+    LaunchedEffect(done) { if (done) onDone() }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val H = maxHeight
+        MenuBackground()
+        Column(
+            Modifier.width(H * 1.06f).dialogFrame().padding(horizontal = 30.dp, vertical = 26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(H * 0.035f)
+        ) {
+            Image(painterResource(R.drawable.logo_darkmage_text), "Darkmage", Modifier.width(H * 0.62f))
+            @Composable fun line(text: String, color: Color, size: Float) = Text(
+                text, textAlign = TextAlign.Center,
+                style = obsLabelStyle((H.value * size).sp, color).copy(lineHeight = (H.value * size * 1.33f).sp)
+            )
+            if (CloudSave.signInFailed && !busy) line(s.mpSignInFailed, ObsText, 0.036f)
+            else {
+                line(s.gateSignIn, ObsText, 0.046f)
+                line(s.gateWhy, ObsText.copy(alpha = 0.85f), 0.034f)
+            }
+            // Stejná výška pro kolečko i tlačítko, ať rám neposkakuje
+            Box(Modifier.height(H * 0.16f), contentAlignment = Alignment.Center) {
+                if (busy) BusyMedallion(R.drawable.button_8, H * 0.16f)
+                else ForgedButton(
+                    text     = s.cloudSignIn.uppercase(),
+                    modifier = Modifier.width(H * 0.58f).height(H * 0.105f),
+                    fontSize = 19.sp,
+                    onClick  = { if (activity != null) CloudSave.signIn(activity) }
+                )
+            }
         }
     }
 }
