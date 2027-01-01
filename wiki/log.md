@@ -4130,3 +4130,22 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2026-12-31] ui | Web pages of the server, Militia faces
 - New shared look `server/game/Web.js` (`page`, `slab`, `ranking`); textures, avatars and font in `server/web/`, served at `/web/<file>`, copied by `setup.sh`. Used by the leaderboard, seasons, admin, replay list and crash reports; the replay viewer uses the same colours and icons. No emoji.
 - `sc_domobrana_1`, `sc_domobrana_nedam`: the man now looks like his portrait (Astra edit); texts `gob_guard` before + scene 1 adjusted to the stern face.
+
+## [2027-01-01] fix | Discarding by drag: one border for the whole height
+- `dragZone` had a second, much closer border beside the hand fan; now only the side strip counts at every height (beside the fan the card returns to the hand).
+- Side strip `DISCARD_SIDE` 1/6 -> 1/8 of the screen width (25 % narrower); the red glow follows it. Test `DragZoneTest.besideFanIsNotDiscard`.
+- Drag hint texts („Do strany – zahodit“, „Zahodit lze jen 1 kartu za kolo“) moved from the bottom (over the hand counter) to the plate at the dragged card; near the top edge the plate is beside the card, and it never leaves the screen.
+
+## [2027-01-01] text | Wording of damage-reducing curses
+- „Kletba (2): poškození −3“ read as if the curse dealt 3 damage; now „sníží způsobené poškození o 3“ / "damage dealt is reduced by 3" (163, 197, B03, B13, B19) and the battle log line `logAuraCripple`. Rules unchanged.
+- `auraPermanent`: „dokud ji nikdo nezruší“ -> „dokud ji někdo nezruší“.
+
+## [2027-01-01] feature | Encrypted connection (0.12.9)
+- `server/tls.sh` run on the live server by the user; certificate valid, renewed by Caddy. App addresses switched to `https://darkmage-game.duckdns.org` / `wss://…/lobby`; release manifest has `usesCleartextTraffic=false`. Updated [[systems/online]].
+
+## [2027-01-01] fix | World map: light in the sea, full screen on tablets
+- The torch light of the route was drawn under `MapMotion` (moving water, trees), which covered it in square cells. `MapLife` now draws motion, then the light (`between`), then smoke/birds; the first leg glows only from the Ydrai pier (`MapLayout.sea`).
+- `FogMap` fills the whole screen (`LocalScreenSize` from `DesignFrame`), also outside the 19.5:9 frame; header, buttons and the location panel stay in the frame.
+
+## [2027-01-01] feature | Backup server and failover
+- New `server/zaloha.sh` (copies every 5 minutes, watchdog with ntfy messages, `prevezmi` / `predej` / `zpet`). Tested with two simulated servers; not yet installed on the real ones. New page [[systems/server-backup]].

@@ -23,7 +23,7 @@ object CrashReporter {
 
     private const val PREF_NAME         = "crash_reporter"
     private const val KEY_PENDING_CRASH = "pending_crash"
-    private const val REPORT_URL        = "http://138.2.136.49:8765/crash-report"
+    private const val REPORT_URL        = "https://darkmage-game.duckdns.org/crash-report"
 
     /** Nastavte při přechodu na obrazovku, aby byl crash kontextový. */
     var lastScreen: String = "unknown"

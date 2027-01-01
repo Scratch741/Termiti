@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 
 // ─── Adresa lobby serveru ─────────────────────────────────────────────────────
 /** Adresa herního serveru; testovací sestavení ji umí přepnout na server v PC (--es server ws://…). */
-internal var lobbyWsUrl = "ws://138.2.136.49:8765/lobby"
+internal var lobbyWsUrl = "wss://darkmage-game.duckdns.org/lobby"
 
 private fun Throwable.czMessage(): String {
     val s = LanguageManager.currentStrings

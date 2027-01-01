@@ -30,9 +30,10 @@ private const val TURN = (2 * PI).toFloat()
 /** Obrázky, ze kterých se skládají pohyblivé věci. Ptáci mají 32 fází mávnutí ve 4 řadách (tools/ptaci_faze.py), dým 4 různé chomáče. */
 private class MapSprites(val sails: ImageBitmap, val smoke: ImageBitmap, val crest: ImageBitmap, val gull: ImageBitmap, val raven: ImageBitmap)
 
-/** Vrstva velká jako displej, jede s posunem mapy a kreslí jen to, co je vidět. [art] = díly malby, [seam] = o kolik se díly překrývají. */
+/** Vrstva velká jako displej, jede s posunem mapy a kreslí jen to, co je vidět. [art] = díly malby, [seam] = o kolik se díly překrývají,
+ * [between] = co patří nad pohyb malby a pod kreslené věci (světlo cesty – pohyb by ho jinak po kusech zakryl). */
 @Composable
-internal fun MapLife(art: List<ImageBitmap?>, mapW: Dp, mapH: Dp, shift: Dp, view: Dp, seam: Dp, live: Boolean, scroll: () -> Int) {
+internal fun MapLife(art: List<ImageBitmap?>, mapW: Dp, mapH: Dp, shift: Dp, view: Dp, seam: Dp, live: Boolean, scroll: () -> Int, between: @Composable () -> Unit) {
     val context = LocalContext.current
     val all = remember { loadMapFx(context.applicationContext) }
     // Android 9 a starší neumí malbu po trojúhelnících kreslit grafickým čipem, tam zůstanou jen kreslené věci
@@ -46,11 +47,12 @@ internal fun MapLife(art: List<ImageBitmap?>, mapW: Dp, mapH: Dp, shift: Dp, vie
         // Slabé zařízení překresluje 20× za sekundu
         while (true) withFrameNanos { val d = it - start; val k = d / 50_000_000L; if (!slow || k != last) { last = k; time.floatValue = d / 1_000_000_000f } }
     }
-    Canvas(Modifier.absoluteOffset { IntOffset(scroll(), 0) }.requiredSize(minOf(view, mapW), mapH + shift * 2).graphicsLayer { clip = true }) {
+    val onScreen = Modifier.absoluteOffset { IntOffset(scroll(), 0) }.requiredSize(minOf(view, mapW), mapH + shift * 2).graphicsLayer { clip = true }
+    if (live && Build.VERSION.SDK_INT >= 29) Canvas(onScreen) {
         val w = mapW.toPx(); val k = w / MAP_UNIT; val left = -scroll().toFloat(); val top = shift.toPx()
         val from = -left / k; val to = from + size.width / k
         val t = time.floatValue
-        if (live && Build.VERSION.SDK_INT >= 29) drawIntoCanvas { c ->
+        drawIntoCanvas { c ->
             val canvas = c.nativeCanvas; val tileW = w / art.size
             for (m in motion) {
                 val paint = paints[m.tile]
@@ -63,6 +65,12 @@ internal fun MapLife(art: List<ImageBitmap?>, mapW: Dp, mapH: Dp, shift: Dp, vie
                 canvas.restore()
             }
         }
+    }
+    between()
+    Canvas(onScreen) {
+        val w = mapW.toPx(); val k = w / MAP_UNIT; val left = -scroll().toFloat(); val top = shift.toPx()
+        val from = -left / k; val to = from + size.width / k
+        val t = time.floatValue
         val scope = AmbienceScope(this, sprites.sails, t, slow, Rect(left, top, left + w, top + mapH.toPx()), MAP_UNIT)
         withTransform({ translate(left, top); scale(k, k, Offset.Zero) }) {
             for (e in all) {

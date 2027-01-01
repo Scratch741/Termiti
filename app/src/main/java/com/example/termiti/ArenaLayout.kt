@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import kotlinx.coroutines.delay
@@ -1016,41 +1017,44 @@ private fun DragHintsContent(flight: FlightOverlayState, g: DragGhost, shown: Fl
                 )
             }
         }
-        if (!inPlay && !inDisc) Text(
-            if (canDiscard) s.arenaDragDiscard else s.arenaDiscardUsed,
-            style = obsLabelStyle(11.sp, if (canDiscard) Color(0xFFFFC2B8) else ObsTextMuted, 1.sp)
-                .copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).graphicsLayer { alpha = 0.85f }
-        )
-        // Co se stane po puštění – destička těsně nad taženou kartou (pod prstem by ji nebylo vidět)
+        // Co se stane po puštění (nebo kam táhnout) – destička u tažené karty. Dole u počtu karet ji
+        // zakrývala ruka hráče; při návratu karty do ruky už se neukazuje.
         val label: Pair<String, Color>? = when {
+            g.land > 0f          -> null
             inPlay && g.playable -> s.arenaDropPlay to BronzeText
             inPlay               -> s.arenaNoResources to Color(0xFFFF8A7E)
             inDisc && canDiscard -> s.arenaDropDiscard to Color(0xFFFFB0A4)
-            inDisc               -> s.arenaDiscardUsed to ObsTextMuted
-            else                 -> null
+            canDiscard           -> s.arenaDragDiscard to Color(0xFFFFC2B8)
+            else                 -> s.arenaDiscardUsed to ObsTextMuted
         }
-        if (label != null) {
-            val cxDp  = with(density) { (g.rect.center.x - origin.x).toDp() }
-            val topDp = with(density) { (g.rect.top - origin.y).toDp() }
-            // Nad kartou; u horního okraje pod ní
-            val yDp = if (topDp > 40.dp) topDp - 34.dp else with(density) { (g.rect.bottom - origin.y).toDp() } + 8.dp
-            Box(
-                Modifier
-                    .offset { IntOffset((cxDp - 150.dp).roundToPx(), yDp.roundToPx()) }
-                    .width(300.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    Modifier
-                        .height(26.dp)
-                        .forgedPlate()
-                        .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(label.first, maxLines = 1, softWrap = false, style = obsLabelStyle(11.sp, label.second, 0.8.sp))
+        if (label != null) Box(
+            Modifier
+                .layout { m, c ->
+                    val p = m.measure(androidx.compose.ui.unit.Constraints(maxWidth = c.maxWidth))
+                    val card = g.rect.translate(-origin.x, -origin.y)
+                    val gap  = 8.dp.toPx()
+                    val above = card.top - gap - p.height
+                    // Nad kartou; u horního okraje vedle ní na straně ke středu (pod kartou je prst)
+                    val fits = above >= 4.dp.toPx()
+                    val x = when {
+                        fits                              -> card.center.x - p.width / 2f
+                        card.center.x < c.maxWidth / 2f   -> card.right + gap
+                        else                              -> card.left - gap - p.width
+                    }
+                    val y = if (fits) above else card.top + gap
+                    layout(c.maxWidth, c.maxHeight) {
+                        p.place(
+                            x.roundToInt().coerceIn(0, (c.maxWidth - p.width).coerceAtLeast(0)),
+                            y.roundToInt().coerceIn(0, (c.maxHeight - p.height).coerceAtLeast(0))
+                        )
+                    }
                 }
-            }
+                .height(26.dp)
+                .forgedPlate()
+                .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(label.first, maxLines = 1, softWrap = false, style = obsLabelStyle(11.sp, label.second, 0.8.sp))
         }
     }
 }

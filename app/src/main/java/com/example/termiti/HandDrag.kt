@@ -29,10 +29,9 @@ import kotlin.math.abs
  * zahodil (karta se pak vrátí do ruky) – jinak by ji pokus o druhé zahození nechtěně zahrál.
  */
 internal fun dragZone(c: Offset, hand: Rect, sideColumn: Float, anyDirection: Boolean): DragZone = when {
-    anyDirection && c.y < hand.top && abs(c.x - hand.center.x) > sideColumn -> DragZone.DISCARD
+    // Jedna svislá hranice pro celou výšku, i v úrovni ruky (jen Aréna – posuvná ruka má vodorovný tah pro posun)
+    anyDirection && abs(c.x - hand.center.x) > sideColumn -> DragZone.DISCARD
     c.y < hand.top -> DragZone.PLAY
-    // Vedle vějíře (jen Aréna – posuvná ruka má vodorovný tah pro posun)
-    anyDirection && (c.x < hand.left || c.x > hand.right) -> DragZone.DISCARD
     else -> DragZone.NONE
 }
 
@@ -49,7 +48,7 @@ internal fun dragZone(c: Offset, hand: Rect, sideColumn: Float, anyDirection: Bo
  * Gesto začne jen převážně svislým pohybem – vodorovný tah dál posouvá ruku (LazyRow).
  *
  * @param handBounds  okraje panelu ruky (okenní souřadnice): střed karty nad horní hranou
- *                    = zahrát; s [anyDirection] vlevo a vpravo od okrajů = zahodit
+ *                    = zahrát
  */
 internal fun Modifier.cardDragToPlay(
     card: Card,
@@ -58,7 +57,7 @@ internal fun Modifier.cardDragToPlay(
     handBounds: () -> Rect?,
     onPlay: () -> Unit,
     onDiscard: () -> Unit,
-    /** Vzdálenost od středu ruky (px), za kterou se karta zahodí i nad rukou – pruh u kraje po celé výšce. */
+    /** Vzdálenost od středu ruky (px), za kterou se karta zahodí – pruh u kraje po celé výšce (jen [anyDirection]). */
     sideColumn: () -> Float = { Float.MAX_VALUE },
     /** true = gesto začne pohybem libovolným směrem (ruka, která nejde posouvat – Aréna). */
     anyDirection: Boolean = false,
@@ -163,7 +162,7 @@ internal fun Modifier.cardDragToPlay(
                 zone == DragZone.DISCARD && discOk -> scope.launch {
                     // Karta dojede za okraj na té straně, kam ji hráč táhl, pak se zahodí
                     val hb  = handBounds()
-                    val out = Offset(rect.width * if (hb != null && rect.center.x < hb.left) -1.4f else 1.4f, rect.height * 0.3f)
+                    val out = Offset(rect.width * if (hb != null && rect.center.x < hb.center.x) -1.4f else 1.4f, rect.height * 0.3f)
                     val a = Animatable(off, Offset.VectorConverter)
                     a.animateTo(off + out, tween(140, easing = FastOutSlowInEasing)) {
                         flight.dragGhost = DragGhost(card, base.translate(value), DragZone.DISCARD, rot0 = rot0, grab = grab, conditionMet = cond, xPreview = xVal)

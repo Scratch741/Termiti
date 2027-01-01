@@ -35,7 +35,7 @@ private val LbBronze = Color(0xFF8A6A3A)
 private val LbSilver = Color(0xFFC9CED6)
 private val LbCopper = Color(0xFFCD7F32)
 
-private const val SERVER_BASE = "http://138.2.136.49:8765"
+private const val SERVER_BASE = "https://darkmage-game.duckdns.org"
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 data class LeaderboardPlayer(

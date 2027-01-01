@@ -7,13 +7,17 @@ import androidx.compose.ui.graphics.PathMeasure
 /**
  * Kde na malbě leží body a kudy mezi nimi vede cesta. Zápis: „x y“ v podílech malby oddělené svislítkem,
  * „o“ na začátku = bod soupeře (v pořadí jako v lokaci), bez něj jen ohyb cesty. Náhled map kreslí tools/mapa_nahled.py.
+ * [sea] = pořadí posledního bodu, ke kterému se pluje: po vodě cesta nesvítí.
  */
-internal class MapLayout(spec: String) {
+internal class MapLayout(spec: String, private val sea: Int = 0) {
     private val all = spec.split("|").map { t ->
         val (x, y) = t.trim().removePrefix("o").trim().split(" ").map { it.toFloat() }
         t.trim().startsWith("o") to Offset(x, y)
     }
     val points: List<Offset> = all.filter { it.first }.map { it.second }
+
+    /** Délka prvního úseku, která vede po moři (v jednotkách posledního [route]). */
+    var seaLength = 0f; private set
 
     /** Hladké úseky cesty mezi sousedními body pro mapu [w]×[h] posunutou o [dy]. */
     fun route(w: Float, h: Float, dy: Float): List<PathMeasure> {
@@ -23,6 +27,7 @@ internal class MapLayout(spec: String) {
         for (i in 1 until p.size) {
             val a = p[maxOf(i - 2, 0)]; val b = p[i - 1]; val c = p[i]; val d = p[minOf(i + 1, p.size - 1)]
             path.cubicTo(b.x + (c.x - a.x) / 6, b.y + (c.y - a.y) / 6, c.x - (d.x - b.x) / 6, c.y - (d.y - b.y) / 6, c.x, c.y)
+            if (i == sea) seaLength = PathMeasure().apply { setPath(path, false) }.length
             if (all[i].first) { out += PathMeasure().apply { setPath(path, false) }; path = Path().apply { moveTo(c.x, c.y) } }
         }
         return out
@@ -48,7 +53,8 @@ internal val WORLD_MAP = MapLayout(
     ".7437 .321 | .7595 .358 | .7629 .389 | .7553 .432 | .7536 .455 | .7567 .495 | .7510 .522 | .7465 .564 | .7535 .606 | .7542 .644 | .7550 .689 | .7511 .739 | " +
     "o.7442 .761 | .7511 .739 | .7552 .691 | .7630 .669 | .7726 .683 | .7822 .647 | .7927 .652 | .8032 .650 | .8165 .641 | o.8278 .605 | .8400 .582 | .8519 .563 | " +
     ".8635 .591 | .8712 .635 | .8828 .670 | .8986 .716 | .9149 .739 | .9258 .746 | .9364 .762 | o.9475 .769 | .9593 .757 | .9656 .727 | .9740 .661 | .9777 .616 | " +
-    ".9769 .580 | .9914 .521 | .9918 .461 | .9841 .393 | o.9844 .323"
+    ".9769 .580 | .9914 .521 | .9918 .461 | .9841 .393 | o.9844 .323",
+    sea = 4   // loď z Thodosu k molu v Ydrai
 )
 
 /** Města, kudy se jen prochází: na mapě mají jméno, ale ne bod. */

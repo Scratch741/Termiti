@@ -570,6 +570,9 @@ class MainActivity : ComponentActivity() {
 //    hrad, mulligan dialog, texty v sp) by vypadaly zmenšené. Takto se každý
 //    dp/sp prvek škáluje přesně úměrně = hra vypadá na tabletu jako zvětšený
 //    telefon. Na S23 vychází škála 1:1 (žádná změna).
+/** Celá obrazovka v herních dp, i s pruhy kolem rámu (mapa kampaně je vyplní). */
+internal val LocalScreenSize = androidx.compose.runtime.staticCompositionLocalOf<DpSize?> { null }
+
 @Composable
 private fun DesignFrame(content: @Composable () -> Unit) {
     val designAR = 2340f / 1080f   // referenční poměr stran (S23 na šířku)
@@ -606,7 +609,8 @@ private fun DesignFrame(content: @Composable () -> Unit) {
         // systémovou → GameDialog si z něj herní škálování obnoví.
         CompositionLocalProvider(
             LocalDensity     provides scaledDensity,
-            LocalGameDensity provides scaledDensity
+            LocalGameDensity provides scaledDensity,
+            LocalScreenSize  provides with(density) { DpSize((win.width.toPx() / scaledDensity.density).dp, (win.height.toPx() / scaledDensity.density).dp) }
         ) {
             Box(modifier = frameMod) { content() }
         }

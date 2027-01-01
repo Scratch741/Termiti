@@ -74,7 +74,10 @@ internal fun FogMap(
     }
     val moving = walk.value < target
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF080605))) {
+    // Malba vyplní celou obrazovku i mimo herní rám (tablet, užší telefon); okno bodu zůstává v rámu
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+      val frame = DpSize(maxWidth, maxHeight); val full = LocalScreenSize.current ?: frame
+      BoxWithConstraints(Modifier.requiredSize(maxOf(full.width, frame.width), maxOf(full.height, frame.height)).background(Color(0xFF080605))) {
         val h = maxHeight; val w = maxWidth
         val ratio = tile * art.size
         val mapW = maxOf(w, h * ratio); val mapH = mapW / ratio
@@ -87,7 +90,7 @@ internal fun FogMap(
             scroll.scrollTo(at(if (walk.value < target) from else step))
             if (walk.value < target) scroll.animateScrollTo(at(step), tween(1300, delayMillis = 450, easing = FastOutSlowInEasing))
         }
-        val u = (h / 360.dp).coerceIn(0.9f, 1.4f)
+        val u = (frame.height / 360.dp).coerceIn(0.9f, 1.4f)
         val live = fog && !GameSettings.reduceMotion
 
         Box(Modifier.fillMaxSize().mapZoom(zoom).graphicsLayer { scaleX = zoom.z; scaleY = zoom.z; translationX = zoom.x; translationY = zoom.y }.horizontalScroll(scroll, enabled = mapW > w && !zoom.close)) {
@@ -107,32 +110,35 @@ internal fun FogMap(
                     // o pixel přes sebe, ať mezi díly neprosvítá spára
                     Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.absoluteOffset(tileW * i).size(tileW + if (i < art.lastIndex) 1.dp else 0.dp, h))
                 } }
-                Spacer(Modifier.fillMaxSize().drawWithCache {
-                    val route = layout.route(mapW.toPx(), mapH.toPx(), shift.toPx())
-                    val part = Path(); val dp = density.density * u
-                    // Cesta je namalovaná v obraze, hra ji jen prosvětlí jako světlem pochodní
-                    fun DrawScope.torch(k: Float) = floatArrayOf(15f, 9f).forEach {
-                        // Overlay rozzáří světlé kameny, tmavou vodu a střechy skoro nechá být
-                        drawPath(part, Color(0xFFFFC26B).copy(alpha = .21f * k), style = Stroke(it * dp, cap = StrokeCap.Butt, join = StrokeJoin.Round), blendMode = BlendMode.Overlay)
-                    }
-                    onDrawBehind {
-                        val now = walk.value
-                        for (i in 1 until points.size) {
-                            val k = (now - i + 1).coerceIn(0f, 1f); val m = route[i - 1]
-                            // Slabě svítí jen cesta k nejbližšímu dalšímu bodu
-                            if (k < 1f && i <= now + 1f) {
-                                part.reset(); m.getSegment(m.length * k, m.length, part, true)
-                                torch(.4f)
-                            }
-                            if (k > 0f) {
-                                part.reset(); m.getSegment(0f, m.length * k, part, true)
-                                torch(1f)
-                                if (k < 1f) m.getPosition(m.length * k).let { drawCircle(Brush.radialGradient(listOf(Color(0xCCFFC46A), Color.Transparent), it, 16 * dp), 16 * dp, it, blendMode = BlendMode.Plus) }
+                val torches = @Composable {
+                    Spacer(Modifier.fillMaxSize().drawWithCache {
+                        val route = layout.route(mapW.toPx(), mapH.toPx(), shift.toPx())
+                        val part = Path(); val dp = density.density * u
+                        // Cesta je namalovaná v obraze, hra ji jen prosvětlí jako světlem pochodní
+                        fun DrawScope.torch(k: Float) = floatArrayOf(15f, 9f).forEach {
+                            // Overlay rozzáří světlé kameny, tmavou vodu a střechy skoro nechá být
+                            drawPath(part, Color(0xFFFFC26B).copy(alpha = .21f * k), style = Stroke(it * dp, cap = StrokeCap.Butt, join = StrokeJoin.Round), blendMode = BlendMode.Overlay)
+                        }
+                        onDrawBehind {
+                            val now = walk.value
+                            for (i in 1 until points.size) {
+                                val k = (now - i + 1).coerceIn(0f, 1f); val m = route[i - 1]
+                                val dry = if (i == 1) layout.seaLength else 0f   // po moři nesvítí nic, tam žádná cesta není
+                                // Slabě svítí jen cesta k nejbližšímu dalšímu bodu
+                                if (k < 1f && i <= now + 1f) {
+                                    part.reset(); m.getSegment(maxOf(m.length * k, dry), m.length, part, true)
+                                    torch(.4f)
+                                }
+                                if (k > 0f) {
+                                    part.reset(); if (m.length * k > dry) m.getSegment(dry, m.length * k, part, true)
+                                    torch(1f)
+                                    if (k < 1f) m.getPosition(m.length * k).let { drawCircle(Brush.radialGradient(listOf(Color(0xCCFFC46A), Color.Transparent), it, 16 * dp), 16 * dp, it, blendMode = BlendMode.Plus) }
+                                }
                             }
                         }
-                    }
-                })
-                if (life) MapLife(tiles, mapW, mapH, shift, w, 1.dp, live, scroll::value)
+                    })
+                }
+                if (life) MapLife(tiles, mapW, mapH, shift, w, 1.dp, live, scroll::value, torches) else torches()
                 towns.forEach { (name, at) ->
                     Text(name, Modifier.absoluteOffset(mapW * at.x - 60.dp * u, shift + mapH * at.y - 9.dp * u).width(120.dp * u), textAlign = TextAlign.Center, maxLines = 1,
                         style = campaignNote(12.5f.sp * u, Color(0xFFCFC3AA)).copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 10f)))
@@ -159,13 +165,14 @@ internal fun FogMap(
         Spacer(Modifier.fillMaxSize().drawBehind { drawRect(Brush.verticalGradient(0f to Color(0xD0050406), .2f to Color.Transparent, .82f to Color.Transparent, 1f to Color(0x90050406))) })
 
         val i = selected
-        if (i == null || moving) { if (!moving) idle() }
+        if (i == null || moving) { if (!moving) Box(Modifier.align(Alignment.Center).size(frame)) { idle() } }
         else {
             // Okno je na opačné straně, než je vybraný bod. U bodu vybraného hrou platí místo, kam mapa sama dojede
             val x = mapW * layout.points[i].x
             val left = panelLeft ?: ((x - (x - w * .4f).coerceIn(0.dp, mapW - w)) / w > .46f)
-            Box(Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd).padding(horizontal = 36.dp, vertical = 16.dp)) { panel(i) }
+            Box(Modifier.align(Alignment.Center).size(frame)) { Box(Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd).padding(horizontal = 36.dp, vertical = 16.dp)) { panel(i) } }
         }
+      }
     }
 }
 

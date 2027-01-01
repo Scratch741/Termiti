@@ -58,7 +58,7 @@ Outside the code:
 From the review on 2026-10-06 (see [[log]]), not fixed yet:
 - ~~Another device joining with the same name during the reconnect grace period cancels the disconnected player's return and the forfeit timer~~ — fixed 2026-10-07 (name reserved for the original device during the grace period).
 - ~~`/crash-report` accepts unlimited unauthenticated uploads~~ — fixed 2026-10-07 (per-address rate limit, size limit, 500-file cap). `/crash-logs` and `/replays` are still public.
-- Cleartext `ws://` / `http://` (`usesCleartextTraffic`) — needs TLS before any account or purchase data is sent.
+- Cleartext `ws://` / `http://` (`usesCleartextTraffic`) — needs TLS before any account or purchase data is sent. **Done 2027-01-01 (0.12.9).**
 - Rating can be farmed by two devices playing each other; the WIN_ONLINE daily quest also pays gems.
 
 ## Related pages

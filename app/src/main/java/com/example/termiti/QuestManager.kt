@@ -38,7 +38,7 @@ object QuestManager {
     /** Minimální interval mezi resety questů: 21 hodin v ms. */
     private const val MIN_RESET_INTERVAL_MS = 21 * 60 * 60 * 1000L
 
-    private const val SERVER_TIME_URL = "http://138.2.136.49:8765/time"
+    private const val SERVER_TIME_URL = "https://darkmage-game.duckdns.org/time"
     private const val SERVER_TIMEOUT_MS = 4_000L   // max 4 s čekání na server
 
     private val httpClient = OkHttpClient.Builder()

@@ -19,6 +19,23 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.9] – 2027-01-01
+
+### Přidáno
+- Server: `server/zaloha.sh` kopíruje data hráčů každých 5 minut na záložní server, hlídá výpadek hlavního a umí převzít provoz i vrátit ho zpátky (návod ve `wiki/systems/server-backup.md`).
+
+### Změněno
+- Online hra, žebříček, čas úkolů i hlášení pádů jdou šifrovaně přes `darkmage-game.duckdns.org` (https/wss). Vydaná verze nešifrované spojení vůbec nedovolí; starší verze hrají dál přes port 8765.
+- Zahození karty tažením: pruh u kraje obrazovky je o čtvrtinu užší, aby se karta nezahodila omylem.
+- Kletby, které oslabují útoky (Ochromení, Rozbahněná cesta a karty bossů), píšou „sníží způsobené poškození o 3“ místo „poškození −3“. Vypadalo to, že kletba sama zraňuje.
+
+### Opraveno
+- V úrovni ruky se karta zahodila už kousek vedle vějíře. Hranice je teď stejná po celé výšce obrazovky.
+- Nápověda při tažení karty se psala dole přes počet karet, kde ji zakrývala ruka. Teď je na destičce u tažené karty.
+- Popis trvalé aury: „platí, dokud ji někdo nezruší“ (dřív chybně „nikdo“).
+- Mapa kampaně: ve vodě mezi Thodosem a Ydrai svítily zelené hranaté fleky (zbytky světla cesty pod hýbající se vodou).
+- Mapa kampaně na tabletu a užších telefonech: malba i ztmavení okrajů jsou přes celou obrazovku, dřív ztmavení končilo na hraně herního rámu.
+
 ## [0.12.8] – 2026-12-31
 
 ### Přidáno

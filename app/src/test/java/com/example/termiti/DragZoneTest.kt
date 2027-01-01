@@ -19,5 +19,12 @@ class DragZoneTest {
         assertEquals(DragZone.PLAY, at(500f, 300f))
         assertEquals(DragZone.NONE, at(1150f, 900f))
     }
+    /** Vedle vějíře se karta ještě nezahodí – hranice je v úrovni ruky stejná jako nad ní. */
+    @Test fun besideFanIsNotDiscard() {
+        for (x in listOf(300f, 590f, 1710f, 2000f)) {
+            assertEquals("$x", DragZone.NONE, at(x, 900f))
+            assertEquals("$x", DragZone.PLAY, at(x, 300f))
+        }
+    }
     @Test fun scrollingHandHasNoSides() { assertEquals(DragZone.PLAY, at(100f, 300f, arena = false)) }
 }
