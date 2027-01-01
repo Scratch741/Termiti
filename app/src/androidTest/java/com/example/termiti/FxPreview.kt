@@ -39,7 +39,7 @@ class FxPreview {
             e.hexRects = List(5) { i -> RectF((e.W / 2 - 230 + i * 92).toFloat(), 540f, (e.W / 2 - 150 + i * 92).toFloat(), 660f) }
             val tired = id.removePrefix("unava").toIntOrNull().takeIf { id.startsWith("unava") }   // unava2, unava14 = zásah Únavy
             val cf = fxOf(if (tired != null) "003" else id.removeSuffix("t")) ?: continue
-            val run = FxRun(if (cf.aim == FxAim.WALL || wall) (if (dir > 0) e.ew else e.pw) else if (dir > 0) e.ec else e.pc, dir); run.bonus = args.getString("bonus") != "0"
+            val run = FxRun(if (cf.aim == FxAim.WALL || wall) (if (dir > 0) e.ew else e.pw) else if (dir > 0) e.ec else e.pc, dir); run.bonus = args.getString("bonus") != "0"; run.conv = args.getString("conv")?.split('.')?.map { it.toInt() }?.toIntArray() ?: intArrayOf(2, 0, 12)
             val hits = StringBuilder(); var t = 0.0; run.onHit = { hits.append(" %.2f:%.2f".format(t, it)) }; run.onHeal = { hits.append(" heal%.2f".format(t)) }
             e.start(run) { if (tired != null) fatigueSword(e.W / 2, 305.0, tired, false) else if (id == "161t") forgeTick() else if (id == "172t") quarryTick() else if (id == "C49t") moonTick() else cf.run(this) }   // 161t / 172t / C49t = tik Kovárny, Kamenické huti a Krvavého měsíce
             val shots = ArrayList<Bitmap>(); val times = ArrayList<Double>(); var next = .0; var end = -1.0; val cost = ArrayList<Long>()
@@ -58,7 +58,9 @@ class FxPreview {
                 }
                 e.step(1 / 60.0); t += 1 / 60.0
             }
-            val cols = 4; val s = .5f; val sw = (w * s).toInt(); val sh = (h * s).toInt()
+            // crop=1: jen levá půlka bojiště v plné velikosti (detail)
+            if (args.getString("crop") == "1") for (i in shots.indices) shots[i] = Bitmap.createBitmap(shots[i], if (dir > 0) 0 else w / 2, 0, w / 2, h)
+            val big = args.getString("crop") == "1"; val cols = 4; val s = if (big) 1f else .5f; val sw = (w * s).toInt() / (if (big) 2 else 1); val sh = (h * s).toInt()
             val sheet = Bitmap.createBitmap(cols * sw, (shots.size + cols - 1) / cols * sh, Bitmap.Config.ARGB_8888); val c = Canvas(sheet)
             val p = Paint().apply { color = -256; textSize = 15f }
             shots.forEachIndexed { i, b -> val x = i % cols * sw; val y = i / cols * sh; c.drawBitmap(b, null, RectF(x.toFloat(), y.toFloat(), (x + sw).toFloat(), (y + sh).toFloat()), dst); c.drawText("%.2f".format(times[i]), x + 5f, y + 16f, p) }

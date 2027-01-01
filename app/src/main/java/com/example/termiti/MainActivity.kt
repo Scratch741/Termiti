@@ -323,7 +323,7 @@ class MainActivity : ComponentActivity() {
                             viewModel    = viewModel,
                             onBackToMenu = { viewModel.endMatch(); screen = Screen.MENU },
                             onGameEnd    = { win ->
-                                PlayerProfileManager.recordGameResult(win = win, online = false, draw = viewModel.gameOver.value.isDraw)
+                                PlayerProfileManager.recordGameResult(win = win, online = false, draw = viewModel.gameOver.value.isDraw, mode = if (gameSuperRandom) MODE_SUPER_RANDOM else MODE_CONSTRUCTED)
                             },
                             randomDeck   = gameRandom,
                             superRandom  = gameSuperRandom
@@ -518,8 +518,7 @@ class MainActivity : ComponentActivity() {
                     // Přátelé: spojení drží, dokud je hra na obrazovce; výzva se ukáže kdekoli mimo zápas
                     LaunchedEffect(screen, CloudSave.playerName) {
                         if (friendsDemo > 0) return@LaunchedEffect
-                        FriendsLink.setBusy(screen == Screen.GAME || screen == Screen.CAMPAIGN_GAME || screen == Screen.ROGUELIKE)
-                        FriendsLink.quiet = screen == Screen.ONLINE_MP
+                        FriendsLink.setPlaying(screen == Screen.GAME || screen == Screen.CAMPAIGN_GAME || screen == Screen.ROGUELIKE, screen == Screen.ONLINE_MP)
                         FriendsLink.refresh()
                     }
                     LaunchedEffect(FriendsLink.room) { if (FriendsLink.room != null) screen = Screen.ONLINE_MP }
@@ -532,7 +531,7 @@ class MainActivity : ComponentActivity() {
                     val inHall = screen == Screen.ONLINE_MP && onlineLobbyVm.selectedDeckIndex.value >= 0
                     val deckIdx = (if (inHall) onlineLobbyVm.selectedDeckIndex.value else viewModel.activeDeckIndex.value)
                         .takeIf { decks.getOrNull(it)?.isValid == true } ?: decks.indexOfFirst { it.isValid }
-                    FriendsOverlay(DeckChoice(decks, deckIdx) { i ->
+                    FriendsOverlay(DeckChoice(decks, viewModel.allCards, deckIdx) { i ->
                         viewModel.setActiveDeck(i)
                         if (inHall) onlineLobbyVm.setDeckChoice(i, decks[i].cardIdList())
                     })

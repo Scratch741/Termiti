@@ -43,9 +43,18 @@ The backup server uploads one encrypted archive a day (`darkmage-disk.timer`, co
 Setup (once, on the backup server):
 
 1. Google Cloud, with the account whose Drive will hold the copies: new project, enable **Google Drive API**, consent screen External, **Publish app** (in Testing the sign-in expires after 7 days), OAuth client of type **Desktop app**. The own client is required, the shared one in rclone is being retired ([rclone docs](https://rclone.org/drive/)).
-2. Backup server: install rclone (`sudo -v ; curl https://rclone.org/install.sh | sudo bash`), the Ubuntu package is too old.
+2. Backup server: install rclone (`curl https://rclone.org/install.sh | sudo bash`; without the `sudo -v` from the rclone site, it asks for a password the Oracle `ubuntu` user does not have), the Ubuntu package is too old.
 3. Connect with the tunnel `ssh -L 53682:localhost:53682 …` and run `sudo darkmage-zaloha disk`. It asks for the client ID and secret, prints a sign-in link for the browser on the PC, and then shows the archive password once: keep it in a password manager, without it the copies cannot be opened.
+
+Expired sign-in (7 days in Testing, also once after **Publish app**): connect with the tunnel, run `sudo darkmage-zaloha disk` again and answer ANO. The client ID, secret and archive password stay. A failed upload is reported through ntfy.
 
 The scope is `drive.file`: the server sees only the files it uploaded itself. Restore: download the file, `sudo darkmage-zaloha obnov <file>` unpacks it into a new folder and checks it (without the server: `gpg -d`). It does not touch the running game.
 
-The privacy policy must mention these copies (30 days, encrypted, Google Drive).
+The privacy policy (`/soukromi`, `server/game/Privacy.js`) mentions these copies. **Publish app** needs a homepage and a privacy policy URL on the Branding page: `https://darkmage-game.duckdns.org` and `https://darkmage-game.duckdns.org/soukromi`, authorized domain `darkmage-game.duckdns.org`. Until then the app can run in Testing with the account added as a test user, the sign-in lasts 7 days.
+
+## Open items (2027-01-01)
+
+- [ ] Public e-mail for the game (the user will create it) → `CONTACT` in `server/game/Privacy.js` → deploy → **Publish app** → sign in again. The current Drive sign-in expires around **2027-01-08**.
+- [ ] Try restoring a copy from Google Drive.
+- [ ] Real failover rehearsal (about 15 minutes).
+- [ ] Copy of the signing keystore outside the PC.

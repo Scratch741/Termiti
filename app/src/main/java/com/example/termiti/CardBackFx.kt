@@ -89,7 +89,13 @@ private val BACK_FX: Map<Int, BackFx> = mapOf(
     R.drawable.card_back_brana to BackFx(R.drawable.rub_brana_zar, hi = .5f, period = 5f, warp = WarpZone(Warp.WATER, 186f, 206f, 322f, 541f)),
     R.drawable.card_back_drak_vejce to BackFx(R.drawable.rub_drak_vejce_zar, hi = .55f, period = 5f),
     R.drawable.card_back_lucerna to BackFx(R.drawable.rub_lucerna_zar, hi = .6f, flicker = true, warp = WarpZone(Warp.FLAME, 228f, 345f, 290f, 452f)),
-    R.drawable.card_back_mura to BackFx(R.drawable.rub_mura_zar, hi = .5f, period = 5f, warp = WarpZone(Warp.WINGS, 36f, 290f, 470f, 550f))
+    R.drawable.card_back_mura to BackFx(R.drawable.rub_mura_zar, hi = .5f, period = 5f, warp = WarpZone(Warp.WINGS, 36f, 290f, 470f, 550f)),
+    // Za výzvy: srdce tluče, pečeť a měsíc doutnají, lebce se rozsvěcí oči, kostky hoří
+    R.drawable.card_back_srdce to BackFx(R.drawable.rub_srdce_zar, hi = .95f, period = 1.5f),
+    R.drawable.card_back_pecet to BackFx(R.drawable.rub_pecet_zar, hi = .8f, period = 3.6f, sparks = Sparks(6, 170f, 342f, 480f, 320f, Color(0xFFFFB090), Color(0xFFD01818))),
+    R.drawable.card_back_koruna to BackFx(R.drawable.rub_koruna_zar, lo = -.5f, hi = .95f, period = 5.5f),
+    R.drawable.card_back_kosa to BackFx(R.drawable.rub_kosa_zar, hi = .6f, period = 5f, sparks = Sparks(5, 120f, 392f, 560f, 300f, Color(0xFFFF9070), Color(0xFFA01818))),
+    R.drawable.card_back_kostky to BackFx(R.drawable.rub_kostky_zar, hi = .75f, flicker = true, sparks = Sparks(12, 140f, 372f, 590f, 460f, Color(0xFFFFC090), Color(0xFFE02818)))
 )
 
 // ── Obrázky ───────────────────────────────────────────────────────────────────

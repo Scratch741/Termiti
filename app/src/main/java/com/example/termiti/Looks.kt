@@ -14,9 +14,9 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Zámek vzhledu (ikona, hrad, rub karet, prapor): buď cena ve zlatě / krystalech / obojím,
- * nebo odměna za výhru nad soupeřem kampaně [boss] – ta se koupit nedá.
+ * nebo odměna za výhru nad soupeřem kampaně [boss] či za výzvu [challenge] – ta se koupit nedá.
  */
-internal class LookLock(val gold: Int = 0, val gems: Int = 0, val boss: String? = null)
+internal class LookLock(val gold: Int = 0, val gems: Int = 0, val boss: String? = null, val challenge: Challenge? = null)
 
 private fun buy(gold: Int = 0, gems: Int = 0) = LookLock(gold, gems)
 private fun win(boss: String) = LookLock(boss = boss)
@@ -49,7 +49,7 @@ internal val LOOK_LOCKS: Map<String, LookLock> = mapOf(
     icon(22) to buy(gems = 10), icon(34) to buy(gems = 12),
 
     // ── Ruby karet: od začátku card_back_frame ──
-    "card_back_goblin"   to win("gob_king"),       "card_back_kosti"     to win("swp_necromancer"),
+    "card_back_goblin"   to win("gob_king"),
     "card_back_baziny"   to win("swp_zombieking"), "card_back_frame_6"   to win("mra_demon"),
     "card_back_sever"    to win("dwf_orcs"),       "card_back_trpaslik"  to win("dwf_hooded"),
     "card_back_mesic"    to win("dra_werewolf"),   "card_back_mag"       to win("cit_apprentice"),
@@ -83,7 +83,7 @@ internal val LOOK_LOCKS: Map<String, LookLock> = mapOf(
 
     // ── Hrady: od začátku castle_player (výchozí), 10 a 12 ──
     castle(28) to win("gob_bash"),       castle(33) to win("gob_guard"),
-    castle(31) to win("gob_priest"),     castle(15) to win("swp_necromancer"),
+    castle(31) to win("gob_priest"),
     castle(20) to win("mra_lich"),       castle(14) to win("dwf_obsidian"),
     castle(16) to win("dwf_ironclad"),   castle(29) to win("exa_banshee"),
     castle(34) to win("kom_orochi"),     castle(24) to win("kan_sabatha"),
@@ -91,17 +91,18 @@ internal val LOOK_LOCKS: Map<String, LookLock> = mapOf(
     castle(3) to buy(300), castle(13) to buy(300), castle(35) to buy(400), castle(17) to buy(600), castle(30) to buy(600),
     castle(19) to buy(500, 3), castle(21) to buy(600, 3), castle(23) to buy(600, 3), castle(25) to buy(600, 4), castle(26) to buy(600, 5),
     castle(32) to buy(gems = 12), castle(27) to buy(gems = 15)
-)
+) + CHALLENGES.mapNotNull { c -> c.look?.let { it to LookLock(challenge = c) } }   // ── Za výzvy (Challenges.kt) ──
 
 /** Smí hráč vzhled použít: základní, koupený, nebo soupeř s odměnou už padl. */
 internal fun lookOwned(id: String, profile: PlayerProfile, defeated: (String) -> Boolean = CampaignManager::isDefeated): Boolean {
     val lock = LOOK_LOCKS[id] ?: return true
-    return if (lock.boss != null) defeated(lock.boss) else id in profile.ownedLooks
+    if (profile.allLooksUnlocked) return true
+    return if (lock.challenge != null) lock.challenge.done(profile) else if (lock.boss != null) defeated(lock.boss) else id in profile.ownedLooks
 }
 
 /** Profil po nákupu, null = nejde koupit (odměna, už koupeno, málo peněz). */
 internal fun boughtLook(id: String, p: PlayerProfile): PlayerProfile? {
-    val lock = LOOK_LOCKS[id]?.takeIf { it.boss == null } ?: return null
+    val lock = LOOK_LOCKS[id]?.takeIf { it.boss == null && it.challenge == null } ?: return null
     if (id in p.ownedLooks || p.gold < lock.gold || p.gems < lock.gems) return null
     return p.copy(gold = p.gold - lock.gold, gems = p.gems - lock.gems, ownedLooks = p.ownedLooks + id)
 }
@@ -141,7 +142,11 @@ internal fun LookLockDialog(tab: LookTab, id: String, title: String, profile: Pl
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(if (spoiler) s.lookReward else title, style = obsLabelStyle(19.sp, ObsText), textAlign = TextAlign.Center)
                     BronzeDivider()
-                    if (lock.boss == null) Price(lock.gold, lock.gems)
+                    if (lock.challenge != null) {
+                        Text(s.chalReward, style = obsLabelStyle(14.sp, LookGold), textAlign = TextAlign.Center)
+                        Text(lock.challenge.label(s), color = ObsText, fontSize = 13.sp, textAlign = TextAlign.Center)
+                        Text("${lock.challenge.progress(profile)} / ${lock.challenge.target}", style = obsLabelStyle(14.sp, DialogTextMuted))
+                    } else if (lock.boss == null) Price(lock.gold, lock.gems)
                     else {
                         if (!spoiler) Text(s.lookReward, style = obsLabelStyle(14.sp, LookGold), textAlign = TextAlign.Center)
                         if (place == null || foe == null) Text(s.lookRewardLater, color = ObsText, fontSize = 13.sp, textAlign = TextAlign.Center)
@@ -155,7 +160,7 @@ internal fun LookLockDialog(tab: LookTab, id: String, title: String, profile: Pl
             }
             Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ObsButton(s.close, Modifier.width(130.dp).height(36.dp), fontSize = 13.sp, onClick = onDismiss)
-                if (lock.boss == null) ObsButton(s.lookBuy, Modifier.width(130.dp).height(36.dp), primary = true,
+                if (lock.boss == null && lock.challenge == null) ObsButton(s.lookBuy, Modifier.width(130.dp).height(36.dp), primary = true,
                     enabled = profile.gold >= lock.gold && profile.gems >= lock.gems, fontSize = 13.sp, onClick = onBuy)
             }
         }

@@ -382,18 +382,6 @@ private fun BattleFx.discountHand(c: V, bl: List<Spr>, mine: Boolean) {
     }
 }
 
-/** Kámen mudrců: nad kartou se roztočí rudý krystal, kolem něj krouží zlaté proudy a v záblesku se suroviny přemění. */
-internal fun BattleFx.transmute() {
-    val p = spot3(205.0); val zh = 130.0; val hit = .7; dimTo = .45
-    relic(I.kristal.tint(0xFF7070, 0x3C0000), p, zh, 1.7, 0xFF4646, rot = { t -> sin(t * 3) * .12 }, more = { g, t, k ->
-        g.add { for (j in 0 until 4) { val a = T * 3 + j * FX_TAU / 4; val r = 110.0 * k; val c = intArrayOf(0x4696FF, 0xEB463C, 0xA0A0A0, 0xFF8C28)[j]
-            g.alpha = .8 * k; g.blit(glow(c), p.x + cos(a) * r, p.y + sin(a) * r * .45, 46); g.alpha = .5 * k; g.blit(glow(0xFFD25A), p.x + cos(a - .3) * r, p.y + sin(a - .3) * r * .45, 26) } }
-    })
-    at(.1) { snd(FxSnd.KOUZLO, .6) }
-    at(hit) { snd(FxSnd.KRYSTAL, .8); flash = max(flash, .08); flashC = 0xFFD28C; shake = max(shake, 4.0); repeat(36) { val a = rnd(0, FX_TAU); val v = rnd(80, 340); spark(p.x, p.y, cos(a) * v, sin(a) * v, pickC(0xFFD25A, 0xFF6E5A, 0xFFF0C8), rnd(.4, .8), 120) } }
-    at(1.5) { dimTo = 0.0 }
-}
-
 // ── Aury (2026-12-03) ────────────────────────────────────────────────────────
 
 /**

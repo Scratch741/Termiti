@@ -19,6 +19,25 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.13] – 2027-01-01
+
+### Přidáno
+- **Výzvy:** nová záložka v profilu s dlouhodobými cíli. Za stovky až tisíce výher, za výhry v jednotlivých módech, za Roguelike na Noční můru a za propojení účtu Google jsou vzhledy, které nejdou koupit: 5 nových rubů, 5 praporů, Krvavá katedrála a Pevnost z lebky.
+- **Zprávy přátelům i během zápasu,** offline i online: tlačítko vlevo dole s počtem nepřečtených, nové zprávy jako bubliny. Bubliny jdou vypnout v Nastavení (Zprávy během hry).
+- Příprava na achievementy služby Google Play Hry.
+- Profil, záložka Debug: přepínač „Všechny vzhledy odemčeny“.
+- Server: stránka `/soukromi` se zásadami ochrany soukromí (česky a anglicky). Ukáže se až po vyplnění kontaktního e-mailu.
+
+### Změněno
+- Kostěný hrad a rub s kostmi už nejsou za Nekromanta, jsou za 1000 a 500 výher.
+- Online: rychlé zprávy soupeři (GG a další) se otevřou klepnutím na vlastní portrét vlevo nahoře, jsou tam i statistiky a ztlumení.
+- Obchod: přehledná tabulka balíčků s cenami a šancemi, vlevo vlastní balíčky k otevření.
+- Výzva příteli: balíček se vybírá ze stejné nabídky šesti balíčků jako v síni soubojů, místo šipek.
+- Denní úkoly dávají víc krystalů, průměrně asi 3 denně místo 0,4.
+- Záloha serveru: příkaz `darkmage-zaloha disk` umí po vypršení obnovit přihlášení ke Google Drive bez nového nastavování.
+- Nová animace karty Kámen mudrců: za kamenem se nakreslí alchymistické znamení, krystal nasaje zvolenou surovinu, zabarví se, vybuchne a vyvrhne novou. Počítadla surovin se mění s jednotlivými kusy.
+- Nová animace karty Poslední svého rodu: ze země vystoupí rozbité sochy předků, dědic v rudém plášti zarazí meč do země, sochy se složí a jejich duchové obnoví hrad i hradby.
+
 ## [0.12.12] – 2027-01-01
 
 ### Přidáno

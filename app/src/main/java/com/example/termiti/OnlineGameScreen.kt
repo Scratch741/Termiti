@@ -150,7 +150,8 @@ fun OnlineGameScreen(
         }
         // Přátelský zápas: žádné odměny, statistiky ani úkoly – dva hráči by si je mohli navzájem nahrávat
         if (!r.friendly && vm.matchInfo.value?.friendly != true)
-            PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw, gameId = r.gameId)
+            PlayerProfileManager.recordGameResult(win = r.youWin, online = true, draw = draw, gameId = r.gameId,
+                mode = if (vm.matchInfo.value?.mode == MODE_SUPER_RANDOM) MODE_SUPER_RANDOM else MODE_CONSTRUCTED)
         vm.ackResult(r.gameId)   // až po uložení odměny: do té doby server výsledek drží
     }
 
@@ -470,8 +471,7 @@ private fun OnlineGameplay(
             onToggleHand = { showOppHand = !showOppHand },
             onMenu = { if (reviewMode) onShowResult() else showMenu = true },
             onLog  = { showLog = !showLog },
-            onChat = if (gs.emotesSupported && !isGameOver) ({ showEmotes = true }) else null,
-            onMyStats = { statsForMe = true }, onOppStats = { statsForMe = false },
+            onMyStats = { if (gs.emotesSupported && !isGameOver) showEmotes = true else statsForMe = true }, onOppStats = { statsForMe = false },
             onPlay = { vm.playCard(it.id) }, onDiscard = { vm.discardCard(it.id) }, onHold = { id, mode -> if (!isGameOver) vm.holdCard(id, mode) },
             onEndTurn = { SoundManager.playMenuTap(); if (gs.myState.deckSize == 0 && gs.oppState.deckSize == 0) vm.skipTurn() else vm.endTurn() },
             onPreview = { card -> if (card.id != "__dummy__") cardPreview = card }
@@ -581,7 +581,9 @@ private fun OnlineGameplay(
 
     // ── Zprávy v zápase ───────────────────────────────────────────────────────
     EmoteBubbles(vm)
-    if (showEmotes && !isGameOver) EmotePanel(vm) { showEmotes = false }
+    if (showEmotes && !isGameOver) EmotePanel(vm, onStats = { showEmotes = false; statsForMe = true }) { showEmotes = false }
+    val chatTurn = gs.isMyTurn && !isGameOver
+    DisposableEffect(chatTurn) { FriendsLink.myTurn = chatTurn; onDispose { FriendsLink.myTurn = false } }
 
     // ── Log overlay ───────────────────────────────────────────────────────────
     if (showLog) {
@@ -830,7 +832,7 @@ private fun OnlineArena(
     playerPassives: List<PassiveAbility>, opponentPassives: List<PassiveAbility>,
     myClock: PlayerClock, oppClock: PlayerClock, oppAway: OppAway?,
     showOppHand: Boolean,
-    onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit, onChat: (() -> Unit)?,
+    onToggleHand: () -> Unit, onMenu: () -> Unit, onLog: () -> Unit,
     onMyStats: () -> Unit, onOppStats: () -> Unit,
     onPlay: (Card) -> Unit, onDiscard: (Card) -> Unit, onHold: (String?, String) -> Unit, onEndTurn: () -> Unit, onPreview: (Card) -> Unit,
     field: @Composable () -> Unit
@@ -903,7 +905,7 @@ private fun OnlineArena(
             passives = opponentPassives, bannerSkin = opponentBanner,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 10.dp)
         )
-        // Prsten a medailonky s časem na portrétu; klepnutí na portrét = statistiky hráče
+        // Prsten a medailonky s časem na portrétu; klepnutí na portrét = statistiky hráče, na můj během hry i rychlé zprávy soupeři
         for (me in listOf(true, false)) {
             val at = if (me) Alignment.TopStart else Alignment.TopEnd
             Box(Modifier.align(at).padding(start = 5.dp, end = 5.dp, top = 10.dp), contentAlignment = Alignment.TopCenter) {
@@ -917,7 +919,7 @@ private fun OnlineArena(
             }
         }
         if (away != null) AwayPlate(away, Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 94.dp))
-        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp), onChat = onChat)
+        ArenaMenuButtons(onMenu = onMenu, onLog = onLog, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 8.dp))
         if (isGameOver) ArenaEndTurnButton(
             label = if (showOppHand) s.viewMyHand else s.viewOpponentHand, active = true, glow = OgGold,
             onClick = onToggleHand,

@@ -80,7 +80,9 @@ object PlayerProfileManager {
             rogueCleared  = if (cleared != null) p.rogueCleared + cleared.name else p.rogueCleared
         )
         p = applyXp(p, xp)
+        val before = _profile ?: p
         save(p)
+        announceChallenges(before, p)
     }
 
     /** Obtížnosti roguelike, na kterých hráč už run dokončil. */
@@ -92,8 +94,9 @@ object PlayerProfileManager {
      * @param campaign true pro kampaňové hry – sledují se statistiky a questy,
      *                 ale žádná obecná herní odměna (XP/zlato) se nedává;
      *                 kampaň má vlastní systém odměn přes CampaignManager.claimReward.
+     * @param mode MODE_CONSTRUCTED / MODE_SUPER_RANDOM pro výzvy, null = jiný mód.
      */
-    fun recordGameResult(win: Boolean, online: Boolean, campaign: Boolean = false, draw: Boolean = false, gameId: String? = null): ProfileReward {
+    fun recordGameResult(win: Boolean, online: Boolean, campaign: Boolean = false, draw: Boolean = false, gameId: String? = null, mode: String? = null): ProfileReward {
         // Stejný výsledek podruhé (návrat po výpadku, restart appky): nic nepřidávej
         if (alreadyRewarded(gameId)) return ProfileReward(0, 0, 0, false, _profile?.level ?: 1)
         // Kampaňové hry nemají obecnou herní odměnu – ta je řešena přes claimReward
@@ -106,6 +109,7 @@ object PlayerProfileManager {
             winsOnline  = before.winsOnline  + if (win && online)               1 else 0,
             recentOnline = if (!online) before.recentOnline else (before.recentOnline + if (win) 'W' else if (draw) 'D' else 'L').takeLast(5),
             totalGames  = before.totalGames  + if (!campaign) 1 else 0,
+            modeWins    = if (!win || mode == null) before.modeWins else before.modeWins + (mode to (before.modeWins[mode] ?: 0) + 1),
             gold        = before.gold  + gold,
             gems        = before.gems  + gems,
             rewardedGames = rememberGame(before.rewardedGames, gameId)
@@ -122,6 +126,7 @@ object PlayerProfileManager {
                 iconRes = when { win -> R.drawable.trophy_icon; draw -> R.drawable.castle_icon; else -> R.drawable.skull_icon }
             ))
         }
+        announceChallenges(before, p)
         // Quest tracking
         QuestManager.onGameEnd(win, online)
         return ProfileReward(

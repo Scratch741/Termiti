@@ -1543,7 +1543,7 @@ private val RANDOM_OPPONENT_CARD_BACK_SKIN_IDS = listOf(
     "card_back_frame", "card_back_frame_2", "card_back_frame_3", "card_back_frame_4",
     "card_back_frame_5", "card_back_frame_6", "card_back_frame_7", "card_back_frame_8",
     "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak", "card_back_gehenna",
-    "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
+    "card_back_mag", "card_back_havran", "card_back_ruze", "card_back_kraken",
     "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
     "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska", "card_back_duch", "card_back_brana", "card_back_drak_vejce", "card_back_lucerna", "card_back_mura"
 )

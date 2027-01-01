@@ -60,5 +60,7 @@ internal val CASTLE_BANNERS: Map<Int, List<CastleBannerSpot>> = mapOf(
     R.drawable.wall_player25 to listOf(CastleBannerSpot(0.600f, 0.430f, -0.100f, 0.085f)),
     R.drawable.wall_player26 to listOf(CastleBannerSpot(0.220f, 0.490f, 0.050f, 0.120f)),
     R.drawable.wall_player27 to listOf(CastleBannerSpot(0.490f, 0.550f, -0.120f, 0.080f), CastleBannerSpot(0.660f, 0.490f, -0.120f, 0.075f)),
+    R.drawable.wall_player29 to listOf(CastleBannerSpot(0.170f, 0.440f, 0.030f, 0.085f)),
+    R.drawable.wall_player30 to listOf(CastleBannerSpot(0.500f, 0.520f, -0.120f, 0.085f), CastleBannerSpot(0.700f, 0.450f, -0.120f, 0.075f)),
     R.drawable.wall_player28 to listOf(CastleBannerSpot(0.200f, 0.470f, 0.000f, 0.100f), CastleBannerSpot(0.620f, 0.550f, -0.040f, 0.075f)),
 )

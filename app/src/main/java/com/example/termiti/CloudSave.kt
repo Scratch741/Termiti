@@ -168,6 +168,8 @@ object CloudSave {
         if (registered) return
         runCatching { registeredFile(c).createNewFile() }.onFailure { Log.w(TAG, "Značka přihlášení", it) }
         registered = true
+        val s = LanguageManager.currentStrings
+        RewardNotifier.emit(RewardNotifier.RewardEvent(source = s.chalDone, note = s.chalAccount, iconRes = R.drawable.trophy_icon))
     }
 
     /** Online hra jen s účtem Google. Testovací sestavení se přihlásit neumí, to pustíme rovnou. */
@@ -255,7 +257,7 @@ object CloudSave {
                 val result = withContext(Dispatchers.IO) {
                     if (!Tasks.await(signIn.isAuthenticated, WAIT_S, TimeUnit.SECONDS).isAuthenticated) return@withContext null
                     val me = Tasks.await(players.currentPlayer, WAIT_S, TimeUnit.SECONDS)
-                    withContext(Dispatchers.Main) { playerName = me.displayName; signInFailed = false; status = Status.WORKING; setRegistered(app) }
+                    withContext(Dispatchers.Main) { playerName = me.displayName; signInFailed = false; status = Status.WORKING; setRegistered(app); GoogleAchievements.report(activity) }
                     syncWith(app, saves, me.playerId, data)
                 }
                 if (result == null) { playerName = null; status = Status.SIGNED_OUT } else status = result

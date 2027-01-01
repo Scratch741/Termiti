@@ -89,16 +89,22 @@ object FriendsLink {
     var chatSending = ""; private set
     val unread get() = if (chatOn) friends.sumOf { it.unread } else 0
     private var chatWith = 0
-    /** Při zápase se o nové zprávě neozývá, jen zůstane nepřečtená. */
-    var quiet = false
-        set(on) { field = on; if (on) bubbles = emptyList() }
+    /** Hráč je v zápase nebo v síni soubojů: bubliny jen podle nastavení, výzvy z rozhovoru nejdou. */
+    var inMatch by mutableStateOf(false); private set
+    /** Online je zrovna můj tah – rozhovor na to upozorní, hodiny běží dál. */
+    var myTurn by mutableStateOf(false)
 
     /** Koho právě vyzývám (výběr režimu a balíčku, kreslí [FriendsOverlay]). */
     var inviting by mutableStateOf<Friend?>(null)
 
     /** S kým je otevřený rozhovor (kreslí ho [FriendsOverlay] nad jakoukoli obrazovkou); 0 = s nikým. */
     var talkTo by mutableStateOf(0); private set
-    fun talk(code: Int) { talkTo = code; bubbles = bubbles.filter { it.code != code } }
+    fun talk(code: Int) { talkTo = code; picking = false; bubbles = bubbles.filter { it.code != code } }
+
+    /** Otevřený seznam přátel pro psaní ze zápasu. */
+    var picking by mutableStateOf(false)
+    /** Tlačítko zpráv v zápase: jediný rozhovor s novou zprávou otevře rovnou, jinak dá vybrat. */
+    fun openFromMatch() { friends.singleOrNull { it.unread > 0 }?.let { talk(it.code) } ?: run { picking = true } }
 
     /** Nové zprávy, nejnovější poslední; víc než [BUBBLES] se jich najednou neukáže. */
     var bubbles by mutableStateOf<List<ChatBubble>>(emptyList()); private set
@@ -150,12 +156,14 @@ object FriendsLink {
         dial()
     }
 
-    /** Hráč právě hraje offline zápas: přátelé to vidí a výzvy nechodí. */
-    fun setBusy(on: Boolean) {
-        if (busy == on) return
-        busy = on
-        if (on) bubbles = emptyList()
-        say("FRIENDS_STATUS", "busy" to on)
+    /** [offline] = hraje offline zápas: přátelé to vidí a výzvy nechodí; [online] = je v síni soubojů, o té server ví sám. */
+    fun setPlaying(offline: Boolean, online: Boolean) {
+        inMatch = offline || online
+        if (!inMatch) picking = false
+        if (inMatch && !GameSettings.matchChat) bubbles = emptyList()
+        if (busy == offline) return
+        busy = offline
+        say("FRIENDS_STATUS", "busy" to offline)
     }
 
     fun act(action: String, code: Int) = act(action, code.toString())
@@ -237,7 +245,7 @@ object FriendsLink {
                 if (code == chatWith) {
                     chat = (chat.orEmpty().filter { it.n != msg.n } + msg).sortedBy { it.n }
                     if (!msg.mine) say("CHAT_READ", "code" to code)
-                } else if (!msg.mine && !busy && !quiet) {
+                } else if (!msg.mine && (!inMatch || GameSettings.matchChat)) {
                     SoundManager.playMenuTap()
                     bubble(code, msg.text)
                 }
@@ -278,7 +286,7 @@ object FriendsLink {
                     "MAINTENANCE" -> tell(s.frMaintenance)
                 }
             }
-            "ROOM_READY" -> { talk(0); inviting = null; incoming = null; outgoing = null; room = FriendRoom(m.optString("room"), m.optString("mode") == "super_random") }
+            "ROOM_READY" -> { talk(0); picking = false; inviting = null; incoming = null; outgoing = null; room = FriendRoom(m.optString("room"), m.optString("mode") == "super_random") }
             "ERROR" -> {
                 val code = m.optString("code")
                 Log.w(TAG, "Server: $code")

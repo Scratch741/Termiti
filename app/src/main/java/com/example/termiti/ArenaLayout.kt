@@ -141,11 +141,14 @@ private val BANNER_CAMPAIGN = listOf(
     "banner_goblins", "banner_swamp", "banner_dwarves", "banner_citadel", "banner_dragon", "banner_gehenna"
 )
 
+/** Prapory za výzvy (Challenges.kt), náhodní soupeři je nemají. */
+private val BANNER_STATUS = listOf("banner_mag", "banner_kosti", "banner_retezy", "banner_ruka", "banner_kosa")
+
 /**
  * Prapory volitelné v Profilu → Vzhled → Prapor. V Aréně visí za portrétem. Prapory lokací
  * jsou odměna z kampaně (LOOK_LOCKS v Looks.kt).
  */
-val BANNER_SKINS = BANNER_BASE + BANNER_CAMPAIGN
+val BANNER_SKINS = BANNER_BASE + BANNER_CAMPAIGN + BANNER_STATUS
 
 /** Mapuje ID praporu na drawable (neznámé → výchozí tyrkysový). */
 @DrawableRes
@@ -192,6 +195,11 @@ fun bannerSkinDrawable(id: String): Int = when (id) {
     "banner_citadel" -> R.drawable.arena_banner_citadel
     "banner_dragon"  -> R.drawable.arena_banner_dragon
     "banner_gehenna" -> R.drawable.arena_banner_gehenna
+    "banner_mag" -> R.drawable.arena_banner_mag
+    "banner_kosti" -> R.drawable.arena_banner_kosti
+    "banner_retezy" -> R.drawable.arena_banner_retezy
+    "banner_ruka" -> R.drawable.arena_banner_ruka
+    "banner_kosa" -> R.drawable.arena_banner_kosa
     else            -> R.drawable.arena_banner_blue
 }
 
@@ -791,9 +799,9 @@ fun ArenaStoneEdge() {
     }
 }
 
-/** Menu, log a v online hře zprávy soupeři (vlevo dole; log = otevřená kniha): kulatá kamenná tlačítka v bronzovém prstenci. */
+/** Menu, log a zprávy přátelům s počtem nepřečtených (vlevo dole; log = otevřená kniha): kulatá kamenná tlačítka v bronzovém prstenci. */
 @Composable
-fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier, onChat: (() -> Unit)? = null) {
+fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         ArenaTexturedButton(R.drawable.arena_btn_round, onMenu, Modifier.size(50.dp)) {
             MenuBarsIcon(BronzeLight)
@@ -801,8 +809,11 @@ fun ArenaMenuButtons(onMenu: () -> Unit, onLog: () -> Unit, modifier: Modifier =
         ArenaTexturedButton(R.drawable.arena_btn_round, onLog, Modifier.size(50.dp)) {
             Image(painterResource(R.drawable.fx_kniha), contentDescription = LocalStrings.current.gameLog, modifier = Modifier.width(27.dp), contentScale = ContentScale.FillWidth)
         }
-        if (onChat != null) ArenaTexturedButton(R.drawable.arena_btn_round, onChat, Modifier.size(50.dp)) {
-            Image(painterResource(R.drawable.fx_chat), contentDescription = LocalStrings.current.emoteButton, modifier = Modifier.width(25.dp), contentScale = ContentScale.FillWidth)
+        if (FriendsLink.chatOn && FriendsLink.friends.isNotEmpty()) Box {
+            ArenaTexturedButton(R.drawable.arena_btn_round, { FriendsLink.openFromMatch() }, Modifier.size(50.dp)) {
+                Image(painterResource(R.drawable.fx_chat), contentDescription = LocalStrings.current.chatPick, modifier = Modifier.width(25.dp), contentScale = ContentScale.FillWidth)
+            }
+            UnreadBadge(FriendsLink.unread, Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp))
         }
     }
 }

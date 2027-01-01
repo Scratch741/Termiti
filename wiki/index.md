@@ -42,7 +42,8 @@
 | [[systems/story-canon]] | Kánon příběhu: časová osa, co hráč kdy ví, pevný vzhled postav, co není v předloze | 2026-12-29 |
 | [[systems/online]] | Online multiplayer, GameSession.js, protocol handshake, timebank, server hosting & capacity (load test) | 2026-10-21 |
 | [[systems/localization]] | JSON language packs (cs/en), AppStrings, fallback chain | 2026-05-29 |
-| [[systems/daily-quests]] | Daily quests: groups, what counts, swap, adding a type | 2026-12-26 |
+| [[systems/daily-quests]] | Daily quests: groups, what counts, swap, adding a type | 2027-01-01 |
+| [[systems/challenges]] | Long-term challenges with status looks, Google Play Games achievements and their import | 2027-01-01 |
 | [[systems/roguelike]] | Roguelike run: difficulties + unlocks, rewards, archetype opponents (RogueEnemyGen), run simulation | 2026-11-05 |
 | [[systems/campaign]] | Campaign of 66 opponents: story, scenelets, interludes, hidden end, boss-only cards, difficulty curve, simulation | 2026-12-28 |
 | [[systems/art-pipeline]] | Card art: ComfyUI + Claude extension (MCP) tools, darkmage/card style, readability fix (comfy_art_light), file locations | 2026-11-18 |

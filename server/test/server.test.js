@@ -179,3 +179,10 @@ test('bez klíče nebo se špatným klíčem správa nejde', async () => {
   assert.equal((await fetch(url + '/admin')).status, 403);
   assert.equal((await fetch(url + '/admin?key=spatny')).status, 403);
 });
+
+test('zásady soukromí: bez kontaktu se neukážou, s ním mají obě řeči a kontakt je ošetřený', () => {
+  const { buildPrivacyHtml } = require('../game/Privacy');
+  assert.equal(buildPrivacyHtml(''), null);
+  const html = buildPrivacyHtml('a<b@example.com');
+  assert.match(html, /Ochrana soukromí/); assert.match(html, /Privacy policy/); assert.ok(!html.includes('a<b'));
+});

@@ -255,7 +255,11 @@ class AppStrings(
     val mpSignInFailed: String by values
     val gateSignIn: String by values
     val gateWhy: String by values
-    val emoteButton: String by values
+    val chatPick: String by values
+    val chatYourTurn: String by values
+    val matchChatLabel: String by values
+    val matchChatHint: String by values
+    val emoteStats: String by values
     val emoteHello: String by values
     val emoteLuck: String by values
     val emoteNice: String by values
@@ -373,6 +377,15 @@ class AppStrings(
     // ── Profile ──────────────────────────────────────────────────────────────
     val profileTitle: String by values
     val profileWins: String by values
+    val profileTabChallenges: String by values
+    val chalDone: String by values
+    val chalReward: String by values
+    val chalWins: String by values
+    val chalConstructed: String by values
+    val chalSuperRandom: String by values
+    val chalOnline: String by values
+    val chalRogue: String by values
+    val chalAccount: String by values
     val profileTabQuests: String by values
     val questsHintSwap: String by values
     val profileTabOverview: String by values
@@ -557,6 +570,7 @@ class AppStrings(
     val profileGems: String by values
     val profilePlayed: String by values
     val profileUnlockAll: String by values
+    val profileUnlockLooks: String by values
     val tutStart: String by values
     val tutTitle: String by values
     val tutNext: String by values
@@ -813,6 +827,9 @@ class AppStrings(
     val shopOpen: String by values
     val shopPity: String by values
     val shopPityNext: String by values
+    val shopMine: String by values
+    val shopChances: String by values
+    val shopPackCount: String by values
     val packHoldHint: String by values
     val packTapHint: String by values
     val packRevealAll: String by values

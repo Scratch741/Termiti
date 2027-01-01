@@ -277,6 +277,6 @@ object QuestManager {
     private fun load() {
         rerolledToday = prefs?.getBoolean(KEY_REROLLED, false) ?: false
         val raw = prefs?.getString(KEY_QUESTS, null) ?: run { generateQuests(); return }
-        runCatching { quests = json.decodeFromString(listSerializer, raw) }.onFailure { generateQuests() }
+        runCatching { quests = json.decodeFromString(listSerializer, raw).map { it.withCurrentReward() } }.onFailure { generateQuests() }
     }
 }

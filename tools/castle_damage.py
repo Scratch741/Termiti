@@ -43,6 +43,8 @@ SETS = [
     ('castle_player_33', 'wall_player26', ('dark granite and pine logs', 'granite stones and splintered logs', 'orange fire')),
     ('castle_player_34', 'wall_player27', ('black slate', 'black slate blocks and broken roof tiles', 'orange fire')),
     ('castle_player_35', 'wall_player28', ('patched stone and wooden planks', 'stone blocks and splintered planks', 'orange fire')),
+    ('castle_player_36', 'wall_player29', ('black gothic stone', 'black stone blocks and broken iron spires', 'deep red')),
+    ('castle_player_37', 'wall_player30', ('bone and dark rock', 'broken bone pieces and dark rocks', 'deep red')),
     ('castle_player_4', 'wall_goblin', ('wood', 'splintered planks and logs', 'orange fire')),
     ('castle_baziny', 'wall_baziny', ('mossy stone and twisted roots', 'mossy stones and broken roots', 'green magical')),
     ('castle_hory', 'wall_hory', ST), ('castle_citadela', 'wall_citadela', ('dark gothic stone', 'dark stone blocks', 'orange fire')),

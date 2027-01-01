@@ -84,6 +84,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         )
                         if (GameSettings.cardEffects) FxQualityToggle(GameSettings.fxQuality) { GameSettings.updateFxQuality(it) }
                         HapticsToggle(GameSettings.haptics) { GameSettings.updateHaptics(it) }
+                        OnOffToggle(s.matchChatLabel, s.matchChatHint, GameSettings.matchChat) { GameSettings.updateMatchChat(it) }
                         OnOffToggle(s.costIconsLabel, s.costIconsHint, GameSettings.costIcons) { GameSettings.updateCostIcons(it) }
                         OnOffToggle(s.reduceMotionLabel, s.reduceMotionHint, GameSettings.reduceMotion) { GameSettings.updateReduceMotion(it) }
                     }

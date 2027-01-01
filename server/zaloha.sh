@@ -128,7 +128,7 @@ nahraj() {
   elif ! disk copyto "$soubor" "$DISK/$jmeno"; then chyba="nahrání se nepovedlo"; fi
   rm -f "$soubor"
   if [ -n "$chyba" ]; then
-    zprava "Kopie na Google Drive se nepovedla: $chyba."; touch "$DOMOV/disk_chyba"; return 1
+    zprava "Kopie na Google Drive se nepovedla: $chyba. Když se to opakuje, přihlas se znovu: sudo darkmage-zaloha disk"; touch "$DOMOV/disk_chyba"; return 1
   fi
   date +%s > "$DOMOV/cas_disk"
   # Staré kopie se mažou, až když je nová nahraná
@@ -142,7 +142,7 @@ disk_nastav() {
   [ "$ROLE" = zaloha ] || konec "tohle patří jen na záložní server"
   command -v gpg >/dev/null || konec "chybí gpg: sudo apt-get install -y gnupg"
   command -v rclone >/dev/null || konec "chybí rclone, nainstaluj ho podle wiki/systems/server-backup.md"
-  local id tajne token vlastni="$DOMOV/rclone.conf"
+  local id tajne odpoved=ANO vlastni="$DOMOV/rclone.conf"
   if [ ! -s "$vlastni" ]; then
     echo "Údaje z Google Cloud (klient typu Desktop app). Zůstanou jen na tomhle serveru."
     read -r -p "Client ID: " id
@@ -151,8 +151,14 @@ disk_nastav() {
     [[ "$tajne" =~ ^[A-Za-z0-9_-]+$ ]] || konec "tohle není Client secret"
     # drive.file: program vidí jen soubory, které sám vytvořil, nic jiného na disku
     ( umask 077; printf '[disk]\ntype = drive\nclient_id = %s\nclient_secret = %s\nscope = drive.file\n' "$id" "$tajne" > "$vlastni.nove" )
+  else
+    # Přihlášení vyprší (v režimu Testing po 7 dnech) nebo ho uživatel zruší; Client ID a secret zůstávají
+    read -r -p "Google Drive už je nastavený. Přihlásit se znovu? Napiš ANO, nebo jen Enter: " odpoved
+    [ "$odpoved" != ANO ] || install -m 600 "$vlastni" "$vlastni.nove"
+  fi
+  if [ "$odpoved" = ANO ]; then
     echo; echo "Teď se otevře přihlášení. Odkaz, který se vypíše, otevři v prohlížeči na svém PC (přes připojení s -L 53682:localhost:53682)."
-    if ! rclone --config "$vlastni.nove" config reconnect disk: --auto-confirm || ! rclone --config "$vlastni.nove" mkdir "$DISK"; then rm -f "$vlastni.nove"; konec "přihlášení ke Google Drive se nepovedlo, nic se nenastavilo"; fi
+    if ! rclone --config "$vlastni.nove" config reconnect disk: --auto-confirm || ! rclone --config "$vlastni.nove" mkdir "$DISK"; then rm -f "$vlastni.nove"; konec "přihlášení ke Google Drive se nepovedlo, nic se nezměnilo"; fi
     mv "$vlastni.nove" "$vlastni"
   fi
   if [ ! -s "$DOMOV/heslo_disk" ]; then

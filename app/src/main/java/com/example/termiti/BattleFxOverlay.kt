@@ -171,6 +171,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         var startT = 0.0
         /** Ukradené suroviny, které se ukazují po koulích krádeže (surovina, počet). */
         var steal: List<Pair<Int, Int>>? = null
+        /** Kámen mudrců: [z které suroviny, na kterou, kolik] – počítadla se mění po kusech animace. */
+        var conv: IntArray? = null
     }
     /** Zahraná karta a ruce na obrazovce (kořen okna) – nastavuje bojiště. */
     var flight: FlightOverlayState? = null
@@ -326,6 +328,27 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         if (w.byPlayer) enqueue(h.ticket)
         BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
     }
+    /** Kámen mudrců čeká na výběr: zásoba hrajícího (po zaplacení) před přeměnou. */
+    private class Convert(val hold: Hold, val byPlayer: Boolean, val base: IntArray)
+    private var convert: Convert? = null
+    private fun watchConvert(h: Hold) {
+        val me = if (h.byPlayer) 0 else 4
+        val base = resPrev.copyOfRange(me, me + 4)
+        if (!h.card.isXCost) base[resIdx(h.card.costType)] -= h.card.effectiveCost
+        convert = Convert(h, h.byPlayer, base)
+    }
+    /** Jedna surovina klesla a jiná o tolik stoupla → přeměna. Do té doby se [Convert.base] drží aktuální (zisky z aur). */
+    private fun checkConvert(res: IntArray) {
+        val c = convert ?: return
+        if (c.hold !in holds) { convert = null; return }
+        val me = if (c.byPlayer) 0 else 4
+        val from = (0..3).maxByOrNull { c.base[it] - res[me + it] }!!; val n = c.base[from] - res[me + from]
+        val to = (0..3).maxByOrNull { res[me + it] - c.base[it] }!!
+        if (n <= 0 || res[me + to] - c.base[to] < n) { for (i in 0..3) c.base[i] = res[me + i]; return }
+        convert = null
+        c.hold.conv = intArrayOf(from, to, n)
+        holdRes(c.byPlayer, listOf(from to n), -1); holdRes(c.byPlayer, listOf(to to n), 1)
+    }
     private fun checkChoice(res: IntArray) {
         val c = choice ?: return
         if (c.drain) {
@@ -414,7 +437,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
                 if (isPlayer && !h.bomb) enqueue(h.ticket)
                 BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
             } else if (card == null) { holds.clear(); fresh.clear(); auraHolds.clear(); seq++; resPending.fill(0); resTokens.fill(0); resTick++ }
-            if (card == null || action == CardAction.PLAYED) { choice = null; war = null }
+            if (card == null || action == CardAction.PLAYED) { choice = null; war = null; convert = null }
             if (card == null) gainSeen.forEach { it.clear() } else gainSeen[if (isPlayer) 1 else 0].clear()
             if (!first && enabled && fx.art != null && card != null && action == CardAction.PLAYED) { watchChoice(card, isPlayer); watchWar(card, isPlayer) }
             if (!first && enabled && fx.art != null && card != null && (action == CardAction.PLAYED || action == CardAction.DISCARDED)) resourceChange(card, isPlayer, cf, action == CardAction.DISCARDED)?.let { r ->
@@ -429,6 +452,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             if (cf != null && action == CardAction.PLAYED) stealList(card!!, isPlayer)?.let { s ->
                 holds.last().steal = s; holdRes(isPlayer, s, 1); holdRes(!isPlayer, s, -1)
             }
+            if (cf != null && action == CardAction.PLAYED && card!!.fxSource().effects.any { it is CardEffect.DecisionConvertResource }) watchConvert(holds.last())
             if (card != null && action == CardAction.PLAYED) gainSeen[if (isPlayer) 0 else 1].addAll(card.fxSource().effects.filterIsInstance<CardEffect.GainResourcePerCardPlayed>())
         }
         // Tik aury: životy se změnily hned, na bojišti se ukážou až s dopadem animace
@@ -443,6 +467,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         values.copyInto(actual)
         checkChoice(res)
         checkWar(res)
+        checkConvert(res)
         turnGains?.let { gainPrev = it }
         auraGainsPrev = auraGains
         res.copyInto(resPrev, 0, 0, 8)
@@ -473,6 +498,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private fun release(h: Hold) {
         holds.remove(h); h.frac = 1.0; h.healed = true; hpTick++
         h.steal?.let { releaseRes(h.byPlayer, it); releaseRes(!h.byPlayer, it); h.steal = null }
+        h.conv?.let { c -> releaseRes(h.byPlayer, listOf(c[0] to c[2], c[1] to c[2])); h.conv = null }
         syncClock(0)
     }
     /** Soupeř čeká, dokud některý efekt ještě nedopadl. */
@@ -549,6 +575,8 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
             run.bonus = activeEffects(h.card, h.byPlayer, false).count { it is CardEffect.AttackPlayer } > 1 || h.twice
             run.avail = h.avail
             if (h.steal != null) run.onSteal = { i, landed -> landRes(if (landed) h.byPlayer else !h.byPlayer, i) }
+            if (convert?.hold === h) { var w = 0L; while (h.conv == null && w < FX_HP_WAIT_MS) { delay(30); w += 30 } }   // online: suroviny přijdou se stavem
+            run.conv = h.conv; run.onConv = { i, _ -> landRes(h.byPlayer, i) }
             run.selfGain = change(h, if (dir > 0) 0 else 2)
             begin(h, run, clip, cue, res)
             h.began.complete(Unit)

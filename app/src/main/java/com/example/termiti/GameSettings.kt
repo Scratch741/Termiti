@@ -25,6 +25,7 @@ object GameSettings {
     private const val KEY_COST_ICONS   = "cost_icons"
     private const val KEY_REDUCE_MOTION = "reduce_motion"
     private const val KEY_MASTER_AI    = "master_ai"
+    private const val KEY_MATCH_CHAT   = "match_chat"
     private var prefs: SharedPreferences? = null
 
     /** Ikona suroviny vedle ceny karty (pro hráče, kteří hůř rozlišují barvy rámů). Viz CostTypeIcon. */
@@ -41,6 +42,15 @@ object GameSettings {
     /** Soupeř v offline hře (vlastní balíček, super náhodný): true = Mistr ([AiSearch]), false = běžná AI. */
     var masterAi by mutableStateOf(false)
         private set
+
+    /** Bubliny se zprávami od přátel i během zápasu; vypnuté = jen číslo u tlačítka zpráv. */
+    var matchChat by mutableStateOf(true)
+        private set
+
+    fun updateMatchChat(value: Boolean) {
+        matchChat = value
+        prefs?.edit()?.putBoolean(KEY_MATCH_CHAT, value)?.apply()
+    }
 
     fun updateMasterAi(value: Boolean) {
         masterAi = value
@@ -95,6 +105,7 @@ object GameSettings {
         costIcons = prefs!!.getBoolean(KEY_COST_ICONS, false)
         reduceMotion = prefs!!.getBoolean(KEY_REDUCE_MOTION, false)
         masterAi = prefs!!.getBoolean(KEY_MASTER_AI, false)
+        matchChat = prefs!!.getBoolean(KEY_MATCH_CHAT, true)
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
         hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, HAPTICS_DEFAULT)
         Haptics.init(context)

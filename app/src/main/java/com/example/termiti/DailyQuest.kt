@@ -80,40 +80,42 @@ internal fun pluralText(forms: String, n: Int): String {
 private fun quest(type: QuestType, target: Int, gold: Int, xp: Int, gems: Int = 0) =
     DailyQuest(id = "", type = type, target = target, rewardGold = gold, rewardXp = xp, rewardGems = gems)
 
+// Diamanty: výhra dá vždy, ostatní úkoly jen v těžší podobě – v průměru asi 3 denně. Po dohrání kampaně tak na všechny
+// vzhledy za diamanty stačí měsíc až dva. Po změně cen nebo odměn přepočítej: tools/ekonomika.py
 // id je prázdné — QuestManager přiřadí UUID při generování
 internal val QUEST_POOL: List<DailyQuest> = listOf(
-    quest(QuestType.WIN_GAMES,    1,   50,  30),
-    quest(QuestType.WIN_GAMES,    3,   120, 75),
-    quest(QuestType.WIN_GAMES,    5,   200, 100),
-    quest(QuestType.WIN_ONLINE,   1,   80,  50,  gems = 1),
-    quest(QuestType.WIN_ONLINE,   3,   200, 100, gems = 2),
-    quest(QuestType.WIN_CAMPAIGN, 1,   70,  40),
-    quest(QuestType.WIN_CAMPAIGN, 3,   150, 80),
-    quest(QuestType.WIN_ROGUE,    2,   90,  50),
-    quest(QuestType.WIN_ROGUE,    4,   170, 90),
+    quest(QuestType.WIN_GAMES,    1,   50,  30,  gems = 1),
+    quest(QuestType.WIN_GAMES,    3,   120, 75,  gems = 2),
+    quest(QuestType.WIN_GAMES,    5,   200, 100, gems = 3),
+    quest(QuestType.WIN_ONLINE,   1,   80,  50,  gems = 2),
+    quest(QuestType.WIN_ONLINE,   3,   200, 100, gems = 3),
+    quest(QuestType.WIN_CAMPAIGN, 1,   70,  40,  gems = 1),
+    quest(QuestType.WIN_CAMPAIGN, 3,   150, 80,  gems = 2),
+    quest(QuestType.WIN_ROGUE,    2,   90,  50,  gems = 1),
+    quest(QuestType.WIN_ROGUE,    4,   170, 90,  gems = 2),
 
     quest(QuestType.PLAY_CARDS,   30,  80,  40),
-    quest(QuestType.PLAY_CARDS,   50,  130, 60),
+    quest(QuestType.PLAY_CARDS,   50,  130, 60,  gems = 1),
     quest(QuestType.PLAY_ATTACK,  10,  60,  35),
-    quest(QuestType.PLAY_ATTACK,  20,  110, 60),
+    quest(QuestType.PLAY_ATTACK,  20,  110, 60,  gems = 1),
     quest(QuestType.PLAY_BUILD,   10,  60,  35),
-    quest(QuestType.PLAY_BUILD,   20,  110, 60),
+    quest(QuestType.PLAY_BUILD,   20,  110, 60,  gems = 1),
     quest(QuestType.PLAY_MAGIC,   10,  60,  35),
-    quest(QuestType.PLAY_MAGIC,   20,  110, 60),
+    quest(QuestType.PLAY_MAGIC,   20,  110, 60,  gems = 1),
     quest(QuestType.PLAY_CHAOS,   8,   70,  40),
-    quest(QuestType.PLAY_CHAOS,   16,  120, 65),
+    quest(QuestType.PLAY_CHAOS,   16,  120, 65,  gems = 1),
     quest(QuestType.PLAY_MINE,    4,   60,  35),
-    quest(QuestType.PLAY_MINE,    8,   110, 60),
+    quest(QuestType.PLAY_MINE,    8,   110, 60,  gems = 1),
     quest(QuestType.PLAY_COMBO,   5,   60,  35),
-    quest(QuestType.PLAY_COMBO,   12,  120, 65),
+    quest(QuestType.PLAY_COMBO,   12,  120, 65,  gems = 1),
 
     quest(QuestType.DEAL_DAMAGE,  50,  60,  35),
-    quest(QuestType.DEAL_DAMAGE,  100, 110, 60),
-    quest(QuestType.DEAL_DAMAGE,  200, 180, 90),
+    quest(QuestType.DEAL_DAMAGE,  100, 110, 60,  gems = 1),
+    quest(QuestType.DEAL_DAMAGE,  200, 180, 90,  gems = 2),
     quest(QuestType.BUILD_UP,     60,  60,  35),
-    quest(QuestType.BUILD_UP,     120, 110, 60),
+    quest(QuestType.BUILD_UP,     120, 110, 60,  gems = 1),
     quest(QuestType.PLAY_GAMES,   2,   60,  35),
-    quest(QuestType.PLAY_GAMES,   4,   110, 60),
+    quest(QuestType.PLAY_GAMES,   4,   110, 60,  gems = 1),
 )
 
 /** Trojice na nový den: z každé skupiny jeden úkol. */
@@ -124,4 +126,10 @@ internal fun rollDailyQuests(random: kotlin.random.Random = kotlin.random.Random
 internal fun rollQuest(group: QuestGroup, not: QuestType?, random: kotlin.random.Random = kotlin.random.Random): DailyQuest {
     val type = QuestType.entries.filter { it.group == group && it != not }.random(random)
     return QUEST_POOL.filter { it.type == type }.random(random)
+}
+
+/** Rozdělaný úkol uložený před změnou odměn dostane odměny z dnešní šablony. */
+internal fun DailyQuest.withCurrentReward(): DailyQuest {
+    val t = if (claimed) null else QUEST_POOL.find { it.type == type && it.target == target }
+    return if (t == null) this else copy(rewardGold = t.rewardGold, rewardXp = t.rewardXp, rewardGems = t.rewardGems)
 }

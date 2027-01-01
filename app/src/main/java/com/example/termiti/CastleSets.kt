@@ -38,7 +38,9 @@ val CASTLE_SETS = listOf(
     CastleSet("castle_player_32", R.drawable.castle_player_32, "wall_player25", R.drawable.wall_player25),
     CastleSet("castle_player_33", R.drawable.castle_player_33, "wall_player26", R.drawable.wall_player26),
     CastleSet("castle_player_34", R.drawable.castle_player_34, "wall_player27", R.drawable.wall_player27),
-    CastleSet("castle_player_35", R.drawable.castle_player_35, "wall_player28", R.drawable.wall_player28)
+    CastleSet("castle_player_35", R.drawable.castle_player_35, "wall_player28", R.drawable.wall_player28),
+    CastleSet("castle_player_36", R.drawable.castle_player_36, "wall_player29", R.drawable.wall_player29),
+    CastleSet("castle_player_37", R.drawable.castle_player_37, "wall_player30", R.drawable.wall_player30)
 )
 
 /** Sety lokací kampaně (hráč si je nevybírá). */
@@ -70,7 +72,7 @@ fun playerCastleSet(): CastleSet =
     castleSetOf(PlayerProfileManager.profile?.castleSkin).takeIf { it in CASTLE_SETS } ?: CASTLE_SETS.first()
 
 /** Náhodný set soupeře mimo kampaň. Volat JEDNOU na začátku hry a uložit. */
-fun randomCastleSet(): CastleSet = CASTLE_SETS.random()
+fun randomCastleSet(): CastleSet = CASTLE_SETS.filter { it.castle !in STATUS_LOOKS }.random()
 
 fun castleSkinDrawable(skinId: String): Int = castleSetOf(skinId).castleRes
 
@@ -107,6 +109,6 @@ internal fun castleSetLabel(id: String): String {
         "castle_player_33" -> s.setWolf
         "castle_player_34" -> s.setRaven
         "castle_player_35" -> s.setPatched
-        else               -> s.castleClassic
+        else               -> lookName(s.lookNames, id).ifEmpty { s.castleClassic }
     }
 }

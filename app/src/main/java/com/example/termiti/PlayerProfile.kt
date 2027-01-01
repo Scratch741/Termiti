@@ -42,6 +42,8 @@ data class PlayerProfile(
     val winsOffline: Int = 0,
     val winsOnline: Int = 0,
     val totalGames: Int = 0,
+    /** Výhry podle módu (MODE_* v Challenges.kt), offline i online – pro výzvy. */
+    val modeWins: Map<String, Int> = emptyMap(),
     /** Posledních 5 online zápasů, nejnovější vpravo: W výhra, L prohra, D remíza (síň soubojů). */
     val recentOnline: String = "",
     /** Poslední online hry (gameId), za které už hráč odměnu dostal – výsledek může po výpadku přijít znovu. */
@@ -72,7 +74,9 @@ data class PlayerProfile(
      * bez ohledu na skutečnou kolekci.
      * Výchozí false — aktivovat ručně přes ProfileScreen nebo CardCollectionManager.setAllCardsUnlocked(true).
      */
-    val allCardsUnlocked: Boolean = false
+    val allCardsUnlocked: Boolean = false,
+    /** Totéž pro vzhledy (Profil → Debug); vypnutí zámky vrátí. */
+    val allLooksUnlocked: Boolean = false
 ) {
     /** Kolik XP je potřeba pro přechod z [level] na [level]+1. */
     fun xpNeeded(): Int = xpForLevel(level)

@@ -153,6 +153,9 @@ internal class FxArt private constructor(res: Resources, low: Boolean) {
     val kostlivec = one(res, R.drawable.fx_kostlivec)
     val buben = one(res, R.drawable.fx_buben); val obsidian = one(res, R.drawable.fx_obsidian); val goblin = one(res, R.drawable.fx_goblin); val mince = one(res, R.drawable.fx_mince)
     val karta = one(res, R.drawable.fx_karta)
+    /** Kámen mudrců (miska a krystal na stejném plátně), dědic s mečem nad hlavou a klečící, socha předka (tools/fx_legendy.py). */
+    val kamenMiska = one(res, R.drawable.fx_kamen_miska); val kamenKrystal = one(res, R.drawable.fx_kamen_krystal)
+    val dedicA = one(res, R.drawable.fx_dedic_a); val dedicB = one(res, R.drawable.fx_dedic_b); val predek = one(res, R.drawable.fx_predek)
     val vez = one(res, R.drawable.fx_vez); val pochoden = one(res, R.drawable.fx_pochoden); val krumpac = one(res, R.drawable.fx_krumpac); val krysa = one(res, R.drawable.fx_krysa); val krysa2 = one(res, R.drawable.fx_krysa2); val noha = one(res, R.drawable.fx_noha); val drapy = one(res, R.drawable.fx_tlapa)
     val dalekohled = one(res, R.drawable.fx_dalekohled); val kristal = one(res, R.drawable.fx_kristal); val kniha = one(res, R.drawable.fx_kniha); val oko = one(res, R.drawable.fx_oko); val pero = one(res, R.drawable.fx_pero); val studna = one(res, R.drawable.fx_studna); val roh = one(res, R.drawable.fx_roh); val hodiny = one(res, R.drawable.fx_hodiny); val svitek = one(res, R.drawable.fx_svitek); val saman = one(res, R.drawable.fx_saman); val lucerna = one(res, R.drawable.fx_lucerna); val zolik = one(res, R.drawable.fx_zolik); val hul = one(res, R.drawable.fx_hul); val maska = one(res, R.drawable.fx_maska)
     val kvadr = one(res, R.drawable.fx_kvadr); val kul = one(res, R.drawable.fx_kul); val palicka = one(res, R.drawable.fx_palicka); val jerab = one(res, R.drawable.fx_jerab); val vezicka = one(res, R.drawable.fx_vezicka); val stit = one(res, R.drawable.fx_stit); val stitVez = one(res, R.drawable.fx_stit_vez); val stitLev = one(res, R.drawable.fx_stit_lev); val koruna = one(res, R.drawable.fx_koruna); val zaklad = one(res, R.drawable.fx_zaklad); val bedna = one(res, R.drawable.fx_bedna); val zvon = one(res, R.drawable.fx_zvon)
@@ -309,7 +312,7 @@ internal class FxPart(val im: Spr, var x: Double, var y: Double, val s0: Double,
     val drag: Double, val ay: Double, val vr: Double, var rot: Double, val fi: Double, val fo: Double, val ease: Int, val sx: Double, val wide: Boolean, val sm: Boolean) { var t = 0.0 }
 internal class FxSpark(var x: Double, var y: Double, var vx: Double, var vy: Double, val c: Int, val life: Double, val gv: Double, val w: Double, val drag: Double) { var t = 0.0 }
 internal class FxStone(var x: Double, var y: Double, var vx: Double, var vy: Double, val s: Double, val im: Spr, var w: Double, val life: Double) { var t = 0.0; var a = Random.nextDouble() * 6 }
-internal class FxLight(var x: Double, var y: Double, var r: Double, var i: Double, val c: Int, val dec: Double, val keep: Boolean, val run: FxRun) { var dead = false }
+internal class FxLight(var x: Double, var y: Double, var r: Double, var i: Double, var c: Int, val dec: Double, val keep: Boolean, val run: FxRun) { var dead = false }
 internal class FxBeam(val x: Double, val y: Double, val a: Double, val len: Double, val w: Double, val life: Double) { var t = 0.0 }
 internal class FxCust(val run: FxRun, val back: Boolean, val draw: (G) -> Unit, val step: (Double) -> Boolean)
 internal class FxQ(val run: FxRun, val t: Double, val f: () -> Unit)
@@ -337,6 +340,10 @@ internal class FxRun(var target: Bld, var dir: Int) {
     var avail: IntArray? = null
     /** Koule krádeže suroviny [i]: vyletěla od oběti (false) / dopadla ke zloději (true). */
     var onSteal: (Int, Boolean) -> Unit = { _, _ -> }
+    /** Kámen mudrců: [z které suroviny, na kterou, kolik]; null = nevybralo se nic. */
+    var conv: IntArray? = null
+    /** Kus suroviny [i] opustil zásobu (false) / doletěl do nové (true). */
+    var onConv: (Int, Boolean) -> Unit = { _, _ -> }
     /** Kolik hradu hrající získal (Daň z chaosu: nesplněná podmínka = 0 → bez krádeže). */
     var selfGain = 0
     /** Platí i podmíněný útok navíc (Obří pavouk: druhé kousnutí). */

@@ -65,7 +65,8 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
                         NameCode(friend, 1.dp, 15f, ObsText)
                         StatusLine(friend, 1.dp, 11f)
                     }
-                    if (friend.status == FriendStatus.ONLINE) ObsButton(s.frInvite, Modifier.width(96.dp).height(34.dp), fontSize = 12.sp, paddingH = 4.dp, onClick = onInvite)
+                    if (link.myTurn) Box(Modifier.forgedTag(Gold).padding(horizontal = 12.dp, vertical = 6.dp)) { Text(s.chatYourTurn, style = obsLabelStyle(12.sp, Gold), maxLines = 1) }
+                    if (friend.status == FriendStatus.ONLINE && !link.inMatch) ObsButton(s.frInvite, Modifier.width(96.dp).height(34.dp), fontSize = 12.sp, paddingH = 4.dp, onClick = onInvite)
                     ObsButton("⋮", Modifier.size(38.dp, 34.dp), fontSize = 16.sp, paddingH = 0.dp) { menu = true }
                     ObsButton("×", Modifier.size(38.dp, 34.dp), fontSize = 18.sp, paddingH = 0.dp, onClick = onBack)
                 }
@@ -137,8 +138,14 @@ internal fun chatTime(at: Long, now: Long, zone: java.util.TimeZone = java.util.
 /** Tlačítko zpráv u přítele; červený kámen = počet nepřečtených. */
 @Composable
 internal fun ChatButton(unread: Int, modifier: Modifier, onClick: () -> Unit) = Box(modifier, contentAlignment = Alignment.Center) {
-    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     ObsButton("", Modifier.fillMaxSize(), fontSize = 12.sp, paddingH = 0.dp, onClick = onClick)
     Image(androidx.compose.ui.res.painterResource(R.drawable.fx_chat), LocalStrings.current.chatHint, Modifier.fillMaxHeight(0.56f), contentScale = androidx.compose.ui.layout.ContentScale.FillHeight)
-    if (unread > 0) GemNumber(if (unread > 9) "9+" else "$unread", remember { costBadgeBitmap(context, R.drawable.card_frame_attack) }, 20.dp, Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-7).dp))
+    UnreadBadge(unread, Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-7).dp))
+}
+
+/** Červený kámen s počtem nepřečtených; bez nich nic. */
+@Composable
+internal fun UnreadBadge(unread: Int, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    if (unread > 0) GemNumber(if (unread > 9) "9+" else "$unread", remember { costBadgeBitmap(context, R.drawable.card_frame_attack) }, 20.dp, modifier)
 }

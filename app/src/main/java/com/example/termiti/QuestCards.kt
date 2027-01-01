@@ -108,7 +108,7 @@ private fun QuestCard(quest: DailyQuest, canSwap: Boolean, modifier: Modifier, o
                 )
             }
             Row(
-                Modifier.padding(top = 4.dp, bottom = 5.dp).alpha(if (q.claimed) 0.45f else 1f).shrinkToWidth(),
+                Modifier.padding(start = 7.dp, top = 4.dp, end = 7.dp, bottom = 5.dp).alpha(if (q.claimed) 0.45f else 1f).shrinkToWidth(),
                 horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 if (q.rewardGold > 0) QuestReward(R.drawable.goldcoin_icon, "${q.rewardGold}", QuestGoldText)

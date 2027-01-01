@@ -27,8 +27,17 @@ class QuestTest {
         QuestType.entries.forEach { type ->
             val pool = QUEST_POOL.filter { it.type == type }.sortedBy { it.target }
             assertTrue("$type nemá šablonu", pool.isNotEmpty())
-            pool.zipWithNext { a, b -> assertTrue("$type: těžší má dát víc", b.rewardGold > a.rewardGold && b.rewardXp > a.rewardXp) }
+            pool.zipWithNext { a, b -> assertTrue("$type: těžší má dát víc", b.rewardGold > a.rewardGold && b.rewardXp > a.rewardXp && b.rewardGems >= a.rewardGems) }
         }
+    }
+
+    @Test fun `za vyhry jsou vzdy diamanty a ulozeny ukol dostane nove odmeny`() {
+        assertTrue(QUEST_POOL.filter { it.type.group == QuestGroup.WIN }.all { it.rewardGems > 0 })
+        val t = QUEST_POOL.first { it.type == QuestType.WIN_GAMES && it.target == 3 }
+        val old = t.copy(id = "x", progress = 2, rewardGems = 0)
+        assertEquals(t.copy(id = "x", progress = 2), old.withCurrentReward())
+        val paid = old.copy(progress = 3, claimed = true)
+        assertEquals(paid, paid.withCurrentReward())
     }
 
     @Test fun `tvary podle poctu`() {

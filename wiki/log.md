@@ -4228,3 +4228,31 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2027-01-01] feature | Encrypted daily server backup to Google Drive
 - `darkmage-zaloha disk` / `nahraj` / `obnov` in `server/zaloha.sh`; `setup.sh` now also updates the installed `darkmage-zaloha`. Tested with a stub instead of rclone, the real upload is to be tried on the backup server. See [[systems/server-backup]].
+
+## [2027-01-01] feature | Nové animace legendárek Kámen mudrců a Poslední svého rodu, stránka /soukromi
+- `BattleFxEffects14.kt`: `transmute()` (153, 3,25 s) a `lastHeir()` (200, 3,5 s; hrad a hradby naskočí v 2,2 s). Stará `transmute()` z `BattleFxEffects3.kt` odstraněna, 200 už nepoužívá `cornerstone(true)`.
+- Skutečně zvolené suroviny: `BattleFxHost.watchConvert/checkConvert` pozná přeměnu ze stavu (jedna surovina klesne, jiná o tolik stoupne), drží počítadla přes `holdRes` a předá `FxRun.conv` = [z, na, kolik]; kusy volají `onConv` → `landRes`. Platí pro hráče, AI i online.
+- Sprity `fx_kamen_miska`, `fx_kamen_krystal`, `fx_dedic_a/b`, `fx_predek` vytažené z obrázků karet (comfy_edit + comfy_remove_bg), zpracování `tools/fx_legendy.py`. Plášť se vlní sítí bodů (`G.mesh`).
+- `tools/fx_nahled.sh`: `CROP=1` = detail strany hrajícího; jde spustit i na tabletu (`DEV=<sériové číslo>`), balíček `.fx` pak odinstalovat.
+- `server/game/Privacy.js` + cesta `/soukromi` (`/privacy`). Kontakt zatím prázdný (`CONTACT`) → stránka vrací 404; čeká na e-mail od uživatele. Zveřejnění souhlasové obrazovky Google totiž vyžaduje adresu webu a zásad.
+- Ověřeno na tabletu proti místnímu serveru: přeměna 6 magie → útok (počítadla ubývají a přibývají po kusech), Poslední svého rodu zvedl hrad 9 → 30 a hradby 0 → 15 v okamžiku dopadu. Testy aplikace 55 sad, server 74, bez chyb. Necommitnuto.
+
+## [2027-01-01] fix | Návod na rclone bez `sudo -v`
+- `systems/server-backup.md`: `sudo -v` chce na Oracle heslo, které uživatel `ubuntu` nemá; instalace jde bez něj.
+
+## [2027-01-01] feature | Záloha na Google Drive běží, nové přihlášení příkazem `disk`
+- Na záložním serveru nastaveno (rclone 1.76.1), první kopie nahraná. Aplikace v Googlu je v režimu Testing.
+- `zaloha.sh`: opakované `disk` nabídne nové přihlášení bez zadávání Client ID a secret; zpráva o chybě nahrání říká, co spustit.
+- Otevřené body (veřejný e-mail, zkouška obnovy, přepnutí, kopie klíče) sepsány v `systems/server-backup.md`.
+
+## [2027-01-01] feature | Výzvy se statusovými vzhledy, zprávy v zápase, obchod a krystaly
+- Nová stránka [[systems/challenges]]. `Challenges.kt`, `GoogleAchievements.kt`, `PlayerProfile.modeWins`, záložka VÝZVY. `castle_player_15` a `card_back_kosti` přesunuté z Nekromanta (ten má dál `banner_skull`).
+- Vzhledy: dávka `tools/art_batches/vyzvy.json` (ComfyUI), krev katedrály a oči lebky úprava Astrou, nasazení `tools/nasad_vyzvy.py`. Náhodní soupeři statusové vzhledy nemají.
+- Zprávy přátelům v zápase (`ChatPicker`, `FriendsLink.setPlaying`, `GameSettings.matchChat`), rychlé zprávy soupeři přesunuté na vlastní portrét. Viz [[systems/friends]].
+- `ShopScreen.kt`: tabulka v rámu. `DailyQuest.kt`: víc krystalů, výpočet `tools/ekonomika.py`.
+- DEBUG: `allLooksUnlocked`.
+
+## [2027-01-01] release | 0.12.13 (versionCode 63)
+- Balíček ve výzvě příteli se vybírá z nabídky šesti balíčků (`DeckPickerOverlay`), šipky odstraněny. Bubliny v zápase jsou pod portrétem, nejvýš dvě.
+- Poškozené podoby hradů 36/37 a hradeb 29/30, prapory na hradbách, červené plameny (na úsporné kvalitě efektů se nekreslí).
+- Ověřeno na tabletu proti místnímu serveru: VÝZVY, přepínač vzhledů, nový hrad na bojišti, rozhovor ze zápasu, rychlé zprávy z portrétu, výběr balíčku. Achievementy Google čekají na import v Play Console a na doplnění `GoogleAchievements.IDS`.

@@ -139,11 +139,12 @@ fun AvatarDisplay(avatar: String, sizeDp: Float, modifier: Modifier = Modifier) 
 // Stejná scéna jako hlavní menu a obchod (menu_bg, pochodně, vlevo karta hráče,
 // vpravo Zpět). Střední rám drží záložky:
 //   PŘEHLED     – jméno, úroveň, XP, statistiky a denní úkoly
+//   VÝZVY       – dlouhodobé cíle se statusovými vzhledy (Challenges.kt)
 //   VZHLED      – ikona, hrad, hradby, rub karet (mřížka bez vodorovného scrollu)
 //   SCHOPNOSTI  – pasivní schopnosti (koupě, zapnutí)
 //   DEBUG       – testovací tlačítka
 
-private enum class ProfileTab { OVERVIEW, QUESTS, LOOK, ABILITIES, DEBUG }
+private enum class ProfileTab { OVERVIEW, QUESTS, CHALLENGES, LOOK, ABILITIES, DEBUG }
 internal enum class LookTab { AVATAR, CASTLE, CARD_BACK, BANNER }
 
 @Composable
@@ -188,16 +189,18 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ProfileTab.entries.forEach { t ->
                                 val selected = t == tab
+                                val label = when (t) {
+                                    ProfileTab.QUESTS     -> s.profileTabQuests
+                                    ProfileTab.OVERVIEW   -> s.profileTabOverview
+                                    ProfileTab.CHALLENGES -> s.profileTabChallenges
+                                    ProfileTab.LOOK       -> s.profileTabLook
+                                    ProfileTab.ABILITIES  -> s.profileTabAbilities
+                                    ProfileTab.DEBUG      -> s.profileTabDebug
+                                }.uppercase()
                                 // Záložky jako desky v Nastavení: vybraná bronzová, ostatní obsidiánové
                                 ObsButton(
-                                    text = when (t) {
-                                        ProfileTab.QUESTS    -> s.profileTabQuests
-                                        ProfileTab.OVERVIEW  -> s.profileTabOverview
-                                        ProfileTab.LOOK      -> s.profileTabLook
-                                        ProfileTab.ABILITIES -> s.profileTabAbilities
-                                        ProfileTab.DEBUG     -> s.profileTabDebug
-                                    }.uppercase(),
-                                    modifier  = Modifier.weight(1f).height(30.dp),
+                                    text = label,
+                                    modifier  = Modifier.weight(label.length + 5f).height(30.dp),   // delší nápis širší záložka
                                     primary   = selected,
                                     textColor = if (t == ProfileTab.DEBUG && !selected) PrDebug else null,
                                     fontSize  = 11.sp,
@@ -209,6 +212,7 @@ fun ProfileScreen(onBack: () -> Unit, onStartTutorial: () -> Unit = {}) {
                             when (tab) {
                                 ProfileTab.QUESTS    -> QuestTab { profile = PlayerProfileManager.profile }
                                 ProfileTab.OVERVIEW  -> OverviewTab(p) { renaming = true }
+                                ProfileTab.CHALLENGES -> ChallengeTab(p) { t, id -> zoomedLook = t to id }
                                 ProfileTab.LOOK      -> LookTabContent(p, onZoom = { t, id -> zoomedLook = t to id }) { profile = it }
                                 ProfileTab.ABILITIES -> AbilitiesTab(p) { profile = it }
                                 ProfileTab.DEBUG     -> DebugTab(p, onStartTutorial, { cutscenes = true }) { profile = PlayerProfileManager.profile }
@@ -256,7 +260,7 @@ private fun LookZoom(tab: LookTab, id: String, onDismiss: () -> Unit) {
 
 /** Název vzhledu. */
 @Composable
-private fun lookLabel(tab: LookTab, id: String): String = when (tab) {
+internal fun lookLabel(tab: LookTab, id: String): String = when (tab) {
     LookTab.AVATAR    -> lookName(LocalStrings.current.lookNames, id)
     LookTab.CASTLE    -> castleSetLabel(id)
     LookTab.CARD_BACK -> cardBackLabel(id)
@@ -400,7 +404,8 @@ internal val CARD_BACK_SKINS = listOf(
     "card_back_goblin", "card_back_baziny", "card_back_trpaslik", "card_back_citadela", "card_back_drak", "card_back_gehenna",
     "card_back_mag", "card_back_kosti", "card_back_havran", "card_back_ruze", "card_back_kraken",
     "card_back_slunce", "card_back_hodiny", "card_back_fenix", "card_back_sever", "card_back_had",
-    "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska", "card_back_duch", "card_back_brana", "card_back_drak_vejce", "card_back_lucerna", "card_back_mura"
+    "card_back_mesic", "card_back_draci_oko", "card_back_krystal", "card_back_strom", "card_back_maska", "card_back_duch", "card_back_brana", "card_back_drak_vejce", "card_back_lucerna", "card_back_mura",
+    "card_back_srdce", "card_back_pecet", "card_back_koruna", "card_back_kosa", "card_back_kostky"
 )
 
 /** Poměr stran obrázku rubu (512 × 832); jiný by ho roztáhl. */
@@ -656,7 +661,7 @@ private fun bannerLabel(id: String): String {
         "banner_citadel" -> s.bannerCitadel
         "banner_dragon"  -> s.bannerDragon
         "banner_gehenna" -> s.bannerGehenna
-        else            -> s.bannerBlue
+        else            -> lookName(s.lookNames, id).ifEmpty { s.bannerBlue }
     }
 }
 
@@ -818,6 +823,11 @@ private fun DebugTab(profile: PlayerProfile, onStartTutorial: () -> Unit, onCuts
 
         DebugToggleRow(s.profileUnlockAll, profile.allCardsUnlocked) {
             CardCollectionManager.setAllCardsUnlocked(!profile.allCardsUnlocked)
+            onProfileChanged()
+        }
+        DebugToggleRow(s.profileUnlockLooks, profile.allLooksUnlocked) {
+            PlayerProfileManager.save(profile.copy(allLooksUnlocked = !profile.allLooksUnlocked))
+            PlayerProfileManager.dropLockedLooks()   // po vypnutí sundá, co hráč doopravdy nemá
             onProfileChanged()
         }
         // Odemkne všechny lokace i soupeře kampaně. Nemění postup (počitadla "X/10"

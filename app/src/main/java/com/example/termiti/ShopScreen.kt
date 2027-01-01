@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -44,7 +46,6 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
     val cost      = CardCollectionManager.PACK_COST_GOLD
     val gold      = profile?.gold ?: 0
     val packs     = profile?.unopenedPacks ?: 0
-    val canAfford = gold >= cost
 
     /** Koupí [n] balíčků do zásoby; obsah se losuje až při otevření. */
     fun buy(n: Int): Boolean {
@@ -64,97 +65,68 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val W = maxWidth
         val H = maxHeight
 
         // ── Pozadí – stejné jako main menu ───────────────────────────────────
         MenuBackground()
 
-        val centerW = minOf(W * 0.46f, H * 1.0f)
-
-        Box(
-            Modifier.fillMaxSize().padding(vertical = H * 0.02f),
-            contentAlignment = Alignment.Center
+        // Rám i rozměry jako u Přátel (1/720 výšky obrazovky): vlevo zásoba a otevírání, vpravo nabídka a šance
+        val u = H / 720f
+        Column(
+            Modifier.align(Alignment.CenterEnd).padding(end = u * 62, top = u * 34, bottom = u * 14).width(u * 1236).fillMaxHeight()
+                .dialogFrame().padding(start = u * 80, end = u * 80, top = DialogTitleTop, bottom = u * 62),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ── Střed – obsah obchodu ─────────────────────────────────────────
-            Box(
-                modifier         = Modifier.fillMaxHeight().width(centerW),
-                contentAlignment = Alignment.Center
-            ) {
-                // Rozložení „Oltář“: balíček se vznáší mezi rukama mága pod kápí, pod ním
-                // kované tlačítko a menší železná pro nákup více balíčků do zásoby
-                Column(
-                    modifier            = Modifier.width(centerW).fillMaxHeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(Modifier.height(H * 0.03f))
-                    CampaignTitle(s.shopPacks, fontSize = 28.sp)
-                    BronzeDivider(Modifier.fillMaxWidth(0.85f))
-                    Spacer(Modifier.weight(1f))
-                    PackShelf(
-                        packs  = packs,
-                        size   = H * 0.23f,
-                        onOpen = { if (packs > 0) { SoundManager.playMenuTap(); opening = true } }
-                    )
-                    Spacer(Modifier.height(H * 0.025f))
-                    if (packs > 0) {
-                        ForgedButton(
-                            text     = s.shopOpen,
-                            modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
-                            fontSize = 21.sp,
-                            onClick  = { opening = true }
-                        )
-                    } else {
-                        ForgedButton(
-                            text     = "${s.shopBuy.uppercase()}  ·  $cost",
-                            modifier = Modifier.width(centerW * 0.58f).height(H * 0.105f),
-                            fontSize = 19.sp,
-                            coin     = true,
-                            enabled  = canAfford,
-                            onClick  = { pendingBuy = 1 to true }
-                        )
+            DialogTitle(s.shopTitle)
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u * 36)) {
+                // ── Zásoba ────────────────────────────────────────────────────
+                Column(Modifier.weight(400f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ShopHead(s.shopMine, u)
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        PackShelf(packs, size = u * 236, onOpen = { SoundManager.playMenuTap(); opening = true })
                     }
-                    Spacer(Modifier.height(H * 0.018f))
-                    // Nákup do zásoby (se zásobou i 1×, jinak 5× a 10×)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        (if (packs > 0) listOf(1, 5, 10) else listOf(5, 10)).forEach { n ->
-                            ForgedButton(
-                                text     = "$n×  ${n * cost}",
-                                // Se zásobou tři tlačítka – široká tak, aby se „10× 1000“ s mincí vešlo
-                                modifier = Modifier.width(centerW * (if (packs > 0) 0.285f else 0.285f)).height(H * 0.075f),
-                                fontSize = if (packs > 0) 11.sp else 12.sp,
-                                coin     = true,
-                                iron     = true,
-                                enabled  = gold >= n * cost,
-                                onClick  = { pendingBuy = n to false }
-                            )
+                    ObsButton(
+                        if (packs > 0) s.shopOpen else s.shopNoPacks, Modifier.fillMaxWidth().height(u * 72),
+                        primary = packs > 0, enabled = packs > 0, fontSize = (u.value * (if (packs > 0) 30f else 20f)).sp
+                    ) { opening = true }
+                    val untilPity = CardCollectionManager.PITY_PACKS - (profile?.packsSinceLegendary ?: 0)
+                    ShopText(
+                        if (untilPity <= 1) s.shopPityNext else s.shopPity.format(untilPity).replaceFirstChar { it.uppercase() },
+                        u, 17f, if (untilPity <= 1) BronzeLight else BronzeText, Modifier.padding(top = u * 10).shrinkToWidth()
+                    )
+                }
+                // ── Nabídka ───────────────────────────────────────────────────
+                Column(Modifier.weight(640f).fillMaxHeight()) {
+                    ShopHead(s.shopPacks, u) {
+                        profile?.let {
+                            ShopMoney(R.drawable.goldcoin_icon, it.gold, Gold, u)
+                            ShopMoney(R.drawable.diamond_icon, it.gems, LookGems, u)
+                            ShopMoney(R.drawable.dust_icon, it.dust, Color(0xFFB39DDB), u)
                         }
                     }
-                    Spacer(Modifier.height(H * 0.03f))
-                    // Šance na vzácnost
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u * 9, Alignment.CenterVertically)) {
+                        listOf(1, 5, 10).forEach { n ->
+                            // S prázdnou zásobou se jeden koupený balíček rovnou otevře
+                            PackOffer(n, n * cost, u, enabled = gold >= n * cost) { pendingBuy = n to (n == 1 && packs == 0) }
+                        }
+                    }
+                    ShopHead(s.shopChances, u)
+                    Row(Modifier.fillMaxWidth().height(u * 70).forgedField(), verticalAlignment = Alignment.CenterVertically) {
                         Rarity.entries.forEach { r ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RarityGem(r, 13.dp)
-                                Text("${r.packWeight} %", style = obsLabelStyle(11.sp, shRarityColor(r).lighten()).copy(shadow = TextShadowDark))
+                            val c = shRarityColor(r).lighten()
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * 3)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 7)) {
+                                    RarityGem(r, u * 20)
+                                    ShopText("${r.packWeight} %", u, 23f, c)
+                                }
+                                ShopText(r.displayLabel, u, 16f, c)
                             }
                         }
                     }
-                    Spacer(Modifier.height(5.dp))
-                    val untilPity = (CardCollectionManager.PITY_PACKS - (profile?.packsSinceLegendary ?: 0))
-                        .coerceIn(1, CardCollectionManager.PITY_PACKS)
-                    Text(s.shopPackInfo.uppercase(), style = obsLabelStyle(8.sp, ObsText, letterSpacing = 0.6.sp).copy(shadow = TextShadowDark))
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        (if (untilPity <= 1) s.shopPityNext else s.shopPity.format(untilPity)).uppercase(),
-                        style = obsLabelStyle(8.sp, if (untilPity <= 1) BronzeLight else BronzeText, letterSpacing = 0.6.sp).copy(shadow = TextShadowDark)
-                    )
-                    Spacer(Modifier.height(H * 0.035f))
+                    ShopText(s.shopPackInfo, u, 17f, ObsText, Modifier.padding(top = u * 10).align(Alignment.CenterHorizontally).shrinkToWidth())
                 }
             }
-
         }
-        profile?.let { MenuWallet(it, H) }
         MenuBack(H, onBack = onBack)
 
         // ── Potvrzení nákupu ──────────────────────────────────────────────────
@@ -179,6 +151,48 @@ fun ShopScreen(allCards: List<Card>, onBack: () -> Unit) {
                 onClose          = { opening = false; profile = PlayerProfileManager.profile }
             )
         }
+    }
+}
+
+// ── Díly tabulky ──────────────────────────────────────────────────────────────
+
+@Composable
+private fun ShopText(text: String, u: Dp, size: Float, color: Color, modifier: Modifier = Modifier) = Text(
+    text, modifier = modifier, maxLines = 1, softWrap = false,
+    style = obsLabelStyle((u.value * size).sp, color, 0.2.sp).copy(shadow = TextShadowDark)
+)
+
+/** Nadpis části s linkou, vpravo volitelně peněženka. */
+@Composable
+private fun ShopHead(text: String, u: Dp, right: @Composable RowScope.() -> Unit = {}) = Row(
+    Modifier.fillMaxWidth().padding(bottom = u * 10)
+        .drawBehind { drawLine(Bronze.copy(alpha = 0.5f), Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }.padding(bottom = u * 5),
+    horizontalArrangement = Arrangement.spacedBy(u * 20), verticalAlignment = Alignment.CenterVertically
+) {
+    ShopText(text.uppercase(), u, 21f, BronzeText, Modifier.weight(1f))
+    right()
+}
+
+@Composable
+private fun ShopMoney(icon: Int, value: Int, color: Color, u: Dp, size: Float = 23f) = Row(
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 7)
+) {
+    Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(u * (size * 1.1f)))
+    ShopText("$value", u, size, color)
+}
+
+/** Řádek nabídky: balíček, počet, cena a tlačítko. */
+@Composable
+private fun PackOffer(count: Int, price: Int, u: Dp, enabled: Boolean, onBuy: () -> Unit) {
+    val s = LocalStrings.current
+    Row(
+        Modifier.fillMaxWidth().height(u * 78).forgedField().padding(start = u * 14, end = u * 12),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 14)
+    ) {
+        PackVisual(Modifier.size(u * 62))
+        ShopText(pluralText(s.shopPackCount, count), u, 25f, ObsText, Modifier.weight(1f))
+        Box(Modifier.width(u * 110)) { ShopMoney(R.drawable.goldcoin_icon, price, if (enabled) Gold else ObsTextMuted, u, 26f) }
+        ObsButton(s.shopBuy, Modifier.width(u * 160).height(u * 54), primary = true, enabled = enabled, fontSize = (u.value * 21f).sp, paddingH = 4.dp, onClick = onBuy)
     }
 }
 
@@ -294,8 +308,6 @@ private fun PackShelf(packs: Int, size: Dp, onOpen: () -> Unit) {
         }
     }
 }
-
-// ── Nákup do zásoby ───────────────────────────────────────────────────────────
 
 /** Tmavý stín textu přímo na pozadí (bez desky). */
 private val TextShadowDark = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 2f), 6f)

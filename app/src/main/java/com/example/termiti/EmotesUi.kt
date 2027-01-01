@@ -24,16 +24,16 @@ internal const val EMOTE_COUNT = 6
 /** Pořadí je součást protokolu: nové zprávy jen na konec (a zvednout EMOTES v GameSession.js). */
 private fun emoteTexts(s: AppStrings) = listOf(s.emoteHello, s.emoteLuck, s.emoteNice, s.emoteThanks, s.emoteThinking, s.emoteGg)
 
-/** Nabídka zpráv nad tlačítkem vlevo dole; klepnutí vedle nebo Zpět ji zavře. */
+/** Rychlé zprávy soupeři pod mým portrétem, dole ztlumení a moje statistiky; klepnutí vedle nebo Zpět ji zavře. */
 @Composable
-internal fun EmotePanel(vm: OnlineLobbyViewModel, onDismiss: () -> Unit) {
+internal fun EmotePanel(vm: OnlineLobbyViewModel, onStats: () -> Unit, onDismiss: () -> Unit) {
     val s = LocalStrings.current
     androidx.activity.compose.BackHandler { onDismiss() }
     var wait by remember { mutableLongStateOf(vm.emoteWait()) }
     LaunchedEffect(Unit) { while (true) { wait = vm.emoteWait(); delay(200L) } }
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)) {
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 66.dp).width(292.dp).forgedPanel(alpha = 0.97f)
+            Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 112.dp).width(292.dp).forgedPanel(alpha = 0.97f)
                 .clickable(remember { MutableInteractionSource() }, null) {}.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
@@ -46,8 +46,11 @@ internal fun EmotePanel(vm: OnlineLobbyViewModel, onDismiss: () -> Unit) {
                     }
                 }
             }
-            ObsButton(if (vm.emotesMuted) s.emoteUnmute else s.emoteMute, Modifier.fillMaxWidth().height(36.dp), fontSize = 11.5.sp) {
-                vm.toggleEmotesMuted(); onDismiss()
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                ObsButton(if (vm.emotesMuted) s.emoteUnmute else s.emoteMute, Modifier.weight(1f).height(36.dp), fontSize = 11.sp, paddingH = 4.dp) {
+                    vm.toggleEmotesMuted(); onDismiss()
+                }
+                ObsButton(s.emoteStats, Modifier.weight(1f).height(36.dp), fontSize = 11.sp, paddingH = 4.dp, onClick = onStats)
             }
         }
     }
