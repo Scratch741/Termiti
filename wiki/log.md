@@ -4149,3 +4149,8 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2027-01-01] feature | Backup server and failover
 - New `server/zaloha.sh` (copies every 5 minutes, watchdog with ntfy messages, `prevezmi` / `predej` / `zpet`). Tested with two simulated servers; not yet installed on the real ones. New page [[systems/server-backup]].
+
+## [2027-01-01] refactor | Server renamed from Termiti to Darkmage
+- Folder `/opt/darkmage-server`, service `darkmage-lobby`, temporary folder `/tmp/darkmage`. `setup.sh` moves the old `/opt/termiti-server` (data, keys, logs) and removes the old service by itself; it refuses to run when both folders exist.
+- Unchanged: GitHub repository name, local project folder, Kotlin namespace, admin cookie.
+- `setup.sh` no longer prints the admin key, only the command that shows it.

@@ -1,5 +1,5 @@
 {
-  "name": "termiti-lobby-server",
+  "name": "darkmage-lobby-server",
   "version": "0.1.1",
   "description": "Termiti online multiplayer lobby server",
   "main": "server.js",

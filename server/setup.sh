@@ -1,21 +1,36 @@
 #!/bin/bash
-# Termiti lobby server – instalační skript pro Ubuntu 22.04+
+# Darkmage lobby server – instalační skript pro Ubuntu 22.04+
 # Spusť z adresáře s git repem: sudo bash server/setup.sh
 # nebo přímo ze server/ složky:  sudo bash setup.sh
 
 set -e
 
 PORT=8765
-APP_DIR="/opt/termiti-server"
-SERVICE="termiti-lobby"
+APP_DIR="/opt/darkmage-server"
+SERVICE="darkmage-lobby"
 NODE_MIN=18
 
 # Adresář, kde leží tento skript (= zdrojové soubory)
 SRC="$(cd "$(dirname "$0")" && pwd)"
 
-echo "=== Termiti Lobby Server – Instalace ==="
+echo "=== Darkmage Lobby Server – Instalace ==="
 echo "    Zdroj: $SRC"
 echo "    Cíl:   $APP_DIR"
+
+# ── Přejmenování ze starého názvu (Termiti) ───────────────────────────────────
+# Data, klíče i záznamy her se přesunou s celou složkou; stará služba zmizí.
+OLD_DIR="/opt/termiti-server"
+OLD_SERVICE="termiti-lobby"
+if [ -d "$OLD_DIR" ]; then
+  [ ! -e "$APP_DIR" ] || { echo "CHYBA: existuje $OLD_DIR i $APP_DIR. Nic jsem nezměnil, podívej se, kde jsou správná data."; exit 1; }
+  echo "[0/5] Přesouvám $OLD_DIR do $APP_DIR..."
+  systemctl stop "$OLD_SERVICE" 2>/dev/null || true
+  mv "$OLD_DIR" "$APP_DIR"
+fi
+if [ -f "/etc/systemd/system/${OLD_SERVICE}.service" ]; then
+  systemctl disable --now "$OLD_SERVICE" 2>/dev/null || true
+  rm -f "/etc/systemd/system/${OLD_SERVICE}.service"
+fi
 
 # ── Node.js ───────────────────────────────────────────────────────────────────
 NODE_VER=$(node --version 2>/dev/null | tr -d 'v' | cut -d. -f1 || echo 0)
@@ -96,7 +111,7 @@ fi
 echo "[5/5] Vytvářím systemd službu '$SERVICE'..."
 cat > "/etc/systemd/system/${SERVICE}.service" <<EOF
 [Unit]
-Description=Termiti Online Lobby Server
+Description=Darkmage Online Lobby Server
 After=network.target
 
 [Service]
@@ -130,5 +145,5 @@ if [ -s "$APP_DIR/data/google_secret.txt" ]; then echo "Účty:    online jen s 
 # Správcovský klíč (seznam her, crash logy) – server ho vygeneruje při prvním startu
 sleep 2
 if [ -f "$APP_DIR/data/admin_key.txt" ]; then
-  echo "Správce: http://$(hostname -I | awk '{print $1}'):$PORT/?key=$(cat "$APP_DIR/data/admin_key.txt")"
+  echo "Správce: klíč zobrazíš příkazem: sudo cat $APP_DIR/data/admin_key.txt (nikam ho neposílej)"
 fi

@@ -471,7 +471,7 @@ const avatarOfCode = code => { const id = code && playerBook.idOfCode(code); ret
 
 // ── Správcovské stránky (seznam her, crash logy) ──────────────────────────────
 // Klíč: ADMIN_KEY z prostředí, jinak data/admin_key.txt – při prvním startu se vygeneruje
-// a vypíše do logu (journalctl -u termiti-lobby). Otevři jednou /?key=<klíč>, prohlížeč si
+// a vypíše do logu (journalctl -u darkmage-lobby). Otevři jednou /?key=<klíč>, prohlížeč si
 // pak klíč pamatuje v cookie a odkazy mezi stránkami fungují bez něj.
 const ADMIN_KEY = (() => {
   if (process.env.ADMIN_KEY) return process.env.ADMIN_KEY;

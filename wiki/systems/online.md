@@ -118,18 +118,18 @@ The field is additive: an old server simply omits it, the queue stays empty, and
 
 ## Server hosting and capacity
 
-**Hardware (2026-10-21):** Oracle Cloud VM `vnic-main`, IP `138.2.136.49`, port `8765` (`ws://…/lobby`, HTTP API on the same port). 2 vCPU, 954 MiB RAM (~510 MiB free with the game server running), **no swap**. Installed by `server/setup.sh` into `/opt/termiti-server`, systemd unit `termiti-lobby`. Single dependency: `ws` (`uuid` was replaced by `crypto.randomUUID()` on 2026-10-21).
+**Hardware (2026-10-21):** Oracle Cloud VM `vnic-main`, IP `138.2.136.49`, port `8765` (`ws://…/lobby`, HTTP API on the same port). 2 vCPU, 954 MiB RAM (~510 MiB free with the game server running), **no swap**. Installed by `server/setup.sh` into `/opt/darkmage-server`, systemd unit `darkmage-lobby`. Single dependency: `ws` (`uuid` was replaced by `crypto.randomUUID()` on 2026-10-21).
 
 **TLS (2027-01-01):** `https://darkmage-game.duckdns.org` (DuckDNS → the same IP), Caddy in front of port 8765, installed by `server/tls.sh`, Let's Encrypt certificate renewed by Caddy; ports 80 and 443 open in the Oracle security list. The app uses it since 0.12.9 (`https`/`wss`); release builds forbid cleartext (placeholder `cleartext` in `app/build.gradle.kts`), test builds allow it for a local server. Port 8765 stays open for older versions.
 
 **Deploy / update (2026-12-25):** the same command installs and updates. It downloads only the `server` folder (about 3 MB instead of the whole project with its history):
 
 ```bash
-rm -rf /tmp/termiti && git clone --depth 1 --filter=blob:none --sparse https://github.com/Scratch741/Termiti.git /tmp/termiti && git -C /tmp/termiti sparse-checkout set server && sudo bash /tmp/termiti/server/setup.sh && rm -rf /tmp/termiti
+rm -rf /tmp/darkmage && git clone --depth 1 --filter=blob:none --sparse https://github.com/Scratch741/Termiti.git /tmp/darkmage && git -C /tmp/darkmage sparse-checkout set server && sudo bash /tmp/darkmage/server/setup.sh && rm -rf /tmp/darkmage
 ```
 
 - Push to `main` first; the command always takes the latest `main`.
-- `setup.sh` copies the code to `/opt/termiti-server` and restarts `termiti-lobby`. `data/` (ratings, admin key) and `logs/` (replays) are kept.
+- `setup.sh` copies the code to `/opt/darkmage-server` and restarts `darkmage-lobby`. `data/` (ratings, admin key) and `logs/` (replays) are kept.
 - The restart ends all running matches.
 - A new file in `server/game/` must also be added to the copy list in `setup.sh`.
 
@@ -145,12 +145,12 @@ rm -rf /tmp/termiti && git clone --depth 1 --filter=blob:none --sparse https://g
 
 ### Load test (`server/loadtest.js`)
 
-Starts its **own** server instance from its folder on port `8766` (refuses `8765`) and connects N bots that play in pairs: mulligan without swap, end their turn after 2–4 s. Reports join time, server CPU, message-handling delay (event-loop lag) and memory. The instance writes `data/` and `logs/` next to itself, so run it from a clone, never from `/opt/termiti-server`:
+Starts its **own** server instance from its folder on port `8766` (refuses `8765`) and connects N bots that play in pairs: mulligan without swap, end their turn after 2–4 s. Reports join time, server CPU, message-handling delay (event-loop lag) and memory. The instance writes `data/` and `logs/` next to itself, so run it from a clone, never from `/opt/darkmage-server`:
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/Scratch741/Termiti.git /tmp/termiti-load
-git -C /tmp/termiti-load sparse-checkout set server
-cd /tmp/termiti-load/server && npm install --omit=dev
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Scratch741/Termiti.git /tmp/darkmage-load
+git -C /tmp/darkmage-load sparse-checkout set server
+cd /tmp/darkmage-load/server && npm install --omit=dev
 node loadtest.js 1000 30 0     # bots, measured seconds, ramp-up seconds (0 = all at once)
 ```
 

@@ -6,8 +6,8 @@
  * server zpracuje).
  *
  * Testovací instance zapisuje hodnocení a logy do data/ a logs/ VEDLE tohoto souboru,
- * takže na serveru ji spouštěj z naklonovaného repozitáře (např. /tmp/termiti/server),
- * ne z /opt/termiti-server – jinak by si boti zapsali hodnocení do ostrých dat.
+ * takže na serveru ji spouštěj z naklonovaného repozitáře (např. /tmp/darkmage/server),
+ * ne z /opt/darkmage-server – jinak by si boti zapsali hodnocení do ostrých dat.
  *
  * Použití:  node loadtest.js [hráčů=200] [měření s=30] [náběh s=0]
  *   náběh 0 = všichni boti se připojí naráz (jako po restartu serveru)

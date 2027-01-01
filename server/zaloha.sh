@@ -13,12 +13,12 @@
 set -euo pipefail
 
 DOMENA=darkmage-game.duckdns.org
-APP="${APP:-/opt/termiti-server}"
+APP="${APP:-/opt/darkmage-server}"
 DOMOV="${DOMOV:-/var/lib/darkmage-zaloha}"
 PROGRAM="${PROGRAM:-/usr/local/bin/darkmage-zaloha}"
 CADDY="${CADDY:-/etc/caddy/Caddyfile}"
 UNITY="${UNITY:-/etc/systemd/system}"
-SLUZBA=termiti-lobby
+SLUZBA=darkmage-lobby
 UZIVATEL="${UZIVATEL:-zaloha}"
 # Jen data hráčů. Klíče (google_secret, pass_key, admin_key) server nikdy neopustí.
 SOUBORY=(ratings.json ratings.json.bak players.json players.json.bak friends.json friends.json.bak bans.json season.json seasons test_devices.txt)

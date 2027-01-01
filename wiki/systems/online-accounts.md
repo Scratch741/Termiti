@@ -19,7 +19,7 @@ Errors: `AUTH_REQUIRED` (no code: old app or not signed in), `AUTH_FAILED` (Goog
 - The same account on a second device takes over; the first gets `REPLACED`.
 - A ban holds for the account or phone id. A ban by nickname alone (old ones) hits everybody with that name.
 
-## Files on the server (`/opt/termiti-server/data`, never in git)
+## Files on the server (`/opt/darkmage-server/data`, never in git)
 | File | Meaning |
 |---|---|
 | `google_secret.txt` | client secret; **its presence switches the check on** (after a restart) |
