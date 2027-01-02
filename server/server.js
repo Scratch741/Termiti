@@ -71,7 +71,7 @@ ratingSystem.accountsOnly = googleAuth.enabled;   // v žebříčku jen hráči 
 const playerBook = require('./game/Players');
 const friends = require('./game/Friends');
 const chat = require('./game/Chat');
-const { buildAdminHtml, buildPlayerHtml, buildSeasonHtml } = require('./game/AdminPage');
+const { buildLoginHtml, buildAdminHtml, buildPlayerHtml, buildSeasonHtml } = require('./game/AdminPage');
 const { buildPrivacyHtml } = require('./game/Privacy');
 const { esc, page, slab, ranking } = require('./game/Web');
 const { buildHome, buildCards } = require('./game/WebPages');
@@ -330,6 +330,12 @@ function handleHttp(req, res) {
     return;
   }
 
+  // ── POST /admin/login → přihlášení správce ─────────────────────────────
+  if (path === '/admin/login') {
+    if (req.method === 'POST') adminLogin(req, res); else sendLogin(res, 200, '/admin');
+    return;
+  }
+
   // ── POST /admin/action → akce ze stránky správy (formuláře) ────────────
   if (path === '/admin/action' && req.method === 'POST') {
     if (!requireAdmin(req, res, url)) return;
@@ -351,7 +357,7 @@ function handleHttp(req, res) {
   if (path === '/season') {
     const n = parseInt(url.searchParams.get('n') || '', 10);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    const admin = isAdmin(req, url), seasons = adminStore.listSeasons(), known = seasons.includes(n);   // cizí číslo paměť neplní
+    const admin = isAdmin(req), seasons = adminStore.listSeasons(), known = seasons.includes(n);   // cizí číslo paměť neplní
     const build = () => buildSeasonHtml(known ? adminStore.readSeason(n) : null, seasons, admin, avatarOfCode);
     res.end(admin ? build() : cachedPage('page:season:' + (known ? n : ''), build));
     return;
@@ -515,14 +521,13 @@ function handleHttp(req, res) {
   // ── GET /cards → katalog karet ─────────────────────────────────────────
   if (path === '/cards') {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(buildCards({ admin: isAdmin(req, url) }));   // hotové HTML, skládá se jen hlavička
+    res.end(buildCards({ admin: isAdmin(req) }));   // hotové HTML, skládá se jen hlavička
     return;
   }
 
   // ── GET / → HTML stats stránka ───────────────────────────────────────────
   if (path === '/' || path === '/stats') {
-    const admin  = isAdmin(req, url);
-    if (admin) rememberAdmin(res, url);   // /?key=<klíč> je přihlašovací odkaz ze setup.sh
+    const admin  = isAdmin(req);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end(admin ? buildHomeHtml(true) : cachedPage('page:home', () => buildHomeHtml(false)));
     return;
@@ -547,46 +552,62 @@ function buildHomeHtml(admin) {
 const avatarOfCode = code => { const id = code && playerBook.idOfCode(code); return id ? playerBook.infoOf(id).avatar : ''; };
 
 // ── Správcovské stránky (seznam her, crash logy) ──────────────────────────────
-// Klíč: ADMIN_KEY z prostředí, jinak data/admin_key.txt – při prvním startu se vygeneruje
-// a vypíše do logu (journalctl -u darkmage-lobby). Otevři jednou /?key=<klíč>, prohlížeč si
-// pak klíč pamatuje v cookie a odkazy mezi stránkami fungují bez něj.
+// Klíč: ADMIN_KEY z prostředí, jinak data/admin_key.txt – při prvním startu se vygeneruje (do logu se nevypisuje).
+// Správce ho zadá jednou na /admin, prohlížeč si ho pak pamatuje v cookie. V adrese se klíč nepřijímá: zůstal by
+// v historii prohlížeče a v záznamech. Prázdný klíč neplatí nikdy, pustil by do správy každého.
 const ADMIN_KEY = (() => {
-  if (process.env.ADMIN_KEY) return process.env.ADMIN_KEY;
+  const fromEnv = (process.env.ADMIN_KEY || '').trim();
+  if (fromEnv) return fromEnv;
   const file = nodePath.join(__dirname, 'data', 'admin_key.txt');
-  try { return fs.readFileSync(file, 'utf8').trim(); } catch (_) {}
+  try {
+    const saved = fs.readFileSync(file, 'utf8').trim();
+    if (saved) return saved;
+    console.warn('[ADMIN] Soubor s klíčem je prázdný, vytvářím nový klíč.');
+  } catch (_) {}
   const key = require('crypto').randomBytes(18).toString('base64url');
   try {
     fs.mkdirSync(nodePath.dirname(file), { recursive: true });
     fs.writeFileSync(file, key + '\n', { mode: 0o600 });
   } catch (e) { console.error('[ADMIN] Klíč nejde uložit:', e.message); }
-  console.log(`[ADMIN] Vygenerován správcovský klíč: ${key}  (uložen v ${file})`);
+  console.log(`[ADMIN] Vygenerován správcovský klíč, zobrazíš ho: sudo cat ${file}`);
   return key;
 })();
 
-function isAdmin(req, url) {
-  const fromQuery  = url.searchParams.get('key');
-  const fromCookie = (/(?:^|;\s*)termiti_admin=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
-  const given = fromQuery || (fromCookie && decodeURIComponent(fromCookie)) || '';
-  const a = Buffer.from(given), b = Buffer.from(ADMIN_KEY);
-  return a.length === b.length && require('crypto').timingSafeEqual(a, b);
+function keyMatches(given) {
+  const a = Buffer.from(String(given || '')), b = Buffer.from(ADMIN_KEY);
+  return b.length > 0 && a.length === b.length && require('crypto').timingSafeEqual(a, b);
 }
 
-/** Jen pro správce: jinak 403. Klíč z ?key= se uloží do cookie, ať ho další odkazy nepotřebují. */
+function isAdmin(req) {
+  const cookie = (/(?:^|;\s*)termiti_admin=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
+  if (!cookie) return false;
+  try { return keyMatches(decodeURIComponent(cookie)); } catch (_) { return false; }   // rozbité %xx
+}
+
+/** Jen pro správce: jinak 403 a přihlašovací formulář, který po přihlášení vrátí na stejnou stránku. */
 function requireAdmin(req, res, url) {
-  if (!isAdmin(req, url)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Jen pro správce serveru (/?key=<správcovský klíč>).');
-    return false;
-  }
-  rememberAdmin(res, url);
-  return true;
+  if (isAdmin(req)) return true;
+  sendLogin(res, 403, req.method === 'GET' ? url.pathname + url.search : '/admin');
+  return false;
 }
 
-/** Správce přišel s ?key= → ulož klíč do cookie. Volat jen po ověření přes isAdmin. */
-function rememberAdmin(res, url) {
-  if (url.searchParams.get('key')) {
-    res.setHeader('Set-Cookie', `termiti_admin=${encodeURIComponent(ADMIN_KEY)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000`);
-  }
+function sendLogin(res, status, next, err = '') {
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(buildLoginHtml(next, err));
+}
+
+/** Přihlášení přes /admin/login. Port 8765 je veřejný a nešifrovaný, klíč se proto bere jen přes bránu (https). */
+function adminLogin(req, res) {
+  if (!/^(::ffff:)?127\.|^::1$/.test(req.socket.remoteAddress || '')) { sendLogin(res, 403, '/admin', 'Přihlásit se jde jen přes adresu s https.'); req.resume(); return; }
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 2048) req.destroy(); });
+  req.on('end', () => {
+    const f = new URLSearchParams(body), want = f.get('next') || '';
+    const next = /^\/(?![\/\\])[\x21-\x7e]*$/.test(want) ? want : '/admin';   // jen stránka tohoto webu
+    if (!keyMatches((f.get('key') || '').trim())) { log('ADMIN', `Špatný klíč z ${clientIp(req)}`); sendLogin(res, 403, next, 'Klíč nesouhlasí.'); return; }
+    res.writeHead(303, { Location: next, 'Set-Cookie': `termiti_admin=${encodeURIComponent(ADMIN_KEY)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000` });
+    res.end();
+  });
 }
 
 // ── WebSocket server (sdílí HTTP server) ──────────────────────────────────────

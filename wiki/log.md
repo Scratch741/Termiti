@@ -4322,3 +4322,13 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2027-01-02] balance | Krysař míchá 4 krysy místo 5
 - Přání uživatele. Měření (27 929 her, ±1,4): Krysy a mor 5 krys 34,3 %, 4 krysy 32,3 %, 3 krysy 30,6 %; s Krysařem ve startovní ruce 38,1 / 32,1 / 27,6 %. Výbuch při 4 krysách odpálí průměrně 7.
+
+## [2027-01-02] deck | Válečné prapory a Krysař
+- Válečné prapory: Kostlivec → druhý Průlom (57,7 → 58,9 %, ±1,5). Krysy a mor přejmenovány na **Krysař** (EN Pied Piper), složení od uživatele.
+- Síla Krysaře: rychlá síť 15,6–16,5 % (původní složení 33,5 %), Mistr 7 % z 27 her (původní 36 % z 25). Výměny: 2× Krvavý pakt → 2× Mor 23,2 %; k tomu 2× Chaotická přeměna → 2× Krysí doupě a 2× Architekt → 2× Pijavice 31,9 %. Zatím jen návrh.
+
+## [2027-01-02] server | Správcovský klíč
+- Přihlášení `POST /admin/login` (formulář, jen z místní brány = https), cookie `Secure`, `?key=` zrušeno, prázdný klíč se ignoruje a vygeneruje se nový, klíč se nevypisuje do logu. Návrat po přihlášení jen na tento web.
+
+## [2027-01-02] release | 0.12.14 (64), Krysař vyladěn
+- Šablona Krysař: 2× Krvavý pakt → 2× Mor, 2× Architekt → 2× Pijavice (schválil uživatel); 16 % → 35,2 ± 1,4 % (rychlá síť).

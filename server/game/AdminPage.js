@@ -177,4 +177,13 @@ function buildSeasonHtml(s, seasons, admin, avatarOf) {
 <div class="cols">${lists.map(([mode, list]) => ranking(esc(labels[mode] || mode), list.slice(0, 100), avatarOf)).join('')}</div>` });
 }
 
-module.exports = { buildAdminHtml, buildPlayerHtml, buildSeasonHtml };
+/** Přihlášení správce. Klíč jde v těle formuláře, ne v adrese; [next] = kam po přihlášení. */
+function buildLoginHtml(next, err) {
+  return page({ title: 'přihlášení správce', here: '/admin', body: `<h1>Přihlášení správce</h1>
+${err ? `<p class="note err">${esc(err)}</p>` : ''}
+${slab('', `<form class="row" method="post" action="/admin/login"><input type="hidden" name="next" value="${esc(next)}">
+  <label for="key">Správcovský klíč</label> <input id="key" name="key" type="password" size="30" autocomplete="current-password" required autofocus>
+  <button>Přihlásit</button></form>`)}` });
+}
+
+module.exports = { buildLoginHtml, buildAdminHtml, buildPlayerHtml, buildSeasonHtml };

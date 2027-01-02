@@ -1073,7 +1073,7 @@ data class LanguagePack(
                 "presetInferno" to str("presetInferno", "Pekelný nájezd"),
                 "presetHydra" to str("presetHydra", "Hydra"),
                 "presetSoulHunters" to str("presetSoulHunters", "Lovci duší"),
-                "presetRats" to str("presetRats", "Krysy a mor"),
+                "presetRats" to str("presetRats", "Krysař"),
                 "presetBanners" to str("presetBanners", "Válečné prapory"),
                 "presetLastKin" to str("presetLastKin", "Poslední z rodu"),
                 "presetAuras" to str("presetAuras", "Aury"),

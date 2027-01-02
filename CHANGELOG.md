@@ -19,6 +19,8 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+## [0.12.14] – 2027-01-02
+
 ### Přidáno
 - Šablona balíčku **Poslední z rodu**: 30 různých karet kolem karty Poslední svého rodu. Hraje s ní i soupeř včetně Mistra.
 - Nastavení: **Filtr sprostých slov** ve zprávách od přátel, zapnout / vypnout (výchozí zapnuto). Vypnutí vyžaduje aktualizovaný server.
@@ -34,11 +36,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Nevhodná přezdívka: správce hráče přejmenuje na náhodné jméno, hráč dostane varování a může si vybrat jinou. K původní se vrátit nemůže.
 
 ### Změněno
-- Šablona Krysy a mor: místo Magie má Krysaře.
+- Šablona Krysy a mor se jmenuje **Krysař** a má nové složení: krysy, skryté bomby, Mor, Pijavice a hradby.
+- Šablona Válečné prapory: místo Kostlivce má druhý Průlom.
 - **Krysař** stojí 5 chaosu místo 8 a funguje jinak: soupeři zamíchá 4 krysy a tobě novou kartu **Výbuch krys** (2 chaosu), která je později odpálí, jednu po druhé.
 - Ochromení, Rozbahněná cesta a karty bossů se stejnou kletbou mají srozumitelnější text: „útoky způsobují o 3 menší poškození“.
 
 ### Opraveno
+- Web správce: přihlášení formulářem na `/admin` (klíč už není v adrese ani ve výpisu serveru), prázdný klíč neplatí a přihlášení se posílá jen šifrovaně.
 - Chat: zprávy mají malovaný podklad bez rámečku, zprávy po sobě drží u sebe a pozadí okna se při otevření klávesnice nehýbe.
 - Okno rozhodnutí a okno ztracených karet: záře kolem karet už není po stranách uříznutá.
 

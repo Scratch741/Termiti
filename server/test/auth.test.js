@@ -78,6 +78,8 @@ async function join(name, extra = {}, keep = false) {
   return m;
 }
 
+const ADM = { cookie: 'termiti_admin=k' };   // přihlášený správce
+
 test('bez účtu, s vymyšleným kódem ani s cizím ID účtu se online hrát nedá', async () => {
   assert.equal((await join('Bez uctu')).code, 'AUTH_REQUIRED');
   assert.equal((await join('Podvodnik', { deviceId: 'g:Ada' })).code, 'AUTH_REQUIRED');
@@ -141,7 +143,7 @@ test('žebříček ukazuje nové jméno a kód, ID účtu ne', async () => {
 
 test('ban podle kódu platí pro účet i po změně jména, jmenovec hraje dál', async () => {
   const bad = await join('Zlobil', { authCode: 'kod-Zly-1' });
-  const act = b => fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams(b) });
+  const act = b => fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams(b) });
   const res = await act({ action: 'ban', name: '#' + bad.code });
   assert.ok(res.headers.get('location').includes('ok='), res.headers.get('location'));
   assert.equal((await join('Hodny', { authCode: 'kod-Zly-2' })).code, 'BANNED');
@@ -272,7 +274,7 @@ test('zprávy: jen mezi přáteli a po souhlasu s pravidly, nepřečtené počka
   await b2.next('FRIENDS', m => m.friends[0]?.unread === 0);
   b2.send({ type: 'CHAT_REPORT', code: a.code, reason: 'INSULT' });
   assert.equal(await note(b2), 'REPORTED');
-  const admin = await (await fetch(`http://127.0.0.1:${port}/admin?key=k`)).text();
+  const admin = await (await fetch(`http://127.0.0.1:${port}/admin`, { headers: ADM })).text();
   assert.ok(admin.includes('Jdeš hrát, kokot? 455') && !admin.includes('*****?'), 'správce vidí původní znění');
   assert.ok(admin.includes('důvod: <b>urážky</b>'));
   for (let i = 0; i < 7; i++) a.send({ type: 'CHAT_SEND', code: b.code, text: 'x' + i });
@@ -312,7 +314,7 @@ test('hráč se může ukázat jako nerušit nebo offline a výzvy pak nechodí'
 
 test('vynucené přejmenování: náhodné jméno hned, varování do potvrzení, staré jméno už nejde', async () => {
   const a = await link('Hnusnejmeno');
-  await fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'rename', deviceId: 'g:Hnusnejmeno', reason: 'urážlivé' }) }).then(r => assert.ok(r.headers.get('location').includes('ok='), r.headers.get('location')));
+  await fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'rename', deviceId: 'g:Hnusnejmeno', reason: 'urážlivé' }) }).then(r => assert.ok(r.headers.get('location').includes('ok='), r.headers.get('location')));
   const m = await a.next('RENAMED');
   assert.match(m.name, /^\p{L}+ \d{4}$/u);
   assert.deepEqual([m.warn.old, m.warn.name, m.warn.reason], ['Hnusnejmeno', m.name, 'urážlivé']);
@@ -322,20 +324,20 @@ test('vynucené přejmenování: náhodné jméno hned, varování do potvrzení
   b.send({ type: 'RENAME_OK', at: m.warn.at }); await sleep(50);
   const c = await link('Hnusnejmeno', { name: 'Slusnejmeno' });
   assert.deepEqual([c.hello.name, c.hello.warn], [undefined, undefined]);
-  const sheet = await (await fetch(`http://127.0.0.1:${port}/admin/player?key=k&code=${a.code}`)).text();
+  const sheet = await (await fetch(`http://127.0.0.1:${port}/admin/player?code=${a.code}`, { headers: ADM })).text();
   assert.match(sheet, /<h1>[\s\S]*Slusnejmeno[\s\S]*Varování kvůli přezdívce \(1\)[\s\S]*Hnusnejmeno/);
 });
 
 test('ban řekne důvod i ve spojení přátel: hned při udělení i při dalším připojení', async () => {
   const a = await link('Otrava');
-  await fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'ban', name: '#' + a.code, reason: 'nadávky' }) });
-  const sheet = () => fetch(`http://127.0.0.1:${port}/admin/player?key=k&code=${a.code}`).then(r => r.text());
+  await fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'ban', name: '#' + a.code, reason: 'nadávky' }) });
+  const sheet = () => fetch(`http://127.0.0.1:${port}/admin/player?code=${a.code}`, { headers: ADM }).then(r => r.text());
   assert.match(await sheet(), /Otrava[\s\S]*ZABANOVÁN[\s\S]*Bany \(1\)[\s\S]*nadávky/);
   const now = await a.next('ERROR');
   assert.deepEqual([now.code, now.msg], ['BANNED', 'Máš zablokovaný přístup k online hře (trvale). Důvod: nadávky']);
   await assert.rejects(link('Otrava'), /BANNED/);
   const id = /name="id" value="(\w+)"><button>Zrušit ban/.exec(await sheet())[1];
-  const back = await fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'unban', id, back: a.code }) });
+  const back = await fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'unban', id, back: a.code }) });
   assert.ok(back.headers.get('location').startsWith(`/admin/player?code=${a.code}&ok=`));
   assert.ok((await link('Otrava')).pass);                       // ban zrušen, v historii zůstal
   assert.match(await sheet(), /Bany \(1\)[\s\S]*zrušen/);
@@ -345,7 +347,7 @@ test('ban řekne důvod i ve spojení přátel: hned při udělení i při dalš
 test('staré účty bez čísla nejsou v žebříčku a správce je smaže naráz se zálohou', async () => {
   const body = await (await fetch(`http://127.0.0.1:${port}/leaderboard?mode=normal&limit=9`)).text();
   assert.ok(body.includes('Ada') && !body.includes('Pradavny'), body);
-  const act = () => fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'deleteold' }) }).then(r => r.headers.get('location'));
+  const act = () => fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'deleteold' }) }).then(r => r.headers.get('location'));
   assert.ok((await act()).includes('ok='));
   const saved = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'ratings.json'), 'utf8'));
   assert.ok(!saved['davny-telefon'] && Object.values(saved).some(p => p.modes.normal?.rating === 1250));
@@ -402,13 +404,13 @@ test('katalog karet ukazuje karty do balíčku, karty bossů ne', async () => {
 });
 
 test('web má limit požadavků na adresu a hlavní stránka jde z paměti', async () => {
-  const get = (path, ip) => fetch(`http://127.0.0.1:${port}${path}`, { headers: { 'X-Forwarded-For': ip } });
+  const get = (path, ip, h) => fetch(`http://127.0.0.1:${port}${path}`, { headers: { 'X-Forwarded-For': ip, ...h } });
   const codes = [];
   for (let i = 0; i < 121; i++) codes.push((await get('/', '203.0.113.50')).status);
   assert.deepEqual([codes.filter(c => c === 200).length, codes.at(-1)], [120, 429]);
   assert.equal((await get('/', '203.0.113.51')).status, 200);            // jiná adresa jede dál
   assert.equal((await get('/time', '203.0.113.50')).status, 429);
-  const pub = await (await get('/', '203.0.113.52')).text(), adm = await (await get('/?key=k', '203.0.113.52')).text();
+  const pub = await (await get('/', '203.0.113.52')).text(), adm = await (await get('/', '203.0.113.52', ADM)).text();
   assert.ok(!pub.includes('/admin') && adm.includes('/admin'));          // stránka správce se do paměti nedostane
   assert.ok(!(await (await get('/', '203.0.113.52')).text()).includes('/admin'));
 });

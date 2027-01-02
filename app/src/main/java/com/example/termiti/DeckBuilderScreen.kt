@@ -173,7 +173,7 @@ fun localizedDeckName(name: String): String {
         "Pekelný nájezd" -> return s.presetInferno
         "Hydra" -> return s.presetHydra
         "Lovci duší" -> return s.presetSoulHunters
-        "Krysy a mor" -> return s.presetRats
+        "Krysař" -> return s.presetRats
         "Válečné prapory" -> return s.presetBanners
         "Poslední z rodu" -> return s.presetLastKin
         "Kletby"  -> return s.presetCurses

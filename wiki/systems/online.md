@@ -185,7 +185,7 @@ Refusals close with code **1000** on purpose: the app then does not auto-reconne
 - **Player page** `/admin/player?code=<code>` (admin only): stats incl. past seasons, decks and matches from the 14-day logs, reports, ban history, friends. Linked from names in `/admin`. Only reported conversations are shown, never other messages.
 - **Decks in game logs** (2027-01-01): `game_start.playerA/B.deck` = card counts, Constructed only. Admin list `/replays` copies them as a deck code for the game; the public `/replay` and `/replay-data` never include them.
 - **Leaderboard** with accounts on lists only players with a code; old device entries stay hidden until moved to an account or deleted by the admin (`deleteold`, backup `data/ratings-stare-ucty-*.json`).
-- **Admin-only:** `/replays`, `/crash-logs`, `/crash-log` and the recent-games section of `/`. Key = env `ADMIN_KEY`, else `data/admin_key.txt` (generated on first start, logged once, printed by `setup.sh`). Open `/?key=<key>` once; an HttpOnly cookie keeps it. The leaderboard on `/` stays public.
+- **Admin-only:** `/replays`, `/crash-logs`, `/crash-log` and the recent-games section of `/`. Key = env `ADMIN_KEY`, else `data/admin_key.txt` (generated on first start, never logged; an empty key is ignored). Login = form on `/admin` (`POST /admin/login`, only through the https proxy), then a `Secure; HttpOnly; SameSite=Strict` cookie; `?key=` no longer works. Open `/admin` once; an HttpOnly cookie keeps it. The leaderboard on `/` stays public.
 - **`ratings.json`** is saved via `.tmp` + fsync + rename, the previous version kept as `.bak`. A corrupt file is moved aside as `ratings.json.corrupt-<time>` and `.bak` is loaded – it is never overwritten with empty data (before, a corrupt file meant an empty leaderboard written over the old one on the next game end).
 - `server/data/*` and `server/logs/` are git-ignored (admin key, ratings).
 
@@ -228,7 +228,7 @@ Live counters as JSON: `online`, `queueNormal`, `queueSuper`, `games`, `totalPla
 
 ## Scheduled maintenance (2026-12-06)
 
-- Admin plans it: `GET /admin/maintenance?key=<admin key>&in=<minutes>&msg=<text>` (or `&at=<ISO time>`, max 7 days ahead), `?cancel=1` cancels, no parameters = current state (JSON). After opening `/?key=...` once the cookie is enough.
+- Admin plans it: `GET /admin/maintenance?in=<minutes>&msg=<text>` (or `&at=<ISO time>`, max 7 days ahead), `?cancel=1` cancels, no parameters = current state (JSON). Needs the admin cookie (log in on `/admin` first).
 - Every connected player gets `{ type:"MAINTENANCE", at, closeAt, msg, serverTimeMs }` (also right after `WELCOME`; `at: 0` = cancelled). New clients show a countdown banner in the online lobby (`OnlineLobbyViewModel.maintenanceAt`, `LobbyPanel`); times are shifted to the local clock via `serverTimeMs`.
 - `MAINTENANCE_CLOSE_MIN` (30) minutes before: the queue closes. Waiting players are removed with `ERROR code MAINTENANCE` (older clients show it as a warning in the lobby), new `QUEUE_JOIN` is refused, the lobby buttons are disabled and the banner turns red. Running games finish normally.
 - The plan is stored in `server/data/maintenance.json` and survives a restart; a plan whose time has passed is deleted on startup (= the maintenance happened). `/status` shows `maintenanceAt` and `queueClosed`.

@@ -457,33 +457,31 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "107" to 2,   // Prokletí
     ),
 
-    // Krysy, bomby a mor v soupeřově balíčku.
-    "Krysy a mor" to mapOf(
-        "180" to 2,   // Krysí doupě
-        "133" to 2,   // Zamořené krysy
+    // Krysy a bomby v soupeřově balíčku, mezitím ubírají Mor a Pijavice. Složil autor hry.
+    "Krysař" to mapOf(
         "201" to 1,   // Krysař
+        "133" to 2,   // Zamořené krysy
         "C36" to 2,   // Skrytá bomba
         "C44" to 2,   // Daň z chaosu
         "C50" to 2,   // Mor
-        "C05" to 2,   // Chaotický výbuch
-        "037" to 2,   // Rychlá magie
         "C24" to 2,   // Temný rituál
-        "C03" to 1,   // Chaotický důl
-        "176" to 2,   // Pijavice
+        "C22" to 2,   // Chaos manufaktura
+        "C35" to 2,   // Chaotická přeměna
         "C29" to 2,   // Bouřlivá mysl
+        "C03" to 1,   // Chaotický důl
+        "037" to 2,   // Rychlá magie
+        "176" to 2,   // Pijavice
         "095" to 2,   // Obchod s kamenem
         "084" to 2,   // Velká oprava
-        "086" to 1,   // Zednická rota
         "087" to 2,   // Pevnost
-        "085" to 1,   // Královská obnova
+        "085" to 2,   // Královská obnova
     ),
 
     // Útok + aury.
     "Válečné prapory" to mapOf(
-        "166" to 1,   // Kostlivec
         "027" to 2,   // Válečné bubny
         "132" to 1,   // Zoufalý žold
-        "144" to 1,   // Průlom
+        "144" to 2,   // Průlom
         "161" to 2,   // Kovárna
         "189" to 2,   // Praporečník
         "104" to 2,   // Válečný trénink

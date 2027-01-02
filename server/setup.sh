@@ -155,4 +155,5 @@ if [ -s "$APP_DIR/data/google_secret.txt" ]; then echo "Účty:    online jen s 
 sleep 2
 if [ -f "$APP_DIR/data/admin_key.txt" ]; then
   echo "Správce: klíč zobrazíš příkazem: sudo cat $APP_DIR/data/admin_key.txt (nikam ho neposílej)"
+  echo "         a zadáš ho na webu na stránce /admin (jen přes https)"
 fi

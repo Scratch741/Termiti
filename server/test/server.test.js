@@ -2,6 +2,7 @@
 /** Celý server přes síť (WebSocket + HTTP) na volném portu. Potřebuje balíček ws (npm install). */
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const fs     = require('fs');
 const net    = require('net');
 const path   = require('path');
 const { spawn } = require('child_process');
@@ -163,11 +164,16 @@ test('stejná pasivní schopnost se započítá jen jednou', async () => {
   await d.next('GAME_OVER');
 });
 
-test('odkaz /?key= přihlásí správce i pro další stránky', async () => {
+const login = (key, next = '/replays') => fetch(`http://127.0.0.1:${port}/admin/login`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ key, next }) });
+
+test('přihlášení formulářem platí i pro další stránky a vrací jen na tento web', async () => {
   const url = `http://127.0.0.1:${port}`;
-  const res = await fetch(`${url}/?key=${KEY}`);
-  const cookie = (res.headers.get('set-cookie') || '').split(';')[0];
+  const res = await login(KEY), set = res.headers.get('set-cookie') || '', cookie = set.split(';')[0];
   assert.equal(cookie, `termiti_admin=${KEY}`);
+  assert.ok(/; Secure/.test(set) && /; HttpOnly/.test(set) && /SameSite=Strict/.test(set), set);
+  assert.deepEqual([res.status, res.headers.get('location')], [303, '/replays']);
+  for (const bad of ['//zly.example', '/\\zly.example', 'https://zly.example', ''])
+    assert.equal((await login(KEY, bad)).headers.get('location'), '/admin', bad);
   for (const p of ['/admin', '/replays', '/crash-logs'])
     assert.equal((await fetch(url + p, { headers: { cookie } })).status, 200, p);
 });
@@ -184,7 +190,7 @@ test('správce zkopíruje balíčky ze záznamu Constructed, veřejný záznam j
   e.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
   await f.next('GAME_OVER'); await sleep(100);
   const url = `http://127.0.0.1:${port}`, code = deckCode(Object.fromEntries(ids.map(id => [id, 3])));
-  const list = await (await fetch(`${url}/replays?key=${KEY}`)).text();
+  const list = await (await fetch(`${url}/replays`, { headers: { cookie: `termiti_admin=${KEY}` } })).text();
   assert.ok(list.includes(`data-deck="Emil\n${code}"`) && list.includes(`data-deck="Fany\n${code}"`));
   assert.match(list, /\d{1,2}\. \d{1,2}\. \d{4}<br>\d{1,2}:\d{2}/);
   const open = await (await fetch(`${url}/replay-data?id=${gameId}`)).json();
@@ -194,9 +200,27 @@ test('správce zkopíruje balíčky ze záznamu Constructed, veřejný záznam j
 test('bez klíče nebo se špatným klíčem správa nejde', async () => {
   const url = `http://127.0.0.1:${port}`;
   assert.equal((await fetch(url + '/')).headers.get('set-cookie'), null);
-  assert.equal((await fetch(url + '/?key=spatny')).headers.get('set-cookie'), null);
+  for (const key of ['spatny', '']) {
+    const r = await login(key);
+    assert.deepEqual([r.status, r.headers.get('set-cookie')], [403, null], key);
+  }
+  for (const cookie of ['termiti_admin=', 'termiti_admin=%zz', 'termiti_admin=spatny'])
+    assert.equal((await fetch(url + '/admin', { headers: { cookie } })).status, 403, cookie);
   assert.equal((await fetch(url + '/admin')).status, 403);
-  assert.equal((await fetch(url + '/admin?key=spatny')).status, 403);
+  assert.equal((await fetch(url + `/admin?key=${KEY}`)).status, 403);
+});
+
+test('prázdný klíč nikoho nepustí: server si vyrobí nový a do logu ho nevypíše', async () => {
+  const d = copyServer(), file = path.join(d, 'data', 'admin_key.txt');
+  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, '\n');
+  const s = spawn(process.execPath, [path.join(d, 'server.js')], { env: { ...process.env, PORT: String(port + 1), ADMIN_KEY: ' ', NODE_PATH: [path.join(SRC, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) } });
+  let out = ''; s.stdout.on('data', x => { out += x; }); s.stderr.on('data', x => { out += x; });
+  try {
+    for (let i = 0; i < 50 && !out.includes('HTML stats'); i++) await sleep(100);
+    const key = fs.readFileSync(file, 'utf8').trim();
+    assert.ok(key.length >= 20 && !out.includes(key));
+    assert.equal((await fetch(`http://127.0.0.1:${port + 1}/admin`, { headers: { cookie: 'termiti_admin=' } })).status, 403);
+  } finally { const end = new Promise(r => s.once('exit', r)); s.kill(); await end; removeCopy(d); }
 });
 
 test('zásady soukromí: bez kontaktu se neukážou, s ním mají obě řeči a kontakt je ošetřený', () => {

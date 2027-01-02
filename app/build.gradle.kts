@@ -29,8 +29,8 @@ android {
         targetSdk = 36
         // Verzování: versionName = SemVer (MAJOR.MINOR.PATCH), hra je v beta fázi (0.x).
         // versionCode MUSÍ růst o 1 při každém vydaném buildu (požadavek Androidu pro update).
-        versionCode = 63
-        versionName = "0.12.13"
+        versionCode = 64
+        versionName = "0.12.14"
         // Nešifrované spojení smí jen zkušební buildy (místní server přes adb, viz --es server)
         manifestPlaceholders["cleartext"] = "true"
 
