@@ -4340,3 +4340,6 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2027-01-02] ai | Mistr nehraje karty naprázdno a déle přemýšlí
 - `marny()` v `dohra.js`, 256 dohrání místo 64, limit 4,5 s. Proti dřívějšímu nastavení vyhrál 54.1 ± 4.5 % (123 her), ± je jedna směrodatná chyba. V telefonu čas neměřen.
 - Kontrola Astra 6.3: opraveno potvrzení rychlého banu (Enter), starší vyřízené případy, klávesnice v přehrávači a další drobnosti.
+
+## [2027-01-02] ai | Mistr hledá jistou výhru
+- `tools/ai/vyhra.js` + zapojení v `dohra.js` a `telefon.js`. Čísla v `systems/ai-training.md`. Na tabletu SM-T515 trvá tah při 256 dohráních medián 1,9 s, p90 3,6 s.

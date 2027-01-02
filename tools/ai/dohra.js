@@ -1,7 +1,7 @@
 // Hráč „dohrávání“: každý možný tah se mnohokrát dohraje až do konce hry AI ze hry (hra.js) za obě strany a porovná se s tahem,
 // který by zahrála ona sama. Změní ho, jen když je jiný tah lepší o víc než [z] směrodatných chyb. Bez sítě, nezná předem žádný balíček.
 // Všechny tahy se zkouší ve stejných světech (stejné karty soupeře i pořadí balíčků), porovnávají se tedy po dvojicích.
-const S=require('./sim.js'),{clone,act,O,C}=S,D=require('./deep.js'),{hide}=require('./known.js'),H0=require('./hra.js').tah,P0={A:H0,B:H0},{moznosti}=require('./rada.js');
+const S=require('./sim.js'),{clone,act,O,C}=S,D=require('./deep.js'),{hide}=require('./known.js'),H0=require('./hra.js').tah,P0={A:H0,B:H0},{moznosti}=require('./rada.js'),{vyhra}=require('./vyhra.js');
 /** opt: rada (rychlá síť místo AI ze hry, viz rada.js), sims (nejvýš dohrání na tah), z (jistota), podvod (1 = vidí soupeřovu ruku; jen měření stropu),
  *  cas (nejvýš tolik ms na tah, pak rozhodne to, co stihl), rozh (1 = volby u rozhodovacích karet nechat na AI ze hry, tak to dělá aplikace),
  *  k (zkoušet jen k tahů, které rada cení nejvýš), kritik + kol (dohrát jen tolik kol a zbytek odhadnout, viz kritik.js) */
@@ -17,7 +17,9 @@ function marny(g,side,m){if(m[0]!=='P'||g.pendingDecision)return false;const p=g
 function bezMarnych(g,side,muj,opt){const ok=m=>opt.marne||!marny(g,side,m);if(ok(muj))return[muj,vyber(g,side,muj,opt,ok)];
  if(opt.skore){const q=opt.skore(g,side);let b=-1;q.c.forEach((m,i)=>{if((b<0||q.z[i]>q.z[b])&&ok(m))b=i});if(b>=0)return[q.c[b],vyber(g,side,q.c[b],opt,ok)]}
  return[['E'],vyber(g,side,['E'],opt,ok)]}
-function tah(g,side,opt){if(opt.rozh&&g.pendingDecision)return H0(g,side);const konec=opt.cas?performance.now()+opt.cas:Infinity;const H=opt.rada||H0,P=opt.rada?{A:H,B:H}:P0,kl=m=>m.join(),[muj,c]=bezMarnych(g,side,H(g,side),opt);
+function tah(g,side,opt){if(opt.rozh&&g.pendingDecision)return H0(g,side);const konec=opt.cas?performance.now()+opt.cas:Infinity;
+ if(!opt.bezVyhry&&!g.pendingDecision){const v=vyhra(g,side,{H0,ms:opt.cas?600:300});if(v)return v}   // jistá výhra má přednost
+ const H=opt.rada||H0,P=opt.rada?{A:H,B:H}:P0,kl=m=>m.join(),[muj,c]=bezMarnych(g,side,H(g,side),opt);
  if(c.length<2)return muj;const T=c.map(m=>({m,r:[],ja:kl(m)===kl(muj)})),zak=T.find(t=>t.ja);let zive=T,n=0;
  const svet=()=>{const y=clone(g);y.probe=false;y.over=false;y.onTurnEnd=null;hide(y,side);C.shuffle(y.state[side].deck);D.deal(y,side,opt.podvod?D.spy(g,side,opt.podvod):D.guess(g,side),new Map());return y};
  for(let kolo=0;n<opt.sims;kolo++){let k=Math.min(opt.sims-n,Math.max(opt.min||16,n)),stop=false;for(let i=0;i<k;i++){if(n+i>=8&&performance.now()>konec){k=i;stop=true;break}const w=svet();for(const t of zive){const y=clone(w);y.probe=false;y.over=false;y.onTurnEnd=null;if(!act(y,side,t.m)){t.r.push(-1);continue}const v=y.phase==='ended'?y.winner:dohraj(y,P,side,opt);t.r.push(typeof v==='number'?v:v===side?1:v===O(side)?0:.5)}}

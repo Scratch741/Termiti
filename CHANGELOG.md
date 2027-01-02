@@ -27,6 +27,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Web správce: správa rozdělená na Přehled, Nahlášení, Hráče, Bany a Údržbu a sezóny.
 - Kopírování balíčku ze záznamu vidí jen správce.
 
+- Mistr před každým tahem hledá jistou výhru. Když existuje, zahraje ji.
 - Mistr na těžké tahy víc přemýšlí: čtyřikrát víc zkušebních dohrání a až 4,5 sekundy (dřív 1,5). Jasné tahy hraje rychle jako dřív.
 
 ### Opraveno
