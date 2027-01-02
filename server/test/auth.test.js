@@ -41,7 +41,8 @@ before(async () => {
   fs.writeFileSync(path.join(dir, 'data', 'google_secret.txt'), 'tajne\n');
   fs.writeFileSync(path.join(dir, 'data', 'test_devices.txt'), 'muj-telefon\n');
   fs.writeFileSync(path.join(dir, 'data', 'ratings.json'), JSON.stringify({
-    'stary-telefon': { name: 'Ada', lastSeen: '', modes: { normal: { rating: 1250, wins: 10, losses: 0, draws: 0, games: 10 } } } }));
+    'stary-telefon': { name: 'Ada', lastSeen: '', modes: { normal: { rating: 1250, wins: 10, losses: 0, draws: 0, games: 10 } } },
+    'davny-telefon': { name: 'Pradavny', lastSeen: '', modes: { normal: { rating: 1900, wins: 40, losses: 0, draws: 0, games: 40 } } } }));
   const NODE_PATH = [path.join(SRC, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
   srv = spawn(process.execPath, [path.join(dir, 'server.js')], { env: { ...process.env, PORT: String(port), ADMIN_KEY: 'k', NODE_PATH,
     MAX_CONN_PER_IP: '100', MAX_NEW_CONN_PER_MIN: '1000', GOOGLE_TOKEN_URL: g + '/token', GOOGLE_VERIFY_URL: g + '/verify' } });
@@ -174,8 +175,10 @@ async function link(who, extra = {}) {
   };
   c.act = async (action, code) => { c.send({ type: 'FRIEND', action, code }); return (await c.next('FRIEND_NOTE')).note; };
   c.send({ type: 'FRIENDS_JOIN', name: who, avatar: 'player_icon_3', level: 4, deviceId: 'tel-' + who, authCode: `kod-${who}-${Math.random()}`, ...extra });
-  c.pass = (await c.next('FRIENDS_OK')).auth;
-  c.code = (await c.next('FRIENDS')).code;
+  c.hello = await c.next('FRIENDS_OK');
+  c.pass = c.hello.auth;
+  c.list = await c.next('FRIENDS');
+  c.code = c.list.code;
   return c;
 }
 /** Dva přátelé připojení k serveru. */
@@ -255,6 +258,7 @@ test('zprávy: jen mezi přáteli a po souhlasu s pravidly, nepřečtené počka
   assert.equal((await a.next('CHAT_MSG')).message.mine, true);
   const got = await b.next('CHAT_MSG');
   assert.deepEqual([got.code, got.message.mine, got.message.text], [a.code, false, 'Jdeš hrát, *****? 455']);
+  assert.equal(got.message.raw, 'Jdeš hrát, kokot? 455');   // pro hráče s vypnutým filtrem
   assert.ok(!JSON.stringify(got).includes('g:'));
   await b.next('FRIENDS', m => m.friends[0]?.unread === 1);
   b.ws.close();
@@ -262,15 +266,92 @@ test('zprávy: jen mezi přáteli a po souhlasu s pravidly, nepřečtené počka
   const b2 = await link('Adamek');
   await b2.next('FRIENDS', () => true).catch(() => {});
   b2.send({ type: 'CHAT_OPEN', code: a.code });
-  assert.deepEqual((await b2.next('CHAT')).messages.map(m => m.text), ['Jdeš hrát, *****? 455', 'druhá']);
+  const old = (await b2.next('CHAT')).messages;
+  assert.deepEqual(old.map(m => m.text), ['Jdeš hrát, *****? 455', 'druhá']);
+  assert.deepEqual(old.map(m => m.raw), ['Jdeš hrát, kokot? 455', undefined]);
   await b2.next('FRIENDS', m => m.friends[0]?.unread === 0);
-  b2.send({ type: 'CHAT_REPORT', code: a.code });
+  b2.send({ type: 'CHAT_REPORT', code: a.code, reason: 'INSULT' });
   assert.equal(await note(b2), 'REPORTED');
+  const admin = await (await fetch(`http://127.0.0.1:${port}/admin?key=k`)).text();
+  assert.ok(admin.includes('Jdeš hrát, kokot? 455') && !admin.includes('*****?'), 'správce vidí původní znění');
+  assert.ok(admin.includes('důvod: <b>urážky</b>'));
   for (let i = 0; i < 7; i++) a.send({ type: 'CHAT_SEND', code: b.code, text: 'x' + i });
   assert.equal(await note(a), 'SLOW');
   assert.equal(await b2.act('block', a.code), 'BLOCKED');
   a.send({ type: 'CHAT_SEND', code: b.code, text: 'ještě' });
   assert.equal(await note(a), 'NOT_FRIENDS');
+});
+
+test('hráč se může ukázat jako nerušit nebo offline a výzvy pak nechodí', async () => {
+  const [a, b] = await pair('Skryty', 'Kukatko');
+  const seen = ok => b.next('FRIENDS', m => ok(m.friends[0])).then(m => m.friends[0]);
+  a.send({ type: 'FRIENDS_STATUS', busy: false, show: 'dnd' });
+  assert.equal((await seen(f => f.dnd)).status, 'online');
+  b.send({ type: 'INVITE', code: a.code });
+  assert.equal((await b.next('INVITE_END')).reason, 'BUSY');
+  a.send({ type: 'FRIENDS_STATUS', busy: false, show: 'offline' });
+  const gone = await seen(f => f.status === 'offline');
+  assert.equal(gone.dnd, undefined);
+  b.send({ type: 'INVITE', code: a.code });
+  assert.equal((await b.next('INVITE_END')).reason, 'OFFLINE');
+  // nové připojení skrytého hráče ani jeho lobby ho neprozradí, ani čas
+  const a2 = await link('Skryty', { show: 'offline' });
+  await join('Skryty', { authCode: 'kod-Skryty-lobby' });
+  await sleep(300);
+  b.ws.close();
+  const b2 = await link('Kukatko');
+  const f = b2.list.friends[0];
+  assert.deepEqual([f.status, f.lastSeen], ['offline', gone.lastSeen]);
+  // skrytý hráč vyzývat může
+  a2.send({ type: 'FRIENDS_STATUS', busy: false, show: 'offline' });
+  a2.send({ type: 'INVITE', code: b.code });
+  assert.ok((await b2.next('INVITE')).id);
+  a2.send({ type: 'FRIENDS_STATUS', busy: false, show: 'online' });
+  await b2.next('FRIENDS', m => m.friends[0]?.status === 'online');
+});
+
+test('vynucené přejmenování: náhodné jméno hned, varování do potvrzení, staré jméno už nejde', async () => {
+  const a = await link('Hnusnejmeno');
+  await fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'rename', deviceId: 'g:Hnusnejmeno', reason: 'urážlivé' }) }).then(r => assert.ok(r.headers.get('location').includes('ok='), r.headers.get('location')));
+  const m = await a.next('RENAMED');
+  assert.match(m.name, /^\p{L}+ \d{4}$/u);
+  assert.deepEqual([m.warn.old, m.warn.name, m.warn.reason], ['Hnusnejmeno', m.name, 'urážlivé']);
+  // starší hra se hlásí dál starým jménem: hraje pod náhodným
+  const b = await link('Hnusnejmeno');
+  assert.deepEqual([b.hello.name, b.hello.warn.at], [m.name, m.warn.at]);
+  b.send({ type: 'RENAME_OK', at: m.warn.at }); await sleep(50);
+  const c = await link('Hnusnejmeno', { name: 'Slusnejmeno' });
+  assert.deepEqual([c.hello.name, c.hello.warn], [undefined, undefined]);
+  const sheet = await (await fetch(`http://127.0.0.1:${port}/admin/player?key=k&code=${a.code}`)).text();
+  assert.match(sheet, /<h1>[\s\S]*Slusnejmeno[\s\S]*Varování kvůli přezdívce \(1\)[\s\S]*Hnusnejmeno/);
+});
+
+test('ban řekne důvod i ve spojení přátel: hned při udělení i při dalším připojení', async () => {
+  const a = await link('Otrava');
+  await fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'ban', name: '#' + a.code, reason: 'nadávky' }) });
+  const sheet = () => fetch(`http://127.0.0.1:${port}/admin/player?key=k&code=${a.code}`).then(r => r.text());
+  assert.match(await sheet(), /Otrava[\s\S]*ZABANOVÁN[\s\S]*Bany \(1\)[\s\S]*nadávky/);
+  const now = await a.next('ERROR');
+  assert.deepEqual([now.code, now.msg], ['BANNED', 'Máš zablokovaný přístup k online hře (trvale). Důvod: nadávky']);
+  await assert.rejects(link('Otrava'), /BANNED/);
+  const id = /name="id" value="(\w+)"><button>Zrušit ban/.exec(await sheet())[1];
+  const back = await fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'unban', id, back: a.code }) });
+  assert.ok(back.headers.get('location').startsWith(`/admin/player?code=${a.code}&ok=`));
+  assert.ok((await link('Otrava')).pass);                       // ban zrušen, v historii zůstal
+  assert.match(await sheet(), /Bany \(1\)[\s\S]*zrušen/);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/admin/player?code=${a.code}`)).status, 403);
+});
+
+test('staré účty bez čísla nejsou v žebříčku a správce je smaže naráz se zálohou', async () => {
+  const body = await (await fetch(`http://127.0.0.1:${port}/leaderboard?mode=normal&limit=9`)).text();
+  assert.ok(body.includes('Ada') && !body.includes('Pradavny'), body);
+  const act = () => fetch(`http://127.0.0.1:${port}/admin/action?key=k`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'deleteold' }) }).then(r => r.headers.get('location'));
+  assert.ok((await act()).includes('ok='));
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'ratings.json'), 'utf8'));
+  assert.ok(!saved['davny-telefon'] && Object.values(saved).some(p => p.modes.normal?.rating === 1250));
+  const copy = fs.readdirSync(path.join(dir, 'data')).find(f => f.startsWith('ratings-stare-ucty-'));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'data', copy), 'utf8'))['davny-telefon'].modes.normal.rating, 1900);
+  assert.ok((await act()).includes('err='));
 });
 
 test('výzvu jde odmítnout i zrušit a hrajícího přítele vyzvat nejde', async () => {
@@ -311,4 +392,16 @@ test('za šifrovací bránou se limity počítají na adresu hráče, ne na brá
   for (let i = 0; i < 200 && status === 200; i++) status = await get('podvrh, 203.0.113.5');
   assert.equal(status, 429);
   assert.equal(await get('203.0.113.6'), 200);
+});
+
+test('web má limit požadavků na adresu a hlavní stránka jde z paměti', async () => {
+  const get = (path, ip) => fetch(`http://127.0.0.1:${port}${path}`, { headers: { 'X-Forwarded-For': ip } });
+  const codes = [];
+  for (let i = 0; i < 61; i++) codes.push((await get('/', '203.0.113.50')).status);
+  assert.deepEqual([codes.filter(c => c === 200).length, codes.at(-1)], [60, 429]);
+  assert.equal((await get('/', '203.0.113.51')).status, 200);            // jiná adresa jede dál
+  assert.equal((await get('/time', '203.0.113.50')).status, 429);
+  const pub = await (await get('/', '203.0.113.52')).text(), adm = await (await get('/?key=k', '203.0.113.52')).text();
+  assert.ok(!pub.includes('/admin') && adm.includes('/admin'));          // stránka správce se do paměti nedostane
+  assert.ok(!(await (await get('/', '203.0.113.52')).text()).includes('/admin'));
 });

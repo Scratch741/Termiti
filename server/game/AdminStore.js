@@ -3,7 +3,8 @@
 /**
  * Správa serveru: bany hráčů a sezóny žebříčku.
  *
- *   data/bans.json    = [{ id, deviceId, name, reason, at, until }]   (until = ms nebo null = trvale)
+ *   data/bans.json    = [{ id, deviceId, name, reason, at, until, lifted? }]   (until = ms nebo null = trvale; lifted = kdy ho správce zrušil)
+ *                       Skončené bany zůstávají rok jako historie hráče.
  *   data/season.json  = { current: N, startedAt: ISO }
  *   data/seasons/season-N.json         = konečný žebříček sezóny N (veřejný archiv)
  *   data/seasons/season-N-ratings.json = celá data ratingů před resetem (záloha, jen pro správce)
@@ -36,13 +37,22 @@ const norm = s => String(s || '').trim().toLowerCase();
 let bans = readJson(BANS_FILE, []);
 if (!Array.isArray(bans)) bans = [];
 
-/** Platné bany (vypršené se při čtení vyřadí). */
+const HISTORY_MS = 365 * 86_400_000;
+const endOf = b => b.lifted || b.until || Infinity;
+/** Skončené bany starší než rok se mažou při startu, jednou denně a při novém banu. */
+function pruneBans() {
+  const kept = bans.filter(b => endOf(b) > Date.now() - HISTORY_MS);
+  if (kept.length !== bans.length) { bans = kept; writeJson(BANS_FILE, bans); }
+}
+pruneBans();
+setInterval(pruneBans, 86_400_000).unref();
+/** Platné bany. */
 function listBans() {
   const now = Date.now();
-  const live = bans.filter(b => !b.until || b.until > now);
-  if (live.length !== bans.length) { bans = live; writeJson(BANS_FILE, bans); }
-  return bans;
+  return bans.filter(b => endOf(b) > now);
 }
+/** Všechny bany účtu i se skončenými, nejnovější první. */
+const bansOf = deviceId => bans.filter(b => b.deviceId && b.deviceId === deviceId).sort((a, b) => b.at - a.at);
 
 /**
  * Ban, který se na hráče vztahuje, jinak null. Přezdívku může mít víc lidí, takže ban s ID platí jen pro to ID;
@@ -64,15 +74,17 @@ function addBan({ deviceId, name, reason, days }) {
     reason: String(reason || '').trim().slice(0, 200), at: Date.now(),
     until: Number.isFinite(d) && d > 0 ? Date.now() + Math.round(d * 86_400_000) : null,
   };
+  pruneBans();
   bans.push(ban); writeJson(BANS_FILE, bans);
   return ban;
 }
 
 function removeBan(id) {
-  const before = bans.length;
-  bans = bans.filter(b => b.id !== id);
-  if (bans.length !== before) writeJson(BANS_FILE, bans);
-  return bans.length !== before;
+  const ban = listBans().find(b => b.id === id);
+  if (!ban) return false;
+  ban.lifted = Date.now();
+  writeJson(BANS_FILE, bans);
+  return true;
 }
 
 /** Text pro zabanovaného hráče. */
@@ -120,4 +132,4 @@ function startNewSeason(ratingSystem, modes) {
   return { ended: n, current: season.current };
 }
 
-module.exports = { listBans, findBan, addBan, removeBan, banText, currentSeason, listSeasons, readSeason, startNewSeason };
+module.exports = { listBans, bansOf, findBan, addBan, removeBan, banText, currentSeason, listSeasons, readSeason, startNewSeason };

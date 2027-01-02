@@ -164,6 +164,28 @@ internal fun BattleFx.rats(bite: Boolean) {
     }
 }
 
+/** Krysy u soupeře vybuchují jedna po druhé: krátké zelené zajiskření, pak malý výbuch střídavě na hradě a hradbě. */
+internal fun BattleFx.ratBooms() {
+    val hit = (if (cur.lossCastle > 0) cur.lossCastle else cur.lossWall) / 4; val n = hit.coerceIn(1, 12)
+    val castle = cur.castleB ?: target; val wall = cur.wallB?.takeIf { it.ready && cur.lossWall > 0 }
+    val gap = (1.5 / n).coerceIn(.12, .26); val lead = .24; val end = lead + gap * n
+    dimTo = .35; snd(FxSnd.KRYSY, .7)
+    for (i in 0 until n) {
+        val b = if (i % 2 == 1 && wall != null) wall else castle
+        val (u, v) = b.surf(.2, .8, .2, .85); val (x, y) = b.P(u, v); val t0 = gap * i
+        at(t0) { light(x, y, 150, .8, 0x8CFF50, 3.0); spr(glow(0x8CFF50), x, y, 20, 90, lead, add = true, rot = 0.0, layer = 2) }
+        at(t0 + lead) {
+            explosion(x, y, rnd(.34, .46)); snd(FxSnd.VYBUCH, rnd(.5, .7)); b.shake = max(b.shake, 10.0); shake = max(shake, 7.0)
+            repeat(3) { smoke(x, y, rnd(-50, 50), rnd(-70, -20), 20, rnd(70, 110), rnd(.8, 1.3), .5, I.green) }
+            repeat(7) { stone(x, y, rnd(-220, 220), rnd(-320, -40), rnd(3, 8)) }
+            crack(b, u, v, if (b.wall) .55 else .3, 2.4); scorch(b, x, y, if (b.wall) .24 else .12)
+            onHit((i + 1) / n.toDouble())
+        }
+    }
+    var age = 0.0
+    cust { dt -> age += dt; if (age > end) dimTo = 0.0; age < end + .3 }
+}
+
 /** Vytvořená karta: světlo přiletí na její místo, rozvine se kruh znaků a karta se v něm zhmotní. */
 internal fun BattleFx.conjure(x0: Double, y0: Double, pos: () -> V?, w: Double, h: Double, fly: Double, dur: Double) {
     var (x1, y1) = pos() ?: return; var gone = false
@@ -719,7 +741,7 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
     "C05" to hp { chaosBurst() }, "C06" to hp { storm() }, "C10" to hp { dragon(1) }, "C32" to hp { mutual() }, "C37" to hp { bomb() }, "C38" to hp { bomb() }, "134" to hp { rats(true) }, "C43" to hp { horseRaid() }, "C44" to hp { chaosTax() }, "C45" to hp { dart(1.0) }, "D04" to hp { slash(dir, .92, 0.0) }, "D06" to hp { bullseye(false) }, "L01" to hp { darkmage() },
     "065" to res { steal(listOf(1 to 4), .12, "thief") }, "066" to res { steal(listOf(2 to 4), .14, "path") }, "069" to res { steal(listOf(0 to 3, 1 to 3), .1, "agent") }, "071" to res { steal(listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), .2, "spy") },
     "C04" to res { steal(listOf(3 to 3), .16, "net") }, "C28" to res { steal(listOf(1 to 2), .2, "chain") }, "135" to res { coin() }, "C12" to res { anarchy() },
-    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "201" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C09" to res { chaosCrisis() }, "C16" to res { greatSabotage() },
+    "121" to res { hexCards() }, "C31" to res { exchange() }, "133" to res { rats(false) }, "C17" to res { telekinesis() }, "C18" to res { fate() }, "C40" to res { peek() }, "C13" to res { mineHit(0, "crystal") }, "C14" to res { mineHit(2, "rock") }, "C15" to res { mineHit(1, "melt") }, "C09" to res { chaosCrisis() }, "C16" to res { greatSabotage() },
     // lízání
     "D01" to res { scout() }, "D02" to res { oracle() }, "D03" to res { tome(3, 0xFFD28C, false) }, "D07" to res { tome(2, 0x64B4FF, true) }, "D08" to res { vision() }, "D09" to res { muse() }, "115" to res { well() },
     // rozhodnutí
@@ -739,8 +761,12 @@ private val CARD_FX: Map<String, CardFx> = mapOf(
 internal fun fxOf(baseId: String): CardFx? = CARD_FX[baseId]
 /** Efekt zahození, který nemíří na stavby (jinak se zahození bez zásahu nepřehrává). */
 internal val DISCARD_FX: Map<String, CardFx> = mapOf("173" to res { eternalEmber() })
-/** Krysař (201): krysy vyběhnou hned při zahrání; když hráč zvolí výbuch, vybuchnou až teď. */
-internal val PIPER_BOOM_FX: CardFx = hp { chaosBurst() }
+/**
+ * Krysař (201): efekt až po výběru (BattleFxHost.checkWar). Výbuch = za každou krysu jedna rána, zamíchání = smečka běží do hradu.
+ * Výbuch bez krys v soupeřově balíčku se neukáže.
+ */
+internal val PIPER_BOOM_FX: CardFx = hp { ratBooms() }
+internal val PIPER_RATS_FX: CardFx = res { rats(false) }
 
 /**
  * Válečná rada (164): efekt až po výběru možnosti (BattleFxHost.checkWar) – zaútočí za 6 / hradby +8 / útok +5.

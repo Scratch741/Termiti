@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private val FrGreen = Color(0xFF7FDB8E)
+private val FrRed   = Color(0xFFE0705A)
 private val FrLine  = Bronze.copy(alpha = 0.5f)
 
 /** Seznam přátel, vlastní kód, žádosti a blokovaní. Rozměry jsou v 1/720 výšky obrazovky jako v návrhu. */
@@ -46,7 +47,7 @@ internal fun FriendsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var adding by remember { mutableStateOf(false) }
     var menuOf by remember { mutableStateOf<Friend?>(null) }
-    DisposableEffect(Unit) { onDispose { link.talk(0); link.inviting = null } }   // odchod ze seznamu (třeba do nalezeného zápasu) zavře i rozhovor
+    DisposableEffect(Unit) { link.retry(); onDispose { link.talk(0); link.inviting = null } }   // odchod ze seznamu (třeba do nalezeného zápasu) zavře i rozhovor
 
     androidx.activity.compose.BackHandler(onBack = onBack)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -64,7 +65,7 @@ internal fun FriendsScreen(onBack: () -> Unit) {
                     val on = link.friends.count { it.status != FriendStatus.OFFLINE }
                     Header(s.frList, if (link.friends.isEmpty()) "" else s.frCount.format(on, link.friends.size), u)
                     when {
-                        !link.connected        -> Note(s.frConnecting, u)
+                        !link.connected        -> Note(link.problem.ifEmpty { s.frConnecting }, u)
                         link.friends.isEmpty() -> Note(s.frEmpty, u)
                         else -> {
                             val state = rememberLazyListState()
@@ -90,7 +91,9 @@ internal fun FriendsScreen(onBack: () -> Unit) {
                             link.tell(s.frCopied)
                         }
                     }
-                    Spacer(Modifier.height(u * 14))
+                    Spacer(Modifier.height(u * 10))
+                    ShowAs(u)
+                    Spacer(Modifier.height(u * 10))
                     ObsButton(s.frAdd, Modifier.fillMaxWidth().height(u * 54), primary = true, enabled = link.connected, fontSize = (u.value * 22f).sp) { adding = true }
                     Spacer(Modifier.height(u * 8))
                     val state = rememberLazyListState()
@@ -196,12 +199,25 @@ private fun FriendRow(f: Friend, u: Dp, onInvite: () -> Unit, onMenu: () -> Unit
     }
 }
 
+/** Jak se ukazuji přátelům: tři tlačítka, vybrané má barvu svého stavu. */
+@Composable
+private fun ShowAs(u: Dp) {
+    val s = LocalStrings.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u * 6)) {
+        listOf(Triple("online", s.frOnline, FrGreen), Triple("dnd", s.frDnd, FrRed), Triple("offline", s.frOfflineState, ObsText)).forEach { (id, label, color) ->
+            val on = GameSettings.showAs == id
+            ObsButton(if (on) "● $label" else label, Modifier.weight(1f).height(u * 48), textColor = if (on) color else ObsTextMuted, fontSize = (u.value * 17f).sp, paddingH = 2.dp) { if (!on) FriendsLink.showAs(id) }
+        }
+    }
+}
+
 /** Tečka a stav: online, hraje, nebo kdy tu byl naposledy. */
 @Composable
 internal fun StatusLine(f: Friend, u: Dp, size: Float) {
     val s = LocalStrings.current
     val (color, text) = when (f.status) {
         FriendStatus.ONLINE  -> FrGreen to s.frOnline
+        FriendStatus.DND     -> FrRed to s.frDnd
         FriendStatus.PLAYING -> Gold to s.frPlaying
         FriendStatus.OFFLINE -> ObsTextMuted to lastSeenText(s, f.lastSeen, System.currentTimeMillis())
     }
@@ -270,11 +286,28 @@ internal fun FriendsOverlay(deck: DeckChoice) {
         decks = deck.decks, allCards = deck.allCards, editingIdx = deck.idx, activeIdx = -1, onlyValid = true,
         onPick = { deck.onPick(it); pickingDeck = false }, onDismiss = { pickingDeck = false }
     )
+    if (!link.inMatch) link.nameWarning?.let { NameWarningDialog(it) }
     if (link.note.isNotEmpty()) Box(Modifier.fillMaxSize().padding(top = 12.dp), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.forgedTag(Gold).padding(horizontal = 18.dp, vertical = 8.dp)) {
             Text(link.note, style = obsLabelStyle(14.sp, ObsText).copy(textAlign = TextAlign.Center))
         }
     }
+}
+
+/** Přezdívku změnil správce: hráč si vybere jinou, nebo si nechá náhodnou. Klepnutím vedle se nezavře. */
+@Composable
+private fun NameWarningDialog(w: NameWarning) {
+    val s = LocalStrings.current
+    var choosing by remember(w.at) { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler {}
+    if (choosing) RenameOverlay(
+        title = s.nameWarnPick, name = "", maxLength = PlayerProfileManager.NAME_LENGTH.last,
+        valid = { it.trim().length in PlayerProfileManager.NAME_LENGTH && !it.trim().equals(w.old.trim(), ignoreCase = true) },
+        onSave = { FriendsLink.nameWarningRead(it) }, onDismiss = { choosing = false }
+    ) else ChoiceOverlay(
+        s.nameWarnTitle, s.nameWarnText.format(w.old, w.name) + if (w.reason.isNotEmpty()) "\n" + s.nameWarnReason.format(w.reason) else "", onDismiss = {},
+        choices = listOf(Choice(s.nameWarnKeep) { FriendsLink.nameWarningRead(null) }, Choice(s.nameWarnPick, primary = true) { choosing = true })
+    )
 }
 
 /** Komu napsat ze zápasu: přátelé s nepřečtenou zprávou první, pak ti, co jsou online. */
@@ -292,7 +325,7 @@ private fun ChatPicker() {
         ) {
             Label(s.chatPick.uppercase(), 1.dp, 12f, BronzeText)
             if (!link.connected || link.friends.isEmpty()) Text(
-                if (link.connected) s.frEmpty else s.frConnecting, Modifier.padding(vertical = 14.dp), textAlign = TextAlign.Center, style = obsLabelStyle(12.5.sp, ObsTextMuted, 0.2.sp)
+                if (link.connected) s.frEmpty else link.problem.ifEmpty { s.frConnecting }, Modifier.padding(vertical = 14.dp), textAlign = TextAlign.Center, style = obsLabelStyle(12.5.sp, ObsTextMuted, 0.2.sp)
             ) else {
                 val list  = link.friends.sortedWith(compareByDescending<Friend> { it.unread > 0 }.thenBy { it.status == FriendStatus.OFFLINE })
                 val state = rememberLazyListState()

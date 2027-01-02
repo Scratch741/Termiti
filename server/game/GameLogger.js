@@ -47,15 +47,16 @@ class GameLogger {
 
   /**
    * Hra začala – základní metadata.
-   * @param {{ nameA, nameB, deviceIdA, deviceIdB, abilitiesA, abilitiesB, mode, winTargetA, winTargetB }} p
+   * @param {{ nameA, nameB, deviceIdA, deviceIdB, abilitiesA, abilitiesB, deckA?, deckB?, mode, winTargetA, winTargetB }} p
+   *   deckA/deckB = { "<ID karty>": počet } na začátku hry, jen Constructed
    */
   logStart(p) {
     this._write({
       event: 'game_start',
       gameId: this.gameId,
       mode:   p.mode,
-      playerA: { name: p.nameA, deviceId: p.deviceIdA || null, abilities: p.abilitiesA || [] },
-      playerB: { name: p.nameB, deviceId: p.deviceIdB || null, abilities: p.abilitiesB || [] },
+      playerA: { name: p.nameA, deviceId: p.deviceIdA || null, abilities: p.abilitiesA || [], deck: p.deckA },
+      playerB: { name: p.nameB, deviceId: p.deviceIdB || null, abilities: p.abilitiesB || [], deck: p.deckB },
       winTarget: { A: p.winTargetA, B: p.winTargetB }
     });
   }

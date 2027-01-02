@@ -307,6 +307,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C15 | Zákeřnost | 5 | E | Znič 1 důl útoku. Kletba (2): soupeřův důl útoku nevyrábí. |  |
 | C18 | Krádež osudu | 5 | L | Ukradni 2 náhodné karty ze soupeřovy ruky. |  |
 | 184 | Sinister | 6 | L | Zaútočí za 8. Sešle na soupeře 3 náhodné kletby. |  |
+| 201 | Krysař | 6 | L | Rozhodnutí: nech vybuchnout Zamořené krysy v soupeřově ruce a balíčku (každá: hrad −4, hradby −4), nebo mu zamíchej 5 dalších. |  |
 | B08 | Morová cela *(jen vložená)* | 6 | E | Poškodí hrad −6. Zamíchej 2 Zamořené krysy do soupeřova balíčku. Kletba (3): hrad −3. |  |
 | C05 | Chaotický výbuch | 6 | E | Poškodí hrad −14. | 18.2 |
 | C06 | Bouře chaosu | 6 | E | Zaútočí za 20. | 20.0 |
@@ -319,7 +320,6 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C16 | Velká sabotáž | 7 | L | Znič 1 důl magie a 1 důl kamene. Kletba (2): soupeřovy doly magie a kamene nevyrábí. |  |
 | C20 | Prázdná mysl | 7 | L | Znič 3 náhodné karty ze soupeřovy ruky. |  |
 | C39 | Velký zmatek | 7 | L | Oba hráči zahodí celou ruku a líznou stejný počet nových karet. |  |
-| 201 | Krysař | 8 | L | Rozhodnutí: nech vybuchnout Zamořené krysy v soupeřově ruce a balíčku (každá: hrad −4, hradby −4), nebo mu zamíchej 5 dalších. |  |
 | C12 | Anarchie | 8 | L | Ukradni 5 od každého zdroje. | 18.0 |
 | C33 | Krádež identity | 8 | L | Prohoď s oponentem celé ruce karet. |  |
 | C47 | Temná trhlina | 9 | E | Zaútočí za 16, ukradni 6 hradu. | 28.0 |

@@ -55,6 +55,8 @@ class RatingSystem {
   constructor() {
     /** @type {Record<string, { name:string, lastSeen:string, modes:Record<string,{rating,wins,losses,draws,games}> }>} */
     this._data = {};
+    /** Server vyžaduje účty: žebříček ukazuje jen hráče s číslem (staré záznamy podle zařízení ne). */
+    this.accountsOnly = false;
     this._load();
   }
 
@@ -164,7 +166,7 @@ class RatingSystem {
    */
   getLeaderboard(mode, limit = 20) {
     return Object.entries(this._data)
-      .filter(([, d]) => d.modes && d.modes[mode])
+      .filter(([id, d]) => d.modes && d.modes[mode] && this._listed(id))
       .map(([id, d]) => ({
         name:   nameAllowed(d.name) ? d.name : 'Hráč',   // nevhodná jména z doby před kontrolou
         code:   codeOf(id) ?? undefined,
@@ -216,6 +218,26 @@ class RatingSystem {
     return true;
   }
 
+  _listed(id) { return !this.accountsOnly || codeOf(id) !== null; }
+
+  /** ID záznamů z doby před účty, které číslo nikdy nedostaly. */
+  oldIds() { return this.accountsOnly ? Object.keys(this._data).filter(id => !this._listed(id)) : []; }
+
+  /**
+   * Smaže všechny záznamy bez čísla. Nejdřív je uloží do ratings-stare-ucty-<čas>.json; když to nejde, nic nesmaže.
+   * Kdo se pak přihlásí poprvé, starý rating už nedostane (viz moveToAccount).
+   */
+  deleteOld() {
+    const ids = this.oldIds();
+    if (!ids.length) return 0;
+    const file = path.join(DATA_DIR, `ratings-stare-ucty-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+    fs.writeFileSync(file, JSON.stringify(Object.fromEntries(ids.map(id => [id, this._data[id]])), null, 2));
+    for (const id of ids) delete this._data[id];
+    this._save();
+    console.log(`[Rating] Smazáno ${ids.length} starých účtů bez čísla, záloha ${path.basename(file)}`);
+    return ids.length;
+  }
+
   /** Kopie všech dat (záloha při konci sezóny). */
   exportAll() { return JSON.parse(JSON.stringify(this._data)); }
 
@@ -227,10 +249,10 @@ class RatingSystem {
   }
 
   /**
-   * Vrátí celkový počet unikátních hráčů ve všech módech.
+   * Vrátí celkový počet unikátních hráčů ve všech módech (jen ti, které žebříček ukazuje).
    */
   getTotalPlayers() {
-    return Object.keys(this._data).length;
+    return Object.keys(this._data).length - this.oldIds().length;
   }
 
   /**

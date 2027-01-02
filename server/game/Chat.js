@@ -2,9 +2,10 @@
 /**
  * Zprávy mezi přáteli. Klíčem je dvojice ID účtů; ven jde jen kód hráče.
  *
- *   data/chat.json    = { talks: { "<ID>|<ID>": { seq, msgs: [{ n, from, at, text }], read: { "<ID>": n } } }, rules: { "<ID>": ms } }
- *   data/reports.json = [{ id, at, by, who, msgs: [{ from, at, text }] }]   (nahlášené rozhovory pro správce)
+ *   data/chat.json    = { talks: { "<ID>|<ID>": { seq, msgs: [{ n, from, at, text, raw? }], read: { "<ID>": n } } }, rules: { "<ID>": ms } }
+ *   data/reports.json = [{ id, at, by, who, reason, done?, msgs: [{ from, at, text }] }]   (nahlášené rozhovory pro správce; done = vyřízeno)
  *
+ * text = sprostá slova s hvězdičkami, raw = původní znění (jen když se liší); co ukázat, řídí filtr v nastavení hry.
  * Rozhovor drží posledních KEEP zpráv, nejdéle DAYS dní; nahlášení REPORT_DAYS dní.
  */
 const fs     = require('fs');
@@ -72,11 +73,11 @@ function agree(id) { data.rules[id] = Date.now(); save(); }
 
 /** @returns zpráva, nebo null (prázdný text) */
 function add(from, to, raw) {
-  const text = censor(tidy(raw));
+  const plain = tidy(raw), text = censor(plain);
   if (!text) return null;
   const k = keyOf(from, to);
   const t = talkOf(from, to) ?? (data.talks[k] = { seq: 0, msgs: [], read: {} });
-  const m = { n: ++t.seq, from, at: Date.now(), text };
+  const m = { n: ++t.seq, from, at: Date.now(), text, ...(plain !== text && { raw: plain }) };
   t.msgs.push(m);
   if (t.msgs.length > KEEP) t.msgs.splice(0, t.msgs.length - KEEP);
   t.read[from] = m.n;
@@ -84,7 +85,7 @@ function add(from, to, raw) {
   return m;
 }
 /** Zpráva tak, jak ji vidí [me]. */
-const view = (m, me) => ({ n: m.n, mine: m.from === me, at: m.at, text: m.text });
+const view = (m, me) => ({ n: m.n, mine: m.from === me, at: m.at, text: m.text, ...(m.raw && { raw: m.raw }) });
 const list = (me, other) => (talkOf(me, other)?.msgs ?? []).filter(m => Date.now() - m.at < DAYS * DAY).map(m => view(m, me));
 
 function unread(me, other) {
@@ -100,22 +101,27 @@ function markRead(me, other) {
   return true;
 }
 
-/** Nahlásí rozhovor správci i s jeho obsahem. Stejný rozhovor od stejného hráče se jen obnoví. */
-function report(by, who) {
-  const msgs = (talkOf(by, who)?.msgs ?? []).map(({ from, at, text }) => ({ from, at, text }));
+/** Důvody, které nabízí hra (ChatScreen.kt); starší verze důvod neposílá → null. */
+const REASONS = new Set(['INSULT', 'THREAT', 'HARASS', 'SPAM', 'SCAM', 'OTHER']);
+/** Nahlásí rozhovor správci i s jeho obsahem v původním znění. Stejný rozhovor od stejného hráče se jen obnoví. */
+function report(by, who, reason) {
+  const msgs = (talkOf(by, who)?.msgs ?? []).filter(m => Date.now() - m.at < DAYS * DAY).map(({ from, at, text, raw }) => ({ from, at, text: raw ?? text }));
   if (!msgs.some(m => m.from === who)) return false;
-  reports = reports.filter(r => !(r.by === by && r.who === who));
-  reports.push({ id: crypto.randomBytes(6).toString('hex'), at: Date.now(), by, who, msgs });
-  if (reports.length > MAX_REPORTS) reports.shift();
+  reports = reports.filter(r => !(r.by === by && r.who === who && !r.done));
+  reports.push({ id: crypto.randomBytes(6).toString('hex'), at: Date.now(), by, who, reason: REASONS.has(reason) ? reason : null, msgs });
+  if (reports.length > MAX_REPORTS) reports.splice(Math.max(0, reports.findIndex(r => r.done)), 1);   // nejdřív vyřízená
   write(REPORTS, reports);
   return true;
 }
-const listReports = () => reports;
+/** Nevyřízená nahlášení. Vyřízená zůstanou v historii hráče, než jim projde doba uložení. */
+const listReports = () => reports.filter(r => !r.done);
+const reportsOf = id => reports.filter(r => r.who === id || r.by === id);
 function closeReport(id) {
-  const n = reports.length;
-  reports = reports.filter(r => r.id !== id);
-  if (reports.length !== n) write(REPORTS, reports);
-  return reports.length !== n;
+  const r = listReports().find(x => x.id === id);
+  if (!r) return false;
+  r.done = Date.now();
+  write(REPORTS, reports);
+  return true;
 }
 
-module.exports = { add, view, list, unread, markRead, agreed, agree, report, listReports, closeReport, clean, censor, flush };
+module.exports = { add, view, list, unread, markRead, agreed, agree, report, listReports, reportsOf, closeReport, clean, censor, flush };

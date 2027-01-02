@@ -30,8 +30,11 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Zpráva v rozhovoru; [n] roste, [mine] = psal jsem ji já. */
-data class ChatMessage(val n: Int, val mine: Boolean, val at: Long, val text: String)
+/** Zpráva v rozhovoru; [n] roste, [mine] = psal jsem ji já. [text] má sprostá slova s hvězdičkami, [raw] je původní znění. */
+data class ChatMessage(val n: Int, val mine: Boolean, val at: Long, val text: String, val raw: String = text) {
+    /** Co hráč uvidí podle filtru v nastavení. */
+    fun shown(filter: Boolean = GameSettings.matureFilter) = if (filter) text else raw
+}
 
 internal const val CHAT_MAX = 200
 
@@ -42,6 +45,7 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
     val link = FriendsLink
     var input by rememberSaveable(friend.code) { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
 
     BackHandler(onBack = onBack)
     DisposableEffect(friend.code) { link.openChat(friend.code); onDispose { link.closeChat() } }
@@ -73,7 +77,7 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Bronze.copy(alpha = 0.5f)))
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     val list = link.chat
-                    if (list == null || !link.connected) ChatNote(s.frConnecting)
+                    if (list == null || !link.connected) ChatNote(link.problem.ifEmpty { s.frConnecting })
                     else if (list.isEmpty()) ChatNote(s.chatEmpty)
                     else {
                         val state = rememberLazyListState()
@@ -105,9 +109,19 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
     if (link.connected && !link.chatRules) ChoiceOverlay(s.chatRulesTitle, s.chatRulesText, onDismiss = onBack, choices = listOf(
         Choice(s.close, onClick = onBack), Choice(s.chatAgree, primary = true) { link.agreeChatRules() }
     ))
+    else if (reporting) ChoiceOverlay(s.chatReport, s.chatReportWhy, onDismiss = { reporting = false }, choices = listOf(Choice(s.back2) { reporting = false }), extra = {
+        val reasons = listOf("INSULT" to s.reportInsult, "THREAT" to s.reportThreat, "HARASS" to s.reportHarass, "SPAM" to s.reportSpam, "SCAM" to s.reportScam, "OTHER" to s.reportOther)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            reasons.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { (code, label) -> ObsButton(label, Modifier.width(150.dp).height(36.dp), fontSize = 11.sp, paddingH = 6.dp) { link.reportChat(code); reporting = false } }
+                }
+            }
+        }
+    })
     else if (menu) ChoiceOverlay("${friend.name} #${friend.code}", s.chatReportMsg, onDismiss = { menu = false }, choices = listOf(
         Choice(s.close) { menu = false },
-        Choice(s.chatReport) { link.reportChat(); menu = false },
+        Choice(s.chatReport) { menu = false; reporting = true },
         Choice(s.frBlock, color = Color(0xFFE08A7A)) { link.act("block", friend.code); menu = false; onBack() }
     ))
 }
@@ -124,7 +138,7 @@ private fun Bubble(m: ChatMessage) = Row(Modifier.fillMaxWidth(), horizontalArra
             .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start
     ) {
-        Text(m.text, color = TextPrimary, fontSize = 13.5.sp, lineHeight = 18.sp)
+        Text(m.shown(), color = TextPrimary, fontSize = 13.5.sp, lineHeight = 18.sp)
         Text(chatTime(m.at, System.currentTimeMillis()), color = ObsTextMuted, fontSize = 9.5.sp, lineHeight = 12.sp)
     }
 }

@@ -19,6 +19,23 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 
 ## [Nevydáno]
 
+### Přidáno
+- Šablona balíčku **Poslední z rodu**: 30 různých karet kolem karty Poslední svého rodu. Hraje s ní i soupeř včetně Mistra.
+- Nastavení: **Filtr sprostých slov** ve zprávách od přátel, zapnout / vypnout (výchozí zapnuto). Vypnutí vyžaduje aktualizovaný server.
+- Web správce: nahlášené rozhovory se ukazují v původním znění, bez hvězdiček.
+- Přátelé: zablokovaný hráč vidí, že má ban, do kdy a proč, místo nekonečného připojování. Stejně se ohlásí i přihlášení účtu na jiném zařízení.
+- Online žebříček ukazuje jen hráče s číslem; staré účty z doby před přihlášením Googlem jdou ve správě smazat jedním tlačítkem (se zálohou).
+- Web správce: u záznamů Constructed jde zkopírovat balíček každého hráče jako kód do hry (jen zápasy po aktualizaci serveru) a u zápasu je i čas začátku.
+- Nahlášení rozhovoru: hráč vybere důvod (urážky, vyhrožování, obtěžování, spam, podvod, jiný) a správce ho vidí u nahlášení.
+- Přátelé: můžeš se ukazovat jako **Online**, **Nerušit** (bez výzev a vyskakujících zpráv) nebo **Offline**.
+- Web správce: stránka hráče (klepnutí na jméno) se statistikami, balíčky, zápasy, bany, nahlášeními a přáteli. Skončené bany a vyřízená nahlášení zůstávají v historii.
+- Web serveru: nejvýš 60 stránek za minutu z jedné adresy a hotové veřejné stránky se 30 s drží v paměti, aby server nezahltil jeden člověk.
+- Nevhodná přezdívka: správce hráče přejmenuje na náhodné jméno, hráč dostane varování a může si vybrat jinou. K původní se vrátit nemůže.
+
+### Změněno
+- Šablona Krysy a mor: místo Magie má Krysaře.
+- Krysař stojí 6 chaosu místo 8. Krysy v soupeřově balíčku vybuchují jedna po druhé (bez krys se nic neukáže) a smečka běží do hradu, jen když mu zvolíš zamíchat 5 dalších.
+
 ## [0.12.13] – 2027-01-01
 
 ### Přidáno
@@ -603,7 +620,7 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Kostlivý vojevůdce (epická, 5 útoku): zaútočí za 11, dostaneš 2 Kostlivce do ruky.
 - Hradní kaple (vzácná, 5 kamenů): hrad +9, zruší všechny kletby na tobě.
 - Strážní věže (epická, 5 kamenů): hradby +10, **Kletba (3):** soupeř ztratí 3 útoku.
-- Sinister (legendární, 6 chaosu): zaútočí za 8, sešle na soupeře 3 různé náhodné kletby – záporák ze staré hry „Sinister – Chaos a tma“.
+- Sinister (legendární, 8 chaosu): zaútočí za 8, sešle na soupeře 3 různé náhodné kletby – záporák ze staré hry „Sinister – Chaos a tma“.
 - Temný kodex (legendární, 5 chaosu): **Aura (∞):** tvé kletby vydrží o 1 kolo déle, 2 náhodné karty kleteb do ruky.
 - Prokletá koruna (legendární, 7 chaosu): **Aura (∞):** tvé kletby jsou 2× silnější, sešle náhodnou kletbu, 3 náhodné karty kleteb do balíčku.
 - Válečný kněz (epická, 5 útoku): zaútočí za 9, sešle na tebe náhodnou auru.

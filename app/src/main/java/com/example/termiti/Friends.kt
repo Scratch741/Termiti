@@ -48,7 +48,7 @@ internal object ServerAuth {
     }
 }
 
-enum class FriendStatus { ONLINE, PLAYING, OFFLINE }
+enum class FriendStatus { ONLINE, DND, PLAYING, OFFLINE }
 
 data class Friend(val code: Int, val name: String, val avatar: String, val level: Int, val status: FriendStatus, val lastSeen: Long, val unread: Int = 0)
 
@@ -58,6 +58,9 @@ data class MatchInvite(val id: String, val friend: Friend, val superRandom: Bool
 /** Bublina s novou zprávou vlevo dole. */
 data class ChatBubble(val id: Int, val code: Int, val name: String, val avatar: String, val text: String)
 
+/** Správce hráči změnil nevhodnou přezdívku [old] na [name]; ukazuje se, dokud to hráč nepotvrdí. */
+data class NameWarning(val at: Long, val old: String, val name: String, val reason: String)
+
 data class FriendRoom(val id: String, val superRandom: Boolean)
 
 /**
@@ -66,6 +69,8 @@ data class FriendRoom(val id: String, val superRandom: Boolean)
  */
 object FriendsLink {
     var connected by mutableStateOf(false); private set
+    /** Proč server spojení odmítl (ban, účet na jiném zařízení…) a sami se už nevracíme; prázdné = připojeno, nebo se připojuje. */
+    var problem   by mutableStateOf(""); private set
     var myCode    by mutableStateOf(0); private set
     var friends   by mutableStateOf<List<Friend>>(emptyList()); private set
     var requests  by mutableStateOf<List<Friend>>(emptyList()); private set
@@ -77,6 +82,9 @@ object FriendsLink {
     var room      by mutableStateOf<FriendRoom?>(null); private set
     /** Krátká zpráva pro hráče (už přeložená). */
     var note      by mutableStateOf(""); private set
+
+    /** Varování kvůli přezdívce (kreslí [FriendsOverlay] mimo zápas). */
+    var nameWarning by mutableStateOf<NameWarning?>(null); private set
 
     // ── Zprávy ──
     /** Server umí zprávy / hráč souhlasil s pravidly. */
@@ -118,7 +126,8 @@ object FriendsLink {
     fun openChat(code: Int) { chatWith = code; chat = null; say("CHAT_OPEN", "code" to code) }
     fun closeChat() { chatWith = 0; chat = null }
     fun agreeChatRules() { say("CHAT_RULES") }
-    fun reportChat() { say("CHAT_REPORT", "code" to chatWith) }
+    /** [reason] = kód důvodu, který zná server (Chat.js, REASONS). */
+    fun reportChat(reason: String) { say("CHAT_REPORT", "code" to chatWith, "reason" to reason) }
     fun sendChat(text: String) {
         chatSending = text
         if (!say("CHAT_SEND", "code" to chatWith, "text" to text)) tell(LanguageManager.currentStrings.frOffline)
@@ -156,6 +165,13 @@ object FriendsLink {
         dial()
     }
 
+    /** Hráč otevřel přátele: po odmítnutí to zkus znovu (ban mohl mezitím skončit). */
+    fun retry() {
+        if (problem.isEmpty()) return
+        close(); shownAs = ""
+        refresh()
+    }
+
     /** [offline] = hraje offline zápas: přátelé to vidí a výzvy nechodí; [online] = je v síni soubojů, o té server ví sám. */
     fun setPlaying(offline: Boolean, online: Boolean) {
         inMatch = offline || online
@@ -163,7 +179,16 @@ object FriendsLink {
         if (inMatch && !GameSettings.matchChat) bubbles = emptyList()
         if (busy == offline) return
         busy = offline
-        say("FRIENDS_STATUS", "busy" to offline)
+        say("FRIENDS_STATUS", "busy" to offline, "show" to GameSettings.showAs)
+    }
+
+    /** Jak se ukážu přátelům: "online", "dnd", "offline". Bez spojení se pošle při připojení. */
+    fun showAs(value: String) {
+        GameSettings.updateShowAs(value)
+        if (value == "dnd") bubbles = emptyList()
+        say("FRIENDS_STATUS", "busy" to busy, "show" to value)
+        val s = LanguageManager.currentStrings
+        tell(when (value) { "dnd" -> s.frAsDndHint; "offline" -> s.frAsOfflineHint; else -> s.frAsOnlineHint })
     }
 
     fun act(action: String, code: Int) = act(action, code.toString())
@@ -173,6 +198,18 @@ object FriendsLink {
     fun cancelInvite() { outgoing?.let { say("INVITE_CANCEL", "id" to it.id) }; outgoing = null }
     fun answer(accept: Boolean) { incoming?.let { say("INVITE_ANSWER", "id" to it.id, "accept" to accept) }; incoming = null }
     fun roomTaken() { room = null }
+
+    /** Hráč varování přečetl; [newName] = vybral si jinou přezdívku, null = nechá si náhodnou. */
+    fun nameWarningRead(newName: String?) {
+        val w = nameWarning ?: return
+        say("RENAME_OK", "at" to w.at)
+        nameWarning = null
+        if (newName != null && PlayerProfileManager.rename(newName)) refresh()
+    }
+    private fun renamed(m: JSONObject) {
+        m.optString("name").takeIf { it.isNotEmpty() }?.let { PlayerProfileManager.rename(it) }
+        nameWarning = m.optJSONObject("warn")?.let { NameWarning(it.optLong("at"), it.optString("old"), it.optString("name"), it.optString("reason")) }   // bez varování (i jiný účet) zmizí
+    }
 
     fun tell(text: String) {
         note = text
@@ -187,7 +224,7 @@ object FriendsLink {
         gen++
         ws?.close(1000, null)
         ws = null
-        connected = false; incoming = null; outgoing = null
+        connected = false; incoming = null; outgoing = null; problem = ""
     }
 
     private fun dial() {
@@ -201,7 +238,7 @@ object FriendsLink {
             if (my != gen) return@launch
             val p = PlayerProfileManager.profile ?: return@launch
             val hello = JSONObject().put("type", "FRIENDS_JOIN").put("name", p.name).put("avatar", p.avatar).put("level", p.level)
-                .put("deviceId", onlineDeviceId(context)).put("busy", busy)
+                .put("deviceId", onlineDeviceId(context)).put("busy", busy).put("show", GameSettings.showAs)
             auth.forEach { (k, v) -> hello.put(k, v) }
             ws = http.newWebSocket(Request.Builder().url(lobbyWsUrl).build(), object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(hello.toString()) }
@@ -212,7 +249,7 @@ object FriendsLink {
                 // 1000 = server spojení ukončil záměrně (stejný účet na jiném zařízení) → sám se nevracej
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                     webSocket.close(1000, null)
-                    scope.launch { if (my == gen) lost(retry = code != 1000) }
+                    scope.launch { if (my == gen) { if (code == 1000) refused(LanguageManager.currentStrings.mpReplaced) else lost(retry = true) } }
                 }
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                     scope.launch { if (my == gen) lost(retry = true) }
@@ -228,14 +265,26 @@ object FriendsLink {
         dial()
     }
 
+    /** Server nás odmítl nebo vyhodil: řekni proč. Seznam zmizí, jinak by v menu svítil starý počet přátel. */
+    private fun refused(why: String) {
+        val was = connected
+        lost(retry = false)
+        problem = why
+        friends = emptyList(); requests = emptyList(); blocked = emptyList()
+        talk(0); picking = false; inviting = null; bubbles = emptyList()
+        if (was) tell(why)
+    }
+
     private fun receive(m: JSONObject) {
         val s = LanguageManager.currentStrings
         when (m.optString("type")) {
             "FRIENDS_OK" -> {
-                ServerAuth.remember(m); connected = true; wait = 0
+                ServerAuth.remember(m); connected = true; problem = ""; wait = 0
                 chatOn = m.optBoolean("chat"); chatRules = m.optBoolean("chatRules")
                 if (chatWith != 0) say("CHAT_OPEN", "code" to chatWith)   // po výpadku spojení
+                renamed(m)
             }
+            "RENAMED" -> renamed(m)
             "CHAT_RULES_OK" -> chatRules = true
             "CHAT" -> if (m.optInt("code") == chatWith) chat = m.optJSONArray("messages")?.let { a -> List(a.length()) { a.getJSONObject(it).message() } }.orEmpty()
             "CHAT_MSG" -> {
@@ -245,9 +294,9 @@ object FriendsLink {
                 if (code == chatWith) {
                     chat = (chat.orEmpty().filter { it.n != msg.n } + msg).sortedBy { it.n }
                     if (!msg.mine) say("CHAT_READ", "code" to code)
-                } else if (!msg.mine && (!inMatch || GameSettings.matchChat)) {
+                } else if (!msg.mine && GameSettings.showAs != "dnd" && (!inMatch || GameSettings.matchChat)) {
                     SoundManager.playMenuTap()
-                    bubble(code, msg.text)
+                    bubble(code, msg.shown())
                 }
             }
             "CHAT_NOTE" -> when (m.optString("note")) {
@@ -293,7 +342,7 @@ object FriendsLink {
                 if (code.startsWith("AUTH_")) ServerAuth.forget()
                 val retry = code.startsWith("AUTH_")
                 ws?.cancel()
-                if (retry) lost(true) else lost(false)
+                if (retry) lost(true) else refused(m.optString("msg").ifEmpty { s.frOffline })
             }
         }
     }
@@ -306,11 +355,11 @@ object FriendsLink {
 
     private fun JSONObject.person() = Friend(
         code = optInt("code"), name = optString("name"), avatar = optString("avatar", "player_icon_1"), level = optInt("level", 1),
-        status = when (optString("status")) { "online" -> FriendStatus.ONLINE; "playing" -> FriendStatus.PLAYING; else -> FriendStatus.OFFLINE },
+        status = when (optString("status")) { "online" -> if (optBoolean("dnd")) FriendStatus.DND else FriendStatus.ONLINE; "playing" -> FriendStatus.PLAYING; else -> FriendStatus.OFFLINE },
         lastSeen = optLong("lastSeen"), unread = optInt("unread")
     )
 
-    private fun JSONObject.message() = ChatMessage(optInt("n"), optBoolean("mine"), optLong("at"), optString("text"))
+    private fun JSONObject.message() = ChatMessage(optInt("n"), optBoolean("mine"), optLong("at"), optString("text"), optString("raw").ifEmpty { optString("text") })
 
     /** Ukázka pro kontrolu vzhledu v testovacím sestavení (friendsDemo). */
     internal fun demo(withInvite: Boolean, withBubbles: Boolean = false) {

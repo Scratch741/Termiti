@@ -340,6 +340,8 @@ class GameSession {
     };
     const deckA = buildDeck(this.deckIds.A);
     const deckB = buildDeck(this.deckIds.B);
+    const counts = deck => deck.reduce((o, c) => { o[c.baseId] = (o[c.baseId] || 0) + 1; return o; }, {});
+    if (!sharedSuperDeck) this._loggedDecks = { A: counts(deckA), B: counts(deckB) };   // pro export ze záznamu
 
     // Constructed ('normal'): start hradu 50 a cíl 100 – k výhře je to 50 bořením
     // i stavbou a hra po slabším dobírání neskončí za 2 kola (stejně jako offline,
@@ -498,6 +500,7 @@ class GameSession {
       nameA:      this.name.A,      nameB:      this.name.B,
       deviceIdA:  this.deviceId.A,  deviceIdB:  this.deviceId.B,
       abilitiesA: this.abilities.A, abilitiesB: this.abilities.B,
+      deckA:      this._loggedDecks?.A, deckB: this._loggedDecks?.B,
       mode:       this.mode,
       winTargetA: this.winTarget.A, winTargetB: this.winTarget.B
     });

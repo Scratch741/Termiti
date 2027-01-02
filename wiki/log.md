@@ -4256,3 +4256,40 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 - Balíček ve výzvě příteli se vybírá z nabídky šesti balíčků (`DeckPickerOverlay`), šipky odstraněny. Bubliny v zápase jsou pod portrétem, nejvýš dvě.
 - Poškozené podoby hradů 36/37 a hradeb 29/30, prapory na hradbách, červené plameny (na úsporné kvalitě efektů se nekreslí).
 - Ověřeno na tabletu proti místnímu serveru: VÝZVY, přepínač vzhledů, nový hrad na bojišti, rozhovor ze zápasu, rychlé zprávy z portrétu, výběr balíčku. Achievementy Google čekají na import v Play Console a na doplnění `GoogleAchievements.IDS`.
+
+## [2027-01-01] feature | Šablona „Poslední z rodu“, Krysař v „Krysy a mor“
+- `PresetDecks.kt`: nová šablona s 30 různými kartami kolem 200, losuje ji i soupeř (běžná AI i Mistr); roguelike ne. Krysy a mor: 004 → 201. `tools/ai/telefon.js` spuštěn.
+- Výběr karet: 25 tisíc her na krok s náhodnými výplněmi, hraje rychlá síť (`hry935`), pak srovnání variant. Chaos balíčku škodil, doly pomohly nejvíc (70 → 77 %).
+- Výsledek proti všem šablonám, s Únavou: rychlá síť 75,7 ± 1,8 % (další nejlepší šablony asi 68 %), Mistr na obou stranách 72,2 ± 5,4 % (349 her). Výměna 200 za Královskou obnovu u sesterské varianty ubrala 2,6 bodu (chyba asi 2,5), karta tedy sama balíček nenese.
+- Krysy a mor: 31,2 → 29,2 % (±1,7 každé), rozdíl neprůkazný; pořád mezi nejslabšími.
+
+## [2027-01-01] feature | Filtr sprostých slov v nastavení
+- `Chat.js` ukládá a posílá vedle `text` (hvězdičky) i `raw` (původní znění, jen když se liší); nahlášení ukládá původní znění. Aplikace: `GameSettings.matureFilter`, přepínač v Nastavení, `ChatMessage.shown`. Popis v systems/friends.md. Potřebuje aktualizaci obou serverů.
+
+## [2027-01-01] fix | Ban je vidět i v přátelích
+- Server důvod posílal, `FriendsLink` ho zahazoval a obrazovka dál ukazovala připojování. Nově `FriendsLink.problem` + `retry()` při otevření přátel. Nahlášené rozhovory na webu správce bez hvězdiček (test v auth.test.js).
+
+## [2027-01-01] feature | Staré účty bez čísla pryč ze žebříčku
+- Server s účty ukazuje v žebříčku, počtu hráčů i archivu sezóny jen hráče s kódem (`RatingSystem.accountsOnly`). Záznam zůstává, aby se rating převedl při prvním přihlášení; natrvalo je maže tlačítko v /admin (`deleteold`), kopie v `data/ratings-stare-ucty-<čas>.json`.
+
+## [2027-01-01] feature | Balíčky a čas v záznamech her (web správce)
+- `game_start` v záznamu má u hráčů `deck` (počty karet, jen Constructed); `/replays` je zkopíruje jako kód `DM1-…` (`deckCode` v ReplayViewer.js = DeckCode.kt, hlídají to testy na obou stranách). Veřejné `/replay` a `/replay-data` balíčky vynechávají. Čas začátku podle Prahy, řazení podle něj. Zásady soukromí doplněny o balíčky.
+
+## [2027-01-02] feature | Důvod nahlášení
+- `CHAT_REPORT {code, reason}`; `reason` INSULT / THREAT / HARASS / SPAM / SCAM / OTHER, neznámý nebo chybějící (starší hra) = null → „neuveden“. Správa důvod ukáže a předvyplní ho do banu.
+
+## [2027-01-02] feature | Online / Nerušit / Offline v přátelích
+- `show` v FRIENDS_JOIN a FRIENDS_STATUS, uložené v players.json; `shownStatus` v server.js. Skrytému hráči stojí `lastSeen`. Starší hra vidí „nerušit“ jako online a výzva skončí „nemůže hrát“. V aplikaci `GameSettings.showAs`, tlačítka na obrazovce Přátelé.
+
+## [2027-01-02] feature | Stránka hráče ve správě
+- `/admin/player?code=` (`buildPlayerHtml`): profil, statistiky i z minulých sezón, balíčky a zápasy ze záznamů (14 dní), nahlášení na něj i od něj, bany, přátelé. Cizí rozhovory ukazuje jen nahlášené. `bans.json` drží skončené bany rok (`lifted`), `reports.json` vyřízená do 90 dní (`done`).
+
+## [2027-01-02] feature | Vynucené přejmenování s varováním
+- Stránka hráče ve správě: akce `rename` → `Players.forceRename` (náhodné jméno, `warns` v players.json). Hra dostane `RENAMED` nebo `FRIENDS_OK.warn` a ukazuje varování do `RENAME_OK`. Původní jméno server u účtu nahrazuje i ve starší hře (`nameFor`).
+
+## [2027-01-02] balance+fx | Krysař za 6, efekt podle volby
+- Karta 201: cena 8 → 6 (přání autora). Při zahrání se efekt nespouští; `BattleFxHost.checkWar` po výběru pustí `PIPER_BOOM_FX` (`ratBooms`, jedna rána za krysu, nejvýš 12) nebo `PIPER_RATS_FX` (pozná se podle růstu soupeřova balíčku).
+
+## [2027-01-02] server | Limit webu a stránky z paměti
+- `httpAllowed`: 300 bodů/min z jedné IP (soubor 1, stránka 5; `HTTP_PER_IP`), jinak 429. `/` a `/season` se pro veřejnost drží 30 s v paměti (`cachedPage`). Spojení hry (WebSocket) mají vlastní limity a tenhle na ně neplatí.
+- Skutečný DDoS z mnoha adres to nezastaví; návrh: vlastní doména + Cloudflare + nová IP před veřejným vydáním.

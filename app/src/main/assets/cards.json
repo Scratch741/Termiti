@@ -6080,7 +6080,7 @@
   {
     "id": "201",
     "name": "Krysař",
-    "cost": 8,
+    "cost": 6,
     "costType": "CHAOS",
     "isCombo": false,
     "effects": [

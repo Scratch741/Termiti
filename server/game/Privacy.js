@@ -19,9 +19,9 @@ function buildPrivacyHtml(contact = CONTACT) {
       '<b>Herní profil:</b> přezdívka, číselný kód, obrázek, úroveň, hodnocení, výhry a prohry, čas posledního připojení. Přezdívku, kód, obrázek a výsledky vidí ostatní hráči, hodnocení je i ve veřejném žebříčku.',
       '<b>Přátelé:</b> seznam přátel, žádostí a zablokovaných hráčů.',
       '<b>Zprávy mezi přáteli:</b> nejdéle 30 dní. Nejsou koncově šifrované. Když někdo rozhovor nahlásí, správce si ho přečte a uloží se nejdéle na 90 dní.',
-      '<b>Záznamy online zápasů:</b> zahrané karty, přezdívky a ID hráčů, 14 dní.',
+      '<b>Záznamy online zápasů:</b> balíčky, zahrané karty, přezdívky a ID hráčů, 14 dní.',
       '<b>Hlášení o pádu aplikace:</b> model zařízení, verze Androidu a hry a popis chyby. Drží se jen posledních 500.',
-      '<b>Zákazy hraní:</b> ID účtu, důvod a délka zákazu.',
+      '<b>Zákazy hraní:</b> ID účtu, důvod a délka zákazu. U nevhodné přezdívky i varování s původním jménem.',
       '<b>IP adresa:</b> server ji používá k ochraně před zahlcením. Do provozního záznamu se zapíše, jen když někdo limit překročí.',
     ])) + slab('Co zůstává u tebe', '<p>Balíčky, karty a postup v kampani jsou uložené v zařízení. Hra je také ukládá do tvého účtu ve službě Google Play Hry, aby šly obnovit na novém zařízení.</p>')
     + slab('K čemu údaje slouží', '<p>K provozu online hry, k hodnocení, k ochraně před podváděním a obtěžováním a k opravám chyb. Údaje neprodáváme a hra neobsahuje reklamy ani sledovací nástroje.</p>')
@@ -32,9 +32,9 @@ function buildPrivacyHtml(contact = CONTACT) {
       '<b>Game profile:</b> nickname, number code, picture, level, rating, wins and losses, time of the last connection. Other players can see your nickname, code, picture and results; the rating is also in the public leaderboard.',
       '<b>Friends:</b> your friends, requests and blocked players.',
       '<b>Messages between friends:</b> for at most 30 days. They are not end-to-end encrypted. If someone reports a conversation, the administrator reads it and it is kept for at most 90 days.',
-      '<b>Records of online matches:</b> cards played, nicknames and player IDs, 14 days.',
+      '<b>Records of online matches:</b> decks, cards played, nicknames and player IDs, 14 days.',
       '<b>Crash reports:</b> device model, Android and game version and a description of the error. Only the latest 500 are kept.',
-      '<b>Bans:</b> account ID, reason and length.',
+      '<b>Bans:</b> account ID, reason and length. For an inappropriate nickname also the warning with the original name.',
       '<b>IP address:</b> used to protect the server from overload. It is written to the server log only when someone exceeds a limit.',
     ])) + slab('What stays with you', '<p>Decks, cards and campaign progress are stored on your device. The game also saves them to your Google Play Games account so that they can be restored on a new device.</p>')
     + slab('What the data is for', '<p>Running the online game, ratings, protection against cheating and harassment, and fixing errors. We do not sell data and the game contains no ads or tracking tools.</p>')

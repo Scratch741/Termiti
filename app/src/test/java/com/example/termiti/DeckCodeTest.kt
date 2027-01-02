@@ -33,6 +33,12 @@ class DeckCodeTest {
         }
     }
 
+    /** Stejný kód skládá i web správce (server/game/ReplayViewer.js, deckCode), viz server.test.js. */
+    @Test
+    fun codeMatchesTheServer() {
+        assertEquals("DM1-00132001C492OI", DeckCode.encode(mapOf("C49" to 2, "001" to 3, "200" to 1)))
+    }
+
     @Test
     fun nameIsReadFromTheLineAboveTheCode() {
         val code = DeckCode.encode(PRESET_DECKS.first().second)

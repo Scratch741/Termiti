@@ -52,7 +52,12 @@ function listReplays() {
       const endEv   = events.find(e => e.event === 'game_end');
       return {
         gameId, date,
+        at:          Date.parse(startEv?.ts) || Date.parse(date),
+        deckA:       startEv?.playerA?.deck || null,
+        deckB:       startEv?.playerB?.deck || null,
         sizeBytes:   stat.size,
+        idA:         startEv?.playerA?.deviceId || null,
+        idB:         startEv?.playerB?.deviceId || null,
         nameA:       startEv?.playerA?.name || '?',
         nameB:       startEv?.playerB?.name || '?',
         mode:        startEv?.mode          || 'normal',
@@ -63,23 +68,43 @@ function listReplays() {
     } catch { return null; }
   })
   .filter(Boolean)
-  .sort((a,b) => b.date.localeCompare(a.date) || b.gameId.localeCompare(a.gameId));
+  .sort((a,b) => b.at - a.at || b.gameId.localeCompare(a.gameId));
 }
 
 // ── buildListHtml ─────────────────────────────────────────────────────────────
+const fmtAt = ms => new Date(ms).toLocaleString('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+/** Kód balíčku, který jde vložit do hry. Musí dávat totéž co DeckCode.kt v aplikaci. */
+function deckCode(counts) {
+  const body = Object.entries(counts).filter(([id, n]) => n >= 1 && n <= 9 && id.length === 3).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, n]) => id + n).join('');
+  let h = 7;
+  for (const c of body) h = (h * 31 + c.charCodeAt(0)) % 1296;
+  return 'DM1-' + body + h.toString(36).toUpperCase().padStart(2, '0');
+}
+/** Tlačítko, které zkopíruje balíček hráče; po najetí myší ukáže karty. */
+const deckCards = deck => Object.entries(deck).map(([id, n]) => `${n}× ${CARD_DATA[id]?.name || id}`).sort((a, b) => a.slice(3).localeCompare(b.slice(3), 'cs'));
+function deckButton(name, deck, label = name) {
+  if (!deck) return '';
+  const cards = deckCards(deck).join('\n');
+  return `<button type="button" data-deck="${esc(name + '\n' + deckCode(deck))}" title="${esc(cards)}" onclick="copyDeck(this)">${esc(label)}</button>`;
+}
+const COPY_JS = `<script>async function copyDeck(b){const t=b.dataset.deck,n=b.textContent;
+try{await navigator.clipboard.writeText(t)}catch{prompt('Zkopíruj kód balíčku:',t.split('\\n').pop());return}
+b.disabled=true;b.textContent='Zkopírováno';setTimeout(()=>{b.disabled=false;b.textContent=n},1500)}</script>`;
+
 /** Tabulka her pro /replays a úvodní stránku správce. */
 function replayTable(replays) {
   const rows = replays.map(r => {
     const winner = r.winner === 'A' ? esc(r.nameA) : r.winner === 'B' ? esc(r.nameB) : r.winner === 'DRAW' ? 'Remíza' : '<span class="muted">nedohráno</span>';
-    return `<tr><td class="muted">${esc(r.date)}</td><td><b>${esc(r.nameA)}</b> <span class="muted">proti</span> <b>${esc(r.nameB)}</b></td>
+    return `<tr><td class="muted" style="white-space:nowrap">${esc(fmtAt(r.at)).replace(/ (?=\d+:)/, '<br>')}</td><td><b>${esc(r.nameA)}</b> <span class="muted">proti</span> <b>${esc(r.nameB)}</b></td>
       <td>${r.mode === 'super_random' ? 'Super náhodný' : 'Constructed'}</td><td>${winner}</td><td class="n">${fmtDur(r.durationSec)}</td><td class="n">${r.actionCount}</td>
-      <td>${r.winner ? `<a href="/replay?id=${esc(r.gameId)}">Přehrát</a>` : ''}</td></tr>`;
+      <td>${deckButton(r.nameA, r.deckA)} ${deckButton(r.nameB, r.deckB)}</td><td>${r.winner ? `<a href="/replay?id=${esc(r.gameId)}">Přehrát</a>` : ''}</td></tr>`;
   }).join('');
-  return `<div class="scroll"><table><thead><tr><th>Datum</th><th>Hráči</th><th>Mód</th><th>Vítěz</th><th class="n">Délka</th><th class="n">Tahů</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr><th>Začátek</th><th>Hráči</th><th>Mód</th><th>Vítěz</th><th class="n">Délka</th><th class="n">Tahů</th><th>Zkopírovat balíček</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${COPY_JS}`;
 }
 
 function buildListHtml(replays) {
-  return page({ title: 'záznamy her', here: '/replays', admin: true, body: `<h1>Záznamy her</h1>${slab('', replays.length ? replayTable(replays) : '<p class="muted">Zatím žádné záznamy.</p>')}` });
+  return page({ title: 'záznamy her', here: '/replays', admin: true, wide: true, body: `<h1>Záznamy her</h1>${slab('', replays.length ? replayTable(replays) : '<p class="muted">Zatím žádné záznamy.</p>')}` });
 }
 
 // ── buildViewerHtml ───────────────────────────────────────────────────────────
@@ -644,13 +669,13 @@ function isFinished(events) {
 }
 
 /**
- * Záznam pro veřejné zobrazení: bez ID zařízení hráčů. ID zařízení je zatím jediná
+ * Záznam pro veřejné zobrazení: bez balíčků (ty vidí jen správce v seznamu) a bez ID zařízení hráčů. ID zařízení je zatím jediná
  * identita hráče – kdo ho zná, může hrát pod jeho hodnocením nebo převzít jeho hru.
  */
 function publicReplay(events) {
   const strip = pl => {
     if (!pl || typeof pl !== 'object') return pl;
-    const { deviceId, ...rest } = pl;
+    const { deviceId, deck, ...rest } = pl;
     return rest;
   };
   return events.map(e => {
@@ -663,4 +688,4 @@ function publicReplay(events) {
   });
 }
 
-module.exports = { parseReplay, listReplays, replayTable, buildListHtml, buildViewerHtml, isFinished, publicReplay };
+module.exports = { parseReplay, listReplays, replayTable, buildListHtml, buildViewerHtml, isFinished, publicReplay, deckCode, deckCards, deckButton, fmtDur, COPY_JS };

@@ -26,6 +26,8 @@ object GameSettings {
     private const val KEY_REDUCE_MOTION = "reduce_motion"
     private const val KEY_MASTER_AI    = "master_ai"
     private const val KEY_MATCH_CHAT   = "match_chat"
+    private const val KEY_MATURE       = "mature_filter"
+    private const val KEY_SHOW_AS      = "friends_show_as"
     private var prefs: SharedPreferences? = null
 
     /** Ikona suroviny vedle ceny karty (pro hráče, kteří hůř rozlišují barvy rámů). Viz CostTypeIcon. */
@@ -46,6 +48,24 @@ object GameSettings {
     /** Bubliny se zprávami od přátel i během zápasu; vypnuté = jen číslo u tlačítka zpráv. */
     var matchChat by mutableStateOf(true)
         private set
+
+    /** Filtr sprostých slov ve zprávách od přátel: zapnutý = hvězdičky. Přezdívky hlídá server vždy. */
+    var matureFilter by mutableStateOf(true)
+        private set
+
+    /** Jak mě vidí přátelé: "online", "dnd" (nerušit) nebo "offline". Mění se přes [FriendsLink.showAs]. */
+    var showAs by mutableStateOf("online")
+        private set
+
+    fun updateShowAs(value: String) {
+        showAs = value
+        prefs?.edit()?.putString(KEY_SHOW_AS, value)?.apply()
+    }
+
+    fun updateMatureFilter(value: Boolean) {
+        matureFilter = value
+        prefs?.edit()?.putBoolean(KEY_MATURE, value)?.apply()
+    }
 
     fun updateMatchChat(value: Boolean) {
         matchChat = value
@@ -106,6 +126,8 @@ object GameSettings {
         reduceMotion = prefs!!.getBoolean(KEY_REDUCE_MOTION, false)
         masterAi = prefs!!.getBoolean(KEY_MASTER_AI, false)
         matchChat = prefs!!.getBoolean(KEY_MATCH_CHAT, true)
+        matureFilter = prefs!!.getBoolean(KEY_MATURE, true)
+        showAs = prefs!!.getString(KEY_SHOW_AS, "online") ?: "online"
         haptics = prefs!!.getBoolean(KEY_HAPTICS, true)
         hapticsStrength = prefs!!.getFloat(KEY_HAPTICS_STR, HAPTICS_DEFAULT)
         Haptics.init(context)

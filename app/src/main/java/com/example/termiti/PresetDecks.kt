@@ -461,11 +461,11 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
     "Krysy a mor" to mapOf(
         "180" to 2,   // Krysí doupě
         "133" to 2,   // Zamořené krysy
+        "201" to 1,   // Krysař
         "C36" to 2,   // Skrytá bomba
         "C44" to 2,   // Daň z chaosu
         "C50" to 2,   // Mor
         "C05" to 2,   // Chaotický výbuch
-        "004" to 1,   // Magie
         "037" to 2,   // Rychlá magie
         "C24" to 2,   // Temný rituál
         "C03" to 1,   // Chaotický důl
@@ -500,6 +500,40 @@ val PRESET_DECKS: List<Pair<String, Map<String, Int>>> = listOf(
         "076" to 1,   // Vojenská základna
         "175" to 1,   // Lich
         "099" to 1,   // Temný přenos
+    ),
+
+    // Každá karta jen jednou: Živá hradba a Velké zemětřesení obětují vlastní hradby, Poslední svého rodu je i s hradem vrátí.
+    "Poslední z rodu" to mapOf(
+        "104" to 1,   // Válečný trénink
+        "188" to 1,   // Lovec duší
+        "079" to 1,   // Obléhání
+        "023" to 1,   // Dvojitý úder
+        "021" to 1,   // Dělostřelectvo
+        "143" to 1,   // Velké zemětřesení
+        "169" to 1,   // Kostěný drak
+        "078" to 1,   // Upíří drak
+        "051" to 1,   // Drak
+        "052" to 1,   // Démon
+        "037" to 1,   // Rychlá magie
+        "111" to 1,   // Intuice
+        "C41" to 1,   // Zrcadlo
+        "118" to 1,   // Magický žolík
+        "176" to 1,   // Pijavice
+        "016" to 1,   // Velký pramen
+        "076" to 1,   // Vojenská základna
+        "044" to 1,   // Trifekta dolů
+        "075" to 1,   // Rozmach těžby
+        "099" to 1,   // Temný přenos
+        "112" to 1,   // Stavitel
+        "089" to 1,   // Architekt
+        "063" to 1,   // Věž strážní
+        "174" to 1,   // Oltář světla
+        "032" to 1,   // Citadela
+        "087" to 1,   // Pevnost
+        "151" to 1,   // Živá hradba
+        "085" to 1,   // Královská obnova
+        "200" to 1,   // Poslední svého rodu
+        "060" to 1,   // Chrám
     ),
 )
 

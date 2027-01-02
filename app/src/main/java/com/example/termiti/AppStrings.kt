@@ -259,6 +259,8 @@ class AppStrings(
     val chatYourTurn: String by values
     val matchChatLabel: String by values
     val matchChatHint: String by values
+    val matureLabel: String by values
+    val matureHint: String by values
     val emoteStats: String by values
     val emoteHello: String by values
     val emoteLuck: String by values
@@ -531,6 +533,10 @@ class AppStrings(
     val frOnline: String by values
     val frPlaying: String by values
     val frOfflineState: String by values
+    val frDnd: String by values
+    val frAsOnlineHint: String by values
+    val frAsDndHint: String by values
+    val frAsOfflineHint: String by values
     val frSeenToday: String by values
     val frSeenYesterday: String by values
     val frSeenDays: String by values
@@ -554,6 +560,18 @@ class AppStrings(
     val chatReport: String by values
     val chatReportMsg: String by values
     val chatReported: String by values
+    val nameWarnTitle: String by values
+    val nameWarnText: String by values
+    val nameWarnReason: String by values
+    val nameWarnKeep: String by values
+    val nameWarnPick: String by values
+    val chatReportWhy: String by values
+    val reportInsult: String by values
+    val reportThreat: String by values
+    val reportHarass: String by values
+    val reportSpam: String by values
+    val reportScam: String by values
+    val reportOther: String by values
     val chatNothing: String by values
     val chatSlow: String by values
     val chatGone: String by values
@@ -1011,6 +1029,7 @@ class AppStrings(
     val presetSoulHunters: String by values
     val presetRats: String by values
     val presetBanners: String by values
+    val presetLastKin: String by values
     val presetCurses: String by values
     val presetAttacker2: String by values
 }

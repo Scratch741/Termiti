@@ -98,17 +98,20 @@ function act(me, action, code) {
   }
 }
 
-/** Seznam pro hráče. [statusOf] vrací 'online' | 'playing' | 'offline', [unread](já, přítel) počet nepřečtených zpráv. */
+/** Seznam pro hráče. [statusOf] vrací 'online' | 'dnd' | 'playing' | 'offline' (starší hra dnd nezná → status online + dnd: true), [unread](já, přítel) počet nepřečtených zpráv. */
 function listFor(id, statusOf, unread = () => 0) {
   const show = x => ({ code: codeOf(x), ...infoOf(x) });
   const known = list => list.filter(x => codeOf(x));
   const e = get(id), rank = { online: 0, playing: 1, offline: 2 };
   return {
-    friends: known(e.friends).map(x => ({ ...show(x), status: statusOf(x), unread: unread(id, x) }))
+    friends: known(e.friends).map(x => { const st = statusOf(x); return { ...show(x), ...(st === 'dnd' ? { status: 'online', dnd: true } : { status: st }), unread: unread(id, x) }; })
       .sort((a, b) => rank[a.status] - rank[b.status] || b.lastSeen - a.lastSeen),
     requests: known(e.requests).map(show),
     blocked:  known(e.blocked).map(show),
   };
 }
 
-module.exports = { act, listFor, friendsOf, areFriends };
+/** Kolik hráčů si [id] zablokovalo (pro správce). */
+const blockedBy = id => Object.values(data).filter(e => e.blocked?.includes(id)).length;
+
+module.exports = { act, listFor, friendsOf, blockedBy, areFriends };

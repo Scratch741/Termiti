@@ -175,6 +175,7 @@ fun localizedDeckName(name: String): String {
         "Lovci duší" -> return s.presetSoulHunters
         "Krysy a mor" -> return s.presetRats
         "Válečné prapory" -> return s.presetBanners
+        "Poslední z rodu" -> return s.presetLastKin
         "Kletby"  -> return s.presetCurses
     }
     val m = DEFAULT_DECK_NAME.find(name) ?: return name

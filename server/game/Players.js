@@ -5,7 +5,9 @@
  * Hráče určuje ID účtu, přezdívka je jen zobrazené jméno: smí se měnit a může ji mít víc lidí.
  * Kód dostane účet při prvním připojení, je jedinečný a nemění se. ID účtu se nikomu neukazuje.
  *
- *   data/players.json   = { "<ID účtu>": { code, since, name, avatar, level, lastSeen } }
+ *   data/players.json   = { "<ID účtu>": { code, since, name, avatar, level, lastSeen, show? } }
+ *     show = jak se hráč ukazuje přátelům: "dnd" (nerušit) | "offline"; chybí = online
+ *     warns = [{ at, old, name, reason, ack? }] vynucená přejmenování: old už hráč použít nesmí, ack = varování potvrdil
  *   data/bad_names.txt  = další zakázaná slova, jedno na řádek (nepovinné, platí hned)
  */
 const fs     = require('fs');
@@ -71,8 +73,19 @@ function seen(id, { name, avatar, level } = {}) {
   if (name) p.name = name;
   if (avatar) p.avatar = avatar;
   if (level) p.level = level;
-  p.lastSeen = new Date().toISOString();
+  if (p.show !== 'offline') p.lastSeen = new Date().toISOString();   // skrytého hráče by čas prozradil
   if (!saveTimer) { saveTimer = setTimeout(() => { saveTimer = null; save(); }, 5000); saveTimer.unref(); }
+}
+
+const showOf = id => (Object.hasOwn(data, id) && data[id].show) || 'online';
+/** Jak se hráč ukazuje přátelům. @returns true, když se to změnilo */
+function setShow(id, show) {
+  const to = show === 'dnd' || show === 'offline' ? show : 'online';
+  if (!Object.hasOwn(data, id) || showOf(id) === to) return false;
+  seen(id);   // odchod do „offline“ vypadá jako odpojení právě teď
+  if (to === 'online') delete data[id].show; else data[id].show = to;
+  seen(id);
+  return true;
 }
 
 /** ID účtu podle „#4821“ nebo „4821“. */
@@ -106,4 +119,27 @@ function nameAllowed(name) {
   return true;
 }
 
-module.exports = { infoOf, seen, codeOf, ensureCode, idOfCode, nameAllowed };
+// ── Vynucené přejmenování ────────────────────────────────────────────────────
+const RANDOM = ['Golem', 'Goblin', 'Troll', 'Gargoyle', 'Banshee', 'Ghoul', 'Lich', 'Imp', 'Ork', 'Hydra', 'Fantom', 'Bard'];
+const warnsOf = id => (Object.hasOwn(data, id) && data[id].warns) || [];
+/** Hráč dostane hned náhodné jméno a varování; původní jméno se mu už nevrátí. */
+function forceRename(id, reason) {
+  if (!Object.hasOwn(data, id)) throw new Error('Hráč nenalezen.');
+  const p = data[id], taken = new Set([p.name, ...warnsOf(id).map(w => w.old)].map(n => plain(n || '')));
+  let name;
+  do name = `${RANDOM[crypto.randomInt(RANDOM.length)]} ${crypto.randomInt(1000, 10000)}`; while (taken.has(plain(name)));
+  const w = { at: Date.now(), old: p.name || '', name, reason: String(reason || '').trim().slice(0, 100) };
+  p.warns = [...warnsOf(id), w].slice(-200);
+  p.name = w.name;
+  save();
+  return w;
+}
+/** Jméno, pod kterým hráč smí hrát: za zakázané vrátí to, které teď má. */
+const nameFor = (id, name) => (name && warnsOf(id).some(w => plain(w.old) === plain(name)) ? data[id].name : name);
+/** Varování, které hráč ještě nepotvrdil. */
+const openWarn = id => { const w = warnsOf(id).at(-1); return w && !w.ack ? { at: w.at, old: w.old, name: w.name, reason: w.reason } : undefined; };
+function ackWarn(id, at) { const w = warnsOf(id).at(-1); if (w && !w.ack && w.at === at) { w.ack = Date.now(); save(); } }
+
+const sinceOf = id => (Object.hasOwn(data, id) && Date.parse(data[id].since)) || 0;
+
+module.exports = { infoOf, sinceOf, warnsOf, forceRename, nameFor, openWarn, ackWarn, seen, showOf, setShow, codeOf, ensureCode, idOfCode, nameAllowed };

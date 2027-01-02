@@ -172,6 +172,25 @@ test('odkaz /?key= přihlásí správce i pro další stránky', async () => {
     assert.equal((await fetch(url + p, { headers: { cookie } })).status, 200, p);
 });
 
+test('správce zkopíruje balíčky ze záznamu Constructed, veřejný záznam je neukáže', async () => {
+  const { deckCode } = require('../game/ReplayViewer');
+  assert.equal(deckCode({ C49: 2, '001': 3, 200: 1 }), 'DM1-00132001C492OI');   // totéž v DeckCodeTest.kt
+  const ids = require('../game/cards').ALL_CARDS.filter(c => c.maxCopies >= 3 && !c.isPlaceholder && !c.effects.some(x => x.type === 'TrapOnDraw')).slice(0, 10).flatMap(c => [c.id, c.id, c.id]);
+  const e = await join('Emil'), f = await join('Fany');
+  for (const c of [e, f]) c.send({ type: 'QUEUE_JOIN', mode: 'normal', deckIds: ids });
+  const { gameId } = await e.next('MATCH_FOUND');
+  for (const c of [e, f]) c.send({ type: 'MULLIGAN_DONE', returnIds: [] });
+  await e.next('GAME_STATE');
+  e.send({ type: 'GAME_ACTION', action: 'FORFEIT' });
+  await f.next('GAME_OVER'); await sleep(100);
+  const url = `http://127.0.0.1:${port}`, code = deckCode(Object.fromEntries(ids.map(id => [id, 3])));
+  const list = await (await fetch(`${url}/replays?key=${KEY}`)).text();
+  assert.ok(list.includes(`data-deck="Emil\n${code}"`) && list.includes(`data-deck="Fany\n${code}"`));
+  assert.match(list, /\d{1,2}\. \d{1,2}\. \d{4}<br>\d{1,2}:\d{2}/);
+  const open = await (await fetch(`${url}/replay-data?id=${gameId}`)).json();
+  assert.equal(open.find(x => x.event === 'game_start').playerA.deck, undefined);
+});
+
 test('bez klíče nebo se špatným klíčem správa nejde', async () => {
   const url = `http://127.0.0.1:${port}`;
   assert.equal((await fetch(url + '/')).headers.get('set-cookie'), null);
