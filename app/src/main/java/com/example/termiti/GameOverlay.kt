@@ -553,7 +553,7 @@ fun LostCardsOverlay(lostCards: List<CardHistoryEntry>, onDismiss: () -> Unit) {
                         // lišta pod kartami ukáže, že řada pokračuje mimo panel
                         .moreArrows(scroll).horizontalScrollRail(scroll)
                         .horizontalScroll(scroll)
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     lostCards.forEach { entry ->

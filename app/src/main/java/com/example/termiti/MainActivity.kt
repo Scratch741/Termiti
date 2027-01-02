@@ -523,7 +523,7 @@ class MainActivity : ComponentActivity() {
                     }
                     LaunchedEffect(FriendsLink.room) { if (FriendsLink.room != null) screen = Screen.ONLINE_MP }
                     if (friendsDemo > 0) {
-                        remember { FriendsLink.demo(withInvite = friendsDemo == 2, withBubbles = friendsDemo == 4); true }
+                        remember { FriendsLink.demo(withInvite = friendsDemo == 2, withBubbles = friendsDemo == 4, withChat = friendsDemo == 5); true }
                         if (friendsDemo < 3) FriendsScreen {}   // 3 = jen odznaky v menu, 4 = bubliny se zprávami
                     }
                     // Balíček jde změnit přímo ve výzvě; v Multiplayeru platí ten, který je vybraný v síni

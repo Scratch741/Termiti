@@ -122,7 +122,7 @@
     "logAuraHex": "%s: %s Attack −%d, Stone −%d",
     "logAuraWatch": "%s: %s Attack −%d",
     "logAuraForeman": "%s: %s BUILD card costs %d less",
-    "logAuraCripple": "%s: %s reduces damage dealt this turn by %d",
+    "logAuraCripple": "%s: %s – attacks deal %d less damage this turn",
     "logAuraWeb": "%s: %s can play only 1 card this turn",
     "decisionWarTitle": "WAR COUNCIL",
     "decisionCastCurse": "Choose a curse to **cast** on the opponent",
@@ -1848,7 +1848,7 @@
     },
     "163": {
       "name": "Crippling Curse",
-      "desc": "**Curse (2):** damage dealt is reduced by 3."
+      "desc": "**Curse (2):** attacks deal 3 less damage."
     },
     "164": {
       "name": "War Council",
@@ -1984,7 +1984,7 @@
     },
     "197": {
       "name": "Muddy Road",
-      "desc": "Walls +6. **Curse (2):** damage dealt is reduced by 2."
+      "desc": "Walls +6. **Curse (2):** attacks deal 2 less damage."
     },
     "198": {
       "name": "Giant Spider",
@@ -2000,11 +2000,15 @@
     },
     "201": {
       "name": "Pied Piper",
-      "desc": "**Decision:** blow up the Infested Rats in the opponent's hand and deck (each: castle −4, walls −4), or shuffle in 5 more."
+      "desc": "Shuffles **4× Infested Rat** into the opponent's deck and **Rat Explosion** into yours."
+    },
+    "202": {
+      "name": "Rat Explosion",
+      "desc": "Infested Rats in the opponent's hand and deck explode. For each: castle −4, walls −4."
     },
     "B01": { "name": "Ring of Fire", "desc": "Wall +9.\n**Aura (2):** attack for 3." },
     "B02": { "name": "Shinta and Zage", "desc": "Attack for 6. Attack for 6.\n**Curse (2):** castle −2." },
-    "B03": { "name": "Shadow Dimension", "desc": "Add 2 Skeletons to your hand.\n**Curse (2):** damage dealt is reduced by 4." },
+    "B03": { "name": "Shadow Dimension", "desc": "Add 2 Skeletons to your hand.\n**Curse (2):** attacks deal 4 less damage." },
     "B04": { "name": "No Entry for the Living", "desc": "Destroy 1 random card in the opponent's hand.\n**Curse (1):** only 1 card per turn." },
     "B05": { "name": "Nowhere to Run", "desc": "Attack for 15.\n**Curse (1):** only 1 card per turn." },
     "B06": { "name": "Blood Seal", "desc": "Steal 4 castle.\n**Curse (3):** steals 3 castle." },
@@ -2014,13 +2018,13 @@
     "B10": { "name": "Avenge Me, Brother", "desc": "Attack for 9. If you have <25 castle, damage castle −9." },
     "B11": { "name": "The Black Hand", "desc": "Damage castle −8.\n**Curse (3):** castle −3." },
     "B12": { "name": "Rise, Brothers", "desc": "Add the Ghost of Deathhand and the Ghost of Blackhand to your hand. Put a random curse on the opponent." },
-    "B13": { "name": "Four Acolytes", "desc": "Castle +5. Damage castle −5. Put a random curse on the opponent.\n**Curse (2):** damage dealt is reduced by 3." },
+    "B13": { "name": "Four Acolytes", "desc": "Castle +5. Damage castle −5. Put a random curse on the opponent.\n**Curse (2):** attacks deal 3 less damage." },
     "B14": { "name": "Drained Soul", "desc": "Steal 1 random card from the opponent's hand. Steal 4 castle." },
     "B15": { "name": "Ash'tor in'ferno", "desc": "Damage castle −11. Steal 2 of each resource." },
     "B16": { "name": "Absolute Power", "desc": "Your castle −6. Magic, attack and stone mine +1.\n**Aura (2):** damage +3." },
     "B17": { "name": "Ghost of Deathhand", "desc": "Steal 4 castle.\n[Combo]" },
     "B20": {"name": "From Another Dimension", "desc": "Deals 11 damage.\nSteals 1 card from the opponent's hand."},
-    "B19": {"name": "Angry Astaroth", "desc": "Deals 9 damage. If your castle is <25, castle +12.\n**Curse (2):** damage dealt is reduced by 3."},
+    "B19": {"name": "Angry Astaroth", "desc": "Deals 9 damage. If your castle is <25, castle +12.\n**Curse (2):** attacks deal 3 less damage."},
     "B18": { "name": "Ghost of Blackhand", "desc": "Damage castle −6.\n[Combo]" }
   },
   "abilities": {

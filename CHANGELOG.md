@@ -29,12 +29,18 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 - Nahlášení rozhovoru: hráč vybere důvod (urážky, vyhrožování, obtěžování, spam, podvod, jiný) a správce ho vidí u nahlášení.
 - Přátelé: můžeš se ukazovat jako **Online**, **Nerušit** (bez výzev a vyskakujících zpráv) nebo **Offline**.
 - Web správce: stránka hráče (klepnutí na jméno) se statistikami, balíčky, zápasy, bany, nahlášeními a přáteli. Skončené bany a vyřízená nahlášení zůstávají v historii.
-- Web serveru: nejvýš 60 stránek za minutu z jedné adresy a hotové veřejné stránky se 30 s drží v paměti, aby server nezahltil jeden člověk.
+- Web: nová úvodní stránka s představením hry a **katalog 255 karet** (`/cards`) s hledáním a filtry podle suroviny a vzácnosti.
+- Web serveru: nejvýš 120 stránek za minutu z jedné adresy a hotové veřejné stránky se 30 s drží v paměti, aby server nezahltil jeden člověk.
 - Nevhodná přezdívka: správce hráče přejmenuje na náhodné jméno, hráč dostane varování a může si vybrat jinou. K původní se vrátit nemůže.
 
 ### Změněno
 - Šablona Krysy a mor: místo Magie má Krysaře.
-- Krysař stojí 6 chaosu místo 8. Krysy v soupeřově balíčku vybuchují jedna po druhé (bez krys se nic neukáže) a smečka běží do hradu, jen když mu zvolíš zamíchat 5 dalších.
+- **Krysař** stojí 5 chaosu místo 8 a funguje jinak: soupeři zamíchá 4 krysy a tobě novou kartu **Výbuch krys** (2 chaosu), která je později odpálí, jednu po druhé.
+- Ochromení, Rozbahněná cesta a karty bossů se stejnou kletbou mají srozumitelnější text: „útoky způsobují o 3 menší poškození“.
+
+### Opraveno
+- Chat: zprávy mají malovaný podklad bez rámečku, zprávy po sobě drží u sebe a pozadí okna se při otevření klávesnice nehýbe.
+- Okno rozhodnutí a okno ztracených karet: záře kolem karet už není po stranách uříznutá.
 
 ## [0.12.13] – 2027-01-01
 

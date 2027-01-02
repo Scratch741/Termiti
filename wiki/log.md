@@ -4293,3 +4293,32 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 ## [2027-01-02] server | Limit webu a stránky z paměti
 - `httpAllowed`: 300 bodů/min z jedné IP (soubor 1, stránka 5; `HTTP_PER_IP`), jinak 429. `/` a `/season` se pro veřejnost drží 30 s v paměti (`cachedPage`). Spojení hry (WebSocket) mají vlastní limity a tenhle na ně neplatí.
 - Skutečný DDoS z mnoha adres to nezastaví; návrh: vlastní doména + Cloudflare + nová IP před veřejným vydáním.
+
+## [2027-01-02] fix | Záře karet v okně rozhodnutí
+- `DecisionOverlay`, `GameOverlay` (ztracené karty): vnitřní odsazení 14 dp v rolovací řadě, `horizontalScroll` ořezával záři po stranách.
+
+## [2027-01-02] ui | Bubliny v chatu a klávesnice
+- `ChatScreen`: zprávy na `bronzeStrip` (moje) a kameni s `forgedEdge` (přítel) místo zaoblených ploch s linkou. Panel drží výšku, nad klávesnici se zvedá jen obsah – kámen v `obsidianSurface` závisí na výšce a při změně se posouval.
+- Nakonec bez rámečků: `Modifier.paintedStroke` (ForgedUi) = tah malby, který se od pisatele ztrácí do kamene; zprávy téže osoby do 5 minut drží u sebe a čas je jen pod poslední (`sameBreath`). Ukázka: `--ei friendsDemo 5`.
+
+## [2027-01-02] server | Nová úvodní stránka a katalog karet
+- Návrh Astra 6.3, zapojení a úpravy Claude. `server/game/WebPages.js`: `buildHome` (představení hry, tři karty, žebříčky) a `buildCards` (`/karty`, hledání a filtry, funguje i bez JS). Styl v `Web.js`.
+- `card_data.json` má navíc `desc` (z cs.json) a `hidden` (karty bossů a zamíchané karty – na webu nejsou, prozradily by kampaň). Katalog má 255 karet.
+- Obrázky 300×300 `server/web/art_*.webp` (2,7 MB) dělá `tools/web_art.py`; spouštět po nových artech za `regen_card_data.js`. Limit webu 300 → 600 bodů za minutu, katalog sám načte asi 260.
+
+## [2027-01-02] balance | Krysař: měření variant ceny a počtu krys
+- Balíček Krysy a mor, 40 452 her, rychlá síť. Běžně: 6/5 27,9 %, 5/5 26,6 %, 5/4 27,2 %, 4/4 28,1 %, Magie místo něj 27,2 % (±1,5). Ve startovní ruce: 6/5 25,5, 5/5 25,9, 5/4 25,7, 4/4 26,9, Magie 29,0. Cena ani počet krys sílu průkazně nemění, karta je slabší než obyčejná Magie.
+
+## [2027-01-02] card | Krysař přepracován, nová karta Výbuch krys (202)
+- Návrh Astry, schválil uživatel: Krysař za 5 zamíchá 5 krys soupeři a **Výbuch krys** (2 chaos, jen vložená karta, `ExplodeCards`) hráči. Volba při zahrání zrušena, obrázek `art_krysar_zamichat` smazán.
+- Měření (31 291 her, rychlá síť, ±1,8): Krysy a mor 26,6 % → 36,2 %; výbuch za 0: 36,3, za 3: 34,6, dva výbuchy za 2: 36,5. Výbuch padne v 24 % her kolem 19. tahu, průměrně 8 krys.
+- Sítě `hry935`/`kritik935` rozšířeny (202 podle 133) bez učení.
+
+## [2027-01-02] text | Kletba snižující útok
+- Karty 163, 197, B03, B13, B19 a záznam boje: „útoky způsobují o X menší poškození“ místo „sníží způsobené poškození o X“ (matoucí podle testera).
+
+## [2027-01-02] server | Adresy webu anglicky
+- `/cards`, kotvy `#leaderboard`, `#card-<id>`; po akci správce je v adrese jen kód (`?ok=unban`), český text drží server minutu (`flash` v `server.js`). Nová sezóna se potvrzuje `NEW SEASON`.
+
+## [2027-01-02] balance | Krysař míchá 4 krysy místo 5
+- Přání uživatele. Měření (27 929 her, ±1,4): Krysy a mor 5 krys 34,3 %, 4 krysy 32,3 %, 3 krysy 30,6 %; s Krysařem ve startovní ruce 38,1 / 32,1 / 27,6 %. Výbuch při 4 krysách odpálí průměrně 7.

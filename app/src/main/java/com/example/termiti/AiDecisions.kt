@@ -302,9 +302,6 @@ private fun resName(t: ResourceType, ls: AppStrings) = when (t) {
 /** Arty voleb Válečné rady "164" v pořadí voleb: útok, hradby, surovina útok. */
 private val WAR_COUNCIL_ARTS = listOf(R.drawable.art_rada_utok, R.drawable.art_rada_hradby, R.drawable.art_rada_zbrane)
 
-/** Arty voleb Krysaře "201": výbuch, zamíchání. */
-private val PIPER_ARTS = listOf(R.drawable.art_krysar_vybuch, R.drawable.art_krysar_zamichat)
-
 /** Nadpis nabídky: Válečná rada má vlastní, ostatní karty své jméno. */
 internal fun effectOptionTitle(src: Card?, ls: AppStrings): String = if (src == null || src.baseId == "164") ls.decisionWarTitle else src.displayName.uppercase()
 
@@ -324,7 +321,7 @@ fun effectOptionCards(fx: CardEffect.DecisionChooseEffect, allCards: List<Card>,
         } ?: src ?: return@mapIndexedNotNull null
         val text = effectOptionText(effs, ls, explodes)
         val res = first as? CardEffect.AddResource
-        val own = when (src?.baseId) { "164" -> WAR_COUNCIL_ARTS.getOrNull(i); "201" -> PIPER_ARTS.getOrNull(i); else -> null }
+        val own = if (src?.baseId == "164") WAR_COUNCIL_ARTS.getOrNull(i) else null
         tmpl.copy(id = "__eff_$i", name = when (first) { is CardEffect.ExplodeCards -> ls.effExplodeName; is CardEffect.AddToOpponentDeck -> ls.effShuffleName; else -> text.removeSuffix(".") }, description = text, localizationId = "__eff_$i",
             cost = 0, costModifier = 0, isCombo = false, effects = effs, discardEffects = emptyList(), isPlaceholder = true,
             costType = res?.type ?: tmpl.costType,

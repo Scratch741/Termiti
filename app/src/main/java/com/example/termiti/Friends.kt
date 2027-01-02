@@ -96,6 +96,7 @@ object FriendsLink {
     var chatAccepted by mutableStateOf(0); private set
     var chatSending = ""; private set
     val unread get() = if (chatOn) friends.sumOf { it.unread } else 0
+    private var demoChat: List<ChatMessage>? = null   // jen ukázka vzhledu
     private var chatWith = 0
     /** Hráč je v zápase nebo v síni soubojů: bubliny jen podle nastavení, výzvy z rozhovoru nejdou. */
     var inMatch by mutableStateOf(false); private set
@@ -123,7 +124,7 @@ object FriendsLink {
         bubbles = (bubbles + ChatBubble(++bubbleId, code, f?.name ?: "#$code", f?.avatar ?: "player_icon_1", text)).takeLast(BUBBLES)
     }
 
-    fun openChat(code: Int) { chatWith = code; chat = null; say("CHAT_OPEN", "code" to code) }
+    fun openChat(code: Int) { chatWith = code; chat = demoChat; say("CHAT_OPEN", "code" to code) }
     fun closeChat() { chatWith = 0; chat = null }
     fun agreeChatRules() { say("CHAT_RULES") }
     /** [reason] = kód důvodu, který zná server (Chat.js, REASONS). */
@@ -362,7 +363,7 @@ object FriendsLink {
     private fun JSONObject.message() = ChatMessage(optInt("n"), optBoolean("mine"), optLong("at"), optString("text"), optString("raw").ifEmpty { optString("text") })
 
     /** Ukázka pro kontrolu vzhledu v testovacím sestavení (friendsDemo). */
-    internal fun demo(withInvite: Boolean, withBubbles: Boolean = false) {
+    internal fun demo(withInvite: Boolean, withBubbles: Boolean = false, withChat: Boolean = false) {
         fun f(c: Int, n: String, a: Int, l: Int, st: FriendStatus, days: Int) = Friend(c, n, "player_icon_$a", l, st, System.currentTimeMillis() - days * 86_400_000L)
         gen++; connected = true; myCode = 4821
         friends = listOf(f(2194, "Tynulina", 3, 14, FriendStatus.ONLINE, 0), f(6630, "TabScr", 12, 9, FriendStatus.PLAYING, 0), f(9017, "Naha", 5, 3, FriendStatus.OFFLINE, 2),
@@ -371,6 +372,13 @@ object FriendsLink {
         if (withBubbles) {
             bubble(2194, "Ahoj, dáme večer partii?"); bubble(3358, "Konečně jsem porazil Ocelového strážce, ale stálo mě to skoro celý balíček a dvě hodiny života.")
             bubble(2194, "Jsem tu do deseti.")
+        }
+        if (withChat) {
+            var at = System.currentTimeMillis() - 3_600_000L; var n = 0
+            fun m(mine: Boolean, text: String, gap: Long = 20_000L) = ChatMessage(++n, mine, run { at += gap; at }, text)
+            chatRules = true; talkTo = 2194
+            demoChat = listOf(m(false, "Ahoj!"), m(false, "Dáme večer partii?"), m(true, "Jo, tak v osm.", 400_000L), m(true, "Ale vezmi si jiný balíček než minule, na ty krysy už se nemůžu ani podívat. Nebo aspoň beze zbraní v první pětce."),
+                m(false, "Ok", 500_000L), m(false, "Zkouším teď Poslední svého rodu. Je pomalý, ale když se dostane do pozdní hry, tak ho skoro nejde zastavit."), m(true, "Uvidíme.", 700_000L))
         }
         if (withInvite) incoming = MatchInvite("x", friends[0], false, SystemClock.elapsedRealtime() + 30_000)
     }

@@ -6080,29 +6080,19 @@
   {
     "id": "201",
     "name": "Krysař",
-    "cost": 6,
+    "cost": 5,
     "costType": "CHAOS",
     "isCombo": false,
     "effects": [
       {
-        "type": "DecisionChooseEffect",
-        "options": [
-          [
-            {
-              "type": "ExplodeCards",
-              "cardId": "134",
-              "castle": 4,
-              "wall": 4
-            }
-          ],
-          [
-            {
-              "type": "AddToOpponentDeck",
-              "cardId": "134",
-              "count": 5
-            }
-          ]
-        ]
+        "type": "AddToOpponentDeck",
+        "cardId": "134",
+        "count": 4
+      },
+      {
+        "type": "AddCardsToDeck",
+        "cardId": "202",
+        "count": 1
       }
     ],
     "rarity": "LEGENDARY",
@@ -6111,6 +6101,27 @@
     "isPlaceholder": false,
     "discardEffects": [],
     "baseId": "201"
+  },
+  {
+    "id": "202",
+    "name": "Výbuch krys",
+    "cost": 2,
+    "costType": "CHAOS",
+    "isCombo": false,
+    "effects": [
+      {
+        "type": "ExplodeCards",
+        "cardId": "134",
+        "castle": 4,
+        "wall": 4
+      }
+    ],
+    "rarity": "LEGENDARY",
+    "maxCopies": 0,
+    "isXCost": false,
+    "isPlaceholder": true,
+    "discardEffects": [],
+    "baseId": "202"
   },
   {
     "id": "175",

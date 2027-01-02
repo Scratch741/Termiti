@@ -132,7 +132,7 @@ fun DecisionOverlay(
                     // ── Výběr karet – kliknutím se vybere; při přeplnění scrollovatelné ──
                     val scroll = rememberScrollState()
                     Row(
-                        modifier              = Modifier.moreArrows(scroll).horizontalScroll(scroll),
+                        modifier              = Modifier.moreArrows(scroll).horizontalScroll(scroll).padding(horizontal = 14.dp),   // rolování ořezává do stran, záře karet potřebuje místo
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         decision.options.forEach { card ->

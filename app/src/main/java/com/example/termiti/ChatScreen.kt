@@ -7,10 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.border
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,7 +35,7 @@ data class ChatMessage(val n: Int, val mine: Boolean, val at: Long, val text: St
 
 internal const val CHAT_MAX = 200
 
-/** Rozhovor s přítelem. Panel se zmenší nad klávesnici, takže psaný text i poslední zprávy jsou vidět. */
+/** Rozhovor s přítelem. Panel drží velikost (kámen by se pod textem posouval), nad klávesnici se zvedne jen obsah. */
 @Composable
 internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit) {
     val s = LocalStrings.current
@@ -60,7 +57,8 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
             val below = ((LocalScreenSize.current?.height ?: maxHeight) - maxHeight) / 2
             val ime   = (with(density) { WindowInsets.ime.getBottom(density).toDp() } - below).coerceAtLeast(0.dp)
             Column(
-                Modifier.align(Alignment.TopCenter).padding(top = 8.dp).width(660.dp).height(maxHeight - ime - 16.dp).forgedPanel(alpha = 0.97f).padding(horizontal = 18.dp, vertical = 12.dp),
+                Modifier.align(Alignment.TopCenter).padding(top = 8.dp).width(660.dp).height(maxHeight - 16.dp).forgedPanel(alpha = 0.97f)
+                    .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = maxOf(12.dp, ime)),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -82,8 +80,11 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
                     else {
                         val state = rememberLazyListState()
                         LaunchedEffect(list.last().n) { state.animateScrollToItem(0) }
-                        LazyColumn(Modifier.fillMaxSize(), state = state, reverseLayout = true, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)) {
-                            items(list.asReversed(), key = { it.n }) { Bubble(it) }
+                        LazyColumn(Modifier.fillMaxSize(), state = state, reverseLayout = true, verticalArrangement = Arrangement.Bottom) {
+                            items(list.size, key = { list[list.lastIndex - it].n }) { i ->
+                                val at = list.lastIndex - i
+                                Bubble(list[at], last = !sameBreath(list[at], list.getOrNull(at + 1)))
+                            }
                         }
                     }
                 }
@@ -129,17 +130,19 @@ internal fun ChatScreen(friend: Friend, onInvite: () -> Unit, onBack: () -> Unit
 @Composable
 private fun ChatNote(text: String) = Text(text, style = obsLabelStyle(13.sp, ObsTextMuted).copy(textAlign = TextAlign.Center))
 
-/** Moje zprávy vpravo v bronzu, přítelovy vlevo; pod textem čas. */
+/** Patří další zpráva k téže promluvě? Stejný pisatel do pěti minut: drží u sebe a čas je jen pod poslední. */
+internal fun sameBreath(m: ChatMessage, next: ChatMessage?) = next != null && next.mine == m.mine && next.at - m.at < 300_000
+
+/** Zpráva bez rámečku: malba, která se směrem od pisatele ztrácí v kameni okna. Moje vpravo v bronzu, přítelova vlevo v tmavém. */
 @Composable
-private fun Bubble(m: ChatMessage) = Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
-    val shape = RoundedCornerShape(10.dp, 10.dp, if (m.mine) 2.dp else 10.dp, if (m.mine) 10.dp else 2.dp)
+private fun Bubble(m: ChatMessage, last: Boolean) = Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
     Column(
-        Modifier.widthIn(max = 440.dp).background(if (m.mine) Color(0xFF3A2A18) else Color(0xFF1E1C22), shape).border(1.dp, Bronze.copy(alpha = if (m.mine) 0.7f else 0.35f), shape)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.padding(bottom = if (last) 10.dp else 2.dp).widthIn(max = 460.dp).paintedStroke(m.mine)
+            .padding(start = if (m.mine) 44.dp else 12.dp, end = if (m.mine) 12.dp else 44.dp, top = 5.dp, bottom = 5.dp),
         horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start
     ) {
         Text(m.shown(), color = TextPrimary, fontSize = 13.5.sp, lineHeight = 18.sp)
-        Text(chatTime(m.at, System.currentTimeMillis()), color = ObsTextMuted, fontSize = 9.5.sp, lineHeight = 12.sp)
+        if (last) Text(chatTime(m.at, System.currentTimeMillis()), color = ObsTextMuted, fontSize = 9.5.sp, lineHeight = 12.sp)
     }
 }
 

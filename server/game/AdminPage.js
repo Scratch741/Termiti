@@ -88,7 +88,7 @@ ${slab(`Sezóna ${d.season.current}`, `
   <p class="muted">Uzavřením se konečný žebříček uloží do archivu a všem hráčům se vynuluje rating a statistiky. Jména zůstanou a uloží se záloha.</p>
   <form class="row" method="post" action="/admin/action" onsubmit="return confirm('Uzavřít sezónu ${d.season.current} a vynulovat všechny ratingy?')">
     <input type="hidden" name="action" value="season">
-    Napiš NOVÁ SEZÓNA: <input name="confirm" size="14" aria-label="Potvrzení"> <button class="danger">Začít sezónu ${d.season.current + 1}</button></form>`)}
+    Pro potvrzení napiš <b>NEW SEASON</b>: <input name="confirm" size="14" aria-label="Potvrzení"> <button class="danger">Začít sezónu ${d.season.current + 1}</button></form>`)}
 </div>` });
 }
 

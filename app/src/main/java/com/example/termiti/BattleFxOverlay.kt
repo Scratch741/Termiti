@@ -258,7 +258,6 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
     private val minePrev = IntArray(8)
     /** Počet karet v ruce: hráč, soupeř (minulé složení). */
     private val handPrev = IntArray(2)
-    private val deckPrev = IntArray(2)
     private val mineHold = IntArray(8) { -1 }
     private var mineTick by mutableIntStateOf(0)
     private fun releaseMine(byPlayer: Boolean, i: Int) { val k = (if (byPlayer) 0 else 4) + i; if (mineHold[k] >= 0) { mineHold[k] = -1; mineTick++ } }
@@ -300,26 +299,20 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         choice = Choice(byPlayer, base, e.options.map { resIdx(it.type) to it.amount }, e.drain)
     }
     /** Válečná rada čeká na výběr: životy a útok hrajícího (po zaplacení) před výběrem. */
-    private class War(val card: Card, val byPlayer: Boolean, val from: IntArray, val attackBase: Int, val avail: IntArray, val oppDeck: Int)
+    private class War(val card: Card, val byPlayer: Boolean, val from: IntArray, val attackBase: Int, val avail: IntArray)
     private var war: War? = null
     private fun watchWar(card: Card, byPlayer: Boolean) {
-        war = null   // nevyužitá nabídka (Krysař bez krys k odpálení) nesmí čekat na další kartu
-        if (card.fxId != "164" && card.fxId != "201") return
+        war = null   // nevyužitá nabídka nesmí čekat na další kartu
+        if (card.fxId != "164") return
         val me = if (byPlayer) 0 else 4
         val atk = resPrev[me + 1] - (if (!card.isXCost && card.costType == ResourceType.ATTACK) card.effectiveCost else 0)
-        war = War(card, byPlayer, actual.copyOf(), atk, resPrev.copyOfRange(if (byPlayer) 4 else 0, if (byPlayer) 8 else 4), deckPrev[if (byPlayer) 1 else 0])
+        war = War(card, byPlayer, actual.copyOf(), atk, resPrev.copyOfRange(if (byPlayer) 4 else 0, if (byPlayer) 8 else 4))
     }
-    /** Podle změny po výběru pustí efekt zvolené možnosti: útok na soupeře, hradby, nebo surovina útoku; Krysař výbuch, nebo krysy. */
+    /** Podle změny po výběru pustí efekt zvolené možnosti: útok na soupeře, hradby, nebo surovina útoku. */
     private fun checkWar(res: IntArray) {
         val w = war ?: return
         val me = if (w.byPlayer) 0 else 2; val opp = 2 - me
-        val piper = w.card.fxId == "201"
-        val lost = w.from[opp] - actual[opp]
-        val i = if (piper) when {
-            res[if (w.byPlayer) 21 else 20] > w.oppDeck -> 1   // soupeři přibyly karty v balíčku
-            lost > 0 && lost % 4 == 0                   -> 0   // výbuch krys (−4 hrad za každou), ne jiná ztráta
-            else -> return
-        } else when {
+        val i = when {
             w.from[opp] + w.from[opp + 1] > actual[opp] + actual[opp + 1] -> 0
             actual[me + 1] > w.from[me + 1]                                -> 1
             res[(if (w.byPlayer) 0 else 4) + 1] - w.attackBase >= 5        -> 2
@@ -327,7 +320,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         }
         war = null
         for (x in holds) if (x.to == null) x.to = w.from.copyOf()   // ztráta patří výběru, ne efektu zahrání (jinak by se počítala dvakrát)
-        val h = Hold(if (piper) (if (i == 0) PIPER_BOOM_FX else PIPER_RATS_FX) else WAR_COUNCIL_FX[i], w.card, CardAction.PLAYED, w.byPlayer, w.from, w.avail)
+        val h = Hold(WAR_COUNCIL_FX[i], w.card, CardAction.PLAYED, w.byPlayer, w.from, w.avail)
         holds.add(h); fresh.add(h); seq++
         if (w.byPlayer) enqueue(h.ticket)
         BattleFxClock.busyFor(FX_LEAD_MS + FX_HP_WAIT_MS + 100)
@@ -478,7 +471,6 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         clonePrev[0] = res[8]; clonePrev[1] = res[9]
         res.copyInto(minePrev, 0, 10, 18)
         res.copyInto(handPrev, 0, 18, 20)
-        res.copyInto(deckPrev, 0, 20, 22)
         return IntArray(4) { i ->
             var v = actual[i].toDouble()
             for (a in auraHolds) v += a.from[i] - a.to[i]

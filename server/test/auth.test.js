@@ -394,11 +394,18 @@ test('za šifrovací bránou se limity počítají na adresu hráče, ne na brá
   assert.equal(await get('203.0.113.6'), 200);
 });
 
+test('katalog karet ukazuje karty do balíčku, karty bossů ne', async () => {
+  const r = await fetch(`http://127.0.0.1:${port}/cards`, { headers: { 'X-Forwarded-For': '203.0.113.60' } }), html = await r.text();
+  assert.equal(r.status, 200);
+  assert.ok(html.includes('id="card-201"') && html.includes('id="card-003"'));
+  assert.ok(!/id="card-B\d\d"|id="card-134"/.test(html));
+});
+
 test('web má limit požadavků na adresu a hlavní stránka jde z paměti', async () => {
   const get = (path, ip) => fetch(`http://127.0.0.1:${port}${path}`, { headers: { 'X-Forwarded-For': ip } });
   const codes = [];
-  for (let i = 0; i < 61; i++) codes.push((await get('/', '203.0.113.50')).status);
-  assert.deepEqual([codes.filter(c => c === 200).length, codes.at(-1)], [60, 429]);
+  for (let i = 0; i < 121; i++) codes.push((await get('/', '203.0.113.50')).status);
+  assert.deepEqual([codes.filter(c => c === 200).length, codes.at(-1)], [120, 429]);
   assert.equal((await get('/', '203.0.113.51')).status, 200);            // jiná adresa jede dál
   assert.equal((await get('/time', '203.0.113.50')).status, 429);
   const pub = await (await get('/', '203.0.113.52')).text(), adm = await (await get('/?key=k', '203.0.113.52')).text();

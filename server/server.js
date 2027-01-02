@@ -74,6 +74,7 @@ const chat = require('./game/Chat');
 const { buildAdminHtml, buildPlayerHtml, buildSeasonHtml } = require('./game/AdminPage');
 const { buildPrivacyHtml } = require('./game/Privacy');
 const { esc, page, slab, ranking } = require('./game/Web');
+const { buildHome, buildCards } = require('./game/WebPages');
 
 // Smaž staré logy při startu + jednou denně
 cleanupOldLogs();
@@ -129,7 +130,7 @@ const leaderboardHits  = new Map();    // ip → časy dotazů
 const leaderboardCache = new Map();    // 'mode:limit' → { at, body }
 
 // Celý web z jedné adresy: soubor (obrázek, písmo) stojí 1 bod, stránka skládaná serverem 5.
-const HTTP_PER_IP  = Number(process.env.HTTP_PER_IP) || 300;   // bodů za minutu
+const HTTP_PER_IP  = Number(process.env.HTTP_PER_IP) || 600;   // bodů za minutu (celý katalog karet = asi 260)
 const PAGE_CACHE_MS = 30 * 1000;       // hotová veřejná stránka platí 30 s
 const httpHits = new Map();            // ip → body v téhle minutě
 setInterval(() => httpHits.clear(), 60_000).unref();
@@ -300,7 +301,7 @@ function handleHttp(req, res) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     res.end(buildAdminHtml({
-      q: url.searchParams.get('q'), ok: url.searchParams.get('ok'), err: url.searchParams.get('err'),
+      q: url.searchParams.get('q'), ...flashOf(url),
       players: ratingSystem.listPlayers(), old: ratingSystem.oldIds().length, online, bans: adminStore.listBans(), findBan: adminStore.findBan,
       maintenance, closeAt: maintenanceCloseAt(), queueClosed: queueClosed(), closeMin: MAINTENANCE_CLOSE_MIN,
       season: adminStore.currentSeason(), seasons: adminStore.listSeasons(),
@@ -318,7 +319,7 @@ function handleHttp(req, res) {
     if (!id) { res.writeHead(303, { Location: '/admin?' + new URLSearchParams({ err: 'Hráč s tímhle kódem neexistuje.' }) }); res.end(); return; }
     const code = playerBook.codeOf(id);
     res.end(buildPlayerHtml({
-      ok: url.searchParams.get('ok'), err: url.searchParams.get('err'),
+      ...flashOf(url),
       id, code, info: playerBook.infoOf(id), since: playerBook.sinceOf(id), status: statusOf(id), show: playerBook.showOf(id),
       stats: ratingSystem.getStats(id)?.modes,
       seasons: adminStore.listSeasons().flatMap(n => Object.entries(adminStore.readSeason(n)?.leaderboards || {}).flatMap(([mode, list]) => list.filter(p => p.code === code).map(p => ({ ...p, season: n, mode })))).reverse(),
@@ -336,10 +337,11 @@ function handleHttp(req, res) {
     req.on('data', c => { body += c; if (body.length > 8192) req.destroy(); });
     req.on('end', () => {
       const f = new URLSearchParams(body);
-      let ok = '', err = '';
-      try { ok = adminAction(f); } catch (e) { err = e.message; }
+      let result = 'ok';
+      try { flash = { at: Date.now(), ok: adminAction(f) }; } catch (e) { flash = { at: Date.now(), err: e.message }; result = 'err'; }
+      const code = String(f.get('action') || '').replace(/[^a-z]/g, '').slice(0, 20) || 'unknown';
       const back = playerBook.idOfCode(f.get('back')) ? '/admin/player?code=' + playerBook.codeOf(playerBook.idOfCode(f.get('back'))) + '&' : '/admin?';
-      res.writeHead(303, { Location: back + new URLSearchParams(err ? { err } : { ok }).toString() });
+      res.writeHead(303, { Location: back + `${result}=${code}` });
       res.end();
     });
     return;
@@ -510,6 +512,13 @@ function handleHttp(req, res) {
     return;
   }
 
+  // ── GET /cards → katalog karet ─────────────────────────────────────────
+  if (path === '/cards') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(buildCards({ admin: isAdmin(req, url) }));   // hotové HTML, skládá se jen hlavička
+    return;
+  }
+
   // ── GET / → HTML stats stránka ───────────────────────────────────────────
   if (path === '/' || path === '/stats') {
     const admin  = isAdmin(req, url);
@@ -526,12 +535,12 @@ function handleHttp(req, res) {
 /** Hlavní stránka. Poslední hry (a tím jejich ID) vidí jen správce; žebříček je veřejný. */
 function buildHomeHtml(admin) {
   const recent = admin ? listReplays().slice(0, 5) : [];
-  const online = new Set([...players.values()].map(p => p.deviceId || p.id)).size;
-  const word = online === 1 ? 'hráč' : online >= 2 && online <= 4 ? 'hráči' : 'hráčů';
-  return page({ title: 'žebříček', here: '/', admin, body: `<h1>Žebříček sezóny ${adminStore.currentSeason().current}</h1>
-      <p class="status"><span class="${online ? 'on' : 'muted'}">Online ${online} ${word}</span></p>
-      <div class="cols">${ranking('Constructed', ratingSystem.getLeaderboard('normal', 50), avatarOfCode)}${ranking('Super náhodný', ratingSystem.getLeaderboard('super_random', 50), avatarOfCode)}</div>
-      ${recent.length ? slab('Poslední hry', replayTable(recent) + '<p><a href="/replays">Všechny záznamy</a></p>') : ''}` });
+  return buildHome({
+    admin, avatarOf: avatarOfCode, season: adminStore.currentSeason().current,
+    online: new Set([...players.values()].map(p => p.deviceId || p.id)).size,
+    normal: ratingSystem.getLeaderboard('normal', 50), superRandom: ratingSystem.getLeaderboard('super_random', 50),
+    extra: recent.length ? slab('Poslední hry', replayTable(recent) + '<p><a href="/replays">Všechny záznamy</a></p>') : ''
+  });
 }
 
 /** Obrázek hráče pro žebříček na webu. */
@@ -682,6 +691,13 @@ function setMaintenance(m) {
 /** Akce ze stránky /admin. Vrací text potvrzení, chybu hází. */
 const personOf = id => ({ id, name: playerBook.infoOf(id)?.name ?? '?', code: playerBook.codeOf(id) });
 const reportView = r => ({ ...r, by: personOf(r.by), who: personOf(r.who), msgs: r.msgs.map(m => ({ ...m, bad: m.from === r.who })) });
+/** Zpráva po akci správce: v adrese je jen kód (?ok=unban), český text drží server minutu. */
+let flash = { at: 0 };
+function flashOf(url) {
+  const shown = (url.searchParams.has('ok') || url.searchParams.has('err')) && Date.now() - flash.at < 60_000;
+  return shown ? { ok: flash.ok, err: flash.err } : {};
+}
+
 function adminAction(f) {
   const action = f.get('action');
   if (action === 'maint') {
@@ -742,7 +758,7 @@ function adminAction(f) {
     return `Smazáno starých účtů bez čísla: ${n}. Záloha je v datech serveru.`;
   }
   if (action === 'season') {
-    if (String(f.get('confirm') || '').trim().toUpperCase() !== 'NOVÁ SEZÓNA') throw new Error('Pro potvrzení napiš NOVÁ SEZÓNA.');
+    if (String(f.get('confirm') || '').trim().toUpperCase() !== 'NEW SEASON') throw new Error('Pro potvrzení napiš NEW SEASON.');
     const r = adminStore.startNewSeason(ratingSystem, ['normal', 'super_random']);
     leaderboardCache.clear();
     log('ADMIN', `Sezóna ${r.ended} uzavřena, začíná ${r.current}`);

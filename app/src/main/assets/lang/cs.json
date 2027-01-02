@@ -122,7 +122,7 @@
     "logAuraHex": "%s: %s útok −%d, kámen −%d",
     "logAuraWatch": "%s: %s útok −%d",
     "logAuraForeman": "%s: %s zlevní kartu STAVBA o %d",
-    "logAuraCripple": "%s: %s sníží způsobené poškození v tomto tahu o %d",
+    "logAuraCripple": "%s: %s – útoky v tomto tahu způsobují o %d menší poškození",
     "logAuraWeb": "%s: %s zahraje v tomto tahu jen 1 kartu",
     "decisionWarTitle": "VÁLEČNÁ RADA",
     "decisionCastCurse": "Vyber kletbu, kterou **sešleš** na soupeře",
@@ -1848,7 +1848,7 @@
     },
     "163": {
       "name": "Ochromení",
-      "desc": "**Kletba (2):** sníží způsobené poškození o 3."
+      "desc": "**Kletba (2):** útoky způsobují o 3 menší poškození."
     },
     "164": {
       "name": "Válečná rada",
@@ -1984,7 +1984,7 @@
     },
     "197": {
       "name": "Rozbahněná cesta",
-      "desc": "Hradby +6. **Kletba (2):** sníží způsobené poškození o 2."
+      "desc": "Hradby +6. **Kletba (2):** útoky způsobují o 2 menší poškození."
     },
     "198": {
       "name": "Obří pavouk",
@@ -2000,11 +2000,15 @@
     },
     "201": {
       "name": "Krysař",
-      "desc": "**Rozhodnutí:** nech vybuchnout Zamořené krysy v soupeřově ruce a balíčku (každá: hrad −4, hradby −4), nebo mu zamíchej 5 dalších."
+      "desc": "Zamíchá **4× Zamořená Krysa** do soupeřova balíčku a **Výbuch krys** do tvého."
+    },
+    "202": {
+      "name": "Výbuch krys",
+      "desc": "Zamořené krysy v soupeřově ruce a balíčku vybuchnou. Za každou: hrad −4, hradby −4."
     },
     "B01": { "name": "Ohnivý kruh", "desc": "Hradby +9.\n**Aura (2):** zaútočí za 3." },
     "B02": { "name": "Shinta a Zage", "desc": "Zaútočí za 6. Zaútočí za 6.\n**Kletba (2):** hrad −2." },
-    "B03": { "name": "Dimenze stínů", "desc": "Dostaneš 2 Kostlivce do ruky.\n**Kletba (2):** sníží způsobené poškození o 4." },
+    "B03": { "name": "Dimenze stínů", "desc": "Dostaneš 2 Kostlivce do ruky.\n**Kletba (2):** útoky způsobují o 4 menší poškození." },
     "B04": { "name": "Živým vstup zakázán", "desc": "Znič 1 náhodnou kartu ze soupeřovy ruky.\n**Kletba (1):** jen 1 karta za tah." },
     "B05": { "name": "Nikam neutečeš", "desc": "Zaútočí za 15.\n**Kletba (1):** jen 1 karta za tah." },
     "B06": { "name": "Krevní pečeť", "desc": "Ukradni 4 hradu.\n**Kletba (3):** ukradne 3 hradu." },
@@ -2014,13 +2018,13 @@
     "B10": { "name": "Pomsti mě, bratře", "desc": "Zaútočí za 9. Pokud máš <25 hradu, poškodí hrad −9." },
     "B11": { "name": "Černá ruka", "desc": "Poškodí hrad −8.\n**Kletba (3):** hrad −3." },
     "B12": { "name": "Povstaňte, bratři", "desc": "Dostaneš do ruky Ducha Deathhanda a Ducha Blackhanda. Sešle na soupeře náhodnou kletbu." },
-    "B13": { "name": "Čtyři akolyté", "desc": "Hrad +5. Poškodí hrad −5. Sešle na soupeře náhodnou kletbu.\n**Kletba (2):** sníží způsobené poškození o 3." },
+    "B13": { "name": "Čtyři akolyté", "desc": "Hrad +5. Poškodí hrad −5. Sešle na soupeře náhodnou kletbu.\n**Kletba (2):** útoky způsobují o 3 menší poškození." },
     "B14": { "name": "Vysátá duše", "desc": "Ukradni 1 náhodnou kartu ze soupeřovy ruky. Ukradni 4 hradu." },
     "B15": { "name": "Ash'tor in'ferno", "desc": "Poškodí hrad −11. Ukradni 2 od každého zdroje." },
     "B16": { "name": "Absolutní moc", "desc": "Vlastní hrad −6. Důl magie, útoku i kamene +1.\n**Aura (2):** poškození +3." },
     "B17": { "name": "Duch Deathhanda", "desc": "Ukradni 4 hradu.\n[Combo]" },
     "B20": {"name": "Z jiné dimenze", "desc": "Zaútočí za 11.\nUkradne soupeři 1 kartu z ruky."},
-    "B19": {"name": "Naštvaný Astaroth", "desc": "Zaútočí za 9. Pokud máš <25 hradu, hrad +12.\n**Kletba (2):** sníží způsobené poškození o 3."},
+    "B19": {"name": "Naštvaný Astaroth", "desc": "Zaútočí za 9. Pokud máš <25 hradu, hrad +12.\n**Kletba (2):** útoky způsobují o 3 menší poškození."},
     "B18": { "name": "Duch Blackhanda", "desc": "Poškodí hrad −6.\n[Combo]" }
   },
   "abilities": {

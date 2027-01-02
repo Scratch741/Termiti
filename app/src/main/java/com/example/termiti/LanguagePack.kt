@@ -229,7 +229,7 @@ data class LanguagePack(
                 "logAuraHex" to str("logAuraHex", "%s: %s útok −%d, kámen −%d"),
                 "logAuraWatch" to str("logAuraWatch", "%s: %s útok −%d"),
                 "logAuraForeman" to str("logAuraForeman", "%s: %s zlevní kartu STAVBA o %d"),
-                "logAuraCripple" to str("logAuraCripple", "%s: %s sníží způsobené poškození v tomto tahu o %d"),
+                "logAuraCripple" to str("logAuraCripple", "%s: %s – útoky v tomto tahu způsobují o %d menší poškození"),
                 "logAuraWeb" to str("logAuraWeb", "%s: %s zahraje v tomto tahu jen 1 kartu"),
                 "decisionWarTitle" to str("decisionWarTitle", "VÁLEČNÁ RADA"),
                 "decisionCastCurse" to str("decisionCastCurse", "Vyber kletbu, kterou **sešleš** na soupeře"),

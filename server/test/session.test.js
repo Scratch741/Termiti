@@ -671,28 +671,24 @@ test('Poslední svého rodu nastaví hrad i hradby na začátek, jen když v bal
   assert.equal(checkCondition({ type: 'UniqueDeck' }, createPlayerState([inst(a, 1), inst(a, 2)])), false);
 });
 
-test('Krysař: výbuch sebere krysy z ruky i balíčku a ubere za každou 4 + 4, zamíchání přidá 5', () => {
+test('Krysař zamíchá 4 krysy soupeři a Výbuch sobě; výbuch sebere krysy a ubere za každou 4 + 4', () => {
   const inst = (id, i) => ({ ...ALL_CARDS.find(c => c.id === id), id: `${id}_${i}`, baseId: id });
-  const play = (option, ward) => {
-    const { g, a } = startGame();
+  const play = (id, ward) => {
+    const { g } = startGame();
     g.currentTurn = 'A';
     const me = g.state.A, op = g.state.B;
-    me.hand = [inst('201', 1)]; me.resources.CHAOS = 8;
+    me.hand = [inst(id, 1)]; me.deck = [inst('001', 9)]; me.resources.CHAOS = 8;
     op.hand = [inst('134', 1), inst('001', 2)]; op.deck = [inst('134', 3), inst('134', 4), inst('002', 5)];
     op.castleHP = 50; op.wallHP = 10;
     if (ward) op.auras = [{ kind: 'WARD', turnsLeft: 2, amount: 0 }];
-    g.handleAction('A', 'PLAY_CARD', { cardId: '201_1' });
-    const ask = a.sent.filter(m => m.type === 'DECISION_REQUEST').pop();
-    assert.equal(ask.effectType, 'DecisionChooseEffect');
-    assert.equal(ask.options[0].explodes, 3);
-    assert.equal(ask.options[1].explodes, undefined);
-    g._resolveDecision('A', `__eff_${option}`);
-    const rats = [...op.hand, ...op.deck].filter(c => c.baseId === '134').length;
-    return [op.castleHP, op.wallHP, rats];
+    g.handleAction('A', 'PLAY_CARD', { cardId: id + '_1' });
+    const of = (p, base) => [...p.hand, ...p.deck].filter(c => c.baseId === base).length;
+    return [op.castleHP, op.wallHP, of(op, '134'), of(me, '202'), me.resources.CHAOS];
   };
-  assert.deepEqual(play(0), [38, 0, 0]);
-  assert.deepEqual(play(0, true), [50, 10, 0], 'Neprůrazná magie');
-  const [castle, wall, rats] = play(1);
-  assert.deepEqual([castle, wall], [50, 10]);
-  assert.ok(rats >= 7, 'zamíchalo se 5 krys');   // jednu krysu si soupeř mohl líznout, zůstane v ruce
+  const [castle, wall, rats, booms] = play('201');
+  assert.deepEqual([castle, wall, booms], [50, 10, 1]);
+  assert.ok(rats >= 6 && rats <= 7, 'zamíchaly se 4 krysy');   // jednu krysu si soupeř mohl líznout, zůstane v ruce
+  assert.deepEqual(play('202').slice(0, 3), [38, 0, 0]);
+  assert.deepEqual(play('202', true).slice(0, 3), [50, 10, 0], 'Neprůrazná magie');
+  assert.ok(ALL_CARDS.find(c => c.id === '202').isPlaceholder, 'do balíčku si ji hráč nedá');
 });

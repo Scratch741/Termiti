@@ -126,4 +126,4 @@ Server handles Decision via:
 - 2026-12-01: `DecisionMine` offers conversions (C35) and rolls the cost resource first.
 - 2026-12-02: `DecisionDispelAura` (Očista `"159"`): volby = aury obou stran jako karty (`auraOptionCards`), viz [[mechanics/auras]].
 - 2026-12-03: `DecisionChooseEffect` (Válečná rada `"164"`) a `DecisionDiscardCopies` (Kronikář věků `"165"`).
-- 2027-01-01: Krysař (`"201"`) = `DecisionChooseEffect`: `ExplodeCards(134, 4, 4)` / `AddToOpponentDeck(134, 5)`; the server sends the current number of rats with the option (`explodes`).
+- 2027-01-02: Krysař (`"201"`) is no longer a decision: `AddToOpponentDeck(134, 4)` + `AddCardsToDeck(202)`. `"202"` Výbuch krys (token, 2 chaos) = `ExplodeCards(134, 4, 4)`. The engine still supports `ExplodeCards` inside `DecisionChooseEffect`.

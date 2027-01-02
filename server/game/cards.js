@@ -433,7 +433,8 @@ const RAW = [
   ['198','Obří pavouk',    4,'ATTACK',0,[ap(9), cd(oCu(), ap(7))], 'EPIC', false, undefined, false, [rcc(1,false)]],
   ['199','Pavoučí síť',    2,'ATTACK',0,[ap(4), aura('WEB',2,1,true)], 'EPIC'],
   ['200','Poslední svého rodu', 8,'STONES',0,[cd(uDk(), rcw())], 'LEGENDARY'],
-  ['201','Krysař',         6,'CHAOS', 0,[dce([exc('134',4,4)], [aod('134',5)])], 'LEGENDARY'],
+  ['201','Krysař',         5,'CHAOS', 0,[aod('134',4), ad('202',1)], 'LEGENDARY'],
+  ['202','Výbuch krys',    2,'CHAOS', 0,[exc('134',4,4)],       'LEGENDARY', false, 0, true], // zamíchá jen Krysař
   ['175','Lich',           7,'MAGIC', 0,[ap(8), ad('166',3), aura('LICH',1,4)], 'LEGENDARY'],
   // Karty jen pro bosse kampaně (isPlaceholder: nejsou ve sbírce, náhodných balíčcích ani nabídkách; v souboji je hráč může ukrást či zkopírovat)
   ['B01','Ohnivý kruh',4,'STONES',0,[bw(9), aura('CAMP',2,3)], 'EPIC', false, 0, true],

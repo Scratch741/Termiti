@@ -14,6 +14,8 @@ const re = /"([0-9A-Z]{3})" to CardPres\(([\s\S]{0,400}?)R\.drawable\.(\w+)/g;
 let m;
 while ((m = re.exec(kt))) art[m[1]] = m[3];
 
+const texts = JSON.parse(fs.readFileSync(ROOT + '/app/src/main/assets/lang/cs.json', 'utf8')).cards;
+
 const out = {};
 for (const c of cards) {
   out[c.id] = {
@@ -22,6 +24,8 @@ for (const c of cards) {
     costType: c.costType,
     name:     c.name,
     art:      art[c.id] || 'art_default',
+    desc:     (texts[c.id] || {}).desc || '',          // popis pro web (/karty)
+    ...(c.maxCopies === 0 ? { hidden: true } : {}),    // karty bossů a zamíchané karty: na web nepatří
   };
 }
 const p = path.join(ROOT, 'server/game/card_data.json');

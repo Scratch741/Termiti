@@ -10,9 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -231,6 +235,29 @@ internal fun Modifier.bronzeStrip(): Modifier {
         drawImage(fill, IntOffset((fill.width - sw) / 2, fill.height / 3), IntSize(sw, sh), IntOffset.Zero, IntSize(w, h))
         drawRect(Brush.verticalGradient(listOf(Color(0x66000000), Color(0x14000000), Color(0x59000000))))
     }.forgedEdge()
+}
+
+/** Tah štětcem pod zprávou: [right] = bronzová malba od pravého kraje, jinak tmavý kámen od levého; druhý konec se rozplyne. */
+@Composable
+internal fun Modifier.paintedStroke(right: Boolean): Modifier {
+    val fill = forgedBitmap(R.drawable.mulligan_bronz)
+    return drawWithCache {
+        val w = size.width; val h = size.height
+        val fade = minOf(72.dp.toPx(), w * 0.6f) / w; val soft = minOf(3.dp.toPx() / h, 0.3f)
+        val side = if (right) Brush.horizontalGradient(0f to Color.Transparent, fade to Color.Black, endX = w)
+                   else Brush.horizontalGradient(1f - fade to Color.Black, 1f to Color.Transparent, endX = w)
+        val rows = Brush.verticalGradient(0f to Color.Transparent, soft to Color.Black, 1f - soft to Color.Black, 1f to Color.Transparent, endY = h)
+        val k = maxOf(w / fill.width, h / (fill.height / 2f), 0.3f * density)
+        val part = IntSize((w / k).roundToInt().coerceIn(1, fill.width), (h / k).roundToInt().coerceIn(1, fill.height / 2))
+        onDrawBehind {
+            drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+            if (right) {
+                drawImage(fill, IntOffset((fill.width - part.width) / 2, fill.height / 3), part, IntOffset.Zero, IntSize(w.roundToInt(), h.roundToInt()), colorFilter = ColorFilter.lighting(Color(0xFFE0B98C), Color(0xFF1C1006)))
+            } else drawRect(Color(0xC40A0807))
+            drawRect(side, blendMode = BlendMode.DstIn); drawRect(rows, blendMode = BlendMode.DstIn)
+            drawContext.canvas.restore()
+        }
+    }
 }
 
 /** Malá destička (štítek, počítadlo, jmenovka): tmavá ploška bez rámečku; [light] = nádech zapnuté položky. */
