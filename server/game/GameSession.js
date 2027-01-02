@@ -502,11 +502,18 @@ class GameSession {
       abilitiesA: this.abilities.A, abilitiesB: this.abilities.B,
       deckA:      this._loggedDecks?.A, deckB: this._loggedDecks?.B,
       mode:       this.mode,
-      winTargetA: this.winTarget.A, winTargetB: this.winTarget.B
+      winTargetA: this.winTarget.A, winTargetB: this.winTarget.B,
+      background: this.background, lookA: this._lookOf('A'), lookB: this._lookOf('B')
     });
 
     this._startTurnTimerWhenReady();  // nejdřív nastav stav časovače, pak pošli stav
     this._sendStateBoth();
+  }
+
+  /** Vzhled hráče do záznamu. Portrét zná jen MATCH_FOUND soupeře (starý klient posílá znak místo obrázku). */
+  _lookOf(side) {
+    const avatar = this.matchInfo?.[side === 'A' ? 'B' : 'A']?.opponentAvatar;
+    return { avatar: /^player_icon_\d+$/.test(avatar) ? avatar : undefined, castle: this.castleSkin[side], wall: this.wallSkin[side] };
   }
 
   // ── Turn timer ─────────────────────────────────────────────────────────────
@@ -1384,7 +1391,8 @@ class GameSession {
       this._sendError(side, 'Žádné čekající rozhodnutí.');
       return;
     }
-    this._resolveDecision(side, chosenId);
+    // jen text: objekt od upraveného klienta by výběr shodil až po zrušení odpočtu a zápas by zamrzl
+    this._resolveDecision(side, typeof chosenId === 'string' ? chosenId : null);
   }
 
   _resolveDecision(side, chosenId) {

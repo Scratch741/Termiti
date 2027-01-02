@@ -215,6 +215,10 @@ function handleHttp(req, res) {
     return;
   }
 
+  // Stránky nejdou vložit do cizího webu a prohlížeč nehádá typ souboru
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
   // CORS pro Android klienty
   res.setHeader('Access-Control-Allow-Origin', '*');
 
@@ -293,20 +297,13 @@ function handleHttp(req, res) {
     return;
   }
 
-  // ── GET /admin → stránka správy (jen správce) ──────────────────────────
-  if (path === '/admin') {
+  // ── GET /admin, /admin/reports… → záložky správy (jen správce) ──────────
+  if (ADMIN_TABS[path]) {
     if (!requireAdmin(req, res, url)) return;
-    const online = new Map();
-    for (const p of players.values()) online.set(p.deviceId || p.id, { name: p.name, deviceId: p.deviceId, gameId: p.gameId, code: playerBook.codeOf(p.deviceId) });
+    const tab = ADMIN_TABS[path];
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
-    res.end(buildAdminHtml({
-      q: url.searchParams.get('q'), ...flashOf(url),
-      players: ratingSystem.listPlayers(), old: ratingSystem.oldIds().length, online, bans: adminStore.listBans(), findBan: adminStore.findBan,
-      maintenance, closeAt: maintenanceCloseAt(), queueClosed: queueClosed(), closeMin: MAINTENANCE_CLOSE_MIN,
-      season: adminStore.currentSeason(), seasons: adminStore.listSeasons(),
-      reports: chat.listReports().map(reportView).reverse(),
-    }));
+    res.end(buildAdminHtml(tab, { ...flashOf(url), openReports: chat.listReports().length, ...adminData[tab](url) }));
     return;
   }
 
@@ -319,7 +316,7 @@ function handleHttp(req, res) {
     if (!id) { res.writeHead(303, { Location: '/admin?' + new URLSearchParams({ err: 'Hráč s tímhle kódem neexistuje.' }) }); res.end(); return; }
     const code = playerBook.codeOf(id);
     res.end(buildPlayerHtml({
-      ...flashOf(url),
+      ...flashOf(url), openReports: chat.listReports().length,
       id, code, info: playerBook.infoOf(id), since: playerBook.sinceOf(id), status: statusOf(id), show: playerBook.showOf(id),
       stats: ratingSystem.getStats(id)?.modes,
       seasons: adminStore.listSeasons().flatMap(n => Object.entries(adminStore.readSeason(n)?.leaderboards || {}).flatMap(([mode, list]) => list.filter(p => p.code === code).map(p => ({ ...p, season: n, mode })))).reverse(),
@@ -346,8 +343,12 @@ function handleHttp(req, res) {
       let result = 'ok';
       try { flash = { at: Date.now(), ok: adminAction(f) }; } catch (e) { flash = { at: Date.now(), err: e.message }; result = 'err'; }
       const code = String(f.get('action') || '').replace(/[^a-z]/g, '').slice(0, 20) || 'unknown';
-      const back = playerBook.idOfCode(f.get('back')) ? '/admin/player?code=' + playerBook.codeOf(playerBook.idOfCode(f.get('back'))) + '&' : '/admin?';
-      res.writeHead(303, { Location: back + `${result}=${code}` });
+      let to = new URL('/admin', 'http://x');
+      try { const next = new URL(f.get('next') || '/admin', to); if (ADMIN_TABS[next.pathname]) to = next; } catch (_) {}   // jen záložky správy
+      const who = playerBook.idOfCode(f.get('back'));
+      if (who) { to.pathname = '/admin/player'; to.search = '?code=' + playerBook.codeOf(who); }
+      to.searchParams.delete('ok'); to.searchParams.delete('err'); to.searchParams.set(result, code);
+      res.writeHead(303, { Location: to.pathname + to.search });
       res.end();
     });
     return;
@@ -413,7 +414,9 @@ function handleHttp(req, res) {
       return;
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(buildViewerHtml(gameId, publicReplay(events)));
+    const start = events.find(e => e.event === 'game_start'), admin = isAdmin(req), both = pick => ({ A: pick(start?.playerA), B: pick(start?.playerB) });
+    if (admin) res.setHeader('Cache-Control', 'no-store');
+    res.end(buildViewerHtml(gameId, publicReplay(events), admin ? { admin, decks: both(p => p?.deck), codes: both(p => playerBook.codeOf(p?.deviceId)) } : {}));
     return;
   }
 
@@ -467,7 +470,7 @@ function handleHttp(req, res) {
         const filename = `${type}_${ts}.json`;
         fs.writeFileSync(nodePath.join(CRASH_LOG_DIR, filename), JSON.stringify(report, null, 2), 'utf8');
         pruneCrashLogs();
-        console.log(`[crash] Uložen ${filename} — ${report.screen || '?'} / ${report.lastAction || '?'}`);
+        console.log(`[crash] Uložen ${filename} — ${JSON.stringify([report.screen, report.lastAction]).slice(0, 200)}`);
         res.setHeader('Content-Type', 'application/json');
         res.end('{"ok":true}');
       } catch (e) {
@@ -711,7 +714,55 @@ function setMaintenance(m) {
 }
 /** Akce ze stránky /admin. Vrací text potvrzení, chybu hází. */
 const personOf = id => ({ id, name: playerBook.infoOf(id)?.name ?? '?', code: playerBook.codeOf(id) });
-const reportView = r => ({ ...r, by: personOf(r.by), who: personOf(r.who), msgs: r.msgs.map(m => ({ ...m, bad: m.from === r.who })) });
+const reportView = r => ({ ...r, by: personOf(r.by), who: personOf(r.who), msgs: (r.msgs || []).map(m => ({ ...m, bad: m.from === r.who })) });
+
+// ── Data pro záložky správy (AdminPage.js) ─────────────────────────────────────
+const ADMIN_TABS = { '/admin': 'overview', '/admin/reports': 'reports', '/admin/players': 'players', '/admin/bans': 'bans', '/admin/server': 'server' };
+const maintView = () => ({ maintenance, closeAt: maintenanceCloseAt(), queueClosed: queueClosed(), closeMin: MAINTENANCE_CLOSE_MIN });
+const onlineMap = () => new Map([...players.values()].map(p => [p.deviceId || p.id, { name: p.name, deviceId: p.deviceId, gameId: p.gameId, code: playerBook.codeOf(p.deviceId) }]));
+const isBanned = id => !!adminStore.findBan(id, '');
+/** Nahlášení s tím, co je o obou hráčích známo. */
+function reportCase(r) {
+  const on = chat.reportsOf(r.who).filter(x => x.who === r.who), info = id => playerBook.infoOf(id) || {};
+  const v = reportView(r);
+  return { ...v,
+    by: { ...v.by, avatar: info(r.by).avatar, reportsMade: new Set(chat.reportsOf(r.by).filter(x => x.by === r.by).map(x => x.who)).size },
+    who: { ...v.who, avatar: info(r.who).avatar, level: info(r.who).level, reports: on.length, reporters: new Set(on.map(x => x.by)).size,
+      bans: adminStore.bansOf(r.who).length, warns: playerBook.warnsOf(r.who).length, banned: isBanned(r.who) } };
+}
+function crashSummary() {
+  try {
+    const stamp = f => f.slice(f.indexOf('_') + 1), files = fs.readdirSync(CRASH_LOG_DIR).filter(f => f.startsWith('crash_') && f.endsWith('.json')).sort();
+    const from = new Date(Date.now() - 7 * 86_400_000).toISOString().replace(/[:.]/g, '-');
+    const last = files.length ? JSON.parse(fs.readFileSync(nodePath.join(CRASH_LOG_DIR, files[files.length - 1]), 'utf8')) : null;
+    return { week: files.filter(f => stamp(f) >= from).length, last: last && { at: last.timestamp, version: last.version, screen: last.screen } };
+  } catch (_) { return { week: 0, last: null }; }
+}
+const adminData = {
+  overview() {
+    const replays = listReplays(), day = ms => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    const counts = {}; for (const g of replays) counts[day(g.at)] = (counts[day(g.at)] || 0) + 1;
+    const noon = Date.parse(day(Date.now()) + 'T12:00:00Z');
+    return {
+      online: [...onlineMap().values()],
+      live: [...games.values()].map(g => ({ a: g.name.A, b: g.name.B, mode: g.mode, startedAt: g._logger?.startedAt || null })),
+      queue: { normal: queue.length, super_random: superQueue.length },
+      perDay: Array.from({ length: 14 }, (_, i) => day(noon - (13 - i) * 86_400_000)).map(d => ({ day: d, games: counts[d] || 0 })),
+      recent: replays.slice(0, 8), reports: chat.listReports().slice(0, 3).map(reportCase), crashes: crashSummary(),
+      uptimeSec: Math.round(process.uptime()), memMb: Math.round(process.memoryUsage().rss / 1048576),
+      playersTotal: ratingSystem.listPlayers().length - ratingSystem.oldIds().length, season: adminStore.currentSeason(), ...maintView(),
+    };
+  },
+  reports(url) {
+    const done = chat.doneReports(), open = chat.listReports(), show = url.searchParams.get('show') === 'done' ? 'done' : 'open';
+    return { show, counts: { open: open.length, done: done.length }, selected: url.searchParams.get('id'), list: (show === 'done' ? done.filter((r, i) => i < 100 || String(r.id) === url.searchParams.get('id')) : open).map(reportCase) };
+  },
+  players: url => ({ q: url.searchParams.get('q'), players: ratingSystem.listPlayers(), old: ratingSystem.oldIds().length, online: [...onlineMap().values()],
+    reported: new Set(chat.listReports().map(r => r.who)), findBan: adminStore.findBan }),
+  bans: () => ({ bans: adminStore.listBans() }),
+  server: () => ({ ...maintView(), season: adminStore.currentSeason(), seasons: adminStore.listSeasons() }),
+};
+
 /** Zpráva po akci správce: v adrese je jen kód (?ok=unban), český text drží server minutu. */
 let flash = { at: 0 };
 function flashOf(url) {
@@ -720,6 +771,12 @@ function flashOf(url) {
 }
 
 function adminAction(f) {
+  const text = runAdminAction(f), report = String(f.get('report') || '');
+  if (report && ['ban', 'rename'].includes(f.get('action')) && chat.closeReport(report)) return text + ' Nahlášení je vyřízené.';
+  return text;
+}
+
+function runAdminAction(f) {
   const action = f.get('action');
   if (action === 'maint') {
     const mins = parseFloat(f.get('in'));
@@ -1635,7 +1692,7 @@ wss.on('connection', (ws, req) => {
       }
 
       default:
-        log('WARN', `Neznámý typ zprávy: ${msg.type}`);
+        log('WARN', `Neznámý typ zprávy: ${typeof msg.type === 'string' ? msg.type.slice(0, 40) : typeof msg.type}`);
     }
   });
 

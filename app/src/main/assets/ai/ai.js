@@ -2207,11 +2207,18 @@ class GameSession {
       abilitiesA: this.abilities.A, abilitiesB: this.abilities.B,
       deckA:      this._loggedDecks?.A, deckB: this._loggedDecks?.B,
       mode:       this.mode,
-      winTargetA: this.winTarget.A, winTargetB: this.winTarget.B
+      winTargetA: this.winTarget.A, winTargetB: this.winTarget.B,
+      background: this.background, lookA: this._lookOf('A'), lookB: this._lookOf('B')
     });
 
     this._startTurnTimerWhenReady();  // nejdřív nastav stav časovače, pak pošli stav
     this._sendStateBoth();
+  }
+
+  /** Vzhled hráče do záznamu. Portrét zná jen MATCH_FOUND soupeře (starý klient posílá znak místo obrázku). */
+  _lookOf(side) {
+    const avatar = this.matchInfo?.[side === 'A' ? 'B' : 'A']?.opponentAvatar;
+    return { avatar: /^player_icon_\d+$/.test(avatar) ? avatar : undefined, castle: this.castleSkin[side], wall: this.wallSkin[side] };
   }
 
   // ── Turn timer ─────────────────────────────────────────────────────────────
@@ -3089,7 +3096,8 @@ class GameSession {
       this._sendError(side, 'Žádné čekající rozhodnutí.');
       return;
     }
-    this._resolveDecision(side, chosenId);
+    // jen text: objekt od upraveného klienta by výběr shodil až po zrušení odpočtu a zápas by zamrzl
+    this._resolveDecision(side, typeof chosenId === 'string' ? chosenId : null);
   }
 
   _resolveDecision(side, chosenId) {
@@ -4505,7 +4513,18 @@ const S=require('./sim.js'),{clone,act,O,C}=S,D=require('./deep.js'),{hide}=requ
  *  cas (nejvýš tolik ms na tah, pak rozhodne to, co stihl), rozh (1 = volby u rozhodovacích karet nechat na AI ze hry, tak to dělá aplikace),
  *  k (zkoušet jen k tahů, které rada cení nejvýš), kritik + kol (dohrát jen tolik kol a zbytek odhadnout, viz kritik.js) */
 function dohraj(y,P,side,opt){if(!opt.kritik)return S.playOut(y,P);const cil=y.turnNumber+(opt.kol||2);let n=0;while(y.phase!=='ended'&&n++<1500){const s=y.activeSide;if(s===side&&y.turnNumber>=cil&&!y.pendingDecision)return opt.kritik(y,side);const m=P[s](y,s);if(!act(y,s,m))act(y,s,y.pendingDecision?['R',null]:['E'])}return y.winner}
-function tah(g,side,opt){if(opt.rozh&&g.pendingDecision)return H0(g,side);const konec=opt.cas?performance.now()+opt.cas:Infinity;const H=opt.rada||H0,P=opt.rada?{A:H,B:H}:P0,kl=m=>m.join(),muj=H(g,side),c=vyber(g,side,muj,opt);
+/** Karta, která by teď jen zaplatila cenu a nic neudělala (Pohlcení hradeb bez hradeb). Zahrát ji má smysl jen s plnou rukou, kdy by jinak shořela líznutá karta.
+ *  Zkouší se naostro na kopii: nezmění-li se nic kromě zaplacené ceny a samotné karty, je to marný tah. */
+const otisk=(g,s)=>{const{resources,hand,discardPile,lastPlayedType,lastPlayedCard,...p}=g.state[s];return JSON.stringify([p,g.state[O(s)],g.phase,g.pendingDecision])},cenyRuky=(p,bez)=>p.hand.filter(c=>c.id!==bez).map(c=>c.id+'/'+(c.costModifier||0)+'/'+(c.displayBaseId||'')).join();
+function marny(g,side,m){if(m[0]!=='P'||g.pendingDecision)return false;const p=g.state[side],k=p.hand.find(c=>c.id===m[1]);if(!k||!(k.effects||[]).length||p.hand.length>=(p.maxHandSize||7)&&p.deck.length)return false;
+ // Výbuch krys by prozradil soupeřovu ruku; Klonu a útokům podle odhozu pomůže i karta bez účinku
+ if(k.effects.some(f=>f.type==='ExplodeCards')||p.hand.some(c=>c!==k&&(c.effects||[]).some(f=>f.type==='Clone'||f.type==='AttackPerDiscard')))return false;
+ const y=clone(g),q=()=>y.state[side];if(!act(y,side,m))return false;return otisk(y,side)===otisk(g,side)&&cenyRuky(q(),m[1])===cenyRuky(p,m[1])&&Object.keys(p.resources).every(t=>q().resources[t]<=p.resources[t])}
+/** Vlastní tah a možnosti k dohrání bez marných tahů (opt.marne = 1 je nechá, jen pro srovnání). Vyřazují se před výběrem [k] tahů, ať nezaberou místo. */
+function bezMarnych(g,side,muj,opt){const ok=m=>opt.marne||!marny(g,side,m);if(ok(muj))return[muj,vyber(g,side,muj,opt,ok)];
+ if(opt.skore){const q=opt.skore(g,side);let b=-1;q.c.forEach((m,i)=>{if((b<0||q.z[i]>q.z[b])&&ok(m))b=i});if(b>=0)return[q.c[b],vyber(g,side,q.c[b],opt,ok)]}
+ return[['E'],vyber(g,side,['E'],opt,ok)]}
+function tah(g,side,opt){if(opt.rozh&&g.pendingDecision)return H0(g,side);const konec=opt.cas?performance.now()+opt.cas:Infinity;const H=opt.rada||H0,P=opt.rada?{A:H,B:H}:P0,kl=m=>m.join(),[muj,c]=bezMarnych(g,side,H(g,side),opt);
  if(c.length<2)return muj;const T=c.map(m=>({m,r:[],ja:kl(m)===kl(muj)})),zak=T.find(t=>t.ja);let zive=T,n=0;
  const svet=()=>{const y=clone(g);y.probe=false;y.over=false;y.onTurnEnd=null;hide(y,side);C.shuffle(y.state[side].deck);D.deal(y,side,opt.podvod?D.spy(g,side,opt.podvod):D.guess(g,side),new Map());return y};
  for(let kolo=0;n<opt.sims;kolo++){let k=Math.min(opt.sims-n,Math.max(opt.min||16,n)),stop=false;for(let i=0;i<k;i++){if(n+i>=8&&performance.now()>konec){k=i;stop=true;break}const w=svet();for(const t of zive){const y=clone(w);y.probe=false;y.over=false;y.onTurnEnd=null;if(!act(y,side,t.m)){t.r.push(-1);continue}const v=y.phase==='ended'?y.winner:dohraj(y,P,side,opt);t.r.push(typeof v==='number'?v:v===side?1:v===O(side)?0:.5)}}
@@ -4514,7 +4533,7 @@ function tah(g,side,opt){if(opt.rozh&&g.pendingDecision)return H0(g,side);const 
  if(opt.vypis)opt.vypis.push(...T.map(t=>({m:t.m,ja:t.ja,d:t.ja?0:t.d,p:t.r.reduce((x,y)=>x+y,0)/t.r.length,n:t.r.length})).sort((a,b)=>b.p-a.p));
  const b=zive.filter(t=>!t.ja).sort((a,b)=>b.d-a.d)[0];return b&&b.d>(opt.z??1)*b.e?b.m:muj}
 /** Možné tahy; s opt.k jen ty, které rada cení nejvýš (její vlastní tah vždy). */
-function vyber(g,side,muj,opt){if(!opt.k||!opt.skore)return moznosti(g,side,muj);const q=opt.skore(g,side),kl=m=>m.join(),o=q.c.map((m,i)=>[m,q.z[i]]).sort((a,b)=>b[1]-a[1]).slice(0,opt.k).map(x=>x[0]);if(!o.some(m=>kl(m)===kl(muj)))o.push(muj);return o}
+function vyber(g,side,muj,opt,ok){const kl=m=>m.join();if(!opt.k||!opt.skore)return moznosti(g,side,muj).filter(ok);const q=opt.skore(g,side),o=q.c.map((m,i)=>[m,q.z[i]]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const v=[];for(const m of o){if(v.length>=opt.k)break;if(ok(m))v.push(m)}if(!v.some(m=>kl(m)===kl(muj)))v.push(muj);return v}
 module.exports={tah};
 
 };
@@ -4523,7 +4542,7 @@ DEF["most_app"]=(module,exports,require)=>{// Most mezi aplikací a hráčem doh
 const S=require('./sim.js'),{Sim,E,C}=S,RADA=require('./rada.js'),KRITIK=require('./kritik.js'),D=require('./dohra.js');
 const sit=j=>{const o={};for(const[k,v]of Object.entries(j)){if(!v||!v.f16){o[k]=v;continue}const b=Uint8Array.from(atob(v.f16),c=>c.charCodeAt(0)),u=new Uint16Array(b.buffer),f=new Float32Array(u.length);
  for(let i=0;i<u.length;i++){const x=u[i],e=x>>10&31,m=x&1023,z=x&32768?-1:1;f[i]=z*(e===0?m*2**-24:(1+m/1024)*2**(e-15))}o[k]=f}return o};
-let opt=null;const priprav=()=>{if(!opt){const r=RADA.nacti(sit(window.SITE.rada));opt={sims:64,z:1,k:4,kol:1,rozh:1,rada:(g,s)=>r(g,s),skore:r.skore,kritik:KRITIK.nacti(sit(window.SITE.kritik))}}return opt};
+let opt=null;const priprav=()=>{if(!opt){const r=RADA.nacti(sit(window.SITE.rada));opt={sims:256,z:1,k:4,kol:1,rozh:1,rada:(g,s)=>r(g,s),skore:r.skore,kritik:KRITIK.nacti(sit(window.SITE.kritik))}}return opt};
 /** Karta z aplikace: b = základní id, i = id v ruce, m = úprava ceny, g = vytvořená během hry, s = podoba Měňavce. */
 function karta(k){const t=C.CARD_MAP.get(k.s||k.b);if(!t)return null;const c={...t,id:k.i,baseId:k.b,costModifier:k.m||0};if(k.g)c.isGenerated=true;if(k.s){c.displayBaseId=k.s;c.morphKind='shape'}return c}
 const karty=l=>(l||[]).map(karta).filter(Boolean);

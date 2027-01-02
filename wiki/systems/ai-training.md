@@ -289,3 +289,8 @@ Kroky 761–958 (2:36–10:57, Server a Doom). Ve hře je `nets/hry935.json` + `
 | Celý Mistr 935 | 52,9 ± 3,3 % | 48,4 ± 5,2 % | 49,5 ± 3,5 % |
 
 Zlepšení je malé, učení se zpomaluje.
+
+## Marné tahy a delší přemýšlení (2027-01-02)
+
+- `dohra.js` → `marny()`: karta, která by jen zaplatila cenu a nic nezměnila, se nezkouší, dokud je v ruce místo. Zkouší se naostro na kopii. Pohlcení hradeb bez hradeb v 598 skutečných pozicích: dřív 5×, teď 0×.
+- Aplikace: `sims` 64 → 256 (`most_app.js`), `THINK_MS` 1500 → 4500, `GIVE_UP_MS` 10 s. Přání uživatele; zisk síly viz log.

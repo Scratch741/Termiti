@@ -115,6 +115,8 @@ function report(by, who, reason) {
 }
 /** Nevyřízená nahlášení. Vyřízená zůstanou v historii hráče, než jim projde doba uložení. */
 const listReports = () => reports.filter(r => !r.done);
+/** Vyřízená nahlášení od naposledy vyřízeného. */
+const doneReports = () => reports.filter(r => r.done).sort((a, b) => b.done - a.done);
 const reportsOf = id => reports.filter(r => r.who === id || r.by === id);
 function closeReport(id) {
   const r = listReports().find(x => x.id === id);
@@ -124,4 +126,4 @@ function closeReport(id) {
   return true;
 }
 
-module.exports = { add, view, list, unread, markRead, agreed, agree, report, listReports, reportsOf, closeReport, clean, censor, flush };
+module.exports = { add, view, list, unread, markRead, agreed, agree, report, listReports, doneReports, reportsOf, closeReport, clean, censor, flush };

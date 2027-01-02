@@ -274,9 +274,9 @@ test('zprávy: jen mezi přáteli a po souhlasu s pravidly, nepřečtené počka
   await b2.next('FRIENDS', m => m.friends[0]?.unread === 0);
   b2.send({ type: 'CHAT_REPORT', code: a.code, reason: 'INSULT' });
   assert.equal(await note(b2), 'REPORTED');
-  const admin = await (await fetch(`http://127.0.0.1:${port}/admin`, { headers: ADM })).text();
+  const admin = await (await fetch(`http://127.0.0.1:${port}/admin/reports`, { headers: ADM })).text();
   assert.ok(admin.includes('Jdeš hrát, kokot? 455') && !admin.includes('*****?'), 'správce vidí původní znění');
-  assert.ok(admin.includes('důvod: <b>urážky</b>'));
+  assert.match(admin, /<h2>Urážky<\/h2>/);
   for (let i = 0; i < 7; i++) a.send({ type: 'CHAT_SEND', code: b.code, text: 'x' + i });
   assert.equal(await note(a), 'SLOW');
   assert.equal(await b2.act('block', a.code), 'BLOCKED');
@@ -325,22 +325,22 @@ test('vynucené přejmenování: náhodné jméno hned, varování do potvrzení
   const c = await link('Hnusnejmeno', { name: 'Slusnejmeno' });
   assert.deepEqual([c.hello.name, c.hello.warn], [undefined, undefined]);
   const sheet = await (await fetch(`http://127.0.0.1:${port}/admin/player?code=${a.code}`, { headers: ADM })).text();
-  assert.match(sheet, /<h1>[\s\S]*Slusnejmeno[\s\S]*Varování kvůli přezdívce \(1\)[\s\S]*Hnusnejmeno/);
+  assert.match(sheet, /<h1>[\s\S]*Slusnejmeno[\s\S]*Varování kvůli přezdívce[\s\S]*Hnusnejmeno/);
 });
 
 test('ban řekne důvod i ve spojení přátel: hned při udělení i při dalším připojení', async () => {
   const a = await link('Otrava');
   await fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'ban', name: '#' + a.code, reason: 'nadávky' }) });
   const sheet = () => fetch(`http://127.0.0.1:${port}/admin/player?code=${a.code}`, { headers: ADM }).then(r => r.text());
-  assert.match(await sheet(), /Otrava[\s\S]*ZABANOVÁN[\s\S]*Bany \(1\)[\s\S]*nadávky/);
+  assert.match(await sheet(), /<h3>Ban · <span class="negative">aktivní<\/span><\/h3>\s*<p>nadávky/);
   const now = await a.next('ERROR');
   assert.deepEqual([now.code, now.msg], ['BANNED', 'Máš zablokovaný přístup k online hře (trvale). Důvod: nadávky']);
   await assert.rejects(link('Otrava'), /BANNED/);
-  const id = /name="id" value="(\w+)"><button>Zrušit ban/.exec(await sheet())[1];
+  const id = /name="id" value="(\w+)"[\s\S]{0,200}?Zrušit ban/.exec(await sheet())[1];
   const back = await fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams({ action: 'unban', id, back: a.code }) });
   assert.ok(back.headers.get('location').startsWith(`/admin/player?code=${a.code}&ok=`));
   assert.ok((await link('Otrava')).pass);                       // ban zrušen, v historii zůstal
-  assert.match(await sheet(), /Bany \(1\)[\s\S]*zrušen/);
+  assert.match(await sheet(), /<h3>Ban<\/h3>\s*<p>nadávky[\s\S]*?zrušen/);
   assert.equal((await fetch(`http://127.0.0.1:${port}/admin/player?code=${a.code}`)).status, 403);
 });
 
@@ -413,4 +413,24 @@ test('web má limit požadavků na adresu a hlavní stránka jde z paměti', asy
   const pub = await (await get('/', '203.0.113.52')).text(), adm = await (await get('/', '203.0.113.52', ADM)).text();
   assert.ok(!pub.includes('/admin') && adm.includes('/admin'));          // stránka správce se do paměti nedostane
   assert.ok(!(await (await get('/', '203.0.113.52')).text()).includes('/admin'));
+});
+
+test('správa: ban z nahlášení případ zároveň uzavře a návrat vede jen na záložky správy', async () => {
+  const [a, b] = await pair('Zlobivec', 'Slusnak');
+  for (const x of [a, b]) { x.send({ type: 'CHAT_RULES' }); await x.next('CHAT_RULES_OK'); }
+  await sleep(50);
+  a.send({ type: 'CHAT_SEND', code: b.code, text: 'zmiz odsud' }); await sleep(100);
+  b.send({ type: 'CHAT_REPORT', code: a.code, reason: 'HARASS' }); await sleep(100);
+  const page = show => fetch(`http://127.0.0.1:${port}/admin/reports${show}`, { headers: ADM }).then(r => r.text());
+  const html = await page('');
+  assert.ok(html.includes('zmiz odsud'));
+  const id = [...html.matchAll(/data-case-id="(\w+)"/g)].at(-1)[1];
+  const act = f => fetch(`http://127.0.0.1:${port}/admin/action`, { headers: ADM, method: 'POST', redirect: 'manual', body: new URLSearchParams(f) }).then(r => r.headers.get('location'));
+  assert.equal(await act({ action: 'ban', name: '#' + a.code, reason: 'obtěžování', days: '7', report: id, next: '/admin/reports' }), '/admin/reports?ok=ban');
+  assert.ok(!(await page('')).includes(`data-case-id="${id}"`) && (await page('?show=done')).includes(`data-case-id="${id}"`));
+  for (const next of ['//zly.example', 'https://zly.example/x', 'http://[', '/replays']) assert.equal(await act({ action: 'nic', next }), '/admin?err=nic', next);
+  for (const tab of ['', '/reports', '/players', '/bans', '/server']) {
+    assert.equal((await fetch(`http://127.0.0.1:${port}/admin${tab}`, { headers: ADM })).status, 200, tab);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/admin${tab}`)).status, 403, tab);
+  }
 });

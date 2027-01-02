@@ -22,10 +22,10 @@ import org.json.JSONObject
  */
 object AiSearch {
     private const val TAG = "AiSearch"
-    /** Nejdelší přemýšlení nad jedním tahem; pak rozhodne to, co AI stihla spočítat. */
-    private const val THINK_MS = 1500
+    /** Nejdelší přemýšlení nad jedním tahem; pak rozhodne to, co AI stihla spočítat. Jasné tahy rozhodne hned, déle počítá jen těsné. */
+    private const val THINK_MS = 4500
     /** Pojistka: po této době se na WebView nečeká (první tah zahrnuje i načtení sítí). */
-    private const val GIVE_UP_MS = 6000L
+    private const val GIVE_UP_MS = 10_000L
 
     @SuppressLint("StaticFieldLeak")   // drží jen applicationContext
     private var web: WebView? = null

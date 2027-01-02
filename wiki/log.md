@@ -4332,3 +4332,11 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2027-01-02] release | 0.12.14 (64), Krysař vyladěn
 - Šablona Krysař: 2× Krvavý pakt → 2× Mor, 2× Architekt → 2× Pijavice (schválil uživatel); 16 % → 35,2 ± 1,4 % (rychlá síť).
+
+## [2027-01-02] server | Nová správa a přehrávač záznamů
+- Návrh Astra 6.3, zapojení a úpravy já: záložky správy, fronta nahlášení, nový přehrávač (`AdminPage.js`, `ReplayViewer.js`, `tools/web_hrady.py`). Kopírování balíčku jen pro správce.
+- Oprava: `_handleDecisionResponse` bere jen text (objekt z upravené hry zmrazil zápas). Hlavičky nosniff, X-Frame-Options, Referrer-Policy.
+
+## [2027-01-02] ai | Mistr nehraje karty naprázdno a déle přemýšlí
+- `marny()` v `dohra.js`, 256 dohrání místo 64, limit 4,5 s. Proti dřívějšímu nastavení vyhrál 54.1 ± 4.5 % (123 her), ± je jedna směrodatná chyba. V telefonu čas neměřen.
+- Kontrola Astra 6.3: opraveno potvrzení rychlého banu (Enter), starší vyřízené případy, klávesnice v přehrávači a další drobnosti.

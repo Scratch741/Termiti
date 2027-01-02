@@ -692,3 +692,16 @@ test('Krysař zamíchá 4 krysy soupeři a Výbuch sobě; výbuch sebere krysy a
   assert.deepEqual(play('202', true).slice(0, 3), [50, 10, 0], 'Neprůrazná magie');
   assert.ok(ALL_CARDS.find(c => c.id === '202').isPlaceholder, 'do balíčku si ji hráč nedá');
 });
+
+// Upravený klient mohl místo ID karty poslat objekt, který nejde převést na text: výběr spadl a zápas zůstal bez odpočtu
+test('nesmyslná odpověď na Rozhodnutí zápas nezmrazí', () => {
+  for (const chosenId of [{ toString: null }, { toString: null, valueOf: null }, ['x'], 5, null]) {
+    const { g } = startGame();
+    const side = g.activeSide;
+    g._clearTurnTimer();
+    g.pendingDecision = { side, effect: { type: 'DecisionFromDeck' }, isCombo: true, options: [g.state[side].deck[0]] };
+    try { g.handleAction(side, 'DECISION_RESPONSE', { chosenId }); } catch (_) {}
+    assert.equal(g.pendingDecision, null, JSON.stringify(chosenId));
+    assert.ok(g._turnTimer || g.phase === 'ended', 'odpočet stojí: ' + JSON.stringify(chosenId));
+  }
+});

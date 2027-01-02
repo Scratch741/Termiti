@@ -3,7 +3,7 @@
 const S=require('./sim.js'),{Sim,E,C}=S,RADA=require('./rada.js'),KRITIK=require('./kritik.js'),D=require('./dohra.js');
 const sit=j=>{const o={};for(const[k,v]of Object.entries(j)){if(!v||!v.f16){o[k]=v;continue}const b=Uint8Array.from(atob(v.f16),c=>c.charCodeAt(0)),u=new Uint16Array(b.buffer),f=new Float32Array(u.length);
  for(let i=0;i<u.length;i++){const x=u[i],e=x>>10&31,m=x&1023,z=x&32768?-1:1;f[i]=z*(e===0?m*2**-24:(1+m/1024)*2**(e-15))}o[k]=f}return o};
-let opt=null;const priprav=()=>{if(!opt){const r=RADA.nacti(sit(window.SITE.rada));opt={sims:64,z:1,k:4,kol:1,rozh:1,rada:(g,s)=>r(g,s),skore:r.skore,kritik:KRITIK.nacti(sit(window.SITE.kritik))}}return opt};
+let opt=null;const priprav=()=>{if(!opt){const r=RADA.nacti(sit(window.SITE.rada));opt={sims:256,z:1,k:4,kol:1,rozh:1,rada:(g,s)=>r(g,s),skore:r.skore,kritik:KRITIK.nacti(sit(window.SITE.kritik))}}return opt};
 /** Karta z aplikace: b = základní id, i = id v ruce, m = úprava ceny, g = vytvořená během hry, s = podoba Měňavce. */
 function karta(k){const t=C.CARD_MAP.get(k.s||k.b);if(!t)return null;const c={...t,id:k.i,baseId:k.b,costModifier:k.m||0};if(k.g)c.isGenerated=true;if(k.s){c.displayBaseId=k.s;c.morphKind='shape'}return c}
 const karty=l=>(l||[]).map(karta).filter(Boolean);

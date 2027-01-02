@@ -48,6 +48,7 @@ class GameLogger {
   /**
    * Hra začala – základní metadata.
    * @param {{ nameA, nameB, deviceIdA, deviceIdB, abilitiesA, abilitiesB, deckA?, deckB?, mode, winTargetA, winTargetB }} p
+   *   lookA/lookB = { avatar, castle, wall } a background: vzhled pro přehrávač na webu
    *   deckA/deckB = { "<ID karty>": počet } na začátku hry, jen Constructed
    */
   logStart(p) {
@@ -55,8 +56,9 @@ class GameLogger {
       event: 'game_start',
       gameId: this.gameId,
       mode:   p.mode,
-      playerA: { name: p.nameA, deviceId: p.deviceIdA || null, abilities: p.abilitiesA || [], deck: p.deckA },
-      playerB: { name: p.nameB, deviceId: p.deviceIdB || null, abilities: p.abilitiesB || [], deck: p.deckB },
+      background: p.background,
+      playerA: { name: p.nameA, deviceId: p.deviceIdA || null, abilities: p.abilitiesA || [], deck: p.deckA, ...p.lookA },
+      playerB: { name: p.nameB, deviceId: p.deviceIdB || null, abilities: p.abilitiesB || [], deck: p.deckB, ...p.lookB },
       winTarget: { A: p.winTargetA, B: p.winTargetB }
     });
   }
