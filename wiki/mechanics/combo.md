@@ -31,7 +31,7 @@ If a card is both Combo and Decision (e.g. Chaotická replikace `116`, Průzkum 
 
 **Implementation:**
 - Sets flag `cloneNextPlayed = count` in `PlayerState`
-- When next card is played: adds `count` copies to deck
+- When next card is played: adds `count` copies to deck. Another `CloneNextPlayed` card is never copied (2027-01-02, user: no self-replication); the pending effect waits for the first other card, and two in a row still give only `count` copies. The AI does not play a second one while the first is pending.
 - Resets on turn transition or after activation
 
 **Card:** Chaotická replikace `116` (2 CHAOS, Combo, EPIC)

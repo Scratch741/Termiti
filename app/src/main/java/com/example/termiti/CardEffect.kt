@@ -255,3 +255,6 @@ val CardEffect.isDecision: Boolean get() =
     this is CardEffect.SmartJoker || this is CardEffect.PeekAndStealHand || this is CardEffect.DecisionChooseResource ||
     this is CardEffect.DecisionConvertResource || this is CardEffect.DecisionDispelAura || this is CardEffect.DecisionChooseEffect ||
     this is CardEffect.DecisionDiscardCopies || this is CardEffect.DecisionCastAura || this is CardEffect.DecisionStealAura
+
+/** Chaotická replikace: sama se nekopíruje, čeká až na první jinou kartu. */
+internal val Card.isReplication: Boolean get() = effects.any { it is CardEffect.CloneNextPlayed }

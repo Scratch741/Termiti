@@ -705,3 +705,19 @@ test('nesmyslná odpověď na Rozhodnutí zápas nezmrazí', () => {
     assert.ok(g._turnTimer || g.phase === 'ended', 'odpočet stojí: ' + JSON.stringify(chosenId));
   }
 });
+
+test('Chaotická replikace nekopíruje další Replikaci, čeká na jinou kartu', () => {
+  const { g } = startGame();
+  const me = g.state.A;
+  g.activeSide = 'A';
+  const card = (id, n) => ({ ...ALL_CARDS.find(c => c.id === id), id: id + '_' + n, baseId: id, costModifier: 0 });
+  me.hand = [card('116', 1), card('116', 2), card('037', 1)];
+  me.resources = { MAGIC: 20, ATTACK: 20, STONES: 20, CHAOS: 20 };
+  me.deck = [];
+  const copies = id => me.deck.filter(c => c.baseId === id).length;
+  g.handleAction('A', 'PLAY_CARD', { cardId: '116_1' });
+  g.handleAction('A', 'PLAY_CARD', { cardId: '116_2' });
+  assert.equal(copies('116'), 0);
+  g.handleAction('A', 'PLAY_CARD', { cardId: '037_1' });
+  assert.equal(copies('037'), 2);
+});

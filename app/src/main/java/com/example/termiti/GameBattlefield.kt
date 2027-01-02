@@ -118,8 +118,12 @@ fun NewBattlefield(
     modifier: Modifier = Modifier,
     revealedAiCard: Card? = null,     // karta zahrána soupeřem
     revealedAiCardIdx: Int? = null,   // původní index v ruce (před zahráním)
-    /** Online: karta v ruce soupeře, kterou právě drží nebo má zvětšenou, null = žádná. */
+    /** Karta v ruce soupeře, kterou právě drží nebo má zvětšenou (online dotyk, offline [AiGestures]), null = žádná. */
     oppFocus: OppFocus? = null,
+    /** Offline: soupeř na začátku hry vrací karty do balíčku. */
+    oppSwap: OppSwap? = null,
+    /** Offline: soupeř bere karty do ruky klidněji (pohyb 2× pomalejší); online drží tempo s prstem hráče. */
+    oppCalm: Boolean = false,
     // Ordered fronta karet ztracených ze soupeřovy ruky (spálené/ukradené hráčem) –
     // offline GameViewModel.aiHandLossLog, online OnlineLobbyViewModel.opponentHandLoss.
     oppLossQueue: List<CardHistoryEntry> = emptyList(),
@@ -221,6 +225,9 @@ fun NewBattlefield(
         // Držená karta se pamatuje podle rubu, ne podle pořadí: po zahrání se ruka posune
         var aiFocusKey by remember { mutableStateOf<Int?>(null) }
         LaunchedEffect(oppFocus) { aiFocusKey = oppFocus?.let { aiSlotIds.getOrNull(it.idx) } }
+        // Vracené karty podle rubu: při výměně zmizí právě ty, které odletěly do balíčku
+        var aiReturnKeys by remember { mutableStateOf(emptyList<Int>()) }
+        LaunchedEffect(oppSwap?.slots) { oppSwap?.let { s -> aiReturnKeys = s.slots.mapNotNull { aiSlotIds.getOrNull(it) } } }
         LocalBattleFx.current?.let { h -> androidx.compose.runtime.SideEffect { h.oppHand = { aiSlotRects.values.toList() } } }
         // Kurzor do oppLossQueue – konzumováno FIFO, jedna položka na jeden odebraný slot.
         var oppLossCursor by remember { mutableIntStateOf(0) }
@@ -299,6 +306,7 @@ fun NewBattlefield(
                     // Ztráta z fronty má svůj slot už přidělený (ghost nad ním hořel).
                     val removeAt = revealedAiCardIdx?.takeIf { played && it < aiSlotIds.size }
                         ?: lossSlotKeys.firstNotNullOfOrNull { k -> aiSlotIds.indexOf(k).takeIf { it >= 0 } }
+                        ?: aiReturnKeys.firstNotNullOfOrNull { k -> aiSlotIds.indexOf(k).takeIf { it >= 0 } }
                         ?: aiSlotIds.indices.random()
                     val byPlay = played && revealedAiCardIdx != null
                     played = false
@@ -372,7 +380,7 @@ fun NewBattlefield(
             val oCy     = with(dens) { (backH / 2 - 8.dp).toPx() }      // horních 8 dp za okrajem
             val oHalfW  = with(dens) { (backW / 2).toPx() }
             val oHalfH  = with(dens) { (backH / 2).toPx() }
-            val fanSpec = spring<Float>(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+            val fanSpec = spring<Float>(dampingRatio = 0.86f, stiffness = if (oppCalm) Spring.StiffnessMediumLow / 4 else Spring.StiffnessMediumLow)
             // Stín pod rukou soupeře (měkká tmavá elipsa) – ruby pak nevisí ve vzduchu
             if (nItems > 0) Canvas(
                 Modifier
@@ -398,10 +406,10 @@ fun NewBattlefield(
                 val item = stripItems[stripIdx]
                 key(item) {
                     val slot = fanSlot(stripIdx, nItems, oStep, oRadius, oCx, oCy, down = false)
-                    // Co s kartou soupeř právě dělá (jen online): povytažená z vějíře / u hromádky, chce ji
+                    // Co s kartou soupeř právě dělá: povytažená z vějíře / u hromádky, chce ji
                     // zahrát / zrcadlově vlevo od hromádky, chce ji
                     // zahodit (vpravo od ruky by zmizela pod panelem soupeře)
-                    val hold = if (item == aiFocusKey) oppFocus?.hold else null
+                    val hold = if (oppSwap != null && item in aiReturnKeys) OppHold.LOOK else if (item == aiFocusKey) oppFocus?.hold else null
                     val tx = with(dens) { when (hold) {
                         OppHold.PLAY    -> oCx + (scaledW / 2 + backW * 0.62f + 16.dp).toPx()
                         OppHold.DISCARD -> oCx - (scaledW / 2 + backW * 0.62f + 16.dp).toPx()
@@ -432,6 +440,11 @@ fun NewBattlefield(
                             flyIn.animateTo(0f, tween(400, easing = FastOutSlowInEasing))
                         }
                         LaunchedEffect(animateDraws) { if (!animateDraws) flyIn.snapTo(0f) }
+                        // Výměna na začátku: rub letí zpátky do balíčku (obráceně než při líznutí)
+                        val backIdx = if (oppSwap?.go == true) aiReturnKeys.indexOf(slotKey) else -1
+                        LaunchedEffect(backIdx >= 0) {
+                            if (backIdx >= 0) { delay(AiGestures.SWAP_STAGGER_MS * backIdx); flyIn.animateTo(1f, tween(AiGestures.SWAP_FLY_MS.toInt(), easing = FastOutSlowInEasing)) }
+                        }
                         val conj = conjureProgress(slotKey, conjureIdx >= 0, conjureIdx, androidx.compose.ui.geometry.Size(oHalfW * 2, oHalfH * 2), fromOpp = true) {
                             androidx.compose.ui.geometry.Offset(backPos.x + oHalfW, backPos.y + oHalfH)
                         }

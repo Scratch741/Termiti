@@ -5,6 +5,7 @@
 const fs=require('fs');const S=require('./sim.js'),{features,F,D}=require('./features.js'),{randomDeck,rodDeck,focusDeck}=require('./decks.js');
 const [,,secs,out,netf,eps='0.07',mode='vse',focus='',plan='',podil='1',volby='']=process.argv;if(volby.includes('vidi'))process.env.VIDI='1';const val=plan!=='dohra'&&plan!=='hry'&&netf&&netf!=='-'?require('./net.js').loadNet(netf):null;
 const ab=()=>[];   // bez pasivních schopností
+if(plan==='vymena'){require('./vymena_data.js').sbirej(mode,+secs,out+'.json');process.exit(0)}   // výměna karet na začátku
 if(plan==='rozbor'){require('./rozbor.js')(+secs,out,val,focus,+podil||1);process.exit()}
 // „hry“: posilované učení rady (train_hry.py). Rada hraje s náhodou podle svých hodnot (teplota = [podíl]) sama se sebou, s AI ze hry a se starší radou ([doučované šablony] = cesta), ukládá se zvolený tah a výsledek hry.
 // VIDI=1: navíc .v = tatáž pozice očima soupeře (jeho ruka a balíček), jen pro kritika při učení; hráč ji nikdy nevidí.

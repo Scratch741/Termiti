@@ -226,3 +226,8 @@ Two more gated tests: `cardVariants` (ENGINE_SIM_VARIANTS=1 - card what-ifs defi
 ## Soupeřova Prokletá brána (2026-12-23)
 
 `gatePenalty()` v `AiEngine.score()`: dokud brána v tomto tahu nezasáhla, útok dostane −14, pokud škoda zvládnutelná za tah (`gateTurnDamage` = útoky s Combem + nejsilnější ukončující) nedosáhne 10 (+8 s Prokletou korunou, +3 s Temným kodexem). Jinak jen malá srážka, aby AI začala nejsilnějším útokem. Neplatí pro vítězný útok, soupeře pod 20 hradu nebo blízko výhry stavbou, plnou ruku a prázdné balíčky. Testy `AiCursedGateTest`.
+
+## Visible thinking and mulligan (2027-01-02)
+
+- `AiGestures.kt` drives the same `OppFocus` gestures as a live online opponent. They are not random: drawn card first, then the up to three best moves by `aiChooseAction` (`aiOptions` in `GameViewModel`), then hesitation between the best two while Mistr computes; a clear move is played at once. A card is held for discarding only when discarding is a real option. No effect on the chosen move.
+- `AiMulligan.kt`: learned opening exchange, quick game only (campaign and roguelike are tuned without it). Runs after the player's mulligan in `afterMulligan`; the player is locked meanwhile. Details: [[systems/ai-training]].

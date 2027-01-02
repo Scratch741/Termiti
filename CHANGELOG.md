@@ -20,10 +20,13 @@ Hra je v **beta fázi** (verze `0.x`) — API a obsah se mohou měnit.
 ## [Nevydáno]
 
 ### Přidáno
+- **Soupeř si na začátku mění karty** (Constructed a Super náhodný). Je vidět, které vrací a že si líže nové. Rozhoduje se podle stovek tisíc odehraných her: nechává si hlavně doly, vrací slabé karty.
+- Soupeř nad tahem viditelně přemýšlí: podívá se na líznutou kartu, zvažuje své možnosti, váhá u těžkých tahů a jasné hraje rychle.
 - Web: nový **přehrávač záznamů**. Hrady a hradby hráčů na bojišti, ruce, suroviny, zahraná karta, průběh zápasu po tazích, graf hradů, rychlost a odkaz na konkrétní tah. Funguje i na mobilu. U her nahraných po aktualizaci serveru ukáže skutečné bojiště, hrady a ikony hráčů.
 - Web správce: nová záložka **Nahlášení**. Fronta případů, celý rozhovor, co o hráči víme a rozhodnutí na jednom místě; ban nebo přejmenování případ rovnou uzavře.
 
 ### Změněno
+- Chaotická replikace už nekopíruje další Chaotickou replikaci, počká na první jinou kartu.
 - Web správce: správa rozdělená na Přehled, Nahlášení, Hráče, Bany a Údržbu a sezóny.
 - Kopírování balíčku ze záznamu vidí jen správce.
 

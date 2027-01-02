@@ -954,7 +954,8 @@ class GameSession {
     if (nextComboBoost) self.nextCardIsCombo = false;
     self.brokeThrough = false;
     // CloneNextPlayed: flag nastaven předchozí kartou → přidej kopie právě zahrané karty do balíčku
-    const cloneCount = self.cloneNextPlayed || 0;
+    // Další Chaotická replikace se nekopíruje (jinak by se množila sama); čeká se na první jinou kartu
+    const cloneCount = (card.effects || []).some(f => f.type === 'CloneNextPlayed') ? 0 : self.cloneNextPlayed || 0;
     if (cloneCount > 0) {
       for (let i = 0; i < cloneCount; i++) {
         self.deck.push({ ...makeInstance(CARD_MAP.get(card.baseId) || card), isGenerated: true });

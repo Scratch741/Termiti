@@ -1608,7 +1608,7 @@
     },
     "116": {
       "name": "Chaotic Replication",
-      "desc": "**This turn:** the next card you play is copied into your deck 2x. [Combo]"
+      "desc": "**This turn:** the next card you play except Chaotic Replication is copied into your deck 2x. [Combo]"
     },
     "117": {
       "name": "Mine Exploration",

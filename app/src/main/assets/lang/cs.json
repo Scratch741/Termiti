@@ -1608,7 +1608,7 @@
     },
     "116": {
       "name": "Chaotická replikace",
-      "desc": "**Toto kolo:** příští karta, co zahraješ, se 2× zkopíruje do balíčku. [Combo]"
+      "desc": "**Toto kolo:** příští karta kromě Chaotické replikace se po zahrání 2× zkopíruje do balíčku. [Combo]"
     },
     "117": {
       "name": "Průzkum dolů",

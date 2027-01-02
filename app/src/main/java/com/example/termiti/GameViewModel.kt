@@ -77,6 +77,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         clearQueue()
         gameScope.coroutineContext[Job]?.cancel()
         gameScope = newGameScope()
+        gestures.clear()
         bossRise.value = BossRiseStep.NONE; riseShown = false
     }
 
@@ -746,7 +747,32 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (tutorialExpect is TutExpect.Mulligan) tutorialNext()
         // Karty do ruky přenesl overlay (HANDOFF) a HandPanel je znovu nerozdává,
         // takže stačí krátký nádech, ne čekání na animaci celého lízání.
-        maybeStartAiFirstTurn(startDelayMs = 300L)
+        afterMulligan(startDelayMs = 300L)
+    }
+
+    /**
+     * Po hráčově výměně vymění karty i soupeř (jen rychlá hra; obtížnost kampaně a roguelike je vyladěná bez výměny).
+     * Je to vidět: ruby odletí do jeho balíčku a přiletí nové. Hráč je mezitím zamčený (activePlayer = AI).
+     */
+    private fun afterMulligan(startDelayMs: Long) {
+        val old  = gameState.value
+        val swap = if (matchMode == null || matchMode == MatchMode.CAMPAIGN) emptyList()
+                   else AiMulligan.choose(getApplication<Application>(), old.aiState, superRandom = matchMode != MatchMode.GAME,
+                                         first = old.activePlayer == ActivePlayer.AI)
+        if (swap.isEmpty()) { maybeStartAiFirstTurn(startDelayMs); return }
+        gameState.value = old.copy(activePlayer = ActivePlayer.AI)
+        gameScope.launch(crashHandler) {
+            delay(maxOf(startDelayMs, 250L))
+            gestures.returnCards(old.aiState.hand.size, swap.map { c -> old.aiState.hand.indexOfFirst { it.id == c.id } })
+            val ai = old.aiState.deepCopy()
+            AiMulligan.exchange(ai, swap, old.aiMaxHand)
+            SoundManager.playCardDraw()
+            gameState.value = old.copy(aiState = ai, activePlayer = ActivePlayer.AI)
+            gestures.clear()   // hned: po překreslení obrazovky by jinak do balíčku odletěly už nové karty
+            delay(AI_DRAW_MS + 200L * (swap.size - 1))
+            gameState.value = old.copy(aiState = ai)
+            maybeStartAiFirstTurn()
+        }
     }
 
     // ── Rozhodnutí – helpery ──────────────────────────────────────────────────
@@ -1434,7 +1460,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         player.brokeThrough = false
         // CloneNextPlayed: flag nastaven předchozí kartou → naklonuj tuto kartu do balíčku.
         // Klony se přidají hned (hráč vidí nárůst balíčku), UUID zaručuje unikátní ID každé kopie.
-        val cloneCount = player.cloneNextPlayed
+        val cloneCount = player.cloneNextPlayed.takeUnless { card.isReplication }
         if (cloneCount != null && cloneCount > 0) {
             repeat(cloneCount) {
                 player.deck.add(card.copy(id = "${card.id}_clone_${java.util.UUID.randomUUID()}", isGenerated = true))
@@ -1663,6 +1689,19 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Pauza soupeře: po konci hráčova tahu a mezi jeho kartami. */
     private val AI_PAUSE_MS = 1500L
+    /** Soupeř přemýšlí: prohlíží karty, zkouší je zahrát a zahodit (viz [AiGestures]). */
+    val gestures = AiGestures()
+    /** Nejvýš tři nejlepší tahy podle běžné AI (od nejlepšího) – co soupeř při přemýšlení bere do ruky. */
+    private fun aiOptions(ai: PlayerState, player: PlayerState, g: GameState, canDiscard: Boolean, playerWaited: Boolean): List<AiOption> {
+        val rest = ai.deepCopy(); val out = mutableListOf<AiOption>()
+        while (out.size < 3) {
+            val a = aiChooseAction(rest, player, g.aiWinTarget, g.playerWinTarget, canDiscard = canDiscard && out.none { it.discard }, playerWaited = playerWaited)
+            val card = when (a) { is AiAction.Play -> a.card; is AiAction.Discard -> a.card; else -> return out }
+            out.add(AiOption(ai.hand.indexOfFirst { it.id == card.id }, discard = a is AiAction.Discard))
+            if (!rest.hand.removeAll { it.id == card.id }) return out
+        }
+        return out
+    }
     /** Po konci poslední animace: než soupeř zahraje další kartu / než předá tah. */
     private val AI_AFTER_FX_MS = 1000L
     /** Let líznuté karty do ruky soupeře (400 ms) a krátká chvíle na rozmyšlenou. */
@@ -1968,6 +2007,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
             // AI hraje v cyklu (podporuje combo karty)
             var aiContinues = true
+            val aiDrawnNow = aiDrawN > 0 && ai.hand.size > aiHandBefore
             // Combo karta dopředu "nakouknutá" (viz níže) – použije se místo nového
             // aiChooseAction() volání, aby se predikce z peeku a skutečná akce nerozešly
             // (aiChooseAction má náhodný šum ve skóre, dvě volání by mohla dát jiný výsledek).
@@ -1985,10 +2025,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 transformShapeShifters(ai.hand, allCards, onlyNew = true)
                 val aiChoice = pendingAiChoice
                     ?: tutorialAiChoice(ai)
-                    ?: masterAiChoice(ai, player, old, !aiDiscardUsed, aiPlayedThisTurn, playerWaited)
-                    ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
-                                      canDiscard = !aiDiscardUsed, playerWaited = playerWaited && !aiPlayedThisTurn)
+                    ?: gestures.think(ai.hand.size, drawn = if (aiDrawnNow && !aiDiscardUsed) ai.hand.lastIndex else -1,
+                                      aiOptions(ai, player, old, !aiDiscardUsed, playerWaited && !aiPlayedThisTurn), next = false) {
+                        masterAiChoice(ai, player, old, !aiDiscardUsed, aiPlayedThisTurn, playerWaited)
+                            ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
+                                              canDiscard = !aiDiscardUsed, playerWaited = playerWaited && !aiPlayedThisTurn)
+                    }
                 pendingAiChoice = null
+                if (!tutorialActive.value) when (aiChoice) {
+                    is AiAction.Play    -> gestures.commit(ai.hand, aiChoice.card, discard = false)
+                    is AiAction.Discard -> gestures.commit(ai.hand, aiChoice.card, discard = true)
+                    is AiAction.Wait    -> gestures.clear()
+                }
                 when (aiChoice) {
                     is AiAction.Play -> {
                         aiPlayedThisTurn = true
@@ -2010,7 +2058,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         if (aiBoostedCombo) ai.nextCardIsCombo = false
                         ai.brokeThrough = false
                         // CloneNextPlayed: flag nastaven předchozí kartou AI → naklonuj tuto kartu do balíčku.
-                        val aiCloneCount = ai.cloneNextPlayed
+                        val aiCloneCount = ai.cloneNextPlayed.takeUnless { aiCard.isReplication }
                         if (aiCloneCount != null && aiCloneCount > 0) {
                             repeat(aiCloneCount) {
                                 ai.deck.add(aiCard.copy(id = "${aiCard.id}_clone_${java.util.UUID.randomUUID()}", isGenerated = true))
@@ -2301,13 +2349,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                                 scheduleGameEnd(result, mid); return@launch
                             }
                             gameState.value = mid   // vizuální mezistav
+                            gestures.clear()
                             // Nakoukni, jestli combo pokračuje další kartou, nebo tahle byla
                             // poslední (AI teď skončí kolo) – použije se místo nového
                             // aiChooseAction() volání na začátku příští iterace (viz pendingAiChoice výš).
                             val nextChoice = tutorialAiChoice(ai)
-                                ?: masterAiChoice(ai, player, old, !aiDiscardUsed, playedThisTurn = true, playerWaited = false)
-                                ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
-                                                            canDiscard = !aiDiscardUsed, playerWaited = false)
+                                ?: gestures.think(ai.hand.size, drawn = -1, aiOptions(ai, player, old, !aiDiscardUsed, false), next = true) {
+                                    masterAiChoice(ai, player, old, !aiDiscardUsed, playedThisTurn = true, playerWaited = false)
+                                        ?: aiChooseAction(ai, player, old.aiWinTarget, old.playerWinTarget,
+                                                          canDiscard = !aiDiscardUsed, playerWaited = false)
+                                }
+                            gestures.focus.value = null
                             pendingAiChoice = nextChoice
                             // Další karta comba přijde → 1,5 s, aby ji hráč stihl přečíst.
                             // Tahle byla poslední → jen 0,5s, není na co čekat.
@@ -2382,6 +2434,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                             aiState      = ai.deepCopy(),
                             activePlayer = ActivePlayer.AI
                         )
+                        gestures.clear()
                         afterEffects(AI_AFTER_FX_MS, AI_PAUSE_MS)
                     }
                 }
@@ -2393,6 +2446,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             // deepCopy zajistí, že Compose vždy detekuje změnu (reference equality pro PlayerState).
             // Bez deepCopy by se stav nezobrazil správně pokud AI mutovala player/ai in-place
             // (např. AddToOpponentDeck – player.deck se změní, ale reference zůstane stejná).
+            gestures.focus.value = null
             val playerSnap = player.deepCopy()
             val aiSnap     = ai.deepCopy()
             val s2 = old.copy(
@@ -3456,7 +3510,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (b.turnPhase == "MULLIGAN_DONE") {
             // Mulligan už proběhl (výměna nebo bez výměny) → rovnou první tah, jako finishMulligan()
-            maybeStartAiFirstTurn()
+            afterMulligan(startDelayMs = 0L)
             return
         }
         if (b.turnPhase == "AI_TURN") {

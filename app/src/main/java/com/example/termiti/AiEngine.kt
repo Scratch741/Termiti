@@ -735,10 +735,10 @@ fun aiChooseAction(
             val residualRes = ai.resources.toMutableMap()
             residualRes[card.costType] = ((residualRes[card.costType] ?: 0) - card.effectiveCost).coerceAtLeast(0)
             val followUpCards = ai.hand.filter { other ->
-                other.id != card.id && (residualRes[other.costType] ?: 0) >= other.effectiveCost
+                other.id != card.id && !other.isReplication && (residualRes[other.costType] ?: 0) >= other.effectiveCost
             }
             when {
-                ai.webbedTurn || followUpCards.isEmpty() -> -30  // žádná follow-up karta → silná penalta
+                ai.webbedTurn || ai.cloneNextPlayed != null || followUpCards.isEmpty() -> -30  // žádný cíl, nebo už jedna Replikace čeká → silná penalta
                 else -> {
                     // Hodnota kopií nejlepšího cíle; bez hodnotného cíle (nudná karta,
                     // konec hry) se Replikace nehraje – kopie by jen ředily balíček.

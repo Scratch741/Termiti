@@ -275,7 +275,7 @@ Medián. Dražší karty dávají za surovinu víc (platí se i tah). Chaos se t
 | C23 | Nepodařený experiment | 1 | E | Zamíchá 3× Shapeshifter do tvého balíčku. |  |
 | C45 | Chaotická šipka ⚡ | 1 | R | Ukradni 3 hradu. [Combo] | 7.5 |
 | C48 | Krvavý pakt ⚡ | 1 | E | Vlastní hrad −4, chaos +4. Lízni 1 kartu. [Combo] | 2.1 |
-| 116 | Chaotická replikace ⚡ | 2 | E | Toto kolo: příští karta, co zahraješ, se 2× zkopíruje do balíčku. [Combo] |  |
+| 116 | Chaotická replikace ⚡ | 2 | E | Toto kolo: příští karta kromě Chaotické replikace se po zahrání 2× zkopíruje do balíčku. [Combo] |  |
 | 121 | Kletba cen | 2 | E | Kletba (1): karty v ruce zdraží o 1. |  |
 | 177 | Prokletý idol | 2 | E | Zaútočí za 3. Sešle na soupeře náhodnou kletbu. |  |
 | 180 | Krysí doupě | 2 | R | Poškodí hrad −4. Zamíchá 1× Zamořená Krysa do soupeřova balíčku. |  |

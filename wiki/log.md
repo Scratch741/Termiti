@@ -4343,3 +4343,8 @@ Source: user's Minecraft tour, Tarkan's books and quests (Exatram, Vševidoucí 
 
 ## [2027-01-02] ai | Mistr hledá jistou výhru
 - `tools/ai/vyhra.js` + zapojení v `dohra.js` a `telefon.js`. Čísla v `systems/ai-training.md`. Na tabletu SM-T515 trvá tah při 256 dohráních medián 1,9 s, p90 3,6 s.
+
+## [2027-01-02] ai | Soupeř mění karty na začátku a viditelně přemýšlí, Replikace nekopíruje sebe
+- Výměna podle tabulky naučené z ~617 tisíc her, čísla v `systems/ai-training.md`; kód `AiMulligan.kt`, `AiGestures.kt`. Vyzkoušeno na tabletu SM-T515.
+- Chaotická replikace (116): další Replikace se nekopíruje, efekt čeká na jinou kartu (server, aplikace, AI, texty cs/en, testy). Server potřebuje aktualizaci.
+- Nový `AGENTS.md` (pravidla pro Astru), `tools/tablet.sh`, `tools/sestav.sh`.

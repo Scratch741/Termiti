@@ -2659,7 +2659,8 @@ class GameSession {
     if (nextComboBoost) self.nextCardIsCombo = false;
     self.brokeThrough = false;
     // CloneNextPlayed: flag nastaven předchozí kartou → přidej kopie právě zahrané karty do balíčku
-    const cloneCount = self.cloneNextPlayed || 0;
+    // Další Chaotická replikace se nekopíruje (jinak by se množila sama); čeká se na první jinou kartu
+    const cloneCount = (card.effects || []).some(f => f.type === 'CloneNextPlayed') ? 0 : self.cloneNextPlayed || 0;
     if (cloneCount > 0) {
       for (let i = 0; i < cloneCount; i++) {
         self.deck.push({ ...makeInstance(CARD_MAP.get(card.baseId) || card), isGenerated: true });
@@ -4365,7 +4366,7 @@ function tah(g,s){if(g.pendingDecision)return volba(g,s);
   let v=sum(E.playEffects(c,ai),f=>sc(f,X,c.id))-(c.isXCost?X:eff(c))-(c.costType==='CHAOS'&&chaos<eff(c)?100:0)+rnd(2);
   const tf=toto(c);if(tf.length){const r=zb(c);if(ai.webbedTurn||!tf.some(t=>ai.hand.some(o=>o.id!==c.id&&tm(t,typ(o))&&(r[o.costType]||0)>=eff(o))))v-=25}
   if(!buff&&ai.hand.some(o=>o.id!==c.id&&toto(o).some(t=>tm(t,typ(c)))&&have(ai,o.costType)>=eff(o)))v-=8;
-  const cn=c.effects.find(f=>f.type==='CloneNextPlayed');if(cn){const r=zb(c),fu=ai.hand.filter(o=>o.id!==c.id&&(r[o.costType]||0)>=eff(o));if(ai.webbedTurn||!fu.length)v-=30;else{const b=mx(...fu.map(o=>cv(o,cn.count||1)));v+=b<5?-15:b}}
+  const cn=c.effects.find(f=>f.type==='CloneNextPlayed');if(cn){const r=zb(c),fu=ai.hand.filter(o=>o.id!==c.id&&!o.effects.some(f=>f.type==='CloneNextPlayed')&&(r[o.costType]||0)>=eff(o));if(ai.webbedTurn||ai.cloneNextPlayed||!fu.length)v-=30;else{const b=mx(...fu.map(o=>cv(o,cn.count||1)));v+=b<5?-15:b}}
   v+=10*drawToto.filter(t=>tm(t,typ(c))).length+(gains.some(x=>tm(x.cardType,typ(c)))?6:0)+(gCastle.some(x=>tm(x.cardType,typ(c)))?6:0);return v+gPen(c)}
  const ds=f=>{const n=f.amount||0,k=f.count||1;switch(f.type){case'AddResource':return n*3;case'AddMine':return n*9;case'BuildCastle':return n*2;case'BuildWall':return n;case'AttackCastle':return T(n/2);case'AttackPlayer':case'AttackWall':return T(n/3);case'DrawCard':return k*4;case'ResourcePerWall':return T(ai.wallHP/mx(1,f.per||1))*3;case'AddCardsToDeck':case'RandomCurseCards':return k*3;case'StealResource':return n*4;case'DrainResource':return n*2;case'BurnCard':case'StealCard':return 6}return 0};
  const worst=()=>minBy(ai.hand.filter(c=>harm(c)===0||harmJ(c)&&have(ai,c.costType)<eff(c)&&mine(ai,c.costType)<=0),c=>(noop(c)?0:mx(0,sum(c.effects,f=>sc(f))))*2-mn(4,mx(0,eff(c)-have(ai,c.costType))/mx(1,mine(ai,c.costType)))*2+T(eff(c)/2)-sum(dfx(c),ds));

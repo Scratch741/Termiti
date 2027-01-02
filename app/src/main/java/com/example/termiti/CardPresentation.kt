@@ -912,7 +912,7 @@ object CardPresentation {
         "115" to CardPres("Oba hráči líznou 2 karty.\n[Combo]",
             R.drawable.art_studna_vedomosti, "Magie",
             artScale = 0.80f, listBiasY = -0.41f, soundResId = R.raw.studna_vedomosti),
-        "116" to CardPres("**Toto kolo:** příští karta, co zahraješ, se 2× zkopíruje do balíčku. [Combo]",
+        "116" to CardPres("**Toto kolo:** příští karta kromě Chaotické replikace se po zahrání 2× zkopíruje do balíčku. [Combo]",
             R.drawable.art_chaoticka_replikace, "Chaos",
             artScale = 0.80f, soundResId = R.raw.chaoticka_replikace),
         "117" to CardPres("**Rozhodnutí:** Vyber si 1 ze 4 různých dolů. [Combo]",

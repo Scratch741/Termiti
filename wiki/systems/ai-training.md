@@ -295,3 +295,16 @@ Zlepšení je malé, učení se zpomaluje.
 - `dohra.js` → `marny()`: karta, která by jen zaplatila cenu a nic nezměnila, se nezkouší, dokud je v ruce místo. Zkouší se naostro na kopii. Pohlcení hradeb bez hradeb v 598 skutečných pozicích: dřív 5×, teď 0×.
 - Aplikace: `sims` 64 → 256 (`most_app.js`), `THINK_MS` 1500 → 4500, `GIVE_UP_MS` 10 s. Přání uživatele; zisk síly viz log.
 - **Jistá výhra** (`vyhra.js`, návrh Astra 6.3, test `vyhra_test.js`): před dohráváním projde posloupnosti karet; uzná jen tu, která vyhraje ve všech 8 náhodných světech (soupeřova ruka a pořadí balíčků skryté, volby dělá AI ze hry). Měřeno v 435 hrách: 538 nalezených výher, všechny vyšly; Mistr bez ní jich promarnil 37 a 6 z těch her prohrál. Na PC medián 5 ms, strop 0,6 s v aplikaci. Vypnout: `opt.bezVyhry=1`.
+
+## Výměna karet na začátku (2027-01-02)
+
+- Oba hráči vracejí karty náhodně (`vymena_data.js`, rychlá síť), `vymena_uc.py` z výsledků spočítá, o kolik karta v počáteční ruce zvedá šanci na výhru. Data: 294 tisíc her se stejnými šablonami, 324 tisíc super náhodných (hlavní PC, Doom, Server; přes `gen.js … vymena`). Shoda dvou polovin dat r = 0,89 / 0,83.
+- Pravidlo (`AiMulligan.kt`, `vymena.js`): vrať kartu horší než průměr vlastního balíčku. Opravy: dvojice, stejný důl, další doly, kdo začíná, drahé karty pohromadě. Tabulka `assets/ai/vymena.json`.
+- Nejlepší na začátek jsou doly i za 5–6 (Constructed: Výcvikové centrum +14 %, Velký kamenolom +12 %), nejhorší Chaotický drak, Nekromant, Rychlý útok; v super náhodném levné karty za 0–2.
+
+| Nové hry, rychlá síť na obou stranách | proti „vrať 5+“ | proti žádné výměně |
+|---|---|---|
+| Constructed | 55,7 ± 1,3 % | 55,8 ± 1,3 % |
+| Super náhodný | 52,6 ± 1,4 % | 52,3 ± 1,4 % |
+
+Celý Mistr (první verze tabulky, jen 50–130 her na řádek): 50–55 %, bez průkazného rozdílu. Zkouška: `vymena_zkus.js`. Stejnou výměnu používá běžná AI i Mistr, jen v rychlé hře.

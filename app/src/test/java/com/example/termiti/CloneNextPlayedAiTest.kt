@@ -74,4 +74,15 @@ class CloneNextPlayedAiTest {
             assertEquals(AiAction.Play(r), action)
         }
     }
+
+    /** Druhá Replikace by se nezkopírovala – AI ji nehraje, když první ještě čeká na kartu. */
+    @Test
+    fun secondReplicationWaits() {
+        val r = replikace("116_b")
+        repeat(20) {
+            val state = ai(castle = 50, deckSize = 20, r, temnyPrenos()).also { it.cloneNextPlayed = 2 }
+            val action = aiChooseAction(state, opponent(castle = 50), aiWinTarget = 100, playerWinTarget = 100)
+            assertNotEquals(AiAction.Play(r), action)
+        }
+    }
 }

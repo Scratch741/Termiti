@@ -215,7 +215,7 @@ internal class BattleFxHost(private val lowEnd: Boolean) {
         val fxs = activeEffects(card, byPlayer, discarded)
         val mp = IntArray(4); val plus = IntArray(4); val minus = IntArray(4); val lost = IntArray(4)
         // Karty zamíchané do balíčku (můj = hrajícího); Chaotická replikace klonuje až tuhle kartu
-        var mine = if (discarded) 0 else clonePrev[if (byPlayer) 0 else 1]; var his = 0
+        var mine = if (discarded || card.isReplication) 0 else clonePrev[if (byPlayer) 0 else 1]; var his = 0
         if (!discarded) {
             val side = if (byPlayer) 0 else 1
             val act = (if (turnGains != null) gainPrev[side] else gainSeen[side]) + auraGainsPrev[side]
